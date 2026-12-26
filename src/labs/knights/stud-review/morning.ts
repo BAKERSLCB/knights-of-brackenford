@@ -145,6 +145,7 @@ function freshHouse() {
   input.addEventListener('keydown',e=>{if(e.key==='Enter') launch();});input.focus();
 }
 const picture=(id:Story,i=0)=>{
+  if(id==='orchard')return marketArt('apples');
   if(id==='lamb'||id==='snow') return marketArt(id==='lamb'?'sheep':'cattle');
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');

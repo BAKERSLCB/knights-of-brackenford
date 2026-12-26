@@ -15,6 +15,7 @@ export type Leaf = typeof PAGES[number]['id'];
 export interface Ticket {
   title: string;
   terms: string;
+  choice?:string;
   act(g: Game): FarmAction<Game>;
   after?: Leaf;
   food?: Produce;
@@ -27,6 +28,7 @@ export interface Counter {
   animal: Stock;
   rider: string;
   horse: string;
+  dedicate?: string;
   show(leaf: Leaf,top?: boolean): void;
   review(ticket: Ticket): void;
 }
@@ -60,6 +62,7 @@ export function outlook(g: Game,extra=0): HTMLElement {
 export function available(g: Game,where: Source) {
   const b=g.farm[where], word=where==='strip'?'Field':'Yard';
   if (!b) return (inBlossom(g) || where==='strip' && firstHelping(g)) ? word+' open' : word+' · no order';
+  if(b.kind==='apples'&&g.farm.orchard?.planted===g.house.season)return 'Orchard · planted';
   return `${FOOD[b.kind].name} · ${b.used?'sent':readyFood(g,where)?'ready':`week ${b.mill ?? FARM[where].first}`}`;
 }
 export function forecastBar(c: Counter) {

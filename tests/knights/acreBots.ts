@@ -6,7 +6,7 @@ import { turnOf, wageBill } from '../../src/knights/house';
 import { coloursOf, familyOf, firstLead } from '../../src/knights/stud';
 import { mean, middle, play, PLANS } from './gameBots';
 
-export const styles=['ordinary','winter','stud','earlyStud','rivalStud','meadow','market'] as const;
+export const styles=['ordinary','winter','stud','earlyStud','rivalStud','meadow','market','orchard'] as const;
 type Style=typeof styles[number];
 
 function checkSave(g:G.Game) {
@@ -21,7 +21,16 @@ function checkSave(g:G.Game) {
 export function career(seed:number,years:number,style:Style) {
   let first=0, pairs=0, sown=0, yards=0, events=0, early=0, leads=0, lessons=0, lambs=0, pads=0, paid=0, stuck=0;
   const offered=new Set<string>(), hungry=new Set<number>(), invitations=new Set<string>(), openings=new Set<number>(), taught=new Set<string>();
+  let orchards=0, orders=0, pieRevenue=0, riding=0, family=0;
+  const settled=new Set<string>();
   function scout(g:G.Game) {
+    const stall=g.farm.orchard?.stall;
+    if(stall?.receipt && !settled.has(stall.event)){
+      settled.add(stall.event);
+      pieRevenue+=stall.receipt.total;
+      if(stall.receipt.rider)riding++;
+      if(stall.receipt.horse)family++;
+    }
     for (const v of g.stud.visits??[]) invitations.add(v.house+'#'+v.turn);
     if(G.rivalVisits(g).some(v=>!v.why)) openings.add(g.house.season);
     for (const [id,b] of Object.entries(g.houses.books)) if(b.gear.school?.paid) taught.add(id+'#'+b.gear.school.paid);
@@ -54,8 +63,8 @@ export function career(seed:number,years:number,style:Style) {
       };
       if(G.firstHelping(g)) take(G.sowCrop(g,'turnips'));
       const waitForVisit=style==='rivalStud';
-      const meadow=style==='meadow';
-      const breed=style==='stud' || style==='market' || style==='earlyStud' || waitForVisit || meadow;
+      const meadow=style==='meadow', orchard=style==='orchard';
+      const breed=style==='stud' || style==='market' || style==='earlyStud' || waitForVisit || meadow || orchard;
       if (breed && (!waitForVisit||w<=2) && G.coveringTime(g) && !g.stud.plan && !g.brings.foal && G.roomForFoal(g)) {
         const available=(sex:'mare'|'stallion')=>G.studList(g,sex).filter(c=>!c.why);
         const sires=available('stallion');
@@ -68,8 +77,16 @@ export function career(seed:number,years:number,style:Style) {
         for(const p of choices) if(take(G.bookCover(g,p.dam,p.sire),style==='earlyStud' && !first?2:4)) {first ||=turn; pairs++; break;}
       }
       if(G.inBlossom(g)) {
+        if(orchard && !g.farm.strip){
+          const firstName=G.nameplates(g).find(p=>p.born);
+          const established=g.farm.orchard;
+          if((established||firstName) && take(G.sowCrop(g,'apples',established?.horse??firstName?.id))){
+            sown++;
+            if(!established)orchards++;
+          }
+        }
         if(!g.farm.strip && take(G.sowCrop(g,breed && g.stud.plan ? meadow?'hay':'oats':'turnips'))) sown++;
-        const animal=meadow && g.stud.plan?'sheep':G.yardCost(g,'ducks')===0?'ducks':G.yardCost(g,'bees')===0?'bees':'cattle';
+        const animal=orchard && g.farm.strip?.kind==='apples' && !g.farm.strip.used?'pigs':meadow && g.stud.plan?'sheep':G.yardCost(g,'ducks')===0?'ducks':G.yardCost(g,'bees')===0?'bees':'cattle';
         if(!g.farm.yard && take(G.tendYard(g,animal))) yards++;
       }
       if(!breed) return g;
@@ -82,6 +99,11 @@ export function career(seed:number,years:number,style:Style) {
       if(f && [7,8].includes(w)) {
         if(!f.ground) take(G.teachGround(g,f.gift));
         if(!g.farm.foalOats) take(G.saveFoalOats(g));
+      }
+      if(orchard && (w===7 || w===8)) take(G.holdApples(g));
+      if(orchard && w===9 && g.farm.fruit) {
+        const day=G.pieFairs(g)[0];
+        if(day && take(G.bakePies(g,day.id)))orders++;
       }
       if(meadow && w===9 && take(G.hayFor(g,'young'))) {
         lambs++;
@@ -113,7 +135,8 @@ export function career(seed:number,years:number,style:Style) {
   const applied=remembered.reduce((n,l)=>n+l.applied,0);
   const used=remembered.reduce((n,l)=>n+l.used,0), changed=remembered.reduce((n,l)=>n+l.changed.length,0);
   const characters=JSON.stringify(G.saveOf(g)).length;
-  return {seed,style,first,films,examples,used,applied,changed,characters,pairs,sown,yards,paid,early,leads,lessons,lambs,pads,stuck,events,champions:awards.length,shared:awards.filter(a=>a.shared).length,hungry:hungry.size,owing:out.owing,
+  if(settled.size!==orders)throw Error(`Unsettled kitchen order for ${seed} · ${settled.size} of ${orders}`);
+  return {seed,style,first,orchards,orders,riding,family,pieRevenue,films,examples,used,applied,changed,characters,pairs,sown,yards,paid,early,leads,lessons,lambs,pads,stuck,events,champions:awards.length,shared:awards.filter(a=>a.shared).length,hungry:hungry.size,owing:out.owing,
     offered:offered.size,sales:sales.length,saleRevenue:sales.reduce((n,s)=>n+s.price,0),
     rematches:sales.filter(s=>s.return).length,beaten:sales.filter(s=>s.return?.won).length,
     crowns:end.crowns,bill:end.bill,knights:end.knights,renown:end.renown,earned:end.earned,buildings:end.buildings,
@@ -135,6 +158,9 @@ export function survey(n:number,years:number,start=1) {
       medianFirst:bookings.length?middle(bookings):null,generations3:games.filter(g=>g.generation>=3).length,
       generations4:games.filter(g=>g.generation>=4).length,started:games.filter(g=>g.starts).length,
       won:games.filter(g=>g.wins).length,chosenDebut:games.filter(g=>g.chosenStarts).length,chosenWin:games.filter(g=>g.chosenWins).length,hadVisitor:games.filter(g=>g.visitingParents).length,rivalLearnt:games.filter(g=>g.rivalLessons).length,
+      planted:games.filter(g=>g.orchards).length,bookedStall:games.filter(g=>g.orders).length,
+      stalls:games.reduce((n,g)=>n+g.orders,0),rodeForPies:games.reduce((n,g)=>n+g.riding,0),
+      earnedFamilyShare:games.reduce((n,g)=>n+g.family,0),grossPies:games.reduce((n,g)=>n+g.pieRevenue,0),
       received:games.filter(g=>g.offered).length,sold:games.filter(g=>g.sales).length,returned:games.filter(g=>g.rematches).length,beatUs:games.filter(g=>g.beaten).length,
       keptFilms:games.filter(g=>g.films).length,withProof:games.filter(g=>g.examples).length,
       applied:games.reduce((n,g)=>n+g.applied,0),rememberedCalls:games.reduce((n,g)=>n+g.used,0),

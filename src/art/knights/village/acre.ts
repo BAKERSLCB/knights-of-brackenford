@@ -9,9 +9,47 @@ const seedHeads={
   oats:[0x657e36,0xd5cb72,0xffffce],hay:[0x598834,0xbcca44,0xf9ed76],
   turnips:[0x487636,0x92cf4e,0xfff2d4],peas:[0x386338,0x7fb83b,0xc6ed73],
 } as const;
-export function acreage(k:keyof typeof seedHeads,season:Season,cut:boolean,variant:number) {
+// Little espaliered trees sit inside the same ploughed diamond as the grain. Snow stays on the boughs.
+function orchard(tile:PixelBuffer,season:Season,cut:boolean,variant:number,sapling:boolean) {
+  for(const [i,x] of [31,15,48,32].entries()) {
+    const y=([19,26,27,34][i]??26)+((variant+i)%2), h=sapling?6:9;
+    tile.line(x-4,y,x+4,y,season==='snow'?0x91afce:0x563327);
+    tile.fillRect(x-1,y-h,3,h,0x582c27);tile.line(x-1,y-h,x-1,y-1,0xb76935);
+    for(const sign of [1,-1]){
+      tile.line(x,y-4,x+sign*(sapling?3:6),y-h,0x633329);
+      tile.line(x,y-3,x+sign*(sapling?3:6),y-h+1,0x633329);
+    }
+    if(season==='snow'){
+      tile.line(x-6,y-h-1,x-3,y-h+1,0xfffbef);
+      tile.line(x+6,y-h-1,x+3,y-h+1,0xfffbef);
+      tile.fillRect(x-1,y-h-1,3,1,0xfffbef);
+      continue;
+    }
+    const autumn=season==='harvest', r=sapling?3:6;
+    for(const d of [-1,1,0]){
+      const a=x+d*(r-1),b=y-h+(d?0:-3);
+      for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+        if(dx*dx+dy*dy>r*r+1)continue;
+        const t=noise2(dx+variant,dy+i,872);
+        const shade=dy+dx*.45+(t-.5)*4;
+        const ink=shade>r*.55?0x284525:shade>0?(autumn?0x787126:0x417633):
+          shade>-r*.65?(autumn?0xabb137:0x7baa3e):(autumn?0xe9ca46:0xbadd58);
+        tile.set(a+dx,b+dy,ink);
+      }
+      if(sapling)continue;
+      if(autumn&&!cut || season==='blossom')for(const dir of [-1,1]){
+        const cx=a+dir*3,cy=b+dir-1;
+        tile.fillRect(cx-1,cy,3,3,autumn?0xa6222b:0xf1a0a4);
+        tile.fillRect(cx-1,cy,2,2,autumn?0xff4c34:0xffefd5);tile.set(cx-1,cy,0xfff5c6);
+      }
+    }
+  }
+  return tile;
+}
+export function acreage(k:keyof typeof seedHeads|'apples',season:Season,cut:boolean,variant:number,sapling=false) {
   const tile=new PixelBuffer(64,32+CROP_UP);
   tile.blit(tilledTile(season),0,CROP_UP);
+  if(k==='apples')return orchard(tile,season,cut,variant,sapling);
   if(season==='snow') return tile;
   const ripe=season==='harvest', young=season==='blossom', leaf=ripe?seedHeads[k][1]:0x77b53a;
   const broad=k==='turnips'||k==='peas';

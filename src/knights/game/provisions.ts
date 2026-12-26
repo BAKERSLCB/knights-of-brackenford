@@ -80,10 +80,12 @@ export function servePeas(g: Game,rider: string): FarmAction<Game> {
 }
 
 export function bakeDish(g: Game): FarmAction<Game> {
-  const b=readyFood(g,'yard');
-  if (!b || !['hens','ducks','bees'].includes(b.kind) || feastHeld(g)) return noOrder('Needs eggs or honey, and a feast still to hold');
+  if(g.farm.dish)return noOrder('One special dish per feast');
+  const where=readyFood(g,'strip')?.kind==='apples'?'strip':'yard';
+  const b=readyFood(g,where);
+  if (!b || !['hens','ducks','bees','apples'].includes(b.kind) || feastHeld(g)) return noOrder('Needs apples, eggs or honey, and a feast still to hold');
   const name=FOOD[b.kind].food;
-  return useBatch(g,'yard',`${name} ready for one guest at the feast`,{dish:{name}});
+  return useBatch(g,where,`${name} ready for one guest at the feast`,{dish:{name}});
 }
 export function serveGuest(g: Game,id: string): FarmAction<Game> {
   const dish=g.farm.dish;

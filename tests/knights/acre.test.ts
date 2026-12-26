@@ -34,6 +34,15 @@ describe('the acre and the stud from a new save',()=>{
     expect(market.beaten).toBeLessThanOrEqual(market.rematches);
     expect(market.paid).toBeGreaterThanOrEqual(0);
   });
+  it('tracks recurring orders and family shares without counting delivery as a ride',()=>{
+    const r=career(27,8,'orchard');
+    expect(r.orchards).toBe(1);
+    expect(r.orders).toBeGreaterThan(0);
+    expect(r.riding).toBeLessThanOrEqual(r.orders);
+    expect(r.family).toBeLessThanOrEqual(r.riding);
+    expect(r.pieRevenue).toBeGreaterThanOrEqual(8*r.orders+4*r.riding+4*r.family);
+    expect(r.pieRevenue).toBeLessThanOrEqual(8*r.orders+16*r.riding+4*r.family);
+  });
   it('can sow and choose parents from an ordinary starting purse with no extra buildings',()=>{
     const r=career(27,4,'stud');
     expect(r.sown).toBeGreaterThan(0);

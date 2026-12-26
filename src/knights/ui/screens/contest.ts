@@ -4,6 +4,7 @@ import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
 import { asSeen, callIn, doJob, finish, isOver, leaveThemToIt, nextJoust, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { pieNotice } from '../../game/pieStall';
 import { resultNote } from '../../game/road';
 import { openContest } from '../../contest/screen';
 import { knightIn, turnOf, weeksHurt } from '../../house';
@@ -253,9 +254,11 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
+    const pies=pieNotice(game,c.offer.id);
     const { house } = game, best = r.finishes[0]!, { asHouse: team, riders } = COMPETITION_NUMBERS[r.competition], jousting = sportFor(r.competition) === 'joust';
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
+      ...(pies?[el('p',{text:pies})]:[]),
       ...r.finishes.map((f) => {
         const k = knightIn(house, f.knightId)!, gain = resultNote(game, c, k.id), rode = r.record[k.id]!, hurt = afterBaths(game.keep, weeksHurt(house.diary.lines, [k.id]));
         return el('div', { class: 'kh-who' }, face(withReaction(asSeen(game, k), f.place === 1 ? 'victory' : 'defeat'), house.colours, 72), el('div', {}, el('h2', { text: team ? k.name : `${k.name}: ${f.for}` }),

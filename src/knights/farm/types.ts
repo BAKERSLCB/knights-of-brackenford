@@ -1,6 +1,6 @@
 // One optional strip and one yard. Every harvest has a single destination and a receipt.
-export const CROPS = ['wheat','barley','oats','turnips','peas','hay'] as const;
-export const STOCK = ['ducks','cattle','hens','bees','sheep'] as const;
+export const CROPS = ['wheat','barley','oats','turnips','peas','hay','apples'] as const;
+export const STOCK = ['ducks','cattle','hens','bees','sheep','pigs'] as const;
 export type Crop = (typeof CROPS)[number];
 export type Stock = (typeof STOCK)[number];
 export type Produce = Crop | Stock;
@@ -15,7 +15,32 @@ export interface Batch {
   /** Only one of these. Cooking, trade, or storing the same batch twice is impossible. */
   used?: string;
 }
+export interface PieReceipt {
+  total:number;
+  wins:number;
+  rider?:string;
+  /** The orchard horse or a direct descendant that took the field. */
+  horse?:string;
+}
+export interface PieStall {
+  season:number;
+  week:number;
+  title:string;
+  event:string;
+  receipt?:PieReceipt;
+}
+export interface Orchard {
+  planted:number;
+  /** The horse's identity and name on the day the trees went in. */
+  horse?:string;
+  name?:string;
+  /** Only the current order or most recent sale is kept. */
+  stall?:PieStall;
+}
 export interface Farm {
+  orchard?:Orchard;
+  /** One basket reserved until the pork is due. */
+  fruit?:true;
   strip?: Batch;
   yard?: Batch;
   preserves: number;

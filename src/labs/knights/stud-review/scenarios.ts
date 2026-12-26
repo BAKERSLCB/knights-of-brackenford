@@ -23,6 +23,7 @@ export const STORIES=[
   {id:'bid',title:'The price of Bucket',tip:'Take 100 crowns from Lastlight Ruby for a champion, or keep your stallion. If he goes, look for him at the Duke’s Garden Party.'},
   {id:'table',title:'The Open Table',tip:'The fair let everyone in free. There is one egg pie left. Can a friendship at supper bring a patron next spring?'},
   {id:'stride',title:'What Pickle learnt',tip:'Watch Torra’s winning ride. Replay one pass with and without Pace, then follow Pickle back to her sire.'},
+  {id:'orchard',title:'Bucket’s Orchard',tip:'Plant an apple tree for a horse. Raise his daughter, bake the first pies and take her to the Immovable Cup.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -110,8 +111,9 @@ export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):
   g=goTo(must(G.saveFoalOats(must(G.teachGround(g,'balance')))),22);
   g=goTo(must(G.firstSaddle(g,'torra')),25);
   const grown=latest(g)!;
-  if (id==='lines') {
+  if (id==='lines' || id==='orchard') {
     const paired=grown.sex==='stallion'?G.bookCover(g,'visitor-willow',grown.id):G.bookCover(g,grown.id,'visitor-finch');
+    if (id==='orchard') return must(paired);
     g=goTo(must(G.sowCrop(must(paired),'oats')),28);
     g=goTo(must(G.handleFoal(g,'torra')),31);
     g=goTo(must(G.saveFoalOats(must(G.teachGround(g,'pace')))),32);
@@ -153,7 +155,12 @@ export function guide(id:Story,g:Game):Stop {
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
   const workshop=id==='tack'||id==='iron'||id==='ash';
-  const warning=id==='table' && turnOf(g.house)===34 && !G.feastHeld(g)?'The egg pie will go to waste. Skip the feast?':
+  const baskets=id==='orchard'&&g.farm.fruit;
+  const warning=id==='orchard'&&G.readyFood(g,'strip')?.kind==='apples'?'The apples will dry into two meals. There will be no pork pies.':
+    baskets&&G.readyFood(g,'yard')?'The kitchen will store four meals. No pies will go to the tournament.':
+    id==='orchard'&&g.house.season===4&&G.inBlossom(g)&&g.farm.strip?.kind==='apples'&&!g.farm.yard?'No pigs in the yard. The apples can still go to supper or into the winter store.':
+    id==='orchard'&&target.screen==='entry'?'This will skip the tournament. The stall will earn 8 crowns for delivery.':
+    id==='table' && turnOf(g.house)===34 && !G.feastHeld(g)?'The egg pie will go to waste. Skip the feast?':
     id==='bid' && turnOf(g.house)===34 && !g.competitions.ridden.some(o=>o.offer.competition==='garden') && target.screen==='entry'?
     'This will skip the tournament. Enter Aldous to ride against Robin and Bucket first.':
     id==='race' && turnOf(g.house)===11 && !g.competitions.ridden.length?'Everyone will rest. The other houses still ride. Skip both events?':
@@ -189,6 +196,38 @@ function station(id:Story,g:Game):Stop {
   const page=(title:string,text:string,screen:string,about?:string,next?:number,step?:string):Stop=>
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
+  if(id==='orchard'){
+    const tree=g.farm.orchard, sales=tree?.stall, harvest=g.farm.strip?.kind==='apples', pigs=g.farm.yard?.kind==='pigs';
+    if(turn<28)return page('A name on the gate',tree?
+      `${G.orchardName(tree)} will fruit next year. The foal is due at the end of week 3.`:
+      'Choose Apples. Plant an orchard for Bucket. No oats for the first saddle this year.','farm','strip|orchard',28,'First lead');
+    if(turn<31)return page('The orchard foal','Lead the foal with Torra. Look in the Field to see the saplings.','stud','foal',31,'Groundwork');
+    if(turn<37)return page('A year to grow',f?.ground?
+      'The foal will grow up at the end of week 12. With no oats you can teach a lesson in the new year.':
+      'Choose groundwork. The saplings give no apples yet.','stud','foal',37,'First fruit');
+    if(turn<43)return page('The first crop',harvest?
+      pigs?'Both orders taken. Check the growing trees and pigs.':'Choose Pigs for a pie stall or raise something else.':
+      tree?'Choose Pick apples for free. Then stock the yard with pigs.':'No orchard yet. Plant apples for next year or try another crop.',
+      'farm',harvest?'yard|orchard':'strip|orchard',43,'Harvest');
+    if(turn<45)return page('One basket',g.farm.fruit?'The apples will keep until the pork arrives.':harvest&&pigs?
+      'Choose Save for pork pies. Or dry two meals or bake a tart for a feast guest.':'Use your field batch or let the kitchen store it.',
+      'farm','kitchen',45,'Pie day');
+    if(turn===45&&!sales)return page('The travelling stall',g.farm.fruit&&G.readyFood(g,'yard')?
+      'Book the Immovable Cup in week 11. It costs four winter meals to bake the pies. Or keep the food.':'Unused food goes to the winter store.',
+      'farm','kitchen',46,'Snow');
+    if(sales&&!sales.receipt){
+      const when=12*(sales.season-1)+sales.week;
+      if(turn<when)return page('Pies on the road',`The stall is going to ${sales.title}. Check the winter shortfall before you leave.`,
+        'farm','kitchen',when,'Fair day');
+      if(turn===when && G.onThisWeek(g).some(e=>e.id===sales.event)){
+        const mount=horse&&G.entryFromYard(g,horse.id,'torra',sales.event);
+        return page('The family share',mount?`Enter Torra on ${horse.name} for the family share. Or stay home for the delivery fee.`:
+          'Choose a rider and a horse. Staying home brings the delivery fee.','entry',sales.event+(mount?`|torra|${horse!.id}`:''),turn+1,'Stay home');
+      }
+    }
+    return page('An orchard in the family',G.pieNotice(g)??'Check your winter meals. Next spring the orchard can give free fruit.',
+      tree?.horse?'stud':'farm',tree?.horse?'line|'+tree.horse:'winter');
+  }
   if(id==='stride') {
     const pick=g.stud.pages.find(p=>p.proof);
     return page('What Pickle learnt','Try With and without Pace. Watch Mabel’s lance on the right. The score changes by a point. Pickle’s first cup is below.', 'stud',pick?'results|'+pick.id:'lines');

@@ -1,6 +1,8 @@
 import type { Produce } from './types';
 
 export const FOOD = {
+  apples: { name:'Apples', food:'Apple tart', stored:'Dried apples', note:'Plant an orchard for next year. Later, pick apples for a tart, dried fruit or the pork pie stall.' },
+  pigs: { name:'Pigs', food:'Pork pies', stored:'Salt pork', note:'Keep a piglet, store pork for winter or pair the pork with apples to supply one knockout joust.' },
   hay: { name:'Meadow hay', food:'Winter hay', stored:'Hayloft', note:'Feed a calf or lamb without giving up the harvest, or rest a tired horse. No food for people.' },
   sheep: { name:'Sheep', food:'First fleece', stored:'Salt mutton', note:'Fit a foal with a wool pad, keep a lamb or store mutton. The Sallows’ wool wagon carries on.' },
   wheat: { name:'Wheat', food:'Ford loaves', stored:'Flour', note:'Mill loaves for a letter from the road, or sell the batch to the horse dealer.' },

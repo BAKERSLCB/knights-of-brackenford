@@ -14,6 +14,7 @@ import {
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
 import { isComparisons, isLastPass } from '../tourney/lastPass';
+import { payPies } from './pieStall';
 import { keepFilms } from './cup';
 import { delivery, finishOrder } from './workshop';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
@@ -241,8 +242,8 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   for (const [who, ways] of Object.entries(result.ways)) if (!c.mine.includes(who)) rivalWays[who] = addWays(rivalWays[who] ?? {}, ways);
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
-  const remembered=keepFilms(game,home,c,(r,i)=>riderIn(game,c,r,i));
-  const over = with_({ ...remembered, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
+  const remembered=payPies(keepFilms(game,home,c,(r,i)=>riderIn(game,c,r,i)),c);
+  const over = with_({ ...remembered, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, remembered.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
   return { result, bill, horses, news: [...paid.news, ...news], game: rememberResult(afterLoss(afterThem(over, c),c), c, result) };
 }
 

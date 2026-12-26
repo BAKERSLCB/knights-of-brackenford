@@ -22,9 +22,10 @@ export function acreAt(g:Game) {
     const x=gx+i,y=gy+h-2;
     if(isTilled(x,y)&&!isHome(plot,x,y)&&!isTrodden(plot,x,y)) tiles.push({gx:x,gy:y});
   }
-  const key=[plot,kind,season,cut,batch.mill].join('/');
+  const sapling=kind==='apples'&&g.farm.orchard?.planted===g.house.season;
+  const key=[plot,kind,season,cut,batch.mill,sapling].join('/');
   return {plot,kind,tiles,cut,key,gx:gx+(plot?1.85:.5),gy:gy+h-.48,
-    paint:(variant:number)=>acreage(kind,season,cut,variant)};
+    paint:(variant:number)=>acreage(kind,season,cut,variant,sapling)};
 }
 
 export function animalsAt(g:Game) {

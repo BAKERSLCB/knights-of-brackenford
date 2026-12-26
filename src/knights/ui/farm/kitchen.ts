@@ -2,7 +2,7 @@
 import { isHorse, thingIn } from '../../armoury';
 import { FARM, FOOD, type Batch, type FarmAction, type Source } from '../../farm';
 import {
-  bakeDish, fitPad, hayFor, entryFromYard, firstHelping, homeThisWeek, inBlossom, isOpen, keepFood, keepYoung, mail,
+  bakeDish, bakePies, holdApples, orchardName, pieFairs, pieNotice, fitPad, hayFor, entryFromYard, firstHelping, homeThisWeek, inBlossom, isOpen, keepFood, keepYoung, mail,
   millQuote, onThisWeek, packOats, packsSpares, pieTargets, readyFood, roadMeal, saveFoalOats, sellFlour,
   serveBarley, servePeas, servePie, youngster, type Game,
 } from '../../game';
@@ -39,7 +39,8 @@ function loft(c:Counter,alongside=false) {
 function portion(c: Counter,b: Batch,where: Source) {
   const g=c.desk.game(), kind=b.kind, f=FOOD[kind];
   const dish=card(lot(kind,`${b.maker} · through W${FARM[where].last}`,b.mill?'Miller’s sack':f.food),
-    text(b.mill?'One sack. Bake, mill for porridge, pack for the tent, sell or keep it.':f.note));
+    text(b.mill?'One sack. Bake, mill for porridge, pack for the tent, sell or keep it.':
+      kind==='apples'?'First, choose who gets the apples. A pie stall at a tournament needs pigs in the yard too.':f.note));
   if(kind==='hay') return [div('grid',dish,card(label('One bale'),title('Feed the animals'),
     text('After mowing, use the loft to rest a horse now or to keep a lamb or calf in week 9. Any uncut hay is mown after week 8.')),
     paper(label('The hayloft'),outlook(g),job(c,{title:'Mow the meadow',food:'hay',terms:'Keep one bale through week 12. Hay feeds animals only.',act:g=>keepFood(g,'strip')}))),forecastBar(c)];
@@ -64,6 +65,26 @@ function portion(c: Counter,b: Batch,where: Source) {
     work.append(choose(name,who.id,eligible,id=>{c.rider=id;c.show('kitchen');}));
     add(`${name} · ${who.text}`,desc,g=>act(g,who.id));
   };
+  if(kind==='apples') {
+    if(g.farm.yard?.kind==='pigs')work.append(job(c,{
+      title:'Save for pork pies',food:'apples',terms:'Keep the whole basket until week 9. Send the pies to one upcoming knockout joust in that week.',
+      choice:'The basket can still feed two people. It dries automatically at the end of week 9 if you do not bake.',
+      act:holdApples}));
+    else work.append(soft('Keeping pigs in the same year opens the pie stall.'));
+    add('Bake apple tart','One guest at the feast gets +1. The spread still costs crowns. The tart takes the place of any other special dish.',bakeDish);
+  }
+  if(kind==='pigs'&&g.farm.fruit){
+    const name=orchardName(g.farm.orchard), horse=g.farm.orchard?.name;
+    dish.append(label(name),text('One basket and one pig. Choose the day. Only your best seller counts.'));
+    for(const o of pieFairs(g)){
+      const title=textOf(o).title;
+      work.append(job(c,{title:`W${o.week} · ${title}`,food:'pigs',
+        terms:`${name} supplies ${title} even if you stay home. Delivery pays 8 crowns. Add 4 for entering and 4 per win, up to three wins.${horse?` Ride ${horse} or a direct offspring for 4 more.`:''} Take the best single rider’s total. Entry is separate.`,
+        choice:'Gives up 4 winter meals. No dried fruit, salt pork or piglet for next year.',
+        act:day=>bakePies(day,o.id)}));
+    }
+    hold.append(soft('The apples also dry into two meals if no pies are made.'));
+  }
   if (kind==='turnips') toRider('Serve pie','Nan directs her usual pie to the chosen tired knight if still home. Otherwise the weariest gets it.',servePie,pieTargets(g).map(k=>k.id));
   if (kind==='barley' || b.mill) toRider('Serve porridge','The next two lessons this knight earns today go towards Melee, up to the limit. Unused help expires at week’s end.',serveBarley,g.house.knights.map(k=>k.id));
   if (kind==='peas') toRider('Serve pudding',`Recover up to ${FARM.puddingRest} extra fatigue if the returning knight finishes a visit to the mess this week.`,servePeas,homeThisWeek(g).flatMap(n=>n.party.map(k=>k.id)));
@@ -124,6 +145,13 @@ export function kitchen(c: Counter) {
     if (b) return g.farm.hay?portion(c,b,w):[status,...portion(c,b,w)];
   }
   const spot=paper(label('Ready to serve'),title('The kitchen'));
+  const orchard=g.farm.orchard, stall=orchard?.stall;
+  if(g.farm.fruit)spot.append(text('Apples held for pork pies. Use in week 9 or they will dry into two meals.'));
+  if(stall){
+    spot.append(label(`S${stall.season} · W${stall.week} · ${stall.title}`),text(pieNotice(g)!));
+    if(!stall.receipt)spot.append(press(stall.week===g.house.week?'Enter the joust':'Calendar',
+      ()=>stall.week===g.house.week?c.desk.go('entry',stall.event):c.desk.go('calendar')));
+  }
   if (cakes) {
     const horse=thingIn(g.armoury,cakes.horse), k=knightIn(g.house,cakes.rider);
     spot.append(text(`Tent oatcakes · ${k?.name ?? 'rider away'} & ${horse?.horse?.name ?? 'horse away'}`));
@@ -132,7 +160,7 @@ export function kitchen(c: Counter) {
   }
   if (dish) spot.append(text(`${dish.name} · choose a guest at the table`),press('Go to feast',()=>c.desk.go('feast'),isOpen(g,'feast')?null:'Opens week 11',true));
   if (foalOats && young) spot.append(text(`First saddle for ${young.name} in weeks 10–12.`),press('Foaling yard',()=>c.desk.go('stud','foal'),null,true));
-  if (!(cakes || dish || foalOats)) spot.append(soft('Ordinary meals carry on. Serve an extra dish from the field in weeks 7–8 or from the yard in week 9.'));
+  if (!(cakes || dish || foalOats || g.farm.fruit || stall)) spot.append(soft('Ordinary meals carry on. Serve an extra dish from the field in weeks 7–8 or from the yard in week 9.'));
   const ledger=(where:Source) => {
     const b=g.farm[where];
     return card(label(where==='strip'?'Field':'Yard'),

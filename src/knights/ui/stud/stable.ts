@@ -11,6 +11,7 @@ import { face } from '../faces';
 import { toned } from '../parts';
 import { plural } from '../words';
 import { pedigree } from './nursery';
+import { orchardName, pieNotice } from '../../game/pieStall';
 import { date, honours, resultsView } from './results';
 import { guestBook } from './planner';
 import { birth, card, choose, cut, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, tiny, title, today, who, type Book } from './parts';
@@ -129,6 +130,12 @@ export function linesView(b: Book): HTMLElement[] {
     portrait(b,p),soft(`${birth(p)}${p.born ? ' · born ' + date(p.born) : ''}`),pedigree(g,p),soft(HABITS[p.habit]));
   if (p.invitation) subject.append(text(originOf(p.invitation)),soft(`Met in ${date(p.invitation.turn)}. This horse belongs to the other house.`));
   const descendants = card(label('Offspring'),...(children.length ? children.map(c=>branch(c,`Born ${date(c.born!)}`)):[title('No grown foals'),soft('Children appear here when they take a stall.')]));
+  const tree=g.farm.orchard;
+  if(tree?.horse===p.id) {
+    const word=pieNotice(g);
+    descendants.append(cut(),label(orchardName(tree)),text(`Planted in season ${tree.planted}.${word?' '+word:''}`),
+      press('Visit orchard',()=>b.desk.go('farm','strip')));
+  }
   const prize=honours(pages,p);
   if(prize) descendants.append(cut(),prize);
   subject.classList.add('sb-branch'); descendants.classList.add('sb-branch');
