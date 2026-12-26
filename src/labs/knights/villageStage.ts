@@ -238,6 +238,14 @@ export class VillageStage {
   }
   /** Back to the start: the keep at the top, the crossroads in the middle. */
   home(): void { this.zoomStep = 0; this.refit(); this.at = this.clamped({ x: HOME.x + 100, y: HOME.y + 215 }); this.glide = null; }
+  /** Go straight to a small resident that was picked in a book. */
+  visit(gx:number,gy:number):void {
+    this.zoomStep=Math.ceil(2*this.box.dpr)-Math.round(this.box.dpr);
+    this.refit();
+    const p=gridToScreen(gx,gy);
+    this.at=this.clamped({x:p.x,y:p.y-12});
+    this.glide=null;
+  }
   /** How much of the right-hand side a panel covers, in CSS pixels. */
   cover(css: number): void { if (css !== this.covered) { this.covered = css; this.glide = this.clamped(this.glide ?? this.at); } }
   /** Bring a tile into the clear part of the view if it is outside it. */

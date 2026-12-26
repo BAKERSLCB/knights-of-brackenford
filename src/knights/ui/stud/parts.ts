@@ -1,4 +1,5 @@
 import { stallArt, type Badge, type Coat } from '../../../art/knights';
+import { foalPose } from './paddock';
 import { foalInStall, type YoungPose } from '../../../art/knights/foal';
 import { dressed as patterned } from '../../../art/knights/arms';
 import { el } from '../../../ui/dom';
@@ -82,8 +83,7 @@ export function images(g: Game) {
   return {
     stall(p: Page) {
       const { coat } = p, step = thingIn(g.armoury,p.id)?.step ?? 0;
-      const young:YoungPose|undefined=p.id.startsWith('foal-') ? {coat,goose:p.habit==='goose',saddle:p.lessons.length>0,
-        age:g.stud.plan || !g.brings.foal?0:g.house.week>=10 || g.house.week<=3?2:g.house.week>=7?1:0} : undefined;
+      const young=foalPose(g,p);
       const start = frame(coat,step,0,young);
       const canvas = el('canvas',{ class:'sb-avatar',attrs:{ width:String(start.width),height:String(start.height),'aria-hidden':'true' } });
       canvas.getContext('2d')?.drawImage(start,0,0);

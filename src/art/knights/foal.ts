@@ -11,16 +11,18 @@ import { keepsakeArt } from './village/keepsakes';
 
 export type Age=0|1|2;
 export interface YoungPose {coat:Coat;age:Age;goose?:boolean;saddle?:boolean}
-export function foalFrame(coat:Coat,age:Age,frame:number,saddle?:Livery):PixelBuffer {
+export function foalFrame(coat:Coat,age:Age,frame:number,saddle?:Livery,walking=false):PixelBuffer {
   const {w,h}=STALL_ART, b=new Brush(w,h,41,66);
   const {hide,mane,sock}=COATS[coat], far=dim(hide);
   const phase=(frame%8)*Math.PI/4, pocket=Math.cos(phase), flick=Math.sin(phase);
   const rump=-8-age*1.8, chest=7+age*1.9, back=-23-age*1.25, width=6.4+age*1.35;
   function leg(x:number,hind:boolean,distant:boolean) {
     const r=distant?far:hide, spread=distant?2.6:-2.1;
-    const z=distant?-2:0, shift=hind && age===0?spread*.5:0;
-    const hoof=x+spread+shift;
-    const knee:Vec=[hoof+(hind?-2:0),-10+z];
+    const stride=phase+(hind?Math.PI:0)+(distant?Math.PI:0);
+    const lift=walking?Math.max(0,Math.sin(stride))*3.4:0;
+    const z=(distant?-2:0)-lift, shift=hind && age===0?spread*.5:0;
+    const hoof=x+spread+shift+(walking?Math.cos(stride)*4:0);
+    const knee:Vec=[hoof+(hind?-2:0)+lift*(hind?-.5:.5),-10+z];
     const base:Vec=[hoof,-2.2+z];
     b.limb(r,[x+(distant?1:-1),back],knee,3.45+age*.6,1.55+age*.2);
     b.limb(sock?(distant?dim(COATS.white.hide):COATS.white.hide):r,knee,base,1.5+age*.25,1.35+age*.2);

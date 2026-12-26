@@ -2,11 +2,12 @@
 // friend, and home when the light goes. New people come up the west road with everything they own, and wait below the keep.
 // It is only for show. Nothing here touches the game, so it doesn't matter whether anybody watches.
 import {
-  BARN, building, cartloadArt, CART_FRAMES, cowArt, duckArt, duskAt, figureFrame, HOMESTEADS, horseFrame, isTilled, isHome, isTrodden, plotAt, PLOTS, seasonOf, sheepArt, VILLAGE_H, VILLAGE_ROADS, VILLAGE_W, villagerArt, VILLAGER_CLIPS,
-  type BuildingId, type Coat, type HouseId, type PlotId, type VillagerAct,
+  BARN, building, keepsakeArt, cartloadArt, CART_FRAMES, cowArt, duckArt, duskAt, figureFrame, HOMESTEADS, horseFrame, isTilled, isHome, isTrodden, plotAt, PLOTS, seasonOf, sheepArt, VILLAGE_H, VILLAGE_ROADS, VILLAGE_W, villagerArt, VILLAGER_CLIPS,
+  type BuildingId, type HouseId, type PlotId, type VillagerAct,
 } from '../../art/knights';
 import { noise2, type PixelBuffer } from '../../art/pixel';
-import { reduce } from '../../labs/art/chibi/scale';
+import { atGrass, FOAL, foalPixels } from './stud/paddock';
+import { isCalm } from './motion';
 import { toCanvas } from '../../labs/knights/canvas';
 import { frameAt, standing } from '../../labs/knights/villageCast';
 import { roam } from '../../labs/knights/villageCritters';
@@ -96,7 +97,8 @@ export class Daily {
   private land = '';
   private old: readonly OldHand[] = [];
   private colours: HouseId = 'emerald';
-  private foal: Coat | null = null;
+  private foal: ReturnType<typeof atGrass>;
+  private calm = false;
   private turn = 0;
   private dark = false;
   private snow = false;
@@ -106,7 +108,7 @@ export class Daily {
   follow(game: Game, still = false): void {
     const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game);
     this.homes = new Map(game.families.here.map(({ id }) => [id, homeOf(game, id)]));
-    this.old = oldHands(game); this.colours = game.house.colours; this.foal = game.brings.foal?.horse.coat ?? null;
+    this.old = oldHands(game); this.colours = game.house.colours; this.foal = atGrass(game); this.calm = isCalm();
     this.snow = seasonOf(game.house.week) === 'snow';
     this.survey(game);
     if (morning) { this.turn = turn; this.dark = false; }
@@ -175,8 +177,16 @@ export class Daily {
       if (image) out.push({ id: `${id}/pet`, ...pet!, image, mute: true });
     }
     for (const [id, plot] of this.homes) if (plot) out.push(...this.beasts(id, plot, ms));
-    const { foal } = this, bess = this.homes.get('harrow') ?? this.homes.get('hobb');
-    if (foal && bess) { const r = roam(ms + 900, 77, 0.9, 2600), f = r.dashing ? Math.floor(ms / 70) % 8 : frameAt('idle', ms); out.push({ id: 'harrow/foal', gx: PLOTS[bess].gx + 2.6 + r.dx * 0.6, gy: PLOTS[bess].gy + 2.9 + r.dy * 0.4, right: r.right, image: once(`foal/${foal}/${r.dashing}/${f}`, () => reduce(standing(horseFrame(foal, r.dashing ? 'walk' : 'idle', f), 'mounted'), 2)), shadow: 6, mute: true }); }
+    const { foal, colours } = this;
+    if(foal) {
+      const clock=this.calm?0:ms, r=roam(clock+900,77,0.9,2600);
+      const f=Math.floor(clock/(r.dashing?95:225))%8;
+      const {pose}=foal, gx=foal.gx+r.dx*.6, gy=foal.gy+r.dy*.4;
+      const key=`foal/${pose.coat}/${pose.age}/${pose.saddle?colours:'bare'}/${r.dashing}/${f}`;
+      out.push({id:FOAL,gx,gy,right:r.right,image:once(key,()=>foalPixels(pose,f,r.dashing,colours)),shadow:10});
+      if(pose.goose) out.push({id:'foal-goose',gx:gx+(r.right?-.72:.72),gy:gy+.45,right:r.right,
+        image:once('foal-friend/'+f,()=>keepsakeArt({id:'goose',honk:f===3})),shadow:4,mute:true,goose:true});
+    }
     this.old.forEach((o, i) => out.push(this.teacher(o, i, ms)));
     this.shown = { ms, guests: out };
     return out;

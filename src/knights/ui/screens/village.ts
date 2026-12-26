@@ -14,6 +14,7 @@ import {
 import type { Ghost } from '../../../labs/knights/villageStage';
 import { crowns, face, statIcon } from '../faces';
 import { whatTheyDo, whatTheyTeach } from '../brings';
+import { FOAL } from '../stud/paddock';
 import { Daily, homesIn, OLD } from '../daily';
 import { homecomings } from '../homecoming';
 import { moodOfThem, type Asked } from '../moods';
@@ -40,6 +41,7 @@ export interface VillageScreen {
   changed(): void;
   /** Another screen is over it. */
   cover(on: boolean): void;
+  visitFoal(): void;
 }
 type Open = { kind: 'build' } | { kind: 'building'; uid: number } | { kind: 'knight'; id: string } | { kind: 'plot'; id: PlotId } | { kind: 'family'; id: FamilyId; soul?: number } | { kind: 'old'; id: string } | null;
 
@@ -206,7 +208,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
 
   stage.onTap = ({ pick, tile }) => {
     const g = stage.ghost;
-    if (!g) { if (pick?.kind === 'guest') { if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
+    if (!g) { if (pick?.kind === 'guest') { if (pick.id===FOAL) desk.go('stud','foal'); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
     const { w, h } = building(g.id); aim(Math.round(tile.x - w / 2), Math.round(tile.y - h / 2));
   };
   stage.onDragGhost = aim;
@@ -276,5 +278,11 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
+  function visitFoal() {
+    // A save opened directly into the book may never have measured the canvas.
+    town.draw(ms+spare,real);
+    const foal=daily.guests(ms+spare).find(a=>a.id===FOAL);
+    if(foal) stage.visit(foal.gx,foal.gy);
+  }
+  return { node, frame, changed, visitFoal, cover(on) { covered = on; node.toggleAttribute('inert', on); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
 }

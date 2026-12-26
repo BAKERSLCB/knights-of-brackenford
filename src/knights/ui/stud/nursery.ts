@@ -102,6 +102,7 @@ export function nurseryView(b: Book): HTMLElement[] {
     text(roomForFoal(g)?'Keep one free at year’s end.':'No rush. The keeper waits until a stall opens.'),
     soft(p.parents?'House foal. Safe even if Bess moves away.':'Bess’s foal. Keep her settled until the handover.'),
     ...(stage==='booked'?[soft(`${plan!.fee} crowns paid · season ${Math.ceil(plan!.due/SEASON.weeks)} foal`)]:[cut(),christen(b,p)]));
+  if(stage!=='booked') subject.append(press('Visit paddock',()=>{b.desk.home('foal'); b.desk.say(`Tap ${p.name} to return to the yard.`);}));
   let action: HTMLElement;
   if (stage==='booked') {
     action = card(label('While you wait'),title('Born after week 3'),text('Handle the foal in weeks 4–6. Make time for the knight you want to ride it.'),
