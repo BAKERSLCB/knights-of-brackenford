@@ -49,9 +49,11 @@ export function rivalVisits(g:Game):Visiting[] {
     if(!books||seasonDue<season||seasonDue===season && week>STUD.blossom) continue;
     const mount=thingIn(books.gear.armoury,horse);
     if(!isHorse(mount)) continue;
-    const id=visitingId(invitation);
+    // A sale changes the stable id. It cannot change which animals are close relations.
+    const returned=g.stud.pages.find(p=>p.sale?.house===house && p.sale.horse===horse);
+    const id=returned?.id ?? visitingId(invitation);
     if(results.some(v=>v.page.id===id)) continue;
-    const page={...founder(id,mount.horse),invitation};
+    const page={...(returned ?? founder(id,mount.horse)),invitation};
     const why=seasonDue!==season ? `Visits in season ${seasonDue}, weeks 1–2 if still there` :
       whyNotUse(mount,turnOf(g.house)) ?? (horseLegs(mount)==='tired'?'This horse needs a rest':null);
     results.push({page,fee:page.sex==='mare'?STUD.dam:STUD.sire,why,from:'rival'});

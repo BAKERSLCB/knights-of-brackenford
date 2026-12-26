@@ -184,9 +184,13 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (isOver(c)) { result(c); return; }
     if (COMPETITION_NUMBERS[c.offer.competition].shape === 'contest') { play(c); return; }
     const { title } = textOf(c.offer), next = nextJoust(c)!, them = rider(c, next.right), tent = tentIn(desk.game()) !== null, talk = talkCard(desk.game());
+    const returning=desk.game().stud.pages.find(p=>p.sale && p.sale.house===them.house &&
+      p.sale.horse===kitOn(c,next.right,c.bouts.length)?.horse?.id);
+    const familiar=returning ? [el('div',{class:'kn-card kn-paper'},el('b',{text:`We raised ${returning.name}`}),
+      el('p',{text:`${them.name} rides the horse that won ${returning.best!.title.replace(/^The /,'the ')} with ${returning.best!.rider}.`}))] : [];
     node.replaceChildren(screen({
       title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: next.label })],
-      body: [...hatNews(), ...(talk ? [talk] : []), board(c)],
+      body: [...familiar, ...hatNews(), ...(talk ? [talk] : []), board(c)],
       left: [button('Let them ride without me', () => { const old = desk.game(); desk.set(leaveThemToIt(old)); hats.push(...hatStory(old, desk.game())); show(); }).node],
       right: [button(tent ? 'To the tent' : 'Ride', getReady, { kind: 'main', note: `${tent ? 'before' : 'against'} ${them.name}` }).node],
     }));
@@ -202,11 +206,18 @@ export function open(desk: Desk<Game>): OpenScreen {
       prizeGiving();
     };
     const visits=rivalVisits(game).filter(v=>v.page.invitation.turn===turnOf(game.house) && v.page.invitation.title===title);
+    const meetings=game.stud.pages.flatMap(p=>{
+      const m=p.sale?.return;
+      if(!m || m.turn!==turnOf(game.house) || m.title!==title) return [];
+      return [el('div',{class:'kn-card'},el('b',{text:`${p.name} came back`}),
+        el('p',{text:`We raised ${p.name}. ${m.rider} rode ${p.name} and ${m.won?'beat':'lost to'} ${m.against}.`}),
+        button('Family record',()=>desk.go('stud','line|'+p.id)).node)];
+    });
     const offers=visits.map(({page:p})=>el('div',{class:'kn-card'},
       el('b',{text:`${p.invitation.rider} beat ${p.invitation.beat} on ${p.name}`}),
       el('p',{text:'An invitation for next year. If the horse stays with this house, you can pair it with one of yours in weeks 1–2.'}),
       button('See '+p.name,()=>desk.go('stud','breed|'+p.id)).node));
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...offers, ...stable(horses), ...bills(bill), ...(c.bouts.length > 1 ? [board(c)] : [])],
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...meetings, ...offers, ...stable(horses), ...bills(bill), ...(c.bouts.length > 1 ? [board(c)] : [])],
       left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');

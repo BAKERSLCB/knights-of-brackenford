@@ -24,6 +24,7 @@ export interface Place {
   sure: boolean;
   compare?: boolean;
   results?: boolean;
+  dealing?: boolean;
 }
 export interface Book {
   desk: Desk<Game>;

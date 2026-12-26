@@ -19,6 +19,7 @@ export const STORIES=[
   {id:'lamb',title:'The first fleece',tip:'One bale and a lamb. Keep next year’s flock and fit the foal with a wool pad, or feed the village.'},
   {id:'snow',title:'Five more bowls',tip:'Cael needs cheese. A calf needs feeding. The Coles are on the road and snow is coming.'},
   {id:'race',title:'One place left',tip:'Corbert is ninth and exhausted. A goose, a cup or a week’s rest? See who gets the last invitation to the Grand Tourney.'},
+  {id:'bid',title:'The price of Bucket',tip:'Take 100 crowns from Lastlight Ruby for a champion, or keep your stallion. If he goes, look for him at the Duke’s Garden Party.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -110,6 +111,15 @@ export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):
     return goTo(must(G.firstSaddle(g,'torra')),37);
   }
   const listed=goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
+  if(id==='bid') {
+    const event=G.onThisWeek(listed).find(o=>o.competition==='quarterday')!;
+    g=G.toMine(must(G.enterCompetition(listed,event.id,['torra'],{torra:{horse:grown.id}})));
+    while(!G.isOver(g.competitions.running!)) {
+      if(G.tentIn(g) && !g.competitions.running!.calls.length) g=G.doJob(g,'calm');
+      g=G.toMine(G.rideCall(g,'brace').game);
+    }
+    return G.nextWeek(G.finish(g).game);
+  }
   if(id!=='regret') return listed;
   // The mare, the defeat and her continued availability all come from the played season.
   const match=G.onThisWeek(listed).find(e=>e.competition==='quarterday')!;
@@ -122,7 +132,9 @@ export function guide(id:Story,g:Game):Stop {
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
   const workshop=id==='tack'||id==='iron'||id==='ash';
-  const warning=id==='race' && turnOf(g.house)===11 && !g.competitions.ridden.length?'Everyone will rest. The other houses still ride. Skip both events?':
+  const warning=id==='bid' && turnOf(g.house)===34 && !g.competitions.ridden.some(o=>o.offer.competition==='garden') && target.screen==='entry'?
+    'This will skip the tournament. Enter Aldous to ride against Robin and Bucket first.':
+    id==='race' && turnOf(g.house)===11 && !g.competitions.ridden.length?'Everyone will rest. The other houses still ride. Skip both events?':
     id==='lamb' && G.readyFood(g,'yard')?'The flock will supply mutton. There will be no wool pad this year.':
     id==='snow' && turnOf(g.house)===21 && G.readyFood(g,'yard')?'The kitchen will store two winter meals. No cheese for Cael or calf for next year.':
     id==='snow' && g.house.week>=10 && G.larder(g).short>0?
@@ -156,6 +168,25 @@ function station(id:Story,g:Game):Stop {
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if(id==='bid' && turn<40) {
+    const winner=g.stud.pages.find(p=>p.name==='Bucket' && p.best);
+    const sale=winner?.sale;
+    if(turn===33 && !sale) return page('The price of Bucket','Review the bid from Lastlight Ruby. Selling frees a stall. Keep him to breed again this winter.','stud',winner?.id,34,'Keep him');
+    if(!sale) return page('In your colours','The ordinary pairing window is open. Try a new match or ride another season with Torra.','stud','pair');
+    if(turn===33) return page('In new colours','Robin will try the horse. Aldous can meet them at the Garden Party next week.','stud','line|'+winner.id,34,'Garden Party');
+    if(turn===34 && !g.competitions.ridden.some(o=>o.offer.competition==='garden')) {
+      const o=G.onThisWeek(g).find(o=>o.competition==='garden');
+      if(o) return page('Against Bucket','Enter Aldous. On the kit page, try hollow lances. Robin has Bucket’s lesson. Whoever wins, check the result.','entry',o.id,35,'The dealer');
+    }
+    const visitor=G.rivalVisits(g).find(v=>v.page.id===winner.id);
+    if(!visitor && !plan) return page('From our yard',sale.return?
+      'Look up the rematch on Bucket’s page. A defeat against one of their horses can earn a visit in a later season.':
+      'Bucket is with Lastlight Ruby. Open his page after a rematch to see who won.','stud','line|'+winner.id);
+    if(turn===34 && !plan) return page('A stallion returns','Lastlight Ruby offers a spring visit. Pudding is his dam. Look for an unrelated mare at next week’s fair.','stud','line|'+winner.id,35,'The dealer');
+    if(turn<37 && !plan) return page('Choose a mare','Catapult and Chestnut Dave are both mares. Compare their natural gifts. Any purchase is permanent.','armoury','dealer',37,'Blossom');
+    if(plan && turn<37) return page('Booked for spring','Your next foal is on the way.','stud','foal',37,'Blossom');
+    if(!plan && w<=2) return page('The return','Pick a mare from your own stable. The house that bought Bucket collects his fee.','stud','breed|'+winner.id);
+  }
   if(id==='race') {
     if(turn===11) return page('One place left',g.competitions.ridden.length?
       'Your points are provisional. Try another event or open the invitations once the other houses finish.':

@@ -33,7 +33,19 @@ export interface Run {
     fallen?: 'us' | 'them'; fed?: true;
   }[];
 }
+/** The other house has its own id space. The page here stays under the old id for the entire family. */
+export interface Sale {
+  house: HouseId;
+  horse: string;
+  turn: number;
+  price: number;
+  knight: string;
+  rider: string;
+  /** The first time the horse came back to ride against the house that raised it. */
+  return?: { turn: number; title: string; rider: string; against: string; won: boolean };
+}
 export interface Page {
+  sale?: Sale;
   /** How this animal came to stand for us. Kept long after the invitation closes. */
   invitation?: Invitation;
   id: string;

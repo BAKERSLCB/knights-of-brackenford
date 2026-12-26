@@ -7,19 +7,22 @@ import { gearAfter, kitsNow, watched, type Books, type Got } from '../houses';
 import { schoolRival, seeSchool } from '../houses/school';
 import { fitFor } from '../stud';
 import { kitOn, numbersOf, type Competition, type RivalHouse } from '../tourney';
+import { trialHorse, underNewColours } from './buyers';
 import { rivalHorsesDied } from './horses';
 import { houseOfRider } from './houses';
 import type { Game } from './systems';
 
 /** What the rivals ride with this week, out of what each house owns. */
-export const rivalsGeared = (game: Pick<Game, 'house' | 'houses'>, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => {
-  const gear=game.houses.books[h.house]!.gear, kits=kitsNow(gear, h.riders, turnOf(game.house));
+export const rivalsGeared = (game: Pick<Game, 'house' | 'houses'> & Partial<Pick<Game,'stud'>>, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => {
+  const gear=game.houses.books[h.house]!.gear, turn=turnOf(game.house);
+  const sales=game.stud?.pages.filter(p=>p.sale?.house===h.house) ?? [];
+  const armoury=trialHorse(gear.armoury,sales,turn,h.riders), kits=kitsNow({...gear,armoury}, h.riders, turn);
   return { ...h, riders: h.riders.map(({trained:_,...r})=>{
     const kit=kits[r.id]!, horse=kit.horse?.id;
-    const p=horse && gear.school?.pupils.find(x=>x.id===horse);
+    const p=horse && (sales.find(x=>x.sale?.horse===horse) ?? gear.school?.pupils.find(x=>x.id===horse));
     if(!p || !p.focus) return {...r,kit};
     const {edge}=fitFor(p,p.focus,r.stats,!!kit.horse?.known);
-    return {...r,kit,trained:[{horse:p.id,name:p.name,track:p.focus,edge}]};
+    return {...r,kit,trained:[{horse:horse!,name:p.name,track:p.focus,edge}]};
   }) };
 });
 
@@ -44,7 +47,7 @@ export function afterThem(game: Game, c: Competition): Game {
     books[house]={...b,purse:Math.max(0,b.purse-crowns),gear};
     died.push(...news);
   }
-  return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
+  return rivalHorsesDied(underNewColours({ ...game, houses: { ...game.houses, books } },c), c, died);
 }
 
 /** What this rider's house has bought or had made better since that turn, the latest last. Nobody would tell you which of them it is for. */

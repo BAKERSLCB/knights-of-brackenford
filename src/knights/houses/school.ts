@@ -35,7 +35,7 @@ export function schoolRival(books:Books, h:RivalHouse, turn:number, busy:Readonl
   if(purse-STUD.tuition<keep) return books;
   const choices=h.riders.flatMap(k=>{
     const t=thingIn(armoury,k.kit?.horse?.id);
-    if(busy.has(k.id)||k.legs==='spent'||!isHorse(t)||whyNotUse(t,turn)||horseLegs(t)==='tired'||
+    if(k.trained?.length||busy.has(k.id)||k.legs==='spent'||!isHorse(t)||whyNotUse(t,turn)||horseLegs(t)==='tired'||
       school.pupils.some(p=>p.id===t.id)) return [];
     const p=founder(t.id,t.horse);
     return TRACKS.map(track=>({t,k,p,track,score:fitFor(p,track,k.stats,knowsRider(t,k.id)).edge}));

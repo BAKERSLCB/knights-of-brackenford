@@ -1,3 +1,6 @@
+import { HOUSES } from '../../../art/knights/palette';
+import { bids } from '../../game/buyers';
+import { invitation, tradeDesk, traded } from './trade';
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
 import { asSeen, originOf, delivery, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
@@ -30,6 +33,8 @@ export function stableView(b: Book): HTMLElement[] {
     return [paper(label('The stalls'),title('No horse at home'),text('You can still book two visitors or see who is with the horse dealer.'),
       press('Horse dealer',()=>b.desk.go('armoury','dealer')))];
   }
+  const bid=bids(g).find(v=>v.id===t.id);
+  if(h.dealing && bid) return tradeDesk(b,bid,papers(g,t.id)!);
   const p = papers(g,t.id)!, track = h.track, lesson = SCHOOL[track], learned = p.lessons.some(l=>l.track===track);
   const known = knowsRider(t,k.id), affinity = fitFor(p,track,k.stats,known), cost = lessonFee(g);
   const story = `${birth(p)} · ${ageOf(t.horse,turn)} yrs`;
@@ -55,7 +60,7 @@ export function stableView(b: Book): HTMLElement[] {
   else if (outing) b.foot.append(press('Entry desk',()=>b.desk.go('entry',[outing.offer.id,k.id,t.id].join('|')),null,true,textOf(outing.offer).title));
   else if (!why) b.foot.append(press(learned?'Master lesson':'Teach ' + lesson.name,school,null,true,`${cost} crowns · 1 week`));
   else b.foot.append(press('Calendar',()=>b.desk.go('calendar')));
-  const rows: HTMLElement[] = [div('grid',stall,skill,partner)];
+  const rows: HTMLElement[] = [...(bid?[invitation(b,bid)]:[]),div('grid',stall,skill,partner)];
   const tack=delivery(g)?.trade==='tack';
   rows.push(div('banner',div('desc',text(tack?'Fitted tack is here. School together with reins, save it for a search or use it in a tent.':
     'A set of schooling reins can earn this pair one extra step of trust.')),
@@ -101,6 +106,8 @@ function filedHorses(g: Game): Page[] {
 }
 function whereabouts(g: Game,id: string) {
   if (thingIn(g.armoury,id)) return 'In your stable';
+  const sale=papers(g,id)?.sale;
+  if (sale) return 'Sold to '+HOUSES[sale.house].name;
   if (papers(g,id)?.invitation) return 'Rival bloodline';
   if ([...visitors,...guests].some(v=>v.id===id)) return 'Visiting stock';
   const left = g.armoury.field?.find(t=>t.id===id);
@@ -139,5 +146,6 @@ export function linesView(b: Book): HTMLElement[] {
   if (family?.ancestors.length && family.ancestors.length>2) {
     origin.append(label('Earlier generations'),...family.ancestors.slice(2).map(q=>branch(q,`Gen ${familyOf(g.stud.pages,q.id)?.generation ?? 1}`)));
   }
-  return [div('grid sb-tree',origin,subject,descendants),div('grid sb-half',wins,school),guestBook(b)];
+  const bid=bids(g).find(v=>v.id===p.id);
+  return [...(p.sale?[traded(g,p,p.sale)]:bid?[invitation(b,bid)]:[]),div('grid sb-tree',origin,subject,descendants),div('grid sb-half',wins,school),guestBook(b)];
 }

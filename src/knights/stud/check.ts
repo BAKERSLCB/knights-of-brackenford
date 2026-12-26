@@ -23,6 +23,15 @@ export function isPage(v: unknown): v is Page {
   if (!record(v) || !text(v.id) || !text(v.name) || !text(v.coat) || !Object.prototype.hasOwnProperty.call(COAT_KIND, v.coat)
     || !text(v.habit) || !Object.prototype.hasOwnProperty.call(HABITS, v.habit) || (v.sex !== 'mare' && v.sex !== 'stallion') || !track(v.gift)) return false;
   const { ability, parents, lessons, best, foster } = v;
+  if (v.sale!==undefined) {
+    const a=v.sale;
+    if(!record(a) || !isHouseId(a.house) || !text(a.horse) || !text(a.rider) || !text(a.knight) ||
+      !count(a.turn) || !count(a.price) || a.price<1 || !parents || !v.focus || !record(best) ||
+      !count(best.turn) || a.turn<=best.turn || a.turn>best.turn+T.market.forWeeks) return false;
+    const met=a.return;
+    if(met!==undefined && (!record(met) || !count(met.turn) || met.turn<a.turn ||
+      typeof met.won!=='boolean' || !text(met.title) || !text(met.rider) || !text(met.against))) return false;
+  }
   if (v.invitation!==undefined && (!invite(v.invitation) || v.id!==visitingId(v.invitation) || parents)) return false;
   if (v.id.startsWith('visiting/') && !v.invitation) return false;
   if (!record(ability) || !TRACKS.every(k => count(ability[k]) && ability[k] > 0 && ability[k] <= T.cap)
@@ -55,8 +64,14 @@ export function checkBook(v: unknown): string | null {
     !text(v.search.title) || !text(v.search.rider))) return 'The visitor’s invitation is incomplete';
   const seen = new Map<string, Page>();
   const legitimate = (p: Page) => !p.parents || (seen.get(p.parents[0])?.sex === 'mare' && seen.get(p.parents[1])?.sex === 'stallion');
+  const elsewhere=new Set<string>();
   for (const p of v.pages) {
     if (!isPage(p) || seen.has(p.id) || !legitimate(p)) return 'A page of the stud book is wrong';
+    if (p.sale) {
+      const owner=p.sale.house+'/'+p.sale.horse;
+      if(elsewhere.has(owner)) return 'Two horses were given the same stall';
+      elsewhere.add(owner);
+    }
     seen.set(p.id,p);
   }
   const p = v.plan;

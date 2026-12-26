@@ -25,6 +25,15 @@ describe('the acre and the stud from a new save',()=>{
     expect(house.early).toBe(0);
     expect(house.lessons).toBeGreaterThan(0);
   });
+  it('measures first-cup bids and real rematches without treating sales as negative farm costs',()=>{
+    const kept=career(27,6,'stud'), market=career(27,6,'market');
+    expect(kept.sales).toBe(0);
+    expect(market.sales).toBeLessThanOrEqual(market.offered);
+    expect(market.saleRevenue).toBeGreaterThanOrEqual(market.sales*100);
+    expect(market.rematches).toBeLessThanOrEqual(market.sales);
+    expect(market.beaten).toBeLessThanOrEqual(market.rematches);
+    expect(market.paid).toBeGreaterThanOrEqual(0);
+  });
   it('can sow and choose parents from an ordinary starting purse with no extra buildings',()=>{
     const r=career(27,4,'stud');
     expect(r.sown).toBeGreaterThan(0);

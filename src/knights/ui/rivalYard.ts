@@ -8,8 +8,9 @@ export const yard:RivalPart={
   house(g,h) {
     const school=g.houses.books[h.house]?.gear.school;
     const visitor=rivalVisits(g).find(v=>v.page.invitation.house===h.house);
-    if(!school?.pupils.length && !visitor) return null;
-    const lines:string[]=[];
+    const graduates=g.stud.pages.filter(p=>p.sale?.house===h.house && g.houses.books[h.house]?.gear.armoury.things.some(t=>t.id===p.sale?.horse));
+    if(!school?.pupils.length && !visitor && !graduates.length) return null;
+    const lines=graduates.map(p=>`They bought ${p.name} from us for ${p.sale!.price} crowns.`);
     if(school) for(const page of school.pupils) {
       const taught=page.lessons[0]!;
       lines.push(`${taught.name} taught ${page.name} to ${SCHOOL[taught.track].cue.toLowerCase()}.`);

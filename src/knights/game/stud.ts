@@ -4,6 +4,7 @@ import { BRINGS } from '../families';
 import { knightIn, note, SEASON, spend, turnOf, WAGES } from '../house';
 import { checkBook, cross, filed, firstLead, fitFor, founder, guests, invitations, related, STUD as T, TRACKS, visitors, type Page, type Sex, type Track } from '../stud';
 import { questDef } from '../quests';
+import { bids } from './buyers';
 import { helps } from './brings';
 import { payOwner, rivalVisits } from './visits';
 import { isOut, yardOf } from './smith';
@@ -34,6 +35,8 @@ export const stud: System<Game, 'stud'> = {
         if (!f.page?.ground && w >= T.groundwork && w < T.wean) return `Teach ${f.horse.name}`;
         if (g.farm.foalOats && f.page?.id===g.farm.foalOats && w >= T.wean) return `Saddle ${f.horse.name}`;
       }
+      const bid=bids(g)[0];
+      if (bid) return `An offer for ${bid.name}`;
       if (!f && !g.stud.plan && coveringTime(g) && rivalVisits(g).some(v=>!v.why)) return 'A rival’s horse';
       return !f && !g.stud.plan && coveringTime(g) && (w === T.winter || w === T.blossom) ? 'Book a foal' : null;
     },
@@ -170,7 +173,7 @@ export function partnerFor(g:Game,id:string):{dam:string;sire:string}|undefined 
   const p=papers(g,id);
   if(!p || !studList(g,p.sex).some(c=>c.page.id===id)) return;
   const candidates=studList(g,p.sex==='mare'?'stallion':'mare').filter(c=>
-    (!p.invitation || c.from==='home' || c.from==='field') && !related(g.stud.pages,p,c.page));
+    (!(p.invitation || p.sale) || c.from==='home' || c.from==='field') && !related(g.stud.pages,p,c.page));
   const partner=candidates.find(c=>!c.why) ?? candidates[0];
   if (!partner) return;
   return p.sex==='mare'?{dam:id,sire:partner.page.id}:{dam:partner.page.id,sire:id};
