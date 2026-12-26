@@ -55,7 +55,7 @@ async function play(page, index, persistent) {
   if (title === 'What Pickle learnt') {
     const initial = await page.evaluate(() => JSON.stringify(localStorage));
     const film = page.locator('.sb-cinema');
-    await page.getByRole('button', { name: /With and without Pace/ }).tap();
+    await page.locator('.kh-over').getByRole('button', { name: /^With and without Pace/ }).tap();
     await film.locator('.sb-score').filter({ hasText: '5–1' }).waitFor();
     assert.match(await film.innerText(), /Glance/);
     await film.getByRole('button', { name: 'Without Pace' }).tap();
