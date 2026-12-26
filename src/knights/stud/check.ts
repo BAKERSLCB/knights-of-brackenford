@@ -11,6 +11,14 @@ const count = (v: unknown): v is number => Number.isSafeInteger(v) && (v as numb
 const track = (v: unknown): boolean => TRACKS.some(k => k === v);
 const invite=(v:unknown):v is Invitation=>record(v) && isHouseId(v.house) && text(v.horse) &&
   text(v.title) && count(v.turn) && v.turn>0 && text(v.rider) && text(v.beat);
+function isRun(v:unknown):boolean {
+  return record(v) && text(v.title) && text(v.knight) && text(v.rider) && count(v.turn) && v.turn>0 &&
+    typeof v.cup==='boolean' && (v.track===undefined || track(v.track)) &&
+    (v.from===undefined || text(v.from)) && (v.to===undefined || text(v.to)) &&
+    Array.isArray(v.bouts) && v.bouts.length>0 && v.bouts.every(o=>record(o) && typeof o.label==='string' &&
+      text(o.foe) && typeof o.won==='boolean' && count(o.us) && count(o.them) &&
+      (o.fallen===undefined || o.fallen==='us' || o.fallen==='them') && (o.fed===undefined || o.fed===true));
+}
 export function isPage(v: unknown): v is Page {
   if (!record(v) || !text(v.id) || !text(v.name) || !text(v.coat) || !Object.prototype.hasOwnProperty.call(COAT_KIND, v.coat)
     || !text(v.habit) || !Object.prototype.hasOwnProperty.call(HABITS, v.habit) || (v.sex !== 'mare' && v.sex !== 'stallion') || !track(v.gift)) return false;
@@ -33,8 +41,10 @@ export function isPage(v: unknown): v is Page {
     || TRACKS.some(k => lessons.filter(l => l.track === k).length > T.perTrack)) return false;
   if (v.focus !== undefined && (!track(v.focus) || !lessons.some(l => l.track === v.focus))) return false;
   if (v.debut!==undefined && (!count(v.debut) || !v.debut || !v.starts)) return false;
+  if(v.runs!==undefined && (!Array.isArray(v.runs) || !count(v.starts) || v.runs.length>Math.min(T.remember,v.starts) ||
+      !v.runs.every(isRun) || !count(v.cups) || v.runs.filter(r=>r.cup).length>v.cups)) return false;
   return count(v.starts) && count(v.cups) && v.cups <= v.starts &&
-    (best === undefined || (record(best) && count(best.turn) && text(best.rider) && text(best.title)));
+    (best === undefined || (record(best) && count(best.turn) && text(best.rider) && text(best.title) && (best.knight===undefined || text(best.knight))));
 }
 
 /** Parents are filed before their descendants. The topological order rules out cycles, even in very old saves. */

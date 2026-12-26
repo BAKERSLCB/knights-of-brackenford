@@ -23,6 +23,7 @@ export interface Place {
   line: string;
   sure: boolean;
   compare?: boolean;
+  results?: boolean;
 }
 export interface Book {
   desk: Desk<Game>;

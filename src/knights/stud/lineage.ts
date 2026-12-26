@@ -55,3 +55,21 @@ export function familyOf(pages: readonly Page[],id: string) {
   return {generation:generations.get(id)!,descendants,ancestors,giftLine,
     starts:family.reduce((n,p)=>n+p.starts,0),wins:family.reduce((n,p)=>n+p.cups,0)};
 }
+
+/** Longest unbroken line of cup winners ending here. Book order always puts the parents first. */
+export function coloursOf(pages:readonly Page[],id:string) {
+  const lines=new Map<string,Page[]>();
+  for(const p of pages) {
+    const parents=(p.parents??[]).map(k=>lines.get(k)??[]);
+    // Break equal lengths in favour of a partnership that lasted across generations.
+    const carried=(line:Page[])=>Number(!!p.best?.knight && line[line.length-1]?.best?.knight===p.best.knight);
+    const longest=parents.sort((a,b)=>b.length-a.length || carried(b)-carried(a))[0]??[];
+    const line=p.cups?[...longest,p]:[];
+    if(p.id===id) {
+      const same=p.best?.knight && line.length>1 && line.every(h=>h.best?.knight===p.best!.knight);
+      return {line,shared:same?p.best!.rider:undefined};
+    }
+    lines.set(p.id,line);
+  }
+  return;
+}

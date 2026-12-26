@@ -4,6 +4,16 @@ export const MARKET_CSS = `
 .kn .fm-lot .fm-art { width: 72px; height: 70px; }
 .kn .fm-lot canvas { filter: drop-shadow(0 3px 0 rgba(33,22,26,.15)); }
 .kn .fm-mark { padding: 4px 9px; border-radius: 5px; color: var(--kn-mixed); background: var(--kn-paper); }
+.kn .sb-seeds { display:grid; gap: var(--kn-size-gap); }
+@media (min-width:741px) {
+  .kn .sb-market { grid-template-columns: minmax(0,1.35fr) minmax(0,1.05fr) minmax(0,1fr); }
+}
+@media (min-width:590px) {
+  .kn .sb-seeds { grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; }
+  .kn .sb-seeds .sb-tile.kn-btn { gap:5px; padding:5px; }
+  .kn .sb-seeds .sb-tile strong { font-size: var(--kn-text-body); }
+  .kn .sb-seeds .sb-tile .fm-art { width:clamp(27px,3.7vw,44px); }
+}
 .kn .fm-card { justify-content: flex-start; }
 .kn .fm-card > .kn-btn:last-child { margin-top: auto; }
 .kn .fm-shelf { display: grid; gap: var(--kn-size-gap); grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }

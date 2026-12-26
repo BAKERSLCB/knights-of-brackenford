@@ -41,7 +41,15 @@ describe('morning play routes',()=>{
     expect(fourth.house.owed).toBe(0);
     expect(G.entryFromYard(fourth,latest(fourth)!.id,'cael')?.offer.competition).toBe('quarterday');
     const family=load('lines');
-    expect(familyOf(family.stud.pages,latest(family)!.id)!.generation).toBe(3);
+    const youngest=latest(family)!;
+    expect(familyOf(family.stud.pages,youngest.id)!.generation).toBe(3);
+    const winner=family.stud.pages.find(p=>p.name==='Bucket')!;
+    expect(youngest.parents).toContain(winner.id);
+    expect(winner.cups).toBe(1);
+    expect(winner.runs?.[0]).toMatchObject({cup:true,knight:'torra'});
+    expect(youngest.focus).toBe('pace');
+    expect(guide('lines',family).next).toBe(40);
+    expect(G.entryFromYard(goTo(family,40),youngest.id,'torra')?.offer.competition).toBe('quarterday');
   });
   it('uses the chosen parents, foal name and lesson through the actual calendar and cannot jump a live contest',()=>{
     const a=load('tour'), [sire,dam]=a.armoury.things.filter(isHorse);

@@ -10,7 +10,7 @@ export const STORIES=[
   {id:'lists',title:'Quarter-Day',tip:'Take Torra and Bucket to the rail. Spend the oats in the tent or keep a winter meal.'},
   {id:'ford',title:'The Goose War',tip:'Cael needs bread at the ford. The mill has one sack. The horse dealer has nine crowns.'},
   {id:'pantry',title:'Nan’s kitchen',tip:'Choose a free first batch. See what a wet harvest would mean. Stock a yard next spring.'},
-  {id:'lines',title:'Three generations',tip:'Follow the family through the stud book. Try to find a safe next pairing.'},
+  {id:'lines',title:'Three generations',tip:'Bucket won here with Torra. Can the next generation carry the colours to another cup?'},
   {id:'career',title:'A new house',tip:'Start in week one with the ordinary purse, contracts and village. Choose your own pace.'},
   {id:'tack',title:'The saddler',tip:'Fit reins, send a pack saddle or swap saddles in a joust.'},
   {id:'iron',title:'Under siege',tip:'Commission iron for training, a siege letter or a cracked shield.'},
@@ -77,9 +77,18 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
   const grown=latest(g)!;
   if (id==='lines') {
     const paired=grown.sex==='stallion'?G.bookCover(g,'visitor-willow',grown.id):G.bookCover(g,grown.id,'visitor-finch');
-    g=goTo(must(paired),28);
-    g=goTo(must(G.handleFoal(g,'pip')),31);
-    return goTo(must(G.teachGround(g,'pace')),37);
+    g=goTo(must(G.sowCrop(must(paired),'oats')),28);
+    g=goTo(must(G.handleFoal(g,'torra')),31);
+    g=goTo(must(G.saveFoalOats(must(G.teachGround(g,'pace')))),32);
+    // Ride the parent's Quarter-Day with the same calls a player can make in the lists.
+    const event=G.onThisWeek(g).find(o=>o.competition==='quarterday')!;
+    g=G.toMine(must(G.enterCompetition(g,event.id,['torra'],{torra:{horse:grown.id}})));
+    while(!G.isOver(g.competitions.running!)) {
+      if(G.tentIn(g) && !g.competitions.running!.calls.length) g=G.doJob(g,'calm');
+      g=G.toMine(G.rideCall(g,'brace').game);
+    }
+    g=goTo(G.finish(g).game,34);
+    return goTo(must(G.firstSaddle(g,'torra')),37);
   }
   const listed=goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
   if(id!=='regret') return listed;
@@ -170,6 +179,9 @@ function station(id:Story,g:Game):Stop {
     if(turn>=49 && turn<52) return page('Carry the colours','Check the new horse’s papers. Pick Cael for a practice joust, then try a real Quarter-Day.','stud',horse?.id??'school',52,'Quarter-Day');
     if(turn===52) return ride();
   }
+  if(id==='lines' && turn<40) return page('A cup in the family',
+    `Look up Bucket’s last result, then try to win with ${horse?.name ?? 'the new horse'}. Torra knows both horses.`,'stud','lines',40,'Quarter-Day');
+  if(id==='lines' && turn===40) return ride();
   if (id==='lines' || turn>=49) return page('The family tree','Tap a parent, follow the gift and try pairing two relatives. Read the invitations below the tree.','stud','lines');
   if (turn<13 || (turn>=34 && turn<37)) {
     const next=turn<13?13:37;

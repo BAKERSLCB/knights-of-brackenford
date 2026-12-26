@@ -16,7 +16,7 @@ export const STUD = {
     steady: { pace: 2, balance: 3, nerve: 5 },
     heavy: { pace: 3, balance: 5, nerve: 2 },
   } satisfies Record<KindOf<'horse'>, Scores>,
-  lessons: 3, perTrack: 2,
+  lessons: 3, perTrack: 2, remember: 5,
   handling: 2, leadFrom: 4, groundwork: 7, wean: 10,
   tuition: 20, local: 12, effort: 18,
   /** Percentage of the call advantage. Never a percentage chance of winning the match. */

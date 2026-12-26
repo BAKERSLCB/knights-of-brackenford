@@ -18,6 +18,21 @@ export interface Invitation {
   beat: string;
 }
 export const visitingId=(v:Invitation)=>`visiting/${v.house}/${v.horse}`;
+/** One competitive outing. Only the bouts on this horse count, with the score from our side. */
+export interface Run {
+  turn: number;
+  title: string;
+  knight: string;
+  rider: string;
+  cup: boolean;
+  track?: Track;
+  from?: string;
+  to?: string;
+  bouts: readonly {
+    label: string; foe: string; won: boolean; us: number; them: number;
+    fallen?: 'us' | 'them'; fed?: true;
+  }[];
+}
 export interface Page {
   /** How this animal came to stand for us. Kept long after the invitation closes. */
   invitation?: Invitation;
@@ -47,7 +62,9 @@ export interface Page {
   starts: number;
   cups: number;
   /** Rider and event are kept as they were on the day. */
-  best?: { turn: number; rider: string; title: string };
+  best?: { turn: number; rider: string; knight?: string; title: string };
+  /** Last few events. Totals and first victory are never shortened. */
+  runs?: readonly Run[];
 }
 export interface Booking {
   due: number;

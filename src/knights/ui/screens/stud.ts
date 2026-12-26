@@ -59,7 +59,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
     desk,foot,stall:art.stall,trial,
     here:{ tab,horse,rider:bestRider(g,horse,track),track,line:horse,dam:'',sire:'',sure:false,...preset },
     show(change,top=false) {
-      b.here = { ...b.here, sure:false, ...(change.tab?{compare:false}:{}), ...change };
+      b.here = { ...b.here, sure:false, ...(change.tab?{compare:false,results:false}:{}), ...change };
       draw();
       const area = body.closest('.kn-body');
       if (top && area) area.scrollTop=0;

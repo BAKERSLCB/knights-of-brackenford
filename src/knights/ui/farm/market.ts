@@ -35,11 +35,11 @@ export function market(c: Counter,where: Source) {
   const list: readonly Produce[]=gift?['turnips','barley']:field?CROPS:STOCK;
   const before=field?(gift?'Nan’s gift':'One strip'):'One yard';
   const line=field?(gift?'Pick a free batch for the kitchen.':'The village still grows its usual grain.'):'Keep young in week 9 to stock the same yard for free next year.';
-  const aside=card(label(before),...list.map(k=>tile(pick===k,()=>{
+  const aside=card(label(before),div('seeds',...list.map(k=>tile(pick===k,()=>{
     if(field) c.crop=k as Crop; else c.animal=k as Stock;
-    c.show(where);
+    c.show(where,true);
   },sign(k),div('stack',el('strong',{text:FOOD[k].name}),
-    el('small',{text:`${last===k?'Last year · ':''}${field?saved(k):value(yardCost(g,k as Stock))}`})))));
+    el('small',{text:`${last===k?'Last · ':''}${field?(k==='hay'?'Feed':FARM.rations[k]+' meal'+(FARM.rations[k]===1?'':'s')):value(yardCost(g,k as Stock))}`}))))));
   const hero=paper(lot(pick,maker,f.name),text(f.note),cut(),label('For winter'),title(saved(pick)),
     soft(needs[pick]),...(b?[lineAbout(c,where)]:[]));
   const due=b?.mill ?? FARM[where].first;
@@ -69,5 +69,5 @@ export function market(c: Counter,where: Source) {
     ...(!mill.why?[press('Order flour',commission,null,true,value(FARM.cost))]:[soft(mill.why)]));
   if (!mill.why && field) c.foot.replaceChildren(press('Order flour',commission,null,true,value(FARM.cost)));
   if (b) return [climate(g),div('grid',hero,quote,field?slip:card(label('At the gate'),title('Keep the young'),text(line),soft('A home-raised animal takes the same yard. A new contract is always optional.'))),forecastBar(c)];
-  return [climate(g),div('grid',aside,hero,field && !open?slip:quote),forecastBar(c),...(field && !gift && open?[slip]:[])];
+  return [div('grid sb-market',aside,hero,field && !open?slip:quote),climate(g),forecastBar(c),...(field && !gift && open?[slip]:[])];
 }

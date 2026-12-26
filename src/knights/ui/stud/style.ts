@@ -4,6 +4,7 @@ export const STUD_CSS = `
 .sb-book .kn-body { background: linear-gradient(115deg, rgba(98,145,126,.12), transparent 55%), var(--kn-ink); }
 .kn .sb-body { display: grid; gap: var(--sb-gap); max-width: 1140px; margin: 0 auto; min-width: 0; }
 .kn .sb-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.12fr); gap: var(--sb-gap); align-items: stretch; }
+.kn .sb-days { grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items: start; }
 .kn .sb-half { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .kn .sb-card { display: flex; flex-direction: column; min-width: 0; gap: 7px; padding: 10px; overflow-wrap: anywhere; }
 .kn .sb-card.kn-paper { box-shadow: inset 0 0 0 3px var(--kn-panel), inset 0 0 0 4px var(--kn-line); padding: 12px 14px; }
@@ -75,6 +76,12 @@ export const STUD_CSS = `
 .kn .sb-grow { flex: 1; }
 .kn .sb-knot { padding: 3px 7px; font-size: var(--kn-text-small); font-weight: 700; color: var(--kn-gold); border-radius: 5px; border: 1px solid var(--kn-line); }
 .kn .sb-card .kn-btn.sb-active { border-color: var(--kn-gold); }
+@media (max-height: 475px) {
+  .kn .sb-days .sb-card { gap: 4px; }
+  .kn .sb-days .sb-rule { margin: 0; }
+  .kn .sb-days .sb-outcome { row-gap: 2px; }
+  .kn .sb-days .sb-history .sb-avatar { width: 70px; }
+}
 @media (min-width: 950px) and (min-height: 510px) {
   .kn.sb-book { --sb-gap: 16px; }
   .kn .sb-card { padding: 16px; gap: 12px; }
