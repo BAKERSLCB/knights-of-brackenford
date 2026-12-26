@@ -13,7 +13,7 @@ import { cut, div, label, paper, press, soft, text, title } from '../stud/parts'
 import { STUD_CSS } from '../stud/style';
 
 function today(g: Game): Leaf {
-  if (readyFood(g,'strip') || readyFood(g,'yard') || g.farm.cakes || g.farm.dish || g.farm.foalOats) return 'kitchen';
+  if (readyFood(g,'strip') || readyFood(g,'yard') || g.farm.cakes || g.farm.dish || g.farm.foalOats || g.farm.hay==='ready') return 'kitchen';
   if (firstHelping(g) && !g.farm.strip || !millQuote(g).why) return 'strip';
   if (inBlossom(g)) return !g.farm.strip?'strip':!g.farm.yard?'yard':'kitchen';
   return g.house.week>=FARM.yard.first?'winter':'strip';
@@ -55,7 +55,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
     receipt.classList.add('fm-ask');
     if (!draft.ok) { receipt.append(toned('bad',draft.message));return receipt; }
     const after=draft.game, diff=after.farm.preserves-g.farm.preserves;
-    if (use && !diff && t.food) receipt.append(toned('mixed',`Uses the batch. You give up ${meals(FARM.rations[t.food])} of ${FOOD[t.food].stored.toLowerCase()}.`));
+    if (use && !diff && t.food && FARM.rations[t.food]) receipt.append(toned('mixed',`Uses the batch. You give up ${meals(FARM.rations[t.food])} of ${FOOD[t.food].stored.toLowerCase()}.`));
     if (cost) receipt.append(soft(`Purse · ${g.house.crowns} → ${after.house.crowns} crowns`));
     receipt.append(cut(),div('grid sb-half',outlook(after),div('stack',label('Stored after this order'),title(`${larder(after).store} grain · ${after.farm.preserves} jars`))));
     return receipt;

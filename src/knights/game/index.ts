@@ -4,8 +4,8 @@ export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armo
 export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
 export { sendWithTools, toolsFor, ramOffer, answerWithRam } from './supplies';
 export { commission, delivery, directPractice, teachers, sellOrder, workDay, workOpen, workQuote, resell } from './workshop';
-export { fitReins, whyNoReins } from './school';
-export { millQuote, orderFlour, firstHelping, foodForecast, inBlossom, keepFood, keepYoung, readyFood, sellFlour, sowCrop, tendYard, whyNoOrder, yardCost, type Forecast } from './farm';
+export { fitPad, fitReins, whyNoReins } from './school';
+export { hayFor, millQuote, orderFlour, firstHelping, foodForecast, inBlossom, keepFood, keepYoung, readyFood, sellFlour, sowCrop, tendYard, whyNoOrder, yardCost, type Forecast } from './farm';
 export { practiceRide, entryFromYard, type Trial } from './trial';
 export { rideCard, schoolNote } from './riding';
 export { bakeDish, pieTargets, serveBarley, serveGuest, servePeas, servePie, packOats, roadMeal, replyWithFood } from './provisions';

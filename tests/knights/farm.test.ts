@@ -376,3 +376,70 @@ describe('the journey back',()=>{
     expect(G.nextWeek(queued).legs).toEqual(ate.legs);
   });
 });
+
+describe('meadow hay, new stock and a wool pad',()=>{
+  const spring=()=>must(G.sowCrop(start(),'hay'));
+  const dairy=()=>must(G.tendYard(spring(),'cattle'));
+  it('mows the strip and fills the loft before snow without inventing a single human meal',()=>{
+    const plants=dairy(), hay=advance(plants,6), cut=save(must(G.keepFood(hay,'strip')));
+    expect(G.hayFor(hay,'young').ok).toBe(false);
+    expect(cut.farm.preserves).toBe(0);
+    expect(cut.farm.hay).toBe('ready');
+    expect(G.foodForecast(cut)).toEqual(G.foodForecast(hay));
+    expect(G.keepFood(cut,'strip').ok).toBe(false);
+    const left=save(advance(plants,8));
+    expect(left.farm.hay).toBe('ready');
+    expect(advance(left,4).farm.hay).toBeUndefined();
+  });
+  it('keeps a calf AND the milk, exactly once, for the cost of the entire strip',()=>{
+    const g=save(advance(dairy(),8)), next=save(must(G.hayFor(g,'young')));
+    expect(next.farm.retained).toBe('cattle');
+    expect(G.readyFood(next,'yard')?.kind).toBe('cattle');
+    expect(G.keepYoung(next).ok).toBe(false);
+    expect(G.hayFor(next,'young').ok).toBe(false);
+    const fed=save(must(G.keepFood(next,'yard')));
+    expect(fed.farm.preserves).toBe(2);
+    const year=save(advance(fed,4));
+    expect(G.yardCost(year,'cattle')).toBe(0);
+    expect(G.yardCost(year,'hens')).toBe(3);
+    expect(G.hayFor(advance(must(G.tendYard(spring(),'ducks')),8),'young').ok).toBe(false);
+  });
+  it('a tired horse can recover in the yard but cannot ride that week or eat the same hay twice',()=>{
+    const g=advance(dairy(),8);
+    const animals=g.armoury.things.map(t=>t.horse?{...t,horse:{...t.horse,tired:75}}:t);
+    const tired={...g,armoury:{...g.armoury,things:animals}};
+    expect(G.hayFor(g,'thing-1').ok).toBe(false);
+    expect(G.hayFor(tired,'missing').ok).toBe(false);
+    const resting=save(must(G.hayFor(tired,'thing-1')));
+    expect(G.hayFor(resting,'thing-2').ok).toBe(false);
+    expect(G.hayFor(resting,'young').ok).toBe(false);
+    expect(G.practiceRide(resting,'thing-1','torra','pace')).toBeNull();
+    expect(G.schoolHorse(resting,'thing-1','torra','pace').ok).toBe(false);
+    const after=save(G.nextWeek(resting)), horses=after.armoury.things.filter(t=>t.horse);
+    expect(horses[1]!.horse!.tired!-horses[0]!.horse!.tired!).toBe(18);
+    expect(horses[0]!.away).toBeUndefined();
+    expect(after.farm.preserves).toBe(2);
+  });
+  it('paid sheep offer a meal, a lamb, or a single named week of work with the foal',()=>{
+    const g=advance(must(G.bookCover(start(10),'thing-2','thing-1')),3);
+    const withLamb=must(G.tendYard(g,'sheep'));
+    expect(g.house.crowns-withLamb.house.crowns).toBe(5);
+    const led=must(G.handleFoal(advance(withLamb,3),'torra'));
+    const ready=save(advance(led,5));
+    expect(G.bakeDish(ready).ok).toBe(false);
+    const pad=save(must(G.fitPad(ready,'cael')));
+    expect(G.keepYoung(pad).ok).toBe(false);
+    expect(G.fitPad(pad,'torra').ok).toBe(false);
+    expect(G.youngster(pad)?.pad?.name).toBe('Cael');
+    expect(G.schoolHorse(pad,'thing-1','pip','pace').ok).toBe(false);
+    const grown=save(advance(pad,4));
+    const t=grown.armoury.things.filter(t=>t.horse).reverse()[0]!;
+    expect(t.horse!.together!.cael).toBe(1);
+    expect(t.horse!.together!.torra).toBeGreaterThanOrEqual(2);
+    const p=G.papers(grown,t.id)!;
+    expect(p.pad).toMatchObject({maker:'Village keeper',name:'Cael',turn:21});
+    expect(p.lessons).toHaveLength(0);
+    expect(must(G.keepFood(ready,'yard')).farm.preserves).toBe(2);
+    expect(must(G.keepYoung(ready)).farm.retained).toBe('sheep');
+  });
+});

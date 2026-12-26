@@ -56,7 +56,7 @@ export type Pick = { kind: 'building'; uid: number } | { kind: 'knight'; id: str
 export type Cleared = Readonly<Partial<Record<PlotId, HouseId>>>;
 /** Somebody who isn't a knight, standing about. */
 type Response = { act: 'idle' | 'cheer' | 'wince'; frame: number; right: boolean };
-export interface Guest extends Critter { id: string; react?(act: Response['act'], frame: number): HTMLCanvasElement | undefined; /** Wants to be noticed: an arrow hangs over them. */ calls?: boolean; /** One of a family, and which. */ soul?: { family: string; n: number }; /** Taps go through. */ mute?: boolean }
+export interface Guest extends Critter { id: string; react?(act: Response['act'], frame: number): HTMLCanvasElement | undefined; /** Wants to be noticed: an arrow hangs over them. */ calls?: boolean; /** One of a family, and which. */ soul?: { family: string; n: number }; /** Taps go through. */ mute?: boolean; /** Reach in CSS pixels for small, tappable animals. */ touchRadius?:number }
 /** A building being placed or moved: where it would go and what that would mean. */
 export interface Ghost { id: BuildingId; gx: number; gy: number; moving?: number; check: Check; bonuses: readonly NewBonus[]; open: readonly Cell[] }
 
@@ -133,6 +133,7 @@ export class VillageStage {
   private covered = 0;
   private zoomStep = 0;
   private ground: HTMLCanvasElement | null = null;
+  private strip: {key:string;tiles:readonly {gx:number;gy:number}[];images:HTMLCanvasElement[]}|undefined;
   private surround: HTMLCanvasElement | null = null;
   private tiles: { grass: HTMLCanvasElement[]; dirt: HTMLCanvasElement; path: HTMLCanvasElement; tilled: HTMLCanvasElement; crops: HTMLCanvasElement[]; water: HTMLCanvasElement[]; bridge: HTMLCanvasElement; curb: Map<Side, HTMLCanvasElement>; fringe: Map<Side, HTMLCanvasElement> } | null = null;
   private readonly pictures = new Map<string, Picture>();
@@ -207,6 +208,12 @@ export class VillageStage {
     this.week = week; this.season = season; this.arranged = null;
     if (turned) { this.homes.set(this.homeList, season); this.tiles = null; this.small.clear(); this.repaint(); }
   }
+  /** The house may grow a different crop on a few already cultivated tiles. No change to walking or buildings. */
+  setStrip(next:{key:string;tiles:readonly {gx:number;gy:number}[];paint:(variant:number)=>PixelBuffer}|undefined):void {
+    if(next?.key===this.strip?.key) return;
+    this.strip=next?{key:next.key,tiles:next.tiles,images:[0,1].map(i=>toCanvas(next.paint(i)))}:undefined;
+    this.arranged=null;
+  }
   /** Clear these plots, and let the others grow over. */
   setLand(cleared: Cleared): void {
     if (PLOT_IDS.every((id) => cleared[id] === this.cleared[id])) return;
@@ -239,11 +246,11 @@ export class VillageStage {
   /** Back to the start: the keep at the top, the crossroads in the middle. */
   home(): void { this.zoomStep = 0; this.refit(); this.at = this.clamped({ x: HOME.x + 100, y: HOME.y + 215 }); this.glide = null; }
   /** Go straight to a small resident that was picked in a book. */
-  visit(gx:number,gy:number):void {
+  visit(gx:number,gy:number,above=12):void {
     this.zoomStep=Math.ceil(2*this.box.dpr)-Math.round(this.box.dpr);
     this.refit();
     const p=gridToScreen(gx,gy);
-    this.at=this.clamped({x:p.x,y:p.y-12});
+    this.at=this.clamped({x:p.x,y:p.y-above});
     this.glide=null;
   }
   /** How much of the right-hand side a panel covers, in CSS pixels. */
@@ -329,11 +336,12 @@ export class VillageStage {
       if (d < least) { best = a; least = d; }
     }
     if (best) return { kind: 'knight', id: best.id };
-    let guest: Guest | null = null; least = reach;
+    let guest: Guest | null = null; least = Infinity;
     for (const a of this.guests(this.lastMs)) {
       if (a.mute) continue;
       const p = gridToScreen(a.gx, a.gy), d = Math.hypot(p.x - x, p.y - Math.min(14, a.image.height / 2) - y);
-      if (d < least) { guest = a; least = d; }
+      const radius=a.touchRadius ? a.touchRadius*this.box.dpr/this.fit.zoom : reach;
+      if (d < radius && d < least) { guest = a; least = d; }
     }
     if (guest) return guest.soul && !guest.calls ? { kind: 'family', id: guest.soul.family, soul: guest.soul.n } : { kind: 'guest', id: guest.id };
     const uid = pickBuilding(this.stills, x, y);
@@ -360,7 +368,12 @@ export class VillageStage {
       const plot = plotAt(gx, gy), mine = plot !== null && this.cleared[plot] !== undefined;
       const lived = plot !== null && mine && this.homes.isLived(plot);
       // Barley stands up out of its tile, over the back of the one behind.
-      if (mine && isTilled(gx, gy) && !(lived && (isHome(plot, gx, gy) || isTrodden(plot, gx, gy)))) { if (lived) ctx.drawImage(crops[noise2(gx, gy, 463) < 0.45 ? 1 : 0]!, x, p.y - CROP_UP); else ctx.drawImage(tilled, x, p.y); continue; }
+      if (mine && isTilled(gx, gy) && !(lived && (isHome(plot, gx, gy) || isTrodden(plot, gx, gy)))) {
+        const row=this.strip?.tiles.some(t=>t.gx===gx && t.gy===gy) ? this.strip.images : crops;
+        if (lived) ctx.drawImage(row[noise2(gx, gy, 463) < 0.45 ? 1 : 0]!, x, p.y - CROP_UP);
+        else ctx.drawImage(tilled, x, p.y);
+        continue;
+      }
       if (!mine && isRough(gx, gy)) continue;
       if (isBridge(gx, gy)) { ctx.drawImage(water[gx % WATER_TILES]!, x, p.y); ctx.drawImage(bridge, x, p.y - BRIDGE_UP / 2); continue; }
       ctx.drawImage(kind === 'water' ? water[Math.floor(noise2(gx, gy, 412) * WATER_TILES)]! : kind === 'dirt' ? dirt : kind === 'cobble' ? path : grass[lawnVariant(gx, gy)], x, p.y);

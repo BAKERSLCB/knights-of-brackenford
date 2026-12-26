@@ -9,6 +9,8 @@ import { card, cut, div, label, paper, press, soft, tag, text, tile, title } fro
 import { available, climate, forecastBar, lineAbout, lot, outlook, saved, sign, value, type Counter } from './book';
 
 const needs: Record<Produce,string> = {
+  hay:'A bale saves the cost of next year’s lamb or calf without giving up this year’s food. Or take a horse out for a week of extra rest.',
+  sheep:'Keep a lamb for a free yard next year, feed the village or send a knight to the foal for one week.',
   wheat:'For loaves you need a working field, mill and a war letter. A visiting horse dealer will buy wheat.',
   barley:'Needs a sparring ring and a knight still learning. Only lessons earned that week can move.',
   oats:'Groundwork first for a foal. For an adult choose a tournament with a tent.',
@@ -20,7 +22,7 @@ const needs: Record<Produce,string> = {
   bees:'A feast guest gets +1 with a honey cake. You can keep a colony for next year instead.',
 };
 const keeper = (g: Game,k: Stock) => g.farm.replacement===k?'Raised here last year' :
-  (k==='ducks' && helps(g,'tull'))?'Bet Tull lends a hand':(k==='bees' && helps(g,'crabb'))?'Widow Crabb lends a hand':'Village keeper';
+  (k==='ducks' && helps(g,'tull'))?'Bet Tull lends a hand':(k==='bees' && helps(g,'crabb'))?'Widow Crabb lends a hand':(k==='sheep' && helps(g,'sallow'))?'The Sallows lend a hand':'Village keeper';
 
 export function market(c: Counter,where: Source) {
   const g=c.desk.game(), field=where==='strip', other=field?'yard':'strip';
@@ -46,11 +48,14 @@ export function market(c: Counter,where: Source) {
     ...(b?[soft(`${b.maker} · ${b.paid} crowns paid`)]:[text(line)]),...(!b && why?[toned('mixed',why)]:[]),
     ...(!b?.used?[outlook(g,FARM.rations[pick])]:[]),
     press(available(g,other),()=>c.show(other,true)));
+  if (b && (field || !b.used || g.farm.retained)) c.foot.append(press(field?'Visit field':'Visit animals',()=>{
+    c.desk.home(where);c.desk.say(field?'Tap the painted sign to visit the farm.':'Tap the animals to return to the farm.');
+  }));
   if (b) c.foot.append(press('To the kitchen',()=>c.show('kitchen',true),null,true));
   else if (open) {
-    const action=gift?'Take':field?'Sow':'Raise';
+    const action=gift?'Take':pick==='hay'?'Grow':field?'Sow':'Raise';
     c.foot.append(press(`${action} ${f.name.toLowerCase()}`,()=>c.review({
-      title:`${action} ${f.name.toLowerCase()}`,food:pick,terms:`${maker}. ${gift?'Ready now.':`Ready in week ${due}.`} Only one ${where} this year. The kitchen stores any unused batch after week ${FARM[where].last}.`,
+      title:`${action} ${f.name.toLowerCase()}`,food:pick,terms:`${maker}. ${gift?'Ready now.':`Ready in week ${due}.`} Only one ${where} this year. ${pick==='hay'?'No human food from this meadow. Unused hay goes to the loft in week 8.':`The kitchen stores any unused batch after week ${FARM[where].last}.`}`,
       act:g=>field?sowCrop(g,pick as Crop):tendYard(g,pick as Stock),after:gift?'kitchen':!g.farm[other] && inBlossom(g)?other:where,
     }),why,true,value(price)));
   } else c.foot.append(press('Kitchen',()=>c.show('kitchen',true)));

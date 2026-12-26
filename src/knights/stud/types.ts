@@ -37,6 +37,7 @@ export interface Page {
   /** Early handling and one season of work before the saddle. */
   foster?: { id: string; name: string; trait?: string };
   ground?: Track;
+  pad?: {id:string; name:string; maker:string; turn:number};
   lessons: readonly Schooling[];
   /** Riders who have already earned one step from a fitted set of reins. */
   reins?: readonly string[];

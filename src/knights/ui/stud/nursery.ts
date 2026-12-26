@@ -133,6 +133,7 @@ export function nurseryView(b: Book): HTMLElement[] {
   } else {
     action = card(label('Yard notes'),title(stage==='waiting'?'Ready to ride':stage==='lead'?'Trust earned':stage==='ground'?'Exercise chosen':'Almost ready'),
       text(leadStory(p) ?? 'The keeper handled the youngster.'),
+      ...(p.pad?[text(`Wool pad fitted by ${p.pad.name} · one step towards trust.`)]:[]),
       text(p.ground ? `${SCHOOL[p.ground].ground}. Stronger on ${SCHOOL[p.ground].cue} once schooled.` : stage==='lead'?'Choose an exercise in week 7.':'The keeper chose gentle walks.'),
       soft(stage==='waiting'?'Free a stall, then let the week turn.':'At the end of week 12 the keeper brings the youngster round.'));
   }

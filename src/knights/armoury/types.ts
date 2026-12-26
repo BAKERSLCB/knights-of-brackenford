@@ -77,7 +77,7 @@ export interface Thing<S extends ThingSlot = ThingSlot> {
   /** You told the smith to start with this one. */
   first?: true;
   /** Not here, and usable again from this turn. */
-  away?: { why: 'mending' | 'upgrading' | 'lame' | 'lent' | 'brood' | 'schooling'; until: number };
+  away?: { why: 'mending' | 'upgrading' | 'lame' | 'lent' | 'brood' | 'schooling' | 'resting'; until: number };
   /** The last turn it went to an event. */
   used?: number;
   /** The latest few, oldest first. */

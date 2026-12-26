@@ -27,6 +27,7 @@ export function isPage(v: unknown): v is Page {
   if (v.foaledAs !== undefined && !text(v.foaledAs)) return false;
   if (foster !== undefined && !(record(foster) && text(foster.id) && text(foster.name)
     && (foster.trait === undefined || text(foster.trait) && understands(v.habit as HabitId,foster.trait)))) return false;
+  if (v.pad!==undefined && (!record(v.pad)||!text(v.pad.id)||!text(v.pad.name)||!text(v.pad.maker)||!count(v.pad.turn)||!count(v.born)||v.pad.turn<v.born)) return false;
   if (v.ground !== undefined && !track(v.ground)) return false;
   if (!Array.isArray(lessons) || lessons.length > T.lessons || !lessons.every(o => record(o) && track(o.track) && count(o.turn) && text(o.rider) && text(o.name))
     || TRACKS.some(k => lessons.filter(l => l.track === k).length > T.perTrack)) return false;

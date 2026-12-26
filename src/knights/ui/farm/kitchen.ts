@@ -2,7 +2,7 @@
 import { isHorse, thingIn } from '../../armoury';
 import { FARM, FOOD, type Batch, type FarmAction, type Source } from '../../farm';
 import {
-  bakeDish, entryFromYard, firstHelping, homeThisWeek, inBlossom, isOpen, keepFood, keepYoung, mail,
+  bakeDish, fitPad, hayFor, entryFromYard, firstHelping, homeThisWeek, inBlossom, isOpen, keepFood, keepYoung, mail,
   millQuote, onThisWeek, packOats, packsSpares, pieTargets, readyFood, roadMeal, saveFoalOats, sellFlour,
   serveBarley, servePeas, servePie, youngster, type Game,
 } from '../../game';
@@ -15,10 +15,34 @@ type Dish = (g: Game,rider: string) => FarmAction<Game>;
 function job(c: Counter,t: Ticket,why: string | null=null) {
   return press(t.title,()=>c.review(t),why);
 }
+function loft(c:Counter,alongside=false) {
+  const g=c.desk.game(), {hay,retained}=g.farm;
+  if(!hay) return [];
+  const area=alongside?div('stack',label('One bale · The hayloft')):card(lot('hay','One bale','The hayloft'));
+  if(hay==='young') area.append(text(`${retained==='sheep'?'Lamb':'Calf'} fed for next year. Stock the yard for free next blossom.`));
+  else if(hay!=='ready') area.append(text(`${hay.name} rested on this hay.`));
+  else {
+    const young=readyFood(g,'yard')?.kind;
+    if(young==='cattle'||young==='sheep') {
+      const calf=young==='cattle'?'calf':'lamb';
+      area.append(job(c,{title:'Feed the '+calf,food:'hay',terms:`Stock the same yard free next year and keep this year’s harvest. No hay left for the horses.`,act:g=>hayFor(g,'young')}));
+    } else area.append(soft(g.house.week<9?'Feed a lamb or calf before using the yard harvest in week 9.':'Only a horse can use the hay now.'));
+    const horses=g.armoury.things.filter(isHorse).filter(t=>hayFor(g,t.id).ok);
+    const t=horses.find(t=>t.id===c.horse)??horses[0];
+    if(t) area.append(choose('Rest on hay',t.id,horses.map(t=>({id:t.id,text:t.horse.name})),id=>{c.horse=id;c.show('kitchen');}),
+      job(c,{title:'Rest '+t.horse.name,food:'hay',terms:`${t.horse.name} stays home this week. The bale takes off ${Math.min(t.horse.tired!,FARM.hayRest)} fatigue, plus the normal rest.`,act:g=>hayFor(g,t.id)}));
+    else if(!alongside) area.append(soft('No tired horse free at present. Keep the hay until the end of week 12.'));
+  }
+  return [area];
+}
+
 function portion(c: Counter,b: Batch,where: Source) {
   const g=c.desk.game(), kind=b.kind, f=FOOD[kind];
   const dish=card(lot(kind,`${b.maker} · through W${FARM[where].last}`,b.mill?'Miller’s sack':f.food),
     text(b.mill?'One sack. Bake, mill for porridge, pack for the tent, sell or keep it.':f.note));
+  if(kind==='hay') return [div('grid',dish,card(label('One bale'),title('Feed the animals'),
+    text('After mowing, use the loft to rest a horse now or to keep a lamb or calf in week 9. Any uncut hay is mown after week 8.')),
+    paper(label('The hayloft'),outlook(g),job(c,{title:'Mow the meadow',food:'hay',terms:'Keep one bale through week 12. Hay feeds animals only.',act:g=>keepFood(g,'strip')}))),forecastBar(c)];
   const hold=paper(label('Leave it for winter'),title(saved(kind)),outlook(g,FARM.rations[kind]),
     soft(`Stored automatically after week ${FARM[where].last}. Either way, one jar feeds one person for one week.`),
     job(c,{title:'Store now',food:kind,terms:`Set aside ${meals(FARM.rations[kind])}. Jars are opened before grain in the snow.`,
@@ -81,8 +105,13 @@ function portion(c: Counter,b: Batch,where: Source) {
     } else work.append(soft('Oatcakes need an eligible pair and a tournament with a tent. Check the week 8 draw.'));
   }
   if (where==='yard') {
-    if (kind!=='cattle') add('Cook for the feast','Save this for a seated guest. Give them +1 before ringing the bell at this season’s feast. The spread still costs crowns.',bakeDish);
-    add('Keep the young',`Stock the same yard for free next blossom. You give up this year’s food.`,keepYoung);
+    if (kind==='sheep') toRider('Fit wool pad','One knight spends the week with the foal. They start one step closer to trust when it grows up. This uses the yard’s teaching time.',fitPad,g.house.knights.map(k=>k.id));
+    if (kind==='hens'||kind==='ducks'||kind==='bees') add('Cook for the feast','Save this for a seated guest. Give them +1 before ringing the bell at this season’s feast. The spread still costs crowns.',bakeDish);
+    if (g.farm.hay) {
+      const note=dish.lastChild!;
+      dish.append(cut(),...loft(c,true),note);
+    }
+    if (!g.farm.retained) add('Keep the young',`Stock the same yard for free next blossom. You give up this year’s food.`,keepYoung);
   }
   return [div('grid',dish,work,hold),forecastBar(c)];
 }
@@ -92,7 +121,7 @@ export function kitchen(c: Counter) {
   const status=div('banner',div('desc',text(`${available(g,'strip')}   ·   ${available(g,'yard')}`)),tag(`${g.farm.preserves} in jars`));
   for(const w of ['strip','yard'] as const) {
     const b=readyFood(g,w);
-    if (b) return [status,...portion(c,b,w)];
+    if (b) return g.farm.hay?portion(c,b,w):[status,...portion(c,b,w)];
   }
   const spot=paper(label('Ready to serve'),title('The kitchen'));
   if (cakes) {
@@ -110,5 +139,5 @@ export function kitchen(c: Counter) {
       ...(b?[lot(b.kind,b.maker,FOOD[b.kind].name),lineAbout(c,where)]:[text(where==='strip' && firstHelping(g)?'Nan has a free batch today.':inBlossom(g)?'Taking orders this week.':'No batch on the way.')]),
       cut(),press(where==='strip'?'Visit field':'Visit yard',()=>c.show(where,true)));
   };
-  return [status,div('grid',ledger('strip'),ledger('yard'),spot),forecastBar(c)];
+  return [status,...loft(c),div('grid',ledger('strip'),ledger('yard'),spot),forecastBar(c)];
 }

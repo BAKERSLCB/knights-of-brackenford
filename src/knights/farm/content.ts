@@ -1,6 +1,8 @@
 import type { Produce } from './types';
 
 export const FOOD = {
+  hay: { name:'Meadow hay', food:'Winter hay', stored:'Hayloft', note:'Feed a calf or lamb without giving up the harvest, or rest a tired horse. No food for people.' },
+  sheep: { name:'Sheep', food:'First fleece', stored:'Salt mutton', note:'Fit a foal with a wool pad, keep a lamb or store mutton. The Sallows’ wool wagon carries on.' },
   wheat: { name:'Wheat', food:'Ford loaves', stored:'Flour', note:'Mill loaves for a letter from the road, or sell the batch to the horse dealer.' },
   barley: { name:'Barley', food:'Yard porridge', stored:'Pearl barley', note:'Put a knight’s next two ordinary lessons towards Melee.' },
   oats: { name:'Oats', food:'Oatcakes', stored:'Oatmeal', note:'Supply a horse between jousts or save the oats for a foal’s first saddle.' },

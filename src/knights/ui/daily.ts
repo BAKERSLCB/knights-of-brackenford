@@ -6,6 +6,9 @@ import {
   type BuildingId, type HouseId, type PlotId, type VillagerAct,
 } from '../../art/knights';
 import { noise2, type PixelBuffer } from '../../art/pixel';
+import { cropSign } from '../../art/knights/village/acre';
+import { marketArt } from '../../art/knights/village/produce';
+import { acreAt, animalsAt, FIELD, HERD, youngStock } from './farm/field';
 import { atGrass, FOAL, foalPixels } from './stud/paddock';
 import { isCalm } from './motion';
 import { toCanvas } from '../../labs/knights/canvas';
@@ -98,6 +101,8 @@ export class Daily {
   private old: readonly OldHand[] = [];
   private colours: HouseId = 'emerald';
   private foal: ReturnType<typeof atGrass>;
+  field: ReturnType<typeof acreAt>;
+  private herd: ReturnType<typeof animalsAt>;
   private calm = false;
   private turn = 0;
   private dark = false;
@@ -109,6 +114,7 @@ export class Daily {
     const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game);
     this.homes = new Map(game.families.here.map(({ id }) => [id, homeOf(game, id)]));
     this.old = oldHands(game); this.colours = game.house.colours; this.foal = atGrass(game); this.calm = isCalm();
+    this.field=acreAt(game); this.herd=animalsAt(game);
     this.snow = seasonOf(game.house.week) === 'snow';
     this.survey(game);
     if (morning) { this.turn = turn; this.dark = false; }
@@ -177,13 +183,31 @@ export class Daily {
       if (image) out.push({ id: `${id}/pet`, ...pet!, image, mute: true });
     }
     for (const [id, plot] of this.homes) if (plot) out.push(...this.beasts(id, plot, ms));
-    const { foal, colours } = this;
+    const { foal, colours, field, herd } = this;
+    if(field) {
+      const {kind,gx,gy}=field;
+      out.push({id:FIELD,gx,gy,touchRadius:22,right:true,image:once('farm/sign/'+kind,()=>cropSign(kind)),shadow:5});
+    }
+    if(herd) {
+      const {gx,gy,kind,young}=herd, clock=this.calm?0:ms;
+      const total=young || kind==='bees'?1:kind==='hens'?3:2;
+      for(let i=0;i<total;i++) {
+        const r=roam(clock+i*940,81+i,.48,2400+i*510);
+        const down=!r.dashing && Math.floor(clock/870+i*1.7)%3!==0;
+        const still=kind==='bees';
+        const image=once(`farm/${kind}/${down}/${young}`,()=>{
+          const large=kind==='sheep'?sheepArt(down):kind==='ducks'?duckArt(down):marketArt(kind);
+          return young?youngStock(large):large;
+        });
+        out.push({id:i===0?HERD:HERD+i,touchRadius:22,gx:gx+(still?0:r.dx*.55),gy:gy-.83*i+(still?0:r.dy*.55),right:still||r.right,image,shadow:young?4:7});
+      }
+    }
     if(foal) {
       const clock=this.calm?0:ms, r=roam(clock+900,77,0.9,2600);
       const f=Math.floor(clock/(r.dashing?95:225))%8;
       const {pose}=foal, gx=foal.gx+r.dx*.6, gy=foal.gy+r.dy*.4;
       const key=`foal/${pose.coat}/${pose.age}/${pose.saddle?colours:'bare'}/${r.dashing}/${f}`;
-      out.push({id:FOAL,gx,gy,right:r.right,image:once(key,()=>foalPixels(pose,f,r.dashing,colours)),shadow:10});
+      out.push({id:FOAL,gx,gy,touchRadius:22,right:r.right,image:once(key,()=>foalPixels(pose,f,r.dashing,colours)),shadow:10});
       if(pose.goose) out.push({id:'foal-goose',gx:gx+(r.right?-.72:.72),gy:gy+.45,right:r.right,
         image:once('foal-friend/'+f,()=>keepsakeArt({id:'goose',honk:f===3})),shadow:4,mute:true,goose:true});
     }

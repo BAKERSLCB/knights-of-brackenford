@@ -67,7 +67,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
         view.node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
       }).catch((error: unknown) => { console.error(error); if (!closed) { desk.home(); desk.say('That page wouldn’t open. Try it again.'); } });
     },
-    home(visit) { asked++; drop(); hush(); village.cover(false); village.changed(); if(visit==='foal') village.visitFoal(); },
+    home(visit) { asked++; drop(); hush(); village.cover(false); village.changed(); if(visit) village.visit(visit); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
     nextWeek() { stay(); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },

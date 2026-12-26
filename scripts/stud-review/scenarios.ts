@@ -189,6 +189,8 @@ function station(id:Story,g:Game):Stop {
     return page('Groundwork',oats?'Open Kitchen to reserve oats for the foal. Skip ahead to keep the food for winter.':g.farm.foalOats?'Oats set aside. A free first lesson awaits in the snow.':f?.ground?'Groundwork complete. Check your winter stores.':'Pick an exercise. The matching lesson will be stronger for life.',
       oats?'farm':'stud',oats?'kitchen':'foal',yearStart+(g.farm.yard?9:10),g.farm.yard?'Yard harvest':'First saddle');
   }
-  if(w===9 && g.farm.yard) return page('Yard harvest','Choose what to keep. An unused batch will feed the village.','farm','kitchen',yearStart+10,'First saddle');
+  if(w===9 && g.farm.yard) return page('Yard harvest',g.farm.hay==='ready' && g.farm.yard.kind==='sheep'?
+    'Feed the lamb before using the fleece. This secures next year’s flock as well as this year’s wool.':
+    'Choose what to keep. An unused batch will feed the village.','farm','kitchen',yearStart+10,g.farm.foalOats?'First saddle':'Weaning');
   return page('First saddle',g.farm.foalOats?'Give a rider a week to teach the first lesson. Used oats leave fewer meals for winter.':'Check winter food and stable space. The youngster grows up after week 12.','stud','foal',yearStart+13,yearStart===12||id==='regret'?'Graduation':'Family tree');
 }

@@ -73,7 +73,7 @@ export function teachGround(g: Game, track: Track): YardAction {
 }
 
 const schoolBusy = (g: Game, turn: number) =>
-  !!g.works.fitting || g.stud.pages.some(p => p.lessons.some(l => l.turn === turn)) || !!g.brings.foal?.page?.lessons.some(l => l.turn===turn);
+  !!g.works.fitting || g.brings.foal?.page?.pad?.turn===turn || g.stud.pages.some(p => p.lessons.some(l => l.turn === turn)) || !!g.brings.foal?.page?.lessons.some(l => l.turn===turn);
 
 export const lessonFee = (g: Game): number => yardOf(g).stables ? T.local : T.tuition;
 export function whyNoSchool(g: Game, id: string, rider: string, track: Track): string | null {
@@ -165,4 +165,20 @@ export function fitReins(g:Game,id:string,rider:string):YardAction {
   const things=g.armoury.things.map(a=>a===t?{...a,used:turn,away,horse:{...t.horse,tired:tireBy(t.horse.tired,T.effort)}}:a);
   return finishOrder({...g,house:work.house,armoury:{...g.armoury,things}},'tack',
     `Schooling reins for ${k.name} and ${t.horse.name} · one week`,{fitting:{horse:id,rider}});
+}
+
+/** A wool pad is a second introduction if the first handler is away. The keeper never creates a free lesson. */
+export function fitPad(g:Game,rider:string):YardAction {
+  const p=youngster(g), b=readyFood(g,'yard'), turn=turnOf(g.house);
+  if(!p || yardStage(g)!=='ground' || p.pad || b?.kind!=='sheep') return no('A growing foal and the first fleece are needed in week 9');
+  if(schoolBusy(g,turn)) return no('The yard is teaching another pair this week');
+  const why=riderBusy(g,rider,p);
+  if(why) return no(why);
+  const k=knightIn(g.house,rider)!, title=`Fitting a wool pad for ${p.name}`;
+  const work=duty(g.house,rider,p.id,title);
+  if(!work.ok) return work;
+  const cloth=useBatch({...g,house:work.house},'yard',`First fleece for ${p.name}`);
+  if(!cloth.ok) return cloth;
+  return inYard(cloth.game,{...p,pad:{id:rider,name:k.name,maker:b.maker,turn}},
+    `${k.name} fits ${p.name} with a wool pad. One step towards trust when the foal grows up.`);
 }

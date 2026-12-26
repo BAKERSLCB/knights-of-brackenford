@@ -3,6 +3,7 @@
 //
 // Some of it happens here as a week ends. The rest is asked for where it is used: `helps(game, 'pike')` at the smith's, and so on.
 // Either way it goes through `helps`, so a family in the barn, or one that is Grumbling, brings nothing at all.
+import { FARM } from '../farm';
 import { HOUSES, type Figure, type HouseId } from '../../art/knights';
 import { isHouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
@@ -204,6 +205,8 @@ function foaling(game: Game, turn: number, last: boolean): Game {
   // It has never been ridden, so its working life starts next week, all of it here.
   const rider = foal.page?.foster, together: Record<string,number> = {};
   if (rider && knightIn(game.house,rider.id)) together[rider.id] = STUD.handling + (rider.trait ? 1 : 0);
+  const pad=foal.page?.pad;
+  if (pad && knightIn(game.house,pad.id)) together[pad.id]=(together[pad.id]??0)+FARM.padTrust;
   for (const l of foal.page?.lessons ?? []) if (knightIn(game.house,l.rider)) together[l.rider] = (together[l.rider] ?? 0) + 1;
   const horse = { ...foal.horse, since: turn + 1, ...(Object.keys(together).length ? { together } : {}) };
   const { armoury, thing } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[coat], horse });

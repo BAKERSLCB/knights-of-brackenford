@@ -11,7 +11,7 @@ export const FOAL='harrow/foal';
 export function foalPose(g:Game,p:Page):YoungPose|undefined {
   if(!p.id.startsWith('foal-')) return;
   const stage=youngster(g)?.id===p.id ? yardStage(g):'booked';
-  return {coat:p.coat,saddle:!!p.lessons.length,goose:p.habit==='goose',
+  return {coat:p.coat,saddle:!!p.lessons.length || !!p.pad,goose:p.habit==='goose',
     age:stage==='waiting'||stage==='wean'?2:stage==='ground'?1:0};
 }
 

@@ -31,7 +31,7 @@ export interface Counter {
   review(ticket: Ticket): void;
 }
 export const meals = (n: number) => plural(n,'meal');
-export const saved = (kind: Produce) => `${FOOD[kind].stored} · ${meals(FARM.rations[kind])}`;
+export const saved = (kind: Produce) => kind==='hay' ? 'Livestock only' : `${FOOD[kind].stored} · ${meals(FARM.rations[kind])}`;
 export const value = (n: number) => n ? plural(n,'crown') : 'Free';
 export const sign = (kind: Produce) => {
   const art=toCanvas(marketArt(kind));
@@ -74,5 +74,5 @@ export function lineAbout(c: Counter,where: Source) {
   if (!b) return text('No order this year.');
   return b.used ? text(b.used) : readyFood(g,where)
     ? press(`Use ${FOOD[b.kind].name.toLowerCase()}`,()=>c.show('kitchen',true),null,true)
-    : soft(`Ready week ${b.mill ?? FARM[where].first}. If left alone, the kitchen stores ${meals(FARM.rations[b.kind])} at the end of week ${FARM[where].last}.`);
+    : b.kind==='hay' ? soft('Mow in week 7 or 8. Any uncut hay goes to the loft at the end of week 8.') : soft(`Ready week ${b.mill ?? FARM[where].first}. If left alone, the kitchen stores ${meals(FARM.rations[b.kind])} at the end of week ${FARM[where].last}.`);
 }

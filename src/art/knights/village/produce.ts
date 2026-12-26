@@ -1,6 +1,6 @@
 // Painted for a market sign. Cows and ducks come straight from the family's plot.
 import { fromGrid, type PixelBuffer } from '../../pixel';
-import { cowArt, duckArt } from './villagers';
+import { cowArt, duckArt, sheepArt } from './villagers';
 
 const ink = {
   k: 0x261e30, y: 0xf4b454, a: 0xffdf7e, f: 0xfff3c8, r: 0xb85a35, b: 0x854633,
@@ -8,6 +8,11 @@ const ink = {
   o: 0xe66036, c: 0x9b293e, h: 0xafe3df,
 };
 const signs = {
+  hay: [
+    '....a.g..a....','....gka.ky..a.','.a.kaaykyakg..','..kyafygyfyak.',
+    '.kayffgfyayayk','kykrkyyyyykyrk','kayakgyaykgayk','kygfkrkyykgaak',
+    'kyygkyyygkyyrk','krygkgyyykrgkk','.kkgkrkygkkk..','...kkgkkkk....',
+  ],
   wheat: [
     '......kk......', '..kk.kaak.kk..', '..kakkyykkak..', '.kaykkyykkyak.', '.kyrkayyakryk.',
     '..kyk.yykkyk..', '...kykyykyk...', '..d.kyyyyk.d..', '...gkkrrkkg...', '....kroook....',
@@ -44,6 +49,6 @@ const signs = {
     'kryyrkkkryyrk.', '.kkkkkkkkkkk..',
   ],
 } as const;
-export function marketArt(key: keyof typeof signs | 'ducks' | 'cattle'): PixelBuffer {
-  return key==='ducks' ? duckArt(false) : key==='cattle' ? cowArt() : fromGrid(signs[key],ink);
+export function marketArt(key: keyof typeof signs | 'ducks' | 'cattle' | 'sheep'): PixelBuffer {
+  return key==='sheep' ? sheepArt(false) : key==='ducks' ? duckArt(false) : key==='cattle' ? cowArt() : fromGrid(signs[key],ink);
 }

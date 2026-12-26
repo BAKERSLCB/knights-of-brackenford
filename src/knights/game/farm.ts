@@ -1,12 +1,13 @@
 // A strip beside Hobb's main crop, and one seasonal animal contract. Nothing is planted or paid by default.
+import { isHorse, thingIn } from '../armoury';
 import { eatenBy, HARVEST, WEATHER_IDS, type WeatherId } from '../estate';
 import { checkFarm, CROPS, FARM as T, FOOD, STOCK, type Batch, type Crop, type Farm, type FarmAction, type Source, type Stock } from '../farm';
-import { change, knightIn, note, spend } from '../house';
+import { change, knightIn, note, spend, turnOf } from '../house';
 import { neighbours } from '../village';
 import { helps } from './brings';
 import { eatingGrain, harvestNow, larder } from './estate';
 import { isOpen } from './opening';
-import { atDealer } from './smith';
+import { atDealer, isOut } from './smith';
 import { keepEntry } from './stud';
 import { orderTaken } from './workshop';
 import type { System } from './system';
@@ -19,7 +20,8 @@ const update = (g: Game,values: Partial<Farm>,text: string): Game =>
 export const firstHelping = (g: Game): boolean => g.house.season===1 && g.house.week===T.trial;
 export const inBlossom = (g: Game): boolean => g.house.season>1 && g.house.week<=T.lastSowing;
 const farmer = (g: Game,animal: Stock) => animal==='ducks' && helps(g,'tull') ? 'Bet Tull' :
-  animal==='bees' && helps(g,'crabb') ? 'Widow Crabb' : null;
+  animal==='bees' && helps(g,'crabb') ? 'Widow Crabb' :
+  animal==='sheep' && helps(g,'sallow') ? 'The Sallows' : null;
 export const yardCost = (g: Game,s: Stock): number => g.farm.replacement===s || farmer(g,s) ? 0 : T.contract[s];
 
 export function whyNoOrder(g: Game,where: Source,which: string): string | null {
@@ -56,10 +58,12 @@ export function useBatch(g: Game,where: Source,used: string,values: Partial<Farm
 export function keepFood(g: Game,where: Source): Done {
   const b=readyFood(g,where);
   if (!b) return noOrder('No fresh batch left');
+  if (b.kind==='hay') return useBatch(g,where,'Hay in the loft for a lamb, calf or horse',{hay:'ready'});
   const n=T.rations[b.kind];
   return useBatch(g,where,`${FOOD[b.kind].stored} set aside for ${n} winter ${n===1?'meal':'meals'}`,{preserves:g.farm.preserves+n});
 }
 export function keepYoung(g: Game): Done {
+  if(g.farm.retained) return noOrder('Young stock already fed for next year');
   const b=readyFood(g,'yard');
   return b ? useBatch(g,'yard',`${FOOD[b.kind].name} kept for next year’s yard`,{retained:b.kind as Stock}) : noOrder('Choose when the young are ready in week 9');
 }
@@ -149,4 +153,24 @@ export function orderFlour(g: Game): Done {
   if(!paid.ok) return paid;
   const strip: Batch={kind:'wheat',paid:T.cost,maker:'The village mill',mill:ready};
   return {ok:true,game:{...g,house:paid.house,farm:{...g.farm,strip}}};
+}
+
+/** One bale, two uses. The horse stays out of the lists so ordinary rest applies as well. */
+export function hayFor(g:Game,id:string):Done {
+  if(g.farm.hay!=='ready') return noOrder('No hay in the loft');
+  if(id==='young') {
+    const b=readyFood(g,'yard');
+    if(!b || (b.kind!=='cattle' && b.kind!=='sheep') || g.farm.retained)
+      return noOrder('Needs a calf or lamb before the yard harvest is used');
+    const name=b.kind==='sheep'?'lamb':'calf';
+    return {ok:true,game:update(g,{retained:b.kind,hay:'young'},`Hay for the ${name}. The yard harvest is still yours.`)};
+  }
+  const t=thingIn(g.armoury,id), turn=turnOf(g.house);
+  if(!isHorse(t) || !t.horse.tired) return noOrder('Choose a horse that needs a rest');
+  if(isOut(g,id)||t.away&&t.away.until>turn||t.used===turn||t.horse.promised&&t.horse.promised.until>=turn)
+    return noOrder('This horse already has plans this week');
+  const {name}=t.horse, tired=Math.max(0,t.horse.tired-T.hayRest);
+  const thing={...t,horse:{...t.horse,tired},away:{why:'resting' as const,until:turn+1}};
+  const armoury={...g.armoury,things:g.armoury.things.map(a=>a===t?thing:a)};
+  return {ok:true,game:update({...g,armoury},{hay:{horse:id,name}},`${name} stays in the yard. Hay takes off ${t.horse.tired-tired} fatigue on top of the week’s rest.`)};
 }

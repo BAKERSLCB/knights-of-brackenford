@@ -16,7 +16,7 @@ export interface Desk<G> {
   /** Go to a screen by its id. `about` is whatever that screen says it takes, such as a knight's id. */
   go(screen: string, about?: string): void;
   /** Back to the village. */
-  home(visit?: 'foal'): void;
+  home(visit?: 'foal'|'strip'|'yard'): void;
   /** Finish this week and show the news. */
   nextWeek(): void;
   /** A short line that goes away by itself. */

@@ -14,8 +14,11 @@ export function checkFarm(v: unknown): string | null {
   if (v.last!==undefined && (!record(v.last) || (v.last.crop!==undefined && !within(v.last.crop,CROPS)) ||
     (v.last.animal!==undefined && !within(v.last.animal,STOCK)))) return 'Last year’s farm orders are missing';
   if (v.replacement!==undefined && !within(v.replacement,STOCK)) return 'Unrecognised young stock';
+  if(v.hay!==undefined && (!batch(v.strip,CROPS) || v.strip.kind!=='hay' || !v.strip.used ||
+      !(v.hay==='ready' || v.hay==='young' && (v.retained==='sheep'||v.retained==='cattle') ||
+        record(v.hay) && name(v.hay.horse) && name(v.hay.name)))) return 'The hayloft is missing a bale';
   if (v.retained!==undefined && (!within(v.retained,STOCK) || !batch(v.yard,STOCK) ||
-    v.yard.kind!==v.retained || !v.yard.used)) return 'The retained animal is missing';
+    v.yard.kind!==v.retained || !v.yard.used && v.hay!=='young')) return 'The retained animal is missing';
   if (v.cakes!==undefined || v.foalOats!==undefined) {
     if (!batch(v.strip,CROPS) || (v.strip.kind!=='oats' && !v.strip.mill) || !v.strip.used) return 'Oats have been spent twice';
     if (v.cakes!==undefined && (!record(v.cakes) || !name(v.cakes.horse) || !name(v.cakes.rider) || !name(v.cakes.event) || v.foalOats!==undefined)) return 'Oatcakes have no destination';

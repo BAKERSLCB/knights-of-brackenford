@@ -128,6 +128,7 @@ export function linesView(b: Book): HTMLElement[] {
     soft(`${plural(family?.descendants.length ?? 0,'descendant')}. ${plural(family?.wins ?? 0,'win')} in ${plural(family?.starts ?? 0,'start')} including this horse.`),
     ...(family?.giftLine.length?[cut(),label(`How ${SCHOOL[p.gift].name} passed down`),text([...family.giftLine].reverse().concat(p).map(k=>k.name).join(' → '))]:[]));
   const school = card(label('Life in the yard'),text(leadStory(p) ?? 'No handler on record.'),
+    ...(p.pad?[text(`${p.pad.name} fitted a wool pad from ${p.pad.maker} · ${date(p.pad.turn)}`)]:[]),
     ...(p.ground?[text(`Groundwork · ${SCHOOL[p.ground].ground}`)]:[]),
     ...(p.focus?[text(`Active · ${SCHOOL[p.focus].cue}`),...p.lessons.map(l=>soft(`${date(l.turn)} · ${l.name} taught ${SCHOOL[l.track].class}`))]:[soft('No lessons yet.')]));
   if(thingIn(g.armoury,p.id)) b.foot.append(press('School',()=>b.show({tab:'school',horse:p.id,track:p.focus ?? p.gift,rider:bestRider(g,p.id,p.focus ?? p.gift)},true)));

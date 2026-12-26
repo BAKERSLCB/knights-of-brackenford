@@ -1,6 +1,6 @@
 // One optional strip and one yard. Every harvest has a single destination and a receipt.
-export const CROPS = ['wheat','barley','oats','turnips','peas'] as const;
-export const STOCK = ['ducks','cattle','hens','bees'] as const;
+export const CROPS = ['wheat','barley','oats','turnips','peas','hay'] as const;
+export const STOCK = ['ducks','cattle','hens','bees','sheep'] as const;
 export type Crop = (typeof CROPS)[number];
 export type Stock = (typeof STOCK)[number];
 export type Produce = Crop | Stock;
@@ -19,6 +19,8 @@ export interface Farm {
   strip?: Batch;
   yard?: Batch;
   preserves: number;
+  /** A cut meadow can feed a young animal or a horse, never a human. */
+  hay?: 'ready' | 'young' | {horse:string; name:string};
   /** Last year's choices are suggestions only. */
   last?: { crop?: Crop; animal?: Stock };
   /** One animal kept back in place of this year's food. */
