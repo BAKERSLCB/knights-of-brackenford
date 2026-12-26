@@ -102,6 +102,20 @@ describe('a horse that beat us',()=>{
     expect(checkBook({...g.stud,visits:[{...visit.page.invitation,house:'missing'}]})).toBeTruthy();
     expect(G.rivalVisits(goTo(g,39))).toEqual([]);
   });
+  it('keeps this spring open if a second loss has already invited the same horse for next year',()=>{
+    const g=goTo(loss(),37), [first]=G.rivalVisits(g);
+    const early=first!.page.invitation, later={...early,turn:37,title:'An early joust'};
+    const overlap={...g,stud:{...g.stud,visits:[later,early]}};
+    expect(checkBook(overlap.stud)).toBeNull();
+    const now=G.rivalVisits(overlap);
+    expect(now).toHaveLength(1);
+    expect(now[0]!.why).toBeNull();
+    expect(now[0]!.page.invitation.turn).toBe(early.turn);
+    expect(G.coverQuote(overlap,first!.page.id,'thing-1').why).toBeNull();
+    const after=G.rivalVisits(goTo(overlap,39));
+    expect(after[0]!.page.invitation.turn).toBe(37);
+    expect(after[0]!.why).toMatch(/season 5/);
+  });
   it('settles the fee with the actual owner, keeps the mare out of its lists until week four and remembers her in a descendant',()=>{
     const g=goTo(loss(),37), [visit]=G.rivalVisits(g);
     const sire=g.armoury.things.filter(isHorse).find(t=>t.horse.name==='Bramble')!;

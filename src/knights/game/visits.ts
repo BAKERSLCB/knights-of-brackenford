@@ -41,7 +41,9 @@ export interface Visiting {
 /** The winner's permanent id is scoped to the owning stable. Two houses can each have "thing-1". */
 export function rivalVisits(g:Game):Visiting[] {
   const {season,week}=g.house, results:Visiting[]=[];
-  for(const invitation of g.stud.visits??[]) {
+  // A second defeat in early spring can invite the same horse twice. Honour the earliest open date.
+  const visits=[...g.stud.visits??[]].sort((a,b)=>year(a)-year(b));
+  for(const invitation of visits) {
     const {house,horse}=invitation, books=g.houses.books[house];
     const seasonDue=year(invitation)+1;
     if(!books||seasonDue<season||seasonDue===season && week>STUD.blossom) continue;
