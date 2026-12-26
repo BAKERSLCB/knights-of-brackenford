@@ -5,6 +5,7 @@ import { knightIn, note, SEASON, spend, turnOf, WAGES } from '../house';
 import { checkBook, cross, filed, firstLead, fitFor, founder, guests, invitations, related, STUD as T, TRACKS, visitors, type Page, type Sex, type Track } from '../stud';
 import { questDef } from '../quests';
 import { helps } from './brings';
+import { payOwner, rivalVisits } from './visits';
 import { isOut, yardOf } from './smith';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -33,6 +34,7 @@ export const stud: System<Game, 'stud'> = {
         if (!f.page?.ground && w >= T.groundwork && w < T.wean) return `Teach ${f.horse.name}`;
         if (g.farm.foalOats && f.page?.id===g.farm.foalOats && w >= T.wean) return `Saddle ${f.horse.name}`;
       }
+      if (!f && !g.stud.plan && coveringTime(g) && rivalVisits(g).some(v=>!v.why)) return 'A rival’s horse';
       return !f && !g.stud.plan && coveringTime(g) && (w === T.winter || w === T.blossom) ? 'Book a foal' : null;
     },
     load: () => import('../ui/screens/stud') }],
@@ -45,7 +47,7 @@ export function papers(g: Game, id: string): Page | undefined {
   const t = thingIn(g.armoury, id);
   if (isHorse(t)) return founder(id, t.horse);
   const old = g.armoury.field?.find(f => f.id === id);
-  return old && founder(id, { ...old, since: old.turn });
+  return old ? founder(id, { ...old, since: old.turn }) : rivalVisits(g).find(c=>c.page.id===id)?.page;
 }
 
 export const horseFree = (g: Game, t: HorseThing): string | null => {
@@ -59,7 +61,7 @@ export const keepEntry = (g: Game, cost: number): string | null =>
 
 export interface Candidate {
   page: Page;
-  from: 'home' | 'field' | 'visitor';
+  from: 'home' | 'field' | 'visitor' | 'rival';
   fee: number;
   why: string | null;
 }
@@ -80,7 +82,7 @@ export function studList(g: Game, sex: Sex): Candidate[] {
   for (const page of [...visitors,...available]) if (page.sex === sex) {
     list.push({ page, from: 'visitor', fee: sex === 'mare' ? T.dam : T.sire, why: null });
   }
-  return list;
+  return [...list,...rivalVisits(g).filter(v=>v.page.sex===sex)];
 }
 
 export const keeperFee = (g: Game): number => helps(g,'harrow') ? 0 : yardOf(g).stables ? T.withStables : T.keep;
@@ -101,6 +103,8 @@ export function coverQuote(g: Game, dam: string, sire: string): Quote {
   const a = studList(g,'mare').find(m => m.page.id === dam), b = studList(g,'stallion').find(s => s.page.id === sire);
   if (!a || !b) return { due, fee: 0, why: 'Choose a mare and a stallion still here' };
   const fee = keeperFee(g) + a.fee + b.fee;
+  if ((a.from==='rival' || b.from==='rival') && ![a,b].some(c=>c.from==='home'||c.from==='field'))
+    return { due, fee, why: 'Pair a rival’s horse with one of your own, in the stable or at grass' };
   if (related(g.stud.pages,a.page,b.page)) return { due, fee, why: `${a.page.name} and ${b.page.name} are too closely related. Choose another family` };
   const taken = [...g.armoury.things.flatMap(t => t.horse?.name ?? []), ...g.stud.pages.map(p => p.name), ...[...visitors,...guests].map(p => p.name)];
   const foal = cross(h.seed,due,a.page,b.page,taken);
@@ -112,13 +116,15 @@ export function coverQuote(g: Game, dam: string, sire: string): Quote {
 export function bookCover(g: Game, dam: string, sire: string): YardAction {
   const { why, foal, fee, due } = coverQuote(g,dam,sire);
   if (why || !foal) return { ok: false, message: why ?? 'No pairing available' };
+  const guest=rivalVisits(g).find(c=>c.page.id===dam || c.page.id===sire);
   const a = papers(g,dam)!, b = papers(g,sire)!, text = `${a.name} and ${b.name} · foal due at the end of week ${BRINGS.harrow.week}`;
   const paid = spend(g.house,fee,text);
   if (!paid.ok) return paid;
   const things = g.armoury.things.map(t => t.id === dam || t.id === sire
     ? { ...t, away: { why: 'brood' as const, until: (t.id === dam ? due : turnOf(g.house)) + 1 } } : t);
   const pages = filed(filed(g.stud.pages,a),b);
-  return { ok: true, game: { ...g, house: fee ? paid.house : note(paid.house,{ what: 'news', text }),
+  const settled=guest?payOwner(g,guest,due):g;
+  return { ok: true, game: { ...settled, house: fee ? paid.house : note(paid.house,{ what: 'news', text }),
     armoury: { ...g.armoury, things }, stud: { ...g.stud, pages, plan: { due, fee, foal } } } };
 }
 
@@ -163,7 +169,8 @@ export function suggestPairs(g:Game,rider:string,track:Track): PairIdea[] {
 export function partnerFor(g:Game,id:string):{dam:string;sire:string}|undefined {
   const p=papers(g,id);
   if(!p || !studList(g,p.sex).some(c=>c.page.id===id)) return;
-  const candidates=studList(g,p.sex==='mare'?'stallion':'mare').filter(c=>!related(g.stud.pages,p,c.page));
+  const candidates=studList(g,p.sex==='mare'?'stallion':'mare').filter(c=>
+    (!p.invitation || c.from==='home' || c.from==='field') && !related(g.stud.pages,p,c.page));
   const partner=candidates.find(c=>!c.why) ?? candidates[0];
   if (!partner) return;
   return p.sex==='mare'?{dam:id,sire:partner.page.id}:{dam:partner.page.id,sire:id};

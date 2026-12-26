@@ -1,6 +1,6 @@
 import { el } from '../../../ui/dom';
 import { HABITS } from '../../armoury';
-import { partnerFor, suggestPairs } from '../../game';
+import { originOf, rivalVisits, partnerFor, suggestPairs } from '../../game';
 import { invitations, rideWords, SCHOOL, TRACKS, type Page, type Track } from '../../stud';
 import { toned } from '../parts';
 import { birth, card, choose, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, title, today, type Book } from './parts';
@@ -8,7 +8,14 @@ import { birth, card, choose, div, label, paper, portrait, press, riderPicker, s
 export function guestBook(b:Book) {
   const g=b.desk.game();
   const invite=(p:Page)=>b.show({tab:'pair',compare:false,...(partnerFor(g,p.id) ?? (p.sex==='mare'?{dam:p.id}:{sire:p.id}))},true);
-  return div('grid',...invitations(g.stud).map(i=>{
+  const guests=rivalVisits(g).map(({page:p,fee,why})=>{
+    const item=card(div('row sb-space',label('Over the rail'),tag(SCHOOL[p.gift].name)),title(p.name),portrait(b,p),
+      soft(birth(p)),text(originOf(p.invitation)),soft(`Pair with a house horse · ${fee} crowns to the owner.`));
+    if (why) item.append(toned('mixed',why));
+    item.append(press(why?'See pairing':'Choose '+p.name,()=>invite(p)));
+    return item;
+  });
+  return div('grid',...guests,...invitations(g.stud).map(i=>{
     const p=i.horse;
     const to=card(div('row sb-space',label(i.open?'Invitation':'Visiting stock'),tag(SCHOOL[p.gift].name)),title(p.name),
       portrait(b,p),soft(birth(p)),text(i.why));

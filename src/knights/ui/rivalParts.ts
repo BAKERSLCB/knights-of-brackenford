@@ -6,6 +6,7 @@ import type { Desk, Game, HousePage } from '../game';
 import { fortunes } from './rivalFortunes';
 import { hats } from './rivalHats';
 import { moods } from './rivalMoods';
+import { yard } from './rivalYard';
 import { race } from './rivalRace';
 import { strangers } from './rivalStranger';
 import type { Rival } from '../tourney';
@@ -24,7 +25,7 @@ export interface RivalPart {
 }
 
 /** Hats before moods, so that a bandage goes on the hat they are really wearing. */
-export const PARTS: readonly RivalPart[] = [fortunes, hats, moods, race, strangers];
+export const PARTS: readonly RivalPart[] = [fortunes, hats, moods, race, strangers, yard];
 
 export const seenAs = (parts: readonly RivalPart[], game: Game, rider: Rival): Rival => parts.reduce((r, p) => p.look?.(game, r) ?? r, rider);
 /** What every part has to say, leaving out those with nothing. */

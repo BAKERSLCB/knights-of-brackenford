@@ -4,15 +4,23 @@ import type { HouseId } from '../../art/knights';
 import { EMPTY, type Armoury, type HorseNews } from '../armoury';
 import { turnOf } from '../house';
 import { gearAfter, kitsNow, watched, type Books, type Got } from '../houses';
-import { numbersOf, type Competition, type RivalHouse } from '../tourney';
+import { schoolRival, seeSchool } from '../houses/school';
+import { fitFor } from '../stud';
+import { kitOn, numbersOf, type Competition, type RivalHouse } from '../tourney';
 import { rivalHorsesDied } from './horses';
 import { houseOfRider } from './houses';
 import type { Game } from './systems';
 
 /** What the rivals ride with this week, out of what each house owns. */
 export const rivalsGeared = (game: Pick<Game, 'house' | 'houses'>, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => {
-  const kits = kitsNow(game.houses.books[h.house]!.gear, h.riders, turnOf(game.house));
-  return { ...h, riders: h.riders.map((r) => ({ ...r, kit: kits[r.id]! })) };
+  const gear=game.houses.books[h.house]!.gear, kits=kitsNow(gear, h.riders, turnOf(game.house));
+  return { ...h, riders: h.riders.map(({trained:_,...r})=>{
+    const kit=kits[r.id]!, horse=kit.horse?.id;
+    const p=horse && gear.school?.pupils.find(x=>x.id===horse);
+    if(!p || !p.focus) return {...r,kit};
+    const {edge}=fitFor(p,p.focus,r.stats,!!kit.horse?.known);
+    return {...r,kit,trained:[{horse:p.id,name:p.name,track:p.focus,edge}]};
+  }) };
 });
 
 /** Everything the house this rival rides for owns. Nothing, for somebody passing through. */
@@ -25,9 +33,34 @@ export function afterThem(game: Game, c: Competition): Game {
   for (const { id } of c.entrants) { const house = c.mine.includes(id) ? null : houseOfRider(game, id); if (house) there.set(house, [...(there.get(house) ?? []), id]); }
   if (!there.size) return game;
   const books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
-  for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, turn); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
+  const shown=yours.flatMap(r=>r.trained?.length?c.bouts.flatMap((b,i)=>{
+    if(b.left!==r.id && b.right!==r.id) return [];
+    const kit=kitOn(c,r.id,i);
+    return kit?[{...r,kit}]:[];
+  }):[]);
+  for (const [house, ids] of there) {
+    const b=books[house]!, observed=seeSchool(watched(b.gear,yours,turn),shown,turn);
+    const {gear,crowns,news}=gearAfter(observed,c,ids,turn);
+    books[house]={...b,purse:Math.max(0,b.purse-crowns),gear};
+    died.push(...news);
+  }
   return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
 }
 
 /** What this rider's house has bought or had made better since that turn, the latest last. Nobody would tell you which of them it is for. */
 export const gotSince = (game: Pick<Game, 'houses'>, riderId: string, turn: number): readonly Got[] => { const house = houseOfRider(game, riderId); return house ? game.houses.books[house]!.gear.got.filter((g) => g.turn >= turn) : []; };
+
+/** Settle only after every field is known, including the other county. */
+export function theirLessons(game:Game,rivals:readonly RivalHouse[],events:readonly Competition[]):Game {
+  if (!rivals.some(h=>game.houses.books[h.house]?.gear.school)) return game;
+  const turn=turnOf(game.house), busy=new Set(events.flatMap(c=>c.entrants.map(r=>r.id)));
+  const books={...game.houses.books};
+  let changed=false;
+  for(const h of rivals) {
+    const old=books[h.house]!, next=schoolRival(old,h,turn,busy);
+    if(next===old) continue;
+    books[h.house]=next;
+    changed=true;
+  }
+  return changed?{...game,houses:{...game.houses,books}}:game;
+}

@@ -1,4 +1,5 @@
 // A horse keeps a single page, even after leaving the stable. Parents point at pages, never names.
+import type { HouseId } from '../../art/knights/palette';
 import type { Coat } from '../../art/knights/roster';
 import type { HabitId } from '../armoury/horseWords';
 
@@ -7,7 +8,19 @@ export type Track = (typeof TRACKS)[number];
 export type Sex = 'mare' | 'stallion';
 export type Scores = Readonly<Record<Track, number>>;
 export interface Schooling { track: Track; turn: number; rider: string; name: string }
+export interface Invitation {
+  house: HouseId;
+  /** An id in their armoury, never ours. */
+  horse: string;
+  turn: number;
+  title: string;
+  rider: string;
+  beat: string;
+}
+export const visitingId=(v:Invitation)=>`visiting/${v.house}/${v.horse}`;
 export interface Page {
+  /** How this animal came to stand for us. Kept long after the invitation closes. */
+  invitation?: Invitation;
   id: string;
   name: string;
   coat: Coat;
@@ -44,4 +57,5 @@ export interface Stud {
   pages: readonly Page[];
   plan: Booking | null;
   search?: {turn:number;title:string;rider:string};
+  visits?: readonly Invitation[];
 }

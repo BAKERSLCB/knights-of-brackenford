@@ -75,7 +75,14 @@ function run(id:Story,desk:Desk<Game>) {
     const more=action('Guide',guideBox,'to');
     const village=action('Village',()=>visit('village'),'to');
     const home=action('Stories',()=>desk.leave(),'to');
-    const skip=()=>stop.warning?confirm('Travel on?',stop.warning,'Travel on',advance):advance();
+    const skip=()=>{
+      if(!stop.warning) {advance();return;}
+      const actions=[action('Back',()=>d.close())];
+      if(stop.warning.includes('miss sowing')) actions.push(action('Visit the farm',()=>{d.close();visit('farm','strip');}));
+      if(stop.warning.includes('skip the tournament')) actions.push(action('Find the event',()=>{d.close();showTarget();}));
+      actions.push(action('Travel on',()=>{d.close();advance();},'gold'));
+      const d=pop('Travel on?',[para(stop.warning)],actions);
+    };
     const travel=stop.next && !practice && !g.competitions.running ? action(`${stop.step ?? 'Next'}  →`,skip,'next') : null;
     if (travel) {
       const weeks=stop.next!-turnOf(g.house);
@@ -135,6 +142,7 @@ function freshHouse() {
 }
 const picture=(id:Story,i=0)=>{
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
+  if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
   if(id==='lists') return showgroundArt(colours,{heads:380,extra:'minstrels'});
   if(id==='tack'||id==='iron'||id==='ash') return buildingArt(id==='tack'?'stables':id==='iron'?'smithy':'fletcher',colours).buf;
@@ -151,7 +159,7 @@ function menu(){
     const copy=saved ? `Resume · S${listing.summary.season} W${listing.summary.week} · ${listing.summary.crowns} crowns` : '';
     const button=action('',()=>s.id==='career' && !saved?freshHouse():void start(s.id),'start');
     const art=toCanvas(picture(s.id));
-    if(s.id==='tour'||s.id==='lines') moving.push({el:art,frames:Array.from({length:8},(_,j)=>toCanvas(picture(s.id,j)))});
+    if(s.id==='tour'||s.id==='lines'||s.id==='regret') moving.push({el:art,frames:Array.from({length:8},(_,j)=>toCanvas(picture(s.id,j)))});
     art.setAttribute('aria-hidden','true');
     const words=el('span',{class:'words'},el('b',{text:s.title}),span(s.tip),...(!hero && copy?[span(copy,'resume')]:[]));
     if(hero) button.append(span('Guided season · start here','sig'),art,words,span(copy||'Enter the stud book  →','gold'));
@@ -169,9 +177,10 @@ function menu(){
   });
   const footer=box('fine',para(research),el('p',{},el('strong',{text:temporary?'Session only. ':'Offline · autosaves here. '}),
     temporary?'This browser has disabled storage. Keep the file open to continue.':'Each story has a separate save. Use ↺ to start that story over.'));
-  const shops=box('shops',...cards.slice(6));
+  const shops=box('shops',...cards.slice(6,9));
+  const after=box('work-sign',span('Beyond the lists','stitch'),span('An invitation from another house'));
   const sign=box('work-sign',span('Village commissions','stitch'),span('One order · three uses'));
-  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,footer,error)));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('endings',...cards.slice(9)),footer,error)));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     let f=0;
     const clock=window.setInterval(()=>{

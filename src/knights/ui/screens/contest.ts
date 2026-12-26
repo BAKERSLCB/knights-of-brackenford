@@ -5,7 +5,7 @@ import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
 import { asSeen, callIn, doJob, finish, isOver, leaveThemToIt, nextJoust, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { openContest } from '../../contest/screen';
-import { knightIn, weeksHurt } from '../../house';
+import { knightIn, turnOf, weeksHurt } from '../../house';
 import { billTotal, costText, DEATH, dueNow, horseText, WHY, type Bill, type HorseNews } from '../../armoury';
 import { learns } from '../../people';
 import { afterBaths } from '../../keep';
@@ -14,7 +14,7 @@ import { openJoust, type Speed } from '../../joust';
 import { openMelee } from '../../melee/screen';
 import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
-import { delivery } from '../../game';
+import { delivery, rivalVisits } from '../../game';
 import { openPopinjay } from '../../popinjay';
 import { competitionPostcard } from '../../postcard';
 import { COMPETITION_NUMBERS, currentContest, currentJoust, currentMelee, currentPopinjay, currentStorm, kitOn, type Bout, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
@@ -200,7 +200,12 @@ export function open(desk: Desk<Game>): OpenScreen {
       if (lost) { node.replaceChildren(farewell(lost, title, page)); return; }
       prizeGiving();
     };
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.bouts.length > 1 ? [board(c)] : [])],
+    const visits=rivalVisits(game).filter(v=>v.page.invitation.turn===turnOf(game.house) && v.page.invitation.title===title);
+    const offers=visits.map(({page:p})=>el('div',{class:'kn-card'},
+      el('b',{text:`${p.invitation.rider} beat ${p.invitation.beat} on ${p.name}`}),
+      el('p',{text:'An invitation for next year. If the horse stays with this house, you can pair it with one of yours in weeks 1–2.'}),
+      button('See '+p.name,()=>desk.go('stud','breed|'+p.id)).node));
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...offers, ...stable(horses), ...bills(bill), ...(c.bouts.length > 1 ? [board(c)] : [])],
       left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');

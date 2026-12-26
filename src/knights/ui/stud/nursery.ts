@@ -1,3 +1,4 @@
+import { HOUSES } from '../../../art/knights/palette';
 import { el } from '../../../ui/dom';
 import { HABITS } from '../../armoury';
 import {
@@ -21,11 +22,11 @@ export function pedigree(g: Game,p: Page): HTMLElement {
 
 function candidate(book: Book, list: StudCandidate[], chosen: StudCandidate, mare: boolean) {
   const { page:p, fee, from, why } = chosen;
-  const pick = choose(mare?'Mare':'Stallion',p.id,list.map(c=>({ id:c.page.id, text:c.page.name + (c.fee?` · ${c.fee} crowns`:c.from==='field'?' · retired':'') })),
+  const pick = choose(mare?'Mare':'Stallion',p.id,list.map(c=>({ id:c.page.id, text:c.page.name + (c.page.invitation?' · rival':c.fee?` · ${c.fee} crowns`:c.from==='field'?' · retired':'') })),
     id=>book.show(mare?{dam:id}:{sire:id}));
-  const status = from==='visitor' ? `Guest · ${fee} crowns` : from==='field' ? 'At grass' : 'House horse';
+  const status = from==='rival' ? `Rival · ${fee} crowns` : from==='visitor' ? `Guest · ${fee} crowns` : from==='field' ? 'At grass' : 'House horse';
   return card(div('row sb-space',label(mare?'Mare':'Stallion'),soft(status)),pick,portrait(book,p),
-    soft(birth(p)),text(HABITS[p.habit]),...(why?[toned('bad',why)]:[]));
+    soft(birth(p)),...(p.invitation?[text(`${p.invitation.rider} beat ${p.invitation.beat} on this horse.`),soft(HOUSES[p.invitation.house].name)]:[]),text(HABITS[p.habit]),...(why?[toned('bad',why)]:[]));
 }
 
 export function pairView(b: Book): HTMLElement[] {
@@ -39,17 +40,20 @@ export function pairView(b: Book): HTMLElement[] {
   const terms = [
     dam.from==='home' ? `${dam.page.name} misses events until week 4${g.house.week>=STUD.winter?' next season':''}.` : '',
     sire.from==='home' ? `${sire.page.name} is away this week.` : '',
+    dam.page.invitation ? `${HOUSES[dam.page.invitation.house].name} receives ${dam.fee} crowns and gets ${dam.page.name} back in week 4.` : '',
+    sire.page.invitation ? `${HOUSES[sire.page.invitation.house].name} receives ${sire.fee} crowns and gets ${sire.page.name} back next week.` : '',
     roomForFoal(g) ? '' : 'All stalls taken. The foal can wait in the yard.',
   ].filter(Boolean).join(' ');
   const keeper = helps(g,'harrow') ? 'Bess tends this foal free' : `Keeper ${keeperFee(g)} crowns`;
   const price = `${keeper}${dam.fee+sire.fee ? ` · visitors ${dam.fee+sire.fee}` : ''}`;
   const suited=p ? g.house.knights.filter(k=>firstLead(p,k).trait).map(k=>k.name) : [];
   const quote = p ? paper(div('row sb-space',label('Your foal'),tag(`${fee} crowns`)),title(p.name),soft(birth(p)),portrait(b,p),pedigree(g,p),soft(pregnancy),...(suited.length?[soft('Extra trust · '+suited.join(', '))]:[]))
+    : why?.includes('your own') ? paper(label('Terms of the visit'),title('One of ours'),text(why))
     : paper(label('Family warning'),title('Too close'),text('Choose another parent. Direct ancestors, siblings and cousins are excluded.'),soft('A guest can open up a new line.'));
   const pay = () => b.act(bookCover(b.desk.game(),dam.page.id,sire.page.id),`${p?.name} is in the book.`,{ tab:'foal' });
   if (!h.sure && !g.stud.plan && !g.brings.foal && coveringTime(g)) b.foot.append(press('Compare',()=>b.show({compare:true},true)));
   if (g.stud.plan || g.brings.foal) b.foot.append(press('To the yard',()=>b.show({tab:'foal'},true),null,true));
-  else if (why) b.foot.append(press('Book a foal',()=>{},why.includes('related')?'Too close':why));
+  else if (why) b.foot.append(press('Book a foal',()=>{},why.includes('related')?'Too close':why.includes('your own')?'Need a house horse':why));
   else if (h.sure) b.foot.append(press('Back',()=>b.show({})),press('Confirm',pay,null,true,fee?`Pay ${fee} crowns`:'No fee'));
   else b.foot.append(press('Book this pair',()=>b.show({sure:true},true),null,true,fee?`${fee} crowns`:'No fee'));
   const left=g.house.crowns-fee, wages=wageBill(g.house);

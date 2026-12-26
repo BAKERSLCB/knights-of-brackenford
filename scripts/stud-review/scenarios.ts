@@ -15,6 +15,7 @@ export const STORIES=[
   {id:'tack',title:'The saddler',tip:'Fit reins, send a pack saddle or swap saddles in a joust.'},
   {id:'iron',title:'Under siege',tip:'Commission iron for training, a siege letter or a cracked shield.'},
   {id:'ash',title:'One heavy arrow',tip:'Order ash shafts. Take an apprentice, post a lookout or shoot at the parrot.'},
+  {id:'regret',title:'Old Regret',tip:'Gosbert knocked Cael out of Quarter-Day. His mare is still in the yard. Pair her with a horse of your own.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -47,7 +48,7 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
   if(id==='career') return base;
   const at=goTo(muster(base),id==='pantry'?8:10);
   // The shortcuts have a test purse, long contracts and enough renown to see the systems.
-  let g:Game={...at,house:{...at.house,crowns:1550,renown:120,owed:0}};
+  let g:Game={...at,house:{...at.house,crowns:id==='regret'?1790:1550,renown:120,owed:0}};
   if (id==='pantry') return lot(lot(g,'sparringRing'),'messHall');
   if(id==='tack' || id==='iron' || id==='ash') {
     g=goTo(g,id==='ash'?19:14);
@@ -80,7 +81,11 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
     g=goTo(must(G.handleFoal(g,'pip')),31);
     return goTo(must(G.teachGround(g,'pace')),37);
   }
-  return goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
+  const listed=goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
+  if(id!=='regret') return listed;
+  // The mare, the defeat and her continued availability all come from the played season.
+  const match=G.onThisWeek(listed).find(e=>e.competition==='quarterday')!;
+  return goTo(G.nextWeek(must(G.enterCompetition(listed,match.id,['cael']))),37);
 }
 
 export interface Stop {screen:string; about?:string; title:string; text:string; next?:number; step?:string; warning?:string}
@@ -155,6 +160,16 @@ function station(id:Story,g:Game):Stop {
   };
   if (id==='lists') return turn<=32?ride(33,'Egg harvest'):turn===33?page('An egg pie','Cook a dish for a guest, keep a duckling for next year or make pickles.','farm','kitchen',34,'Snow'):
     g.farm.dish?page('The feast','Serve a named guest. The spread still costs crowns.','feast'):page('The household','Try the winter count, or start another story.','farm','winter');
+  if(id==='regret'){
+    if(turn<39 && !plan) {
+      const guest=G.rivalVisits(g)[0];
+      if(guest) return page('Old Regret',`${G.originOf(guest.page.invitation)}. Pick a house partner. The fee goes to her owner.`,'stud','breed|'+guest.page.id);
+      return page('An empty stall','The mare has left. Choose a different pairing.','stud','pair');
+    }
+    if(turn<40 && plan) return page('A second chance','Sow oats for an early lesson, or leave it to the keeper. A foal is on the way.','farm',g.farm.strip?'yard':'strip',40,'First lead');
+    if(turn>=49 && turn<52) return page('Carry the colours','Check the new horse’s papers. Pick Cael for a practice joust, then try a real Quarter-Day.','stud',horse?.id??'school',52,'Quarter-Day');
+    if(turn===52) return ride();
+  }
   if (id==='lines' || turn>=49) return page('The family tree','Tap a parent, follow the gift and try pairing two relatives. Read the invitations below the tree.','stud','lines');
   if (turn<13 || (turn>=34 && turn<37)) {
     const next=turn<13?13:37;
@@ -175,5 +190,5 @@ function station(id:Story,g:Game):Stop {
       oats?'farm':'stud',oats?'kitchen':'foal',yearStart+(g.farm.yard?9:10),g.farm.yard?'Yard harvest':'First saddle');
   }
   if(w===9 && g.farm.yard) return page('Yard harvest','Choose what to keep. An unused batch will feed the village.','farm','kitchen',yearStart+10,'First saddle');
-  return page('First saddle',g.farm.foalOats?'Give a rider a week to teach the first lesson. Used oats leave fewer meals for winter.':'Check winter food and stable space. The youngster grows up after week 12.','stud','foal',yearStart+13,yearStart===12?'Graduation':'Family tree');
+  return page('First saddle',g.farm.foalOats?'Give a rider a week to teach the first lesson. Used oats leave fewer meals for winter.':'Check winter food and stable space. The youngster grows up after week 12.','stud','foal',yearStart+13,yearStart===12||id==='regret'?'Graduation':'Family tree');
 }

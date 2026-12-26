@@ -6,6 +6,7 @@
 import type { Coat } from '../../art/knights/roster';
 import { GEAR, SLOTS, type Kit, type Piece, type Slot, type Step } from '../../match/joust';
 import { add, afterEvent, ARMOURY_TUNING, bestAgainst, COAT_KIND, buy, dressFor, dueNow, EMPTY, horseLegs, horsesAfter, horsesWeek, improve, kitOf, longTogether, mend, mendQueue, nameOf, OLD_SET, onlyFor, onlyKnow, plainKit, ready, sell, rollHorse, thingIn, upgradeOf, workDone, type Armoury, type Choices, type HorseNews, type Thing, type ThingSlot, type Wearing } from '../armoury';
+import { currentPupils } from './school';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import type { Rival, RivalHouse } from '../tourney/field';
@@ -145,7 +146,7 @@ export function gearWeek(gear: HouseGear, h: Pick<RivalHouse, 'house' | 'style' 
       if (job) { pay(improve(a, job.id as 'lances', turn)); got.push({ turn, how: 'improved', name: job.name(job.up!.step), slot: job.slot }); }
     }
   }
-  const next = { ...gear, armoury: workDone(a, turn + 1), got: got.slice(-T.tells) };
+  const next = currentPupils({ ...gear, armoury: workDone(a, turn + 1), got: got.slice(-T.tells) });
   return { gear: { ...next, armoury: choose(next, h, plan, seed, turn + 1) }, crowns: left - purse };
 }
 /** Things nobody has on, the plainest first. */

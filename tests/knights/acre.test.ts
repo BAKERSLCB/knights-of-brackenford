@@ -10,6 +10,13 @@ describe('the acre and the stud from a new save',()=>{
     expect(base.owing).toBe(end.owing);
     expect(base.pairs).toBe(0);
   });
+  it('records invitations and teaching without buying a single lesson for a house that never saw one',()=>{
+    const ignored=career(27,3,'ordinary'), active=career(27,5,'rivalStud');
+    expect(ignored.rivalLessons).toBe(0);
+    expect(ignored.invited).toBeGreaterThan(0);
+    expect(active.pairs).toBeGreaterThan(0);
+    expect(active.visitingParents).toBeGreaterThan(0);
+  });
   it('can sow and choose parents from an ordinary starting purse with no extra buildings',()=>{
     const r=career(27,4,'stud');
     expect(r.sown).toBeGreaterThan(0);

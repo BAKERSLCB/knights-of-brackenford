@@ -9,6 +9,7 @@ import type { Rng } from '../../utils/rng';
 import { between, branch } from '../people/roll';
 import { isPassing, newcomer, rivalHouses, yearOlder, type Rival, type RivalHouse } from '../tourney/field';
 import { STYLE_IDS } from '../rivals/styles';
+import { validSchool } from './school';
 import { foundGear } from './gear';
 import { HOUSES_TUNING, PLANNING } from './tuning';
 import { MOVE_KINDS, PLAN_IDS, type Books, type HousesState, type PlanId } from './types';
@@ -98,7 +99,7 @@ const SEVEN = 7;
 const isCount = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0;
 const isBooks = (b: unknown): boolean => isRecord(b) && [b.purse, b.won, b.lastWon, b.began].every(isCount) && PLAN_IDS.some((p) => p === b.plan) && (b.gear === undefined || isGear(b.gear));
 /** Missing from a house saved before the seven had any things of their own. */
-const isGear = (g: unknown): boolean => isRecord(g) && checkArmoury(g.armoury) === null && Array.isArray(g.got) && g.got.every((x) => isRecord(x) && isCount(x.turn) && typeof x.name === 'string') && isRecord(g.saw) && Object.values(g.saw).every((x) => isRecord(x) && isCount(x.turn) && isCount(x.times) && isRecord(x.kit));
+const isGear = (g: unknown): boolean => isRecord(g) && (g.school === undefined || validSchool(g.school)) && checkArmoury(g.armoury) === null && Array.isArray(g.got) && g.got.every((x) => isRecord(x) && isCount(x.turn) && typeof x.name === 'string') && isRecord(g.saw) && Object.values(g.saw).every((x) => isRecord(x) && isCount(x.turn) && isCount(x.times) && isRecord(x.kit));
 const isMove = (m: unknown): boolean => isRecord(m) && isCount(m.turn) && MOVE_KINDS.some((k) => k === m.what) && typeof m.house === 'string' && isHouseId(m.house)
   && (m.from === undefined || (typeof m.from === 'string' && isHouseId(m.from))) && (m.who === undefined || (isRecord(m.who) && typeof m.who.id === 'string' && typeof m.who.title === 'string'))
   && (m.crowns === undefined || isCount(m.crowns)) && (m.plan === undefined || PLAN_IDS.some((p) => p === m.plan));

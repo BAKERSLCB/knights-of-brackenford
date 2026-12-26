@@ -2,6 +2,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import type { Kit } from '../../match/joust';
 import type { Armoury, ThingSlot } from '../armoury';
+import type { Page, Track } from '../stud/types';
 import type { RivalHouse } from '../tourney/field';
 
 /** What a house is trying to do this season. */
@@ -12,9 +13,15 @@ export type PlanId = (typeof PLAN_IDS)[number];
 export interface Seen { turn: number; kit: Kit; /** Events running that they brought these same kinds of thing. */ times: number }
 /** Something a house has bought, or had made better. */
 export interface Got { turn: number; how: 'bought' | 'improved'; /** "Fine plate", or a horse's name. */ name: string; slot: ThingSlot | 'lance' }
+export interface YardSchool {
+  seen:{turn:number;name:string;track:Track};
+  paid?:number;
+  pupils:readonly Page[];
+}
 /** A house's things, and what it has seen of yours. */
 export interface HouseGear {
   armoury: Armoury;
+  school?: YardSchool;
   /** The latest few, oldest first. */
   got: readonly Got[];
   /** By your knight's id. Only what this house's own riders were there to see. */

@@ -3,6 +3,7 @@ import { delivery, finishOrder } from './workshop';
 import { ARMOURY_TUNING, isHorse, knowsRider, thingIn } from '../armoury';
 import { knightIn, note, SEASON, send, spend, turnOf, type HouseState } from '../house';
 import { filed, firstLead, founder, guests, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
+import { lesson } from '../stud/lesson';
 import { tireBy } from '../tourney';
 import { readyFood, useBatch } from './farm';
 import { legsIn } from './legs';
@@ -93,18 +94,16 @@ export function whyNoSchool(g: Game, id: string, rider: string, track: Track): s
 export function schoolHorse(g: Game, id: string, rider: string, track: Track): YardAction {
   const why = whyNoSchool(g,id,rider,track);
   if (why) return no(why);
-  const t = thingIn(g.armoury,id)!, page = papers(g,id)!, h = t.horse!, turn = turnOf(g.house);
+  const t = thingIn(g.armoury,id), page = papers(g,id)!, turn = turnOf(g.house);
+  if (!isHorse(t)) return no('Choose a horse');
   const k = knightIn(g.house,rider)!, title = `${page.name} · ${SCHOOL[track].class}`;
   const work = duty(g.house,rider,page.id,title);
   if (!work.ok) return work;
   const paid = spend(work.house,lessonFee(g),`${k.name} schools ${title}`);
   if (!paid.ok) return paid;
-  const together = { ...h.together, [rider]: (h.together?.[rider] ?? 0) + 1 };
-  const horse = { ...h, together, tired: tireBy(h.tired,T.effort) };
-  const schooled = { ...t, horse, used: turn, away: { why: 'schooling' as const, until: turn + 1 } };
+  const {schooled,page:learnt}=lesson(t,page,k,track,turn);
   const armoury = { ...g.armoury, things: g.armoury.things.map(o => o.id === id ? schooled : o) };
-  const lessons = [...page.lessons,{ turn, rider, name: k.name, track }];
-  const pages = filed(g.stud.pages,{ ...page, lessons, focus: track });
+  const pages = filed(g.stud.pages,learnt);
   return { ok: true, game: { ...g, house: paid.house, armoury, stud: { ...g.stud, pages } } };
 }
 

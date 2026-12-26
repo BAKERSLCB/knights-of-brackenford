@@ -1,6 +1,6 @@
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
-import { asSeen, delivery, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
+import { asSeen, originOf, delivery, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
 import { SEASON, turnOf, whereabouts as riderAt } from '../../house';
 import { textOf } from '../../tourney';
 import { familyOf, fitFor, guests, leadStory, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
@@ -102,6 +102,7 @@ function filedHorses(g: Game): Page[] {
 }
 function whereabouts(g: Game,id: string) {
   if (thingIn(g.armoury,id)) return 'In your stable';
+  if (papers(g,id)?.invitation) return 'Rival bloodline';
   if ([...visitors,...guests].some(v=>v.id===id)) return 'Visiting stock';
   const left = g.armoury.field?.find(t=>t.id===id);
   return !left?'Left the house':left.died?'Remembered':'At grass';
@@ -119,6 +120,7 @@ export function linesView(b: Book): HTMLElement[] {
     [title('Founder'),text('This is where the written record begins.')]),cut(),soft('Tap a relative to follow that branch. The paper remains when the horse leaves.'));
   const subject = paper(label(`${whereabouts(g,p.id)} · Gen ${family?.generation ?? 1}`),choose('Bloodline',p.id,pages.map(o=>({ id:o.id,text:o.name })),jump),
     portrait(b,p),soft(`${birth(p)}${p.born ? ' · born ' + date(p.born) : ''}`),pedigree(g,p),soft(HABITS[p.habit]));
+  if (p.invitation) subject.append(text(originOf(p.invitation)),soft(`Met in ${date(p.invitation.turn)}. This horse belongs to the other house.`));
   const descendants = card(label('Offspring'),...(children.length ? children.map(c=>branch(c,`Born ${date(c.born!)}`)):[title('No grown foals'),soft('Children appear here when they take a stall.')]));
   subject.classList.add('sb-branch'); descendants.classList.add('sb-branch');
   const wins = card(label('In the lists'),title(`${plural(p.starts,'start')} · ${plural(p.cups,'win')}`),

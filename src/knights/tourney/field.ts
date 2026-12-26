@@ -37,6 +37,8 @@ export interface Rival extends Omit<Recruit, 'look'> {
   legs?: Legs;
   /** What they are riding with this week. */
   kit?: Kit;
+  /** The lesson of this week's mount. A rider never carries it to a different horse. */
+  trained?: NonNullable<Entrant['trained']>;
 }
 export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ style: StyleId; riders: readonly Rival[] }
 

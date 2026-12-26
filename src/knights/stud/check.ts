@@ -1,17 +1,22 @@
+import { isHouseId } from '../../art/knights/palette';
 import { understands } from './leading';
 import { HABITS, type HabitId } from '../armoury/horseWords';
 import { COAT_KIND } from '../armoury/tuning';
 import { STUD as T } from './tuning';
-import { TRACKS, type Page } from './types';
+import { TRACKS, visitingId, type Invitation, type Page } from './types';
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): v is string => typeof v === 'string' && !!v.trim();
 const count = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 const track = (v: unknown): boolean => TRACKS.some(k => k === v);
+const invite=(v:unknown):v is Invitation=>record(v) && isHouseId(v.house) && text(v.horse) &&
+  text(v.title) && count(v.turn) && v.turn>0 && text(v.rider) && text(v.beat);
 export function isPage(v: unknown): v is Page {
   if (!record(v) || !text(v.id) || !text(v.name) || !text(v.coat) || !Object.prototype.hasOwnProperty.call(COAT_KIND, v.coat)
     || !text(v.habit) || !Object.prototype.hasOwnProperty.call(HABITS, v.habit) || (v.sex !== 'mare' && v.sex !== 'stallion') || !track(v.gift)) return false;
   const { ability, parents, lessons, best, foster } = v;
+  if (v.invitation!==undefined && (!invite(v.invitation) || v.id!==visitingId(v.invitation) || parents)) return false;
+  if (v.id.startsWith('visiting/') && !v.invitation) return false;
   if (!record(ability) || !TRACKS.every(k => count(ability[k]) && ability[k] > 0 && ability[k] <= T.cap)
     || TRACKS.reduce((sum, k) => sum + Number(ability[k]), 0) > T.total) return false;
   if (parents !== undefined && (!Array.isArray(parents) || parents.length !== 2 || !parents.every(text)
@@ -34,6 +39,7 @@ export function isPage(v: unknown): v is Page {
 /** Parents are filed before their descendants. The topological order rules out cycles, even in very old saves. */
 export function checkBook(v: unknown): string | null {
   if (!record(v) || !Array.isArray(v.pages)) return 'The stud book is unreadable';
+  if (v.visits!==undefined && (!Array.isArray(v.visits) || !v.visits.every(invite))) return 'An invitation has lost its owner';
   if (v.search!==undefined && (!record(v.search) || !count(v.search.turn) || !v.search.turn ||
     !text(v.search.title) || !text(v.search.rider))) return 'The visitor’s invitation is incomplete';
   const seen = new Map<string, Page>();

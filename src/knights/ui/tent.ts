@@ -4,6 +4,7 @@ import { HOUSES, type HouseId } from '../../art/knights/palette';
 import { el } from '../../ui/dom';
 import { isFind, kitWords, pieceName, textOf } from '../armoury';
 import type { Kit } from '../../match/joust';
+import { isCard, SCHOOL } from '../stud';
 import { pointless, TENT_JOBS, type Tent, type TentJob, type Wear } from '../tourney';
 import { button, screen, toned, type Button } from './parts';
 import { ensureHouseStyles } from './style';
@@ -52,8 +53,9 @@ function shield(house: HouseId, cracks: number): SVGSVGElement {
 
 function rider(who: Tent['knight'], wear: Wear, kit: Kit | undefined, more: string | null): HTMLElement {
   const line = (bad: boolean, words: string): HTMLElement => el('li', {}, toned(bad ? 'bad' : 'good', words));
+  const mount=who.trained?.find(t=>isCard(t) && t.horse===kit?.horse?.id);
   return el('section', { class: 'kn-card kn-tent-rider' }, shield(who.house, wear.cracks), el('div', {},
-    el('h2', { text: who.name }), el('ul', {}, line(wear.cracks > 0, shieldWords(wear)), line(wear.spurs > 0 || kit?.horse?.tired === true, horseWords(wear, kit?.horse?.tired))), ...(kit ? [el('small', { text: `${kitWords(kit)}.` })] : []), ...(more ? [el('small', { text: more })] : [])));
+    el('h2', { text: who.name }), ...(mount?[el('small',{text:`${mount.name} · ★ ${SCHOOL[mount.track].cue}`})]:[]), el('ul', {}, line(wear.cracks > 0, shieldWords(wear)), line(wear.spurs > 0 || kit?.horse?.tired === true, horseWords(wear, kit?.horse?.tired))), ...(kit ? [el('small', { text: `${kitWords(kit)}.` })] : []), ...(more ? [el('small', { text: more })] : [])));
 }
 
 /** The whole screen. Put it on the page and take it away again when `onRide` is called. */
