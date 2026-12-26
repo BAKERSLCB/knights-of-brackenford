@@ -13,6 +13,7 @@ import {
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
+import { delivery, finishOrder } from './workshop';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
 import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
 import { asKnown } from './ready';
@@ -175,16 +176,37 @@ const running = (game: Game): Competition => {
   return c;
 };
 /** Every joust ridden comes through here, so a hat changes heads the moment it is won. */
-const carryOn = (game: Game, c: Competition): Game => settleHats(with_(game, game.house, { running: c }), running(game).bouts.length);
+function carryOn(game:Game,c:Competition):Game {
+  const before=running(game).bouts.length;
+  const next=settleHats(with_(game, game.house, { running: c }),before);
+  const order=c.bouts.slice(before).find(b=>b.finish)?.finish;
+  if(!order) return next;
+  const receipt=order==='girth'?finishOrder(next,'tack','Quick-release girth on the spare saddle'):
+    finishOrder(next,'iron','Shield splint for one bout');
+  return receipt.ok?receipt.game:next;
+}
 
 /** Ride everybody else's jousts, up to your next one or the end. */
 export const toMine = (game: Game): Game => carryOn(game, skipToMine(running(game)));
 /** Let your knight ride the next joust, or the rest of this one, without you. */
 export const leaveThemToIt = (game: Game): Game => carryOn(game, rideNext(running(game)));
 /** The tent before your knight's next joust, or null when there is no job to choose. */
-export const tentIn = (game: Game): Tent | null => { const c = game.competitions.running; return c && tentNow(c); };
+export function tentIn(game:Game):Tent|null {
+  const c=game.competitions.running, tent=c && tentNow(c);
+  if(!tent) return null;
+  if(c.tent?.finish) return {...tent,finish:c.tent.finish,using:true};
+  const supply=delivery(game)?.trade;
+  if(supply==='tack' && tent.bag?.slot==='saddle') return {...tent,finish:'girth'};
+  if(supply==='iron' && tent.wear.cracks) return {...tent,finish:'splint'};
+  return tent;
+}
 /** Spend the time between two jousts on this. Save the game that comes back. */
-export const doJob = (game: Game, job: TentJob): Game => carryOn(game, chooseJob(running(game), job));
+export function doJob(game:Game,job:TentJob,use=false):Game {
+  const tent=tentIn(game);
+  if(use && (!tent?.finish || (tent.finish==='girth'?job!=='swap':job==='mend' || (job==='swap' && tent.bag?.slot==='shield')))) return game;
+  const chosen=chooseJob(running(game),job);
+  return use && tent?.finish ? carryOn(game,{...chosen,tent:{...chosen.tent!,finish:tent.finish}}) : carryOn(game,chosen);
+}
 /** Make your call, and spend `move` on it if you give one. Save the game that comes back before showing the pass. */
 export function rideCall(game: Game, call: Call, move?: string): { game: Game; joust: JoustMatch } {
   const { competition, joust } = makeCall(running(game), call, move);
@@ -192,8 +214,16 @@ export function rideCall(game: Game, call: Call, move?: string): { game: Game; j
 }
 /** `rideCall` for any sport. */
 export function callIn(game: Game, call: string): { game: Game; bout: LiveBout } {
+  const heavy=call==='middle+heavy'||call==='far+heavy';
+  if(heavy && delivery(game)?.trade!=='ash') throw new Error('No ash shafts on the bench');
   const { competition, bout } = playCall(running(game), call);
-  return { game: carryOn(game, competition), bout };
+  const next=carryOn(game,competition);
+  if(heavy && bout.sport==='popinjay') {
+    const use=finishOrder(next,'ash','Heavy arrow at the Popinjay');
+    if(!use.ok) throw new Error(use.message);
+    return {game:use.game,bout};
+  }
+  return {game:next,bout};
 }
 
 /** Winning at home is still winning, but nobody names you after a Quarter-Day you held yourself. */
@@ -248,6 +278,8 @@ export function checkCompetitions(v: unknown): string | null {
     [Array.isArray(v.ridden) && Array.isArray(v.finished), 'no results'],
     [v.rivalWays === undefined || (isRecord(v.rivalWays) && Object.values(v.rivalWays).every(isRecord)), 'the rivals\' wins are broken'],
     [!isRecord(c) || !Array.isArray(c.entrants) || c.entrants.every(e => isRecord(e) && (e.trained === undefined || (Array.isArray(e.trained) && e.trained.length <= 2 && e.trained.every(isCard)))), 'a horse in the lists has bad papers'],
+    [!isRecord(c) || !isRecord(c.tent) || c.tent.finish===undefined || (c.tent.finish==='girth' && c.tent.job==='swap') ||
+      (c.tent.finish==='splint' && c.tent.job!=='mend'), 'unknown work in the tent'],
     [c === null || (isRecord(c) && known(c.offer) && ['entrants', 'mine', 'bouts', 'calls'].every((k) => Array.isArray(c[k]))), 'the competition being ridden is broken'],
   );
 }

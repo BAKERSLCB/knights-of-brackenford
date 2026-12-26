@@ -3,12 +3,13 @@
 import { postcardAlt, sceneFor, type Ending } from '../../../art/knights/quests';
 import { showPostcard } from '../showPostcard';
 import { el, hintScroll } from '../../../ui/dom';
-import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, replyWithFood, roadMeal, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
+import { toolsFor, sendWithTools, ramOffer, answerWithRam, alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, replyWithFood, roadMeal, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
 import { bondReasons, bondText } from '../../bonds';
 import { theFind, type Thing } from '../../armoury';
 import { knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
 import { afterBaths, type Keep } from '../../keep';
 import { KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
+import { WORK } from '../../workshop';
 import { questPostcard } from '../../postcard';
 import { questFigures } from '../../postcard/moments';
 import { crowns, face } from '../faces';
@@ -117,8 +118,8 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     else desk.say(`No more than ${most} can go. Tap somebody to leave them at home.`);
     draw(`[data-knight="${id}"]`);
   }
-  function send(offer: Offer): void {
-    const sent = sendParty(desk.game(), offer.id, party);
+  function send(offer: Offer,aid?:string): void {
+    const sent = aid?sendWithTools(desk.game(),offer.id,party,aid):sendParty(desk.game(), offer.id, party);
     if (!sent.ok) { desk.say(sent.message); return; }
     chosen = `out-${offer.id}`; party = []; lastTapped = null;
     // The picture of them setting out says the rest.
@@ -153,6 +154,19 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   const heading = (id: QuestId, ...more: (Node | string)[]): HTMLElement => { const { title, kind, source } = questDef(id), part = partNumber(id); return el('header', { class: 'qs-head' }, el('h2', { text: title }), el('small', { text: `${KIND_NAMES[kind]}${part > 1 ? `, part ${part}` : ''} · ${SOURCE_NAMES[source]}` }), ...more); };
   const facts = (...pairs: readonly (readonly [string, string])[]): HTMLElement => el('dl', { class: 'qs-facts' }, ...pairs.flatMap(([name, text]) => [el('dt', { text: name }), el('dd', { text })]));
 
+  function extra(game:Game,o:Offer) {
+    const tools=toolsFor(game,o.id,party);
+    if(!tools) return [];
+    const pack=tools.kind==='pack';
+    const labels=pack?[]:tools.helpers.map(k=>el('option',{attrs:{value:k.id},text:`${k.name} · Archery ${k.stats.archery}`}));
+    const aid=el('select',{attrs:{'aria-label':'Archer on watch'}},...labels);
+    aid.style.cssText='min-height:44px;max-width:100%;font:inherit;padding:5px 10px;border-radius:7px';
+    const warning=pack?
+      `On success, keep ${tools.name} and give up the ${tools.coins} crowns for a field harness pattern. All future tack costs ${WORK.patternSaving} crowns less.`:
+      `${percent(tools.trip.chance)} → ${percent(tools.chance)}. The archer stays behind on watch this week.`;
+    const take=button(pack?'Send with pack saddle':'Send with whistling arrows',()=>send(o,pack?'pack':aid.value),{note:'Uses this order even on failure'});
+    return [el('div',{class:'kn-card'},el('p',{text:warning}),...(pack?[]:[aid]),take.node)];
+  }
   function offered(game: Game, offer: Offer): HTMLElement[] {
     const def = questDef(offer.questId), { pitch, recall } = questWords(game, offer), all = candidates(game, offer), terms = termsFor(offer.questId, outing(game, offer.id, party), game.keep);
     const tiles = all.map(({ knight: k, busy, fit }) => {
@@ -164,7 +178,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       heading(offer.questId), el('p', { text: pitch }),
       ...(recall ? [el('p', { class: 'qs-recall' }, el('b', { text: 'Last time: ' }), recall)] : []),
       facts(['Takes', `${partyWords(def.party)}, away for ${weeks(terms.away)}`], ['Pays', paysWords(game, terms.pays)], ['Or else', `${terms.hurt}. Nothing to show for it`]),
-      el('div', { class: 'qs-party', attrs: { role: 'group', 'aria-label': 'Who goes' } }, ...tiles),
+      el('div', { class: 'qs-party', attrs: { role: 'group', 'aria-label': 'Who goes' } }, ...tiles), ...extra(game,offer),
     ];
   }
 
@@ -197,9 +211,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   const inShort = (pays: readonly RewardItem[]): string => pays.filter((r) => r.kind === 'coins' || r.kind === 'renown').map((r) => rewardWords(r)).join(', ');
 
   function away(game: Game, trip: Expedition): HTMLElement[] {
-    const m = mail(game).find((o) => o.trip === trip), how = trip.called ? 'Called home' : trip.answer ? (trip.answer === 'push' ? 'Told to push on' : trip.food ? `Played safe with ${trip.food}` : 'Told to play it safe') : null;
+    const m = mail(game).find((o) => o.trip === trip), how = trip.called ? 'Called home' : trip.craft==='ram'?'Took cover behind the ram': trip.answer ? (trip.answer === 'push' ? 'Told to push on' : trip.food ? `Played safe with ${trip.food}` : 'Told to play it safe') : null;
     if (m) {
-      const meal = roadMeal(game,trip.offer.id);
+      const meal = roadMeal(game,trip.offer.id), ram=ramOffer(game,trip.offer.id);
+      const cover=()=>{
+        const done=answerWithRam(desk.game(),trip.offer.id);
+        if(done.ok) desk.set(done.game); else desk.say(done.message);
+        sure=false; draw();
+      };
       const fromHome = () => {
         const told = replyWithFood(desk.game(),trip.offer.id);
         if (told.ok) desk.set(told.game); else desk.say(told.message);
@@ -207,12 +226,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       };
       return [heading(trip.offer.questId), el('div', { class: 'qs-tale' }, postcard(game, trip.offer.questId, 'away', trip.party),
         el('div', { class: 'kn-card kn-paper qs-letter' }, el('p', { text: m.letter.text }), el('p', { text: `Yours, ${nameList(trip.party.map((k) => k.name))}` }),
+          ...(ram?[button('Shelter behind the ram',cover,{note:`${percent(ram.chance)} for ${inShort(ram.pays)} · uses the iron`}).node]:[]),
+          ...(trip.craft==='pack'?[el('p',{text:'The pack saddle carries a pattern home on either successful route. No cash reward.'})]:[]),
           ...(meal?[button(`Play safe with ${meal.name}`,fromHome,{note:`${percent(m.after.safe.chance)} for ${meal.pays} crowns · uses the batch even on a loss`}).node]:[]),
-          el('small', { text: `Say nothing and they carry on: ${percent(trip.chance)} for ${inShort(payFor(trip.offer.questId, undefined, trip.extraCoins))}. Called home, they are back next week, unhurt, with nothing.` })))];
+          el('small', { text: `Say nothing and they carry on: ${percent(trip.chance)} for ${inShort(payFor(trip.offer.questId, undefined, trip.extraCoins,trip.food,trip.craft))}. Called home, they are back next week, unhurt, with nothing.` })))];
     }
     const { questId } = trip.offer, gone = game.quests.week - trip.leftWeek, all = trip.backWeek - trip.leftWeek;
     return [heading(questId), el('div', { class: 'qs-tale' }, postcard(game, questId, 'away', trip.party), el('div', {},
-      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : paysWords(game, payFor(questId, trip.answer, trip.extraCoins,trip.food))])))];
+      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : paysWords(game, payFor(questId, trip.answer, trip.extraCoins,trip.food,trip.craft)) + (trip.craft==='pack'?' · field harness pattern':'')])))];
   }
 
   /** What they brought home for the armoury this time, if it is still there. */

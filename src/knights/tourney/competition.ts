@@ -115,7 +115,7 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const sport = pairSport(c), done = p && sport?.result(match);
   if (!p || !done) return { ...c, calls: sportOf(rowOf(c)).callsOf(match) };
   const fed = [p.left,p.right].find(id=>eatsCake(c,id));
-  const bout: Bout = { ...(fed ? { fed } : {}), label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
+  const bout: Bout = { ...(c.tent?.finish?{finish:c.tent.finish}:{}), ...(fed ? { fed } : {}), label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
   const { tent: _done, ...rest } = c;
   return { ...rest, bouts: [...c.bouts, bout], calls: [] };
 }
@@ -137,6 +137,9 @@ export interface Tent {
   chosen: TentJob | null;
   /** A single oatcake can remove one spur as well as a job on this horse. */
   oats?: true;
+  /** One optional village delivery, if the gear can take it. */
+  finish?: 'girth'|'splint';
+  using?: true;
   /** The job that gets done if you never choose. */
   squire: TentJob | null;
 }

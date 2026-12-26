@@ -34,6 +34,7 @@ export type RewardItem =
 export interface Offer { id: string; questId: QuestId; since: number; lastWeek: number }
 
 /** What you told them halfway (road.ts). */
+export type RoadCraft = 'pack' | 'ram' | 'signal';
 export type RoadFood = 'loaves' | 'cheese';
 export type RoadAnswer = 'push' | 'safe';
 
@@ -51,6 +52,8 @@ export interface Expedition {
   answer?: RoadAnswer;
   /** The kitchen supplied the safe reply. Only a successful return can pay anything. */
   food?: RoadFood;
+  /** A paid workshop finish travels with this expedition. */
+  craft?: RoadCraft;
   /** Called home: no ending, no pay and no hurts. */
   called?: boolean;
 }
@@ -69,7 +72,7 @@ export interface StoryMemory {
 export type News =
   | { kind: 'arrived' | 'lapsed'; questId: QuestId }
   | {
-    kind: 'returned'; questId: QuestId; party: Expedition['party']; success: boolean; chance: number; story: string;
+    kind: 'returned'; questId: QuestId; craft?: RoadCraft; party: Expedition['party']; success: boolean; chance: number; story: string;
     /** Empty after a failure. */
     reward: readonly RewardItem[];
     /** Weeks in the infirmary, 0 after a success. A knight in `party` with their own number goes by that. */

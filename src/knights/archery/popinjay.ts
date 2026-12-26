@@ -33,17 +33,27 @@ export function nextTurn(p: Popinjay): Turn | null {
   return { archer, number: Math.floor(at / T.archers) + 1, left, wind, field, pressure, chances: { near: chance('near'), middle: chance('middle'), far: chance('far') } };
 }
 
+/** Preview the effective wind for this shot only. A near shot keeps its usual odds. */
+export function heavyAim(turn:Turn):Turn {
+  const wind=Math.max(0,turn.wind-1);
+  const chance=(s:Stand)=>hitChance(turn.archer.stats,s,wind,turn.pressure);
+  return {...turn,wind,chances:{near:turn.chances.near,middle:chance('middle'),far:chance('far')}};
+}
+
 /** Shoot one arrow. Without a stand, the archer whose turn it is chooses for themselves. */
-export function shoot(p: Popinjay, call?: Stand): Popinjay {
-  const turn = nextTurn(p);
-  if (!turn) throw new Error('The parrot is already down');
+export function shoot(p: Popinjay, call?: Stand,heavy=false): Popinjay {
+  const before=nextTurn(p);
+  if(!before) throw new Error('The parrot is already down');
+  if(heavy && (!before.wind || !call || call==='near' || p.shots.some(s=>s.heavy && s.archer===before.archer.id)))
+    throw new Error('No heavy arrow for this shot');
+  const turn=heavy?heavyAim(before):before;
   if (call !== undefined && !isStand(call)) throw new Error(`Not a stand: ${String(call)}`);
   const at = p.shots.length, dice = branch(p.seed, `arrow ${at}`), own = dice.next(), roll = dice.next(), { archer, left, wind, pressure } = turn;
   const lean = leanings(turn), stand = call ?? (own < lean.near ? 'near' : own < lean.near + lean.middle ? 'middle' : 'far');
   const chance = turn.chances[stand], hit = roll < chance, feathers = hit ? Math.min(left, T.stands[stand].feathers) : 0;
   const lines = feathers === left ? DOWN : LINES[stand][hit ? 'hit' : 'miss'];
   const shot: Shot = {
-    archer: archer.id, stand, wind, pressure, chance, hit, feathers,
+    archer: archer.id, stand, wind, pressure, chance, hit, feathers, ...(heavy ? {heavy:true as const}:{}),
     headline: lines[(p.seed + at) % lines.length]!.replace('{name}', archer.name), reasons: reasonsFor(archer, stand, wind, pressure, chance, hit),
   };
   const after: Popinjay = { ...p, shots: [...p.shots, shot] };

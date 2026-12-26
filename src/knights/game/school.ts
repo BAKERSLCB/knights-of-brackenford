@@ -1,5 +1,6 @@
 // The foal and adult share one page. Every week with an animal is an ordinary house duty.
-import { ARMOURY_TUNING, isHorse, thingIn } from '../armoury';
+import { delivery, finishOrder } from './workshop';
+import { ARMOURY_TUNING, isHorse, knowsRider, thingIn } from '../armoury';
 import { knightIn, note, SEASON, send, spend, turnOf, type HouseState } from '../house';
 import { filed, firstLead, founder, guests, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
 import { tireBy } from '../tourney';
@@ -71,7 +72,7 @@ export function teachGround(g: Game, track: Track): YardAction {
 }
 
 const schoolBusy = (g: Game, turn: number) =>
-  g.stud.pages.some(p => p.lessons.some(l => l.turn === turn)) || !!g.brings.foal?.page?.lessons.some(l => l.turn===turn);
+  !!g.works.fitting || g.stud.pages.some(p => p.lessons.some(l => l.turn === turn)) || !!g.brings.foal?.page?.lessons.some(l => l.turn===turn);
 
 export const lessonFee = (g: Game): number => yardOf(g).stables ? T.local : T.tuition;
 export function whyNoSchool(g: Game, id: string, rider: string, track: Track): string | null {
@@ -139,4 +140,30 @@ export function firstSaddle(g: Game,rider: string): YardAction {
   const { foalOats:_,...farm }=g.farm;
   const lessons=[{turn:turnOf(g.house),track,rider,name:k.name}];
   return inYard({...g,farm},{ ...p,lessons,focus:track },`${k.name} fits ${p.name}’s first saddle. The oats were a help. ${SCHOOL[track].cue} learnt.`,work.house);
+}
+
+/** Spend the whole week with a horse. Only a completed week can go into the bond. */
+export function whyNoReins(g:Game,id:string,rider:string):string|null {
+  if(delivery(g)?.trade!=='tack') return 'No fitted tack on the bench';
+  const t=thingIn(g.armoury,id), turn=turnOf(g.house);
+  if(!isHorse(t)) return 'Choose a horse in your stable';
+  const p=papers(g,id)!, word=t.horse.promised;
+  if(word && word.until>=turn && word.to!==rider) return 'Promised to another rider';
+  if(p.reins?.includes(rider)) return 'This pair already had a set of reins';
+  if(knowsRider(t,rider)) return 'This horse already trusts the rider';
+  if(schoolBusy(g,turn)) return 'The school is busy this week';
+  return horseFree(g,t) ?? riderBusy(g,rider,p);
+}
+export function fitReins(g:Game,id:string,rider:string):YardAction {
+  const why=whyNoReins(g,id,rider);
+  if(why) return no(why);
+  const t=thingIn(g.armoury,id);
+  if(!isHorse(t)) return no('Choose a horse');
+  const k=knightIn(g.house,rider)!, turn=turnOf(g.house);
+  const work=duty(g.house,rider,id,`Schooling reins with ${t.horse.name}`);
+  if(!work.ok) return work;
+  const away={why:'schooling' as const,until:turn+1};
+  const things=g.armoury.things.map(a=>a===t?{...a,used:turn,away,horse:{...t.horse,tired:tireBy(t.horse.tired,T.effort)}}:a);
+  return finishOrder({...g,house:work.house,armoury:{...g.armoury,things}},'tack',
+    `Schooling reins for ${k.name} and ${t.horse.name} · one week`,{fitting:{horse:id,rider}});
 }

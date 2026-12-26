@@ -7,7 +7,7 @@
 import { withReaction } from '../../art/knights/reaction';
 import { HOUSES, type Figure } from '../../art/knights';
 import { el } from '../../ui/dom';
-import { ARCHERY_TUNING as T, feathersLeft, feathersTaken, nextTurn, POPINJAY_TEXT, STAND_INFO, STANDS, WINDS, type Popinjay, type Shot, type Stand, type Turn } from '../archery';
+import { ARCHERY_TUNING as T, feathersLeft, feathersTaken, heavyAim, nextTurn, POPINJAY_TEXT, STAND_INFO, STANDS, WINDS, type Popinjay, type Shot, type Stand, type Turn } from '../archery';
 import { css } from '../joust/backdrop';
 import { likeness } from '../joust/hud';
 import { SPEEDS, type Speed } from '../joust/screen';
@@ -29,7 +29,8 @@ export interface PopinjayScreenOptions {
   /** Small print, such as "Week 3". */
   occasion?: string;
   /** The player has chosen. Shoot it, save it, and return the contest at their next turn or its end. Null if it could not be saved: they are asked again. */
-  onCall(stand: Stand, game: Popinjay): Popinjay | null;
+  onCall(stand: Stand, game: Popinjay, heavy?:boolean): Popinjay | null;
+  arrows?:()=>boolean;
   /** What can be done once it is over. The last one is the main button. */
   endings: readonly { label: string; act(game: Popinjay): void }[];
   speed?: Speed;
@@ -102,12 +103,13 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     phase = film ? 'film' : game.verdict ? 'over' : 'call';
     showDock();
   }
+  let heavy=false;
   function call(stand: Stand): void {
     if (phase !== 'call') return;
-    const after = o.onCall(stand, game);
+    const after = o.onCall(stand, game,heavy && stand!=='near');
     // Whoever was asked may have closed the screen.
     if (!after || closed) return;
-    game = shot(game, me, stand, after); roll();
+    heavy=false; game = shot(game, me, stand, after); roll();
   }
   /** Past everyone else's arrows, to the player's next turn or the end. */
   function skip(): void { if (phase !== 'film') return; settled = game.shots.length; roll(); }
@@ -116,13 +118,20 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     const had = dock.contains(document.activeElement);
     if (phase === 'call') {
       const turn = nextTurn(game)!, after = game.archers[(game.shots.length + 1) % game.archers.length]!;
+      const extra=o.arrows?.() && !game.shots.some(s=>s.heavy && s.archer===me);
+      const shaft=extra?button(heavy?'Put it back':'Heavy arrow',()=>{heavy=!heavy;showDock();},{
+        note:turn.wind?heavy?'Back or far · armed':'Less wind · one shot':'No wind',class:'pj-stand'}):null;
+      shaft?.block(!turn.wind?'No wind to cut':null);
+      shaft?.node.setAttribute('aria-pressed',String(heavy));
+      const note=heavy?'One less wind on Back or Far. A miss spends it. Near keeps it.':
+        game.shots.length < T.archers ? POPINJAY_TEXT.how : `${after.name} shoots next.`;
       dock.replaceChildren(
-        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }), game.shots.length < T.archers ? POPINJAY_TEXT.how : `${after.name} shoots next.`),
-        el('div', { class: 'pj-stands', attrs: { role: 'group', 'aria-label': 'Where to stand' } }, ...STANDS.map((stand) => {
-          const { text, wins } = standNote(turn, stand), b = button(STAND_INFO[stand].name, () => call(stand), { note: text, class: `pj-stand${wins ? ' is-win' : ''}` }).node;
+        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }),note),
+        el('div', { class: 'pj-stands'+(shaft?' pj-supplied':''), attrs: { role: 'group', 'aria-label': 'Where to stand' } }, ...STANDS.map((stand) => {
+          const { text, wins } = standNote(heavy?heavyAim(turn):turn, stand), b = button(STAND_INFO[stand].name, () => call(stand), { note: text, class: `pj-stand${wins ? ' is-win' : ''}` }).node;
           b.setAttribute('data-stand', stand);
           return b;
-        })));
+        }),...(shaft?[shaft.node]:[])));
     } else if (phase === 'film') {
       const { shot: s } = film!, more = game.shots.length > settled + 1;
       dock.replaceChildren(el('div', { class: 'pj-after' }, el('div', { class: 'pj-why' }), el('div', { class: 'pj-buttons' }, button(more ? (game.verdict ? 'Skip to the end' : 'Skip to my turn') : 'Next', skip).node)));

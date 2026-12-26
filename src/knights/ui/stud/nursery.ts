@@ -4,7 +4,7 @@ import {
   bookCover, coverQuote, coveringTime, firstSaddle, handleFoal, helps, keeperFee, nameFoal, papers, readyFood, roomForFoal, whyNoSaddle,
   studList, teachGround, whyNoHandler, yardStage, youngster, type Game, type StudCandidate,
 } from '../../game';
-import { SEASON } from '../../house';
+import { SEASON, wageBill } from '../../house';
 import { trait } from '../../people';
 import { firstLead, leadStory, SCHOOL, STUD, TRACKS, type Page } from '../../stud';
 import { toned } from '../parts';
@@ -52,8 +52,10 @@ export function pairView(b: Book): HTMLElement[] {
   else if (why) b.foot.append(press('Book a foal',()=>{},why.includes('related')?'Too close':why));
   else if (h.sure) b.foot.append(press('Back',()=>b.show({})),press('Confirm',pay,null,true,fee?`Pay ${fee} crowns`:'No fee'));
   else b.foot.append(press('Book this pair',()=>b.show({sure:true},true),null,true,fee?`${fee} crowns`:'No fee'));
+  const left=g.house.crowns-fee, wages=wageBill(g.house);
   if (h.sure && !why) return [
     paper(label('Review the booking'),title(`${dam.page.name} × ${sire.page.name}`),text(`${price}. ${fee} crowns in all.`),
+      toned(wages && left<2*wages?'mixed':'good',`${left} crowns left · ${wages} in weekly wages${wages && left<wages?' · short of one week':wages && left<2*wages?' · less than two weeks in hand':''}`),
       text(terms || 'Both parents are visitors or at grass. Your riding horses stay available.'),
       text(`The yard is reserved for ${p?.name} until adulthood. The pairing is final.`)),
     div('grid',candidate(b,mares,dam,true),candidate(b,sires,sire,false),quote),

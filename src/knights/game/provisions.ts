@@ -26,7 +26,7 @@ interface RoadMeal { food: RoadFood; where: Source; name: string; amount: number
 /** Quote only an answer that is still open. Food changes no odds, experience, land or renown. */
 export function roadMeal(g: Game,id: string): RoadMeal | null {
   const trip=g.quests.out.find(e=>e.offer.id===id);
-  if (!trip || !letterFrom(g.quests,trip)) return null;
+  if (!trip || trip.craft || !letterFrom(g.quests,trip)) return null;
   const q=trip.offer.questId, kind=questDef(q).kind;
   if (kind!=='war' && kind!=='search') return null;
   const where=kind==='war'?'strip':'yard', b=readyFood(g,where), mill=millQuote(g);
@@ -62,6 +62,7 @@ export function serveBarley(g: Game,rider: string): FarmAction<Game> {
   if (!k || !resident || k.stats.melee >= (resident.ceilings?.melee ?? k.ceilings.melee) || g.house.owed) return noOrder('Choose a knight at home with room to learn Melee and wages paid');
   if (appetite(resident)<=0 || weekPart(g)>=1) return noOrder('No time for another lesson today');
   if (!g.village.buildings.some(b=>b.id==='sparringRing' && !g.village.shut?.some(s=>s.uid===b.uid))) return noOrder('Needs an open sparring ring');
+  if(g.village.work?.rider===rider) return noOrder('This knight already has an exercise from the workshop');
   const village={ ...g.village,porridge:{rider,left:2} };
   return useBatch({...g,village},'strip',`Yard porridge for ${k.name} · up to two ordinary lessons go to Melee today`);
 }

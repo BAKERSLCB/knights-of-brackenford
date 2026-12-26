@@ -14,6 +14,7 @@ import { openJoust, type Speed } from '../../joust';
 import { openMelee } from '../../melee/screen';
 import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
+import { delivery } from '../../game';
 import { openPopinjay } from '../../popinjay';
 import { competitionPostcard } from '../../postcard';
 import { COMPETITION_NUMBERS, currentContest, currentJoust, currentMelee, currentPopinjay, currentStorm, kitOn, type Bout, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
@@ -33,6 +34,7 @@ let speed: Speed = 1;
 
 /** What a sport's screen is given to play on. */
 export interface Floor {
+  arrows?:()=>boolean;
   /** Where the screen goes. */
   host: HTMLElement;
   /** The competition as it stands. */
@@ -63,11 +65,12 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
     endings: [{ label: 'Carry on', act: after }],
   });
 };
-const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after }) => {
+const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after, arrows }) => {
   const c = competition(), { me, game } = currentPopinjay(c)!;
   return openPopinjay(host, {
     game, me, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: `Week ${c.offer.week}`, speed: at, onSpeed, tools: { start: [back] },
-    onCall: (stand) => { const bout = call(stand); return bout?.sport === 'popinjay' ? bout.match.game : null; },
+    ...(arrows?{arrows}:{}),
+    onCall: (stand,_game,heavy) => { const bout = call(heavy?stand+'+heavy':stand); return bout?.sport === 'popinjay' ? bout.match.game : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
 };
@@ -130,7 +133,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const opener = OPENERS[sportFor(c.offer.competition)];
     if (!opener) throw new Error(`No screen for ${c.offer.competition}`);
     node.replaceChildren();
-    playing = opener({ host: node, competition: running, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
+    playing = opener({ host: node, arrows:()=>delivery(desk.game())?.trade==='ash', competition: running, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
   }
 
   /** Between jousts there is time for one job. The first of the day has no tent, so it goes straight to the lists. */
@@ -139,9 +142,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!tent) { toLists(); return; }
     node.replaceChildren(tentScreen({
       tent, kits: () => { const c = running(); return { knight: kitOn(c, tent.knight.id), rival: kitOn(c, tent.rival.id) }; }, back: { name: 'Back to the results', go: show }, onRide: toLists,
-      onJob: (job) => {
+      onJob: (job,use) => {
         const old = desk.game();
-        desk.keep(doJob(old, job));
+        desk.keep(doJob(old, job,use));
         if (desk.saveNow()) return tentIn(desk.game());
         desk.keep(old);
         return null;

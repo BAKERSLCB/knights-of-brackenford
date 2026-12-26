@@ -8,6 +8,7 @@ import { eatingGrain, harvestNow, larder } from './estate';
 import { isOpen } from './opening';
 import { atDealer } from './smith';
 import { keepEntry } from './stud';
+import { orderTaken } from './workshop';
 import type { System } from './system';
 import type { Game } from './systems';
 
@@ -137,7 +138,8 @@ export function millQuote(g: Game) {
   const near=mills.find(m=>fields.some(f=>neighbours(m,f))), mill=near ?? mills[0];
   const ready=near?T.strip.first:T.strip.last, active=!!mill && !!fields.length;
   const why=!active?'A working field and mill are needed' : g.farm.strip?'The crop already uses this year’s order' :
-    g.house.season<2 || g.house.week!==T.millWeek?'Ask the miller in week 6 from the second season':keepEntry(g,T.cost);
+    g.house.season<2 || g.house.week!==T.millWeek?'Ask the miller in week 6 from the second season':
+    orderTaken(g)?'The village has another order this quarter':keepEntry(g,T.cost);
   return { active,ready,why };
 }
 export function orderFlour(g: Game): Done {

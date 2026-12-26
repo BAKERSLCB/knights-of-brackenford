@@ -15,7 +15,7 @@ export interface TentScreenOpts {
   /** What each of them has on now, if there is any gear. */
   kits?: () => Readonly<{ knight?: Kit | undefined; rival?: Kit | undefined }>;
   /** A job was tapped. Put it through `chooseJob()`, save, and return the new `tentNow()`. Null if it couldn't be saved: nothing changes. */
-  onJob(job: TentJob): Tent | null;
+  onJob(job: TentJob, useDelivery?:boolean): Tent | null;
   /** Time's up. If nothing was chosen, the squire sees to it. */
   onRide(): void;
   /** Out of the tent without riding. What was chosen stays chosen. */
@@ -62,24 +62,38 @@ export function tentScreen({ tent, kits, onJob, onRide, back }: TentScreenOpts):
   const { knight, rival, wear, rivalWear, rivalJob } = tent;
   const on = kits?.() ?? {}, theirs = rivalJob === 'mend' ? 'Being mended now' : rivalJob === 'rest' ? 'Being rested now' : null;
   const jobs = TENT_JOBS.filter((id) => id !== 'swap' || tent.bag).map((id): { id: TentJob; b: Button } => {
-    const b = button(JOBS[id].label(tent), () => { const now = onJob(id); if (now) show(now.chosen); }, { note: JOBS[id].note(tent) });
+    const b = button(JOBS[id].label(tent), () => { const now = onJob(id); if (now) show(now); }, { note: JOBS[id].note(tent) });
     b.block(pointless(id, wear, tent.bag));
     return { id, b };
   });
   const ride = el('div'), hint = el('span', { class: 'kn-soft kn-tent-hint', attrs: { 'aria-live': 'polite' } });
-  function show(chosen: TentJob | null): void {
+  const tools=el('div');
+  function show(t:Tent):void {
+    const chosen=t.chosen;
+    tools.replaceChildren();
+    if(t.finish) {
+      const leather=t.finish==='girth';
+      const plan=leather?'swap':chosen && chosen!=='mend' && !(chosen==='swap' && t.bag?.slot==='shield')?chosen:null;
+      const use=button(t.using?'Put it back':leather?'Swap with girth':'Fit shield splint',()=>{
+        if(!plan) return;
+        const now=onJob(plan,!t.using);
+        if(now) show(now);
+      },{note:t.using?'Keep the job only':leather?'First spur costs no wear':'One crack covered this bout'});
+      use.block(plan?null:'Choose a job that keeps the cracked shield');
+      tools.append(use.node);
+    }
     for (const { id, b } of jobs) b.node.setAttribute('aria-pressed', String(id === chosen));
     const job = chosen ?? tent.squire;
-    hint.textContent = tent.oats ? (job==='rest' || (job==='swap' && tent.bag?.slot==='horse') ?
+    hint.textContent = t.using ? (t.finish==='girth'?'Girth fitted for one bout':'Splint fitted for one bout')+(t.oats?' · oatcake packed':'') : tent.oats ? (job==='rest' || (job==='swap' && tent.bag?.slot==='horse') ?
       'Oatcake kept for the same horse' : 'Oatcake too · one less spur') : chosen ? 'That is all there is time for' : squireWords(tent.squire);
   }
   ride.append(button('Ride out', onRide, { kind: 'main' }).node);
-  show(tent.chosen);
+  show(tent);
   return screen({
     ...(back ? { back } : {}), title: `The tent before the ${tent.label.charAt(0).toLowerCase()}${tent.label.slice(1)}`, status: [el('span', { class: 'kn-soft', text: 'Time for one job' })],
     body: [el('style', { text: TENT_CSS }), el('div', { class: 'kn-tent' },
       el('div', { class: 'kn-tent-kit' }, rider(knight, wear, on.knight, null), rider(rival, rivalWear, on.rival, theirs)),
       el('div', { class: 'kn-tent-jobs', attrs: { role: 'group', 'aria-label': 'Choose one job' } }, ...jobs.map((j) => j.b.node)))],
-    left: [hint], right: [ride],
+    left: [hint], right: [...(tent.finish?[tools]:[]),ride],
   });
 }

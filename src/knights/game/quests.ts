@@ -71,7 +71,7 @@ export function sendParty(game: Game, offerId: string, ids: readonly string[]): 
 export interface Mail { trip: Expedition; letter: Letter; /** What each answer would make of it. Saying nothing leaves it as it is. */ after: Readonly<Record<RoadAnswer, { chance: number; pays: readonly RewardItem[] }>> }
 /** Letters waiting for an answer. */
 export const mail = (game: Game): Mail[] => game.quests.out.flatMap((trip): Mail[] => {
-  const letter = letterFrom(game.quests, trip), told = (answer: RoadAnswer): Mail['after'][RoadAnswer] => ({ chance: chanceAfter(trip, answer), pays: payFor(trip.offer.questId, answer, trip.extraCoins) });
+  const letter = letterFrom(game.quests, trip), told = (answer: RoadAnswer): Mail['after'][RoadAnswer] => ({ chance: chanceAfter(trip, answer), pays: payFor(trip.offer.questId, answer, trip.extraCoins,trip.food,trip.craft) });
   return letter ? [{ trip, letter, after: { push: told('push'), safe: told('safe') } }] : [];
 });
 export function reply(game: Game, offerId: string, answer: RoadAnswer | 'home'): { ok: true; game: Game } | { ok: false; message: string } {
@@ -86,9 +86,16 @@ export function checkQuests(v: unknown): string | null {
   if (!isRecord(v)) return 'not an object';
   const all = (list: unknown, ok: (o: Record<string, unknown>) => boolean): boolean => Array.isArray(list) && list.every((o) => isRecord(o) && ok(o));
   const offer = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && isQuest(o.questId) && Number.isInteger(o.since) && Number.isInteger(o.lastWeek);
+  const tools=(e:Record<string,unknown>)=>{
+    if(e.craft===undefined) return true;
+    if(!isRecord(e.offer)||!isQuest(e.offer.questId)||e.food!==undefined) return false;
+    const id=e.offer.questId;
+    return e.craft==='ram'?id==='siege' && e.answer==='safe':
+      (e.craft==='signal' || e.craft==='pack') && questDef(id).kind==='search';
+  };
   return firstProblem(
     [Number.isInteger(v.seed) && Number.isInteger(v.week), 'no seed or week'], [all(v.offers, offer), 'the board is broken, or has something unknown on it'],
-    [all(v.out, (e) => offer(e.offer) && Array.isArray(e.party) && Number.isFinite(e.chance) && Number.isInteger(e.backWeek) && (e.answer === undefined || e.answer === 'push' || e.answer === 'safe') && (e.food===undefined || (e.answer==='safe' && (e.food==='loaves' || e.food==='cheese')))), 'a party is lost'],
+    [all(v.out, (e) => offer(e.offer) && tools(e) && Array.isArray(e.party) && Number.isFinite(e.chance) && Number.isInteger(e.backWeek) && (e.answer === undefined || e.answer === 'push' || e.answer === 'safe') && (e.food===undefined || (e.answer==='safe' && (e.food==='loaves' || e.food==='cheese')))), 'a party is lost'],
     [isRecord(v.stories) && Object.entries(v.stories).every(([id, m]) => isQuest(id) && isRecord(m) && Number.isInteger(m.told) && (m.last === null || (isRecord(m.last) && isQuest(m.last.questId) && Array.isArray(m.last.names)))), 'a story has lost its place'],
     [isRecord(v.hurt) && isRecord(v.resting) && isRecord(v.purse) && all(v.news, (n) => n.kind === 'tourney' || isQuest(n.questId)), 'the records are missing'],
   );

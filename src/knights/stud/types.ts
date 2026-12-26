@@ -25,6 +25,8 @@ export interface Page {
   foster?: { id: string; name: string; trait?: string };
   ground?: Track;
   lessons: readonly Schooling[];
+  /** Riders who have already earned one step from a fitted set of reins. */
+  reins?: readonly string[];
   focus?: Track;
   /** Absolute turn of the first competitive start. */
   debut?: number;

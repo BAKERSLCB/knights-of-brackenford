@@ -102,7 +102,8 @@ export function ridePass(m: JoustMatch, calls: PassCalls = {}): JoustMatch {
       const plain = clash(m, called, on, lance, first, pressure, effect).outcomes;
       if (SIDES.some((s) => plain[s] !== outcomes[s])) mattered.push({ side, effect });
     }
-    if (called[side] === 'spur' && m.passes.some((p) => p.calls[side] === 'spur')) for (const { effect, rule } of rulesOf(on[side], 'tire')) if (rule.times !== 1) mattered.push({ side, effect });
+    if (called[side] === 'spur') for (const { effect, rule } of rulesOf(on[side], 'tire'))
+      if (rule.times !== 1 && (rule.spendOnFirst || m.passes.some((p) => p.calls[side] === 'spur'))) mattered.push({ side, effect });
   }
   const turn = (side: Side, whose: 'own' | 'rival', falls: boolean): void => {
     const struck = whose === 'own' ? side : other(side);

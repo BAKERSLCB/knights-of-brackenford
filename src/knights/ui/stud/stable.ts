@@ -1,6 +1,6 @@
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
-import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
+import { asSeen, delivery, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
 import { SEASON, turnOf, whereabouts as riderAt } from '../../house';
 import { textOf } from '../../tourney';
 import { familyOf, fitFor, guests, leadStory, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
@@ -55,6 +55,10 @@ export function stableView(b: Book): HTMLElement[] {
   else if (!why) b.foot.append(press(learned?'Master lesson':'Teach ' + lesson.name,school,null,true,`${cost} crowns · 1 week`));
   else b.foot.append(press('Calendar',()=>b.desk.go('calendar')));
   const rows: HTMLElement[] = [div('grid',stall,skill,partner)];
+  const tack=delivery(g)?.trade==='tack';
+  rows.push(div('banner',div('desc',text(tack?'Fitted tack is here. School together with reins, save it for a search or use it in a tent.':
+    'A set of schooling reins can earn this pair one extra step of trust.')),
+    press(tack?'Use tack':'Work orders',()=>b.desk.go('workshop',['tack',k.id,t.id].join('|')))));
   const meal=readyFood(g,'strip'), packed=g.farm.cakes;
   if (outing && packsSpares(outing.offer) && (meal?.kind==='oats' || meal?.mill)) {
     rows.push(div('banner',div('desc',text(`One tent stop for ${k.name} and ${p.name} · recover a spur during another job.`)),

@@ -28,6 +28,8 @@ export interface Jouster {
   kit?: Kit;
   /** The state they ride in with, if not fresh: usually `condition` from their last joust. */
   start?: Readonly<Partial<Condition>>;
+  /** The tent braced one crack for this bout. Restore it in the ledger afterwards. */
+  splint?: true;
 }
 
 /** What a rider carries from one pass into the next. */

@@ -56,3 +56,23 @@ describe('morning play routes',()=>{
     expect(guide('tour',goTo(at,34)).about).toBe('breed|'+p.id);
   });
 });
+
+describe('workshop days with existing buildings and events',()=>{
+  for(const story of ['tack','iron','ash'] as const) it(story+' can be ordered in time for a live choice',()=>{
+    const a=load(story), s=guide(story,a);
+    expect(s.screen).toBe('workshop');
+    const g=saved(goTo(must(G.commission(a,story)),s.next!));
+    expect(G.delivery(g)?.trade).toBe(story);
+    expect(G.onThisWeek(g).some(o=>o.competition===(story==='ash'?'popinjay':'quarterday'))).toBe(true);
+    if(story==='tack') {
+      expect(g.armoury.things.some(t=>t.slot==='saddle')).toBe(true);
+      expect(G.toolsFor(g,'errand',['torra'])?.kind).toBe('pack');
+      expect(G.fitReins(g,g.armoury.things.filter(isHorse)[0]!.id,'aldous').ok).toBe(true);
+    }
+    if(story==='iron') expect(G.ramOffer(g,'errand')).toBeTruthy();
+    if(story==='ash') {
+      expect(G.toolsFor(g,'errand',['pip'])?.kind).toBe('signal');
+      expect(G.directPractice(g,'pip','cael').ok).toBe(true);
+    }
+  });
+});

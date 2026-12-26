@@ -114,12 +114,14 @@ function collect(v: Village, r: Resident, o: Offer): Gains {
   for (const s of STAT_IDS) {
     const taken = roomIn(r, s) > 0 ? Math.min((o.gives.lessons?.[s] ?? 0) * (r.pace ?? 1), appetite(r)) : 0;
     if (taken <= 0) continue;
-    const meal = v.porridge;
-    if (meal && meal.rider===r.id && meal.left>0 && roomIn(r,'melee')>0) {
-      const room = roomIn(r,'melee') * VILLAGE.lessonsPerPoint - (r.practice.melee ?? 0);
-      const directed = Math.min(taken,meal.left,Math.max(0,room));
-      learn('melee',directed);
-      v.porridge = { ...meal,left:meal.left-directed };
+    const work=v.work?.rider===r.id?v.work:undefined;
+    const plan=work ?? v.porridge, focus=work?.stat ?? 'melee';
+    if (plan && plan.rider===r.id && plan.left>0 && roomIn(r,focus)>0) {
+      const room=roomIn(r,focus)*VILLAGE.lessonsPerPoint-(r.practice[focus]??0);
+      const directed=Math.min(taken,plan.left,Math.max(0,room));
+      learn(focus,directed);
+      if(work) v.work={...work,left:work.left-directed};
+      else v.porridge={rider:r.id,left:plan.left-directed};
       learn(s,taken-directed);
     } else learn(s,taken);
   }

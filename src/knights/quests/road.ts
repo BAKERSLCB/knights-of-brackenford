@@ -4,7 +4,8 @@
 import { questDef, rewardFor } from './catalogue';
 import type { QuestId } from './content';
 import { FARM } from '../farm';
-import type { RoadFood } from './types';
+import { WORK } from '../workshop';
+import type { RoadCraft, RoadFood } from './types';
 import { LETTER, type Letter } from './letters';
 import { QUEST_TUNING } from './tuning';
 import type { Expedition, QuestState, RewardItem, RoadAnswer } from './types';
@@ -19,10 +20,11 @@ export function letterFrom(state: QuestState, trip: Expedition): Letter | null {
 }
 
 /** What a trip pays, after whatever you told them. Only crowns and renown change: there is no such thing as half a patron. */
-export function payFor(questId: QuestId, answer?: RoadAnswer, extraCoins = 0, food?: RoadFood): RewardItem[] {
-  const reward = rewardFor(questId, extraCoins);
+export function payFor(questId: QuestId, answer?: RoadAnswer, extraCoins = 0, food?: RoadFood, craft?: RoadCraft): RewardItem[] {
+  const kind=questDef(questId).kind;
+  const reward=rewardFor(questId,extraCoins).filter(r=>!(craft==='pack' && kind==='search' && r.kind==='coins'));
   if (!answer) return reward;
-  const kind = questDef(questId).kind, { pays } = QUEST_TUNING.letters[kind][answer];
+  const pays=craft==='ram' && questId==='siege' ? WORK.ram.pays : QUEST_TUNING.letters[kind][answer].pays;
   const save = answer==='safe' && food && ((food==='loaves' && kind==='war') || (food==='cheese' && kind==='search')) ? FARM.road[food] : 0;
   const coins = (n: number) => {
     const ordinary = Math.round(n * pays / 5) * 5;

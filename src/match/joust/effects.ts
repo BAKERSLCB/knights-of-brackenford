@@ -20,7 +20,7 @@ export type Rule =
   /** Multiplies what it is worth to out-call the rival (`won`), or to be out-called (`lost`). */
   | { kind: 'edge'; won?: number; lost?: number }
   /** Each spur tires their horse this many times over: 0 for never, 2 for twice as fast. */
-  | { kind: 'tire'; times: number }
+  | { kind: 'tire'; times: number; spendOnFirst?:true }
   /** The share of a rival's lead in each stat that still counts against them. */
   | { kind: 'gap'; share: number }
   /** How often their tell is true, whatever their nerve. */

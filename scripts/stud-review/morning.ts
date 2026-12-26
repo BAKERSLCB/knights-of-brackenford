@@ -65,7 +65,7 @@ function run(id:Story,desk:Desk<Game>) {
       if (id!=='career') stuff.push(para('Only this preview has the gold travel button. It runs the intervening weeks, including wages, harvests and any missed events. You can always use the normal village controls.','note'));
       const d=pop(stop.title,stuff,[action('Back',()=>d.close()),
         ...(!practice && !g.competitions.running?[action('Village',()=>go('village')),
-          ...(turnOf(g.house)>=4?[action('Stud book',()=>go('stud'))]:[]),
+          ...(turnOf(g.house)>=4?[action('Stud book',()=>go('stud')),action('Work orders',()=>go('workshop'))]:[]),
           ...(isOpen(g,'court')?[action('Kitchen',()=>go('farm','kitchen')),action('Winter',()=>go('farm','winter'))]:[])]:[]),
         ...(!practice?[action('Show me',()=>go(stop.screen,stop.about),'gold')]:[])]);
     };
@@ -85,7 +85,7 @@ function run(id:Story,desk:Desk<Game>) {
       travel.addEventListener('click',e=>{if(performance.now()<until)e.stopImmediatePropagation();},{capture:true});
     }
     const shortcut=stop.title==='Quarter-Day' && g.farm.strip?.kind==='oats' && !g.farm.strip.used ? action('Kitchen',()=>visit('farm','kitchen'),'to'):
-      action(stop.screen==='farm'?'Farm':stop.screen==='stud'?'Stud book':'Find it',showTarget,'to');
+      action(stop.screen==='farm'?'Farm':stop.screen==='stud'?'Stud book':stop.screen==='workshop'?'Orders':'Find it',showTarget,'to');
     panel.replaceChildren(home,guideButton,more,
       ...(!g.competitions.running && !practice?[village,shortcut]:[]),
       ...(travel?[travel]:[]));
@@ -137,6 +137,7 @@ const picture=(id:Story,i=0)=>{
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
   if(id==='lists') return showgroundArt(colours,{heads:380,extra:'minstrels'});
+  if(id==='tack'||id==='iron'||id==='ash') return buildingArt(id==='tack'?'stables':id==='iron'?'smithy':'fletcher',colours).buf;
   if(id==='ford') return keepsakeArt({id:'goose',honk:i===3});
   return buildingArt(id==='career'?'keep':'mill',colours,id==='career'?'blossom':'harvest').buf;
 };
@@ -168,7 +169,9 @@ function menu(){
   });
   const footer=box('fine',para(research),el('p',{},el('strong',{text:temporary?'Session only. ':'Offline · autosaves here. '}),
     temporary?'This browser has disabled storage. Keep the file open to continue.':'Each story has a separate save. Use ↺ to start that story over.'));
-  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1))),footer,error)));
+  const shops=box('shops',...cards.slice(6));
+  const sign=box('work-sign',span('Village commissions','stitch'),span('One order · three uses'));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,footer,error)));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     let f=0;
     const clock=window.setInterval(()=>{

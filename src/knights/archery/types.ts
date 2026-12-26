@@ -13,7 +13,10 @@ export type ReasonKind = 'aim' | 'wind' | 'nerve' | 'luck';
 /** One thing that shaped the shot, and whether it helped the archer. */
 export interface Reason { kind: ReasonKind; helped: boolean; text: string }
 
+export type ArrowCall = Stand|'middle+heavy'|'far+heavy';
 export interface Shot {
+  /** True on the single shot made with a shaft supplied by the fletcher. */
+  heavy?:true;
   archer: string;
   stand: Stand;
   /** 0 is still, 3 is hats off. */

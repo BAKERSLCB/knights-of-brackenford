@@ -146,11 +146,11 @@ function comeHome(state: QuestState, trip: Expedition): QuestState {
   // Called home, it never ended: a story stays where it was, and the quest can turn up again.
   if (trip.called) return rest({ ...state, out: state.out.filter((e) => e !== trip), news: [...state.news, { kind: 'recalled', questId, party: trip.party }] }, questId, restMissed);
   const success = diceFor(state.seed, trip.offer.since, `fate:${questId}`).next() < trip.chance;
-  const reward = success ? payFor(questId, trip.answer, trip.extraCoins, trip.food) : [], hurtWeeks = success ? 0 : def.hurt;
+  const reward = success ? payFor(questId, trip.answer, trip.extraCoins, trip.food, trip.craft) : [], hurtWeeks = success ? 0 : def.hurt;
   const hurt = { ...state.hurt };
   if (!success) for (const k of trip.party) hurt[k.id] = state.week + (k.hurtWeeks ?? hurtWeeks);
   const names = trip.party.map((k) => k.name), { stories, more } = remember(state, questId, success ? 'success' : 'failure', names);
-  const news: News = { kind: 'returned', questId, party: trip.party, success, chance: trip.chance, story: tellStory(questId, success, names), reward, hurtWeeks, more };
+  const news: News = { kind: 'returned', questId, party: trip.party, success, chance: trip.chance, story: tellStory(questId, success, names), reward, hurtWeeks, more, ...(trip.craft ? {craft:trip.craft}:{}) };
   const home = rest({ ...state, stories, out: state.out.filter((e) => e !== trip), hurt, purse: bank(state.purse, reward), news: [...state.news, news] }, questId, success ? restDone : restMissed);
   const first = storyOf(questId);
   return first && !more ? rest(home, first, storyRest) : home;

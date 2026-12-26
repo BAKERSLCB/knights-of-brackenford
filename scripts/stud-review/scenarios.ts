@@ -12,6 +12,9 @@ export const STORIES=[
   {id:'pantry',title:'Nan’s kitchen',tip:'Choose a free first batch. See what a wet harvest would mean. Stock a yard next spring.'},
   {id:'lines',title:'Three generations',tip:'Follow the family through the stud book. Try to find a safe next pairing.'},
   {id:'career',title:'A new house',tip:'Start in week one with the ordinary purse, contracts and village. Choose your own pace.'},
+  {id:'tack',title:'The saddler',tip:'Fit reins, send a pack saddle or swap saddles in a joust.'},
+  {id:'iron',title:'Under siege',tip:'Commission iron for training, a siege letter or a cracked shield.'},
+  {id:'ash',title:'One heavy arrow',tip:'Order ash shafts. Take an apprentice, post a lookout or shoot at the parrot.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -29,7 +32,7 @@ function must(result:{ok:true;game:Game}|{ok:false;message:string}) {
   if(!result.ok) throw Error(result.message);
   return result.game;
 }
-function lot(g:Game,id:'mill'|'stables'|'sparringRing'|'messHall') {
+function lot(g:Game,id:'mill'|'stables'|'sparringRing'|'messHall'|'smithy'|'archeryButts'|'fletcher') {
   const field=g.village.buildings.find(b=>b.id==='field')!;
   for (let y=0;y<g.village.land.h;y++) for(let x=0;x<g.village.land.w;x++){
     if (id==='mill' && !neighbours(field,{id,gx:x,gy:y})) continue;
@@ -46,6 +49,16 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
   // The shortcuts have a test purse, long contracts and enough renown to see the systems.
   let g:Game={...at,house:{...at.house,crowns:1550,renown:120,owed:0}};
   if (id==='pantry') return lot(lot(g,'sparringRing'),'messHall');
+  if(id==='tack' || id==='iron' || id==='ash') {
+    g=goTo(g,id==='ash'?19:14);
+    if(id==='ash') g=lot(lot(g,'archeryButts'),'fletcher');
+    else if(id==='iron') g=lot(g,'smithy');
+    else g=must(G.buyThing(lot(g,'stables'),'saddle','high'));
+    const week=g.quests.week, questId=id==='ash'?'griffin' as const:id==='iron'?'siege' as const:'heir' as const;
+    const offer={id:'errand',questId,since:week,lastWeek:week+4};
+    g={...g,quests:{...g.quests,offers:[offer]}};
+    return id==='iron'?must(G.sendParty(g,'errand',['aldous','cael'])):g;
+  }
   if (id==='ford') {
     g=lot(goTo(g,17),'mill');
     const week=g.quests.week, offer={id:'ford',questId:'geese' as const,since:week,lastWeek:week+3};
@@ -75,14 +88,17 @@ export function guide(id:Story,g:Game):Stop {
   const target=station(id,g);
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
-  const warning=target.title==='Quarter-Day'?'This will skip the tournament. Choose Entry desk to compete first.':
+  const workshop=id==='tack'||id==='iron'||id==='ash';
+  const warning=workshop && target.screen==='workshop' && !g.works.order?'No order placed. Travel without the materials?':
+    workshop && G.delivery(g)?'This batch is still on your bench. The village will buy it back if you leave it too long.':
+    target.title==='Quarter-Day'?'This will skip the tournament. Choose Entry desk to compete first.':
     target.title==='One sack'?'Cael’s letter will go unanswered. Your unused flour will be stored for winter.':
     stage==='lead' && f && !f.foster?'The keeper will lead the foal. No knight will earn early trust.':
     stage==='ground' && f && !f.ground?'The foal will grow up without a chosen exercise.':
     stage==='ground' && f?.ground && G.readyFood(g,'strip')?.kind==='oats'?'The oats will feed the village. There will be no early saddle lesson.':
     stage==='wean' && g.farm.foalOats?'The oats are ready for a free lesson. Travelling on will miss it.':
     G.firstHelping(g) && !g.farm.strip?'Nan’s free first batch is still waiting.':
-    G.inBlossom(g) && !g.farm.strip?'You will miss sowing this year. The ordinary harvest continues.':null;
+    !workshop && G.inBlossom(g) && !g.farm.strip?'You will miss sowing this year. The ordinary harvest continues.':null;
   return warning?{...target,warning}:target;
 }
 
@@ -92,6 +108,27 @@ function station(id:Story,g:Game):Stop {
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if(id==='tack' || id==='iron' || id==='ash') {
+    const ready=id==='ash'?21:16, due=G.delivery(g), ordered=g.works.order;
+    const story=id==='tack'?'The saddler':id==='iron'?'Under siege':'One heavy arrow';
+    if(turn<ready) return page(story,ordered?'Travel to the contest and decide who gets this batch.':
+      'Order one batch. It travels automatically. Choose one of three uses when it reaches you.', 'workshop',id,ready,'Delivery');
+    if(due) return page('Choose a finish',id==='tack'?
+      'Pick a new rider and mount, take the pack saddle on a search or enter Quarter-Day. Put Torra on Pudding, pack the high saddle as a spare and get through the first round to try the girth.':
+      id==='iron'?'Train at home, answer the siege letter or enter the joust. A splint can brace a cracked shield for one bout.':
+      'Choose a pupil, help a local search or enter the Popinjay. In a wind, arm the heavy arrow and choose Back or Far.',
+      'workshop',due.trade,ordered!.due+2,'Move on');
+    const trip=g.quests.out.find(o=>o.offer.id==='errand');
+    if(trip) {
+      const left=trip.backWeek-g.quests.week;
+      const midway=turn===ready && trip.craft==='pack';
+      return page('On the road',midway?'Move on a week to hear from the party.':'Check the letter and the payout. Return to the village for the result.',
+        'quests','out-errand',turn+(midway?1:left),midway?'Letter':'Homecoming');
+    }
+    if(G.homeThisWeek(g).length) return page('Homecoming',g.works.pattern?'The pattern will save four crowns on every order of tack.':'See what the party brought home.','quests');
+    return turn===ready?page('At work','The receipt stays on the bench. Turn the week for any training or trust earned.','workshop',id,turn+1,'Next week'):
+      page('The village','Orders continue in a normal career. Visit the buildings or use Land to open the workbench.','village');
+  }
   if (id==='ford') {
     if (turn<21) {
       const meal=G.roadMeal(g,'ford'), sent=g.quests.out.find(o=>o.offer.id==='ford');

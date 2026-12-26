@@ -24,6 +24,8 @@ export const POPINJAY_CSS = `
 .pj-dock { position: relative; min-height: 98px; display: grid; align-content: center; gap: 5px; padding: 6px var(--kn-side-r) calc(6px + env(safe-area-inset-bottom, 0px)) var(--kn-side-l); background: var(--kn-ink); }
 .pj-prompt { font-size: var(--kn-text-body); line-height: 1.25; }
 .pj-prompt b { font: 400 var(--kn-text-name)/1 var(--kn-pixel); margin-right: 8px; color: var(--kn-gold); }
+.pj-stands.pj-supplied { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pj .pj-supplied .pj-stand[aria-pressed=true], .pj .pj-supplied .pj-stand[aria-pressed=true] small { color:var(--kn-onGold); }
 .pj-stands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kn-size-gap); }
 .pj .pj-stand { min-height: 60px; padding: 4px 8px; border-color: var(--kn-gold); }
 .pj .pj-stand .kn-label { font: 400 var(--kn-text-title)/1 var(--kn-pixel); } .pj .pj-stand small { color: var(--kn-text); text-wrap: balance; }

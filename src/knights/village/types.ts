@@ -64,6 +64,8 @@ export interface Resident {
 export interface Village {
   /** At most two lessons already earned go to melee instead, until the next dawn. */
   porridge?: { rider: string; left: number };
+  /** A commissioned exercise redirects normal lessons, without increasing the daily allowance. */
+  work?: { rider:string; stat:'archery'|'strength'; left:number; teacher?:string };
   /** The food has to reach the table. Heading there, or passing the door, is not enough. */
   pudding?: { rider: string; served?: true };
   /** Steps since the start. */

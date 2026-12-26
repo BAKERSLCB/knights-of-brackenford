@@ -17,6 +17,7 @@ export function isPage(v: unknown): v is Page {
   if (parents !== undefined && (!Array.isArray(parents) || parents.length !== 2 || !parents.every(text)
     || parents.includes(v.id) || parents[0] === parents[1] || !count(v.born))) return false;
   if (v.giftFrom !== undefined && (!text(v.giftFrom) || !Array.isArray(parents) || !parents.includes(v.giftFrom))) return false;
+  if(v.reins!==undefined && (!Array.isArray(v.reins)||!v.reins.every(text)||new Set(v.reins).size!==v.reins.length)) return false;
   if (v.born !== undefined && !count(v.born)) return false;
   if (v.foaledAs !== undefined && !text(v.foaledAs)) return false;
   if (foster !== undefined && !(record(foster) && text(foster.id) && text(foster.name)

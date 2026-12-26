@@ -69,6 +69,7 @@ export interface Toll {
   dented?: true;
 }
 /** The jobs there is time for between two jousts: one of them. `swap` is for a rider who packed a spare. See tent.ts. */
+export type TentFinish = 'girth' | 'splint';
 export type TentJob = 'mend' | 'rest' | 'calm' | 'spy' | 'swap';
 
 /** One competition on the season's calendar. Its field and its dice are fixed the day it is announced. */
@@ -108,6 +109,8 @@ export interface Bout {
   swapped?: string;
   /** Rider whose mount ate the oatcake before this joust. */
   fed?: string;
+  /** The paid workshop finish spent on this bout. */
+  finish?: TentFinish;
 }
 
 /** A competition being ridden. Saving this, before each pass plays, is all it takes to pick it up again. */
@@ -122,7 +125,7 @@ export interface Competition {
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */
-  tent?: Readonly<{ knight: string; job: TentJob }>;
+  tent?: Readonly<{ knight: string; job: TentJob; finish?: TentFinish }>;
 }
 
 export interface Standing { id: string; place: number }

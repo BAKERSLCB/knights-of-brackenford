@@ -7,7 +7,7 @@ import { STAT_IDS } from '../../art/knights/roster';
 import { CALLS, fullCallOf, isCall, isSplit, OUTCOMES, other, ridePass, SIDES, startJoust, type FullCall, type Jouster, type JoustMatch, type Side } from '../../match/joust';
 import { schoolEffects } from '../stud/riding';
 import { findEffects } from '../armoury/finds';
-import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type Popinjay, type Stand } from '../archery';
+import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type ArrowCall, type Popinjay, type Stand } from '../archery';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
@@ -86,9 +86,14 @@ export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twi
 /** What a rider has already spent today. Each bout carries the whole list, so the last one has it all. */
 const usedBy = (today: Competition | undefined, id: string): readonly string[] => [...(today?.bouts ?? [])].reverse().find((b) => b.used?.[id])?.used![id] ?? [];
 const breaks = (o: (typeof OUTCOMES)[number]): boolean => OUTCOMES.indexOf(o) >= OUTCOMES.indexOf('shatter');
+/** A shield splint covers a crack for play, never for the bill or for the next round. */
+function afterSplint(m:JoustMatch,side:Side) {
+  const now=m.condition[side];
+  return m.riders[side].splint?{...now,cracks:now.cracks+1}:now;
+}
 /** What a joust did to what they brought. */
 function tollOf(m: JoustMatch, side: Side): Toll {
-  const now = m.condition[side], hits = m.passes.map((p) => p.strikes[other(side)].outcome);
+  const now = afterSplint(m,side), hits = m.passes.map((p) => p.strikes[other(side)].outcome);
   return {
     lances: m.passes.filter((p) => breaks(p.strikes[side].outcome)).length, ...(isSplit(now) ? { split: true as const } : {}), ...(now.held ? { held: true as const } : {}),
     ...(hits.some((h) => h === 'crack' || h === 'unhorse') ? { dented: true as const } : {}),
@@ -97,7 +102,7 @@ function tollOf(m: JoustMatch, side: Side): Toll {
 /** What each of them has spent, and the state their kit is in. */
 function joustAfter(m: JoustMatch): Pick<Bout, 'used' | 'worn' | 'toll'> {
   const used = SIDES.flatMap((side) => { const spent = m.condition[side].used?.filter(lasting); return spent?.length ? [[m.riders[side].id, spent] as const] : []; });
-  const worn = SIDES.flatMap((side) => { const { cracks, spurs } = m.condition[side]; return cracks || spurs ? [[m.riders[side].id, { cracks, spurs }] as const] : []; });
+  const worn = SIDES.flatMap((side) => { const { cracks, spurs } = afterSplint(m,side); return cracks || spurs ? [[m.riders[side].id, { cracks, spurs }] as const] : []; });
   const toll = m.riders.left.kit ? { toll: Object.fromEntries(SIDES.map((side) => [m.riders[side].id, tollOf(m, side)])) } : {};
   return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll };
 }
@@ -182,12 +187,16 @@ const castle: FieldSport<Storm> = {
 /** Archers take turns in an order of their own, so this remembers which of them is yours. */
 interface MyPopinjay { me: string; game: Popinjay }
 const myShots = ({ me, game }: MyPopinjay): Popinjay['shots'] => game.shots.filter((s) => s.archer === me);
-const popinjay: FieldSport<MyPopinjay, Stand> = {
+const popinjay: FieldSport<MyPopinjay, ArrowCall> = {
   kind: 'field', noun: 'arrow', calls: STANDS,
+  isCall:call=>STANDS.includes(call as Stand)||call==='middle+heavy'||call==='far+heavy',
   rating: ({ stats }) => marksmanship(stats),
   start: (seed, riders) => ({ me: riders[0]!.id, game: skipTo(startPopinjay({ seed, archers: riders.map(asArcher) }), riders[0]!.id) }),
-  play: ({ me, game }, stand) => ({ me, game: skipTo(shoot(game, stand), me) }),
-  callsOf: (m) => myShots(m).map((s) => s.stand),
+  play: ({me,game},call) => {
+    const stand=call?.split('+')[0] as Stand|undefined;
+    return {me,game:skipTo(shoot(game,stand,call?.endsWith('+heavy')),me)};
+  },
+  callsOf: m => myShots(m).map(s=>s.heavy?(s.stand==='far'?'far+heavy':'middle+heavy'):s.stand),
   // Nobody was ever hurt by missing a wooden parrot.
   result: (m) => m.game.verdict && { places: m.game.verdict.places, did: { [m.me]: { turns: myShots(m).length, mishaps: 0 } }, hurt: 0 },
 };

@@ -64,7 +64,12 @@ const RESTED: Effect = {
 const SPIED_ON: Effect = {
   id: 'tent-spy', name: 'Spied on', when: { pass: 'first' }, line: 'Pip knew what {name} was up to.', rules: [{ kind: 'tell', honest: T.spy.honest }],
 };
-export const lasting = (id: string): boolean => ![CALMED, RESTED, SPIED_ON].some((e) => e.id === id);
+const GIRTH:Effect={
+  id:'tent-girth',name:'Quick-release girth',uses:1,when:{calls:['spur']},
+  line:'The new girth gave {name}’s horse room to move.',
+  rules:[{kind:'tire',times:0,spendOnFirst:true}],
+};
+export const lasting = (id: string): boolean => ![CALMED, RESTED, SPIED_ON,GIRTH].some((e) => e.id === id);
 
 /** A cake is tied to the horse. A horse change, a full rest and a fresh mount all leave it in the bag.
  * Only a completed bout records consumption, so changing a job or resuming mid-pass is harmless. */
@@ -82,13 +87,16 @@ export function eatsCake(c: Competition,id: string): boolean {
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
   const asked = c.tent && (c.tent.knight === p.left || c.tent.knight === p.right) ? c.tent : null, mine = asked?.knight === rider.id;
-  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear), { cracks, spurs: beforeFood } = putRight(wear, job);
+  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear), { cracks: beforeSplint, spurs: beforeFood } = putRight(wear, job);
+  const splint=mine && asked.finish==='splint' && beforeSplint>0;
+  const cracks=beforeSplint-Number(splint);
   const spurs = eatsCake(c,rider.id) ? Math.max(0,beforeFood - 1) : beforeFood;
   const effects = [...(rider.effects ?? [])];
+  if(mine && asked.finish==='girth' && job==='swap') effects.push(GIRTH);
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);
   // First, so that it beats anything else the rival has that changes their tell.
   if (asked?.job === 'spy' && !mine) effects.unshift(SPIED_ON);
   const start = { ...rider.start, ...(cracks ? { cracks } : {}), ...(spurs ? { spurs } : {}) };
-  return { ...rider, ...(effects.length ? { effects } : {}), ...(Object.keys(start).length ? { start } : {}) };
+  return { ...rider, ...(splint?{splint:true as const}:{}), ...(effects.length ? { effects } : {}), ...(Object.keys(start).length ? { start } : {}) };
 }

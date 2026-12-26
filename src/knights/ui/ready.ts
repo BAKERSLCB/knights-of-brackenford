@@ -4,7 +4,7 @@ import { dressed as livery, figureFrame, gearArt, HOUSES, type Figure, type Hous
 import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { kitWords } from '../armoury';
-import { asDressed, choicesFor, dressPlaces, getReady, gotSince, horseWarnings, lastSeen, putOn, SCREENS, tipFor, unready, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
+import { asDressed, delivery, choicesFor, dressPlaces, getReady, gotSince, horseWarnings, lastSeen, putOn, SCREENS, tipFor, unready, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
@@ -99,6 +99,9 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
     tell(next); place = null; said.textContent = Object.keys(next).length ? 'Ready. Nothing clever, but nothing silly.' : 'They were as ready as they get.'; show();
   }, { note: 'The squire chooses' });
   const shop = SCREENS.some((s) => s.id === 'armoury') ? [button('The armoury', () => desk.go('armoury')).node] : [];
+  const order=places.includes('spare') && delivery(game);
+  if(order && order.trade==='tack') said.textContent='Pack a spare saddle to use the girth in the tent.';
+  if(order && order.trade==='iron') said.textContent='Shield splint ready if you pick up a crack.';
   show();
   return screen({
     title: `Ready for ${lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
