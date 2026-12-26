@@ -2,7 +2,7 @@
 import { ridePass, startJoust, withAsk, type JoustMatch } from '../../../match/joust';
 import { el } from '../../../ui/dom';
 import { isHorse, thingIn } from '../../armoury';
-import { coveringTime, papers, practiceRide, type Desk, type Game, type OpenScreen } from '../../game';
+import { coveringTime, papers, partnerFor, practiceRide, type Desk, type Game, type OpenScreen } from '../../game';
 import { openJoust, type JoustScreen } from '../../joust';
 import { SCHOOL, type Track } from '../../stud';
 import { crowns } from '../faces';
@@ -26,7 +26,8 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
   const newest = [...g.armoury.things.filter(isHorse)].reverse().find(t=>papers(g,t.id)?.born);
   const horse = find ?? newest?.id ?? g.armoury.things.find(isHorse)?.id ?? '';
   const p = papers(g,horse), track = p?.focus ?? p?.gift ?? 'pace';
-  const tab = TABS.find(t=>t.id===about)?.id ?? (find?'school':g.brings.foal || g.stud.plan?'foal':coveringTime(g)?'pair':'school');
+  const preset=about?.startsWith('breed|')?partnerFor(g,about.slice(6)):undefined;
+  const tab = preset ? 'pair' : TABS.find(t=>t.id===about)?.id ?? (find?'school':g.brings.foal || g.stud.plan?'foal':coveringTime(g)?'pair':'school');
   let playing: JoustScreen | undefined;
   const practice = el('div',{ class:'kh-fill sb-practice' });
   const leaveTrial = () => {
@@ -56,7 +57,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
   };
   const b: Book = {
     desk,foot,stall:art.stall,trial,
-    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:horse,dam:'',sire:'',sure:false },
+    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:horse,dam:'',sire:'',sure:false,...preset },
     show(change,top=false) {
       b.here = { ...b.here, sure:false, ...(change.tab?{compare:false}:{}), ...change };
       draw();

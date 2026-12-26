@@ -91,6 +91,18 @@ export function gearArt(slot: string, kind: string, step: Step, colours: Livery,
 
 /** A stall with somebody in it, or with only a bucket. `frame` is one of the eight a waiting horse has. */
 export function stallArt(colours: Livery, horse?: { coat: Coat; step: Step }, frame = 0, badge: Badge = 'cross'): PixelBuffer {
+  const {w,h}=STALL_ART, out=stallFloor(colours);
+  if (!horse) {
+    out.fillRect(38, 53, 13, 11, 0x626b86); out.fillRect(38, 53, 13, 2, 0xc3cbd9); out.fillRect(40, 55, 9, 1, 0x2b3350); out.fillRect(38, 63, 13, 1, 0x343a52); out.fillRect(39, 57, 2, 5, 0x939db4);
+    return out;
+  }
+  const b = new Brush(w, h, 41, 68);
+  drawHorse(b, horse.coat, 'idle', frame, horse.step ? { colours, emblem: badge, made: { horse: horse.step } } : undefined); b.stamp();
+  out.blit(b.out);
+  return out;
+}
+
+export function stallFloor(colours:Livery):PixelBuffer {
   const { w, h } = STALL_ART, out = new PixelBuffer(w, h), plank = 0x6d4a35, straw = 0xc79a4b;
   out.fillRect(0, 0, w, FLOOR, plank);
   for (let x = 0; x < w; x += 11) { out.fillRect(x, 0, 1, FLOOR, shade(plank, 0.7)); out.fillRect(x + 1, 0, 1, FLOOR, shade(plank, 1.12)); }
@@ -99,12 +111,5 @@ export function stallArt(colours: Livery, horse?: { coat: Coat; step: Step }, fr
   for (let i = 0; i < 46; i++) { const x = (i * 37) % w, y = FLOOR + 3 + ((i * 23) % (h - FLOOR - 4)); out.fillRect(x, y, 3 + (i % 3), 1, shade(straw, i % 2 ? 1.22 : 0.8)); }
   // A post each side, in the house's colours at the top.
   for (const x of [0, w - 5]) { out.fillRect(x, 0, 5, h, 0x8b5d3c); out.fillRect(x, 0, 1, h, 0xb07c50); out.fillRect(x + 4, 0, 1, h, 0x553522); out.fillRect(x, 3, 5, 6, colours.cloth[2]); out.fillRect(x, 9, 5, 1, colours.trim[3]); }
-  if (!horse) {
-    out.fillRect(38, 53, 13, 11, 0x626b86); out.fillRect(38, 53, 13, 2, 0xc3cbd9); out.fillRect(40, 55, 9, 1, 0x2b3350); out.fillRect(38, 63, 13, 1, 0x343a52); out.fillRect(39, 57, 2, 5, 0x939db4);
-    return out;
-  }
-  const b = new Brush(w, h, 41, 68);
-  drawHorse(b, horse.coat, 'idle', frame, horse.step ? { colours, emblem: badge, made: { horse: horse.step } } : undefined); b.stamp();
-  out.blit(b.out);
   return out;
 }

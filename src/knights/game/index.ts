@@ -7,7 +7,7 @@ export { practiceRide, entryFromYard, type Trial } from './trial';
 export { rideCard, schoolNote } from './riding';
 export { bakeDish, pieTargets, serveBarley, serveGuest, servePeas, servePie, packOats, roadMeal, replyWithFood } from './provisions';
 export { saveFoalOats, firstSaddle, whyNoSaddle, nameFoal, handleFoal, teachGround, youngster, schoolHorse, setHorseFocus, whyNoSchool, whyNoHandler, yardStage, lessonFee } from './school';
-export { bookCover, coverQuote, coveringTime, suggestPairs, keeperFee, papers, studList, type Candidate as StudCandidate, type Quote as CoverQuote, type YardAction } from './stud';
+export { bookCover, coverQuote, coveringTime, suggestPairs, partnerFor, keeperFee, papers, studList, type Candidate as StudCandidate, type Quote as CoverQuote, type YardAction } from './stud';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';

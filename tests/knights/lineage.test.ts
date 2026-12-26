@@ -132,3 +132,16 @@ describe('looking for a mount',()=>{
     expect(friends.find(i=>i.for==='win')?.why).toContain('Grouse');
   });
 });
+
+describe('choosing a safe second generation',()=>{
+  it('selects a valid counterpart for a specific horse without silently substituting another parent',()=>{
+    const g=foalAtHome(), young=g.armoury.things.filter(isHorse)[2]!;
+    const match=G.partnerFor(g,young.id)!;
+    expect(match.sire).toBe(young.id);
+    expect(match.dam).toBe('visitor-willow');
+    expect(G.coverQuote(g,match.dam,match.sire).why).toBeNull();
+    expect(G.partnerFor(g,'removed')).toBeUndefined();
+    const [sire,dam]=g.armoury.things.filter(isHorse);
+    expect(G.partnerFor(g,dam!.id)).toEqual({dam:dam!.id,sire:sire!.id});
+  });
+});

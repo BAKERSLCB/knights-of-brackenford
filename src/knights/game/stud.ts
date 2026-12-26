@@ -158,3 +158,13 @@ export function suggestPairs(g:Game,rider:string,track:Track): PairIdea[] {
   if (choices.size<3) record(all.filter(p=>!choices.has(p) && p.trust>T.handling).sort(best)[0],'Kindred spirit');
   return Array.from(choices);
 }
+
+/** Coming from a particular horse's papers, keep that horse selected and try an unrelated partner first. */
+export function partnerFor(g:Game,id:string):{dam:string;sire:string}|undefined {
+  const p=papers(g,id);
+  if(!p || !studList(g,p.sex).some(c=>c.page.id===id)) return;
+  const candidates=studList(g,p.sex==='mare'?'stallion':'mare').filter(c=>!related(g.stud.pages,p,c.page));
+  const partner=candidates.find(c=>!c.why) ?? candidates[0];
+  if (!partner) return;
+  return p.sex==='mare'?{dam:id,sire:partner.page.id}:{dam:partner.page.id,sire:id};
+}

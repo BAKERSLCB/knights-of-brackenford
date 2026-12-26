@@ -1,4 +1,5 @@
 import { stallArt, type Badge, type Coat } from '../../../art/knights';
+import { foalInStall, type YoungPose } from '../../../art/knights/foal';
 import { dressed as patterned } from '../../../art/knights/arms';
 import { el } from '../../../ui/dom';
 import { COAT_KIND, HABITS, thingIn, type Step } from '../../armoury';
@@ -65,25 +66,28 @@ export const tile = (used: boolean, click: () => void, ...children: Node[]) => e
 export function images(g: Game) {
   const raised = g.banner.raised, livery = patterned(g.house.colours,raised?.pattern), badge: Badge = raised?.badge ?? 'cross';
   const seen = new Map<string,HTMLCanvasElement>();
-  const active: { coat: Coat; step: Step; canvas: HTMLCanvasElement }[] = [];
-  const frame = (coat: Coat,step: Step,i: number) => {
-    const key = coat + '-' + step + '-' + i;
-    if (!seen.has(key)) seen.set(key,toCanvas(stallArt(livery,{ coat,step },i,badge)));
+  const active: { coat: Coat; step: Step; canvas: HTMLCanvasElement; young?:YoungPose }[] = [];
+  const frame = (coat: Coat,step: Step,i: number,young?:YoungPose) => {
+    const key = coat + '-' + step + '-' + i + (young ? JSON.stringify(young):'');
+    if (!seen.has(key)) seen.set(key,toCanvas(young ? foalInStall(livery,young,i) : stallArt(livery,{ coat,step },i,badge)));
     return seen.get(key)!;
   };
   let at = 0;
   const animate = () => {
     if (document.hidden) return;
     at++;
-    active.forEach(({ coat,step,canvas },i) => canvas.getContext('2d')?.drawImage(frame(coat,step,(at+i*3)%8),0,0));
+    active.forEach(({ coat,step,canvas,young },i) => canvas.getContext('2d')?.drawImage(frame(coat,step,(at+i*3)%8,young),0,0));
   };
   const clock = isCalm() ? 0 : window.setInterval(animate,195);
   return {
     stall(p: Page) {
-      const { coat } = p, step = thingIn(g.armoury,p.id)?.step ?? 0, start = frame(coat,step,0);
+      const { coat } = p, step = thingIn(g.armoury,p.id)?.step ?? 0;
+      const young:YoungPose|undefined=p.id.startsWith('foal-') ? {coat,goose:p.habit==='goose',saddle:p.lessons.length>0,
+        age:g.stud.plan || !g.brings.foal?0:g.house.week>=10 || g.house.week<=3?2:g.house.week>=7?1:0} : undefined;
+      const start = frame(coat,step,0,young);
       const canvas = el('canvas',{ class:'sb-avatar',attrs:{ width:String(start.width),height:String(start.height),'aria-hidden':'true' } });
       canvas.getContext('2d')?.drawImage(start,0,0);
-      active.push({ coat,step,canvas });
+      active.push({ coat,step,canvas,...(young?{young}:{}) });
       return canvas;
     },
     clear: () => { active.length = 0; },

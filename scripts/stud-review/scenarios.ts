@@ -1,0 +1,142 @@
+// Standalone review only. No shortcuts are imported by the shipping game.
+import { isHorse } from '../../src/knights/armoury';
+import * as G from '../../src/knights/game';
+import { buildAt, turnOf } from '../../src/knights/house';
+import { SCHOOL } from '../../src/knights/stud';
+import { neighbours } from '../../src/knights/village';
+
+export const STORIES=[
+  {id:'tour',title:'Raise a champion',tip:'Choose a pair, name the foal and ride together. Follow your own family into the next generation.'},
+  {id:'lists',title:'Quarter-Day',tip:'Take Torra and Bucket to the rail. Spend the oats in the tent or keep a winter meal.'},
+  {id:'ford',title:'The Goose War',tip:'Cael needs bread at the ford. The mill has one sack. The horse dealer has nine crowns.'},
+  {id:'pantry',title:'Nan’s kitchen',tip:'Choose a free first batch. See what a wet harvest would mean. Stock a yard next spring.'},
+  {id:'lines',title:'Three generations',tip:'Follow the family through the stud book. Try to find a safe next pairing.'},
+  {id:'career',title:'A new house',tip:'Start in week one with the ordinary purse, contracts and village. Choose your own pace.'},
+] as const;
+export type Story=typeof STORIES[number]['id'];
+type Game=G.Game;
+export const latest=(g:Game)=>[...g.stud.pages].reverse().find(p=>p.born && g.armoury.things.some(t=>t.id===p.id));
+export function goTo(start:Game,turn:number):Game {
+  if (start.competitions.running || !Number.isSafeInteger(turn) || turn-turnOf(start.house)>24) return start;
+  let g=start;
+  for(let w=turnOf(start.house);w<turn;w++) g=G.nextWeek(g);
+  return g;
+}
+function muster(g:Game) {
+  return {...g,house:{...g.house,knights:g.house.knights.map(k=>({...k,contract:{signed:1,until:1188}}))}};
+}
+function must(result:{ok:true;game:Game}|{ok:false;message:string}) {
+  if(!result.ok) throw Error(result.message);
+  return result.game;
+}
+function lot(g:Game,id:'mill'|'stables'|'sparringRing'|'messHall') {
+  const field=g.village.buildings.find(b=>b.id==='field')!;
+  for (let y=0;y<g.village.land.h;y++) for(let x=0;x<g.village.land.w;x++){
+    if (id==='mill' && !neighbours(field,{id,gx:x,gy:y})) continue;
+    const b=buildAt(g,id,x,y);
+    if (b.ok) return b.game;
+  }
+  throw Error('Could not place '+id);
+}
+
+export function newStart(id:Story,name='House of the Oak',seed=27):Game {
+  const base=G.newGame({seed,name,colours:'lastlight-teal'});
+  if(id==='career') return base;
+  const at=goTo(muster(base),id==='pantry'?8:10);
+  // The shortcuts have a test purse, long contracts and enough renown to see the systems.
+  let g:Game={...at,house:{...at.house,crowns:1550,renown:120,owed:0}};
+  if (id==='pantry') return lot(lot(g,'sparringRing'),'messHall');
+  if (id==='ford') {
+    g=lot(goTo(g,17),'mill');
+    const week=g.quests.week, offer={id:'ford',questId:'geese' as const,since:week,lastWeek:week+3};
+    const onRoad=must(G.sendParty({...g,quests:{...g.quests,offers:[offer]}},offer.id,['cael','aldous']));
+    return G.nextWeek(must(G.orderFlour(G.nextWeek(onRoad))));
+  }
+  g=lot(g,'stables');
+  if(id==='tour') return g;
+  const [sire,dam]=g.armoury.things.filter(isHorse);
+  g=goTo(must(G.bookCover(g,dam.id,sire.id)),13);
+  g=goTo(must(G.sowCrop(g,'oats')),16);
+  g=goTo(must(G.handleFoal(g,'torra')),19);
+  g=goTo(must(G.saveFoalOats(must(G.teachGround(g,'balance')))),22);
+  g=goTo(must(G.firstSaddle(g,'torra')),25);
+  const grown=latest(g)!;
+  if (id==='lines') {
+    const paired=grown.sex==='stallion'?G.bookCover(g,'visitor-willow',grown.id):G.bookCover(g,grown.id,'visitor-finch');
+    g=goTo(must(paired),28);
+    g=goTo(must(G.handleFoal(g,'pip')),31);
+    return goTo(must(G.teachGround(g,'pace')),37);
+  }
+  return goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
+}
+
+export interface Stop {screen:string; about?:string; title:string; text:string; next?:number; step?:string; warning?:string}
+export function guide(id:Story,g:Game):Stop {
+  const target=station(id,g);
+  if (!target.next) return target;
+  const stage=G.yardStage(g), f=G.youngster(g);
+  const warning=target.title==='Quarter-Day'?'This will skip the tournament. Choose Entry desk to compete first.':
+    target.title==='One sack'?'Cael’s letter will go unanswered. Your unused flour will be stored for winter.':
+    stage==='lead' && f && !f.foster?'The keeper will lead the foal. No knight will earn early trust.':
+    stage==='ground' && f && !f.ground?'The foal will grow up without a chosen exercise.':
+    stage==='ground' && f?.ground && G.readyFood(g,'strip')?.kind==='oats'?'The oats will feed the village. There will be no early saddle lesson.':
+    stage==='wean' && g.farm.foalOats?'The oats are ready for a free lesson. Travelling on will miss it.':
+    G.firstHelping(g) && !g.farm.strip?'Nan’s free first batch is still waiting.':
+    G.inBlossom(g) && !g.farm.strip?'You will miss sowing this year. The ordinary harvest continues.':null;
+  return warning?{...target,warning}:target;
+}
+
+function station(id:Story,g:Game):Stop {
+  const turn=turnOf(g.house), w=g.house.week, plan=g.stud.plan, f=G.youngster(g), horse=latest(g);
+  const page=(title:string,text:string,screen:string,about?:string,next?:number,step?:string):Stop=>
+    ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
+  if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
+  if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if (id==='ford') {
+    if (turn<21) {
+      const meal=G.roadMeal(g,'ford'), sent=g.quests.out.find(o=>o.offer.id==='ford');
+      return meal?page('One sack','Read Cael’s letter or sell the flour. You can also leave it for the kitchen.','farm','kitchen',21,'Homecoming'):
+        page('On the road',sent?.food?'The loaves are on their way. Twenty-five extra crowns only if the party succeeds.':'Check the order or ride on to see how the party fared.','quests','out-ford',21,'Homecoming');
+    }
+    return page('Homecoming','Read the return. The food has gone, whatever the result. Continue the house or try a different start.','quests','home-geese');
+  }
+  if (id==='pantry') {
+    if(turn<10) return page('Nan’s gift','Take turnips or barley. Store it now or try a dish. The Winter page shows who would go short.','farm',g.farm.strip?'kitchen':'strip',10,'Snow');
+    if(turn<13) return page('The winter count','Check the harvest, buy a shortfall or hold a supper if there is enough grain.','farm','winter',13,'Blossom');
+    if(turn<19) return page('Spring orders','Choose one strip and one animal. Each order has its own harvest.','farm',g.farm.strip?'yard':'strip',19,'Kitchen');
+    if(turn<21) return page('The crop','Choose one destination for the crop. A batch left alone goes into winter jars.','farm','kitchen',21,'Yard harvest');
+    if(turn<22) return page('The yard','Keep the young, pack a feast dish or take the winter meals.','farm','kitchen',22,'Snow');
+    return g.farm.dish ? page('Set the table','Choose a spread and seat a guest. Select that chair to serve the dish.','feast') :
+      page('A year on the farm','The household eats first. Your next planting window is weeks 1–3.','farm','winter');
+  }
+  const ride=(next?:number,step?:string) => {
+    const call=horse?.focus ? SCHOOL[horse.focus].cue : 'your best call';
+    const cake=G.readyFood(g,'strip')?.kind==='oats';
+    const entered=g.competitions.ridden.some(c=>c.mine.length>0);
+    return entered?page('Back from the lists','See how the result changed the family record. You can plan another generation now.','stud','lines',next,step):
+      page('Quarter-Day',`${horse?.name ?? 'Your mount'} · ${call}. ${cake?'Pack oatcakes before entry or keep the winter food.':'Try a free joust or open Entry desk. Look for the star.'}`,'stud',horse?.id ?? 'school',next,step);
+  };
+  if (id==='lists') return turn<=32?ride(33,'Egg harvest'):turn===33?page('An egg pie','Cook a dish for a guest, keep a duckling for next year or make pickles.','farm','kitchen',34,'Snow'):
+    g.farm.dish?page('The feast','Serve a named guest. The spread still costs crowns.','feast'):page('The household','Try the winter count, or start another story.','farm','winter');
+  if (id==='lines' || turn>=49) return page('The family tree','Tap a parent, follow the gift and try pairing two relatives. Read the invitations below the tree.','stud','lines');
+  if (turn<13 || (turn>=34 && turn<37)) {
+    const next=turn<13?13:37;
+    return plan?page('On the way',`${plan.foal.name} is due at the end of week 3. Visit the fields in blossom.`,'stud','foal',next,'Blossom'):
+      page(turn<13?'A first pair':'Another generation',turn<13?'Compare parents, then book a pair. Pudding and Bramble make a good first family.':`Pair ${horse?.name ?? 'your graduate'} with an unrelated visitor.`,'stud',horse && turn>=34?'breed|'+horse.id:'pair');
+  }
+  if (turn>=25 && turn<28) return page('Graduation',`${horse?.name ?? 'The youngster'} is ready. Check the rider and teach a lesson or try a free joust.`,'stud',horse?.id ?? 'school',28,'Quarter-Day');
+  if (turn>=28 && turn<34) return turn===28?ride(34,'Breed again'):page('A week at home','Try a lesson or let the year roll on.','stud','school',34,'Breed again');
+  const yearStart=turn<25?12:36;
+  if(w<=3) {
+    if(!plan && w<=2) return page('The last window','Book a pair if you want a foal this season.','stud','pair');
+    return page('Blossom',g.farm.strip?'A yard contract is optional. The foal will be waiting after week 3.':'Sow oats for an early first saddle, or grow food for the household.','farm',g.farm.strip?'yard':'strip',yearStart+4,'First lead');
+  }
+  if(w<=6) return page('The first lead',f?.foster?`${f.foster.name} knows ${f.name} now. Next, choose one exercise.`:'Name the foal before moving on. Give a knight a week to win its trust.','stud','foal',yearStart+7,'Groundwork');
+  if(w<=8) {
+    const oats=f?.ground && G.readyFood(g,'strip')?.kind==='oats';
+    return page('Groundwork',oats?'Open Kitchen to reserve oats for the foal. Skip ahead to keep the food for winter.':g.farm.foalOats?'Oats set aside. A free first lesson awaits in the snow.':f?.ground?'Groundwork complete. Check your winter stores.':'Pick an exercise. The matching lesson will be stronger for life.',
+      oats?'farm':'stud',oats?'kitchen':'foal',yearStart+(g.farm.yard?9:10),g.farm.yard?'Yard harvest':'First saddle');
+  }
+  if(w===9 && g.farm.yard) return page('Yard harvest','Choose what to keep. An unused batch will feed the village.','farm','kitchen',yearStart+10,'First saddle');
+  return page('First saddle',g.farm.foalOats?'Give a rider a week to teach the first lesson. Used oats leave fewer meals for winter.':'Check winter food and stable space. The youngster grows up after week 12.','stud','foal',yearStart+13,yearStart===12?'Graduation':'Family tree');
+}

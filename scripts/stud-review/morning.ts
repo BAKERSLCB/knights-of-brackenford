@@ -1,0 +1,187 @@
+/// <reference types="vite/client" />
+import { bannerArt, buildingArt, keepsakeArt, livery, showgroundArt, stallArt } from '../../src/art/knights';
+import { el } from '../../src/ui/dom';
+import { gameFrom, isOpen, saveOf, type Game, type Desk } from '../../src/knights/game';
+import { turnOf } from '../../src/knights/house';
+import { toCanvas } from '../../src/knights/joust/canvas';
+import { GAME_CSS } from '../../src/knights/ui/gameStyle';
+import { openGame } from '../../src/knights/ui/shell';
+import { ensureHouseStyles } from '../../src/knights/ui/style';
+import { STORIES, goTo, guide, newStart, type Story } from './scenarios';
+import { shelf,temporary } from './store';
+import './sleeve.css';
+
+const main=document.getElementById('morning')!, host=document.getElementById('house')!;
+const colours=livery('lastlight-teal');
+const box=(style:string,...nodes:(string|Node)[])=>el('div',{class:style},...nodes);
+const span=(text:string,style='')=>el('span',{text,class:style});
+const para=(text:string,style='')=>el('p',{text,class:style});
+const action=(text:string,click:()=>void,style='alternate')=>el('button',{text,onClick:click,class:style,attrs:{type:'button'}});
+const error=el('p',{class:'error',attrs:{role:'alert'}});
+const research='Shortcuts use a fixed draw, a larger purse and long contracts. The guided calendar skips ordinary weeks. A new house uses the usual rules.';
+let pending=false;
+
+function pop(title:string,details:Node[],actions:HTMLElement[]) {
+  const dialog=el('dialog',{},el('h2',{text:title}),...details,box('actions',...actions));
+  dialog.addEventListener('close',()=>dialog.remove());
+  main.append(dialog); dialog.showModal();
+  return dialog;
+}
+function confirm(title:string,words:string,label:string,next:()=>void) {
+  const d=pop(title,[para(words)],[action('Back',()=>d.close()),action(label,()=>{d.close();next();},'gold')]);
+}
+
+function run(id:Story,desk:Desk<Game>) {
+  const panel=box('bar'), screens=guide(id,desk.game());
+  main.replaceChildren(panel,box('flip','Turn your phone sideways for the village and the lists.'));
+  document.documentElement.style.overflow='hidden';
+  let timer=0;
+  const render=()=>{
+    if(!panel.isConnected) return;
+    const g=desk.game(), stop=guide(id,g);
+    const practice=!!host.querySelector('.sb-practice');
+    const visit=(screen=stop.screen,about?:string)=>{
+      if (desk.game().competitions.running && screen!=='contest') return;
+      if (screen==='village') desk.home();
+      else desk.go(screen,about);
+    };
+    const showTarget=()=>visit(stop.screen,stop.about);
+    const advance=()=>{
+      if (g!==desk.game() || g.competitions.running || !stop.next || host.querySelector('.sb-practice')) return;
+      const today=turnOf(g.house);
+      if (stop.next<=today || !desk.saveNow()) return;
+      const future=goTo(g,stop.next);
+      if(future===g) return;
+      desk.home();
+      desk.set(future);
+      if(!desk.saveNow()) return;
+      const there=guide(id,future);
+      visit(there.screen,there.about);
+      render();
+    };
+    const guideBox=()=>{
+      const go=(screen:string,about?:string)=>{d.close();visit(screen,about);};
+      const stuff=[para(practice?'Finish or close the practice joust before moving on. Nothing here changes the house.':stop.text)];
+      if (id!=='career') stuff.push(para('Only this preview has the gold travel button. It runs the intervening weeks, including wages, harvests and any missed events. You can always use the normal village controls.','note'));
+      const d=pop(stop.title,stuff,[action('Back',()=>d.close()),
+        ...(!practice && !g.competitions.running?[action('Village',()=>go('village')),
+          ...(turnOf(g.house)>=4?[action('Stud book',()=>go('stud'))]:[]),
+          ...(isOpen(g,'court')?[action('Kitchen',()=>go('farm','kitchen')),action('Winter',()=>go('farm','winter'))]:[])]:[]),
+        ...(!practice?[action('Show me',()=>go(stop.screen,stop.about),'gold')]:[])]);
+    };
+    const guideButton=action('',guideBox,'context');
+    guideButton.append(el('strong',{text:practice?'Friendly':stop.title}),span(stop.text));
+    guideButton.setAttribute('title',stop.text);
+    const more=action('Guide',guideBox,'to');
+    const village=action('Village',()=>visit('village'),'to');
+    const home=action('Stories',()=>desk.leave(),'to');
+    const skip=()=>stop.warning?confirm('Travel on?',stop.warning,'Travel on',advance):advance();
+    const travel=stop.next && !practice && !g.competitions.running ? action(`${stop.step ?? 'Next'}  →`,skip,'next') : null;
+    if (travel) {
+      const weeks=stop.next!-turnOf(g.house);
+      travel.title=`Advance ${weeks} ${weeks===1?'week':'weeks'}. Wages and ordinary events still apply.`;
+      // An entry and a result share a doorway. A stray second tap must never skip a second stop.
+      const until=performance.now()+350;
+      travel.addEventListener('click',e=>{if(performance.now()<until)e.stopImmediatePropagation();},{capture:true});
+    }
+    const shortcut=stop.title==='Quarter-Day' && g.farm.strip?.kind==='oats' && !g.farm.strip.used ? action('Kitchen',()=>visit('farm','kitchen'),'to'):
+      action(stop.screen==='farm'?'Farm':stop.screen==='stud'?'Stud book':'Find it',showTarget,'to');
+    panel.replaceChildren(home,guideButton,more,
+      ...(!g.competitions.running && !practice?[village,shortcut]:[]),
+      ...(travel?[travel]:[]));
+  };
+  const change=desk.set;
+  desk.set=next=>{change(next); if(timer) cancelAnimationFrame(timer);timer=requestAnimationFrame(render);};
+  if (screens.screen!=='village') desk.go(screens.screen,screens.about);
+  const observer=new MutationObserver(()=>{
+    if (!panel.isConnected) {observer.disconnect();return;}
+    const trial=!!host.querySelector('.sb-practice');
+    if (trial!==panel.classList.contains('practice')) {panel.classList.toggle('practice',trial);render();}
+  });
+  observer.observe(host,{childList:true,subtree:true});
+  render();
+}
+
+async function start(id:Story,name?:string) {
+  if(pending) return;
+  pending=true; error.textContent='';
+  try {
+    const saves=shelf(id), slot=saves.list()[0]!;
+    if(slot.status!=='empty' && slot.status!=='ready') throw Error(slot.message);
+    const fresh=slot.status==='empty'?newStart(id,name ?? 'House of the Oak',id==='career'?1+Math.floor(Math.random()*1000000):27):undefined;
+    if (fresh) {
+      const result=await saves.start(1,saveOf(fresh));
+      if(!result.ok) throw Error(result.message);
+      run(id,openGame(host,result.house,fresh,menu));
+    } else {
+      const result=await saves.open(1);
+      if(!result.ok) throw Error(result.message);
+      const g=gameFrom(result.sections);
+      if (!g) {result.house.close();throw Error('The save would not open.');}
+      run(id,openGame(host,result.house,g,menu));
+    }
+  } catch(e) {
+    error.textContent=e instanceof Error?e.message:'The game could not start.';
+    if (!error.isConnected) main.append(error);
+    error.scrollIntoView({block:'nearest'});
+  } finally {pending=false;}
+}
+function freshHouse() {
+  const input=el('input',{attrs:{type:'text',maxlength:'24','aria-label':'House name',placeholder:'House of the Oak'}});
+  const launch=()=>{const name=input.value.replace(/\s+/g,' ').trim()||'House of the Oak';d.close();void start('career',name);};
+  const d=pop('Name your house',[para('A new career in the teal colours. The farm and stud book open as your household grows.'),input],
+    [action('Back',()=>d.close()),action('Begin',launch,'gold')]);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter') launch();});input.focus();
+}
+const picture=(id:Story,i=0)=>{
+  if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
+  if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
+  if(id==='lists') return showgroundArt(colours,{heads:380,extra:'minstrels'});
+  if(id==='ford') return keepsakeArt({id:'goose',honk:i===3});
+  return buildingArt(id==='career'?'keep':'mill',colours,id==='career'?'blossom':'harvest').buf;
+};
+function menu(){
+  document.documentElement.style.overflow='';
+  const emblem=toCanvas(bannerArt('lastlight-teal',{pattern:'quarters',badge:'goose'}));
+  const mast=el('header',{class:'mast'},emblem,el('h1',{text:'Knights of Brackenford'}),span('The stud book','stitch'));
+  const moving:{el:HTMLCanvasElement;frames:HTMLCanvasElement[]}[]=[];
+  const cards=STORIES.map(s=>{
+    const listing=shelf(s.id).list()[0]!, saved=listing.status==='ready', hero=s.id==='tour';
+    const copy=saved ? `Resume · S${listing.summary.season} W${listing.summary.week} · ${listing.summary.crowns} crowns` : '';
+    const button=action('',()=>s.id==='career' && !saved?freshHouse():void start(s.id),'start');
+    const art=toCanvas(picture(s.id));
+    if(s.id==='tour'||s.id==='lines') moving.push({el:art,frames:Array.from({length:8},(_,j)=>toCanvas(picture(s.id,j)))});
+    art.setAttribute('aria-hidden','true');
+    const words=el('span',{class:'words'},el('b',{text:s.title}),span(s.tip),...(!hero && copy?[span(copy,'resume')]:[]));
+    if(hero) button.append(span('Guided season · start here','sig'),art,words,span(copy||'Enter the stud book  →','gold'));
+    else button.append(el('span',{class:'mini'},art),words,span('›','arrow'));
+    const item=box('choice'+(hero?' hero':''),button);
+    if(listing.status!=='empty'){
+      const reset=action('↺',()=>confirm(`Restart ${s.title}?`,'This replaces only the local progress for this story. All other houses stay as they are.','Restart',async()=>{
+        const cleared=await shelf(s.id).delete(1);
+        if (!cleared.ok) {error.textContent=cleared.message;return;}
+        menu(); if (s.id==='career') freshHouse(); else await start(s.id);
+      }),'reset');
+      reset.title='Restart this story';reset.setAttribute('aria-label','Restart '+s.title);item.append(reset);
+    }
+    return item;
+  });
+  const footer=box('fine',para(research),el('p',{},el('strong',{text:temporary?'Session only. ':'Offline · autosaves here. '}),
+    temporary?'This browser has disabled storage. Keep the file open to continue.':'Each story has a separate save. Use ↺ to start that story over.'));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1))),footer,error)));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let f=0;
+    const clock=window.setInterval(()=>{
+      if(!mast.isConnected) {window.clearInterval(clock);return;}
+      if(document.hidden)return;
+      for(const [i,s] of moving.entries()){
+        const context=s.el.getContext('2d')!;
+        context.clearRect(0,0,s.el.width,s.el.height);context.drawImage(s.frames[(f+i*4)%8]!,0,0);
+      }
+      f++;
+    },190);
+  }
+}
+ensureHouseStyles();
+document.head.append(el('style',{text:GAME_CSS}));
+menu();

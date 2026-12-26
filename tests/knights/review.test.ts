@@ -1,0 +1,58 @@
+import { describe,expect,it } from 'vitest';
+import { newStart,goTo,guide,latest,STORIES, type Story } from '../../scripts/stud-review/scenarios';
+import { isHorse } from '../../src/knights/armoury';
+import * as G from '../../src/knights/game';
+import { turnOf } from '../../src/knights/house';
+import { familyOf } from '../../src/knights/stud';
+
+function must(a:{ok:true;game:G.Game}|{ok:false;message:string}) {if(!a.ok) throw Error(a.message);return a.game;}
+const load=(id:Story)=>newStart(id,'Tall Oaks',27);
+const saved=(g:G.Game)=>{
+  const parts=JSON.parse(JSON.stringify(G.saveOf(g).sections));
+  for(const [id,test] of Object.entries(G.CHECKS)) expect(test?.(parts[id]),id).toBeNull();
+  return G.gameFrom(parts)!;
+};
+describe('morning play routes',()=>{
+  it('uses genuine games for the previews and leaves the ordinary career alone',()=>{
+    for (const story of STORIES) {
+      const g=saved(load(story.id)), s=guide(story.id,g);
+      if (s.screen!=='village') expect(G.SCREENS.some(d=>d.id===s.screen && (!d.when || d.when(g)))).toBe(true);
+    }
+    expect(load('career')).toEqual(G.newGame({seed:27,name:'Tall Oaks',colours:'lastlight-teal'}));
+    const road=load('ford');
+    expect(G.roadMeal(road,'ford')?.amount).toBe(25);
+    expect(G.homeThisWeek(goTo(must(G.replyWithFood(road,'ford')),21))[0]?.questId).toBe('geese');
+    const ride=load('lists'), horse=latest(ride)!;
+    expect(horse.focus).toBe('balance');
+    expect(G.entryFromYard(ride,horse.id,'torra')).toBeTruthy();
+    expect(G.readyFood(ride,'strip')?.kind).toBe('oats');
+    const family=load('lines');
+    expect(familyOf(family.stud.pages,latest(family)!.id)!.generation).toBe(3);
+  });
+  it('uses the chosen parents, foal name and lesson through the actual calendar and cannot jump a live contest',()=>{
+    const a=load('tour'), [sire,dam]=a.armoury.things.filter(isHorse);
+    const step=(g:G.Game,n:number)=>{
+      const hint=guide('tour',g);
+      expect(hint.next,hint.text).toBe(n);
+      return saved(goTo(g,n));
+    };
+    const spring=step(must(G.bookCover(a,dam!.id,sire!.id)),13);
+    const yard=step(must(G.sowCrop(spring,'oats')),16);
+    const myFoal=must(G.nameFoal(yard,'Morning Bell'));
+    const ground=step(must(G.handleFoal(myFoal,'torra')),19);
+    const autumn=step(must(G.saveFoalOats(must(G.teachGround(ground,'nerve')))),22);
+    const grown=step(must(G.firstSaddle(autumn,'torra')),25);
+    const p=latest(grown)!;
+    expect(p.name).toBe('Morning Bell');
+    expect(p.focus).toBe('nerve');
+    expect(p.parents).toEqual([dam!.id,sire!.id]);
+    const at=step(grown,28), entry=G.entryFromYard(at,p.id,'torra')!;
+    const live=must(G.enterCompetition(at,entry.offer.id,['torra'],entry.asked));
+    expect(goTo(live,34)).toBe(live);
+    expect(guide('tour',live).next).toBeUndefined();
+    expect(goTo(grown,10)).toBe(grown);
+    expect(guide('tour',at).warning).toMatch(/tournament/i);
+    expect(turnOf(guide('tour',at).next?goTo(at,34).house:at.house)).toBe(34);
+    expect(guide('tour',goTo(at,34)).about).toBe('breed|'+p.id);
+  });
+});

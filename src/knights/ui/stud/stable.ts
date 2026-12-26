@@ -1,11 +1,12 @@
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
-import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
+import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, partnerFor, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
 import { SEASON, turnOf, whereabouts as riderAt } from '../../house';
 import { textOf } from '../../tourney';
 import { familyOf, fitFor, guests, leadStory, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
 import { face } from '../faces';
 import { toned } from '../parts';
+import { plural } from '../words';
 import { pedigree } from './nursery';
 import { guestBook } from './planner';
 import { birth, card, choose, cut, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, tiny, title, today, who, type Book } from './parts';
@@ -50,8 +51,8 @@ export function stableView(b: Book): HTMLElement[] {
   const outing = entryFromYard(g,t.id,k.id), canTry = !unavailable && horseLegs(t)!=='tired' && riderAt(g.house,k.id).at==='home';
   if (canTry) b.foot.append(press('Try a joust',()=>b.trial(t.id,k.id,track),null,false,'Free practice'));
   if (learned && !holds) b.foot.append(press('Use this call',switchCall,unavailable,true,'Free switch'));
+  else if (outing) b.foot.append(press('Entry desk',()=>b.desk.go('entry',[outing.offer.id,k.id,t.id].join('|')),null,true,textOf(outing.offer).title));
   else if (!why) b.foot.append(press(learned?'Master lesson':'Teach ' + lesson.name,school,null,true,`${cost} crowns · 1 week`));
-  else if (outing && (holds || !p.focus)) b.foot.append(press('Entry desk',()=>b.desk.go('entry',[outing.offer.id,k.id,t.id].join('|')),null,true,textOf(outing.offer).title));
   else b.foot.append(press('Calendar',()=>b.desk.go('calendar')));
   const rows: HTMLElement[] = [div('grid',stall,skill,partner)];
   const meal=readyFood(g,'strip'), packed=g.farm.cakes;
@@ -61,10 +62,10 @@ export function stableView(b: Book): HTMLElement[] {
   } else if (packed?.horse===t.id) {
     rows.push(div('banner',text(`Oatcakes packed for ${p.name} with ${g.house.knights.find(r=>r.id===packed.rider)?.name ?? 'a rider who has left'}.`)));
   }
-  const price = `${cost} crowns. ${k.name} and ${p.name} are busy this week. One step towards trust.`;
-  const further = learned && !holds && !why ? [press(`Master · ${cost} crowns`,school)] : [];
+  const price = `${cost} crowns. ${k.name} and ${p.name} ${outing?'will miss '+textOf(outing.offer).title:'are busy this week'}. One step towards trust.`;
+  const further = (outing || learned && !holds) && !why ? [press(learned?'Master lesson':'Teach '+lesson.name,school,null,false,`${cost} crowns · 1 week`)] : [];
   rows.push(div('banner',div('desc',why?toned('mixed',why):text(price)),...further,press('Bloodline',()=>b.show({tab:'lines',line:p.id},true))));
-  if (outing && (!why || (!holds && p.focus))) rows.push(div('banner',div('desc',text(`${textOf(outing.offer).title} · ${k.name} on ${p.name}${p.focus?' · '+SCHOOL[p.focus].cue:' · unschooled'}`)),
+  if (outing && learned && !holds) rows.push(div('banner',div('desc',text(`${textOf(outing.offer).title} · ${k.name} on ${p.name}${p.focus?' · '+SCHOOL[p.focus].cue:' · unschooled'}`)),
     press('Entry desk',()=>b.desk.go('entry',[outing.offer.id,k.id,t.id].join('|')))));
   const info = card(label('How the pair works'),
     text('Free practice lets you try the highlighted lesson. Look for ★ on its call. No entry, prize, fatigue or injury.'),
@@ -116,15 +117,15 @@ export function linesView(b: Book): HTMLElement[] {
     portrait(b,p),soft(`${birth(p)}${p.born ? ' · born ' + date(p.born) : ''}`),pedigree(g,p),soft(HABITS[p.habit]));
   const descendants = card(label('Offspring'),...(children.length ? children.map(c=>branch(c,`Born ${date(c.born!)}`)):[title('No grown foals'),soft('Children appear here when they take a stall.')]));
   subject.classList.add('sb-branch'); descendants.classList.add('sb-branch');
-  const wins = card(label('In the lists'),title(`${p.starts} starts · ${p.cups} wins`),
+  const wins = card(label('In the lists'),title(`${plural(p.starts,'start')} · ${plural(p.cups,'win')}`),
     p.best ? text(`${p.cups?'First win':'Debut'} · ${p.best.title} with ${p.best.rider} · ${date(p.best.turn)}`) : soft('No tournament recorded.'),
-    soft(`${family?.descendants.length ?? 0} descendants. ${family?.wins ?? 0} wins in ${family?.starts ?? 0} starts including this horse.`),
+    soft(`${plural(family?.descendants.length ?? 0,'descendant')}. ${plural(family?.wins ?? 0,'win')} in ${plural(family?.starts ?? 0,'start')} including this horse.`),
     ...(family?.giftLine.length?[cut(),label(`How ${SCHOOL[p.gift].name} passed down`),text([...family.giftLine].reverse().concat(p).map(k=>k.name).join(' → '))]:[]));
   const school = card(label('Life in the yard'),text(leadStory(p) ?? 'No handler on record.'),
     ...(p.ground?[text(`Groundwork · ${SCHOOL[p.ground].ground}`)]:[]),
     ...(p.focus?[text(`Active · ${SCHOOL[p.focus].cue}`),...p.lessons.map(l=>soft(`${date(l.turn)} · ${l.name} taught ${SCHOOL[l.track].class}`))]:[soft('No lessons yet.')]));
   if(thingIn(g.armoury,p.id)) b.foot.append(press('School',()=>b.show({tab:'school',horse:p.id,track:p.focus ?? p.gift,rider:bestRider(g,p.id,p.focus ?? p.gift)},true)));
-  if (studList(g,p.sex).some(c=>c.page.id===p.id)) b.foot.append(press('Plan a pairing',()=>b.show({tab:'pair',...(p.sex==='mare'?{dam:p.id}:{sire:p.id})},true),null,true));
+  if (studList(g,p.sex).some(c=>c.page.id===p.id)) b.foot.append(press('Plan a pairing',()=>b.show({tab:'pair',...(partnerFor(g,p.id) ?? (p.sex==='mare'?{dam:p.id}:{sire:p.id}))},true),null,true));
   if (family?.ancestors.length && family.ancestors.length>2) {
     origin.append(label('Earlier generations'),...family.ancestors.slice(2).map(q=>branch(q,`Gen ${familyOf(g.stud.pages,q.id)?.generation ?? 1}`)));
   }

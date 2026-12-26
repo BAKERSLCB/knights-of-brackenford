@@ -1,0 +1,105 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark; --ink:#121a2b; --edge:#44536a; --cut:#2c3a53; --paper:#f6ecd9; --gold:#f8c85a; --foam:#90dfc7; --muted:#c2cad7;
+  --pixel:"Jersey 10",system-ui,sans-serif; --band:46px;
+}
+body {margin:0; min-height:100vh; background:#121a2b; overscroll-behavior:none;}
+#morning {font:500 16px/1.4 system-ui,sans-serif;color:var(--paper);}
+#morning :is(h1,h2,h3,p) {margin:0;}
+#morning button {color:inherit;cursor:pointer;font:inherit;background:none;border:none;touch-action:manipulation;text-align:left;}
+#morning canvas {image-rendering:pixelated;object-fit:contain;}
+#morning button:focus-visible {outline:3px solid white;outline-offset:2px;}
+#morning .deck {
+  min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  background:radial-gradient(circle at 20% 23%,#22433f69,transparent 41%),linear-gradient(125deg,#162436,#101622);
+  padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+}
+#morning .spread {margin:0 auto;width:100%;max-width:1110px;display:grid;gap:18px;}
+#morning .mast {display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--edge);}
+#morning .mast canvas {height:52px;width:42px;}
+#morning .mast h1 {font:400 clamp(32px,4.8vw,55px)/.9 var(--pixel);letter-spacing:.01em;}
+#morning .stitch {margin-left:auto;font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--foam);text-transform:uppercase;}
+#morning .opening {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:18px;}
+#morning .col {display:grid;gap:10px; align-content:stretch;}
+#morning .choice {position:relative;display:flex;align-items:stretch;border-radius:11px;border:1px solid var(--edge);background:#1f2b44;
+  transition:background .14s ease-out;border-bottom-width:3px;overflow:hidden;}
+#morning .choice:hover, #morning .choice:focus-within {background:#2a3a56;border-color:var(--gold);}
+#morning .start {flex:1;display:grid;grid-template-columns:82px 1fr 22px;align-items:center;gap:15px;padding:11px 15px;min-width:0;width:100%;}
+#morning .mini canvas {display:block;max-width:100%;width:82px;height:66px;}
+#morning .words {display:grid;gap:3px;min-width:0;}
+#morning .words b {font:400 30px/.95 var(--pixel);}
+#morning .words span {font-size:14px;color:var(--muted);}
+#morning .arrow {font-size:25px;font-weight:900;color:var(--gold);}
+#morning .words .resume {color:var(--foam);font-weight:750;}
+#morning .reset {color:var(--muted);font-size:21px;line-height:1;width:44px;border-left:1px solid var(--edge);flex:none;text-align:center;}
+#morning .reset:hover {background:var(--cut);}
+#morning .hero {background:linear-gradient(155deg,#294744,#192d35);border-color:#6e9885;}
+#morning .hero .start {display:flex;flex-direction:column;gap:15px;align-items:stretch;justify-content:center;padding:20px 26px;}
+#morning .hero .words {gap:10px;}
+#morning .hero .words b {font-size:clamp(40px,4.6vw,64px);line-height:.86;text-wrap:balance;}
+#morning .hero .words span {color:#e8eddf;font-size:16px;}
+#morning .hero .sig {font-size:13px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;color:var(--foam);}
+#morning .hero canvas {width:100%;height:clamp(160px,28vh,270px);object-fit:contain;}
+#morning .gold {display:inline-flex;align-items:center;justify-content:center;color:#241d23;background:var(--gold);font-weight:800;border-radius:7px;min-height:44px;padding:8px 15px;text-align:center;border-bottom:3px solid #ac732b;}
+#morning .hero .gold {font:400 26px/1 var(--pixel);}
+#morning .fine {color:var(--muted);display:flex;align-items:flex-start;justify-content:space-between;gap:22px;font-size:13px;}
+#morning .fine p {max-width:70ch;}
+#morning .fine strong {color:var(--foam);}
+#morning .bar {
+  box-sizing:border-box;position:fixed;top:0;left:0;right:0;background:#10272c;height:var(--band);border-bottom:1px solid #36716c;
+  display:flex;align-items:center;gap:5px;padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right));z-index:2000;
+}
+#morning .bar button {height:100%;padding:0 11px;border-radius:5px;font-size:14px;font-weight:700;flex:none;white-space:nowrap;}
+#morning .bar .to {color:var(--foam);}
+#morning .bar .next {background:var(--gold);color:#242133;}
+#morning .bar .context {font-weight:600;color:#d1ede4;display:flex;min-width:0;flex:1;text-align:left;align-items:center;gap:10px;}
+#morning .context strong {color:var(--foam);font:400 22px/.9 var(--pixel);}
+#morning .context span {text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:500;font-size:14px;}
+#morning .bar button:not(.next):hover {background:#22434a;}
+#house .kh {top:var(--band);}
+#morning dialog {position:fixed;inset:0;color:var(--paper);background:#1e2c44;border:1px solid #688099;border-radius:13px;padding:20px;
+  max-width:min(570px,95vw);max-height:94svh;overflow:auto;width:100%;z-index:5000;box-shadow:0 20px 60px #0b12237f;}
+#morning dialog::backdrop {background:#080f1fc9;}
+#morning dialog h2 {font:400 36px/.98 var(--pixel);color:var(--gold);}
+#morning dialog p {margin:10px 0;}
+#morning dialog input {display:block;margin:14px 0;width:100%;border:1px solid var(--edge);border-radius:6px;font:inherit;padding:12px;background:var(--ink);color:var(--paper);}
+#morning dialog .actions {display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding-top:10px;}
+#morning dialog .alternate {height:44px;padding-inline:12px;border-radius:6px;background:#354862;}
+#morning dialog .note {font-size:14px;color:var(--muted);}
+#morning .error {color:#fccf91;}
+#morning .flip {display:none;}
+@media(max-width:900px),(max-height:600px) {
+  #morning .spread,#morning .opening {gap:10px;}
+  #morning .deck {padding:12px;}
+  #morning .col {gap:7px;}
+  #morning .mast {padding-bottom:6px;}
+  #morning .mast canvas {height:34px;width:30px;}
+  #morning .hero .start {padding:14px;gap:9px;}
+  #morning .hero canvas {height:115px;}
+  #morning .start {grid-template-columns:54px 1fr 17px;gap:8px;padding:8px;}
+  #morning .mini canvas {width:54px;height:49px;}
+  #morning .words b {font-size:24px;}
+  #morning .words span {font-size:13px;}
+  #morning .hero .words span {font-size:14px;}
+  #morning .fine {gap:8px;font-size:12px;}
+  #morning .context span {display:none;}
+}
+@media(max-height:440px) and (orientation:landscape) {
+  :root {--band:40px;}
+  #morning .hero {position:sticky;top:8px;align-self:start;}
+  #morning .bar button {font-size:13px;padding-inline:9px;}
+}
+@media(max-width:670px) {
+  #morning .bar button {font-size:13px;padding-inline:6px;}
+  #morning .bar .context strong{font-size:19px;}
+  #morning .stitch {display:none;}
+}
+@media(orientation:portrait) and (max-width:770px) {
+  #morning .opening {grid-template-columns:minmax(0,1fr);}
+  #morning .flip {display:grid;place-items:center;position:fixed;inset:var(--band) 0 0;background:var(--ink);padding:28px;z-index:2100;text-align:center;font-size:22px;}
+  #morning .fine {flex-wrap:wrap;}
+}
+@media(prefers-reduced-motion:reduce) {#morning .choice {transition:none;}}
+
+/* The full-screen joust owns its own back control, score and speed adjustment. */
+body:has(#house .jl) #morning .bar { display:none; }
