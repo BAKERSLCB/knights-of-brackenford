@@ -15,6 +15,7 @@ page until the switch.
 
 - [Game bible](docs/knights/bible.md): what the game is, and what has been decided
 - [Cut-over plan](docs/knights/cutover-plan.md): the steps from rugby to Knights
+- [Play the stud book locally](docs/knights/stud-review.md) with a breeding season, working village and winter stories for review
 - [All the Knights docs](docs/knights/): the rules and numbers for each part
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): what goes where, and how work moves
 

@@ -1,5 +1,7 @@
 # The village through the year
 
+> **Local draft, 27 December 2026.** The field and the animal yard follow [the farm year](farm-year.md). A [foal](stud-book.md) grows in the paddock. [Work orders](workshop.md) travel a week faster between neighbouring buildings.
+
 Built 23 December 2026, from idea 16 ("A year in Brackenford"). **Draft:** Leon has not reviewed the
 look yet. The season is the [competition calendar's](competitions.md) twelve weeks.
 

@@ -1,5 +1,7 @@
 # The armoury
 
+> **Local draft, 27 December 2026.** The [stud book](stud-book.md) gives the existing horses pedigrees, foaling dates and three possible lessons. The same mount goes to the lists, changes in the tent and comes home with a record. See [fitted tack](workshop.md) and [farm supplies](farm-year.md).
+
 What the whole thing is meant to be, and at the end what is built. Rules: `src/knights/armoury/`, numbers in `tuning.ts` there, words in
 `content.ts`. In the house game: `src/knights/game/armoury.ts`. What gear does in a joust: `src/match/joust/kit.ts`, numbers in `kitTuning.ts`.
 **Built:** all eight pieces, but for weapons and carts, which wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).

@@ -6,7 +6,9 @@
 - **Draft:** Claude's proposal. Read it, then keep it, change it or cut it.
 - **Open:** a question that needs Leon's answer.
 
-Last updated 26 December 2026.
+Last updated 27 December 2026.
+
+**For review, 27 December.** A [local playable draft](stud-review.md) links [the stud book](stud-book.md), [the farm year](farm-year.md) and [village work orders](workshop.md) to the existing house calendar. These rules are open for Leon's review.
 
 [Character design bible](character-design.md) · [Printable character guide](character-design.pdf)
 
@@ -132,7 +134,7 @@ only hurt, and heals in the infirmary. None of those three is built, so today no
 **Open.** To write together:
 
 - Does a class change cost crowns, a special item, or either?
-- Which stats does a horse have, and what do they change?
+- Which stats does a horse have, and what do they change? The [playable stud draft](stud-book.md) tries Pace, Balance and Nerve with one active call, alongside the horse's existing kind and grade.
 
 ## 8. The village (the Kairosoft layer)
 

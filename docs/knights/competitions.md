@@ -1,9 +1,11 @@
 # Competitions
 
+> **Local draft, 27 December 2026.** At a joust, a [trained horse](stud-book.md) can strengthen one call for its rider. The [kitchen](farm-year.md) and [workbench](workshop.md) can supply a tent job. The workbench can also supply one heavy arrow for a windy Popinjay shot.
+
 Leon's call, 23 December 2026: **a lot of different types of tourneys and competitions to enter**
 ([bible](bible.md), section 9), **odd ones included**. These are the rules for them. The names, numbers
-and mix are drafts. Nothing here is connected to the main game. The four odd ones can be played now at
-`#contestlab`, on the screen the house game will use.
+and mix are drafts. The house game runs its own calendar. The four odd ones can also be played at
+`#contestlab`.
 
 - Rules: `src/knights/tourney/`. Every number is in `tuning.ts`, every word in `content.ts`. The odd
   contests' own games are in `src/knights/contest/`, set out the same way.
@@ -12,6 +14,12 @@ and mix are drafts. Nothing here is connected to the main game. The four odd one
   (`#contestlab?contest=dragons&knight=iri&seed=12` replays one game).
 - Tests: `tourney.test.ts`, `sports.test.ts`, `tourneyBalance.test.ts`, `contest.test.ts`,
   `meleeCalendar.test.ts` and `siegeCalendar.test.ts` in `tests/knights/`. The bots that check the balance are in `tourneyBots.ts` and `contestBots.ts` beside them.
+
+## One place left · local draft
+
+The [Grand standings](../../src/knights/game/road.ts) quote the available points for an eligible competition. The entry page shows each rider's place and current gap. A result includes points already earned. Other towns can still change the cut as the week ends. A tie across the final place gives the player's household first refusal. Qualification and the existing local hero exception are shown separately.
+
+In **One place left**, Torra leads on 77 and exhausted Corbert has 33 in ninth, two below the current cut. Take Corbert alone to the Trial by Joust. In this draw even a loss brings him to 36 and a tie with Tilda. Rest him instead and he is fit when invitations arrive, still on 33. Sending the leader to win the same event leaves him out too. The Immovable Cup is worth more, with a risk of injury. Inspect his condition before committing. The numbers come from playing the first ten ordinary weeks to the start of week 11, then applying the player's choice.
 
 ## How a season works
 

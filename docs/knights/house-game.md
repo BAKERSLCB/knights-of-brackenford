@@ -1,5 +1,7 @@
 # The house game: how the pieces join
 
+> **Local draft, 27 December 2026.** The [stud](stud-book.md), [farm](farm-year.md) and [work orders](workshop.md) all use the house's own weeks, wages, duties and entry rules. The [guided stories](stud-review.md) sit outside the regular house application.
+
 Step A6 of the [cut-over plan](cutover-plan.md). Code: `src/knights/game/` (rules, no drawing) and
 `src/knights/ui/` (screens).
 

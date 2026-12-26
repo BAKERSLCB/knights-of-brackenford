@@ -1,5 +1,7 @@
 # Quests
 
+> **Local draft, 27 December 2026.** The [kitchen](farm-year.md) can send cheese or loaves with a safe reply. The [workshop](workshop.md) can supply a pack saddle, a signal or ram shoes. A successful search can earn a [new visiting mare](stud-book.md).
+
 **Draft.** The rules built for `#questlab`, for Leon to play and change. What Leon has already
 decided is in the [bible](bible.md), sections 7, 8 and 10. The house game has its own quest board ([how](house-game.md)).
 

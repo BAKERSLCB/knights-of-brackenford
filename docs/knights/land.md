@@ -1,5 +1,7 @@
 # Land and villagers
 
+> **Local draft, 27 December 2026.** Open [Farm & food](farm-year.md) from the land page. A strip and an animal yard supplement the usual harvest. Stored meals come out before grain in the snow. [The winter story](stud-review.md) shows how a family at the gate changes the count.
+
 The land round the village, who holds it, and the people who live on it. All seven pieces of the first version are
 built. Every number and name is Draft.
 

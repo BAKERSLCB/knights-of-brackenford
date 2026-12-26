@@ -1,7 +1,9 @@
 # The house save
 
+> **Local draft, 27 December 2026.** The new `stud`, `farm` and `works` sections are optional when opening an older house. Each has its own checker. A live competition keeps its entry cards and the state of paid finishes. [Review stories](stud-review.md) use a separate storage prefix and leave ordinary house slots alone.
+
 Step A3 of the [cut-over plan](cutover-plan.md). Code: `src/knights/save/`. Tests:
-`tests/knights/save.test.ts`. No screen uses it yet; A6 connects it.
+`tests/knights/save.test.ts`. The house game uses these saves. The local review keeps a separate set for each story.
 
 ## What it promises
 

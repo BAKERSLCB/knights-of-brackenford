@@ -6,10 +6,16 @@ import { STUD, TRACKS, type RideCard } from '../../src/knights/stud';
 import { rideOut, settle, type Competition, type Entrant } from '../../src/knights/tourney';
 import { flat, open } from './tourneyBots';
 
-export function schoolSurvey(n: number) {
-  const rows = TRACKS.flatMap(track => [20,STUD.touch.max].map(edge => ({ track,edge,first:0,final:0,changed:0,better:0,worse:0 })));
+/** One controlled field for both the automatic and coached comparisons. */
+export function evenQuarterDay(): Competition {
   const entry = open('quarterday',1,[flat('test',50)]);
   const entrants: Entrant[] = entry.entrants.map(e => ({ ...flat(e.id,50), house:e.house, kit:{ ...kitOf(EMPTY),horse:{ id:'horse-' + e.id, kind:'steady' } } }));
+  return { ...entry, entrants };
+}
+
+export function schoolSurvey(n: number) {
+  const rows = TRACKS.flatMap(track => [20,STUD.touch.max].map(edge => ({ track,edge,first:0,final:0,changed:0,better:0,worse:0 })));
+  const entry = evenQuarterDay();
   const play = (c: Competition, card?: RideCard) => {
     const field = card ? { ...c,entrants:c.entrants.map(e => e.id === 'test' ? { ...e, trained:[card] } : e) } : c;
     const after = rideOut(field);
@@ -17,7 +23,7 @@ export function schoolSurvey(n: number) {
   };
   let baseFirst = 0, baseFinal = 0;
   for(let i = 0;i < n;i++) {
-    const c = { ...entry,entrants,offer:{ ...entry.offer, seed: i + 1 } }, plain = play(c);
+    const c = { ...entry,offer:{ ...entry.offer, seed: i + 1 } }, plain = play(c);
     baseFirst += Number(plain===1);
     baseFinal += Number(plain<=2);
     for(const row of rows) {

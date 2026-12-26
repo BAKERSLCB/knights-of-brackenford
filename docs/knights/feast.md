@@ -1,5 +1,7 @@
 # A feast
 
+> **Local draft, 27 December 2026.** The [kitchen](farm-year.md) can set one egg pie, apple tart or honey cake before a named guest. Its effect appears in the usual seating preview and is settled at the table.
+
 Once a season your house can hold a feast. You choose the food, ask eight people, and decide who sits beside whom.
 Tap the keep in the village, then **Hold a feast**. It opens in week 11. Every name, line and number here is a
 **draft** that Leon has not agreed yet.
@@ -11,6 +13,16 @@ Tap the keep in the village, then **Hold a feast**. It opens in week 11. Every n
 
 **Why:** it is a small puzzle made of people you know, and something to spend late-season money on. A
 tourney of your own is about the crowd and the purse. A feast is about who gets on with whom.
+
+## The Open Table · local draft
+
+If a house completes a free-entry fair and two people make friends or mend a feud at its feast in the same season, a patron offers a named event the following year. The fair and supper can happen in either order. Finishing the fair matters. An unused booking earns nothing. A reconciliation takes priority if both stories happen.
+
+The patron offers the first guest's Pie-Off or the second guest's Poetry Prize. The purse stays at 100 crowns and the gate stays free. The patron covers the stall (30) or minstrels (60). If one of these two guests ate the home dish, the patron pays a further 10 towards the purse. The house pays 90 or 100. This spends the normal right to hold one tournament that year. Pick the usual planner instead and the named event stands aside. Play the event or leave it to the visitors.
+
+In **The Open Table**, try giving Aldous the duck egg pie in the third chair, with the existing neighbours and the 60-crown soup. Check the preview before ringing the bell. If he and Torra become friends, spring brings Torra's Pie-Off and Aldous's Poetry Prize. Restart and serve the same soup without giving him the pie. The normal planner still works.
+
+The [table story](../../src/knights/hosting/table.ts) links [the feast and the free fair](../../src/knights/game/openTable.ts). The [tournament pie stall](farm-year.md) is a different order. It uses apples and pork at a knockout joust.
 
 ## The table
 

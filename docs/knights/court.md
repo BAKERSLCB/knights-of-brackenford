@@ -1,5 +1,7 @@
 # The morning court
 
+> **Local draft, 27 December 2026.** When a family asks for shelter in the snow, the court can quote the extra mouths, meals remaining and price of any shortfall. See [Five more bowls](farm-year.md#five-more-bowls).
+
 After the week's paper, up to three people come to see you, one at a time. Piece 5 of Release 1
 ([#141](https://github.com/ch-leon/knights-of-brackenford/issues/141), [spec](release-1/memory-and-court.md)). Everything here is **Draft**:
 the numbers are first guesses in `src/knights/court/tuning.ts`.
