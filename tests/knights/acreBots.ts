@@ -1,0 +1,105 @@
+// ACRE_SURVEY=48 ACRE_YEARS=6 npx vite-node tests/knights/acreBots.ts
+// Same starting house, weekly choices and seeds as the normal career survey. No fixture grants.
+import * as G from '../../src/knights/game';
+import { turnOf, wageBill } from '../../src/knights/house';
+import { familyOf, firstLead } from '../../src/knights/stud';
+import { mean, middle, play, PLANS } from './gameBots';
+
+export const styles=['ordinary','winter','stud','earlyStud'] as const;
+type Style=typeof styles[number];
+
+function checkSave(g:G.Game) {
+  const s=JSON.parse(JSON.stringify(G.saveOf(g).sections));
+  for(const [id,check] of Object.entries(G.CHECKS)) {
+    const why=check?.(s[id]);
+    if (why) throw Error(`${g.house.seed} · ${turnOf(g.house)} · ${id} · ${why}`);
+  }
+  if(!G.gameFrom(s)) throw Error('Unreadable end-of-year save');
+}
+
+export function career(seed:number,years:number,style:Style) {
+  let first=0, pairs=0, sown=0, yards=0, events=0, early=0, leads=0, lessons=0, paid=0, stuck=0;
+  const hungry=new Set<number>();
+  const out=play(seed,years,PLANS.sensible,undefined,undefined,{
+    after(){ events++; },
+    week(g) {
+      const {week:w,knights}=g.house, turn=turnOf(g.house);
+      if(g.estate.short) hungry.add(g.estate.short);
+      if(w===12) checkSave(g);
+      if(style==='ordinary') return g;
+      const take=(r:G.YardAction,reserve=4)=>{
+        if(!r.ok || (r.game.house.crowns<g.house.crowns &&
+            r.game.house.crowns<reserve*wageBill(g.house))) return false;
+        paid+=g.house.crowns-r.game.house.crowns;
+        g=r.game;
+        return true;
+      };
+      if(G.firstHelping(g)) take(G.sowCrop(g,'turnips'));
+      const breed=style==='stud' || style==='earlyStud';
+      if (breed && G.coveringTime(g) && !g.stud.plan && !g.brings.foal && G.roomForFoal(g)) {
+        const available=(sex:'mare'|'stallion')=>G.studList(g,sex).filter(c=>!c.why);
+        const sires=available('stallion');
+        const choices=available('mare').flatMap(a=>sires.map(b=>({
+          dam:a.page.id,sire:b.page.id,born:Math.max(a.page.born??0,b.page.born??0),
+          fee:a.fee+b.fee,away:Number(a.from==='home')+Number(b.from==='home'),
+        })));
+        choices.sort((a,b)=>b.born-a.born || a.fee-b.fee || a.away-b.away);
+        for(const p of choices) if(take(G.bookCover(g,p.dam,p.sire),style==='earlyStud' && !first?2:4)) {first ||=turn; pairs++; break;}
+      }
+      if(G.inBlossom(g)) {
+        if(!g.farm.strip && take(G.sowCrop(g,breed && g.stud.plan ? 'oats':'turnips'))) sown++;
+        const animal=G.yardCost(g,'ducks')===0?'ducks':G.yardCost(g,'bees')===0?'bees':'cattle';
+        if(!g.farm.yard && take(G.tendYard(g,animal))) yards++;
+      }
+      if(!breed) return g;
+      if(w===1 && G.yardStage(g)==='waiting') stuck++;
+      const f=G.youngster(g);
+      if(f && (w===5 || w===6) && !f.foster) {
+        const riders=[...knights].sort((a,b)=>firstLead(f,b).steps-firstLead(f,a).steps);
+        if(riders.some(k=>take(G.handleFoal(g,k.id)))) leads++;
+      }
+      if(f && [7,8].includes(w)) {
+        if(!f.ground) take(G.teachGround(g,f.gift));
+        if(!g.farm.foalOats) take(G.saveFoalOats(g));
+      }
+      if(f && w>=10 && g.farm.foalOats) {
+        const riders=[...knights].sort((a,b)=>Number(f.foster?.id===b.id)-Number(f.foster?.id===a.id));
+        if(riders.some(k=>take(G.firstSaddle(g,k.id)))) early++;
+      }
+      // One paid lesson for a youngster that reached adulthood without the oats.
+      if (w===2 || w===3) {
+        const p=[...g.stud.pages].reverse().find(o=>o.born && !o.lessons.length && g.armoury.things.some(t=>t.id===o.id));
+        if(p && knights.some(k=>take(G.schoolHorse(g,p.id,k.id,p.ground??p.gift)))) lessons++;
+      }
+      return g;
+    }
+  });
+  const g=out.game, pages=g.stud.pages, foals=pages.filter(p=>p.born);
+  if(g.estate.short) hungry.add(g.estate.short);
+  checkSave(g);
+  const chosen=foals.filter(p=>p.parents);
+  const end=out.seasons[out.seasons.length-1]!;
+  return {seed,style,first,pairs,sown,yards,paid,early,leads,lessons,stuck,events,hungry:hungry.size,owing:out.owing,
+    crowns:end.crowns,bill:end.bill,knights:end.knights,renown:end.renown,earned:end.earned,buildings:end.buildings,
+    young:foals.length,descendants:chosen.length,trained:chosen.filter(p=>p.lessons.length).length,
+    free:foals.length-chosen.length,chosenStarts:chosen.reduce((n,p)=>n+p.starts,0),chosenWins:chosen.reduce((n,p)=>n+p.cups,0),
+    starts:foals.reduce((n,p)=>n+p.starts,0),wins:foals.reduce((n,p)=>n+p.cups,0),
+    generation:Math.max(1,...foals.map(p=>familyOf(pages,p.id)!.generation))};
+}
+
+export function survey(n:number,years:number,start=1) {
+  const rows=styles.flatMap(style=>Array.from({length:n},(_,i)=>career(start+i,years,style)));
+  const report=styles.map(style=>{
+    const games=rows.filter(r=>r.style===style);
+    const bookings=games.map(r=>r.first).filter(Boolean);
+    const averages=Object.fromEntries(Object.keys(games[0]).filter(k=>k!=='style' && k!=='seed' && k!=='first')
+      .map(k=>[k,+mean(games.map(r=>Number(r[k as keyof typeof r]))).toFixed(2)]));
+    return {style,means:averages,booked:bookings.length,firstByTurn12:bookings.filter(t=>t<=12).length,
+      medianFirst:bookings.length?middle(bookings):null,generations3:games.filter(g=>g.generation>=3).length,
+      generations4:games.filter(g=>g.generation>=4).length,started:games.filter(g=>g.starts).length,
+      won:games.filter(g=>g.wins).length,chosenDebut:games.filter(g=>g.chosenStarts).length,chosenWin:games.filter(g=>g.chosenWins).length,short:games.filter(g=>g.hungry).length,arrears:games.filter(g=>g.owing).length};
+  });
+  return {n,years,start,report,rows};
+}
+const n=Number(process.env['ACRE_SURVEY']??0);
+if(n>0) console.log(JSON.stringify(survey(n,Number(process.env['ACRE_YEARS']??6),Number(process.env['ACRE_START']??1)),null,2));
