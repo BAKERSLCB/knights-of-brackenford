@@ -29,7 +29,10 @@ export const FEAST_CSS = `
 .kn .ft-chair[aria-pressed="true"] { background: var(--kn-raised); box-shadow: 0 0 0 2px var(--kn-gold); } .kn .ft-chair:focus-visible { outline: 3px solid var(--kn-text); outline-offset: -1px; }
 .kn .ft-seat { display: grid; place-items: end center; width: 54px; height: 60px; } .kn .ft-seat.is-empty { width: 40px; height: 46px; border: 2px solid var(--kn-edge); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--kn-panel); }
 .kn .ft-beast { display: block; width: 52px; height: 52px; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
-.kn .ft-says { min-height: 38px; margin-top: 4px; }
+.kn .ft-says { min-height: 38px; margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+.kn .ft-says > div { flex: 1; min-width: 0; }
+.kn .ft-says > :last-child:not(div) { max-width: 40%; }
+.kn .kn-body:has(.ft-hall) { scroll-padding-block-start: 242px; }
 .kn .ft-guests { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 8px; }
 .kn .ft-guest { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 4px 10px 4px 4px; text-align: left; } .kn .ft-guest .ft-beast { width: 44px; height: 44px; }
 .kn .ft-words { display: grid; justify-items: start; min-width: 0; } .kn .ft-guest[aria-pressed="true"] { background: none; border: 2px solid var(--kn-gold); padding: 3px 9px 3px 3px; color: var(--kn-text); }
@@ -37,7 +40,11 @@ export const FEAST_CSS = `
 .kn .ft-story { display: grid; gap: 10px; } .kn .ft-story li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; } .kn .ft-story .ft-beast { width: 44px; height: 44px; } .kn .ft-story .ft-plain { grid-column: 1 / -1; font-weight: 600; }
 .kn .ft-sums { display: grid; gap: 6px; } .kn .ft-sums .ft-close { margin-top: 6px; }
 /* On a short screen the table would cover its own guests, so it scrolls away with them. */
-@media (max-height: 350px) { .kn .ft-hall { position: static; } }
+/* A sticky table taller than the scroll port puts the last names out of reach. */
+@media (max-height: 540px), (max-width: 640px) {
+  .kn .ft-hall { position: static; }
+  .kn .kn-body:has(.ft-hall) { scroll-padding-block-start: 0; }
+}
 @media (max-width: 640px) { .kn .ft-after { grid-template-columns: minmax(0, 1fr); } .kn .ft-guests { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 `;
 const STYLE_ID = 'kn-feast-styles';
@@ -160,7 +167,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     bell.block(whyNotRing(game));
     put('table', screen({
       title: SPREAD_TEXT[spread].name, back, status: [crowns(game.house.crowns)],
-      body: [el('div', { class: 'ft-hall' }, el('div', { class: 'ft-table', attrs: { role: 'group', 'aria-label': 'The table' } }, art(spread), ...chairs), el('div', { class: 'ft-says', attrs: { role: 'status' } }, ...says(now, spread), ...extra)),
+      body: [el('div', { class: 'ft-hall' }, el('div', { class: 'ft-table', attrs: { role: 'group', 'aria-label': 'The table' } }, art(spread), ...chairs), el('div', { class: 'ft-says', attrs: { role: 'status' } }, el('div', {}, ...says(now, spread)), ...extra)),
         el('div', { class: 'ft-guests', attrs: { role: 'group', 'aria-label': 'Who could come' } }, ...guests)],
       left: [button('Change the food', () => { chosen = null; desk.set(chooseFood(desk.game(), null)); }).node, ...(empty ? [empty.node] : [])], right: [bell.node],
     }));
