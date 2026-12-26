@@ -108,7 +108,12 @@ export function career(seed:number,years:number,style:Style) {
   const sales=chosen.flatMap(p=>p.sale?[p.sale]:[]);
   const awards=chosen.filter(p=>p.cups).map(p=>coloursOf(pages,p.id)!).filter(a=>a.line.length>1);
   const end=out.seasons[out.seasons.length-1]!;
-  return {seed,style,first,pairs,sown,yards,paid,early,leads,lessons,lambs,pads,stuck,events,champions:awards.length,shared:awards.filter(a=>a.shared).length,hungry:hungry.size,owing:out.owing,
+  const films=chosen.filter(p=>p.film).length, examples=chosen.filter(p=>p.proof).length;
+  const remembered=chosen.flatMap(p=>p.runs?.flatMap(r=>r.bouts.flatMap(b=>b.lesson?[b.lesson]:[]))??[]);
+  const applied=remembered.reduce((n,l)=>n+l.applied,0);
+  const used=remembered.reduce((n,l)=>n+l.used,0), changed=remembered.reduce((n,l)=>n+l.changed.length,0);
+  const characters=JSON.stringify(G.saveOf(g)).length;
+  return {seed,style,first,films,examples,used,applied,changed,characters,pairs,sown,yards,paid,early,leads,lessons,lambs,pads,stuck,events,champions:awards.length,shared:awards.filter(a=>a.shared).length,hungry:hungry.size,owing:out.owing,
     offered:offered.size,sales:sales.length,saleRevenue:sales.reduce((n,s)=>n+s.price,0),
     rematches:sales.filter(s=>s.return).length,beaten:sales.filter(s=>s.return?.won).length,
     crowns:end.crowns,bill:end.bill,knights:end.knights,renown:end.renown,earned:end.earned,buildings:end.buildings,
@@ -131,6 +136,9 @@ export function survey(n:number,years:number,start=1) {
       generations4:games.filter(g=>g.generation>=4).length,started:games.filter(g=>g.starts).length,
       won:games.filter(g=>g.wins).length,chosenDebut:games.filter(g=>g.chosenStarts).length,chosenWin:games.filter(g=>g.chosenWins).length,hadVisitor:games.filter(g=>g.visitingParents).length,rivalLearnt:games.filter(g=>g.rivalLessons).length,
       received:games.filter(g=>g.offered).length,sold:games.filter(g=>g.sales).length,returned:games.filter(g=>g.rematches).length,beatUs:games.filter(g=>g.beaten).length,
+      keptFilms:games.filter(g=>g.films).length,withProof:games.filter(g=>g.examples).length,
+      applied:games.reduce((n,g)=>n+g.applied,0),rememberedCalls:games.reduce((n,g)=>n+g.used,0),
+      changedStrikes:games.reduce((n,g)=>n+g.changed,0),longestSave:Math.max(...games.map(g=>g.characters)),
       wonAgain:games.filter(g=>g.champions).length,sameRider:games.filter(g=>g.shared).length,
       short:games.filter(g=>g.hungry).length,arrears:games.filter(g=>g.owing).length};
   });

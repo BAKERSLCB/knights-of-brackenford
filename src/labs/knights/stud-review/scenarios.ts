@@ -22,6 +22,7 @@ export const STORIES=[
   {id:'race',title:'One place left',tip:'Corbert is ninth and exhausted. A goose, a cup or a week’s rest? See who gets the last invitation to the Grand Tourney.'},
   {id:'bid',title:'The price of Bucket',tip:'Take 100 crowns from Lastlight Ruby for a champion, or keep your stallion. If he goes, look for him at the Duke’s Garden Party.'},
   {id:'table',title:'The Open Table',tip:'The fair let everyone in free. There is one egg pie left. Can a friendship at supper bring a patron next spring?'},
+  {id:'stride',title:'What Pickle learnt',tip:'Watch Torra’s winning ride. Replay one pass with and without Pace, then follow Pickle back to her sire.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -53,6 +54,18 @@ export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):
   if(id==='race') {
     if(!monday || monday.house.season!==1 || monday.house.week!==11) throw Error('Need the last Monday before the Grand Tourney');
     return {...monday,house:{...monday.house,name}};
+  }
+  if(id==='stride') {
+    let end=goTo(newStart('lines',name,seed),40);
+    const event=G.onThisWeek(end).find(o=>o.competition==='quarterday')!;
+    end=G.toMine(must(G.enterCompetition(end,event.id,['torra'],{torra:{horse:latest(end)!.id}})));
+    const order=['spur','spur','high','brace'] as const;
+    let n=0;
+    while(!G.isOver(end.competitions.running!)) {
+      if(G.tentIn(end)&&!end.competitions.running!.calls.length)end=G.doJob(end,'calm');
+      end=G.toMine(G.rideCall(end,order[n++%order.length]!).game);
+    }
+    return G.finish(end).game;
   }
   const base=G.newGame({seed,name,colours:'lastlight-teal'});
   if(id==='career') return base;
@@ -176,6 +189,10 @@ function station(id:Story,g:Game):Stop {
   const page=(title:string,text:string,screen:string,about?:string,next?:number,step?:string):Stop=>
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
+  if(id==='stride') {
+    const pick=g.stud.pages.find(p=>p.proof);
+    return page('What Pickle learnt','Try With and without Pace. Watch Mabel’s lance on the right. The score changes by a point. Pickle’s first cup is below.', 'stud',pick?'results|'+pick.id:'lines');
+  }
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
   if(id==='table') {
     if(turn<37) {
@@ -283,7 +300,7 @@ function station(id:Story,g:Game):Stop {
     const call=horse?.focus ? SCHOOL[horse.focus].cue : 'your best call';
     const cake=G.readyFood(g,'strip')?.kind==='oats';
     const entered=g.competitions.ridden.some(c=>c.mine.length>0);
-    return entered?page('Back from the lists','See how the result changed the family record. You can plan another generation now.','stud','lines',next,step):
+    return entered?page('Back from the lists','Open Results to see where the lesson helped. A horse raised or trained here keeps a replay of its first cup.','stud','lines',next,step):
       page('Quarter-Day',`${horse?.name ?? 'Your mount'} · ${call}. ${cake?'Pack oatcakes before entry or keep the winter food.':'Try a free joust or open Entry desk. Look for the star.'}`,'stud',horse?.id ?? 'school',next,step);
   };
   if (id==='lists') return turn<=32?ride(33,'Egg harvest'):turn===33?page('An egg pie','Cook a dish for a guest, keep a duckling for next year or make pickles.','farm','kitchen',34,'Snow'):
@@ -299,7 +316,7 @@ function station(id:Story,g:Game):Stop {
     if(turn===52) return ride();
   }
   if(id==='lines' && turn<40) return page('A cup in the family',
-    `Look up Bucket’s last result, then try to win with ${horse?.name ?? 'the new horse'}. Torra knows both horses.`,'stud','lines',40,'Quarter-Day');
+    `Choose Bucket in Lines and watch his first cup. Try to win with ${horse?.name ?? 'the new horse'}. Torra knows both horses.`,'stud','lines',40,'Quarter-Day');
   if(id==='lines' && turn===40) return ride();
   if (id==='lines' || turn>=49) return page('The family tree','Tap a parent, follow the gift and try pairing two relatives. Read the invitations below the tree.','stud','lines');
   if (turn<13 || (turn>=34 && turn<37)) {

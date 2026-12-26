@@ -1,5 +1,22 @@
 // The book uses the same night and paper palettes and text settings as the rest of the house.
 export const STUD_CSS = `
+.kn.sb-cinema .kn-body { overflow: hidden; padding: 0; }
+.kn.sb-cinema .kn-head h1, .kn .sb-place, .kn .sb-cast strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.kn.sb-cinema .kn-status { min-width: 0; max-width: 50%; }
+.kn .sb-field, .kn .sb-field canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.kn.sb-cinema .kn-thumbs { align-items: center; }
+.kn.sb-cinema .kn-thumbs .sb-strip { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) minmax(min-content,.92fr) minmax(0,1fr); align-items: center; gap: 8px; }
+.kn .sb-cast { display: grid; min-width: 0; line-height: 1.05; }
+.kn .sb-cast:last-child { text-align: right; }
+.kn.sb-comparison .kn-head h1 { color: var(--kn-good); }
+.kn.sb-comparison.sb-if .kn-head h1 { color: var(--kn-gold); }
+.kn.sb-comparison .kn-head .kn-btn { flex: none; }
+@media (max-width: 820px) { .kn.sb-comparison .sb-place { display: none; } }
+.kn .sb-score { color: var(--kn-gold); text-align: center; font-size: var(--kn-text-small); line-height: 1.1; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .kn.sb-cinema .kn-thumbs .sb-strip { gap: 4px; font-size: var(--kn-text-small); }
+  .kn.sb-cinema .kn-thumbs .kn-btn { min-width: 60px; padding-inline: 7px; }
+}
 .kn.sb-book { --sb-gap: 10px; }
 .sb-book .kn-body { background: linear-gradient(115deg, rgba(98,145,126,.12), transparent 55%), var(--kn-ink); }
 .kn .sb-body { display: grid; gap: var(--sb-gap); max-width: 1140px; margin: 0 auto; min-width: 0; }

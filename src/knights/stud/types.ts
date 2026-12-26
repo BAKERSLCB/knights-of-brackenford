@@ -1,4 +1,6 @@
 // A horse keeps a single page, even after leaving the stable. Parents point at pages, never names.
+import type { LessonReport } from '../tourney/lastPass';
+import type { CupFilm, LessonFilm } from './cup';
 import type { HouseId } from '../../art/knights/palette';
 import type { Coat } from '../../art/knights/roster';
 import type { HabitId } from '../armoury/horseWords';
@@ -30,6 +32,7 @@ export interface Run {
   to?: string;
   bouts: readonly {
     label: string; foe: string; won: boolean; us: number; them: number;
+    lesson?: LessonReport;
     fallen?: 'us' | 'them'; fed?: true;
   }[];
 }
@@ -46,6 +49,9 @@ export interface Sale {
 }
 export interface Page {
   sale?: Sale;
+  film?: CupFilm;
+  /** Most recent competitive pass where this horse's own lesson changed the finished strike. */
+  proof?: LessonFilm;
   /** How this animal came to stand for us. Kept long after the invitation closes. */
   invitation?: Invitation;
   id: string;

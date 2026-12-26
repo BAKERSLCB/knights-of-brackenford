@@ -67,7 +67,10 @@ export class JoustScene {
 
   /** Dress the yard and both riders for a match. */
   dress(m: JoustMatch, figures: Cast['figures'], field?: CompetitionId): void {
-    const cast = castOf(m, figures, field), was = this.cast;
+    this.setCast(castOf(m, figures, field));
+  }
+  setCast(cast: Cast): void {
+    const was = this.cast;
     // The same two again: keep their pictures.
     if (!was || was.field !== cast.field || SIDES.some((s) => was.figures[s] !== cast.figures[s] || was.houses[s] !== cast.houses[s])) this.cast = cast;
     this.costume();
@@ -107,7 +110,10 @@ export class JoustScene {
 
   /** Film the last pass of `m`. */
   play(m: JoustMatch): void {
-    this.script = scriptFor(m, this.still); this.t = 0; this.begin(m.seed + m.passes.length * 101);
+    this.playFilm(scriptFor(m,this.still),m.seed);
+  }
+  playFilm(film: Script,seed: number): void {
+    this.script=film; this.t=0; this.begin(seed+film.pass.number*101);
     this.hits = this.view.contacts(this.script);
     this.lit = null;
     this.expectFall(this.script);

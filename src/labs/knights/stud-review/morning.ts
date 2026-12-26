@@ -42,6 +42,7 @@ function run(id:Story,desk:Desk<Game>) {
     if(!panel.isConnected) return;
     const g=desk.game(), stop=guide(id,g);
     const practice=!!host.querySelector('.sb-practice');
+    const film=!!host.querySelector('.sb-cinema');
     const visit=(screen=stop.screen,about?:string)=>{
       if (desk.game().competitions.running && screen!=='contest') return;
       if (screen==='village') desk.home();
@@ -64,7 +65,7 @@ function run(id:Story,desk:Desk<Game>) {
     };
     const guideBox=()=>{
       const go=(screen:string,about?:string)=>{d.close();visit(screen,about);};
-      const stuff=[para(practice?'Finish or close the practice joust before moving on. Nothing here changes the house.':stop.text)];
+      const stuff=[para(film?'A recording from the stud book. Use Replay or the back arrow. The lesson comparison changes a single pass on screen. The result stays as it was.':practice?'Finish or close the practice joust before moving on. Nothing here changes the house.':stop.text)];
       if (id!=='career') stuff.push(para('Only this preview has the gold travel button. It runs the intervening weeks, including wages, harvests and any missed events. You can always use the normal village controls.','note'));
       const d=pop(stop.title,stuff,[action('Back',()=>d.close()),
         ...(!practice && !g.competitions.running?[action('Village',()=>go('village')),
@@ -73,7 +74,7 @@ function run(id:Story,desk:Desk<Game>) {
         ...(!practice?[action('Show me',()=>go(stop.screen,stop.about),'gold')]:[])]);
     };
     const guideButton=action('',guideBox,'context');
-    guideButton.append(el('strong',{text:practice?'Friendly':stop.title}),span(stop.text));
+    guideButton.append(el('strong',{text:film?'Replay':practice?'Friendly':stop.title}),span(film?'A replay from your stud book.':stop.text));
     guideButton.setAttribute('title',stop.text);
     const more=action('Guide',guideBox,'to');
     const village=action('Village',()=>visit('village'),'to');
@@ -147,6 +148,7 @@ const picture=(id:Story,i=0)=>{
   if(id==='lamb'||id==='snow') return marketArt(id==='lamb'?'sheep':'cattle');
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');
+  if(id==='stride') return stallArt(colours,{coat:'roan',step:0},i,'star');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
   if(id==='table') return showgroundArt(colours,{heads:275,extra:'pies'});
   if(id==='bid') return stallArt(livery('lastlight-ruby'),{coat:'dun',step:0},i,'goose');
@@ -166,7 +168,7 @@ function menu(){
     const copy=saved ? `Resume · S${listing.summary.season} W${listing.summary.week} · ${listing.summary.crowns} crowns` : '';
     const button=action('',()=>s.id==='career' && !saved?freshHouse():void start(s.id),'start');
     const art=toCanvas(picture(s.id));
-    if(s.id==='tour'||s.id==='lines'||s.id==='regret') moving.push({el:art,frames:Array.from({length:8},(_,j)=>toCanvas(picture(s.id,j)))});
+    if(s.id==='tour'||s.id==='lines'||s.id==='regret'||s.id==='stride') moving.push({el:art,frames:Array.from({length:8},(_,j)=>toCanvas(picture(s.id,j)))});
     art.setAttribute('aria-hidden','true');
     const words=el('span',{class:'words'},el('b',{text:s.title}),span(s.tip),...(!hero && copy?[span(copy,'resume')]:[]));
     if(hero) button.append(span('Guided season · start here','sig'),art,words,span(copy||'Enter the stud book  →','gold'));

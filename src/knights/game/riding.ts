@@ -35,7 +35,8 @@ function recordFor(g:Game,c:Competition,horse:string,turn:number,title:string,cu
       const before=rode[i-1]?.id,after=rode[i+1]?.id;
       if(before && before!==horse) from=papers(g,before)?.name;
       if(after && after!==horse) to=papers(g,after)?.name;
-      bouts.push({label:b.label,foe:foe.name,won:b.winner===knight,us:left?b.score.left:b.score.right,them:left?b.score.right:b.score.left,
+      const lesson=b.lastPass?.lessons?.[left?'left':'right'];
+      bouts.push({...(lesson?{lesson}:{}),label:b.label,foe:foe.name,won:b.winner===knight,us:left?b.score.left:b.score.right,them:left?b.score.right:b.score.left,
         ...(b.fallen?{fallen:b.fallen===knight?'us':'them'}:{}),...(b.fed===knight?{fed:true}:{})});
     }
     const track=rider.trained?.find(s=>s.horse===horse)?.track;

@@ -38,6 +38,15 @@ describe('morning play routes',()=>{
     expect(()=>newStart('race')).toThrow(/Monday/);
   });
 
+  it('starts Pickle’s story on a real first cup and an earlier pass in which her lesson changed Mabel’s strike',()=>{
+    const g=saved(load('stride')), page=latest(g)!;
+    expect(guide('stride',g)).toMatchObject({screen:'stud',about:'results|'+page.id});
+    expect(page.name).toBe('Pickle');
+    expect(page.film?.right.name).toBe('Vivian');
+    expect(page.proof?.right.name).toBe('Mabel');
+    expect(page.proof!.pass.score.left).toBe(page.proof!.plain.score.left);
+    expect(page.proof!.pass.score.right).not.toBe(page.proof!.plain.score.right);
+  });
   it('uses genuine games for the previews and leaves the ordinary career alone',()=>{
     for (const story of STORIES) {
       const g=saved(load(story.id)), s=guide(story.id,g);

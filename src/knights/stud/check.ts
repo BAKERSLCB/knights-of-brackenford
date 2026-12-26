@@ -1,4 +1,6 @@
 import { isHouseId } from '../../art/knights/palette';
+import { isLessonReport } from '../tourney/lastPass';
+import { isFilm, isLessonFilm } from './cup';
 import { understands } from './leading';
 import { HABITS, type HabitId } from '../armoury/horseWords';
 import { COAT_KIND } from '../armoury/tuning';
@@ -17,6 +19,7 @@ function isRun(v:unknown):boolean {
     (v.from===undefined || text(v.from)) && (v.to===undefined || text(v.to)) &&
     Array.isArray(v.bouts) && v.bouts.length>0 && v.bouts.every(o=>record(o) && typeof o.label==='string' &&
       text(o.foe) && typeof o.won==='boolean' && count(o.us) && count(o.them) &&
+      (o.lesson===undefined || (v.track!==undefined && isLessonReport(o.lesson))) &&
       (o.fallen===undefined || o.fallen==='us' || o.fallen==='them') && (o.fed===undefined || o.fed===true));
 }
 export function isPage(v: unknown): v is Page {
@@ -50,6 +53,16 @@ export function isPage(v: unknown): v is Page {
     || TRACKS.some(k => lessons.filter(l => l.track === k).length > T.perTrack)) return false;
   if (v.focus !== undefined && (!track(v.focus) || !lessons.some(l => l.track === v.focus))) return false;
   if (v.debut!==undefined && (!count(v.debut) || !v.debut || !v.starts)) return false;
+  if(v.proof!==undefined) {
+    const clip=v.proof;
+    if(!v.starts||!isLessonFilm(clip)||clip[clip.side].mount.coat!==v.coat||
+        !lessons.some(l=>l.track===clip.track&&l.turn<=clip.turn))return false;
+  }
+  if(v.film!==undefined) {
+    const clip=v.film;
+    if(!v.cups||!isFilm(clip)||clip.pass.winner!==clip.side||!record(best)||clip[clip.side].id!==best.knight||
+      clip[clip.side].name!==best.rider||clip[clip.side].mount.coat!==v.coat)return false;
+  }
   if(v.runs!==undefined && (!Array.isArray(v.runs) || !count(v.starts) || v.runs.length>Math.min(T.remember,v.starts) ||
       !v.runs.every(isRun) || !count(v.cups) || v.runs.filter(r=>r.cup).length>v.cups)) return false;
   return count(v.starts) && count(v.cups) && v.cups <= v.starts &&

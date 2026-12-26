@@ -1,4 +1,5 @@
 // src/knights/tourney/types.ts — the shapes the competitions work in. Plain data only, so a save can hold it.
+import type { Comparisons, LastPass } from './lastPass';
 import type { RideCard } from '../stud/riding';
 import type { StyleId } from '../rivals/styles';
 import type { Kit, Piece, Slot } from '../../match/joust';
@@ -35,6 +36,8 @@ export interface Entrant {
   spare?: Spare;
   /** Frozen at the rolls. The spare's trick only counts when they get on it. */
   trained?: readonly RideCard[];
+  /** A horse raised at home is on the roll or in the spare stall. */
+  raised?: true;
   /** The horse for which the kitchen packed one oatcake. */
   oatcake?: string;
 }
@@ -105,6 +108,9 @@ export interface Bout {
   worn?: Readonly<Record<string, Wear>>;
   /** What it did to their things, by rider. Only for jousts ridden with some. */
   toll?: Readonly<Record<string, Toll>>;
+  /** Rolling record for a rider's homebred or schooled horse, until the cup is awarded. */
+  lastPass?: LastPass;
+  comparisons?: Comparisons;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
   /** Rider whose mount ate the oatcake before this joust. */

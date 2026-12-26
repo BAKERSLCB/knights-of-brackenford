@@ -32,6 +32,7 @@ export interface Book {
   show(change: Partial<Place>, top?: boolean): void;
   act(result: YardAction, said: string, move?: Partial<Place>): void;
   foot: HTMLElement;
+  watch(p:Page,skill?:boolean):void;
   trial(horse: string, rider: string, track: Track): void;
   stall(p: Page): HTMLCanvasElement;
 }

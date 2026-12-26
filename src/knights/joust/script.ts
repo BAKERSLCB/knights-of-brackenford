@@ -27,8 +27,11 @@ const SLOW = { span: 700, rate: 0.4, ease: 400 } as const;
 const SLOW_FILM = SLOW.span / SLOW.rate + SLOW.ease, SLOW_PLAYED = SLOW.span + (SLOW.ease * (1 + SLOW.rate)) / 2;
 const PACE: Readonly<Record<Call, number>> = { high: 0, brace: -14, spur: 20 };
 
+/** The clock and painters need only what reached the rail. A saved film carries no live match. */
+export type PicturedPass = Pick<PassResult,'number'|'calls'|'fallen'|'outcome'|'edge'> &
+  { strikes: Readonly<Record<Side,{outcome:Outcome}>> };
 export interface Script {
-  pass: PassResult;
+  pass: PicturedPass;
   /** When the lances meet, and how long the picture holds there. */
   contact: number;
   stop: number;
@@ -53,11 +56,15 @@ const atLeast = (o: Outcome, floor: Outcome): boolean => OUTCOMES.indexOf(o) >= 
 export function scriptFor(m: JoustMatch, still: boolean): Script {
   const pass = m.passes[m.passes.length - 1];
   if (!pass) throw new Error('No pass to film');
-  const pace = (side: Side): number => (m.riders[side].stats.speed - 50) * 0.5 + PACE[pass.calls[side]];
+  return filmOf(pass,{left:m.riders.left.stats.speed,right:m.riders.right.stats.speed},m.verdict?.winner ?? null,still);
+}
+
+export function filmOf(pass:PicturedPass,speed:Readonly<Record<Side,number>>,winner:Side|null,still:boolean): Script {
+  const pace = (side: Side): number => (speed[side] - 50) * 0.5 + PACE[pass.calls[side]];
   const slow = pass.fallen !== null && !still;
   return {
-    pass, slow, contact: CHARGE, stop: still ? 0 : HIT_STOP[pass.outcome], still, winner: m.verdict?.winner ?? null,
-    length: CHARGE + RIDE_OUT + (m.verdict ? 500 : 0) + (slow ? SLOW_FILM - SLOW_PLAYED : 0), meet: Math.max(-36, Math.min(36, (pace('left') - pace('right')) * 0.8)),
+    pass, slow, contact: CHARGE, stop: still ? 0 : HIT_STOP[pass.outcome], still, winner,
+    length: CHARGE + RIDE_OUT + (winner ? 500 : 0) + (slow ? SLOW_FILM - SLOW_PLAYED : 0), meet: Math.max(-36, Math.min(36, (pace('left') - pace('right')) * 0.8)),
   };
 }
 

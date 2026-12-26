@@ -19,7 +19,22 @@ function account(r:Run) {
   const day=card(div('row sb-space',label(date(r.turn)),...(r.cup?[tag('Cup winner')]:[])),
     title(r.title),text(`${r.rider} · ${r.track?SCHOOL[r.track].cue+' trained':'No trained call'}`));
   if(r.from) day.append(soft(`Took over from ${r.from}.`));
-  for(const bout of r.bouts) day.append(cut(),round(bout));
+  const reports=r.bouts.flatMap(b=>b.lesson?[b.lesson]:[]);
+  if(r.track&&reports.length){
+    const used=reports.reduce((n,l)=>n+l.used,0),applied=reports.reduce((n,l)=>n+l.applied,0);
+    const detail=r.track==='pace'?`Pace strengthened ${plural(applied,'winning call')}`:
+      r.track==='balance'?`Balance softened ${plural(applied,'bad read')}`:
+      `Nerve helped on ${applied} ${applied===1?'pass':'passes'}`;
+    const noMatch=r.track==='pace'?'No winning reads':r.track==='balance'?'No losing reads':'The calls matched';
+    const words=used?`${plural(used,'call')} · ${applied?detail:noMatch}`:'The trained call stayed in reserve';
+    day.append(soft(words+(applied&&!reports.some(l=>l.changed.length)?'. Same strikes.':'')));
+  }
+  for(const bout of r.bouts) {
+    day.append(cut(),round(bout));
+    const changed=bout.lesson?.changed;
+    if(changed?.length && r.track)day.append(toned('good',
+      `${SCHOOL[r.track].name} changed a strike on ${changed.length>1?'passes':'pass'} ${changed.join(', ')}.`));
+  }
   if(r.to) day.append(soft(`Handed over to ${r.to}.`));
   return day;
 }
@@ -48,6 +63,13 @@ export function resultsView(b:Book,pages:Page[],p:Page) {
   const left=paper(label('Tournament record'),
     div('row sb-history',b.stall(p),div('stack sb-grow',choose('Bloodline',p.id,pages.map(q=>({id:q.id,text:q.name})),line),
     text(`${plural(p.cups,'win')} · ${plural(p.starts,'start')}`))));
+  if(p.proof) {
+    const f=p.proof, school=SCHOOL[f.track].name;
+    const rival=f.side==='left'?f.right:f.left;
+    left.append(press(`With and without ${school}`,()=>b.watch(p,true),null,true,`${rival.name} · Pass ${f.pass.number}`),
+      soft(`Same calls and rolls. Only the ${school} lesson changes.`));
+  }
+  if(p.film)left.append(press('Watch first cup',()=>b.watch(p),null,false,`${p.film.label||'Joust'} · Pass ${p.film.pass.number}`));
   const prize=honours(pages,p);
   if(prize) left.append(cut(),prize);
   if(p.best && (p.starts>1 || !p.runs?.length)) left.append(cut(),soft(`${p.cups?'First win':'Debut'} · ${p.best.title} with ${p.best.rider} · ${date(p.best.turn)}`));

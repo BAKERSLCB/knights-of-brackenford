@@ -4,7 +4,8 @@ import { el } from '../../../ui/dom';
 import { bids } from '../../game/buyers';
 import { isHorse, thingIn } from '../../armoury';
 import { coveringTime, papers, partnerFor, practiceRide, type Desk, type Game, type OpenScreen } from '../../game';
-import { openJoust, type JoustScreen } from '../../joust';
+import { watchFilm } from '../stud/film';
+import { openJoust } from '../../joust';
 import { SCHOOL, type Track } from '../../stud';
 import { crowns } from '../faces';
 import { houseAudio } from '../settings';
@@ -23,14 +24,15 @@ const views = { school:stableView, pair:pairView, foal:nurseryView, lines:linesV
 export function open(desk: Desk<Game>,about?: string): OpenScreen {
   if (!document.getElementById('kn-stud')) document.head.append(el('style',{ text:STUD_CSS,attrs:{ id:'kn-stud' } }));
   const g = desk.game(), art = images(g), body = div('body'), money = div('row'), foot = div('foot');
-  const at=about?.startsWith('line|')?about.slice(5):undefined;
+  const results=!!about?.startsWith('results|');
+  const at=results?about!.slice(8):about?.startsWith('line|')?about.slice(5):undefined;
   const find = isHorse(thingIn(g.armoury,about)) ? about : !about && !g.brings.foal?bids(g)[0]?.id:undefined;
   const newest = [...g.armoury.things.filter(isHorse)].reverse().find(t=>papers(g,t.id)?.born);
   const horse = find ?? newest?.id ?? g.armoury.things.find(isHorse)?.id ?? '';
   const p = papers(g,horse), track = p?.focus ?? p?.gift ?? 'pace';
   const preset=about?.startsWith('breed|')?partnerFor(g,about.slice(6)):undefined;
   const tab = at?'lines':preset ? 'pair' : TABS.find(t=>t.id===about)?.id ?? (find?'school':g.brings.foal || g.stud.plan?'foal':coveringTime(g)?'pair':'school');
-  let playing: JoustScreen | undefined;
+  let playing: {close():void} | undefined;
   const practice = el('div',{ class:'kh-fill sb-practice' });
   const leaveTrial = () => {
     playing?.close(); playing = undefined; practice.replaceChildren(); practice.remove(); node.hidden = false;
@@ -59,7 +61,12 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
   };
   const b: Book = {
     desk,foot,stall:art.stall,trial,
-    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:at ?? horse,dam:'',sire:'',sure:false,...preset },
+    watch(page,skill=false){
+      if(playing||(skill?!page.proof:!page.film||!page.best))return;
+      node.hidden=true;root.append(practice);
+      playing=watchFilm(practice,page,skill,leaveTrial);
+    },
+    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:at ?? horse,results,dam:'',sire:'',sure:false,...preset },
     show(change,top=false) {
       b.here = { ...b.here, sure:false,dealing:false, ...(change.tab?{compare:false,results:false}:{}), ...change };
       draw();

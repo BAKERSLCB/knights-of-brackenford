@@ -13,6 +13,7 @@ import type { Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { legsHurt, onTheirLegs } from './legs';
+import { recordPass } from './lastPass';
 import { numbersOf } from './offer';
 import { RUNNING, type Pairing } from './shapes';
 import { sportOf, type FieldResult, type PairSport, type SportId, type SPORTS } from './sports';
@@ -115,7 +116,12 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const sport = pairSport(c), done = p && sport?.result(match);
   if (!p || !done) return { ...c, calls: sportOf(rowOf(c)).callsOf(match) };
   const fed = [p.left,p.right].find(id=>eatsCake(c,id));
-  const bout: Bout = { ...(c.tent?.finish?{finish:c.tent.finish}:{}), ...(fed ? { fed } : {}), label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
+  const keep = sportIn(c)==='joust' && [p.left,p.right].some(id=>{
+    if(!c.mine.includes(id)) return false;
+    const entrant=find(c,id);
+    return entrant.raised || entrant.trained?.length;
+  });
+  const bout: Bout = { ...(keep?recordPass(match as JoustMatch,c.mine):{}), ...(c.tent?.finish?{finish:c.tent.finish}:{}), ...(fed ? { fed } : {}), label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
   const { tent: _done, ...rest } = c;
   return { ...rest, bouts: [...c.bouts, bout], calls: [] };
 }

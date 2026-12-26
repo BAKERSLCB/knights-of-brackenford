@@ -13,6 +13,8 @@ import {
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
+import { isComparisons, isLastPass } from '../tourney/lastPass';
+import { keepFilms } from './cup';
 import { delivery, finishOrder } from './workshop';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
 import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
@@ -239,7 +241,8 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   for (const [who, ways] of Object.entries(result.ways)) if (!c.mine.includes(who)) rivalWays[who] = addWays(rivalWays[who] ?? {}, ways);
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
-  const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
+  const remembered=keepFilms(game,home,c,(r,i)=>riderIn(game,c,r,i));
+  const over = with_({ ...remembered, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
   return { result, bill, horses, news: [...paid.news, ...news], game: rememberResult(afterLoss(afterThem(over, c),c), c, result) };
 }
 
@@ -247,8 +250,8 @@ export { isOver, nextJoust };
 
 /** Anyone who can turn up at a competition, with all it takes to draw them. */
 export interface Rider extends Figure { id: string; name: string; title: string; house: HouseId; /** Only if they are tired enough for it to matter. */ legs?: Legs }
-export const riderIn = (game: Game, c: Competition, id: string): Rider => {
-  const e = c.entrants.find((o) => o.id === id)!, kit = kitOn(c, id);
+export const riderIn = (game: Game, c: Competition, id: string, at?:number): Rider => {
+  const e = c.entrants.find((o) => o.id === id)!, kit = kitOn(c, id,at);
   return riderAs(game, c.offer, kit ? { ...e, kit } : e, c.mine.includes(id));
 };
 
@@ -279,6 +282,7 @@ export function checkCompetitions(v: unknown): string | null {
     [Array.isArray(v.ridden) && Array.isArray(v.finished), 'no results'],
     [v.rivalWays === undefined || (isRecord(v.rivalWays) && Object.values(v.rivalWays).every(isRecord)), 'the rivals\' wins are broken'],
     [!isRecord(c) || !Array.isArray(c.entrants) || c.entrants.every(e => isRecord(e) && (e.trained === undefined || (Array.isArray(e.trained) && e.trained.length <= 2 && e.trained.every(isCard)))), 'a horse in the lists has bad papers'],
+    [!isRecord(c) || !Array.isArray(c.bouts) || c.bouts.every(b=>isRecord(b) && (b.lastPass===undefined||isLastPass(b.lastPass)) && (b.comparisons===undefined||isComparisons(b.comparisons))), 'a last pass was damaged'],
     [!isRecord(c) || !isRecord(c.tent) || c.tent.finish===undefined || (c.tent.finish==='girth' && c.tent.job==='swap') ||
       (c.tent.finish==='splint' && c.tent.job!=='mend'), 'unknown work in the tent'],
     [c === null || (isRecord(c) && known(c.offer) && ['entrants', 'mine', 'bouts', 'calls'].every((k) => Array.isArray(c[k]))), 'the competition being ridden is broken'],
