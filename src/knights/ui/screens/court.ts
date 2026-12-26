@@ -2,7 +2,7 @@
 // with this morning's people, and from the village's notice with everybody still waiting.
 import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { answerAtCourt, asSeen, atCourt, cantSay, personAt, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
+import { answerAtCourt, asSeen, shelterForecast, larder, atCourt, cantSay, personAt, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
 import { COURT_WORDS, VILLAGERS } from '../../court';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
@@ -41,8 +41,13 @@ export function open(desk: Desk<Game>): OpenScreen {
     // Answering somebody else first can't send anybody home, but it can be out of date if the house has changed.
     if (!waitingAtCourt(game).some((o) => o.matter === v.matter && o.who === v.who && o.since === v.since)) { next(); return; }
     const { says, answers, never } = sceneAt(game, v);
+    const risk=v.matter==='askShelter'?shelterForecast(game,v.who):undefined;
+    const bill=risk && (risk.short?
+      `The house would be ${risk.short} short in week ${risk.hungry}. ${risk.price} crowns to cover it today.`:
+      'There is enough in store for everyone.');
     show(v, [
-      el('article', { class: 'kn-card kn-paper' }, el('p', { text: `\u201c${says}\u201d` })),
+      el('article', { class: 'kn-card kn-paper' }, el('p', { text: `\u201c${says}\u201d` }),
+        ...(risk?[el('p',{class:'kn-ct-rations',text:`${risk.mouths} more at table · ${risk.extra} more meals. ${bill}`})]:[])),
       el('div', { class: 'kn-ct-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...answers.map((a, i) => {
         const { does, remembers } = priceOf(game, a), b = button(a.say, () => answer(v, i), { note: [...does, ...(remembers ? [remembers] : [])].join('. ') || 'Costs nothing' });
         b.block(cantSay(game, a, v.who));
@@ -57,10 +62,13 @@ export function open(desk: Desk<Game>): OpenScreen {
     // Nobody hears how it went until it can't be taken back.
     if (!desk.saveNow()) { desk.set(before); ask(); return; }
     const { does, remembers } = priceOf(before, a);
+    const store=v.matter==='askShelter' && desk.game().families.here.some(f=>f.id===v.who)?larder(desk.game()):undefined;
+    const kitchen=store?[button('Winter stores',()=>desk.go('farm','winter'),
+      {note:store.short?`${store.short} short · ${store.short*store.price} crowns today`:'Enough for everyone'}).node]:[];
     show(v, [
       el('article', { class: 'kn-card kn-paper kn-ct-after' }, el('p', { class: 'kn-soft', text: `You said: \u201c${a.say}\u201d` }), el('p', { text: done.then })),
       ...(does.length || remembers ? [el('p', { class: 'kn-soft', text: `${[...does, ...(remembers ? [remembers] : [])].join('. ')}.` })] : []),
-    ], [], [onward()]);
+    ], kitchen, [onward()]);
   }
   ask();
   return { node: holder };

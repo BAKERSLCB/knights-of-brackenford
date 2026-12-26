@@ -16,6 +16,8 @@ export const STORIES=[
   {id:'iron',title:'Under siege',tip:'Commission iron for training, a siege letter or a cracked shield.'},
   {id:'ash',title:'One heavy arrow',tip:'Order ash shafts. Take an apprentice, post a lookout or shoot at the parrot.'},
   {id:'regret',title:'Old Regret',tip:'Gosbert knocked Cael out of Quarter-Day. His mare is still in the yard. Pair her with a horse of your own.'},
+  {id:'lamb',title:'The first fleece',tip:'One bale and a lamb. Keep next year’s flock and fit the foal with a wool pad, or feed the village.'},
+  {id:'snow',title:'Five more bowls',tip:'Cael needs cheese. A calf needs feeding. The Coles are on the road and snow is coming.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -50,6 +52,13 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
   // The shortcuts have a test purse, long contracts and enough renown to see the systems.
   let g:Game={...at,house:{...at.house,crowns:id==='regret'?1790:1550,renown:120,owed:0}};
   if (id==='pantry') return lot(lot(g,'sparringRing'),'messHall');
+  if(id==='snow') {
+    g=goTo(must(G.tendYard(goTo(lot(lot(g,'sparringRing'),'messHall'),13),'cattle')),20);
+    const week=g.quests.week,offer={id:'heir',questId:'heir' as const,since:week,lastWeek:week+3};
+    g=G.nextWeek(must(G.sendParty({...g,quests:{...g.quests,offers:[offer]}},offer.id,['cael'])));
+    // The Coles come to the gate in this draw, entirely through the regular court system.
+    return {...g,house:{...g.house,crowns:120}};
+  }
   if(id==='tack' || id==='iron' || id==='ash') {
     g=goTo(g,id==='ash'?19:14);
     if(id==='ash') g=lot(lot(g,'archeryButts'),'fletcher');
@@ -70,6 +79,11 @@ export function newStart(id:Story,name='House of the Oak',seed=27):Game {
   if(id==='tour') return g;
   const [sire,dam]=g.armoury.things.filter(isHorse);
   g=goTo(must(G.bookCover(g,dam.id,sire.id)),13);
+  if(id==='lamb'){
+    const spring=must(G.tendYard(must(G.sowCrop(g,'hay')),'sheep'));
+    g=goTo(must(G.handleFoal(goTo(spring,16),'torra')),19);
+    return must(G.teachGround(g,'balance'));
+  }
   g=goTo(must(G.sowCrop(g,'oats')),16);
   g=goTo(must(G.handleFoal(g,'torra')),19);
   g=goTo(must(G.saveFoalOats(must(G.teachGround(g,'balance')))),22);
@@ -103,7 +117,12 @@ export function guide(id:Story,g:Game):Stop {
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
   const workshop=id==='tack'||id==='iron'||id==='ash';
-  const warning=workshop && target.screen==='workshop' && !g.works.order?'No order placed. Travel without the materials?':
+  const warning=id==='lamb' && G.readyFood(g,'yard')?'The flock will supply mutton. There will be no wool pad this year.':
+    id==='snow' && turnOf(g.house)===21 && G.readyFood(g,'yard')?'The kitchen will store two winter meals. No cheese for Cael or calf for next year.':
+    id==='snow' && g.house.week>=10 && G.larder(g).short>0?
+      (g.house.week===10?'Sacks rise from four to six crowns next week. Wait for the party to return?':
+      `The household is ${G.larder(g).short} sacks short. The next meal is at risk if you leave it too late.`):
+    workshop && target.screen==='workshop' && !g.works.order?'No order placed. Travel without the materials?':
     workshop && G.delivery(g)?'This batch is still on your bench. The village will buy it back if you leave it too long.':
     target.title==='Quarter-Day'?'This will skip the tournament. Choose Entry desk to compete first.':
     target.title==='One sack'?'Cael’s letter will go unanswered. Your unused flour will be stored for winter.':
@@ -122,6 +141,25 @@ function station(id:Story,g:Game):Stop {
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if(id==='snow') {
+    if(turn===21) return page('A winter choice','Keep a calf, set aside two meals or send Cael the cheese with a safe answer. This household has 120 crowns before winter.','farm','kitchen',22,'Snow');
+    if(turn===22 && G.waitingAtCourt(g).some(v=>v.matter==='askShelter')) return page('Five more bowls',
+      'Hear the family out. Read the cost before answering. You can still decide when to buy the grain.','court');
+    const gap=G.larder(g).short;
+    if(turn<25) return page(turn===24?'The last meal':turn===23?'Cael is back':'Winter stores',gap?
+      `${gap} sacks short. Cover the gap or try to earn more first. Check the entry fee and the price of grain.`:
+      'The stores will last. Look in the village to see what became of the party and the family.',
+      'farm','winter',turn+1,turn===22?'Homecoming':turn===23?'Grand':'Blossom');
+    const stayed=!!G.settlerIn(g,'cole');
+    return page(g.estate.short===2?'A hungry winter':'Through the snow',
+      `${stayed?'The Coles stayed.':'The Coles went on.'} ${g.farm.replacement==='cattle'?'The calf makes this spring’s dairy free.':'A new dairy costs four crowns.'}`,'farm','yard');
+  }
+  if(id==='lamb') {
+    if(turn<21) return page('Mow the meadow','Get the bale into the loft for the lamb. If the hay is left out, the keeper will mow it as week 8 ends.','farm','kitchen',21,'First fleece');
+    if(turn===21) return page('The first fleece','Feed the lamb first. That leaves a choice of two winter meals or a wool pad for the foal.','farm','kitchen',22,'Snow');
+    if(turn<25) return page('Back to the paddock','Look for a lamb in the village and see which knight fitted the wool pad.','stud','foal',25,'Graduation');
+    return page('The fitter','Look at Life in the yard, follow the parents or see who knows this horse.','stud','lines');
+  }
   if(id==='tack' || id==='iron' || id==='ash') {
     const ready=id==='ash'?21:16, due=G.delivery(g), ordered=g.works.order;
     const story=id==='tack'?'The saddler':id==='iron'?'Under siege':'One heavy arrow';

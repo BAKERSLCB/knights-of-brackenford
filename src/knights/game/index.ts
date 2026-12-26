@@ -5,6 +5,7 @@ export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn,
 export { sendWithTools, toolsFor, ramOffer, answerWithRam } from './supplies';
 export { commission, delivery, directPractice, teachers, sellOrder, workDay, workOpen, workQuote, resell } from './workshop';
 export { fitPad, fitReins, whyNoReins } from './school';
+export { shelterForecast } from './shelter';
 export { hayFor, millQuote, orderFlour, firstHelping, foodForecast, inBlossom, keepFood, keepYoung, readyFood, sellFlour, sowCrop, tendYard, whyNoOrder, yardCost, type Forecast } from './farm';
 export { practiceRide, entryFromYard, type Trial } from './trial';
 export { rideCard, schoolNote } from './riding';

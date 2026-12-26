@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { bannerArt, buildingArt, keepsakeArt, livery, showgroundArt, stallArt } from '../../src/art/knights';
+import { marketArt } from '../../src/art/knights/village/produce';
 import { el } from '../../src/ui/dom';
 import { gameFrom, isOpen, saveOf, type Game, type Desk } from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
@@ -18,7 +19,7 @@ const span=(text:string,style='')=>el('span',{text,class:style});
 const para=(text:string,style='')=>el('p',{text,class:style});
 const action=(text:string,click:()=>void,style='alternate')=>el('button',{text,onClick:click,class:style,attrs:{type:'button'}});
 const error=el('p',{class:'error',attrs:{role:'alert'}});
-const research='Shortcuts use a fixed draw, a larger purse and long contracts. The guided calendar skips ordinary weeks. A new house uses the usual rules.';
+const research='Stories use a fixed draw, a prepared purse and long contracts. The gold arrow plays through the weeks between decisions. A new house uses the usual rules.';
 let pending=false;
 
 function pop(title:string,details:Node[],actions:HTMLElement[]) {
@@ -141,6 +142,7 @@ function freshHouse() {
   input.addEventListener('keydown',e=>{if(e.key==='Enter') launch();});input.focus();
 }
 const picture=(id:Story,i=0)=>{
+  if(id==='lamb'||id==='snow') return marketArt(id==='lamb'?'sheep':'cattle');
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
@@ -178,9 +180,9 @@ function menu(){
   const footer=box('fine',para(research),el('p',{},el('strong',{text:temporary?'Session only. ':'Offline · autosaves here. '}),
     temporary?'This browser has disabled storage. Keep the file open to continue.':'Each story has a separate save. Use ↺ to start that story over.'));
   const shops=box('shops',...cards.slice(6,9));
-  const after=box('work-sign',span('Beyond the lists','stitch'),span('An invitation from another house'));
+  const after=box('work-sign',span('Beyond the lists','stitch'),span('The choices that last into spring'));
   const sign=box('work-sign',span('Village commissions','stitch'),span('One order · three uses'));
-  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('endings',...cards.slice(9)),footer,error)));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('shops endings',...cards.slice(9)),footer,error)));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     let f=0;
     const clock=window.setInterval(()=>{
@@ -197,3 +199,11 @@ function menu(){
 ensureHouseStyles();
 document.head.append(el('style',{text:GAME_CSS}));
 menu();
+
+// A local play guide can open a specific story. Only accept a known id. Opening a link never resets a save.
+const jump=STORIES.find(s=>'#'+s.id===location.hash);
+if(jump) {
+  try {history.replaceState(null,'',location.href.split('#')[0]!);} catch { /* Some local files have no writable history. */ }
+  if(jump.id==='career' && shelf(jump.id).list()[0]?.status==='empty') freshHouse();
+  else void start(jump.id);
+}

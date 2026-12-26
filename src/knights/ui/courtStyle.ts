@@ -1,6 +1,7 @@
 // src/knights/ui/courtStyle.ts — what the morning court adds to the shared stylesheet. 844×390 first: whoever has come on
 // the left, and what they say and your answers on the right, all of it without scrolling.
 export const COURT_CSS = `
+.kn-ct-rations { font-weight: 700; font-size: var(--kn-text-small); margin-top: 5px; }
 .kn-ct { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 18px; align-items: start; max-width: 860px; margin: 0 auto; }
 .kn-ct-who { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .kn-ct-who h2 { margin-top: 4px; }
