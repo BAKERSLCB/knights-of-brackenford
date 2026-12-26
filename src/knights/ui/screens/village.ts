@@ -16,6 +16,7 @@ import { crowns, face, statIcon } from '../faces';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { FIELD, HERD } from '../farm/field';
 import { FOAL } from '../stud/paddock';
+import { mondayBoard } from '../noticeBoard';
 import { Daily, homesIn, OLD } from '../daily';
 import { homecomings } from '../homecoming';
 import { moodOfThem, type Asked } from '../moods';
@@ -223,7 +224,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   // ── Keeping up ───────────────────────────────────────────────────────────
   const node = el('section', { class: 'kh-village', attrs: { 'aria-label': 'The village' } }, town.node, ...corners, home.node, side, placing);
   side.hidden = true; placing.hidden = true;
-  let noticed = '', covered = false, cheered = turnOf(start.house), shownLand: unknown = null;
+  let noticed = '', noticedAt = 0, covered = false, cheered = turnOf(start.house), shownLand: unknown = null;
   /** On the first day things turn up one at a time: Build, then the notice, then Next week. */
   const ready = (game: Game): boolean => turnOf(game.house) > 1 || built || villageOf(game).buildings.length > villageOf(start).buildings.length || real > NOTICE_MS || game.competitions.running !== null || game.competitions.finished.length > 0;
 
@@ -245,11 +246,16 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       if (waiting) b.setAttribute('aria-label', `${def.label}, something to answer`); else if (fresh) b.setAttribute('aria-label', `${def.label}, new`); else b.removeAttribute('aria-label');
     }
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
-    const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
+    const { first, later } = mondayBoard(game), calls = [...first, ...later];
     const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
     if (now !== noticed) {
       noticed = now; notice.hidden = !offers.length && !calls.length;
-      notice.replaceChildren(...calls.map((c) => button(c.text, () => desk.go(c.id)).node), ...(offers.length ? [el('h3', { text: running ? 'Waiting for you' : 'On this week' })] : []), ...offers.map((o) => button(textOf(o).title, () => (running ? desk.go('contest') : desk.go('entry', o.id))).node));
+      const link = (c: typeof calls[number]) => button(c.text, () => desk.go(c.id)).node;
+      const events = offers.length ? [el('h3', { text: running ? 'Waiting for you' : 'On this week' }),
+        ...offers.map(o => button(textOf(o).title, () => (running ? desk.go('contest') : desk.go('entry', o.id))).node)] : [];
+      notice.replaceChildren(...(running ? [...events, ...first.map(link)] : [...first.map(link), ...events]), ...later.map(link));
+      if (noticedAt !== turnOf(house) || running) notice.scrollTop = 0;
+      noticedAt = turnOf(house);
     }
     // Only while the village is what you are looking at, or the line lands on some other page.
     if (!covered) {
