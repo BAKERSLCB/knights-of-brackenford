@@ -1,6 +1,6 @@
-import type { StorageLike } from '../../src/core/storage/local';
-import { CHECKS } from '../../src/knights/game';
-import { HouseSaves } from '../../src/knights/save';
+import type { StorageLike } from '../../../core/storage/local';
+import { CHECKS } from '../../../knights/game';
+import { HouseSaves } from '../../../knights/save';
 import type { Story } from './scenarios';
 
 const memory=new Map<string,string>();

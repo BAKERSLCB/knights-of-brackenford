@@ -4,7 +4,7 @@ import { isHome, isTilled, isTrodden } from '../../src/art/knights/village/plots
 import { CROPS, STOCK } from '../../src/knights/farm';
 import { acreAt, animalsAt } from '../../src/knights/ui/farm/field';
 import * as G from '../../src/knights/game';
-import { goTo, newStart } from '../../scripts/stud-review/scenarios';
+import { goTo, newStart } from '../../src/labs/knights/stud-review/scenarios';
 const must=(r:G.YardAction)=>{if(!r.ok) throw Error(r.message);return r.game;};
 
 describe('visible farm orders',()=>{

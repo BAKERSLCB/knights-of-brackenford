@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
-import { bannerArt, buildingArt, keepsakeArt, livery, showgroundArt, stallArt } from '../../src/art/knights';
-import { marketArt } from '../../src/art/knights/village/produce';
-import { el } from '../../src/ui/dom';
-import { gameFrom, isOpen, saveOf, type Game, type Desk } from '../../src/knights/game';
-import { turnOf } from '../../src/knights/house';
-import { toCanvas } from '../../src/knights/joust/canvas';
-import { GAME_CSS } from '../../src/knights/ui/gameStyle';
-import { openGame } from '../../src/knights/ui/shell';
-import { ensureHouseStyles } from '../../src/knights/ui/style';
+import { bannerArt, buildingArt, keepsakeArt, livery, showgroundArt, stallArt } from '../../../art/knights';
+import { marketArt } from '../../../art/knights/village/produce';
+import { el } from '../../../ui/dom';
+import { gameFrom, isOpen, saveOf, type Game, type Desk } from '../../../knights/game';
+import { turnOf } from '../../../knights/house';
+import { toCanvas } from '../../../knights/joust/canvas';
+import { GAME_CSS } from '../../../knights/ui/gameStyle';
+import { openGame } from '../../../knights/ui/shell';
+import { ensureHouseStyles } from '../../../knights/ui/style';
 import { STORIES, goTo, guide, newStart, type Story } from './scenarios';
 import { shelf,temporary } from './store';
 import './sleeve.css';

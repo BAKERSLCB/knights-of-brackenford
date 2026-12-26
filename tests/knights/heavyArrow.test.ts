@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import { newStart, goTo } from '../../scripts/stud-review/scenarios';
+import { newStart, goTo } from '../../src/labs/knights/stud-review/scenarios';
 import {heavyAim, nextTurn, shoot} from '../../src/knights/archery';
 import * as G from '../../src/knights/game';
 import {currentPopinjay, type Competition} from '../../src/knights/tourney';

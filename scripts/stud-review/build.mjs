@@ -12,7 +12,7 @@ const report=await build({
   build:{
     target:'es2020',assetsInlineLimit:50000000,write:false,minify:'esbuild',cssCodeSplit:false,
     // Library mode inlines the font and art and leaves the main game entry points alone.
-    lib:{entry:resolve(here,'morning.ts'),formats:['iife'],name:'Brackenford'},
+    lib:{entry:resolve(root,'src/labs/knights/stud-review/morning.ts'),formats:['iife'],name:'Brackenford'},
     rollupOptions:{output:{inlineDynamicImports:true}},
   },
 });

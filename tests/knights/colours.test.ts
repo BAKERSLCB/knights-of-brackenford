@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import { newStart,goTo,latest } from '../../scripts/stud-review/scenarios';
+import { newStart,goTo,latest } from '../../src/labs/knights/stud-review/scenarios';
 import * as G from '../../src/knights/game';
 import { isHorse } from '../../src/knights/armoury';
 import { checkBook, coloursOf, STUD, type Page } from '../../src/knights/stud';

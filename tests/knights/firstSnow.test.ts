@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import * as G from '../../src/knights/game';
-import {newStart,guide,goTo,latest} from '../../scripts/stud-review/scenarios';
+import {newStart,guide,goTo,latest} from '../../src/labs/knights/stud-review/scenarios';
 function must(r:G.YardAction) {
   if(!r.ok) throw Error(r.message);
   return r.game;

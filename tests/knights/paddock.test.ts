@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import { newStart, goTo } from '../../scripts/stud-review/scenarios';
+import { newStart, goTo } from '../../src/labs/knights/stud-review/scenarios';
 import * as G from '../../src/knights/game';
 import { foalPose, atGrass, foalPixels } from '../../src/knights/ui/stud/paddock';
 import {isHorse} from '../../src/knights/armoury';

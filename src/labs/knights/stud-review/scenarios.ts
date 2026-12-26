@@ -1,9 +1,9 @@
 // Standalone review only. No shortcuts are imported by the shipping game.
-import { isHorse } from '../../src/knights/armoury';
-import * as G from '../../src/knights/game';
-import { buildAt, turnOf } from '../../src/knights/house';
-import { SCHOOL } from '../../src/knights/stud';
-import { neighbours } from '../../src/knights/village';
+import { isHorse } from '../../../knights/armoury';
+import * as G from '../../../knights/game';
+import { buildAt, turnOf } from '../../../knights/house';
+import { SCHOOL } from '../../../knights/stud';
+import { neighbours } from '../../../knights/village';
 
 export const STORIES=[
   {id:'tour',title:'Raise a champion',tip:'Choose a pair, name the foal and ride together. Follow your own family into the next generation.'},

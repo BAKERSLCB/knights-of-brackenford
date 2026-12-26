@@ -17,6 +17,14 @@ describe('the acre and the stud from a new save',()=>{
     expect(active.pairs).toBeGreaterThan(0);
     expect(active.visitingParents).toBeGreaterThan(0);
   });
+  it('accounts for a herd, a schooling week and the whole cost of using the meadow in place of oats',()=>{
+    const house=career(27,6,'meadow');
+    expect(house.lambs).toBeGreaterThan(0);
+    expect(house.pads).toBeGreaterThan(0);
+    expect(house.pads).toBeLessThanOrEqual(house.lambs);
+    expect(house.early).toBe(0);
+    expect(house.lessons).toBeGreaterThan(0);
+  });
   it('can sow and choose parents from an ordinary starting purse with no extra buildings',()=>{
     const r=career(27,4,'stud');
     expect(r.sown).toBeGreaterThan(0);

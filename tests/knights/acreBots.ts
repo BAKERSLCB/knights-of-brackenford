@@ -2,10 +2,10 @@
 // Same starting house, weekly choices and seeds as the normal career survey. No fixture grants.
 import * as G from '../../src/knights/game';
 import { turnOf, wageBill } from '../../src/knights/house';
-import { familyOf, firstLead } from '../../src/knights/stud';
+import { coloursOf, familyOf, firstLead } from '../../src/knights/stud';
 import { mean, middle, play, PLANS } from './gameBots';
 
-export const styles=['ordinary','winter','stud','earlyStud','rivalStud'] as const;
+export const styles=['ordinary','winter','stud','earlyStud','rivalStud','meadow'] as const;
 type Style=typeof styles[number];
 
 function checkSave(g:G.Game) {
@@ -18,7 +18,7 @@ function checkSave(g:G.Game) {
 }
 
 export function career(seed:number,years:number,style:Style) {
-  let first=0, pairs=0, sown=0, yards=0, events=0, early=0, leads=0, lessons=0, paid=0, stuck=0;
+  let first=0, pairs=0, sown=0, yards=0, events=0, early=0, leads=0, lessons=0, lambs=0, pads=0, paid=0, stuck=0;
   const hungry=new Set<number>(), invitations=new Set<string>(), openings=new Set<number>(), taught=new Set<string>();
   function scout(g:G.Game) {
     for (const v of g.stud.visits??[]) invitations.add(v.house+'#'+v.turn);
@@ -42,7 +42,8 @@ export function career(seed:number,years:number,style:Style) {
       };
       if(G.firstHelping(g)) take(G.sowCrop(g,'turnips'));
       const waitForVisit=style==='rivalStud';
-      const breed=style==='stud' || style==='earlyStud' || waitForVisit;
+      const meadow=style==='meadow';
+      const breed=style==='stud' || style==='earlyStud' || waitForVisit || meadow;
       if (breed && (!waitForVisit||w<=2) && G.coveringTime(g) && !g.stud.plan && !g.brings.foal && G.roomForFoal(g)) {
         const available=(sex:'mare'|'stallion')=>G.studList(g,sex).filter(c=>!c.why);
         const sires=available('stallion');
@@ -55,8 +56,8 @@ export function career(seed:number,years:number,style:Style) {
         for(const p of choices) if(take(G.bookCover(g,p.dam,p.sire),style==='earlyStud' && !first?2:4)) {first ||=turn; pairs++; break;}
       }
       if(G.inBlossom(g)) {
-        if(!g.farm.strip && take(G.sowCrop(g,breed && g.stud.plan ? 'oats':'turnips'))) sown++;
-        const animal=G.yardCost(g,'ducks')===0?'ducks':G.yardCost(g,'bees')===0?'bees':'cattle';
+        if(!g.farm.strip && take(G.sowCrop(g,breed && g.stud.plan ? meadow?'hay':'oats':'turnips'))) sown++;
+        const animal=meadow && g.stud.plan?'sheep':G.yardCost(g,'ducks')===0?'ducks':G.yardCost(g,'bees')===0?'bees':'cattle';
         if(!g.farm.yard && take(G.tendYard(g,animal))) yards++;
       }
       if(!breed) return g;
@@ -69,6 +70,11 @@ export function career(seed:number,years:number,style:Style) {
       if(f && [7,8].includes(w)) {
         if(!f.ground) take(G.teachGround(g,f.gift));
         if(!g.farm.foalOats) take(G.saveFoalOats(g));
+      }
+      if(meadow && w===9 && take(G.hayFor(g,'young'))) {
+        lambs++;
+        const riders=[...knights].sort((a,b)=>Number(f?.foster?.id===b.id)-Number(f?.foster?.id===a.id));
+        if(riders.some(k=>take(G.fitPad(g,k.id)))) pads++;
       }
       if(f && w>=10 && g.farm.foalOats) {
         const riders=[...knights].sort((a,b)=>Number(f.foster?.id===b.id)-Number(f.foster?.id===a.id));
@@ -87,8 +93,9 @@ export function career(seed:number,years:number,style:Style) {
   scout(g);
   checkSave(g);
   const chosen=foals.filter(p=>p.parents);
+  const awards=chosen.filter(p=>p.cups).map(p=>coloursOf(pages,p.id)!).filter(a=>a.line.length>1);
   const end=out.seasons[out.seasons.length-1]!;
-  return {seed,style,first,pairs,sown,yards,paid,early,leads,lessons,stuck,events,hungry:hungry.size,owing:out.owing,
+  return {seed,style,first,pairs,sown,yards,paid,early,leads,lessons,lambs,pads,stuck,events,champions:awards.length,shared:awards.filter(a=>a.shared).length,hungry:hungry.size,owing:out.owing,
     crowns:end.crowns,bill:end.bill,knights:end.knights,renown:end.renown,earned:end.earned,buildings:end.buildings,
     invited:invitations.size,rivalLessons:taught.size,openSprings:openings.size,visitingParents:pages.filter(p=>p.invitation).length,
     young:foals.length,descendants:chosen.length,trained:chosen.filter(p=>p.lessons.length).length,
@@ -108,6 +115,7 @@ export function survey(n:number,years:number,start=1) {
       medianFirst:bookings.length?middle(bookings):null,generations3:games.filter(g=>g.generation>=3).length,
       generations4:games.filter(g=>g.generation>=4).length,started:games.filter(g=>g.starts).length,
       won:games.filter(g=>g.wins).length,chosenDebut:games.filter(g=>g.chosenStarts).length,chosenWin:games.filter(g=>g.chosenWins).length,hadVisitor:games.filter(g=>g.visitingParents).length,rivalLearnt:games.filter(g=>g.rivalLessons).length,
+      wonAgain:games.filter(g=>g.champions).length,sameRider:games.filter(g=>g.shared).length,
       short:games.filter(g=>g.hungry).length,arrears:games.filter(g=>g.owing).length};
   });
   return {n,years,start,report,rows};

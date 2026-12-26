@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newStart, goTo } from '../../scripts/stud-review/scenarios';
+import { newStart, goTo } from '../../src/labs/knights/stud-review/scenarios';
 import * as G from '../../src/knights/game';
 import { buildAt, moveBuilding, turnOf, whereabouts } from '../../src/knights/house';
 import { neighbours } from '../../src/knights/village';

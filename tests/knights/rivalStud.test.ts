@@ -6,7 +6,7 @@ import { turnOf } from '../../src/knights/house';
 import { checkHouses } from '../../src/knights/houses';
 import { schoolRival, seeSchool } from '../../src/knights/houses/school';
 import { fitFor, STUD, type RideCard } from '../../src/knights/stud';
-import { newStart, goTo } from '../../scripts/stud-review/scenarios';
+import { newStart, goTo } from '../../src/labs/knights/stud-review/scenarios';
 import { rideOut } from '../../src/knights/tourney';
 import { checkBook, familyOf } from '../../src/knights/stud';
 
