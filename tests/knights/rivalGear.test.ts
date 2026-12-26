@@ -25,6 +25,19 @@ describe('guessing how one set does against another', () => {
   it('is even against itself, and fair to both sides', () => {
     for (const kit of ALL_KITS.filter((_, i) => i % 20 === 0)) { expect(edgeOf(kit, kit)).toBeCloseTo(0.5, 1); expect(edgeOf(kit, FOE) + edgeOf(FOE, kit)).toBeCloseTo(1, 1); }
   });
+  it('keeps each horse’s fatigue and familiarity when reusing a gear comparison', () => {
+    const fresh: Kit = { ...FOE, horse: { kind: 'steady' } };
+    const familiar: Kit = { ...fresh, horse: { kind: 'steady', known: true } };
+    const tired: Kit = { ...fresh, horse: { kind: 'steady', tired: true } };
+    const both: Kit = { ...fresh, horse: { kind: 'steady', known: true, tired: true } };
+    const even = edgeOf(fresh, fresh);
+    expect(edgeOf(familiar, fresh)).toBeGreaterThan(even);
+    expect(edgeOf(tired, fresh)).toBeLessThan(even);
+    expect(edgeOf(both, fresh)).toBeGreaterThan(edgeOf(tired, fresh));
+    expect(edgeOf(fresh, familiar)).toBeLessThan(even);
+    expect(edgeOf(fresh, tired)).toBeGreaterThan(even);
+    expect(edgeOf(fresh, fresh)).toBe(even);
+  });
   it('agrees with jousts that are really ridden', () => {
     const mine = [...ALL_KITS].sort((a, b) => edgeOf(b, FOE) - edgeOf(a, FOE)), won = (kit: Kit): number => { let n = 0; for (let i = 0; i < 1500; i++) if (wonBy(tilt(i * 7919, { kit, way: 'own' }, { kit: FOE, way: 'own' }), 'left')) n++; return n / 1500; };
     expect(won(mine[0]!)).toBeGreaterThan(won(mine[mine.length - 1]!) + 0.15);

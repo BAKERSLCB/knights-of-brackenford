@@ -39,7 +39,16 @@ const below = (z: number): number => 1 / (1 + Math.exp(-1.7 * z));
 
 /** The same few pairs are asked about over and over in one evening, by seven houses. */
 const worked = new Map<string, number>(), KEEP = 20_000;
-const nameFor = (kit: Kit): string => { let key = ''; for (const s of SLOTS) { const p = kit[s]; key += p ? `${p.kind}${p.step ?? 0}` : '-'; } return key; };
+// A remembered rival mount can know its rider or already be tired. Both affect attack().
+// A previous comparison with another horse of this kind must not change the answer.
+const nameFor = (kit: Kit): string => {
+  let key = '';
+  for (const s of SLOTS) {
+    const p = kit[s];
+    key += p ? `${p.kind}${p.step ?? 0}${p.known ? 'K' : ''}${p.tired ? 'T' : ''}` : '-';
+  }
+  return key;
+};
 /** About how often the first set beats the second: 0.5 is even. */
 export function edgeOf(mine: Kit, theirs: Kit): number {
   const key = `${nameFor(mine)}/${nameFor(theirs)}`, was = worked.get(key);

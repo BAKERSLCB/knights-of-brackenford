@@ -149,6 +149,11 @@ export function career(seed:number,years:number,style:Style) {
 
 export function survey(n:number,years:number,start=1) {
   const rows=styles.flatMap(style=>Array.from({length:n},(_,i)=>career(start+i,years,style)));
+  return summary(rows,n,years,start);
+}
+
+/** Combine disjoint seed ranges without averaging their medians or rounding the means twice. */
+export function summary(rows:ReturnType<typeof career>[],n:number,years:number,start=1) {
   const report=styles.map(style=>{
     const games=rows.filter(r=>r.style===style);
     const bookings=games.map(r=>r.first).filter(Boolean);
