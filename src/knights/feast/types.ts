@@ -20,7 +20,7 @@ export type Seats = readonly (Guest | null)[];
 
 /** Why somebody is having a good or a bad evening. */
 export interface Reason { other: Guest; why: 'likes' | 'dislikes' | Feeling; points: number }
-export interface Sitting { guest: Guest; /** Above nothing is a good evening, below is a bad one. */ points: number; reasons: readonly Reason[] }
+export interface Sitting { guest: Guest; /** Above nothing is a good evening, below is a bad one. */ points: number; dish?: string; reasons: readonly Reason[] }
 
 export interface Beat { /** Whose face goes beside it. */ guest: string | null; text: string; tone: 'good' | 'bad' | null; /** What it came to: "+1 with Lord Fabian Lull". */ came?: string }
 export interface Report { season: number; week: number; spread: SpreadId; beats: readonly Beat[]; seated: number; happy: number; cross: number; renown: number }

@@ -3,6 +3,8 @@
 // The new chance and the new pay are always shown first, and what is shown is what is rolled and paid.
 import { questDef, rewardFor } from './catalogue';
 import type { QuestId } from './content';
+import { FARM } from '../farm';
+import type { RoadFood } from './types';
 import { LETTER, type Letter } from './letters';
 import { QUEST_TUNING } from './tuning';
 import type { Expedition, QuestState, RewardItem, RoadAnswer } from './types';
@@ -17,11 +19,16 @@ export function letterFrom(state: QuestState, trip: Expedition): Letter | null {
 }
 
 /** What a trip pays, after whatever you told them. Only crowns and renown change: there is no such thing as half a patron. */
-export function payFor(questId: QuestId, answer?: RoadAnswer, extraCoins = 0): RewardItem[] {
+export function payFor(questId: QuestId, answer?: RoadAnswer, extraCoins = 0, food?: RoadFood): RewardItem[] {
   const reward = rewardFor(questId, extraCoins);
   if (!answer) return reward;
-  const { pays } = QUEST_TUNING.letters[questDef(questId).kind][answer];
-  return reward.map((r) => (r.kind === 'coins' ? { ...r, amount: Math.round(r.amount * pays / 5) * 5 } : r.kind === 'renown' ? { ...r, amount: Math.max(1, Math.round(r.amount * pays)) } : r));
+  const kind = questDef(questId).kind, { pays } = QUEST_TUNING.letters[kind][answer];
+  const save = answer==='safe' && food && ((food==='loaves' && kind==='war') || (food==='cheese' && kind==='search')) ? FARM.road[food] : 0;
+  const coins = (n: number) => {
+    const ordinary = Math.round(n * pays / 5) * 5;
+    return save ? Math.min(n,ordinary+save) : ordinary;
+  };
+  return reward.map((r) => (r.kind === 'coins' ? { ...r, amount: coins(r.amount) } : r.kind === 'renown' ? { ...r, amount: Math.max(1, Math.round(r.amount * pays)) } : r));
 }
 
 /** The chance once they have been told. */

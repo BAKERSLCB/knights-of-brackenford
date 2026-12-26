@@ -1,7 +1,7 @@
 import { el } from '../../../ui/dom';
 import { HABITS } from '../../armoury';
 import {
-  bookCover, coverQuote, handleFoal, helps, keeperFee, nameFoal, papers, roomForFoal,
+  bookCover, coverQuote, firstSaddle, handleFoal, helps, keeperFee, nameFoal, papers, readyFood, roomForFoal, whyNoSaddle,
   studList, teachGround, whyNoHandler, yardStage, youngster, type Game, type StudCandidate,
 } from '../../game';
 import { SEASON } from '../../house';
@@ -109,12 +109,23 @@ export function nurseryView(b: Book): HTMLElement[] {
       div('stack',el('strong',{text:SCHOOL[k].ground}),el('small',{text:`${SCHOOL[k].name} · ${SCHOOL[k].cue}`}))))),
       soft('A head start in this lesson. No knight is needed.'));
     b.foot.append(press('Teach ' + SCHOOL[b.here.track].name,()=>b.act(teachGround(b.desk.game(),b.here.track),'The keeper has the exercise.'),null,true,'Keeps for life'));
+  } else if (stage==='wean' && p.ground && g.farm.foalOats===p.id) {
+    const k=today(b), lesson=SCHOOL[p.ground];
+    action=card(label('First saddle · oats ready'),title(lesson.cue),riderPicker(b,k,'One week of duty'),
+      text('Teach the first of three lessons before graduation. No crowns due. One more step towards trust.'));
+    b.foot.append(press('First saddle',()=>b.act(firstSaddle(b.desk.game(),k.id),`${k.name} has started ${p.name} under saddle.`),whyNoSaddle(g,k.id),true,`${k.name} · 1 week`));
   } else {
     action = card(label('Yard notes'),title(stage==='waiting'?'Ready to ride':stage==='lead'?'Trust earned':stage==='ground'?'Exercise chosen':'Almost ready'),
       text(p.foster ? `First led by ${p.foster.name}.`:'The keeper handled the youngster.'),
       text(p.ground ? `${SCHOOL[p.ground].ground}. Stronger on ${SCHOOL[p.ground].cue} once schooled.` : stage==='lead'?'Choose an exercise in week 7.':'The keeper chose gentle walks.'),
       soft(stage==='waiting'?'Free a stall, then let the week turn.':'At the end of week 12 the keeper brings the youngster round.'));
   }
+  if (stage==='ground' && p.ground && readyFood(g,'strip')?.kind==='oats') {
+    action.append(text('Reserve oats by week 8 for a free first lesson under saddle.'));
+    b.foot.append(press('To the kitchen',()=>b.desk.go('farm','kitchen'),null,true));
+  }
+  if (g.farm.foalOats===p.id && stage==='ground') action.append(soft('Oats ready. Come back in week 10 for the first saddle.'));
+  if (p.lessons[0]) action.append(soft(`${SCHOOL[p.lessons[0].track].cue} learnt under ${p.lessons[0].name}.`));
   if (!b.foot.childElementCount) b.foot.append(press('Check stalls',()=>b.desk.go('armoury')));
   return [timeline(g,p),div('grid',subject,action,details)];
 }

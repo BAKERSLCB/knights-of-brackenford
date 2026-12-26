@@ -21,6 +21,7 @@ export const stud: System<Game, 'stud'> = {
         if (Math.ceil(f.born / SEASON.weeks) < g.house.season) return `A stall for ${f.horse.name}`;
         if (!f.page?.foster && w >= T.leadFrom && w < T.groundwork) return `Lead ${f.horse.name}`;
         if (!f.page?.ground && w >= T.groundwork && w < T.wean) return `Teach ${f.horse.name}`;
+        if (g.farm.foalOats && f.page?.id===g.farm.foalOats && w >= T.wean) return `Saddle ${f.horse.name}`;
       }
       return !f && !g.stud.plan && coveringTime(g) && (w === T.winter || w === T.blossom) ? 'Book a foal' : null;
     },

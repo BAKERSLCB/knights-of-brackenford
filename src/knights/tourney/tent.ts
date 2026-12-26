@@ -66,10 +66,24 @@ const SPIED_ON: Effect = {
 };
 export const lasting = (id: string): boolean => ![CALMED, RESTED, SPIED_ON].some((e) => e.id === id);
 
+/** A cake is tied to the horse. A horse change, a full rest and a fresh mount all leave it in the bag.
+ * Only a completed bout records consumption, so changing a job or resuming mid-pass is harmless. */
+export function cakeReady(c: Competition,id: string): boolean {
+  const horse=riderIn(c,id)?.oatcake;
+  return !!horse && !c.bouts.some(b=>b.fed===id) &&
+    kitOn({ entrants:c.entrants,bouts:c.bouts },id)?.horse?.id===horse && wearOf(c,id).spurs>0;
+}
+export function eatsCake(c: Competition,id: string): boolean {
+  if (!cakeReady(c,id)) return false;
+  const job=c.tent?.knight===id ? c.tent.job : squiresJob(wearOf(c,id));
+  return job!=='rest' && !(job==='swap' && riderIn(c,id)?.spare?.slot==='horse');
+}
+
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
   const asked = c.tent && (c.tent.knight === p.left || c.tent.knight === p.right) ? c.tent : null, mine = asked?.knight === rider.id;
-  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear), { cracks, spurs } = putRight(wear, job);
+  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear), { cracks, spurs: beforeFood } = putRight(wear, job);
+  const spurs = eatsCake(c,rider.id) ? Math.max(0,beforeFood - 1) : beforeFood;
   const effects = [...(rider.effects ?? [])];
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);

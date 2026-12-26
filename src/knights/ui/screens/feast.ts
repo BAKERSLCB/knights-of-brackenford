@@ -3,7 +3,7 @@ import { livery, type HouseId } from '../../../art/knights/palette';
 import { feastArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
 import { FEAST, MANNERS, renownFor, SPREAD_IDS, SPREAD_TEXT, SPREADS, type Beat, type Guest, type Report, type Sitting, type SpreadId } from '../../feast';
-import { helps, spreadCost, asSeen, chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, tableNow, whyNoFeast, whyNotRing, type Desk, type Game, type OpenScreen } from '../../game';
+import { helps, spreadCost, asSeen, chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, serveGuest, tableNow, whyNoFeast, whyNotRing, type Desk, type Game, type OpenScreen } from '../../game';
 import { BRINGS_WORDS } from '../../families';
 import { knightIn } from '../../house';
 import { toCanvas } from '../../joust/canvas';
@@ -70,10 +70,11 @@ const moodOf = ({ points: n }: Sitting): HTMLElement => (n ? toned(n > 0 ? 'good
 const tasteOf = (g: Guest): string => `${MANNERS[g.manner].name}. Likes ${g.likes}, can’t stand ${g.dislikes}.`;
 
 /** Why their evening is going as it is: "Beside Torra, who is loud." */
-function whyWords({ guest, reasons, points }: Sitting): string {
+function whyWords({ guest, reasons, points, dish }: Sitting): string {
   // A friend can still be a trial to sit beside, and that is one thing to say about them, not two.
   const both = (id: string): Sitting['reasons'][number] | undefined => { const own = reasons.filter((r) => r.other.id === id); return own.length > 1 ? own.find((r) => r.why === 'likes' || r.why === 'dislikes') : undefined; };
   const parts = reasons.filter((r) => both(r.other.id) !== r).map((r) => { const more = both(r.other.id); return `${say(r)}${more ? `, who is otherwise ${more.why === 'likes' ? 'just their sort' : 'not their sort'}` : ''}`; });
+  if (dish) parts.push(`enjoying ${dish.toLowerCase()} from home (+1)`);
   return `${capital(guest.name)} is ${parts.length ? parts.join(', and ') : 'having a perfectly ordinary time'}${reasons.length && !points ? '. It evens out' : ''}.`;
 }
 const say = ({ other, why }: Sitting['reasons'][number]): string => (why === 'likes' ? `enjoying ${other.name}` : why === 'dislikes' ? `stuck with ${other.name}` : why === 'friends' ? `beside a friend, ${other.name}`
@@ -148,11 +149,18 @@ export function open(desk: Desk<Game>): OpenScreen {
         pictureOf(game, g.id, 44) ?? '', el('span', { class: 'ft-words' }, el('span', { text: capital(g.name) }), el('small', { text: why ? `${why}.` : tasteOf(g) }), ...(g.peace && !why ? [el('small', { text: 'Peacemaker' })] : [])));
     });
     const empty = chosen !== null && seats[chosen] ? button('Leave it empty', () => { const i = chosen!; chosen = null; desk.set(seat(desk.game(), i, null)); }) : null;
+    const dish = game.farm.dish, recipient = chosen === null ? null : seats[chosen];
+    const extra = !dish ? [] : [recipient && recipient.id !== dish.guest
+      ? button(`Serve ${capital(recipient.name)} · +1`, () => {
+        const result = serveGuest(desk.game(), recipient.id);
+        if (result.ok) desk.set(result.game); else desk.say(result.message);
+      }, { note: dish.name }).node
+      : el('p', { class: 'kn-soft', text: `${dish.name} · ${sat.find(s => s.dish)?.guest.name ?? 'Choose a seated guest'} +1` })];
     const bell = button('Ring the bell', ring, { kind: 'main', note: `${spreadCost(game, spread)} crowns` });
     bell.block(whyNotRing(game));
     put('table', screen({
       title: SPREAD_TEXT[spread].name, back, status: [crowns(game.house.crowns)],
-      body: [el('div', { class: 'ft-hall' }, el('div', { class: 'ft-table', attrs: { role: 'group', 'aria-label': 'The table' } }, art(spread), ...chairs), el('div', { class: 'ft-says', attrs: { role: 'status' } }, ...says(now, spread))),
+      body: [el('div', { class: 'ft-hall' }, el('div', { class: 'ft-table', attrs: { role: 'group', 'aria-label': 'The table' } }, art(spread), ...chairs), el('div', { class: 'ft-says', attrs: { role: 'status' } }, ...says(now, spread), ...extra)),
         el('div', { class: 'ft-guests', attrs: { role: 'group', 'aria-label': 'Who could come' } }, ...guests)],
       left: [button('Change the food', () => { chosen = null; desk.set(chooseFood(desk.game(), null)); }).node, ...(empty ? [empty.node] : [])], right: [bell.node],
     }));

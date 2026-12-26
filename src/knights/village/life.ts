@@ -52,7 +52,7 @@ export function visitorsOf(v: Village, uid: number): { inside: Resident[]; comin
 
 const roomIn = (r: Resident, s: StatId): number => (r.ceilings?.[s] ?? VILLAGE.statCap) - r.stats[s];
 /** How much more they can take in before dawn, in lessons. */
-const appetite = (r: Resident): number => Math.max(0, VILLAGE.lessonsPerDay * (r.pace ?? 1) - r.lessons);
+export const appetite = (r: Resident): number => Math.max(0, VILLAGE.lessonsPerDay * (r.pace ?? 1) - r.lessons);
 
 /** How likely this knight is to pick a building, before how busy or far away it is. */
 function pull(r: Resident, o: Offer): number {
@@ -103,14 +103,25 @@ const pause = (rng: Rng): Resident['doing'] => ({ kind: 'idle', left: rng.int(se
 /** Hand over a visit's gains. Returns what was really gained: no lessons past a ceiling or the day's limit, and energy stops at 100. */
 function collect(v: Village, r: Resident, o: Offer): Gains {
   const got: Gains = {}, stats: Partial<Stats> = {}, lessons: Partial<Stats> = {};
+  const learn = (s: StatId,taken: number) => {
+    if (taken<=0) return;
+    const practice = (r.practice[s] ?? 0) + taken, points = Math.min(Math.floor(practice / VILLAGE.lessonsPerPoint + 1e-9), roomIn(r, s));
+    lessons[s] = (lessons[s] ?? 0) + taken; r.lessons += taken;
+    // At the ceiling there is nothing left to practise for.
+    r.practice[s] = points === roomIn(r, s) ? 0 : Math.max(0, practice - points * VILLAGE.lessonsPerPoint);
+    if (points) { stats[s] = (stats[s] ?? 0) + points; r.stats[s] += points; v.today.stats += points; }
+  };
   for (const s of STAT_IDS) {
     const taken = roomIn(r, s) > 0 ? Math.min((o.gives.lessons?.[s] ?? 0) * (r.pace ?? 1), appetite(r)) : 0;
     if (taken <= 0) continue;
-    const practice = (r.practice[s] ?? 0) + taken, points = Math.min(Math.floor(practice / VILLAGE.lessonsPerPoint + 1e-9), roomIn(r, s));
-    lessons[s] = taken; r.lessons += taken;
-    // At the ceiling there is nothing left to practise for.
-    r.practice[s] = points === roomIn(r, s) ? 0 : Math.max(0, practice - points * VILLAGE.lessonsPerPoint);
-    if (points) { stats[s] = points; r.stats[s] += points; v.today.stats += points; }
+    const meal = v.porridge;
+    if (meal && meal.rider===r.id && meal.left>0 && roomIn(r,'melee')>0) {
+      const room = roomIn(r,'melee') * VILLAGE.lessonsPerPoint - (r.practice.melee ?? 0);
+      const directed = Math.min(taken,meal.left,Math.max(0,room));
+      learn('melee',directed);
+      v.porridge = { ...meal,left:meal.left-directed };
+      learn(s,taken-directed);
+    } else learn(s,taken);
   }
   if (Object.keys(lessons).length) got.lessons = lessons;
   if (Object.keys(stats).length) got.stats = stats;
@@ -150,6 +161,8 @@ export function tick(v: Village): VillageEvent[] {
       r.doing = { kind: 'use', at: d.to, left: total, total }; events.push({ kind: 'arrive', resident: r.id, building: d.to });
     } else if (--d.left <= 0) {
       events.push({ kind: 'leave', resident: r.id, building: d.at, gains: collect(v, r, offerOf(v, d.at)) });
+      if (v.pudding?.rider===r.id && !v.pudding.served && v.buildings.some(b=>b.uid===d.at && b.id==='messHall'))
+        v.pudding={ rider:r.id, served:true };
       r.last = d.at; r.doing = pause(rng);
     }
   }

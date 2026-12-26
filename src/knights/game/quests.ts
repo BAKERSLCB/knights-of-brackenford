@@ -88,7 +88,7 @@ export function checkQuests(v: unknown): string | null {
   const offer = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && isQuest(o.questId) && Number.isInteger(o.since) && Number.isInteger(o.lastWeek);
   return firstProblem(
     [Number.isInteger(v.seed) && Number.isInteger(v.week), 'no seed or week'], [all(v.offers, offer), 'the board is broken, or has something unknown on it'],
-    [all(v.out, (e) => offer(e.offer) && Array.isArray(e.party) && Number.isFinite(e.chance) && Number.isInteger(e.backWeek) && (e.answer === undefined || e.answer === 'push' || e.answer === 'safe')), 'a party is lost'],
+    [all(v.out, (e) => offer(e.offer) && Array.isArray(e.party) && Number.isFinite(e.chance) && Number.isInteger(e.backWeek) && (e.answer === undefined || e.answer === 'push' || e.answer === 'safe') && (e.food===undefined || (e.answer==='safe' && (e.food==='loaves' || e.food==='cheese')))), 'a party is lost'],
     [isRecord(v.stories) && Object.entries(v.stories).every(([id, m]) => isQuest(id) && isRecord(m) && Number.isInteger(m.told) && (m.last === null || (isRecord(m.last) && isQuest(m.last.questId) && Array.isArray(m.last.names)))), 'a story has lost its place'],
     [isRecord(v.hurt) && isRecord(v.resting) && isRecord(v.purse) && all(v.news, (n) => n.kind === 'tourney' || isQuest(n.questId)), 'the records are missing'],
   );

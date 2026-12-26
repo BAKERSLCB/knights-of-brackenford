@@ -35,6 +35,8 @@ export interface Entrant {
   spare?: Spare;
   /** Frozen at the rolls. The spare's trick only counts when they get on it. */
   trained?: readonly RideCard[];
+  /** The horse for which the kitchen packed one oatcake. */
+  oatcake?: string;
 }
 /** One thing out of a kit, on its own. */
 export interface Spare { slot: Slot; piece: Piece }
@@ -104,6 +106,8 @@ export interface Bout {
   toll?: Readonly<Record<string, Toll>>;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
+  /** Rider whose mount ate the oatcake before this joust. */
+  fed?: string;
 }
 
 /** A competition being ridden. Saving this, before each pass plays, is all it takes to pick it up again. */

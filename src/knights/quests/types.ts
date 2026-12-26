@@ -34,6 +34,7 @@ export type RewardItem =
 export interface Offer { id: string; questId: QuestId; since: number; lastWeek: number }
 
 /** What you told them halfway (road.ts). */
+export type RoadFood = 'loaves' | 'cheese';
 export type RoadAnswer = 'push' | 'safe';
 
 /** Knights who are out. `chance` is the one last shown, when they left or when you answered their letter, and the one rolled. */
@@ -48,6 +49,8 @@ export interface Expedition {
   /** The first week they are home again. */
   backWeek: number;
   answer?: RoadAnswer;
+  /** The kitchen supplied the safe reply. Only a successful return can pay anything. */
+  food?: RoadFood;
   /** Called home: no ending, no pay and no hurts. */
   called?: boolean;
 }

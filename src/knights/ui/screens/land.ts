@@ -66,8 +66,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     const supper = button(W.supper, () => { const done = harvestSupper(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.supperNews); } else desk.say(done.message); }, { note: W.supperMore(supperTakes(game)) });
     supper.block(whyNoSupper(game));
     const from = harvest?.season === season ? harvest : null;
-    grain.replaceChildren(el('h2', { text: 'Grain' }),
-      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= HARVEST.week ? [fact(`Harvest, week ${HARVEST.week}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
+    grain.replaceChildren(el('div', { class:'kh-row' },el('h2', { text: 'Grain' }),
+      button('Farm & food', () => desk.go('farm')).node),
+      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(game.farm.preserves?[fact('In jars', plural(game.farm.preserves, 'meal'))]:[]), ...(week <= HARVEST.week ? [fact(`Harvest, week ${HARVEST.week}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
       el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
       el('div', { class: 'kh-row' }, ...(l.short && !hungry ? [buy.node] : []), supper.node));
   }

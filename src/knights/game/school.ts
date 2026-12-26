@@ -3,6 +3,7 @@ import { ARMOURY_TUNING, isHorse, thingIn } from '../armoury';
 import { knightIn, note, SEASON, send, spend, turnOf, type HouseState } from '../house';
 import { filed, founder, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
 import { tireBy } from '../tourney';
+import { readyFood, useBatch } from './farm';
 import { legsIn } from './legs';
 import { yardOf } from './smith';
 import { horseFree, keepEntry, papers, type YardAction } from './stud';
@@ -69,6 +70,9 @@ export function teachGround(g: Game, track: Track): YardAction {
   return inYard(g, { ...p, ground: track }, `${SCHOOL[track].ground} with ${p.name}. A good start in ${SCHOOL[track].name.toLowerCase()}.`);
 }
 
+const schoolBusy = (g: Game, turn: number) =>
+  g.stud.pages.some(p => p.lessons.some(l => l.turn === turn)) || !!g.brings.foal?.page?.lessons.some(l => l.turn===turn);
+
 export const lessonFee = (g: Game): number => yardOf(g).stables ? T.local : T.tuition;
 export function whyNoSchool(g: Game, id: string, rider: string, track: Track): string | null {
   const t = thingIn(g.armoury,id), turn = turnOf(g.house);
@@ -78,7 +82,7 @@ export function whyNoSchool(g: Game, id: string, rider: string, track: Track): s
   if (word && word.until >= turn && word.to !== rider) return 'Promised to another rider';
   const unavailable = horseFree(g,t) ?? riderBusy(g,rider,page);
   if (unavailable) return unavailable;
-  if (g.stud.pages.some(p => p.lessons.some(l => l.turn === turn))) return 'The school is busy this week';
+  if (schoolBusy(g,turn)) return 'The school is busy this week';
   if (page.lessons.length >= T.lessons) return 'Finished school';
   if (page.lessons.filter(l => l.track === track).length >= T.perTrack) return 'Mastered this lesson';
   if (page.lessons.length && !yardOf(g).stables) return 'Build stables for a second and third lesson';
@@ -109,4 +113,30 @@ export function setHorseFocus(g: Game, id: string, track: Track): YardAction {
   const why = horseFree(g,t);
   if (why) return no(why);
   return { ok: true, game: { ...g, stud: { ...g.stud, pages: filed(g.stud.pages,{ ...page, focus: track }) } } };
+}
+
+/** The summer batch can be held for the first saddle. It can never feed an adult or fill the cellar as well. */
+export function saveFoalOats(g: Game): YardAction {
+  const p=youngster(g);
+  if (!p || !p.ground || yardStage(g)!=='ground') return no('Choose groundwork in the yard first');
+  if (readyFood(g,'strip')?.kind!=='oats') return no('No oats in the kitchen');
+  return useBatch(g,'strip',`Oats kept for ${p.name}’s first saddle in weeks 10–12`,{foalOats:p.id});
+}
+
+export function whyNoSaddle(g: Game,rider: string): string | null {
+  const p=youngster(g);
+  if (!p || !p.ground || p.lessons.length || g.farm.foalOats!==p.id) return 'Reserve summer oats and teach groundwork first';
+  if (yardStage(g)!=='wean') return 'Come back in weeks 10–12';
+  if (schoolBusy(g,turnOf(g.house))) return 'The school is busy this week';
+  return riderBusy(g,rider,p);
+}
+export function firstSaddle(g: Game,rider: string): YardAction {
+  const why=whyNoSaddle(g,rider);
+  if (why) return no(why);
+  const p=youngster(g)!, k=knightIn(g.house,rider)!, track=p.ground!;
+  const work=duty(g.house,rider,p.id,`First saddle for ${p.name}`);
+  if (!work.ok) return work;
+  const { foalOats:_,...farm }=g.farm;
+  const lessons=[{turn:turnOf(g.house),track,rider,name:k.name}];
+  return inYard({...g,farm},{ ...p,lessons,focus:track },`${k.name} fits ${p.name}’s first saddle. The oats were a help. ${SCHOOL[track].cue} learnt.`,work.house);
 }

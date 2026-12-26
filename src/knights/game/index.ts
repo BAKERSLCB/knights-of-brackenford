@@ -2,9 +2,11 @@
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
 export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
 export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
+export { millQuote, orderFlour, firstHelping, foodForecast, inBlossom, keepFood, keepYoung, readyFood, sellFlour, sowCrop, tendYard, whyNoOrder, yardCost, type Forecast } from './farm';
 export { practiceRide, entryFromYard, type Trial } from './trial';
 export { rideCard, schoolNote } from './riding';
-export { nameFoal, handleFoal, teachGround, youngster, schoolHorse, setHorseFocus, whyNoSchool, whyNoHandler, yardStage, lessonFee } from './school';
+export { bakeDish, pieTargets, serveBarley, serveGuest, servePeas, servePie, packOats, roadMeal, replyWithFood } from './provisions';
+export { saveFoalOats, firstSaddle, whyNoSaddle, nameFoal, handleFoal, teachGround, youngster, schoolHorse, setHorseFocus, whyNoSchool, whyNoHandler, yardStage, lessonFee } from './school';
 export { bookCover, coverQuote, coveringTime, keeperFee, papers, studList, type Candidate as StudCandidate, type Quote as CoverQuote, type YardAction } from './stud';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';

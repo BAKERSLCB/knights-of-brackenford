@@ -25,7 +25,8 @@ export function otherGuest(id: string, name: string, { manner, likes, dislikes, 
 export type Ties = (a: string, b: string) => Feeling | null;
 
 /** How everybody's evening is going, in chair order. An empty chair is nobody to like or mind. */
-export function sittings(seats: Seats, ties: Ties, spread: SpreadId | null = null): Sitting[] {
+export interface Dish { name: string; guest?: string }
+export function sittings(seats: Seats, ties: Ties, spread: SpreadId | null = null, dish?: Dish): Sitting[] {
   return seats.flatMap((guest, i): Sitting[] => {
     if (!guest) return [];
     const reasons = [seats[i - 1], seats[i + 1]].flatMap((other): Reason[] => {
@@ -37,18 +38,19 @@ export function sittings(seats: Seats, ties: Ties, spread: SpreadId | null = nul
       ];
     });
     const sum = reasons.reduce((n, r) => n + r.points, 0);
-    return [{ guest, reasons, points: sum < 0 && spread ? Math.min(0, sum + SPREADS[spread].sweetens) : sum }];
+    const points = sum < 0 && spread ? Math.min(0, sum + SPREADS[spread].sweetens) : sum;
+    return [{ guest, reasons, ...(dish?.guest === guest.id ? { points: points + 1, dish: dish.name } : { points }) }];
   });
 }
 
 /** What changes between your own knights: one quarrel mended for each peacemaker in the right chair, and at most one new friendship and one new quarrel. `single` is whether a knight has no tie to anybody yet. */
 export interface Changes { mended: { a: Guest; b: Guest; by: Guest }[]; friends: [Guest, Guest] | null; quarrel: [Guest, Guest] | null }
-export function changesAt(seats: Seats, ties: Ties, spread: SpreadId | null = null, single: (knightId: string) => boolean = () => true): Changes {
+export function changesAt(seats: Seats, ties: Ties, spread: SpreadId | null = null, single: (knightId: string) => boolean = () => true, dish?: Dish): Changes {
   const mended = seats.flatMap((by, i) => {
     const a = seats[i - 1], b = seats[i + 1];
     return by?.peace && a?.knightId && b?.knightId && ties(a.knightId, b.knightId) === 'notSpeaking' ? [{ a, b, by }] : [];
   });
-  const how = new Map(sittings(seats, ties, spread).map((s) => [s.guest.id, s.points])), beside = seats.flatMap((a, i): [Guest, Guest][] => { const b = seats[i + 1]; return a?.knightId && b?.knightId && single(a.knightId) && single(b.knightId) ? [[a, b]] : []; });
+  const how = new Map(sittings(seats, ties, spread, dish).map((s) => [s.guest.id, s.points])), beside = seats.flatMap((a, i): [Guest, Guest][] => { const b = seats[i + 1]; return a?.knightId && b?.knightId && single(a.knightId) && single(b.knightId) ? [[a, b]] : []; });
   return { mended, friends: beside.find(([a, b]) => how.get(a.id)! > 0 && how.get(b.id)! > 0) ?? null, quarrel: beside.find(([a, b]) => how.get(a.id)! < 0 && how.get(b.id)! < 0) ?? null };
 }
 
@@ -72,7 +74,8 @@ const textOf = (id: string): GuestText | undefined => {
   return id === 'liege' ? LIEGE_GUEST : kind === 'lord' ? LORDS[who as keyof typeof LORDS] : kind === 'lodger' ? LODGER_GUESTS[who as keyof typeof LODGER_GUESTS] : undefined;
 };
 /** The line for somebody who had a good or a bad evening, about whoever had most to do with it. */
-function lineFor({ guest, points, reasons }: Sitting, season: number): string {
+function lineFor({ guest, points, reasons, dish }: Sitting, season: number): string {
+  if (dish && points > 0) return fill('{name} asked for the recipe. The cook has sworn {name} to secrecy.', { name: guest.name });
   const { other, why } = [...reasons].sort((a, b) => (points > 0 ? b.points - a.points : a.points - b.points))[0]!, text = textOf(guest.id);
   const lines = text ? (points > 0 ? text.happy : text.cross) : why === 'likes' || why === 'dislikes' ? KNIGHT_LINES[why][other.manner] : TIE_LINES[why];
   return fill(turnAbout(lines, season), { name: guest.name, other: other.name });

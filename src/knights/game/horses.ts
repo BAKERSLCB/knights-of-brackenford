@@ -41,6 +41,10 @@ export function horseWarnings(game: Game, offer: Offer, ids: readonly string[], 
     const k = knightIn(game.house, id), { horse, spare } = sets[id] ?? {}, usual = thingIn(game.armoury, (asked[id] ?? game.armoury.wearing[id])?.horse);
     if (!k) return [];
     const taken = [horse, spare?.id].flatMap((t) => { const thing = thingIn(game.armoury, t); return thing ? [...horseNotes(thing, k, turn), ...schoolNote(game,thing.id,id)] : []; });
+    const cakes = game.farm.cakes;
+    if (cakes?.rider===id && cakes.event===offer.id) taken.push(cakes.horse===horse ?
+      {tone:'good',text:'Oatcakes packed. One fewer spur while the squire does another job.'} :
+      {tone:'bad',text:'The oatcakes only go with the horse they were packed for.'});
     return [...taken, ...(!horse && isHorse(usual) && ready(usual, turn) && horseLegs(usual) === 'tired' ? [{ tone: 'bad' as const, text: `${usual.horse.name} is Tired and stays at home. ${k.name} has the village horse.` }] : [])];
   }), ...(wantsGear(offer) ? mindings(game, sets) : []).map((text) => ({ tone: 'bad' as const, text: `${text}.` }))];
 }

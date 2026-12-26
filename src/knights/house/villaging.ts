@@ -154,6 +154,10 @@ function isDoing(d: unknown, uids: ReadonlySet<unknown>): boolean {
 /** What is wrong with a saved village, or null. Enough to be sure that it will draw and tick. */
 export function checkTown(value: unknown): string | null {
   if (!isObject(value)) return 'is not a village';
+  const dish=value['pudding'];
+  if (dish!==undefined && (!isObject(dish) || typeof dish.rider!=='string' || !dish.rider.trim() || (dish.served!==undefined && dish.served!==true))) return 'a mess meal has no rider';
+  const p=value['porridge'];
+  if (p!==undefined && (!isObject(p) || typeof p.rider!=='string' || typeof p.left!=='number' || !Number.isFinite(p.left) || p.left<0 || p.left>2)) return 'a lesson is counted twice';
   const { tick, rng, land, buildings, nextUid, quirks, shut, runs, cut, residents, practice, today } = value;
   if (!isCount(tick) || !Number.isInteger(rng) || !isCount(nextUid)) return 'has lost count of its days';
   if (!isObject(today) || !Number.isFinite(today['coins']) || !Number.isFinite(today['stats'])) return 'has lost count of today';

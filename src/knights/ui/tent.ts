@@ -69,7 +69,9 @@ export function tentScreen({ tent, kits, onJob, onRide, back }: TentScreenOpts):
   const ride = el('div'), hint = el('span', { class: 'kn-soft kn-tent-hint', attrs: { 'aria-live': 'polite' } });
   function show(chosen: TentJob | null): void {
     for (const { id, b } of jobs) b.node.setAttribute('aria-pressed', String(id === chosen));
-    hint.textContent = chosen ? 'That is all there is time for' : squireWords(tent.squire);
+    const job = chosen ?? tent.squire;
+    hint.textContent = tent.oats ? (job==='rest' || (job==='swap' && tent.bag?.slot==='horse') ?
+      'Oatcake kept for the same horse' : 'Oatcake too · one less spur') : chosen ? 'That is all there is time for' : squireWords(tent.squire);
   }
   ride.append(button('Ride out', onRide, { kind: 'main' }).node);
   show(tent.chosen);

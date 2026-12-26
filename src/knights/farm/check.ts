@@ -1,0 +1,28 @@
+import { FARM } from './tuning';
+import { CROPS, STOCK, type Batch, type Produce } from './types';
+
+const record = (v: unknown): v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v);
+const count = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number)>=0;
+const name = (v: unknown): v is string => typeof v==='string' && !!v.trim();
+const within = (v: unknown, values: readonly string[]) => name(v) && values.includes(v);
+const batch = (v: unknown,allowed: readonly Produce[]): v is Batch => record(v) && within(v.kind,allowed) && name(v.maker) &&
+  count(v.paid) && (v.mill===undefined || (v.kind==='wheat' && (v.mill===7 || v.mill===8))) && v.paid<=FARM.cost && (v.used===undefined || name(v.used));
+
+export function checkFarm(v: unknown): string | null {
+  if (!record(v) || !count(v.preserves) || v.preserves>FARM.maxRations) return 'The winter jars are miscounted';
+  if ((v.strip!==undefined && !batch(v.strip,CROPS)) || (v.yard!==undefined && !batch(v.yard,STOCK))) return 'Unrecognised farm order';
+  if (v.last!==undefined && (!record(v.last) || (v.last.crop!==undefined && !within(v.last.crop,CROPS)) ||
+    (v.last.animal!==undefined && !within(v.last.animal,STOCK)))) return 'Last year’s farm orders are missing';
+  if (v.replacement!==undefined && !within(v.replacement,STOCK)) return 'Unrecognised young stock';
+  if (v.retained!==undefined && (!within(v.retained,STOCK) || !batch(v.yard,STOCK) ||
+    v.yard.kind!==v.retained || !v.yard.used)) return 'The retained animal is missing';
+  if (v.cakes!==undefined || v.foalOats!==undefined) {
+    if (!batch(v.strip,CROPS) || (v.strip.kind!=='oats' && !v.strip.mill) || !v.strip.used) return 'Oats have been spent twice';
+    if (v.cakes!==undefined && (!record(v.cakes) || !name(v.cakes.horse) || !name(v.cakes.rider) || !name(v.cakes.event) || v.foalOats!==undefined)) return 'Oatcakes have no destination';
+    if (v.foalOats!==undefined && !name(v.foalOats)) return 'The foal has no feed';
+  }
+  if (v.pie!==undefined && (!name(v.pie) || !batch(v.strip,CROPS) || v.strip.kind!=='turnips' || !v.strip.used)) return 'The pie has no recipient';
+  if (v.dish!==undefined && (!record(v.dish) || !name(v.dish.name) || (v.dish.guest!==undefined && !name(v.dish.guest)) ||
+    !batch(v.yard,STOCK) || !v.yard.used || !['hens','ducks','bees'].includes(v.yard.kind))) return 'Something is wrong with the feast dish';
+  return null;
+}

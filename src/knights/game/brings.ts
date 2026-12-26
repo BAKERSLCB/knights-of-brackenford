@@ -202,8 +202,10 @@ function foaling(game: Game, turn: number, last: boolean): Game {
   if (!roomForFoal(game)) return thisSeason(game, 'noStall') ? game : did(mark(game, 'noStall'), who,
     booked ? `${name} is ready to ride. The yard will keep the youngster until a stall opens.` : W.noStall(name));
   // It has never been ridden, so its working life starts next week, all of it here.
-  const rider = foal.page?.foster, together = rider && knightIn(game.house,rider.id) ? { [rider.id]: STUD.handling } : undefined;
-  const horse = { ...foal.horse, since: turn + 1, ...(together ? { together } : {}) };
+  const rider = foal.page?.foster, together: Record<string,number> = {};
+  if (rider && knightIn(game.house,rider.id)) together[rider.id] = STUD.handling;
+  for (const l of foal.page?.lessons ?? []) if (knightIn(game.house,l.rider)) together[l.rider] = (together[l.rider] ?? 0) + 1;
+  const horse = { ...foal.horse, since: turn + 1, ...(Object.keys(together).length ? { together } : {}) };
   const { armoury, thing } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[coat], horse });
   const stud = foal.page ? { ...game.stud, pages: filed(game.stud.pages,{ ...foal.page, id: thing.id }) } : game.stud;
   return did({ ...set(game, { foal: null }), armoury, stud }, who, W.grown(name), { pop: `${name} is yours` });
@@ -242,7 +244,8 @@ function broughtIn(start: Game, last: boolean): Game {
 function weekOver(start: Game, turn: number, last: boolean): Game {
   let game = start;
   if (helps(game, 'hobb')) {
-    const { tiredness } = game.legs, k = atHome(game.house).filter((o) => tiredness[o.id]).sort((a, b) => tiredness[b.id]! - tiredness[a.id]!)[0];
+    const { tiredness } = game.legs, hungry = atHome(game.house).filter((o) => tiredness[o.id]).sort((a, b) => tiredness[b.id]! - tiredness[a.id]!);
+    const k = hungry.find(o => o.id===game.farm.pie) ?? hungry[0];
     if (k) { const left = Math.max(0, tiredness[k.id]! - B.hobb.rest), { [k.id]: _, ...rest } = tiredness; game = did({ ...game, legs: { tiredness: left ? { ...rest, [k.id]: left } : rest } }, 'hobb', W.hobb(k.name), { paper: false, pop: `Pie for ${k.name}` }); }
   }
   game = nuisances(broughtIn(foaling(game, turn, last), last), turn, last);

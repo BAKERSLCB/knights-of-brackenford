@@ -41,7 +41,7 @@ export interface Table { seats: Seats; sat: readonly Sitting[]; changes: Changes
 /** The table as it stands, and how the evening would go. It is also how it will go. */
 export function tableNow(game: Game): Table {
   const { spread } = game.feast, seats = seatsNow(game), ties = tiesIn(game.house);
-  return { seats, sat: sittings(seats, ties, spread), changes: changesAt(seats, ties, spread, (id) => !knightIn(game.house, id)?.bond) };
+  return { seats, sat: sittings(seats, ties, spread, game.farm.dish), changes: changesAt(seats, ties, spread, (id) => !knightIn(game.house, id)?.bond, game.farm.dish) };
 }
 
 /** This season's, once it has been held. */
@@ -109,7 +109,8 @@ export function ringBell(game: Game): Done {
   house = bonded(house, atTheTable(house.knights, {
     mended: changes.mended.map(({ a, b }) => ids([a, b])), friends: changes.friends && ids(changes.friends), quarrel: changes.quarrel && ids(changes.quarrel),
   }, turn, diceFor(seed, turn, 'feast')));
-  return { ok: true, game: { ...game, house, neighbours, liege, feast: { ...newFeast(), last: report } } };
+  const { dish: _, ...farm } = game.farm;
+  return { ok: true, game: { ...game, farm, house, neighbours, liege, feast: { ...newFeast(), last: report } } };
 }
 
 /** In full, for the top of a card: "Lord Fabian Lull". */

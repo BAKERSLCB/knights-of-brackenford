@@ -1,0 +1,150 @@
+// A strip beside Hobb's main crop, and one seasonal animal contract. Nothing is planted or paid by default.
+import { eatenBy, HARVEST, WEATHER_IDS, type WeatherId } from '../estate';
+import { checkFarm, CROPS, FARM as T, FOOD, STOCK, type Batch, type Crop, type Farm, type FarmAction, type Source, type Stock } from '../farm';
+import { change, knightIn, note, spend } from '../house';
+import { neighbours } from '../village';
+import { helps } from './brings';
+import { eatingGrain, harvestNow, larder } from './estate';
+import { isOpen } from './opening';
+import { atDealer } from './smith';
+import { keepEntry } from './stud';
+import type { System } from './system';
+import type { Game } from './systems';
+
+type Done = FarmAction<Game>;
+export const noOrder = (message: string): Done => ({ ok:false,message });
+const update = (g: Game,values: Partial<Farm>,text: string): Game =>
+  ({ ...g, farm:{...g.farm,...values}, house:note(g.house,{what:'news',text}) });
+export const firstHelping = (g: Game): boolean => g.house.season===1 && g.house.week===T.trial;
+export const inBlossom = (g: Game): boolean => g.house.season>1 && g.house.week<=T.lastSowing;
+const farmer = (g: Game,animal: Stock) => animal==='ducks' && helps(g,'tull') ? 'Bet Tull' :
+  animal==='bees' && helps(g,'crabb') ? 'Widow Crabb' : null;
+export const yardCost = (g: Game,s: Stock): number => g.farm.replacement===s || farmer(g,s) ? 0 : T.contract[s];
+
+export function whyNoOrder(g: Game,where: Source,which: string): string | null {
+  if (!isOpen(g,'court')) return 'The land book opens in week 8';
+  if (g.farm[where]) return where==='strip'?'This year’s strip is taken':'The yard is taken this year';
+  if (where==='strip' && firstHelping(g)) return which==='barley' || which==='turnips'?null:'Nan offers one batch of barley or turnips';
+  if (!inBlossom(g)) return 'Order in weeks 1–3 from the second season';
+  if (where==='strip') return CROPS.includes(which as Crop) ? keepEntry(g,T.cost) : 'Unknown seed';
+  return STOCK.includes(which as Stock) ? keepEntry(g,yardCost(g,which as Stock)) : 'Unknown animal';
+}
+
+function order(g: Game,where: Source,b: Batch): Done {
+  const why = whyNoOrder(g,where,b.kind);
+  if (why) return noOrder(why);
+  const title=`${b.maker} · ${FOOD[b.kind].name} ${firstHelping(g)?'ready now':`due in week ${T[where].first}`}`, paid=spend(g.house,b.paid,title);
+  if (!paid.ok) return paid;
+  const house=b.paid?paid.house:note(g.house,{ what:'news',text:title });
+  return { ok:true,game:{ ...g,house,farm:{ ...g.farm,[where]:b } } };
+}
+export const sowCrop = (g: Game,kind: Crop): Done => order(g,'strip',{kind,maker:firstHelping(g)?'Nan Hobb':'Hobb’s Acre',paid:firstHelping(g)?0:T.cost});
+export const tendYard = (g: Game,kind: Stock): Done =>
+  order(g,'yard',{kind,maker:g.farm.replacement===kind?'Home raised':farmer(g,kind)??'Village keeper',paid:yardCost(g,kind)});
+
+/** What can be used right now. A pre-paid future harvest can never be spent. */
+export function readyFood(g: Game,where: Source): Batch | undefined {
+  const b = g.farm[where], w=g.house.week;
+  return b && !b.used && w>=(b.mill ?? T[where].first) && w<=T[where].last ? b : undefined;
+}
+export function useBatch(g: Game,where: Source,used: string,values: Partial<Farm>={}): Done {
+  const b=readyFood(g,where);
+  if (!b) return noOrder('No fresh batch left');
+  return { ok:true,game:update(g,{...values,[where]:{...b,used}},`${b.maker} · ${used}`) };
+}
+export function keepFood(g: Game,where: Source): Done {
+  const b=readyFood(g,where);
+  if (!b) return noOrder('No fresh batch left');
+  const n=T.rations[b.kind];
+  return useBatch(g,where,`${FOOD[b.kind].stored} set aside for ${n} winter ${n===1?'meal':'meals'}`,{preserves:g.farm.preserves+n});
+}
+export function keepYoung(g: Game): Done {
+  const b=readyFood(g,'yard');
+  return b ? useBatch(g,'yard',`${FOOD[b.kind].name} kept for next year’s yard`,{retained:b.kind as Stock}) : noOrder('Choose when the young are ready in week 9');
+}
+export function sellFlour(g: Game): Done {
+  const b=readyFood(g,'strip');
+  if (b?.kind!=='wheat' || !atDealer(g)) return noOrder('The horse dealer buys one wheat batch while here');
+  const used=useBatch(g,'strip',`Sold to the horse dealer for ${T.buyer} crowns`);
+  return used.ok ? { ok:true,game:{ ...used.game,house:change(used.game.house,{crowns:T.buyer},'The dealer’s wheat') } } : used;
+}
+
+export interface Forecast { weather: WeatherId; harvest: number; short: number; price: number; spare: number; hungry?: number }
+/** No assumed future purchases or family arrivals. Never count a growing or uncommitted batch as food. */
+export function foodForecast(g: Game): Forecast[] {
+  const l=larder(g), meal=eatenBy(eatingGrain(g),1);
+  return WEATHER_IDS.map(weather=>{
+    const harvest=l.winter ? 0 : harvestNow(g,weather).sacks, have=l.store+g.farm.preserves+harvest;
+    const short=Math.max(0,l.needs-have), spare=Math.max(0,have-l.needs);
+    return { weather,harvest,short,spare,price:l.price*short,
+      ...(short&&meal?{hungry:Math.max(g.house.week,HARVEST.week+1)+Math.floor(have/meal)}:{}) };
+  });
+}
+
+function kitchen(start: Game,last: boolean): Game {
+  let g=start;
+  for (const where of ['strip','yard'] as const) {
+    const order=g.farm[where];
+    if (!order || order.used) continue;
+    if (g.house.week===(order.mill ?? T[where].first)-1) g=update(g,{},`${order.maker} has ${FOOD[order.kind].name.toLowerCase()} ready. Visit the farm.`);
+    if (g.house.week===T[where].last) {
+      const jar=keepFood(g,where);
+      if (jar.ok) g=jar.game;
+    }
+  }
+  if (g.village.pudding) {
+    const {pudding,...village}=g.village, {rider,served}=pudding;
+    const { [rider]:before=0, ...others }=g.legs.tiredness, rest=served ? Math.min(before,T.puddingRest) : 0;
+    const tiredness=rest<before ? {...others,[rider]:before-rest} : others;
+    const name=knightIn(g.house,rider)?.name ?? 'The returning rider';
+    g=update({...g,village,legs:{tiredness}}, {},served ? `${name} ate at the mess and shook off ${rest} fatigue.` : `${name} missed the pudding.`);
+  }
+  if (g.village.porridge) {
+    const { porridge,...village }=g.village;
+    const used=Math.round((2-porridge.left)*100)/100;
+    g=update({...g,village},{},`Yard porridge · ${used} lessons towards Melee this week`);
+  }
+  if (g.farm.cakes || g.farm.pie) {
+    const { cakes:_,pie:__,...rest }=g.farm;
+    g={ ...g,farm:rest };
+  }
+  if (!last) return g;
+  const { strip,yard,retained,preserves }=g.farm;
+  const previous = { ...(strip?{crop:strip.kind as Crop}:{}),...(yard?{animal:yard.kind as Stock}:{}) };
+  const farm: Farm = { preserves:0,...(strip || yard ? {last:previous}:{}),...(retained?{replacement:retained}:{}) };
+  return { ...g,farm,house:preserves?note(g.house,{what:'news',text:'The last winter jars were emptied before blossom.'}):g.house };
+}
+export const farm: System<Game,'farm'> = {
+  id:'farm',fresh:()=>({ preserves:0 }),check:checkFarm,
+  screens:[{ id:'farm', label:'Farm & food', place:'inside', at:['field','mill'], when:g=>isOpen(g,'court'),
+    notice:g=>{
+      if (!isOpen(g,'court')) return null;
+      const b=readyFood(g,'strip') ?? readyFood(g,'yard');
+      if (b) return `${FOOD[b.kind].name} ready`;
+      if (firstHelping(g) && !g.farm.strip) return 'Nan’s first batch';
+      if (inBlossom(g) && g.house.week!==2 && (!g.farm.strip || !g.farm.yard))
+        return g.farm.strip?'Stock the yard':g.farm.yard?'Sow the strip':'Sow & stock';
+      return g.house.week===T.millWeek && !millQuote(g).why?'Mill order':null;
+    },
+    load:()=>import('../ui/screens/farm') }],
+  steps:[{ id:'farm',when:'season',run:(g,at)=>kitchen(g,at.lastOfSeason) }],
+};
+
+/** A real supplier. The quote survives moving a building or losing its keeper after dispatch. */
+export function millQuote(g: Game) {
+  const open=g.village.buildings.filter(b=>!g.village.shut?.some(s=>s.uid===b.uid));
+  const fields=open.filter(b=>b.id==='field'), mills=open.filter(b=>b.id==='mill');
+  const near=mills.find(m=>fields.some(f=>neighbours(m,f))), mill=near ?? mills[0];
+  const ready=near?T.strip.first:T.strip.last, active=!!mill && !!fields.length;
+  const why=!active?'A working field and mill are needed' : g.farm.strip?'The crop already uses this year’s order' :
+    g.house.season<2 || g.house.week!==T.millWeek?'Ask the miller in week 6 from the second season':keepEntry(g,T.cost);
+  return { active,ready,why };
+}
+export function orderFlour(g: Game): Done {
+  const {ready,why}=millQuote(g);
+  if(why) return noOrder(why);
+  const paid=spend(g.house,T.cost,`Mill order · one sack in week ${ready}`);
+  if(!paid.ok) return paid;
+  const strip: Batch={kind:'wheat',paid:T.cost,maker:'The village mill',mill:ready};
+  return {ok:true,game:{...g,house:paid.house,farm:{...g.farm,strip}}};
+}

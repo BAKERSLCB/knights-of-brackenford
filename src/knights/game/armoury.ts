@@ -35,7 +35,9 @@ export function geared(game: Game, offer: Offer, riders: readonly Entrant[], ask
   return riders.map((r) => {
     const spare = spareOf(game.armoury, sets[r.id], r.id), kit = kitOf(game.armoury, sets[r.id], r.id);
     const trained = [kit.horse?.id, spare?.slot === 'horse' ? spare.piece.id : undefined].flatMap(id => rideCard(game,id,r) ?? []);
-    return { ...r, kit, ...(spare ? { spare } : {}), ...(trained.length ? { trained } : {}) };
+    const packed = game.farm.cakes;
+    const oats = packed && packed.rider===r.id && packed.horse===kit.horse?.id && packed.event===offer.id ? {oatcake:packed.horse} : {};
+    return { ...r, kit, ...oats, ...(spare ? { spare } : {}), ...(trained.length ? { trained } : {}) };
   });
 }
 /** They have entered, so what they are wearing has gone with them. */

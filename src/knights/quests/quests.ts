@@ -146,7 +146,7 @@ function comeHome(state: QuestState, trip: Expedition): QuestState {
   // Called home, it never ended: a story stays where it was, and the quest can turn up again.
   if (trip.called) return rest({ ...state, out: state.out.filter((e) => e !== trip), news: [...state.news, { kind: 'recalled', questId, party: trip.party }] }, questId, restMissed);
   const success = diceFor(state.seed, trip.offer.since, `fate:${questId}`).next() < trip.chance;
-  const reward = success ? payFor(questId, trip.answer, trip.extraCoins) : [], hurtWeeks = success ? 0 : def.hurt;
+  const reward = success ? payFor(questId, trip.answer, trip.extraCoins, trip.food) : [], hurtWeeks = success ? 0 : def.hurt;
   const hurt = { ...state.hurt };
   if (!success) for (const k of trip.party) hurt[k.id] = state.week + (k.hurtWeeks ?? hurtWeeks);
   const names = trip.party.map((k) => k.name), { stories, more } = remember(state, questId, success ? 'success' : 'failure', names);

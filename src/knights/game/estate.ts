@@ -74,7 +74,7 @@ export function harvestNow(game: Game, weather?: Harvest['weather']): Harvest {
 export interface Larder { store: number; mouths: number; /** What this winter will still eat. */ needs: number; /** Sacks the harvest should add, or 0 once it is in. */ coming: number; /** Short of that, or 0. */ short: number; price: number; /** Whether the harvest is in, and the winter not yet over. */ winter: boolean }
 export function larder(game: Game): Larder {
   const { house: { week }, estate: { store } } = game, mouths = mouthsIn(game), coming = week <= HARVEST.week ? harvestNow(game).sacks : 0, needs = eatenBy(eatingGrain(game), winterLeft(week));
-  return { store, mouths, needs, coming, short: Math.max(0, needs - store - coming), price: grainPrice(week), winter: week > HARVEST.week };
+  return { store, mouths, needs, coming, short: Math.max(0, needs - store - coming - game.farm.preserves), price: grainPrice(week), winter: week > HARVEST.week };
 }
 export function buyGrain(game: Game, sacks: number): Done {
   const cost = sacks * grainPrice(game.house.week);
@@ -87,7 +87,7 @@ export function buyGrain(game: Game, sacks: number): Done {
 export const supperTakes = (game: Game): number => Math.ceil(mouthsIn(game) * (hasMutton(game) ? BRINGS.sallow.supper : 1));
 /** Why there can't be a harvest supper, or null. It comes out of what the winter doesn't need. */
 export function whyNoSupper(game: Game): string | null {
-  const { house: { week, season }, estate } = game, cost = supperTakes(game) + larder(game).needs;
+  const { house: { week, season }, estate } = game, cost = supperTakes(game) + Math.max(0,larder(game).needs - game.farm.preserves);
   return estate.supper === season ? W.supperDone : week <= HARVEST.week ? W.supperEarly : estate.store < cost ? W.supperShort(cost - estate.store) : null;
 }
 /** One evening when everybody eats too much, together. It takes a week of winter out of the store. */
@@ -128,7 +128,10 @@ function weekOf(start: Game): Game {
   }
   // A first winter with no harvest behind it is somebody else's: an older save, opened in the snow.
   if (isWinter(week) && game.estate.harvest?.season === season) {
-    const eats = eatenBy(eatingGrain(game), 1), { store, short } = game.estate, left = Math.max(0, store - eats);
+    const meals = eatenBy(eatingGrain(game), 1), jars = Math.min(meals,game.farm.preserves), eats = meals - jars;
+    const { store, short } = game.estate, left = Math.max(0, store - eats);
+    if (jars) game = news({ ...game, farm: { ...game.farm,preserves:game.farm.preserves-jars } },
+      `The kitchen served ${jars} preserved ${jars===1?'meal':'meals'} before opening the grain store.`);
     game = news(set(game, { store: left }), W.ate(Math.min(store, eats), left));
     if (store < eats && short !== season) game = news(toAll(set(game, { short: season }), 'hungry'), W.short);
   }

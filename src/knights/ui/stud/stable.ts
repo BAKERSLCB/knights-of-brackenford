@@ -1,6 +1,6 @@
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
-import { asSeen, entryFromYard, isOut, lessonFee, papers, schoolHorse, setHorseFocus, whyNoSchool, type Game } from '../../game';
+import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, readyFood, schoolHorse, setHorseFocus, whyNoSchool, type Game } from '../../game';
 import { SEASON, turnOf, whereabouts as riderAt } from '../../house';
 import { textOf } from '../../tourney';
 import { fitFor, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
@@ -53,6 +53,13 @@ export function stableView(b: Book): HTMLElement[] {
   else if (outing && (holds || !p.focus)) b.foot.append(press('Entry desk',()=>b.desk.go('entry',[outing.offer.id,k.id,t.id].join('|')),null,true,textOf(outing.offer).title));
   else b.foot.append(press('Calendar',()=>b.desk.go('calendar')));
   const rows: HTMLElement[] = [div('grid',stall,skill,partner)];
+  const meal=readyFood(g,'strip'), packed=g.farm.cakes;
+  if (outing && packsSpares(outing.offer) && (meal?.kind==='oats' || meal?.mill)) {
+    rows.push(div('banner',div('desc',text(`One tent stop for ${k.name} and ${p.name} · recover a spur during another job.`)),
+      press('Pack oatcakes',()=>b.desk.go('farm',['kitchen',k.id,t.id].join('|')))));
+  } else if (packed?.horse===t.id) {
+    rows.push(div('banner',text(`Oatcakes packed for ${p.name} with ${g.house.knights.find(r=>r.id===packed.rider)?.name ?? 'a rider who has left'}.`)));
+  }
   const price = `${cost} crowns. ${k.name} and ${p.name} are busy this week. One step towards trust.`;
   const further = learned && !holds && !why ? [press(`Master · ${cost} crowns`,school)] : [];
   rows.push(div('banner',div('desc',why?toned('mixed',why):text(price)),...further,press('Bloodline',()=>b.show({tab:'lines',line:p.id},true))));

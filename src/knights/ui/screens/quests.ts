@@ -3,7 +3,7 @@
 import { postcardAlt, sceneFor, type Ending } from '../../../art/knights/quests';
 import { showPostcard } from '../showPostcard';
 import { el, hintScroll } from '../../../ui/dom';
-import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
+import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, replyWithFood, roadMeal, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
 import { bondReasons, bondText } from '../../bonds';
 import { theFind, type Thing } from '../../armoury';
 import { knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
@@ -197,15 +197,22 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   const inShort = (pays: readonly RewardItem[]): string => pays.filter((r) => r.kind === 'coins' || r.kind === 'renown').map((r) => rewardWords(r)).join(', ');
 
   function away(game: Game, trip: Expedition): HTMLElement[] {
-    const m = mail(game).find((o) => o.trip === trip), how = trip.called ? 'Called home' : trip.answer ? (trip.answer === 'push' ? 'Told to push on' : 'Told to play it safe') : null;
+    const m = mail(game).find((o) => o.trip === trip), how = trip.called ? 'Called home' : trip.answer ? (trip.answer === 'push' ? 'Told to push on' : trip.food ? `Played safe with ${trip.food}` : 'Told to play it safe') : null;
     if (m) {
+      const meal = roadMeal(game,trip.offer.id);
+      const fromHome = () => {
+        const told = replyWithFood(desk.game(),trip.offer.id);
+        if (told.ok) desk.set(told.game); else desk.say(told.message);
+        sure=false; draw();
+      };
       return [heading(trip.offer.questId), el('div', { class: 'qs-tale' }, postcard(game, trip.offer.questId, 'away', trip.party),
         el('div', { class: 'kn-card kn-paper qs-letter' }, el('p', { text: m.letter.text }), el('p', { text: `Yours, ${nameList(trip.party.map((k) => k.name))}` }),
+          ...(meal?[button(`Play safe with ${meal.name}`,fromHome,{note:`${percent(m.after.safe.chance)} for ${meal.pays} crowns · uses the batch even on a loss`}).node]:[]),
           el('small', { text: `Say nothing and they carry on: ${percent(trip.chance)} for ${inShort(payFor(trip.offer.questId, undefined, trip.extraCoins))}. Called home, they are back next week, unhurt, with nothing.` })))];
     }
     const { questId } = trip.offer, gone = game.quests.week - trip.leftWeek, all = trip.backWeek - trip.leftWeek;
     return [heading(questId), el('div', { class: 'qs-tale' }, postcard(game, questId, 'away', trip.party), el('div', {},
-      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : paysWords(game, payFor(questId, trip.answer, trip.extraCoins))])))];
+      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : paysWords(game, payFor(questId, trip.answer, trip.extraCoins,trip.food))])))];
   }
 
   /** What they brought home for the armoury this time, if it is still there. */
