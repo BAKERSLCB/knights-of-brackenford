@@ -148,6 +148,7 @@ const picture=(id:Story,i=0)=>{
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
+  if(id==='table') return showgroundArt(colours,{heads:275,extra:'pies'});
   if(id==='bid') return stallArt(livery('lastlight-ruby'),{coat:'dun',step:0},i,'goose');
   if(id==='race') return keepsakeArt({id:'goose',honk:true});
   if(id==='lists') return showgroundArt(colours,{heads:380,extra:'minstrels'});
@@ -186,7 +187,7 @@ function menu(){
   const shops=box('shops',...cards.slice(6,9));
   const after=box('work-sign',span('Beyond the lists','stitch'),span('The choices that last into spring'));
   const sign=box('work-sign',span('Village commissions','stitch'),span('One order · three uses'));
-  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('shops endings',...cards.slice(9,12)),box('deals',cards[12]!,cards[13]!),footer,error)));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('shops endings',...cards.slice(9,12)),box('shops endings',...cards.slice(12)),footer,error)));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     let f=0;
     const clock=window.setInterval(()=>{

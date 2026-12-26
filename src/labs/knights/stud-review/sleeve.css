@@ -120,5 +120,3 @@ body:has(#house :is(.jl,.pj,.oc,.kn-tent)) #morning .bar { display:none; }
  #morning .shops .start {grid-template-columns:64px 1fr;}
  #morning .work-sign {display:grid;gap:4px;}
 }
-#morning .deals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-@media(max-width:760px){ #morning .deals {grid-template-columns:1fr;} }

@@ -5,10 +5,11 @@ import type { Figure, HouseId } from '../../art/knights';
 import { branch, chance } from '../people/roll';
 import { COMPETITION_NUMBERS, sportOf, SPORTS, TOURNEY_TUNING, type Offer, type Prize } from '../tourney';
 import { EVENTS, EXTRA_TEXT, FAME, GATE_TEXT, PURSE_TEXT, type EventId, type ExtraId, type GateId, type PurseId, type TwistChoice } from './content';
+import { fairTitle, isTable, sponsorPays, tableTerms, type TableStory } from './table';
 import { EXTRAS, GATES, HOSTING as H, PURSES } from './tuning';
 
 /** What you choose. */
-export interface Plan { event: EventId; /** Only a joust can have one. */ twist?: TwistChoice; purse: PurseId; gate: GateId; extra: ExtraId }
+export interface Plan { table?: TableStory; event: EventId; /** Only a joust can have one. */ twist?: TwistChoice; purse: PurseId; gate: GateId; extra: ExtraId }
 /** One you have paid for and are waiting to hold. */
 export interface Booked extends Plan { offerId: string; season: number; week: number }
 
@@ -30,6 +31,8 @@ export interface Held extends Plan {
   champion: Champion;
 }
 export interface Hosting {
+  /** One memory per feast. Retain the last year even if the host sets another supper early. */
+  tables?: readonly TableStory[];
   /** What people think of your tourney, from 0 to 5. */
   fame: number;
   booked: Booked | null;
@@ -38,7 +41,7 @@ export interface Hosting {
 }
 export const newHosting = (): Hosting => ({ fame: 0, booked: null, held: [] });
 
-export const costOf = ({ purse, extra }: Pick<Plan, 'purse' | 'extra'>): number => PURSES[purse].crowns + EXTRAS[extra].cost;
+export const costOf = (p: Pick<Plan, 'purse' | 'extra' | 'table'>): number => PURSES[p.purse].crowns + EXTRAS[p.extra].cost - sponsorPays(p);
 
 /** The next week it could be held, or null if there is none left this season. */
 export function nextDay(week: number): number | null {
@@ -81,7 +84,7 @@ export function offerFor(plan: Plan, house: { seed: number; name: string; season
   const { title, pitch } = EVENTS[plan.event], { twist = 'none' } = plan, id = `s${house.season}-w${week}-hosted-${plan.event}`;
   return {
     id, competition: plan.event, season: house.season, week, seed: branch(house.seed, id).int(0, 0x7fffffff), ...(twist !== 'none' && canTwist(plan.event) ? { twist } : {}),
-    hosted: { title: title.replace('{house}', house.name), pitch, level: PURSES[plan.purse].level, prizes: prizesFor(plan.event, plan.purse) },
+    hosted: { title: plan.table?fairTitle(plan):title.replace('{house}', house.name), pitch: plan.table?`The Open Table. Free to come in. ${pitch}`:pitch, level: PURSES[plan.purse].level, prizes: prizesFor(plan.event, plan.purse) },
   };
 }
 
@@ -92,7 +95,7 @@ export function countUp(plan: Booked, offer: Pick<Offer, 'seed' | 'hosted'>, ren
   const gate = Math.round(crowd * GATES[plan.gate].each), stars = starsFor(plan, mishap);
   const { event, purse, gate: price, extra: attraction, season, week } = plan;
   return {
-    event, purse, gate: price, extra: attraction, season, week, title: offer.hosted?.title ?? '', crowd, mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
+    event, purse, gate: price, extra: attraction, season, week, ...(plan.table?{table:plan.table}:{}), title: offer.hosted?.title ?? '', crowd, mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
     gateMoney: gate - (mishap ? Math.round(gate * (bad.refund ?? 0)) : 0), stall: mishap ? 0 : Math.round(crowd * spend), damage: mishap ? bad.crowns ?? 0 : 0,
     renown: Math.max(0, Math.round(crowd / H.headsPerRenown) + (mishap ? -(bad.renown ?? 0) : extra) + (champion.mine ? 0 : Math.round(PURSES[plan.purse].renown * H.generous))) + talked,
   };
@@ -101,8 +104,11 @@ export function countUp(plan: Booked, offer: Pick<Offer, 'seed' | 'hosted'>, ren
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** What is wrong with a saved one, or null. */
 export function checkHosting(v: unknown): string | null {
-  const isPlan = (p: unknown): boolean => isRecord(p) && String(p.event) in EVENTS && String(p.purse) in PURSE_TEXT && String(p.gate) in GATE_TEXT && String(p.extra) in EXTRA_TEXT && Number.isInteger(p.season) && Number.isInteger(p.week);
+  const isPlan = (p: unknown): boolean => isRecord(p) && String(p.event) in EVENTS && String(p.purse) in PURSE_TEXT && String(p.gate) in GATE_TEXT && String(p.extra) in EXTRA_TEXT && Number.isInteger(p.season) && Number.isInteger(p.week)
+    && (p.table===undefined || isTable(p.table) && p.season===p.table.season+1 && tableTerms(p as unknown as Plan));
   if (!isRecord(v)) return 'not an object';
+  if (v.tables!==undefined && (!Array.isArray(v.tables) || v.tables.length>2 || !v.tables.every(isTable) ||
+    new Set(v.tables.map(t=>t.season)).size!==v.tables.length)) return 'a feast has gone missing';
   if (!Number.isInteger(v.fame) || (v.fame as number) < 0 || (v.fame as number) >= FAME.length) return 'no name for it';
   if (v.booked !== null && !(isPlan(v.booked) && typeof (v.booked as Record<string, unknown>).offerId === 'string')) return 'the one that is booked makes no sense';
   const numbers = ['crowd', 'gateMoney', 'stall', 'damage', 'won', 'cost', 'renown', 'stars'];

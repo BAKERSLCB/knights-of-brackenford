@@ -62,6 +62,8 @@ export const EXTRAS: Readonly<Record<ExtraId, Extra>> = {
 };
 
 export const HOSTING = {
+  /** The patron pays this much towards the prize when the friends shared the house dish. */
+  dishGift: 10,
   /** Renown the house needs before anybody would come. */
   renown: 20,
   /** Weeks between the invitations and the day. Weeks with a main event are skipped. */

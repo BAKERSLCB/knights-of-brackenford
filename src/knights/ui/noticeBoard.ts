@@ -14,6 +14,7 @@ export function mondayBoard(game: Game) {
       case 'workshop': return order && order.due < turnOf(game.house) ? 1 : 2;
       case 'farm': return readyFood(game,'strip') || readyFood(game,'yard') || firstHelping(game) ? 1 : 2;
       case 'stud': return game.brings.foal ? 1 : 2;
+      case 'hosting': return game.house.week===1 && game.hosting.tables?.some(t=>t.season===game.house.season-1) ? 2 : 4;
       case 'lodgers': case 'armoury': return 3;
       default: return 4;
     }

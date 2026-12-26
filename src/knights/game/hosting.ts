@@ -2,7 +2,8 @@
 // gates, and counting up. The riding is a competition on the calendar like any other, so your knights enter it
 // from there. Its rules are in src/knights/hosting/.
 import { change, note, spend } from '../house';
-import { checkHosting, costOf, countUp, EVENT_IDS, HOSTING, newHosting, nextDay, offerFor, PURSES, WORDS, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
+import { openTable, stillOffered } from './openTable';
+import { homeWord, checkHosting, costOf, countUp, EVENT_IDS, HOSTING, newHosting, nextDay, offerFor, PURSES, WORDS, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
 import { placings, rideWithout, textOf, type Competition } from '../tourney';
 import { playedIt, showRenown } from './brings';
 import { finishedIn, offerIn, playable, riderIn, ridersNow } from './competitions';
@@ -27,6 +28,7 @@ export function whyNoTourney({ house, hosting }: Game): string | null {
 export function whyNotHold(game: Game, plan: Plan): string | null {
   const why = whyNoTourney(game), short = costOf(plan) - game.house.crowns;
   if (why) return why;
+  if (plan.table && !stillOffered(game,plan)) return 'The Open Table needs last season’s invitation and a free gate.';
   if (!playable(plan.event)) return WORDS.no.event;
   if (PURSES[plan.purse].fame > game.hosting.fame) return WORDS.no.famous;
   return short > 0 ? fill(WORDS.no.poor, { n: short }) : null;
@@ -41,7 +43,7 @@ export function sendInvitations(game: Game, plan: Plan): Done {
   // First in its week, being the main event.
   const at = competitions.calendar.findIndex((o) => o.week >= week), calendar = [...competitions.calendar.slice(0, at), offer, ...competitions.calendar.slice(at)];
   const { event, purse, gate, extra } = plan;
-  return { ok: true, game: { ...game, house: paid.house, competitions: { ...competitions, calendar }, hosting: { ...game.hosting, booked: { event, purse, gate, extra, offerId: offer.id, season: house.season, week } } } };
+  return { ok: true, game: { ...game, house: paid.house, competitions: { ...competitions, calendar }, hosting: { ...game.hosting, booked: { event, purse, gate, extra, ...(plan.table?{table:plan.table}:{}), offerId: offer.id, season: house.season, week } } } };
 }
 
 /** Whoever won it. On a bridge that nobody held to the end, that is whoever knocked the last holder off. */
@@ -61,8 +63,9 @@ export function holdTourney(game: Game): { game: Game; held: Held } | null {
   h = change(h, { crowns: gateMoney, renown }, fill(WORDS.gate, { title, n: crowd }));
   if (stall) h = change(h, { crowns: stall }, fill(WORDS.stall, { title }));
   if (damage) h = change(h, { crowns: -damage }, fill(WORDS.damage, { title }));
+  if (held.table) h=note(h,{what:'news',text:homeWord(held,held.mishap)});
   const over = finishedIn(game, offer.id) ? competitions.finished : [...competitions.finished, { id: offer.id, week: offer.week, crowns: 0, renown: 0, hurts: [], finishes: [] }];
-  return { held, game: playedIt({ ...game, house: h, competitions: { ...competitions, finished: over }, hosting: { fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
+  return { held, game: playedIt({ ...game, house: h, competitions: { ...competitions, finished: over }, hosting: { ...hosting, fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
 }
 
 export const hosting: System<Game, 'hosting'> = {
@@ -72,5 +75,7 @@ export const hosting: System<Game, 'hosting'> = {
   // After the competitions' own step, which finishes anything you walked out of. It has to happen this week or not at all.
   steps: [{ id: 'hosting', when: 'competitions', run: (game) => holdTourney(game)?.game ?? game }],
   screens: [{ id: 'hosting', label: 'Host a tourney', place: 'inside', at: 'keep', when: (game) => isOpen(game, 'hosting'), hello: 'host',
-    notice: (game) => (isOpen(game, 'hosting') && !hasSaid(game, 'host') && !whyNoTourney(game) ? 'Hold a tourney' : null), load: () => import('../ui/screens/hosting') }],
+    notice: (game) => (isOpen(game,'hosting') && !whyNoTourney(game)
+      ? openTable(game).length && game.house.week===1?'The Open Table':!hasSaid(game,'host')?'Hold a tourney':null
+      : null), load: () => import('../ui/screens/hosting') }],
 };

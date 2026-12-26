@@ -29,7 +29,7 @@ export const LINES = {
   hiring: 'Five strangers at the gate, all free to start today. Ask yourself why.',
   oaths: 'Some of them want it in writing now. Read the small print. It is about geese.',
   poor: 'Steady. Knights get funny when the purse is empty.',
-  host: 'Strangers. On the lawn. Paying, you say? Which way should they park?',
+  host: 'Strangers. On the lawn. I’ll ask the goose to direct the traffic.',
   hostDay: "Our own do. If one of ours wins, look surprised.",
   pip: 'Your funeral. Not Pip\u2019s, Pip bounces.',
   post: 'Letters. The neighbours have learnt our address. I blame the goose.',

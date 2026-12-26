@@ -12,6 +12,7 @@ import { feelingOf, NEIGHBOURS, warm, type NeighbourId } from '../neighbours';
 import { diceFor } from '../quests/dice';
 import { feastCost } from './brings';
 import { isOpen } from './opening';
+import { atTable } from '../hosting';
 import { hasSaid } from './steward';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -110,7 +111,11 @@ export function ringBell(game: Game): Done {
     mended: changes.mended.map(({ a, b }) => ids([a, b])), friends: changes.friends && ids(changes.friends), quarrel: changes.quarrel && ids(changes.quarrel),
   }, turn, diceFor(seed, turn, 'feast')));
   const { dish: _, ...farm } = game.farm;
-  return { ok: true, game: { ...game, farm, house, neighbours, liege, feast: { ...newFeast(), last: report } } };
+  const table=atTable(season,week,changes,sat);
+  const hosting=table?{...game.hosting,tables:[...(game.hosting.tables??[]).filter(t=>t.season===season-1),table]}:game.hosting;
+  if(table && hosting.held.some(h=>h.season===season && h.gate==='free'))
+    house=note(house,{what:'news',text:'Your liege has heard about the free fair and your supper. Expect a request next spring.'});
+  return { ok: true, game: { ...game, farm, hosting, house, neighbours, liege, feast: { ...newFeast(), last: report } } };
 }
 
 /** In full, for the top of a card: "Lord Fabian Lull". */

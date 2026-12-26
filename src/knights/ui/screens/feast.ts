@@ -81,7 +81,7 @@ function whyWords({ guest, reasons, points, dish }: Sitting): string {
   // A friend can still be a trial to sit beside, and that is one thing to say about them, not two.
   const both = (id: string): Sitting['reasons'][number] | undefined => { const own = reasons.filter((r) => r.other.id === id); return own.length > 1 ? own.find((r) => r.why === 'likes' || r.why === 'dislikes') : undefined; };
   const parts = reasons.filter((r) => both(r.other.id) !== r).map((r) => { const more = both(r.other.id); return `${say(r)}${more ? `, who is otherwise ${more.why === 'likes' ? 'just their sort' : 'not their sort'}` : ''}`; });
-  if (dish) parts.push(`enjoying ${dish.toLowerCase()} from home (+1)`);
+  if (dish) parts.push(`enjoying ${dish.includes('’s ')?dish:dish.toLowerCase()} from home (+1)`);
   return `${capital(guest.name)} is ${parts.length ? parts.join(', and ') : 'having a perfectly ordinary time'}${reasons.length && !points ? '. It evens out' : ''}.`;
 }
 const say = ({ other, why }: Sitting['reasons'][number]): string => (why === 'likes' ? `enjoying ${other.name}` : why === 'dislikes' ? `stuck with ${other.name}` : why === 'friends' ? `beside a friend, ${other.name}`
@@ -157,12 +157,15 @@ export function open(desk: Desk<Game>): OpenScreen {
     });
     const empty = chosen !== null && seats[chosen] ? button('Leave it empty', () => { const i = chosen!; chosen = null; desk.set(seat(desk.game(), i, null)); }) : null;
     const dish = game.farm.dish, recipient = chosen === null ? null : seats[chosen];
-    const extra = !dish ? [] : [recipient && recipient.id !== dish.guest
+    const extra:HTMLElement[] = !dish ? [] : [recipient && recipient.id !== dish.guest
       ? button(`Serve ${capital(recipient.name)} · +1`, () => {
         const result = serveGuest(desk.game(), recipient.id);
-        if (result.ok) desk.set(result.game); else desk.say(result.message);
+        if (result.ok) { chosen = null; desk.set(result.game); } else desk.say(result.message);
       }, { note: dish.name }).node
       : el('p', { class: 'kn-soft', text: `${dish.name} · ${sat.find(s => s.dish)?.guest.name ?? 'Choose a seated guest'} +1` })];
+    if(game.hosting.held.some(h=>h.season===game.house.season && h.gate==='free'))
+      extra.push(el('small',{text:now.changes.mended.length || now.changes.friends?
+        'A new friendship or truce earns a free-gate invitation next season.':'Bring two knights together and your liege may support next season’s fair.'}));
     const bell = button('Ring the bell', ring, { kind: 'main', note: `${spreadCost(game, spread)} crowns` });
     bell.block(whyNotRing(game));
     put('table', screen({
@@ -184,11 +187,15 @@ export function open(desk: Desk<Game>): OpenScreen {
   function after(game: Game, r: Report): void {
     const row = ({ guest, text, tone, came }: Beat): HTMLElement => guest === null ? el('li', {}, el('p', { class: 'ft-plain', text }))
       : el('li', {}, pictureOf(game, guest, 44) ?? el('span'), el('div', {}, el('p', { text }), ...(came ? [tone ? toned(tone, came) : el('span', { text: came })] : [])));
+    const story=game.hosting.tables?.find(t=>t.season===r.season);
+    const open=story && game.hosting.held.some(h=>h.season===r.season && h.gate==='free');
     put('after', screen({
       title: 'The feast', back, status: [crowns(game.house.crowns)],
       body: [el('div', { class: 'ft-after' }, el('ul', { class: 'kn-card kn-paper ft-story' }, ...r.beats.map(row)),
         el('div', { class: 'kn-card ft-sums' }, el('h2', { text: SPREAD_TEXT[r.spread].name }), el('p', { text: `Week ${r.week}. ${plural(r.seated, 'guest')}.` }), ...(r.happy ? [el('p', {}, toned('good', `${r.happy} happy`))] : []), ...(r.cross ? [el('p', {}, toned('bad', `${r.cross} cross`))] : []), el('p', {}, change(r.renown, 'renown')),
-          el('small', { class: 'ft-close', text: 'You can hold another next season.' })))],
+          el('small', { class: 'ft-close', text: open?
+            `${story.first} and ${story.second} earned the Open Table. Look for your liege’s offer at the keep next spring.`:
+            'You can hold another next season.' })))],
       right: [button('Back to the village', () => desk.home(), { kind: 'main' }).node],
     }));
   }

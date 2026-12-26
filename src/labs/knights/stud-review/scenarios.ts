@@ -1,7 +1,8 @@
 // Standalone review only. No shortcuts are imported by the shipping game.
 import { isHorse } from '../../../knights/armoury';
 import * as G from '../../../knights/game';
-import { buildAt, turnOf } from '../../../knights/house';
+import { FARM } from '../../../knights/farm';
+import { buildAt, SEASON, turnOf } from '../../../knights/house';
 import { SCHOOL } from '../../../knights/stud';
 import { neighbours } from '../../../knights/village';
 
@@ -20,6 +21,7 @@ export const STORIES=[
   {id:'snow',title:'Five more bowls',tip:'Cael needs cheese. A calf needs feeding. The Coles are on the road and snow is coming.'},
   {id:'race',title:'One place left',tip:'Corbert is ninth and exhausted. A goose, a cup or a week’s rest? See who gets the last invitation to the Grand Tourney.'},
   {id:'bid',title:'The price of Bucket',tip:'Take 100 crowns from Lastlight Ruby for a champion, or keep your stallion. If he goes, look for him at the Duke’s Garden Party.'},
+  {id:'table',title:'The Open Table',tip:'The fair let everyone in free. There is one egg pie left. Can a friendship at supper bring a patron next spring?'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -111,6 +113,12 @@ export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):
     return goTo(must(G.firstSaddle(g,'torra')),37);
   }
   const listed=goTo(must(G.tendYard(must(G.sowCrop(g,'oats')),'ducks')),32);
+  if(id==='table') {
+    const invite=must(G.sendInvitations(listed,{event:'pies',purse:'handshake',gate:'free',extra:'none'}));
+    const held=G.holdTourney(G.nextWeek(invite))!;
+    g=G.chooseFood(G.nextWeek(must(G.bakeDish(held.game))),'soup');
+    return ['knight:cael','knight:torra','knight:aldous','lord:hedge'].reduce((s,k,i)=>G.seat(s,i,k),g);
+  }
   if(id==='bid') {
     const event=G.onThisWeek(listed).find(o=>o.competition==='quarterday')!;
     g=G.toMine(must(G.enterCompetition(listed,event.id,['torra'],{torra:{horse:grown.id}})));
@@ -132,7 +140,8 @@ export function guide(id:Story,g:Game):Stop {
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
   const workshop=id==='tack'||id==='iron'||id==='ash';
-  const warning=id==='bid' && turnOf(g.house)===34 && !g.competitions.ridden.some(o=>o.offer.competition==='garden') && target.screen==='entry'?
+  const warning=id==='table' && turnOf(g.house)===34 && !G.feastHeld(g)?'The egg pie will go to waste. Skip the feast?':
+    id==='bid' && turnOf(g.house)===34 && !g.competitions.ridden.some(o=>o.offer.competition==='garden') && target.screen==='entry'?
     'This will skip the tournament. Enter Aldous to ride against Robin and Bucket first.':
     id==='race' && turnOf(g.house)===11 && !g.competitions.ridden.length?'Everyone will rest. The other houses still ride. Skip both events?':
     id==='lamb' && G.readyFood(g,'yard')?'The flock will supply mutton. There will be no wool pad this year.':
@@ -149,7 +158,7 @@ export function guide(id:Story,g:Game):Stop {
     stage==='ground' && f?.ground && G.readyFood(g,'strip')?.kind==='oats'?'The oats will feed the village. There will be no early saddle lesson.':
     stage==='wean' && g.farm.foalOats?'The oats are ready for a free lesson. Travelling on will miss it.':
     G.firstHelping(g) && !g.farm.strip?'Nan’s free first batch is still waiting.':
-    !workshop && G.inBlossom(g) && !g.farm.strip?'You will miss sowing this year. The ordinary harvest continues.':null;
+    !workshop && G.inBlossom(g) && !g.farm.strip && target.next>turnOf(g.house)-g.house.week+FARM.lastSowing?'You will miss sowing this year. The ordinary harvest continues.':null;
   return warning?{...target,warning}:target;
 }
 
@@ -168,6 +177,24 @@ function station(id:Story,g:Game):Stop {
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if(id==='table') {
+    if(turn<37) {
+      const held=G.feastHeld(g), met=g.hosting.tables?.find(t=>t.season===3);
+      return page(held?'Who will come?':'One pie between four',held?(met?
+        'The free fair and a friendship earned a visit. See whose request you prefer next spring.':
+        'No request this year. Try again and serve the egg pie to a different guest.'):
+        'A free fair last week. Give the egg pie to Aldous in the third chair, then ring the bell. Or find another pair.','feast',undefined,37,'Spring');
+    }
+    const held=g.hosting.held.find(h=>h.season===g.house.season);
+    const booked=g.hosting.booked, visit=g.hosting.tables?.some(t=>t.season===g.house.season-1);
+    if(held) return page('The count','Look at the turnout, who won, who paid and what the fair left in the purse.','hosting');
+    if(booked) {
+      const target=(booked.season-1)*SEASON.weeks+booked.week;
+      return page('Fair day',target>turn?'The invitations are out. Travel to the fair.':'Choose a knight or let the visitors have this one.','hosting',undefined,target,'Fair day');
+    }
+    return page(visit?'The Open Table':'This year’s fair',visit?'The stall brings in money. Music adds to your name. Both offers need a free gate. Or set your own terms.':
+      'Try a free fair and bring two knights together at a feast. They must be in different weeks of the same season.','hosting');
+  }
   if(id==='bid' && turn<40) {
     const winner=g.stud.pages.find(p=>p.name==='Bucket' && p.best);
     const sale=winner?.sale;

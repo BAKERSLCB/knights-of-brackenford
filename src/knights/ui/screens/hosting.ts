@@ -5,9 +5,10 @@ import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
 import { canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, offerIn, sendInvitations, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
 import {
-  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, VERDICTS,
+  fairTitle, homeWord, sponsorPays, tale, ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, VERDICTS,
   type ExtraId, type GateId, type Held, type Plan, type PurseId, type TwistChoice,
 } from '../../hosting';
+import { openTable } from '../../game/openTable';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
 import { toCanvas } from '../../joust/canvas';
 import { textOf, TWISTS } from '../../tourney';
@@ -17,6 +18,9 @@ import { list, percent, plural } from '../words';
 
 export const HOSTING_CSS = `
 .kn .ht { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+.kn .ht-returns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.kn .ht-letter { display:grid; gap:8px; }
+.kn .ht-letter p { margin:0; }
 .kn .ht-side { position: sticky; top: 0; display: grid; gap: 8px; }
 .kn .ht canvas { display: block; width: 100%; height: auto; border-radius: 8px; image-rendering: pixelated; }
 .kn .ht-plan canvas { width: auto; height: 124px; margin: 0 auto; } .kn .ht-plan .ht-sums { row-gap: 2px; }
@@ -57,6 +61,33 @@ export function open(desk: Desk<Game>): OpenScreen {
     return held.length ? [el('section', { class: 'ht-past' }, el('h2', { text: 'Before now' }), el('ul', {}, ...[...held].reverse().map((h) => el('li', {}, `Season ${h.season}: ${h.title}. ${plural(h.crowd, 'head')}, ${h.champion.name} won. `, stars(h.stars)))))] : [];
   };
 
+  function patron():void {
+    const game=desk.game(), {house}=game, offers=openTable(game), story=offers[0]?.table;
+    if (!story) { planning();return; }
+    const cards=offers.map(request=>{
+      const f=forecast(request,house.renown,game.hosting.fame,showRenown(game));
+      const price=sponsorPays(request), pies=request.event==='pies';
+      const book=button(`Book ${pies?'pies':'poetry'} · ${f.cost} crowns`,()=>{
+        const saved=sendInvitations(desk.game(),request);
+        if(!saved.ok) { desk.say(saved.message);return; }
+        desk.set(saved.game);desk.saveNow();show();
+      },{kind:'main'});
+      book.block(whyNotHold(game,request));
+      return el('section',{class:'kn-card ht-letter'},el('h2',{text:fairTitle(request)}),
+        el('p',{text:`Your liege pays ${price} for ${pies?'the pie stall':'the minstrels'}${story.dish?' and part of the prize':''}.`}),
+        el('p',{class:'kn-soft',text:`About ${f.crowd} guests · ${f.renown} renown · ${Math.round(f.mishap*100)}% risk of trouble`}),
+        book.node,el('small',{text:pies?`Around ${f.takings} crowns from pies if all goes well.`:'No stall income. The minstrels help the fair’s name.'}));
+    });
+    node.replaceChildren(screen({
+      title:'The Open Table',back,status:[crowns(house.crowns),el('span',{text:`Week ${nextDay(house.week)}`})],
+      body:[el('p',{text:`${tale(story)} Your liege remembers the free fair.`}),
+        el('div',{class:'ht-returns'},...cards),
+        el('p',{class:'kn-soft',text:'Both events have a 100 crown purse. One knight from your house may enter. No Grand points.'})],
+      left:[el('span',{text:'One fair this season · free gate'})],
+      right:[button('Plan my own fair',planning).node],
+    }));
+  }
+
   // ── Planning ─────────────────────────────────────────────────────────────
   function planning(): void {
     const game = desk.game(), { hosting, house } = game, events = eventsToHold(), day = nextDay(house.week)!;
@@ -93,6 +124,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: 'Host a tourney', back, status: [crowns(house.crowns), el('span', { text: `For week ${day}` })],
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side ht-plan' }, view, figures, el('p', { class: 'kn-soft', text: `${FAME[hosting.fame]}. One of your knights can enter, and what they win stays in the house.` })), choices), ...past(game)],
+      left: openTable(game).length?[button('The Open Table',patron).node]:[],
       right: [send.node],
     }));
     draw();
@@ -115,6 +147,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       title: textOf(offer).title, back, status: [el('span', { text: today ? 'Today' : `Week ${booked.week}` })],
       body: [el('div', { class: 'ht' }, picture(game, today ? f.crowd : 0, booked.extra), el('div', { class: 'ht-count' },
         el('h2', { text: today ? 'They are at the gate' : `Everything is ready for week ${booked.week}` }), el('p', { text: textOf(offer).pitch }),
+        ...(booked.table?[el('p',{text:`Your share ${f.cost} crowns · your liege ${sponsorPays(booked)} · free gate`})]:[]),
         ...(offer.twist ? [el('p', { text: TWISTS[offer.twist].rule })] : []),
         sums(['Coming', `about ${f.crowd}`], ['First prize', crowns(offer.hosted!.prizes[0]!.crowns)], ['To look at', EXTRA_TEXT[booked.extra].label]),
         ...(today ? atTheFront(game) : []), el('p', { class: 'kn-soft', text: today ? 'Send one of your own in, or just stand at the front and wave.' : 'It is on the calendar. Keep somebody fit for it.' })))],
@@ -129,7 +162,9 @@ export function open(desk: Desk<Game>): OpenScreen {
       title: h.title, back, status: [stars(h.stars)],
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side' }, picture(game, h.crowd, h.mishap ? 'none' : h.extra),
         el('div', { class: 'kh-who' }, face(withReaction(c, 'victory'), c.house, 56), el('div', {}, el('h3', { text: `${c.name} won it` }), el('p', { class: 'kn-soft', text: c.mine ? 'One of yours. You looked very surprised.' : 'And told everyone on the way home how generous you are.' })))),
-      el('div', { class: 'ht-count' }, el('h2', { text: VERDICTS[h.stars - 1]! }), h.mishap ? toned('bad', extra.badly) : el('p', { text: extra.well }), ...atTheFront(game),
+      el('div', { class: 'ht-count' }, el('h2', { text: VERDICTS[h.stars - 1]! }), h.mishap ? toned('bad', extra.badly) : el('p', { text: extra.well }),
+        ...(h.table?[el('p',{text:homeWord(h,h.mishap)}),el('small',{text:`Your liege covered ${sponsorPays(h)} crowns. ${tale(h.table)}`})]:[]),
+        ...atTheFront(game),
         sums(['Came through the gate', String(h.crowd)], ['Gate money', crowns(h.gateMoney)], ...(h.stall ? [['Pies', crowns(h.stall)] as const] : []), ...(h.won ? [['Won by your own knight', crowns(h.won)] as const] : []),
           ...(h.damage ? [['Damage', change(-h.damage, 'crowns')] as const] : []), ['What it cost you', crowns(h.cost)], ['All told', change(net, 'crowns')], ['For holding it', change(h.renown, 'renown')]),
         to === from ? el('p', { text: `Your tourney: ${FAME[to]!.toLowerCase()}, as before.` }) : toned(to > from ? 'good' : 'bad', `Your tourney is now: ${FAME[to]!.toLowerCase()}. ${to > from ? 'More will come next time.' : 'Fewer will come next time.'}`))), ...past(game, h)],
@@ -145,6 +180,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (hosting.booked) waiting();
     else if (last?.season === house.season) count(last);
     else if (why) shut(why);
+    else if (openTable(desk.game()).length) patron();
     else planning();
   }
   show();
