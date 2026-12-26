@@ -9,6 +9,7 @@ import { SEASON, wageBill } from '../../house';
 import { trait } from '../../people';
 import { firstLead, leadStory, SCHOOL, STUD, TRACKS, type Page } from '../../stud';
 import { toned } from '../parts';
+import { firstAim } from './plan';
 import { compareView, guestBook } from './planner';
 import { birth, card, choose, cut, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, title, today, type Book } from './parts';
 
@@ -50,7 +51,15 @@ export function pairView(b: Book): HTMLElement[] {
   const quote = p ? paper(div('row sb-space',label('Your foal'),tag(`${fee} crowns`)),title(p.name),soft(birth(p)),portrait(b,p),pedigree(g,p),soft(pregnancy),...(suited.length?[soft('Extra trust · '+suited.join(', '))]:[]))
     : why?.includes('your own') ? paper(label('Terms of the visit'),title('One of ours'),text(why))
     : paper(label('Family warning'),title('Too close'),text('Choose another parent. Direct ancestors, siblings and cousins are excluded.'),soft('A guest can open up a new line.'));
-  const pay = () => b.act(bookCover(b.desk.game(),dam.page.id,sire.page.id),`${p?.name} is in the book.`,{ tab:'foal' });
+  const aim=h.aim, planned=g.house.knights.find(k=>k.id===aim?.rider);
+  const note=aim && planned ? `${planned.name} · ${SCHOOL[aim.track].cue}` : undefined;
+  const keepNote=card(label('Note to the keeper · optional'),
+    choose('Planned knight',aim?.rider??'',[{id:'',text:'Decide in spring'},...g.house.knights.map(k=>({id:k.id,text:k.name}))],
+      rider=>b.show({aim:rider?{rider,track:aim?.track??p?.gift??h.track}:undefined})),
+    ...(aim?[choose('First lesson',aim.track,TRACKS.map(t=>({id:t,text:SCHOOL[t].name+' · '+SCHOOL[t].cue})),
+      track=>b.show({aim:{...aim,track:TRACKS.find(t=>t===track)!}}))]:[]),
+    soft('A reminder for the first lead and groundwork. You can still choose someone else. No duty or lesson is booked.'));
+  const pay = () => b.act(bookCover(b.desk.game(),dam.page.id,sire.page.id,aim),`${p?.name} is in the book.`,{ tab:'foal',aim:undefined,...aim });
   if (!h.sure && !g.stud.plan && !g.brings.foal && coveringTime(g)) b.foot.append(press('Compare',()=>b.show({compare:true},true)));
   if (g.stud.plan || g.brings.foal) b.foot.append(press('To the yard',()=>b.show({tab:'foal'},true),null,true));
   else if (why) b.foot.append(press('Book a foal',()=>{},why.includes('related')?'Too close':why.includes('your own')?'Need a house horse':why));
@@ -60,6 +69,7 @@ export function pairView(b: Book): HTMLElement[] {
   if (h.sure && !why) return [
     paper(label('Review the booking'),title(`${dam.page.name} × ${sire.page.name}`),text(`${price}. ${fee} crowns in all.`),
       toned(wages && left<2*wages?'mixed':'good',`${left} crowns left · ${wages} in weekly wages${wages && left<wages?' · short of one week':wages && left<2*wages?' · less than two weeks in hand':''}`),
+      ...(note?[text(`Keeper’s note · ${note}. Both choices can change in spring.`)]:[]),
       text(terms || 'Both parents are visitors or at grass. Your riding horses stay available.'),
       text(`The yard is reserved for ${p?.name} until adulthood. The pairing is final.`)),
     div('grid',candidate(b,mares,dam,true),candidate(b,sires,sire,false),quote),
@@ -67,6 +77,7 @@ export function pairView(b: Book): HTMLElement[] {
   return [
     div('grid',candidate(b,mares,dam,true),candidate(b,sires,sire,false),quote),
     div('banner',el('strong',{text:price}),div('desc',why?toned('mixed',why):text(terms || 'Guests and retirees leave the stable free to ride.'))),
+    ...(!why && p ? [keepNote] : []),
     guestBook(b),
     card(label('Reading the book'),text('★ is the family gift. One parent lends the gift, the other the habit. The foal takes a coat and build from one parent.'),
       soft('Ratings run from one to five. Lessons, upgrades and titles stay with the parent. This is the foal you will get. No second draw.'),
@@ -108,6 +119,9 @@ export function nurseryView(b: Book): HTMLElement[] {
     text(roomForFoal(g)?'Keep one free at year’s end.':'No rush. The keeper waits until a stall opens.'),
     soft(p.parents?'House foal. Safe even if Bess moves away.':'Bess’s foal. Keep her settled until the handover.'),
     ...(stage==='booked'?[soft(`${plan!.fee} crowns paid · season ${Math.ceil(plan!.due/SEASON.weeks)} foal`)]:[cut(),christen(b,p)]));
+  const note=firstAim(p);
+  if(note) details.append(cut(),label('Keeper’s note'),text(note),
+    soft(g.house.knights.some(k=>k.id===p.aim?.rider)?'You can still change the rider or exercise.':'That knight has left. Choose a new rider.'));
   if(stage!=='booked') subject.append(press('Visit paddock',()=>{b.desk.home('foal'); b.desk.say(`Tap ${p.name} to return to the yard.`);}));
   let action: HTMLElement;
   if (stage==='booked') {

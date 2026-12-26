@@ -12,6 +12,7 @@ import { toned } from '../parts';
 import { plural } from '../words';
 import { pedigree } from './nursery';
 import { orchardName, pieNotice } from '../../game/pieStall';
+import { firstAim } from './plan';
 import { date, honours, resultsView } from './results';
 import { guestBook } from './planner';
 import { birth, card, choose, cut, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, tiny, title, today, who, type Book } from './parts';
@@ -95,7 +96,7 @@ export function stableView(b: Book): HTMLElement[] {
 export function bestRider(g: Game,id: string,track: Track): string {
   const p = papers(g,id), t = thingIn(g.armoury,id);
   if (!p || !isHorse(t)) return g.house.knights[0]!.id;
-  const taught = p.lessons.slice(-1)[0]?.rider ?? p.foster?.id;
+  const taught = p.lessons.slice(-1)[0]?.rider ?? p.foster?.id ?? p.aim?.rider;
   if (taught && g.house.knights.some(k=>k.id===taught) && riderAt(g.house,taught).at==='home') return taught;
   const value = (k: Game['house']['knights'][number])=>fitFor(p,track,k.stats,knowsRider(t,k.id)).edge;
   return [...g.house.knights].sort((a,b)=>value(b)-value(a))[0]!.id;
@@ -143,7 +144,8 @@ export function linesView(b: Book): HTMLElement[] {
     p.best ? text(`${p.cups?'First win':'Debut'} · ${p.best.title} with ${p.best.rider} · ${date(p.best.turn)}`) : soft('No tournament recorded.'),
     soft(`${plural(family?.descendants.length ?? 0,'descendant')}. ${plural(family?.wins ?? 0,'win')} in ${plural(family?.starts ?? 0,'start')} including this horse.`),
     ...(family?.giftLine.length?[cut(),label(`How ${SCHOOL[p.gift].name} passed down`),text([...family.giftLine].reverse().concat(p).map(k=>k.name).join(' → '))]:[]));
-  const school = card(label('Life in the yard'),text(leadStory(p) ?? 'No handler on record.'),
+  const intention=firstAim(p);
+  const school = card(label('Life in the yard'),...(intention?[text(intention)]:[]),text(leadStory(p) ?? 'No handler on record.'),
     ...(p.pad?[text(`${p.pad.name} fitted a wool pad from ${p.pad.maker} · ${date(p.pad.turn)}`)]:[]),
     ...(p.ground?[text(`Groundwork · ${SCHOOL[p.ground].ground}`)]:[]),
     ...(p.focus?[text(`Active · ${SCHOOL[p.focus].cue}`),...p.lessons.map(l=>soft(`${date(l.turn)} · ${l.name} taught ${SCHOOL[l.track].class}`))]:[soft('No lessons yet.')]));

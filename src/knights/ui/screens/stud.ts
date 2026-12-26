@@ -4,6 +4,7 @@ import { el } from '../../../ui/dom';
 import { bids } from '../../game/buyers';
 import { isHorse, thingIn } from '../../armoury';
 import { coveringTime, papers, partnerFor, practiceRide, type Desk, type Game, type OpenScreen } from '../../game';
+import { beforeBirth, yardPreference } from '../stud/plan';
 import { watchFilm } from '../stud/film';
 import { openJoust } from '../../joust';
 import { SCHOOL, type Track } from '../../stud';
@@ -30,7 +31,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
   const newest = [...g.armoury.things.filter(isHorse)].reverse().find(t=>papers(g,t.id)?.born);
   const horse = find ?? newest?.id ?? g.armoury.things.find(isHorse)?.id ?? '';
   const p = papers(g,horse), track = p?.focus ?? p?.gift ?? 'pace';
-  const preset=about?.startsWith('breed|')?partnerFor(g,about.slice(6)):undefined;
+  const preset=about?.startsWith('breed|')?partnerFor(g,about.slice(6)):beforeBirth(g,about);
   const tab = at?'lines':preset ? 'pair' : TABS.find(t=>t.id===about)?.id ?? (find?'school':g.brings.foal || g.stud.plan?'foal':coveringTime(g)?'pair':'school');
   let playing: {close():void} | undefined;
   const practice = el('div',{ class:'kh-fill sb-practice' });
@@ -66,7 +67,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
       node.hidden=true;root.append(practice);
       playing=watchFilm(practice,page,skill,leaveTrial);
     },
-    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:at ?? horse,results,dam:'',sire:'',sure:false,...preset },
+    here:{ tab,horse,rider:bestRider(g,horse,track),track,line:at ?? horse,results,dam:'',sire:'',sure:false,...preset,...(tab==='foal'?yardPreference(g):{}) },
     show(change,top=false) {
       b.here = { ...b.here, sure:false,dealing:false, ...(change.tab?{compare:false,results:false}:{}), ...change };
       draw();
@@ -80,7 +81,7 @@ export function open(desk: Desk<Game>,about?: string): OpenScreen {
       desk.say(said);
     },
   };
-  const nav = picker<Tab>('Stud book pages',TABS,key=>b.show({tab:key},true));
+  const nav = picker<Tab>('Stud book pages',TABS,key=>b.show({tab:key,...(key==='foal'?yardPreference(desk.game()):{})},true));
   nav.node.classList.add('sb-tabs');
   const node = screen({ title:'Stud book',back:{ name:'Back to the armoury',go:()=>desk.go('armoury',b.here.horse) },
     status:[money],body:[body],left:[nav.node],right:[foot] });

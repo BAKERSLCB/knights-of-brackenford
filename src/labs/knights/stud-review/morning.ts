@@ -33,7 +33,7 @@ function confirm(title:string,words:string,label:string,next:()=>void) {
   const d=pop(title,[para(words)],[action('Back',()=>d.close()),action(label,()=>{d.close();next();},'gold')]);
 }
 
-function run(id:Story,desk:Desk<Game>) {
+function run(id:Story,desk:Desk<Game>,suggestion?:string) {
   const panel=box('bar'), screens=guide(id,desk.game());
   main.replaceChildren(panel,box('flip','Turn your phone sideways for the village and the lists.'));
   document.documentElement.style.overflow='hidden';
@@ -103,7 +103,11 @@ function run(id:Story,desk:Desk<Game>) {
   };
   const change=desk.set;
   desk.set=next=>{change(next); if(timer) cancelAnimationFrame(timer);timer=requestAnimationFrame(render);};
-  if (screens.screen!=='village') desk.go(screens.screen,screens.about);
+  const landing=desk.game();
+  // A shared forecast may preselect the first visit. An existing booking or later week always wins.
+  const showPair=suggestion && id==='tour' && turnOf(landing.house)===10 &&
+    !landing.stud.plan && !landing.brings.foal && !landing.competitions.running;
+  if (screens.screen!=='village') desk.go(screens.screen,showPair?'pair?'+suggestion:screens.about);
   const observer=new MutationObserver(()=>{
     if (!panel.isConnected) {observer.disconnect();return;}
     const trial=!!host.querySelector('.sb-practice');
@@ -113,7 +117,7 @@ function run(id:Story,desk:Desk<Game>) {
   render();
 }
 
-async function start(id:Story,name?:string) {
+async function start(id:Story,name?:string,suggestion?:string) {
   if(pending) return;
   pending=true; error.textContent='';
   try {
@@ -123,13 +127,13 @@ async function start(id:Story,name?:string) {
     if (fresh) {
       const result=await saves.start(1,saveOf(fresh));
       if(!result.ok) throw Error(result.message);
-      run(id,openGame(host,result.house,fresh,menu));
+      run(id,openGame(host,result.house,fresh,menu),suggestion);
     } else {
       const result=await saves.open(1);
       if(!result.ok) throw Error(result.message);
       const g=gameFrom(result.sections);
       if (!g) {result.house.close();throw Error('The save would not open.');}
-      run(id,openGame(host,result.house,g,menu));
+      run(id,openGame(host,result.house,g,menu),suggestion);
     }
   } catch(e) {
     error.textContent=e instanceof Error?e.message:'The game could not start.';
@@ -209,9 +213,10 @@ document.head.append(el('style',{text:GAME_CSS}));
 menu();
 
 // A local play guide can open a specific story. Only accept a known id. Opening a link never resets a save.
-const jump=STORIES.find(s=>'#'+s.id===location.hash);
+const [slug,suggestion]=location.hash.split('?');
+const jump=STORIES.find(s=>'#'+s.id===slug);
 if(jump) {
   try {history.replaceState(null,'',location.href.split('#')[0]!);} catch { /* Some local files have no writable history. */ }
   if(jump.id==='career' && shelf(jump.id).list()[0]?.status==='empty') freshHouse();
-  else void start(jump.id);
+  else void start(jump.id,undefined,suggestion);
 }

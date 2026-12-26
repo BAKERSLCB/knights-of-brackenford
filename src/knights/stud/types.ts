@@ -9,6 +9,7 @@ export const TRACKS = ['pace', 'balance', 'nerve'] as const;
 export type Track = (typeof TRACKS)[number];
 export type Sex = 'mare' | 'stallion';
 export type Scores = Readonly<Record<Track, number>>;
+export interface Aim { rider: string; track: Track }
 export interface Schooling { track: Track; turn: number; rider: string; name: string }
 export interface Invitation {
   house: HouseId;
@@ -68,6 +69,8 @@ export interface Page {
   born?: number;
   foaledAs?: string;
   /** Early handling and one season of work before the saddle. */
+  /** The idea at booking. Never a duty, an equipment promise or an earned lesson. */
+  aim?: Aim & { name: string };
   foster?: { id: string; name: string; trait?: string };
   ground?: Track;
   pad?: {id:string; name:string; maker:string; turn:number};

@@ -2,7 +2,7 @@
 import { ARMOURY_TUNING, horseLegs, isHorse, thingIn, whyNotUse, type HorseThing } from '../armoury';
 import { BRINGS } from '../families';
 import { knightIn, note, SEASON, spend, turnOf, WAGES } from '../house';
-import { checkBook, cross, filed, firstLead, fitFor, founder, guests, invitations, related, STUD as T, TRACKS, visitors, type Page, type Sex, type Track } from '../stud';
+import { checkBook, cross, filed, firstLead, fitFor, founder, guests, invitations, related, STUD as T, TRACKS, visitors, type Aim, type Page, type Sex, type Track } from '../stud';
 import { questDef } from '../quests';
 import { bids } from './buyers';
 import { helps } from './brings';
@@ -116,9 +116,12 @@ export function coverQuote(g: Game, dam: string, sire: string): Quote {
   return { due, fee, why, foal };
 }
 
-export function bookCover(g: Game, dam: string, sire: string): YardAction {
-  const { why, foal, fee, due } = coverQuote(g,dam,sire);
-  if (why || !foal) return { ok: false, message: why ?? 'No pairing available' };
+export function bookCover(g: Game, dam: string, sire: string, aim?: Aim): YardAction {
+  const { why, foal:forecast, fee, due } = coverQuote(g,dam,sire);
+  if (why || !forecast) return { ok: false, message: why ?? 'No pairing available' };
+  const k=aim && knightIn(g.house,aim.rider);
+  if(aim && (!k || !TRACKS.includes(aim.track)))return {ok:false,message:'Choose a house knight and one lesson for the keeper’s note'};
+  const foal=aim && k ? {...forecast,aim:{rider:k.id,name:k.name,track:aim.track}} : forecast;
   const guest=rivalVisits(g).find(c=>c.page.id===dam || c.page.id===sire);
   const a = papers(g,dam)!, b = papers(g,sire)!, text = `${a.name} and ${b.name} · foal due at the end of week ${BRINGS.harrow.week}`;
   const paid = spend(g.house,fee,text);

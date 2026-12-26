@@ -7,7 +7,7 @@ import { COAT_KIND, HABITS, thingIn, type Step } from '../../armoury';
 import { asSeen, type Desk, type Game, type YardAction } from '../../game';
 import { whereabouts, type HouseKnight } from '../../house';
 import { toCanvas } from '../../joust/canvas';
-import { SCHOOL, TRACKS, type Page, type Track } from '../../stud';
+import { SCHOOL, TRACKS, type Aim, type Page, type Track } from '../../stud';
 import { face } from '../faces';
 import { isCalm } from '../motion';
 import { button } from '../parts';
@@ -22,6 +22,7 @@ export interface Place {
   track: Track;
   line: string;
   sure: boolean;
+  aim?: Aim | undefined;
   compare?: boolean;
   results?: boolean;
   dealing?: boolean;

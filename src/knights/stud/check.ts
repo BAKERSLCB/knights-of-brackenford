@@ -45,6 +45,8 @@ export function isPage(v: unknown): v is Page {
   if(v.reins!==undefined && (!Array.isArray(v.reins)||!v.reins.every(text)||new Set(v.reins).size!==v.reins.length)) return false;
   if (v.born !== undefined && !count(v.born)) return false;
   if (v.foaledAs !== undefined && !text(v.foaledAs)) return false;
+  if (v.aim !== undefined && (!parents || !v.born || !record(v.aim) || !text(v.aim.rider) ||
+      !text(v.aim.name) || !track(v.aim.track))) return false;
   if (foster !== undefined && !(record(foster) && text(foster.id) && text(foster.name)
     && (foster.trait === undefined || text(foster.trait) && understands(v.habit as HabitId,foster.trait)))) return false;
   if (v.pad!==undefined && (!record(v.pad)||!text(v.pad.id)||!text(v.pad.name)||!text(v.pad.maker)||!count(v.pad.turn)||!count(v.born)||v.pad.turn<v.born)) return false;

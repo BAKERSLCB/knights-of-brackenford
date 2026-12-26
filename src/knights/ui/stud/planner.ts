@@ -28,9 +28,9 @@ export function compareView(b:Book) {
   const ideas=suggestPairs(g,k.id,track);
   const filters=paper(label('Choose a rider'),riderPicker(b,k,`${lesson.trait} ${k.stats[lesson.stat]}`),
     label('Plan for a call'),choose('Planned call',track,TRACKS.map(id=>({id,text:SCHOOL[id].name+' · '+SCHOOL[id].cue})),id=>b.show({track:id as Track})),
-    soft('Compare the first lesson at today’s skill, before groundwork and trust. It still needs teaching.'));
+    soft('Compare the first lesson at today’s skill, before groundwork and trust. Picking a pair adds an editable note for the keeper.'));
   const list=card(label('Tap to inspect a pair'),...ideas.map(i=>tile(false,
-    ()=>b.show({compare:false,dam:i.dam.id,sire:i.sire.id},true),
+    ()=>b.show({compare:false,dam:i.dam.id,sire:i.sire.id,aim:{rider:k.id,track}},true),
     b.stall(i.foal),div('stack',el('strong',{text:i.why}),el('span',{text:`${i.dam.name} × ${i.sire.name} · ${i.fee} crowns`}),
       el('small',{text:rideWords({horse:i.foal.id,name:i.foal.name,track,edge:i.edge})}),
       el('small',{text:`${i.trust} steps if led by ${k.name} · ${i.away===0?'all mounts free':i.away===1?'one mount away':'two mounts away'}`})))));
