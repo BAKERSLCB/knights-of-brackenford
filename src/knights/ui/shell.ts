@@ -16,7 +16,7 @@ const GRUDGE = makeRecruit(4021, { order: 'Commander' });
 /** A line stays up at least this long, so the tap that brought it doesn't take it away. */
 const HEARD_MS = 900, SAY_MS = 4200;
 
-export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left: () => void): void {
+export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left: () => void): Desk<Game> {
   let game = first, up: { id: string; view: OpenScreen } | null = null, asked = 0, closed = false, leaving = false, raf = 0, last = performance.now(), saying = 0, heardAt = 0;
   const over = el('div', { class: 'kh-over' }), said = el('div', { class: 'kh-say', attrs: { role: 'status', 'aria-live': 'polite' } });
   const steward = el('div', { class: 'kn kh-steward', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -105,4 +105,5 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   };
   raf = requestAnimationFrame(loop);
   desk.tell('village');
+  return desk;
 }

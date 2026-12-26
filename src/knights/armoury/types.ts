@@ -43,6 +43,8 @@ export interface HorseSelf {
   since: number;
   /** Ask `habitOf`, which knows what to say when this is missing. */
   habit?: HabitId;
+  /** A named foal keeps its original working lifespan. */
+  foaledAs?: string;
   /** How tired it is, as a number nobody is shown. Ask `horseLegs` for the word. */
   tired?: number;
   /** Events with each rider, by id. Ask `knowsRider`. */
@@ -75,7 +77,7 @@ export interface Thing<S extends ThingSlot = ThingSlot> {
   /** You told the smith to start with this one. */
   first?: true;
   /** Not here, and usable again from this turn. */
-  away?: { why: 'mending' | 'upgrading' | 'lame' | 'lent'; until: number };
+  away?: { why: 'mending' | 'upgrading' | 'lame' | 'lent' | 'brood' | 'schooling'; until: number };
   /** The last turn it went to an event. */
   used?: number;
   /** The latest few, oldest first. */

@@ -1,0 +1,42 @@
+// A horse keeps a single page, even after leaving the stable. Parents point at pages, never names.
+import type { Coat } from '../../art/knights/roster';
+import type { HabitId } from '../armoury/horseWords';
+
+export const TRACKS = ['pace', 'balance', 'nerve'] as const;
+export type Track = (typeof TRACKS)[number];
+export type Sex = 'mare' | 'stallion';
+export type Scores = Readonly<Record<Track, number>>;
+export interface Schooling { track: Track; turn: number; rider: string; name: string }
+export interface Page {
+  id: string;
+  name: string;
+  coat: Coat;
+  habit: HabitId;
+  sex: Sex;
+  /** Born with these, never changed by a lesson. */
+  ability: Scores;
+  gift: Track;
+  /** Parents are always dam first. */
+  parents?: readonly [string, string];
+  giftFrom?: string;
+  born?: number;
+  foaledAs?: string;
+  /** Early handling and one season of work before the saddle. */
+  foster?: { id: string; name: string };
+  ground?: Track;
+  lessons: readonly Schooling[];
+  focus?: Track;
+  starts: number;
+  cups: number;
+  /** Rider and event are kept as they were on the day. */
+  best?: { turn: number; rider: string; title: string };
+}
+export interface Booking {
+  due: number;
+  fee: number;
+  foal: Page;
+}
+export interface Stud {
+  pages: readonly Page[];
+  plan: Booking | null;
+}

@@ -5,6 +5,7 @@ import { dressed as patterned } from '../../../art/knights/arms';
 import { el, hintScroll } from '../../../ui/dom';
 import { ARMOURY_TUNING as T, dealerBack, FOR_SALE, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Step, type Thing, type ThingSlot } from '../../armoury';
 import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
+import { founder, SCHOOL } from '../../stud';
 import { BRINGS_WORDS } from '../../families';
 import { SEASON, turnOf } from '../../house';
 import { toCanvas } from '../../joust/canvas';
@@ -138,6 +139,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     card.replaceChildren(
       top(artOf(t), nameOf(t), ...(t.horse ? [el('small', { text: text.name })] : []), steps(t.step)),
       ...(s ? [toned('bad', `${s}.`)] : tired(t) ? [toned('bad', 'Tired. A week at home will do it good.')] : []), ...(t.horse ? [lifeOf(t.horse, turn)] : []), el('p', { text: text.about }),
+      ...(t.horse ? [button('School & bloodline', () => desk.go('stud',t.id)).node] : []),
       ...(knows.length ? [toned('good', `Knows ${list(knows)}.`)] : []),
       ...(who.length ? [el('p', { class: 'kn-soft', text: t.horse ? `${list(who)} usually rides this one.` : `${list(who)} usually takes it out.` })] : []),
       ...(broken && !whyNotMend(game, t) ? [el('p', { class: 'kn-soft', text: 'The smith starts with whatever was used last. Mend this now to put it first.' })] : []),
@@ -190,6 +192,8 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     shelves.replaceChildren(shelf('Horse dealer', last ? 'Leaves at the end of this week' : 'Here next week too', el('div', { class: 'ar-stalls' }, ...horses.map((h) => spot(h.id, stallOf({ coat: h.horse.coat, step: 0 }), h.horse.name, [kindText('horse', h.kind).name, crowns(h.crowns)], 'ar-stall')))));
     card.replaceChildren(top(thingArt('horse', it.horse.coat, 0), it.horse.name, el('small', { text: `${text.name}, ${it.horse.coat}` }), crowns(it.crowns)), lifeOf(it.horse, turn), el('p', { text: text.about }),
       el('p', { class: 'kn-soft', text: `Eats ${T.eats} crowns a week. With stables, ${T.upgrade.horse * T.upgrade.share[0]} trains a horse to Fine, and ${T.upgrade.horse * T.upgrade.share[1]} more to Master.` }));
+    const pageAtDealer = founder(it.id,it.horse);
+    card.append(el('p',{ text: `${pageAtDealer.sex} · ${SCHOOL[pageAtDealer.gift].name} gift. Pace ${pageAtDealer.ability.pace} · Balance ${pageAtDealer.ability.balance} · Nerve ${pageAtDealer.ability.nerve}` }));
     const go = button(`Buy ${it.horse.name}`, () => { const done = buyHorse(desk.game(), it.id); if (done.ok) { page = 'yours'; shown.yours = done.game.armoury.things[done.game.armoury.things.length - 1]!.id; } act(done, `${it.horse.name} has moved in, and has eaten the welcome sign.`); }, { kind: 'main', note: `${it.crowns} crowns` });
     go.block(whyNotBuy(game, 'horse', it.crowns)); right.append(go.node);
   }
@@ -208,7 +212,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     if (p === 'dealer') { desk.keep(seeDealer(desk.game())); if (atDealer(desk.game())) desk.tell('dealer'); }
     draw(); for (const n of [shelves.closest('.kn-body'), card]) if (n) n.scrollTop = 0;
   }
-  const node = screen({ title: 'The armoury', back: { name: 'Back to the village', go: () => desk.home() }, status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node], right: [right] });
+  const node = screen({ title: 'The armoury', back: { name: 'Back to the village', go: () => desk.home() }, status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node, button('Stud book', () => desk.go('stud')).node], right: [right] });
   hintScroll(card); turnTo(page);
   const clock = isCalm() ? 0 : window.setInterval(paint, FRAME_MS);
   return { node, changed: draw, close: () => clearInterval(clock) };

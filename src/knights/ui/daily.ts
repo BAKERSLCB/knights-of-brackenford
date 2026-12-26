@@ -175,7 +175,7 @@ export class Daily {
       if (image) out.push({ id: `${id}/pet`, ...pet!, image, mute: true });
     }
     for (const [id, plot] of this.homes) if (plot) out.push(...this.beasts(id, plot, ms));
-    const { foal } = this, bess = this.homes.get('harrow');
+    const { foal } = this, bess = this.homes.get('harrow') ?? this.homes.get('hobb');
     if (foal && bess) { const r = roam(ms + 900, 77, 0.9, 2600), f = r.dashing ? Math.floor(ms / 70) % 8 : frameAt('idle', ms); out.push({ id: 'harrow/foal', gx: PLOTS[bess].gx + 2.6 + r.dx * 0.6, gy: PLOTS[bess].gy + 2.9 + r.dy * 0.4, right: r.right, image: once(`foal/${foal}/${r.dashing}/${f}`, () => reduce(standing(horseFrame(foal, r.dashing ? 'walk' : 'idle', f), 'mounted'), 2)), shadow: 6, mute: true }); }
     this.old.forEach((o, i) => out.push(this.teacher(o, i, ms)));
     this.shown = { ms, guests: out };

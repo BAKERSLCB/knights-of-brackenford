@@ -1,4 +1,5 @@
 // src/knights/tourney/types.ts — the shapes the competitions work in. Plain data only, so a save can hold it.
+import type { RideCard } from '../stud/riding';
 import type { StyleId } from '../rivals/styles';
 import type { Kit, Piece, Slot } from '../../match/joust';
 import type { HouseId } from '../../art/knights/palette';
@@ -32,6 +33,8 @@ export interface Entrant {
   kit?: Kit;
   /** The one other thing they packed, to swap in between two jousts. */
   spare?: Spare;
+  /** Frozen at the rolls. The spare's trick only counts when they get on it. */
+  trained?: readonly RideCard[];
 }
 /** One thing out of a kit, on its own. */
 export interface Spare { slot: Slot; piece: Piece }

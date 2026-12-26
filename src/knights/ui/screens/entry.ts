@@ -1,7 +1,7 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, entryFromYard, feeFor, finishedIn, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
 import { BRINGS_WORDS } from '../../families';
 import { turnOf, type HouseKnight } from '../../house';
@@ -36,12 +36,13 @@ function other(r: Rider): HTMLElement {
 }
 
 export function open(desk: Desk<Game>, about = ''): OpenScreen {
-  const start = desk.game(), offer = offerIn(start, about);
+  const [event,rider,horse] = about.split('|'), start = desk.game(), offer = offerIn(start,event!);
   if (!offer || finishedIn(start, offer.id)) throw new Error(`Nothing to enter called ${about}`);
   const { house } = start, { title, pitch } = textOf(offer), seats = seatsFor(start, offer), [, most] = seats, fee = feeFor(start, offer), decree = decreeNow(start);
   const { shape, sport = 'joust' } = numbersOf(offer), onHorse = sport === 'joust';
   const dresses = wantsGear(offer) && armouryOpen(start), root = el('div', { class: 'kh-fill' });
-  let picked = firstPick(start, offer), closed = false, asked: Asked = {};
+  const yard = horse && rider ? entryFromYard(start,horse,rider,event) : null;
+  let picked = yard ? [yard.rider] : firstPick(start, offer), closed = false, asked: Asked = yard?.asked ?? {};
 
   const enter = (): void => {
     const done = enterCompetition(desk.game(), offer.id, picked, asked);

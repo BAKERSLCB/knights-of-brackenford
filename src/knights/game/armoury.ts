@@ -5,6 +5,7 @@ import type { Kit } from '../../match/joust';
 import { afterEvent, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
 import { change, turnOf } from '../house';
 import { isPassing, numbersOf, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
+import { collectStarts, rideCard } from './riding';
 import { horseWeek } from './horses';
 import { minded } from './minds';
 import { theirThings } from './rivalGear';
@@ -31,7 +32,11 @@ export const setsFor = (game: Pick<Game, 'armoury' | 'house'>, ids: readonly str
 export function geared(game: Game, offer: Offer, riders: readonly Entrant[], asked?: Asked): Entrant[] {
   if (!wantsGear(offer)) return [...riders];
   const sets = setsFor(game, riders.map((r) => r.id), asked, packsSpares(offer));
-  return riders.map((r) => { const spare = spareOf(game.armoury, sets[r.id], r.id); return { ...r, kit: kitOf(game.armoury, sets[r.id], r.id), ...(spare ? { spare } : {}) }; });
+  return riders.map((r) => {
+    const spare = spareOf(game.armoury, sets[r.id], r.id), kit = kitOf(game.armoury, sets[r.id], r.id);
+    const trained = [kit.horse?.id, spare?.slot === 'horse' ? spare.piece.id : undefined].flatMap(id => rideCard(game,id,r) ?? []);
+    return { ...r, kit, ...(spare ? { spare } : {}), ...(trained.length ? { trained } : {}) };
+  });
 }
 /** They have entered, so what they are wearing has gone with them. */
 export function sentOut(game: Game, offer: Offer, ids: readonly string[], asked: Asked = {}): Game {
@@ -61,7 +66,7 @@ function nowSeen(game: Game, c: Competition): Readonly<Record<string, Seen>> {
 export function settleGear(game: Game, c: Competition, { finishes }: Pick<CompetitionResult, 'finishes'>): { game: Game; bill: Bill } {
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
-  return { bill, game: { ...game, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
+  return { bill, game: { ...game, stud: collectStarts(game,armoury), armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
 }
 
 export const armoury: System<Game, 'armoury'> = {

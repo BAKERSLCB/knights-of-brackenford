@@ -90,6 +90,8 @@ export const JOUST_CSS = `
 .jl-face-of b { font: 400 23px/20px "Jersey 10", "Inter", sans-serif; }
 .jl-face-of i { margin-left: 6px; font: 500 12px/14px "Inter", system-ui, sans-serif; color: var(--gold); }
 .jl-face-of small { font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+.jl button.jl-call.jl-schooled { position: relative; box-shadow: inset 0 0 0 2px var(--gold); }
+.jl button.jl-call.jl-schooled::before { content: '★'; position: absolute; left: 0; top: -.65em; padding: 0 .27em; border-radius: 50%; background: var(--gold); color: #2a1c10; font-size: 1rem; line-height: 1.3; }
 .jl button.jl-call:disabled { border-style: dashed; border-color: currentColor; opacity: .6; cursor: default; }
 .jl .jl-gain { color: #a5e08a; } .jl .jl-risk { color: #ffb59b; }
 

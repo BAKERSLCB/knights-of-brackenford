@@ -26,6 +26,7 @@ import { isOpen } from './opening';
 import { remember } from './rivals';
 import { afterStranger, strangerFigure } from './stranger';
 import { firstProblem, isRecord, type System } from './system';
+import { isCard } from '../stud';
 import type { Game } from './systems';
 
 /** A finished competition, small enough to keep all season. */
@@ -246,6 +247,7 @@ export function checkCompetitions(v: unknown): string | null {
     [Number.isInteger(v.season), 'no season'], [offers.length > 0 && offers.every(known), 'no calendar, or something unknown on it'],
     [Array.isArray(v.ridden) && Array.isArray(v.finished), 'no results'],
     [v.rivalWays === undefined || (isRecord(v.rivalWays) && Object.values(v.rivalWays).every(isRecord)), 'the rivals\' wins are broken'],
+    [!isRecord(c) || !Array.isArray(c.entrants) || c.entrants.every(e => isRecord(e) && (e.trained === undefined || (Array.isArray(e.trained) && e.trained.length <= 2 && e.trained.every(isCard)))), 'a horse in the lists has bad papers'],
     [c === null || (isRecord(c) && known(c.offer) && ['entrants', 'mine', 'bouts', 'calls'].every((k) => Array.isArray(c[k]))), 'the competition being ridden is broken'],
   );
 }

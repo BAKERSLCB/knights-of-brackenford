@@ -283,7 +283,10 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     if (phase === 'call') CALLS.forEach((c, i) => {
       const b = callButtons[i]!, why = barredBy(match, c) ?? (open().includes(c) ? null : "Doesn't suit the move"), { name: called, gain, risk } = CALL_INFO[c];
       b.disabled = why !== null; b.querySelector('.jl-gain')!.textContent = why ? 'Not now' : gain; b.querySelector('.jl-risk')!.textContent = why ?? risk;
-      b.setAttribute('aria-label', why ? `${called}. Not now: ${why}.` : `${called}. It ${TRUMPS[c]}. ${gain}. ${risk}.`);
+      const schooled = match.riders.left.effects?.find(e => e.id.startsWith('school-') && e.when?.calls?.includes(c));
+      b.classList.toggle('jl-schooled',!!schooled && !why);
+      b.title = schooled?.name ?? '';
+      b.setAttribute('aria-label', why ? `${called}. Not now: ${why}.` : `${called}. It ${TRUMPS[c]}. ${gain}. ${risk}.${schooled ? ' Trained call. ' + schooled.name : ''}`);
     });
     prompt.textContent = `Your call, ${name('left')}`;
     // How far to trust them is there to be seen, so it is only printed for someone who wants words.

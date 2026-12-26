@@ -83,7 +83,7 @@ export function open(desk: Desk<Game>): OpenScreen {
           asked = { id, much }; draw();
           const card = people.querySelector(`[data-family="${id}"]`);
           card?.querySelector<HTMLElement>('.kh-loyal .kn-btn')?.focus({ preventScroll: true }); card?.scrollIntoView({ block: 'nearest' });
-        }), ...whatTheyDo(game, id, (next) => desk.set(next)));
+        }), ...whatTheyDo(game, id, (next) => desk.set(next)), ...(id === 'harrow' ? [button('Stud book', () => desk.go('stud','foal')).node] : []));
     }), ...oldHands(game).map((o) => el('li', { class: 'kn-card', attrs: { 'aria-label': o.title } }, el('div', { class: 'kh-who' }, face(o.figure, o.from ?? game.house.colours, 48), el('div', {}, el('h3', { text: o.title }), el('p', { class: 'kn-soft', text: `${FAMILY_WORDS.lives(o.plot)}.` }))), ...whatTheyTeach(game, o)))));
   }
 

@@ -1,5 +1,7 @@
 // src/knights/game/systems.ts — the one list where a system joins the game. To add one: a field on Game,
 // and a line in SYSTEMS. Its save section, its week and its screens all follow from that line.
+import type { Stud } from '../stud/types';
+import { stud } from './stud';
 import type { Armoury } from '../armoury';
 import type { DutiesState, HouseState, Town } from '../house';
 import type { EstateState } from '../estate';
@@ -57,6 +59,7 @@ export interface Game {
   legs: LegsState;
   /** The horses and gear the house owns. */
   armoury: Armoury;
+  stud: Stud;
   hosting: Hosting;
   crier: CrierState;
   keepsakes: KeepsakesState;
@@ -92,7 +95,7 @@ export interface Game {
 type AnySystem = { [K in Exclude<keyof Game, 'house'>]: System<Game, K> }[Exclude<keyof Game, 'house'>];
 
 /** Steps that share a place in the week run in this order. Mornings run the other way, so the Crier reads what the competitions did before they clear it, and the keep adds to a new season's calendar once there is one. The court's comes after nearly everybody's, so that whoever comes to see you comes about the new week. */
-export const SYSTEMS: readonly AnySystem[] = [memory, court, village, keep, competitions, hosting, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, ageing, contracts, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, brings];
+export const SYSTEMS: readonly AnySystem[] = [memory, court, village, keep, competitions, hosting, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, ageing, contracts, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, brings, stud];
 
 /** Every screen there is. The house's own come first. */
 export const SCREENS: readonly ScreenDef<Game>[] = [...HOUSE_SCREENS, ...SYSTEMS.flatMap((s) => s.screens ?? [])];

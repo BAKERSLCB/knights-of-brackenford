@@ -7,6 +7,7 @@ import { knightIn, turnOf } from '../house';
 import { NEIGHBOURS } from '../neighbours';
 import type { Offer, RivalHouse } from '../tourney';
 import { inTheirGear, packsSpares, setsFor, type Asked } from './armoury';
+import { schoolNote } from './riding';
 import { asSeen } from './hats';
 import { givingText, mindsGiving } from './minds';
 import type { Game } from './systems';
@@ -52,6 +53,7 @@ export function asDressed(game: Game, offer: Offer, ids: readonly string[], aske
 export function notesOn(game: Game, thing: Thing, rider: string): Note[] {
   if (!isHorse(thing)) return thing.found?.by === rider ? [{ tone: 'good', text: `${nameFor(game, rider)} found it` }] : [];
   const { wearing } = game.armoury, name = nameFor(game, rider), notes: Note[] = horseNotes(thing, { id: rider, name }, turnOf(game.house)), hurts = givingText(game, thing, rider), other = Object.keys(wearing).find((id) => id !== rider && wearing[id]!.horse === thing.id);
+  notes.push(...schoolNote(game,thing.id,rider));
   if (hurts) return [...notes, { tone: 'bad', text: hurts }];
   // Knowing them says more than being the usual one.
   if (wearing[rider]?.horse === thing.id) return knowsRider(thing, rider) ? notes : [...notes, { tone: 'good', text: `${name}’s usual horse` }];

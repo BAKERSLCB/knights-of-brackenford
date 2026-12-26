@@ -10,6 +10,7 @@ import { add, COAT_KIND, isHorse, ready, rollHorse, roomFor, type HorseSelf } fr
 import { BRINGS as B, BRINGS_WORDS as W, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
 import { atHome, change, giveXp, knightIn, note, overallOf, SEASON, turnOf, type HouseKnight } from '../house';
 import { WORDS as HOUSE_WORDS } from '../house/words';
+import { filed, isPage, STUD, type Page } from '../stud';
 import { HARVEST } from '../estate';
 import { beside, groundOf, type PlotId } from '../land';
 import { please } from '../liege';
@@ -47,7 +48,7 @@ export interface BringsState {
   /** Whom the Vanes were told to drill, or null for whoever needs it most. */
   drill: string | null;
   /** Bess's foal, until it is in your stable. */
-  foal: { horse: HorseSelf; born: number } | null;
+  foal: { horse: HorseSelf; born: number; page?: Page } | null;
   old: readonly OldHand[];
   /** A rival whose house has done with them, and who is asking about. */
   loose: (Omit<OldHand, 'plot' | 'since'> & { turn: number }) | null;
@@ -182,17 +183,30 @@ export const roomForFoal = (game: Game): boolean => { const { has, most } = room
 /** The foal: born in the spring, and yours at the end of the season, or as soon as there is a stall. */
 function foaling(game: Game, turn: number, last: boolean): Game {
   const { foal } = game.brings, helping = helps(game, 'harrow');
-  if (foal && !settlerIn(game, 'harrow')) return did(set(game, { foal: null }), 'harrow', W.leftWith(foal.horse.name));
+  const booked = !!foal?.page?.parents, plan = game.stud.plan;
+  if (foal && !booked && !settlerIn(game, 'harrow')) return did(set(game, { foal: null }), 'harrow', W.leftWith(foal.horse.name));
   if (!foal) {
+    if (plan) {
+      if (turn < plan.due) return game;
+      const page = plan.foal, { name, coat, habit } = page;
+      const parents = page.parents!.map(id => game.stud.pages.find(p => p.id === id)?.name).join(' and ');
+      const next = set({ ...game, stud: { ...game.stud, plan: null } }, { foal: { horse: { name, coat, habit, since: plan.due }, born: plan.due, page } });
+      return did(mark(next,'foal'), helping ? 'harrow' : 'yard', `${parents} have a ${coat} foal. ${name} has found four legs and is working out the order. Visit the stud book.`, { pop: 'A foal!' });
+    }
     if (!helping || last || game.house.week < B.harrow.week || thisSeason(game, 'foal')) return game;
     const taken = game.armoury.things.flatMap((t) => t.horse?.name ?? []), horse = rollHorse(diceFor(game.house.seed, turn, 'brings:foal'), turn, taken);
     return did(mark(set(game, { foal: { horse, born: turn } }), 'foal'), 'harrow', W.born(horse.name, horse.coat), { pop: 'A foal!' });
   }
-  if (!helping || (!last && seasonAt(foal.born) === game.house.season)) return game;
-  if (!roomForFoal(game)) return thisSeason(game, 'noStall') ? game : did(mark(game, 'noStall'), 'harrow', W.noStall(foal.horse.name));
+  if ((!booked && !helping) || (!last && seasonAt(foal.born) === game.house.season)) return game;
+  const who = booked && !helping ? 'yard' : 'harrow', { name, coat } = foal.horse;
+  if (!roomForFoal(game)) return thisSeason(game, 'noStall') ? game : did(mark(game, 'noStall'), who,
+    booked ? `${name} is ready to ride. The yard will keep the youngster until a stall opens.` : W.noStall(name));
   // It has never been ridden, so its working life starts next week, all of it here.
-  const { armoury } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[foal.horse.coat], horse: { ...foal.horse, since: turn + 1 } });
-  return did({ ...set(game, { foal: null }), armoury }, 'harrow', W.grown(foal.horse.name), { pop: `${foal.horse.name} is yours` });
+  const rider = foal.page?.foster, together = rider && knightIn(game.house,rider.id) ? { [rider.id]: STUD.handling } : undefined;
+  const horse = { ...foal.horse, since: turn + 1, ...(together ? { together } : {}) };
+  const { armoury, thing } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[coat], horse });
+  const stud = foal.page ? { ...game.stud, pages: filed(game.stud.pages,{ ...foal.page, id: thing.id }) } : game.stud;
+  return did({ ...set(game, { foal: null }), armoury, stud }, who, W.grown(name), { pop: `${name} is yours` });
 }
 
 /** The week of the season something happens in, a different one each season. */
@@ -274,7 +288,8 @@ function cutTimber(game: Game): Game {
 
 const isTurn = (v: unknown): boolean => Number.isInteger(v) && (v as number) >= 0;
 const isHand = (v: unknown): boolean => isRecord(v) && ['id', 'name', 'title'].every((k) => typeof v[k] === 'string') && Number.isFinite(v.overall) && (v.from === null || isHouseId(v.from)) && isRecord(v.figure) && isRecord(v.figure.look) && isRecord(v.figure.mount);
-const isFoal = (v: unknown): boolean => v === null || (isRecord(v) && isTurn(v.born) && isRecord(v.horse) && typeof v.horse.name === 'string' && String(v.horse.coat) in COAT_KIND && Number.isInteger(v.horse.since));
+const isFoal = (v: unknown): boolean => v === null || (isRecord(v) && isTurn(v.born) && isRecord(v.horse) && typeof v.horse.name === 'string' && String(v.horse.coat) in COAT_KIND && Number.isInteger(v.horse.since)
+  && (v.page === undefined || (isPage(v.page) && v.page.id === `foal-${v.born}` && v.page.born === v.born && v.page.name === v.horse.name && v.page.coat === v.horse.coat && v.page.habit === v.horse.habit)));
 const isDid = (v: unknown): boolean => isRecord(v) && typeof v.who === 'string' && typeof v.text === 'string' && isTurn(v.turn) && (v.pop === undefined || typeof v.pop === 'string');
 
 export const brings: System<Game, 'brings'> = {

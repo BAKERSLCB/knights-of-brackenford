@@ -5,7 +5,7 @@ export { CART_KINDS, FOOT_KINDS, KIND_TEXT, MATTERED, PART_KINDS, STEP_NAMES, te
 export { checkArmoury } from './check';
 export { dressed, type Dress } from './dress';
 export { FIND_IDS, findEffects, FINDS, isFind, TREASURE_KINDS, type Find, type FindId, type TreasureKind } from './finds';
-export { ageOf, habitOf, horseLegs, horseNotes, horsesAfter, horsesWeek, horseWords, inLastSeason, isHorse, knowsRider, longTogether, onlyKnow, promiseHorse, rollHorse, seasonsOf, toGrass, type HorseNews, type HorseNote, type HorseThing } from './horses';
+export { ageOf, bondTarget, habitOf, horseLegs, horseNotes, horsesAfter, horsesWeek, horseWords, inLastSeason, isHorse, knowsRider, longTogether, onlyKnow, promiseHorse, rollHorse, seasonsOf, toGrass, type HorseNews, type HorseNote, type HorseThing } from './horses';
 export { DEATH, HABITS, horseText, WHY, type HabitId } from './horseWords';
 export { plainKit, TASTES, usualKit } from './tastes';
 export { dealerAt, dealerBack, horsesOn, lookedAt } from './dealer';

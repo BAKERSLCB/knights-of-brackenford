@@ -1,0 +1,112 @@
+// The foal and adult share one page. Every week with an animal is an ordinary house duty.
+import { ARMOURY_TUNING, isHorse, thingIn } from '../armoury';
+import { knightIn, note, SEASON, send, spend, turnOf, type HouseState } from '../house';
+import { filed, founder, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
+import { tireBy } from '../tourney';
+import { legsIn } from './legs';
+import { yardOf } from './smith';
+import { horseFree, keepEntry, papers, type YardAction } from './stud';
+import type { Game } from './systems';
+
+const no = (message: string): YardAction => ({ ok: false, message });
+
+/** Bess may be raising an animal without papers in an older save. */
+export function youngster(g: Game): Page | undefined {
+  const f = g.brings.foal;
+  return f ? f.page ?? { ...founder(`foal-${f.born}`, f.horse), born: f.born } : undefined;
+}
+export function yardStage(g: Game): 'empty' | 'booked' | 'lead' | 'ground' | 'wean' | 'waiting' {
+  const { foal } = g.brings;
+  if (!foal) return g.stud.plan ? 'booked' : 'empty';
+  if (Math.ceil(foal.born / SEASON.weeks) < g.house.season) return 'waiting';
+  return g.house.week >= T.wean ? 'wean' : g.house.week >= T.groundwork ? 'ground' : 'lead';
+}
+
+function inYard(g: Game, page: Page, text: string, house = g.house): YardAction {
+  const f = g.brings.foal!, { name, habit, foaledAs } = page;
+  const horse = { ...f.horse, name, habit, ...(foaledAs ? { foaledAs } : {}) };
+  return { ok: true, game: { ...g, house: note(house,{ what: 'news', text }), brings: { ...g.brings, foal: { ...f, page, horse } } } };
+}
+
+export function nameFoal(g: Game, raw: string): YardAction {
+  const page = youngster(g), name = raw.trim().replace(/\s+/g,' ');
+  if (!page || page.foaledAs) return no('This one has a name already');
+  if (!/^[\p{L}][\p{L} '’\-]{0,17}$/u.test(name)) return no('Use up to 18 letters, spaces, apostrophes or hyphens');
+  const taken = [page.name, ...g.armoury.things.flatMap(t => t.horse?.name ?? []), ...g.armoury.field?.map(f => f.name) ?? [],
+    ...g.stud.pages.map(p => p.name), ...visitors.map(p => p.name)];
+  if (taken.some(n => n.toLowerCase() === name.toLowerCase())) return no('That name is in the book already');
+  return inYard(g, { ...page, foaledAs: page.name, name }, `The foal is to be called ${name}. The goose has been told.`);
+}
+
+const duty = (h: HouseState, rider: string, id: string, title: string) =>
+  send(h,[rider],{ kind: 'duty', id: 'yard-' + id, title });
+
+function riderBusy(g: Game, rider: string, p: Page): string | null {
+  if (legsIn(g,rider) === 'spent') return 'This knight needs a week off';
+  const work = duty(g.house,rider,p.id,p.name);
+  return work.ok ? null : work.message;
+}
+
+export function whyNoHandler(g: Game, rider: string): string | null {
+  const p = youngster(g);
+  return !p || yardStage(g) !== 'lead' ? 'Handling is in weeks 4–6' :
+    p.foster ? `Already led by ${p.foster.name}` : riderBusy(g,rider,p);
+}
+
+export function handleFoal(g: Game, rider: string): YardAction {
+  const why = whyNoHandler(g,rider);
+  if (why) return no(why);
+  const page = youngster(g)!, k = knightIn(g.house,rider)!;
+  const work = duty(g.house,rider,page.id,`Leading ${page.name}`);
+  return work.ok ? inYard(g,{ ...page, foster: { id: rider, name: k.name } },
+    `${k.name} spends a week leading ${page.name}. By the end it is the other way round.`, work.house) : work;
+}
+
+export function teachGround(g: Game, track: Track): YardAction {
+  const p = youngster(g);
+  if (!p || yardStage(g) !== 'ground') return no('Groundwork is in weeks 7–9');
+  if (p.ground || !TRACKS.includes(track)) return no('Choose just one exercise');
+  return inYard(g, { ...p, ground: track }, `${SCHOOL[track].ground} with ${p.name}. A good start in ${SCHOOL[track].name.toLowerCase()}.`);
+}
+
+export const lessonFee = (g: Game): number => yardOf(g).stables ? T.local : T.tuition;
+export function whyNoSchool(g: Game, id: string, rider: string, track: Track): string | null {
+  const t = thingIn(g.armoury,id), turn = turnOf(g.house);
+  if (turn < ARMOURY_TUNING.opens) return `The school opens in week ${ARMOURY_TUNING.opens}`;
+  if (!isHorse(t) || !TRACKS.includes(track)) return 'Choose a horse and a lesson';
+  const page = papers(g,id)!, word = t.horse.promised;
+  if (word && word.until >= turn && word.to !== rider) return 'Promised to another rider';
+  const unavailable = horseFree(g,t) ?? riderBusy(g,rider,page);
+  if (unavailable) return unavailable;
+  if (g.stud.pages.some(p => p.lessons.some(l => l.turn === turn))) return 'The school is busy this week';
+  if (page.lessons.length >= T.lessons) return 'Finished school';
+  if (page.lessons.filter(l => l.track === track).length >= T.perTrack) return 'Mastered this lesson';
+  if (page.lessons.length && !yardOf(g).stables) return 'Build stables for a second and third lesson';
+  return keepEntry(g,lessonFee(g));
+}
+
+export function schoolHorse(g: Game, id: string, rider: string, track: Track): YardAction {
+  const why = whyNoSchool(g,id,rider,track);
+  if (why) return no(why);
+  const t = thingIn(g.armoury,id)!, page = papers(g,id)!, h = t.horse!, turn = turnOf(g.house);
+  const k = knightIn(g.house,rider)!, title = `${page.name} · ${SCHOOL[track].class}`;
+  const work = duty(g.house,rider,page.id,title);
+  if (!work.ok) return work;
+  const paid = spend(work.house,lessonFee(g),`${k.name} schools ${title}`);
+  if (!paid.ok) return paid;
+  const together = { ...h.together, [rider]: (h.together?.[rider] ?? 0) + 1 };
+  const horse = { ...h, together, tired: tireBy(h.tired,T.effort) };
+  const schooled = { ...t, horse, used: turn, away: { why: 'schooling' as const, until: turn + 1 } };
+  const armoury = { ...g.armoury, things: g.armoury.things.map(o => o.id === id ? schooled : o) };
+  const lessons = [...page.lessons,{ turn, rider, name: k.name, track }];
+  const pages = filed(g.stud.pages,{ ...page, lessons, focus: track });
+  return { ok: true, game: { ...g, house: paid.house, armoury, stud: { ...g.stud, pages } } };
+}
+
+export function setHorseFocus(g: Game, id: string, track: Track): YardAction {
+  const page = papers(g,id), t = thingIn(g.armoury,id);
+  if (!page?.lessons.some(l => l.track === track) || !isHorse(t)) return no('Teach this call first');
+  const why = horseFree(g,t);
+  if (why) return no(why);
+  return { ok: true, game: { ...g, stud: { ...g.stud, pages: filed(g.stud.pages,{ ...page, focus: track }) } } };
+}

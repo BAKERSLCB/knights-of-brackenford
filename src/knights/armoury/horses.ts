@@ -30,7 +30,7 @@ const seasonOf = (turn: number): number => Math.floor((turn - 1) / SEASON.weeks)
 export const seasonsOf = (h: HorseSelf, turn: number): number => Math.max(0, seasonOf(turn) - seasonOf(h.since));
 export const ageOf = (h: HorseSelf, turn: number): number => T.startsAt + seasonsOf(h, turn);
 /** Whether this season is its last. Everybody is told as the one before it ends. */
-export const inLastSeason = (h: HorseSelf, turn: number): boolean => seasonsOf(h, turn) >= between(own(h, 'seasons'), T.seasons) - 1;
+export const inLastSeason = (h: HorseSelf, turn: number): boolean => seasonsOf(h, turn) >= between(own(h.foaledAs ? { name: h.foaledAs, coat: h.coat } : h, 'seasons'), T.seasons) - 1;
 /** Its age and its habit, and whether it is nearly done. */
 export const horseWords = (h: HorseSelf, turn: number): string[] => [YEARS(ageOf(h, turn)), HABITS[habitOf(h)], ...(inLastSeason(h, turn) ? [LAST_SEASON] : [])];
 
@@ -45,11 +45,11 @@ export function rollHorse(dice: Rng, turn: number, taken: readonly string[] = []
 
 /** The same four words riders have. */
 export const horseLegs = ({ horse }: { horse?: HorseSelf | undefined }): Legs => legsFor(horse?.tired);
-const needs = (h: HorseSelf): number => ({ shadow: T.quick, biter: T.slow } as Partial<Record<HabitId, number>>)[habitOf(h)] ?? T.knows;
+export const bondTarget = (h: HorseSelf): number => ({ shadow: T.quick, biter: T.slow } as Partial<Record<HabitId, number>>)[habitOf(h)] ?? T.knows;
 /** Whether it knows this rider, which makes it easier to ride and harder to lose. */
-export const knowsRider = ({ horse }: { horse?: HorseSelf | undefined }, rider: string): boolean => horse !== undefined && (horse.together?.[rider] ?? 0) >= needs(horse);
+export const knowsRider = ({ horse }: { horse?: HorseSelf | undefined }, rider: string): boolean => horse !== undefined && (horse.together?.[rider] ?? 0) >= bondTarget(horse);
 /** Somebody who has had this horse since before you met either of them. */
-export const longTogether = (h: HorseSelf, rider: string): HorseSelf => ({ ...h, together: { ...h.together, [rider]: needs(h) } });
+export const longTogether = (h: HorseSelf, rider: string): HorseSelf => ({ ...h, together: { ...h.together, [rider]: bondTarget(h) } });
 
 export interface HorseNote { tone: 'bad' | 'good'; text: string }
 /** What to be told before this rider takes it out. `rider` is a knight's id and name. */
