@@ -176,7 +176,7 @@ describe('one booking, one crop', () => {
 describe('a winter in the yard', () => {
   it('lets a knight handle the foal once, then awards a head start towards its rider bond at graduation', () => {
     let g = advance(booked(),6);
-    const who = g.house.knights[0]!.id;
+    const who = 'cael'; // ordinary first lead, no matching trait
     expect(G.teachGround(g,'nerve').ok).toBe(false);
     expect(G.nameFoal(g,'Bramble').ok).toBe(false);
     expect(G.nameFoal(g,'<!/a>').ok).toBe(false);
@@ -393,5 +393,39 @@ describe('the stable connects to the tournament', () => {
     expect(simulateJoust(G.practiceRide(g,d,'torra','balance')!)).toEqual(race);
     expect(JSON.stringify(g)).toBe(before);
     expect(G.practiceRide(g,'visitor-oak','torra','balance')).toBeNull();
+  });
+});
+
+import { TRAITS } from '../../src/knights/people';
+import { HABITS } from '../../src/knights/armoury';
+
+describe('the first lead belongs to one horse and one knight',()=>{
+  it('can find a kindred knight for every habit, using only real traits. Two matches still give one extra step',()=>{
+    for (const habit of Object.keys(HABITS) as (keyof typeof HABITS)[]) {
+      const horse={name:'Beacon',habit};
+      const all=Stud.firstLead(horse,{name:'Kit',traits:TRAITS.map(t=>t.id)});
+      expect(all.steps).toBe(3);
+      expect(all.text).toContain('Beacon');
+      expect(all.text).toContain('Kit');
+      expect(TRAITS.some(t=>t.id===all.trait)).toBe(true);
+      const plain=Stud.firstLead(horse,{name:'Kit',traits:[]});
+      expect(plain.steps).toBe(2);
+      expect(plain.trait).toBeUndefined();
+    }
+  });
+  it('gives Torra and a foal with a goose a story. Keeps its record for life even if the rider changes',()=>{
+    const yard=advance(booked(),6), foal=G.youngster(yard)!;
+    expect(foal.habit).toBe('goose');
+    const ordinary=reload(success(G.handleFoal(yard,'cael')));
+    const handled=reload(success(G.handleFoal(yard,'torra')));
+    const match=G.youngster(handled)!.foster!;
+    expect(match).toMatchObject({trait:'geese',id:'torra'});
+    expect(Stud.leadStory(G.youngster(handled)!)).toMatch(/goose/i);
+    const a=advance(ordinary,9), b=advance(handled,9), grown=b.armoury.things.filter(isHorse)[2]!;
+    expect(a.armoury.things.filter(isHorse)[2]!.horse.together).toEqual({cael:2});
+    expect(grown.horse.together).toEqual({torra:3});
+    expect(G.papers(reload(b),grown.id)).toMatchObject({foster:match,ability:foal.ability});
+    const forbidden={...foal,foster:{id:'torra',name:'Torra',trait:'eagle-eye'}};
+    expect(Stud.isPage(forbidden)).toBe(false);
   });
 });

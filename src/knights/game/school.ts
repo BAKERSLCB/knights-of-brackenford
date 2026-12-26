@@ -1,7 +1,7 @@
 // The foal and adult share one page. Every week with an animal is an ordinary house duty.
 import { ARMOURY_TUNING, isHorse, thingIn } from '../armoury';
 import { knightIn, note, SEASON, send, spend, turnOf, type HouseState } from '../house';
-import { filed, founder, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
+import { filed, firstLead, founder, guests, SCHOOL, STUD as T, TRACKS, visitors, type Page, type Track } from '../stud';
 import { tireBy } from '../tourney';
 import { readyFood, useBatch } from './farm';
 import { legsIn } from './legs';
@@ -34,7 +34,7 @@ export function nameFoal(g: Game, raw: string): YardAction {
   if (!page || page.foaledAs) return no('This one has a name already');
   if (!/^[\p{L}][\p{L} '’\-]{0,17}$/u.test(name)) return no('Use up to 18 letters, spaces, apostrophes or hyphens');
   const taken = [page.name, ...g.armoury.things.flatMap(t => t.horse?.name ?? []), ...g.armoury.field?.map(f => f.name) ?? [],
-    ...g.stud.pages.map(p => p.name), ...visitors.map(p => p.name)];
+    ...g.stud.pages.map(p => p.name), ...[...visitors,...guests].map(p => p.name)];
   if (taken.some(n => n.toLowerCase() === name.toLowerCase())) return no('That name is in the book already');
   return inYard(g, { ...page, foaledAs: page.name, name }, `The foal is to be called ${name}. The goose has been told.`);
 }
@@ -59,8 +59,8 @@ export function handleFoal(g: Game, rider: string): YardAction {
   if (why) return no(why);
   const page = youngster(g)!, k = knightIn(g.house,rider)!;
   const work = duty(g.house,rider,page.id,`Leading ${page.name}`);
-  return work.ok ? inYard(g,{ ...page, foster: { id: rider, name: k.name } },
-    `${k.name} spends a week leading ${page.name}. By the end it is the other way round.`, work.house) : work;
+  const {trait,text} = firstLead(page,k);
+  return work.ok ? inYard(g,{ ...page, foster: { id:rider, name:k.name, ...(trait?{trait}:{}) } },text, work.house) : work;
 }
 
 export function teachGround(g: Game, track: Track): YardAction {

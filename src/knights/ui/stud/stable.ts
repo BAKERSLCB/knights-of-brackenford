@@ -1,12 +1,13 @@
 import { el } from '../../../ui/dom';
 import { ageOf, bondTarget, HABITS, horseLegs, isHorse, knowsRider, thingIn, whyNotUse } from '../../armoury';
-import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, readyFood, schoolHorse, setHorseFocus, whyNoSchool, type Game } from '../../game';
+import { asSeen, entryFromYard, isOut, lessonFee, packsSpares, papers, readyFood, schoolHorse, setHorseFocus, studList, whyNoSchool, type Game } from '../../game';
 import { SEASON, turnOf, whereabouts as riderAt } from '../../house';
 import { textOf } from '../../tourney';
-import { fitFor, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
+import { familyOf, fitFor, guests, leadStory, rideWords, SCHOOL, STUD, TRACKS, visitors, type Page, type Track } from '../../stud';
 import { face } from '../faces';
 import { toned } from '../parts';
 import { pedigree } from './nursery';
+import { guestBook } from './planner';
 import { birth, card, choose, cut, div, label, paper, portrait, press, riderPicker, soft, tag, text, tile, tiny, title, today, who, type Book } from './parts';
 
 function trackTiles(b: Book, p: Page) {
@@ -96,7 +97,7 @@ function filedHorses(g: Game): Page[] {
 }
 function whereabouts(g: Game,id: string) {
   if (thingIn(g.armoury,id)) return 'In your stable';
-  if (visitors.some(v=>v.id===id)) return 'Visiting stock';
+  if ([...visitors,...guests].some(v=>v.id===id)) return 'Visiting stock';
   const left = g.armoury.field?.find(t=>t.id===id);
   return !left?'Left the house':left.died?'Remembered':'At grass';
 }
@@ -105,22 +106,27 @@ export function linesView(b: Book): HTMLElement[] {
   const g = b.desk.game(), pages = filedHorses(g), p = pages.find(p=>p.id===b.here.line) ?? pages[0];
   const jump = (line: string)=>b.show({line},true);
   if (!p) return [paper(label('Our bloodlines'),title('No pages yet'),text('Your first horse will open the book.'))];
+  const family=familyOf(g.stud.pages,p.id);
   const branch = (o: Page,role: string) => tile(false,()=>jump(o.id),b.stall(o),
     div('stack',el('strong',{text:o.name}),el('small',{text:role}),el('small',{text:tiny(o)})));
   const parents = p.parents?.map(id=>papers(g,id)).filter((o):o is Page=>!!o) ?? [], children = pages.filter(o=>o.parents?.includes(p.id));
   const origin = card(label('Parents'),...(parents.length?parents.map((o,i)=>branch(o,i===0?'Dam':'Sire')):
     [title('Founder'),text('This is where the written record begins.')]),cut(),soft('Tap a relative to follow that branch. The paper remains when the horse leaves.'));
-  const subject = paper(label(whereabouts(g,p.id)),choose('Bloodline',p.id,pages.map(o=>({ id:o.id,text:o.name })),jump),
+  const subject = paper(label(`${whereabouts(g,p.id)} · Gen ${family?.generation ?? 1}`),choose('Bloodline',p.id,pages.map(o=>({ id:o.id,text:o.name })),jump),
     portrait(b,p),soft(`${birth(p)}${p.born ? ' · born ' + date(p.born) : ''}`),pedigree(g,p),soft(HABITS[p.habit]));
   const descendants = card(label('Offspring'),...(children.length ? children.map(c=>branch(c,`Born ${date(c.born!)}`)):[title('No grown foals'),soft('Children appear here when they take a stall.')]));
   subject.classList.add('sb-branch'); descendants.classList.add('sb-branch');
   const wins = card(label('In the lists'),title(`${p.starts} starts · ${p.cups} wins`),
     p.best ? text(`${p.cups?'First win':'Debut'} · ${p.best.title} with ${p.best.rider} · ${date(p.best.turn)}`) : soft('No tournament recorded.'),
-    soft(`${children.reduce((n,c)=>n+c.cups,0)} tournament wins by this horse’s foals.`));
-  const school = card(label('Life in the yard'),text(p.foster?`First led by ${p.foster.name}.`:'No handler on record.'),
+    soft(`${family?.descendants.length ?? 0} descendants. ${family?.wins ?? 0} wins in ${family?.starts ?? 0} starts including this horse.`),
+    ...(family?.giftLine.length?[cut(),label(`How ${SCHOOL[p.gift].name} passed down`),text([...family.giftLine].reverse().concat(p).map(k=>k.name).join(' → '))]:[]));
+  const school = card(label('Life in the yard'),text(leadStory(p) ?? 'No handler on record.'),
     ...(p.ground?[text(`Groundwork · ${SCHOOL[p.ground].ground}`)]:[]),
     ...(p.focus?[text(`Active · ${SCHOOL[p.focus].cue}`),...p.lessons.map(l=>soft(`${date(l.turn)} · ${l.name} taught ${SCHOOL[l.track].class}`))]:[soft('No lessons yet.')]));
   if(thingIn(g.armoury,p.id)) b.foot.append(press('School',()=>b.show({tab:'school',horse:p.id,track:p.focus ?? p.gift,rider:bestRider(g,p.id,p.focus ?? p.gift)},true)));
-  b.foot.append(press('Plan a pairing',()=>b.show({tab:'pair',...(p.sex==='mare'?{dam:p.id}:{sire:p.id})},true),null,true));
-  return [div('grid sb-tree',origin,subject,descendants),div('grid sb-half',wins,school)];
+  if (studList(g,p.sex).some(c=>c.page.id===p.id)) b.foot.append(press('Plan a pairing',()=>b.show({tab:'pair',...(p.sex==='mare'?{dam:p.id}:{sire:p.id})},true),null,true));
+  if (family?.ancestors.length && family.ancestors.length>2) {
+    origin.append(label('Earlier generations'),...family.ancestors.slice(2).map(q=>branch(q,`Gen ${familyOf(g.stud.pages,q.id)?.generation ?? 1}`)));
+  }
+  return [div('grid sb-tree',origin,subject,descendants),div('grid sb-half',wins,school),guestBook(b)];
 }

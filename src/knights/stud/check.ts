@@ -1,4 +1,5 @@
-import { HABITS } from '../armoury/horseWords';
+import { understands } from './leading';
+import { HABITS, type HabitId } from '../armoury/horseWords';
 import { COAT_KIND } from '../armoury/tuning';
 import { STUD as T } from './tuning';
 import { TRACKS, type Page } from './types';
@@ -18,11 +19,13 @@ export function isPage(v: unknown): v is Page {
   if (v.giftFrom !== undefined && (!text(v.giftFrom) || !Array.isArray(parents) || !parents.includes(v.giftFrom))) return false;
   if (v.born !== undefined && !count(v.born)) return false;
   if (v.foaledAs !== undefined && !text(v.foaledAs)) return false;
-  if (foster !== undefined && !(record(foster) && text(foster.id) && text(foster.name))) return false;
+  if (foster !== undefined && !(record(foster) && text(foster.id) && text(foster.name)
+    && (foster.trait === undefined || text(foster.trait) && understands(v.habit as HabitId,foster.trait)))) return false;
   if (v.ground !== undefined && !track(v.ground)) return false;
   if (!Array.isArray(lessons) || lessons.length > T.lessons || !lessons.every(o => record(o) && track(o.track) && count(o.turn) && text(o.rider) && text(o.name))
     || TRACKS.some(k => lessons.filter(l => l.track === k).length > T.perTrack)) return false;
   if (v.focus !== undefined && (!track(v.focus) || !lessons.some(l => l.track === v.focus))) return false;
+  if (v.debut!==undefined && (!count(v.debut) || !v.debut || !v.starts)) return false;
   return count(v.starts) && count(v.cups) && v.cups <= v.starts &&
     (best === undefined || (record(best) && count(best.turn) && text(best.rider) && text(best.title)));
 }
@@ -30,6 +33,8 @@ export function isPage(v: unknown): v is Page {
 /** Parents are filed before their descendants. The topological order rules out cycles, even in very old saves. */
 export function checkBook(v: unknown): string | null {
   if (!record(v) || !Array.isArray(v.pages)) return 'The stud book is unreadable';
+  if (v.search!==undefined && (!record(v.search) || !count(v.search.turn) || !v.search.turn ||
+    !text(v.search.title) || !text(v.search.rider))) return 'The visitor’s invitation is incomplete';
   const seen = new Map<string, Page>();
   const legitimate = (p: Page) => !p.parents || (seen.get(p.parents[0])?.sex === 'mare' && seen.get(p.parents[1])?.sex === 'stallion');
   for (const p of v.pages) {

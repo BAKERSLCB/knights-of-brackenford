@@ -1,5 +1,7 @@
 export * from './types';
+export { familyOf, guests, invitations } from './lineage';
 export * from './stock';
+export { firstLead, leadStory } from './leading';
 export * from './content';
 export * from './riding';
 export { STUD } from './tuning';

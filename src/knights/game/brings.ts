@@ -10,7 +10,7 @@ import { add, COAT_KIND, isHorse, ready, rollHorse, roomFor, type HorseSelf } fr
 import { BRINGS as B, BRINGS_WORDS as W, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
 import { atHome, change, giveXp, knightIn, note, overallOf, SEASON, turnOf, type HouseKnight } from '../house';
 import { WORDS as HOUSE_WORDS } from '../house/words';
-import { filed, isPage, STUD, type Page } from '../stud';
+import { filed, founder, isPage, STUD, type Page } from '../stud';
 import { HARVEST } from '../estate';
 import { beside, groundOf, type PlotId } from '../land';
 import { please } from '../liege';
@@ -203,11 +203,12 @@ function foaling(game: Game, turn: number, last: boolean): Game {
     booked ? `${name} is ready to ride. The yard will keep the youngster until a stall opens.` : W.noStall(name));
   // It has never been ridden, so its working life starts next week, all of it here.
   const rider = foal.page?.foster, together: Record<string,number> = {};
-  if (rider && knightIn(game.house,rider.id)) together[rider.id] = STUD.handling;
+  if (rider && knightIn(game.house,rider.id)) together[rider.id] = STUD.handling + (rider.trait ? 1 : 0);
   for (const l of foal.page?.lessons ?? []) if (knightIn(game.house,l.rider)) together[l.rider] = (together[l.rider] ?? 0) + 1;
   const horse = { ...foal.horse, since: turn + 1, ...(Object.keys(together).length ? { together } : {}) };
   const { armoury, thing } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[coat], horse });
-  const stud = foal.page ? { ...game.stud, pages: filed(game.stud.pages,{ ...foal.page, id: thing.id }) } : game.stud;
+  const page=foal.page ?? {...founder(thing.id,horse),born:foal.born};
+  const stud = { ...game.stud, pages: filed(game.stud.pages,{ ...page, id: thing.id }) };
   return did({ ...set(game, { foal: null }), armoury, stud }, who, W.grown(name), { pop: `${name} is yours` });
 }
 

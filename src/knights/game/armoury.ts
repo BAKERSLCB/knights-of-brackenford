@@ -3,8 +3,9 @@
 import type { Figure } from '../../art/knights';
 import type { Kit } from '../../match/joust';
 import { afterEvent, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
-import { change, turnOf } from '../house';
+import { change, note, turnOf } from '../house';
 import { isPassing, numbersOf, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
+import { invitations } from '../stud';
 import { collectStarts, rideCard } from './riding';
 import { horseWeek } from './horses';
 import { minded } from './minds';
@@ -68,7 +69,12 @@ function nowSeen(game: Game, c: Competition): Readonly<Record<string, Seen>> {
 export function settleGear(game: Game, c: Competition, { finishes }: Pick<CompetitionResult, 'finishes'>): { game: Game; bill: Bill } {
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
-  return { bill, game: { ...game, stud: collectStarts(game,armoury), armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
+  const stud=collectStarts(game,armoury), before=invitations(game.stud);
+  let house=due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house;
+  if (stud!==game.stud) for (const i of invitations(stud)) {
+    if (i.open && !before.some(old=>old.for===i.for && old.open)) house=note(house,{what:'news',text:`${i.horse.name} may visit the stud. ${i.why}`});
+  }
+  return { bill, game: { ...game, stud, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house } };
 }
 
 export const armoury: System<Game, 'armoury'> = {

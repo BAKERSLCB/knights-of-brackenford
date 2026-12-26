@@ -22,10 +22,12 @@ export interface Page {
   born?: number;
   foaledAs?: string;
   /** Early handling and one season of work before the saddle. */
-  foster?: { id: string; name: string };
+  foster?: { id: string; name: string; trait?: string };
   ground?: Track;
   lessons: readonly Schooling[];
   focus?: Track;
+  /** Absolute turn of the first competitive start. */
+  debut?: number;
   starts: number;
   cups: number;
   /** Rider and event are kept as they were on the day. */
@@ -39,4 +41,5 @@ export interface Booking {
 export interface Stud {
   pages: readonly Page[];
   plan: Booking | null;
+  search?: {turn:number;title:string;rider:string};
 }

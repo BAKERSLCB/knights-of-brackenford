@@ -20,6 +20,7 @@ export interface Place {
   track: Track;
   line: string;
   sure: boolean;
+  compare?: boolean;
 }
 export interface Book {
   desk: Desk<Game>;

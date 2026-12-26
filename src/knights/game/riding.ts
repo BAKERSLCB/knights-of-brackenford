@@ -28,7 +28,7 @@ export function collectStarts(g: Game, after: Armoury): Stud {
     const last = t.outings[t.outings.length - 1], page = papers(g,t.id);
     if (!last || !page) continue;
     const best = !page.best || (last.won && !page.cups) ? { turn: last.turn, title: last.at, rider: last.rider } : page.best;
-    pages = filed(pages,{ ...page, best, starts: page.starts + 1, cups: page.cups + (last.won ? 1 : 0) });
+    pages = filed(pages,{ ...page, best, debut:page.debut ?? page.best?.turn ?? last.turn, starts: page.starts + 1, cups: page.cups + (last.won ? 1 : 0) });
   }
   return pages === g.stud.pages ? g.stud : { ...g.stud, pages };
 }

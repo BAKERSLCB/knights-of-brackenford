@@ -2,7 +2,8 @@
 import { ARMOURY_TUNING, horseLegs, isHorse, thingIn, whyNotUse, type HorseThing } from '../armoury';
 import { BRINGS } from '../families';
 import { knightIn, note, SEASON, spend, turnOf, WAGES } from '../house';
-import { checkBook, cross, filed, founder, related, STUD as T, visitors, type Page, type Sex } from '../stud';
+import { checkBook, cross, filed, firstLead, fitFor, founder, guests, invitations, related, STUD as T, TRACKS, visitors, type Page, type Sex, type Track } from '../stud';
+import { questDef } from '../quests';
 import { helps } from './brings';
 import { isOut, yardOf } from './smith';
 import type { System } from './system';
@@ -13,6 +14,15 @@ export const stud: System<Game, 'stud'> = {
   id: 'stud',
   fresh: () => ({ pages: [], plan: null }),
   check: checkBook,
+  steps: [{id:'stud-search',when:'quests',run:g=>{
+    if (g.stud.search) return g;
+    for (const n of g.quests.news) if (n.kind==='returned' && n.success && n.party[0] && questDef(n.questId).kind==='search') {
+      const search={turn:turnOf(g.house),title:questDef(n.questId).title,rider:n.party[0].name};
+      const stud={...g.stud,search}, invite=invitations(stud)[0];
+      return {...g,stud,house:note(g.house,{what:'news',text:`${invite.why} ${invite.horse.name} may now visit your stud.`})};
+    }
+    return g;
+  }}],
   screens: [{ id: 'stud', label: 'Stud book', place: 'inside', at: 'stables',
     when: g => turnOf(g.house) >= ARMOURY_TUNING.opens,
     notice: g => {
@@ -30,7 +40,7 @@ export const stud: System<Game, 'stud'> = {
 
 /** Ledger first. The original founders and old saves do not need a migration to ride. */
 export function papers(g: Game, id: string): Page | undefined {
-  const known = g.stud.pages.find(p => p.id === id) ?? visitors.find(p => p.id === id);
+  const known = g.stud.pages.find(p => p.id === id) ?? [...visitors,...guests].find(p => p.id === id);
   if (known) return known;
   const t = thingIn(g.armoury, id);
   if (isHorse(t)) return founder(id, t.horse);
@@ -66,7 +76,8 @@ export function studList(g: Game, sex: Sex): Candidate[] {
     const page = papers(g,f.id)!;
     if (page.sex === sex) list.push({ page, from: 'field', fee: 0, why: null });
   }
-  for (const page of visitors) if (page.sex === sex) {
+  const available=invitations(g.stud).filter(i=>i.open).map(i=>i.horse);
+  for (const page of [...visitors,...available]) if (page.sex === sex) {
     list.push({ page, from: 'visitor', fee: sex === 'mare' ? T.dam : T.sire, why: null });
   }
   return list;
@@ -90,8 +101,8 @@ export function coverQuote(g: Game, dam: string, sire: string): Quote {
   const a = studList(g,'mare').find(m => m.page.id === dam), b = studList(g,'stallion').find(s => s.page.id === sire);
   if (!a || !b) return { due, fee: 0, why: 'Choose a mare and a stallion still here' };
   const fee = keeperFee(g) + a.fee + b.fee;
-  if (related(g.stud.pages,a.page,b.page)) return { due, fee, why: 'Too closely related. Choose another family' };
-  const taken = [...g.armoury.things.flatMap(t => t.horse?.name ?? []), ...g.stud.pages.map(p => p.name), ...visitors.map(p => p.name)];
+  if (related(g.stud.pages,a.page,b.page)) return { due, fee, why: `${a.page.name} and ${b.page.name} are too closely related. Choose another family` };
+  const taken = [...g.armoury.things.flatMap(t => t.horse?.name ?? []), ...g.stud.pages.map(p => p.name), ...[...visitors,...guests].map(p => p.name)];
   const foal = cross(h.seed,due,a.page,b.page,taken);
   const why = g.stud.plan ? 'A foal is already booked' : g.brings.foal ? 'One youngster at a time. Make room in the stable' :
     !coveringTime(g) ? 'Book in weeks 10–12 or the following weeks 1–2' : a.why ?? b.why ?? keepEntry(g,fee);
@@ -108,5 +119,42 @@ export function bookCover(g: Game, dam: string, sire: string): YardAction {
     ? { ...t, away: { why: 'brood' as const, until: (t.id === dam ? due : turnOf(g.house)) + 1 } } : t);
   const pages = filed(filed(g.stud.pages,a),b);
   return { ok: true, game: { ...g, house: fee ? paid.house : note(paid.house,{ what: 'news', text }),
-    armoury: { ...g.armoury, things }, stud: { pages, plan: { due, fee, foal } } } };
+    armoury: { ...g.armoury, things }, stud: { ...g.stud, pages, plan: { due, fee, foal } } } };
+}
+
+export interface PairIdea {
+  why: string;
+  dam: Page;
+  sire: Page;
+  foal: Page;
+  fee: number;
+  away: number;
+  edge: number;
+  trust: number;
+}
+
+/** The same forecast as the booking desk. Compare a first lesson before groundwork, mastery and familiarity. */
+export function suggestPairs(g:Game,rider:string,track:Track): PairIdea[] {
+  const k=knightIn(g.house,rider);
+  if (!k || !TRACKS.includes(track) || !coveringTime(g) || g.stud.plan || g.brings.foal) return [];
+  const all: PairIdea[]=[], stallions=studList(g,'stallion');
+  for (const a of studList(g,'mare')) for (const b of stallions) {
+    if (a.why || b.why) continue;
+    const {why,foal,fee}=coverQuote(g,a.page.id,b.page.id);
+    if (why || !foal) continue;
+    const away=Number(a.from==='home')+Number(b.from==='home');
+    const {edge}=fitFor(foal,track,k.stats,false);
+    all.push({dam:a.page,sire:b.page,foal,fee,away,edge,trust:firstLead(foal,k).steps,why:''});
+  }
+  const best=(a:PairIdea,b:PairIdea)=>b.edge-a.edge || b.trust-a.trust || a.fee-b.fee || a.away-b.away;
+  const choices=new Set<PairIdea>();
+  const record=(idea:PairIdea | undefined,why:string)=>{
+    if(!idea || choices.has(idea)) return;
+    idea.why=why; choices.add(idea);
+  };
+  record(all.sort(best)[0],'Strongest first lesson');
+  record(all.sort((a,b)=>a.fee-b.fee || best(a,b))[0],'Lowest fee');
+  record(all.filter(p=>p.away===0).sort(best)[0],'Keep every mount');
+  if (choices.size<3) record(all.filter(p=>!choices.has(p) && p.trust>T.handling).sort(best)[0],'Kindred spirit');
+  return Array.from(choices);
 }
