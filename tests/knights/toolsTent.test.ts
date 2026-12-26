@@ -32,6 +32,24 @@ const reload=(g:G.Game)=>{
   return G.gameFrom(s)!;
 };
 describe('a single use of the delivery in a real tent',()=>{
+  it('gives the smith three real uses in the siege story, including a crack earned at Quarter-Day',()=>{
+    const order=G.commission(newStart('iron'),'iron');
+    if(!order.ok)throw Error(order.message);
+    const day=goTo(order.game,16);
+    expect(G.delivery(day)?.trade).toBe('iron');
+    expect(G.directPractice(day,'pip').ok).toBe(true);
+    expect(G.ramOffer(day,'errand')).toBeTruthy();
+    const event=G.onThisWeek(day).find(e=>e.competition==='quarterday')!;
+    const entered=G.enterCompetition(day,event.id,['torra']);
+    if(!entered.ok)throw Error(entered.message);
+    let g=G.toMine(entered.game);
+    for(const call of ['high','brace','brace'] as const)g=G.toMine(G.rideCall(g,call).game);
+    expect(G.tentIn(g)?.finish).toBe('splint');
+    const fitted=reload(G.doJob(g,'calm',true));
+    const finished=G.leaveThemToIt(fitted);
+    expect(finished.works.order?.used).toMatch(/splint/i);
+    expect(finished.competitions.running!.bouts.filter(b=>b.finish==='splint')).toHaveLength(1);
+  });
   it('the girth goes only on a saddle swap. Changing the job releases it, and only one spur is saved',()=>{
     const g=ready(stop(),'tack');
     expect(G.tentIn(g)?.finish).toBe('girth');

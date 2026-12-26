@@ -51,7 +51,8 @@ function lot(g:Game,id:'mill'|'stables'|'sparringRing'|'messHall'|'smithy'|'arch
   throw Error('Could not place '+id);
 }
 
-export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):Game {
+// Under siege has an opener where the default kit can pick up a crack and still reach the tent.
+export function newStart(id:Story,name='House of the Oak',seed=id==='iron'?29:27,monday?:Game):Game {
   if(id==='race') {
     if(!monday || monday.house.season!==1 || monday.house.week!==11) throw Error('Need the last Monday before the Grand Tourney');
     return {...monday,house:{...monday.house,name}};
@@ -304,7 +305,7 @@ function station(id:Story,g:Game):Stop {
       'Order one batch. It travels automatically. Choose one of three uses when it reaches you.', 'workshop',id,ready,'Delivery');
     if(due) return page('Choose a finish',id==='tack'?
       'Pick a new rider and mount, take the pack saddle on a search or enter Quarter-Day. Put Torra on Pudding, pack the high saddle as a spare and get through the first round to try the girth.':
-      id==='iron'?'Train at home, answer the siege letter or enter the joust. A splint can brace a cracked shield for one bout.':
+      id==='iron'?'Train at home, answer the letter or enter Torra at Quarter-Day. Try Aim high, Set shield, Set shield. In the tent, calm her and fit the splint.':
       'Choose a pupil, help a local search or enter the Popinjay. In a wind, arm the heavy arrow and choose Back or Far.',
       'workshop',due.trade,ordered!.due+2,'Move on');
     const trip=g.quests.out.find(o=>o.offer.id==='errand');

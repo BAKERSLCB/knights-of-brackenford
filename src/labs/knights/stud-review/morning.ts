@@ -119,7 +119,7 @@ async function start(id:Story,name?:string) {
   try {
     const saves=shelf(id), slot=saves.list()[0]!;
     if(slot.status!=='empty' && slot.status!=='ready') throw Error(slot.message);
-    const fresh=slot.status==='empty'?newStart(id,name ?? 'House of the Oak',id==='career'?1+Math.floor(Math.random()*1000000):27,id==='race'?structuredClone(__LAST_MONDAY__):undefined):undefined;
+    const fresh=slot.status==='empty'?newStart(id,name ?? 'House of the Oak',id==='career'?1+Math.floor(Math.random()*1000000):undefined,id==='race'?structuredClone(__LAST_MONDAY__):undefined):undefined;
     if (fresh) {
       const result=await saves.start(1,saveOf(fresh));
       if(!result.ok) throw Error(result.message);
