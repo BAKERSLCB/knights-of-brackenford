@@ -13,6 +13,7 @@ import { isCalm } from '../motion';
 import { button, screen, toned } from '../parts';
 import { readyPage } from '../ready';
 import { MOOD_WORDS } from '../rivalMoods';
+import { currentRace, raceNote, stakes } from '../../game/road';
 import { twistNote } from '../twist';
 import { howMany, isBig, legsText, LEGS_WORDS, list, percent, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
@@ -60,10 +61,12 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   };
   const ride = button(dresses ? 'Get ready' : onHorse ? 'Ride' : sport === 'melee' || sport === 'castle' ? 'March out' : 'Enter', dresses ? dress : enter, { kind: 'main' }), total = el('p', { class: 'kh-total', attrs: { role: 'status' } }), oaths = el('div', { class: 'kh-warned', attrs: { role: 'status' } }), weary = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), others = el('ul', { class: 'kh-others' });
 
+  const table = currentRace(start), points = stakes(offer);
   const cards = house.knights.map((k) => {
+    const position = raceNote(start, offer, table, k.id);
     const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
     const node = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) toggle(k.id); } },
-      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), odds));
+      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), odds, ...(position ? [el('small', { text: position })] : [])));
     return { k, why, odds, node };
   });
   function toggle(id: string): void {
@@ -103,7 +106,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const node = screen({
     title, back: { name: 'Back', go: () => (turnOf(house) === 1 ? desk.home() : desk.go('calendar')) }, status: [crowns(house.crowns)],
     body: [el('div', { class: 'kh-split' },
-      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), el('p', { class: 'kn-soft', text: `${shapeOf(offer.competition)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
+      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...(points ? [el('p', { text: points })] : []), ...twistNote(offer, true), el('p', { class: 'kn-soft', text: `${shapeOf(offer.competition)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
       el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
     left: [el('div', {}, weary, total)], right: [ride.node],
   });

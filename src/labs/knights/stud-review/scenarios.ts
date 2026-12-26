@@ -18,6 +18,7 @@ export const STORIES=[
   {id:'regret',title:'Old Regret',tip:'Gosbert knocked Cael out of Quarter-Day. His mare is still in the yard. Pair her with a horse of your own.'},
   {id:'lamb',title:'The first fleece',tip:'One bale and a lamb. Keep next year’s flock and fit the foal with a wool pad, or feed the village.'},
   {id:'snow',title:'Five more bowls',tip:'Cael needs cheese. A calf needs feeding. The Coles are on the road and snow is coming.'},
+  {id:'race',title:'One place left',tip:'Corbert is ninth and exhausted. A goose, a cup or a week’s rest? See who gets the last invitation to the Grand Tourney.'},
 ] as const;
 export type Story=typeof STORIES[number]['id'];
 type Game=G.Game;
@@ -45,7 +46,11 @@ function lot(g:Game,id:'mill'|'stables'|'sparringRing'|'messHall'|'smithy'|'arch
   throw Error('Could not place '+id);
 }
 
-export function newStart(id:Story,name='House of the Oak',seed=27):Game {
+export function newStart(id:Story,name='House of the Oak',seed=27,monday?:Game):Game {
+  if(id==='race') {
+    if(!monday || monday.house.season!==1 || monday.house.week!==11) throw Error('Need the last Monday before the Grand Tourney');
+    return {...monday,house:{...monday.house,name}};
+  }
   const base=G.newGame({seed,name,colours:'lastlight-teal'});
   if(id==='career') return base;
   const at=goTo(muster(base),id==='pantry'?8:10);
@@ -117,7 +122,8 @@ export function guide(id:Story,g:Game):Stop {
   if (!target.next) return target;
   const stage=G.yardStage(g), f=G.youngster(g);
   const workshop=id==='tack'||id==='iron'||id==='ash';
-  const warning=id==='lamb' && G.readyFood(g,'yard')?'The flock will supply mutton. There will be no wool pad this year.':
+  const warning=id==='race' && turnOf(g.house)===11 && !g.competitions.ridden.length?'Everyone will rest. The other houses still ride. Skip both events?':
+    id==='lamb' && G.readyFood(g,'yard')?'The flock will supply mutton. There will be no wool pad this year.':
     id==='snow' && turnOf(g.house)===21 && G.readyFood(g,'yard')?'The kitchen will store two winter meals. No cheese for Cael or calf for next year.':
     id==='snow' && g.house.week>=10 && G.larder(g).short>0?
       (g.house.week===10?'Sacks rise from four to six crowns next week. Wait for the party to return?':
@@ -135,12 +141,29 @@ export function guide(id:Story,g:Game):Stop {
   return warning?{...target,warning}:target;
 }
 
+/** A page greeting or the village clock can change the save under a travel button.
+ * Only the same decision on the same morning may carry on. Use the live save to do it. */
+export function travelTarget(id:Story,seen:Game,live:Game):number|undefined {
+  if(live.competitions.running || turnOf(seen.house)!==turnOf(live.house)) return;
+  const a=guide(id,seen), b=guide(id,live);
+  if(a.next!==b.next || a.warning!==b.warning || a.title!==b.title) return;
+  return b.next;
+}
+
 function station(id:Story,g:Game):Stop {
   const turn=turnOf(g.house), w=g.house.week, plan=g.stud.plan, f=G.youngster(g), horse=latest(g);
   const page=(title:string,text:string,screen:string,about?:string,next?:number,step?:string):Stop=>
     ({title,text,screen,...(about?{about}:{}),...(next && turn<next?{next}:{}),...(step?{step}:{})});
   if (g.competitions.running) return page('At the lists','Finish the event before travelling on. The star marks a trained call.','contest');
   if (id==='career') return page('Your house','Play the normal calendar. The stud book opens with the armoury in week 4. Farm & food opens with Land in week 8.','village');
+  if(id==='race') {
+    if(turn===11) return page('One place left',g.competitions.ridden.length?
+      'Your points are provisional. Try another event or open the invitations once the other houses finish.':
+      'Look closer at either prize. Corbert is two short but others can still score. Open Invitations now to rest the house.','calendar',undefined,12,'Invitations');
+    const grand=turn===12 && G.onThisWeek(g).find(o=>o.competition==='grand' && !G.finishedIn(g,o.id));
+    if(grand) return page('The invitations','Check Corbert’s position, legs and fitness. Decide who gets to wear your colours this week.','entry',grand.id);
+    return page('The Grand Tourney','Find the riders, the horses and their results in the house records. Play on or restart to try another route.','village');
+  }
   if(id==='snow') {
     if(turn===21) return page('A winter choice','Keep a calf, set aside two meals or send Cael the cheese with a safe answer. This household has 120 crowns before winter.','farm','kitchen',22,'Snow');
     if(turn===22 && G.waitingAtCourt(g).some(v=>v.matter==='askShelter')) return page('Five more bowls',

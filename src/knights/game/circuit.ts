@@ -4,6 +4,7 @@ import { HOUSES } from '../../art/knights/palette';
 import { note, type HouseState, type Line } from '../house';
 import { ordinal } from '../../utils/ordinal';
 import { finishWeek, invite, newCircuit, placings, pointsShort, TOURNEY_TUNING, type Circuit, type Competition } from '../tourney';
+import { throughOnTie } from './road';
 import { afterTheWeek } from './legs';
 import { onThisWeek, raceIn, ridersNow } from './competitions';
 import { prizesWon } from './houses';
@@ -20,7 +21,7 @@ function standingNews(before: Game, after: Game): Line[] {
   const { week } = after.house, was = raceIn(before), table = raceIn(after), mine = table.filter((r) => r.yours);
   if (week === weeks - 1) {
     const going = mine.filter((r) => r.through);
-    return going.length ? going.map((r) => news(`${r.name} finished ${ordinal(r.place)} in the race and has a place in the Grand Tourney.`, r.id))
+    return going.length ? going.map((r) => news(`${r.name} finished ${ordinal(r.place)} in the race and has a place in the Grand Tourney.${throughOnTie(table,r) ? ` A tie on ${r.points}. The clerk drinks here.` : ''}`, r.id))
       : [news('Nobody here earned a place in the Grand Tourney. One is kept for a local hero, and you are fairly local.')];
   }
   if (week < T.newsFrom || week >= weeks) return [];

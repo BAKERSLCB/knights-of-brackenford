@@ -30,17 +30,39 @@ export function starsOf(competition: CompetitionId): number {
   return 1 + (T.circuit.most.includes(competition) ? T.circuit.stars.length : T.circuit.stars.filter((from) => COMPETITION_NUMBERS[competition].level >= from).length);
 }
 
+/** A place is indexed from first, a win count from zero. The same reckoning runs the calendar and the result. */
+function value(stars: number, byPlace: boolean, index: number): number {
+  const { rode, contest, wins } = T.circuit;
+  const scale = byPlace ? contest : wins;
+  return rode + stars * scale[Math.min(index, scale.length - 1)]!;
+}
+
+/** The points one of your own knights can earn here. A house joust gives each rider just one bout. */
+export function racePay(offer: Offer) {
+  const stars = starsOf(offer.competition);
+  if (offer.hosted || !stars) return;
+  const { riders, shape, asHouse } = COMPETITION_NUMBERS[offer.competition];
+  const ride = T.circuit.rode;
+  if (shape === 'contest') {
+    const best = value(stars, true, 0), silver = value(stars, true, 1);
+    if (asHouse) return { silver, best };
+    return { ride, bronze: value(stars, true, 2), silver, best };
+  }
+  const max = shape === 'knockout' ? Math.log2(riders) : shape === 'table' || shape === 'bridge' ? riders - 1 : 1;
+  return { ride, first: value(stars, false, 1), best: value(stars, false, max) };
+}
+
 /** What each named rider takes from a finished competition. Your own tourney counts for nothing: nobody marks their own homework. The Masked Stranger never gets any, because the table would say who they are. */
 export function pointsFrom(c: Competition, stars = c.offer.hosted ? 0 : starsOf(c.offer.competition)): Record<string, number> {
   if (!isOver(c)) throw new Error('This competition is still going');
-  const { competition } = c.offer, { rode, wins, contest } = T.circuit, out: Record<string, number> = {};
+  const { competition } = c.offer, out: Record<string, number> = {};
   if (!stars) return out;
-  const places = COMPETITION_NUMBERS[competition].shape === 'contest' ? placings(c) : [], upTo = (list: readonly number[], i: number): number => list[Math.min(i, list.length - 1)]!;
+  const places = COMPETITION_NUMBERS[competition].shape === 'contest' ? placings(c) : [];
   for (const e of c.entrants) {
     if (!c.mine.includes(e.id) && isPassing(e)) continue;
     const jousts = c.bouts.filter((b) => b.left === e.id || b.right === e.id), place = places.find((p) => p.id === e.id)?.place;
     // Whoever was still in the queue for the bridge when it fell never rode.
-    if (jousts.length || place) out[e.id] = rode + stars * (place ? upTo(contest, place - 1) : upTo(wins, jousts.filter((b) => b.winner === e.id).length));
+    if (jousts.length || place) out[e.id] = value(stars, !!place, place ? place - 1 : jousts.filter((b) => b.winner === e.id).length);
   }
   return out;
 }

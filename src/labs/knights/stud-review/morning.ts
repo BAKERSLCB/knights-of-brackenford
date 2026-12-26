@@ -8,10 +8,11 @@ import { toCanvas } from '../../../knights/joust/canvas';
 import { GAME_CSS } from '../../../knights/ui/gameStyle';
 import { openGame } from '../../../knights/ui/shell';
 import { ensureHouseStyles } from '../../../knights/ui/style';
-import { STORIES, goTo, guide, newStart, type Story } from './scenarios';
+import { STORIES, goTo, guide, newStart, travelTarget, type Story } from './scenarios';
 import { shelf,temporary } from './store';
 import './sleeve.css';
 
+declare const __LAST_MONDAY__: Game;
 const main=document.getElementById('morning')!, host=document.getElementById('house')!;
 const colours=livery('lastlight-teal');
 const box=(style:string,...nodes:(string|Node)[])=>el('div',{class:style},...nodes);
@@ -19,7 +20,7 @@ const span=(text:string,style='')=>el('span',{text,class:style});
 const para=(text:string,style='')=>el('p',{text,class:style});
 const action=(text:string,click:()=>void,style='alternate')=>el('button',{text,onClick:click,class:style,attrs:{type:'button'}});
 const error=el('p',{class:'error',attrs:{role:'alert'}});
-const research='Stories use a fixed draw, a prepared purse and long contracts. The gold arrow plays through the weeks between decisions. A new house uses the usual rules.';
+const research='Most stories use a fixed draw, extra crowns and long contracts. One place left starts from a normal season. The gold arrow plays through the weeks between decisions. A new house uses the usual rules.';
 let pending=false;
 
 function pop(title:string,details:Node[],actions:HTMLElement[]) {
@@ -48,11 +49,12 @@ function run(id:Story,desk:Desk<Game>) {
     };
     const showTarget=()=>visit(stop.screen,stop.about);
     const advance=()=>{
-      if (g!==desk.game() || g.competitions.running || !stop.next || host.querySelector('.sb-practice')) return;
-      const today=turnOf(g.house);
-      if (stop.next<=today || !desk.saveNow()) return;
-      const future=goTo(g,stop.next);
-      if(future===g) return;
+      if (!panel.isConnected || host.querySelector('.sb-practice')) return;
+      const live=desk.game(), target=travelTarget(id,g,live);
+      if (!target || target<=turnOf(live.house)) {render();return;}
+      if (!desk.saveNow()) return;
+      const future=goTo(live,target);
+      if(future===live) return;
       desk.home();
       desk.set(future);
       if(!desk.saveNow()) return;
@@ -116,7 +118,7 @@ async function start(id:Story,name?:string) {
   try {
     const saves=shelf(id), slot=saves.list()[0]!;
     if(slot.status!=='empty' && slot.status!=='ready') throw Error(slot.message);
-    const fresh=slot.status==='empty'?newStart(id,name ?? 'House of the Oak',id==='career'?1+Math.floor(Math.random()*1000000):27):undefined;
+    const fresh=slot.status==='empty'?newStart(id,name ?? 'House of the Oak',id==='career'?1+Math.floor(Math.random()*1000000):27,id==='race'?structuredClone(__LAST_MONDAY__):undefined):undefined;
     if (fresh) {
       const result=await saves.start(1,saveOf(fresh));
       if(!result.ok) throw Error(result.message);
@@ -146,6 +148,7 @@ const picture=(id:Story,i=0)=>{
   if(id==='tour') return stallArt(colours,{coat:'dun',step:1},i,'goose');
   if(id==='regret') return stallArt(livery('shadow'),{coat:'chestnut',step:0},i,'star');
   if(id==='lines') return stallArt(colours,{coat:'black',step:2},i,'star');
+  if(id==='race') return keepsakeArt({id:'goose',honk:true});
   if(id==='lists') return showgroundArt(colours,{heads:380,extra:'minstrels'});
   if(id==='tack'||id==='iron'||id==='ash') return buildingArt(id==='tack'?'stables':id==='iron'?'smithy':'fletcher',colours).buf;
   if(id==='ford') return keepsakeArt({id:'goose',honk:i===3});
@@ -182,7 +185,7 @@ function menu(){
   const shops=box('shops',...cards.slice(6,9));
   const after=box('work-sign',span('Beyond the lists','stitch'),span('The choices that last into spring'));
   const sign=box('work-sign',span('Village commissions','stitch'),span('One order · three uses'));
-  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('shops endings',...cards.slice(9)),footer,error)));
+  main.replaceChildren(box('deck',box('spread',mast,box('opening',cards[0]!,box('col',...cards.slice(1,6))),sign,shops,after,box('shops endings',...cards.slice(9,12)),cards[12]!,footer,error)));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     let f=0;
     const clock=window.setInterval(()=>{

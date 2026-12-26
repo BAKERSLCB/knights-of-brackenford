@@ -1,18 +1,43 @@
 import { describe,expect,it } from 'vitest';
-import { newStart,goTo,guide,latest,STORIES, type Story } from '../../src/labs/knights/stud-review/scenarios';
+import { newStart,goTo,guide,latest,travelTarget,STORIES, type Story } from '../../src/labs/knights/stud-review/scenarios';
 import { isHorse } from '../../src/knights/armoury';
 import * as G from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
 import { familyOf } from '../../src/knights/stud';
+import { lastMonday } from './lastMonday';
 
 function must(a:{ok:true;game:G.Game}|{ok:false;message:string}) {if(!a.ok) throw Error(a.message);return a.game;}
-const load=(id:Story)=>newStart(id,'Tall Oaks',27);
+const load=(id:Story)=>newStart(id,'Tall Oaks',27,id==='race'?lastMonday():undefined);
 const saved=(g:G.Game)=>{
   const parts=JSON.parse(JSON.stringify(G.saveOf(g).sections));
   for(const [id,test] of Object.entries(G.CHECKS)) expect(test?.(parts[id]),id).toBeNull();
   return G.gameFrom(parts)!;
 };
 describe('morning play routes',()=>{
+  it('travels on live state after reading the calendar and refuses a stale confirmation',()=>{
+    const start=load('race');
+    const live={...start,house:{...start.house,crowns:593}};
+    expect(travelTarget('race',start,live)).toBe(12);
+    expect(travelTarget('race',start,G.nextWeek(live))).toBeUndefined();
+    const r=G.enterCompetition(live,G.onThisWeek(live)[0]!.id,['torra']);
+    if(!r.ok)throw Error(r.message);
+    expect(travelTarget('race',live,r.game)).toBeUndefined();
+    const snow=load('snow');
+    expect(travelTarget('snow',snow,must(G.keepFood(snow,'yard')))).toBeUndefined();
+  });
+
+  it('gives the player a genuine late draw, a rest option, and a way in to see all the invitations',()=>{
+    const g=saved(load('race'));
+    expect(g.house).toMatchObject({ name:'Tall Oaks', crowns:554, week:11 });
+    expect(guide('race',g)).toMatchObject({ screen:'calendar', step:'Invitations', next:12 });
+    expect(guide('race',g).warning).toContain('rest');
+    const rested=saved(G.nextWeek(g));
+    const offer=G.onThisWeek(rested).find(o=>o.competition==='grand')!;
+    expect(guide('race',rested)).toMatchObject({ screen:'entry', about:offer.id });
+    expect(G.whyNotEnter(rested,offer,[G.raceIn(g).find(r=>r.yours && r.name==='Corbert')!.id])).toBeTruthy();
+    expect(()=>newStart('race')).toThrow(/Monday/);
+  });
+
   it('uses genuine games for the previews and leaves the ordinary career alone',()=>{
     for (const story of STORIES) {
       const g=saved(load(story.id)), s=guide(story.id,g);

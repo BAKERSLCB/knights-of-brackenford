@@ -2,13 +2,23 @@
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
 import { dirname,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'vite';
+import { build, createServer } from 'vite';
 
 const here = dirname(fileURLToPath(import.meta.url)), root=resolve(here,'../..');
 const dest=resolve(process.argv[2] ?? 'e2e-output/stud-book/Knights-of-Brackenford.html');
+// Recreate the week eleven fixture at build time. The bots and their test dependencies stay out of the game.
+const reader=await createServer({root,configFile:false,appType:'custom',
+  server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}});
+let monday;
+try {
+  const {lastMonday}=await reader.ssrLoadModule('/tests/knights/lastMonday.ts');
+  monday=lastMonday();
+} finally {
+  await reader.close();
+}
 const report=await build({
   configFile:false,root,base:'./',publicDir:false,logLevel:'error',
-  define:{__NRL_PLATFORM__:JSON.stringify('web')},
+  define:{__NRL_PLATFORM__:JSON.stringify('web'),__LAST_MONDAY__:JSON.stringify(monday)},
   build:{
     target:'es2020',assetsInlineLimit:50000000,write:false,minify:'esbuild',cssCodeSplit:false,
     // Library mode inlines the font and art and leaves the main game entry points alone.
