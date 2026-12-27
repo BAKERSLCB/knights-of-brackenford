@@ -1,8 +1,8 @@
 # Character design bible
 
-**Knights of Brackenford · 26 December 2026**
+**Knights of Brackenford · 27 December 2026**
 
-[Printable field guide](character-design.pdf) · [Named knights](#named-knights) · [Recruits](#recruits) · [Movement](#movement) · [Making a new knight](#making-a-new-knight)
+[Printable field guide](character-design.pdf) · [Named knights](#named-knights) · [Recruits](#recruits) · [Movement](#movement) · [Combat](#combat-and-consequences) · [Making a new knight](#making-a-new-knight)
 
 **Cover the name and compare the portrait with the rider. Can you still tell who it is?** Leon approved the [revised faces](https://github.com/ch-leon/knights-of-brackenford/pull/248) after the first miniature heads lost the likeness of the portraits. Use the portrait itself on the moving figure. The original [order sheet](chibi-order-sheet.jpg) remains a reference for bodies, armour and heraldry.
 
@@ -105,6 +105,46 @@ Pip dips, springs off both feet, opens his arms and lands. The eight frames star
 
 Keep the ready expression until the result appears. Replay or seek backwards to check that the rider and scoreboard reset together. A blink or shout must leave the held result readable. When two knights overlap, check the first clear frame on either side of contact.
 
+### Bodies and shoulders
+
+**Approved by Leon, 27 December 2026.** [Compare the two studies](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/victory) at half speed. In the revised version the shoulder lifts with the fist and the armour turns with the upper arm. Keep the grip on the handle or string. Let the elbow bend as the hand crosses the chest. The trailing cloth settles last.
+
+| Watch | What should read without a name |
+| --- | --- |
+| [Pip](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#pip/idle) | Short coat, neckerchief, springy step. He reaches up to catch his slipping cap, then stands a little taller. |
+| [Bram](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/attack) | Broad mantle and double axe. The shoulder takes the weight, the front boot plants and the blade follows. |
+| [Cael](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#cael/attack) | Lean legs, leather harness and a high quiver. The bow arm steadies as the other shoulder draws back. |
+
+Keep each knight’s own kit and tell. Give recruits the same joint movement and build their stance from their outfit and temperament. On horseback, tuck the shoulders down to the saddle’s sight line. Check both directions for clipped plumes, hidden eyes and floating reins. The study loops demonstrate intent. In the game, time the poses to the existing contest and result clocks.
+
+## Combat and consequences
+
+**Decided by Leon, 27 December 2026.** Keep the chunky boots, enormous eyes and tiny determined faces. Let combat be surprisingly brutal. Use exaggerated pixel-art violence and dark comedy. The joke comes from timing, absurd physics and a knight’s stubborn dignity. Give the audience a moment to see what happened before the next gag.
+
+### A helmet gets the last word
+
+![Bram braces, loses his horned helmet and lands before it settles](characters/loose-helm.png)
+
+*Timing reference drawn from Bram’s game art. The joust already has a loose helmet. [The melee pass](https://github.com/ch-leon/knights-of-brackenford/issues/255) uses the same pieces.*
+
+1. **Wind up.** Plant the foot or brace in the saddle. Keep the weapon, the target and the helmet visible at phone size.
+2. **Hit.** On a real impact in a fight or joust, stop the weapon briefly. Send the helmet spinning from the wearer’s head. Reveal that knight underneath on the same frame. A miss earns no flying kit. Respect fixed hoods and concealed identities.
+3. **Land.** Let the body and helmet take different paths. The knight lands first. The helmet bounces, rolls and finally comes to rest. A late little wobble can get the laugh. In calm motion, cut to the readable aftermath.
+4. **Remember.** Replay from the original kit. Keep a lost helmet out of the rest of the fall. Only a recorded change to equipment or injury can alter the next event.
+
+### Visual vocabulary for future injuries
+
+| Moment | Direction |
+| --- | --- |
+| Equipment gives way | A weapon or shield spins out of the correct hand. Armour buckles or breaks at the strike. Clear the empty grip immediately. |
+| A limb is severed | Stage hand, arm or leg loss in a short, bold silhouette. Let the dropped equipment follow its own weight. Keep the eyes and reaction legible. |
+| The knight fights on | Shift the stance and guard for one-handed fighting. A wounded knight can limp, crawl or collapse according to the outcome. Never swing a weapon with a missing arm. |
+| Home again | Carry permanent scars, missing eyes and limbs into the portrait, village, hiring board and saddle. Fit a wooden leg, hook or elaborate blacksmith-made prosthetic to the same joint. Adapt the gait and grip. |
+
+**Example for a future story.** Bram loses his left arm. At the next fair he fights with a one-handed axe. Back at the forge, he tests a new iron hand, crushes the smith’s tankard by accident and quietly puts it back.
+
+**Still open.** Which events allow lasting injuries, their frequency, medical care, costs, eligibility and the effects of prosthetics on play. This is an art direction for future systems. Existing weeks of recovery do not imply a lost limb.
+
 ## Making a new knight
 
 1. **Start with a silhouette.** Choose compact like Pip, nimble like Cael, balanced like Osric or heavy like Bram. Pick two features that survive village scale, such as a crest and a broad collar. Use five tones from shadow to glint for the kit. Change the cloth and trim for the house. Protect skin, metal and the colours of the named head.
@@ -119,6 +159,7 @@ Keep the ready expression until the result appears. Replay or seek backwards to 
 | Character, order and build | [Roster](../../src/art/knights/roster.ts) · [Body proportions](../../src/art/knights/body.ts) · [House colours](../../src/art/knights/palette.ts) |
 | Paint and attach a named head | [24 portraits](../../src/art/knights/assets/expressions/) · [Neck positions](../../src/art/knights/portraitHead.ts) · [Packing tool](../../src/art/knights/tools/fieldHeads.mjs) |
 | Generate a recruit | [Recruit guide](recruits.md) · [Face shapes](../../src/art/knights/people/faceShape.ts) · [Shared head](../../src/art/knights/people/portrait.ts) · [Expressions](../../src/art/knights/people/portraitExpressions.ts) |
+| Shoulder, elbow and grip | [Joint movement](../../src/art/knights/shoulders.ts) · [Pose timing](../../src/art/knights/movement/index.ts) |
 | Check poses and timing | [Gestures](../../src/art/knights/gesture.ts) · [Result timing](joust-screen.md) · [Reference strip exporter](characters/render.mjs) |
 
 Run `npm run dev` and open [the victory lineup](http://localhost:5173/#knightslab?view=roster&sheet=victory), [the hiring lab](http://localhost:5173/#recruitlab) or [Pip against Cael](http://localhost:5173/#joustlab?left=pip&right=cael&seed=2&view=iso).

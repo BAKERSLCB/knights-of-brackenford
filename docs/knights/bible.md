@@ -6,7 +6,7 @@
 - **Draft:** Claude's proposal. Read it, then keep it, change it or cut it.
 - **Open:** a question that needs Leon's answer.
 
-Last updated 26 December 2026.
+Last updated 27 December 2026.
 
 [Character design bible](character-design.md) · [Printable character guide](character-design.pdf)
 
@@ -214,8 +214,16 @@ buildings and gear.
 and monsters are fair game for a joke, and the limits in NRL Sim's
 [tone guide](../hub/tone.md) still apply.
 
+**Decided · 27 December 2026 · Leon.** Keep the knights adorable and let combat be
+surprisingly brutal. Use exaggerated pixel-art violence and dark comedy. A helm can
+fly off in a fight or a joust. Give the knight a beat to react, then let the helmet
+land somewhere ridiculous. The [character design bible](character-design.md#combat-and-consequences)
+covers loose equipment, limb loss, scars, prosthetics and how to show the same knight
+afterwards. This sets the art direction. The competition rules still decide the outcome.
+
 **Open.**
 
+- Which events can cause permanent injuries, how often, and what options for treatment or prosthetics does the player have?
 - Where is Brackenford, and who rules it?
 - How much magic do knights themselves use? The chibi sheet's Cleric and Piety stat hint at some.
 
@@ -256,3 +264,5 @@ and monsters are fair game for a joke, and the limits in NRL Sim's
 | 2026-12-26 | Competitions get half a point harder each season, all but the beginners' cup | Leon |
 | 2026-12-26 | Apply the approved expressive chibi faces to named knights and generated recruits, with individual reactions to results ([#247](https://github.com/ch-leon/knights-of-brackenford/issues/247)) | Leon |
 | 2026-12-26 | Use the portrait artwork for moving heads and the same face painter for generated recruits. See the [illustrated character guide](character-design.md) and [approved revision](https://github.com/ch-leon/knights-of-brackenford/pull/248). | Leon |
+| 2026-12-27 | Adopt the [revised body and shoulder study](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/victory) across the cast and generated recruits. Keep the grip on the weapon as the shoulder turns. [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254) | Leon |
+| 2026-12-27 | Adorable knights, brutal impacts and dark visual comedy. Include flying helmets in both melee and jousts, lasting marks, limb loss and prosthetics in the [art direction](character-design.md#combat-and-consequences). [#255](https://github.com/ch-leon/knights-of-brackenford/issues/255) | Leon |

@@ -117,8 +117,8 @@ export class MeleeScene {
     return man.wind / man.full;
   }
 
-  private art(id: string, side: Side, state: State, frame: number, jolted = false): HTMLCanvasElement {
-    return this.frames.get(`${id}-${state}-${frame}-${jolted}`, () => figureFrame(this.figures[id]!, { house: this.houses[side], state, frame, mode: 'foot', jolted }));
+  private art(id: string, side: Side, state: State, frame: number, jolted = false, running = false): HTMLCanvasElement {
+    return this.frames.get(`${id}-${state}-${frame}-${jolted}-${running}`, () => figureFrame(this.figures[id]!, { house: this.houses[side], state, frame, mode: 'foot', jolted, running, sidearm: true }));
   }
   private archer(id: string, side: Side, bow: NonNullable<ManAt['bow']>): HTMLCanvasElement {
     const key = `${id}-bow-${bow.aim}-${bow.action}-${bow.draw}`;
@@ -195,7 +195,7 @@ export class MeleeScene {
   private person(ctx: CanvasRenderingContext2D, k: ManAt, ox: number, oy: number): void {
     const x = Math.round(ox + k.x), y = Math.round(oy + k.y), { id } = k.man.who, side = k.man.side, half = k.down ? 24 : 15;
     ctx.fillStyle = 'rgba(48, 34, 30, 0.32)'; ctx.fillRect(x - half, y - 1, half * 2, 4); ctx.fillRect(x - half + 3, y - 2, half * 2 - 6, 6);
-    const art = k.down ? this.fallen(id, side, k.down.frame) : k.bow ? this.archer(id, side, k.bow) : this.art(id, side, k.state, k.frame, k.jolted);
+    const art = k.down ? this.fallen(id, side, k.down.frame) : k.bow ? this.archer(id, side, k.bow) : this.art(id, side, k.state, k.frame, k.jolted, k.running);
     const at = k.down ? FALL_SIZE : k.bow ? ARCHER_SIZE : SIZES.foot, foot = k.down ? y - Math.round(k.down.height) : y;
     if (k.dir > 0) { ctx.drawImage(art, x - at.x, foot - at.y); return; }
     ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(art, -at.x, foot - at.y); ctx.restore();

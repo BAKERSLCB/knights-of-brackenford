@@ -1,4 +1,5 @@
 // Salutes for the introductions and the result. No match, call, tell or dice reach this file.
+import { signatureMotion } from './movement';
 import { dressed } from './arms';
 import { drawKnight } from './body';
 import { Brush, type Vec } from './brush';
@@ -14,7 +15,7 @@ export type Gesture = typeof GESTURES[number];
 export const isGesture = (value: string): value is Gesture => GESTURES.some((gesture) => gesture === value);
 /** Window inside SIZES for the pennants and gallery. Leave room for plumes and nervous shakes. */
 export const GESTURE_CROP = {
-  foot: { x: 17, y: 21, w: 75, h: 79 },
+  foot: { x: 12, y: 21, w: 80, h: 79 },
   mounted: { x: 28, y: 30, w: 112, h: 105 },
 };
 export const PEAK = 4;
@@ -75,27 +76,13 @@ function signature(name: KnightId, moment: Gesture, who: Figure): Stance {
 export function gesturePose(id: string, who: Figure, moment: Gesture, frame: number, mounted: boolean): Pose {
   const name = manner(id, who), target = signature(name, moment, who);
   const p = poseAt('idle', 0, mounted);
+  if (signatureMotion(name,moment,frame,p,mounted)) return p;
   const t = [0, -0.12, 0.38, 0.79, 1, 0.83, 0.61, 0.48][frame]!;
   const hand = (a: Vec, b: Vec): Vec => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   p.held = 'none';
   p.near = hand(rest.near, target.near); p.far = hand(rest.far, target.far);
   p.lean = target.lean * t; p.nod = target.nod * t; p.sway = -p.lean / 8;
   // Small differences in the wind-up matter as much as the final silhouette.
-  if (name === 'bram' && moment === 'prepare') {
-    p.lean += [0, 5, 12, 6, 0, -3, -1, 0][frame]!;
-    p.sink = [0, 2, 0, -2, -2, 0, 1, 0][frame]!;
-  }
-  if (name === 'pip') {
-    if (moment === 'prepare') p.head = [0, 3 * t];
-    if (moment === 'victory' && !mounted) {
-      const lift = [0, -2, 0, 3, 5, 2, 0, 0][frame]!;
-      p.hip = [0, -lift];
-      if (lift > 0) {
-        p.nearFoot = { x: -6, y: -lift, toe: 20 };
-        p.farFoot = { x: 7, y: 1 - lift, toe: -10 };
-      }
-    }
-  }
   if (name === 'aldous' && moment === 'victory' && frame < 3) p.nod += [0, 11, 7][frame]!;
   // Reduced motion holds PEAK. Let the eyes tell the result there.
   p.blink = frame === 1;

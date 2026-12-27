@@ -41,7 +41,24 @@ for (const seed of [181, 179, 174, 183, 188]) await study(makeRecruit(seed), 'se
 const frames = [];
 for (let i = 0; i < 8; i++) {
   const pose = gestureFrame('pip', KNIGHTS.pip, KNIGHTS.pip.house, 'foot', 'victory', i);
-  const input = await image(pose).extract(crop(GESTURE_CROP.foot)).png().toBuffer();
+  const input = await image(pose).extract(crop({ ...GESTURE_CROP.foot, x: 15, w: 75 })).png().toBuffer();
   frames.push({ input, left: i * 75, top: 0 });
 }
 await save(plate(600, 80), frames, 'pip-victory');
+
+// A timing reference for the artist. Drawn from the same pieces as the two
+// contests. The spacing here is for print, independent of the contest camera.
+const { bareheaded, helmetFrame } = await import('../../../src/art/knights/helmet');
+const { fallFrame } = await import('../../../src/art/knights/fall');
+const warrior = KNIGHTS.bram;
+const prone = bareheaded(warrior);
+const beat = [{x: 0, y: 0}, {x: 100, y: 0}, {x: 210, y: 0}, {x: 320, y: 0}];
+const impact = [];
+const put = async (pixels, left, top) => impact.push({input: await image(pixels).png().toBuffer(), left, top});
+await put(figureFrame(warrior,{house: warrior.house,mode:'foot',state:'idle',frame:0}),beat[0].x, 14);
+for (let i=1;i<4;i++){
+  const x=beat[i].x;
+  await put(fallFrame(prone,warrior.house,[0,1,3,6][i]),x,[0,24,32,42][i]);
+  await put(helmetFrame(warrior,warrior.house,[0,2,7,11][i]),x+[0,2,42,59][i],[0,-7,11,58][i]);
+}
+await save(plate(460,140),impact,'loose-helm');

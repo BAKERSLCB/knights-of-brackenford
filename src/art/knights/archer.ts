@@ -48,6 +48,7 @@ export function bowPose(figure: Figure, s: ArcherSpec) {
   };
   const planted = action === 'plant', released = action === 'loose' || action === 'follow';
   const load = released ? 1 : back;
+  pose.motion = { style:'cael',action:'attack',t: released ? (action==='loose'?.58:.66) : .25+.25*back };
   pose.sway = released ? 2 : -load;
   if (s.stride !== undefined) {
     const { nearFoot, farFoot, hip, sway } = poseAt('walk', s.stride, false);
