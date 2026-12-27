@@ -452,9 +452,10 @@ export function torsoAt(f: Frame, pose: Pose, seat?: Seat) {
   /** From the leaning chest's frame to the ground's. */
   const chest = (x: number, y: number): Vec => [hip[0] + x * Math.cos(a) - y * Math.sin(a), hip[1] + x * Math.sin(a) + y * Math.cos(a)];
   const neck = chest(0, -up);
+  const head = chest(2 + pose.head[0], -up - 9.5 + pose.head[1]);
   const nearShoulder = chest(-f.wide * 0.74, -up + 4),
     farShoulder = chest(f.wide * 0.8, -up + 4);
-  return { hip, lean, up, chest, neck, nearShoulder, farShoulder };
+  return { hip, lean, up, chest, neck, head, nearShoulder, farShoulder };
 }
 
 /**
@@ -465,7 +466,7 @@ export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat
   const k = kit(knight, c, !!seat),
     { f } = k,
     { look } = knight;
-  const { hip, lean, up, chest, neck, nearShoulder, farShoulder } = torsoAt(f, pose, seat);
+  const { hip, lean, up, chest, neck, head, nearShoulder, farShoulder } = torsoAt(f, pose, seat);
   const near: Vec = [nearShoulder[0] + pose.near[0], nearShoulder[1] + pose.near[1]];
   const far: Vec = [farShoulder[0] + pose.far[0], farShoulder[1] + pose.far[1]];
   const drop = seat ? 13 : -hip[1] - 5;
@@ -564,7 +565,6 @@ export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat
     }
   }
   b.at(hip[0], hip[1], lean, () => b.at(0, pose.sink, 0, () => torso(b, k)));
-  const head = chest(2 + pose.head[0], -up - 9.5 + pose.head[1]);
   const mood = look.reaction ? { ...pose, reaction: look.reaction } : pose;
   b.at(Math.round(head[0]), Math.round(head[1]), pose.nod + Math.round(lean / 5) * 2, () =>
     look.face ? drawFace(b, look.face, look.metal, c, mood) : drawHead(b, look.head, c, mood),

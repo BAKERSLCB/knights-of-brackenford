@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DRAWN, FALL_FRAMES, KNIGHT_IDS, KNIGHTS } from '../../src/art/knights';
 import { bowPose, SHAFT } from '../../src/art/knights/archer';
 import { fightBeat, musterCall, placingCall, rumourAt, type Melee } from '../../src/knights/melee';
-import { arrowAt, FIELD, filmFor, FLIGHT, manAt, POLE, pullAt, shoutoutsAt, waitingAt, type Film } from '../../src/knights/melee/screen/film';
+import { dislodges, looseHelm, spotFor, arrowAt, FIELD, filmFor, FLIGHT, manAt, POLE, pullAt, shoutoutsAt, waitingAt, type Film } from '../../src/knights/melee/screen/film';
 import { boutFromHash, hashFor, musterFor, rivalsOf, type Bout } from '../../src/labs/knights/melee/state';
 import { meleeLabRequested } from '../../src/labs/knights/route';
 
@@ -40,6 +40,38 @@ describe('the address', () => {
 });
 
 describe('the film', () => {
+  it('only launches once for a landed knockdown, even with a late second blow', () => {
+    const h = all.flatMap(f => f.hits).find(dislodges)!;
+    expect(dislodges(h)).toBe(true);
+    expect(dislodges({ ...h, late: true })).toBe(false);
+    expect(dislodges({ ...h, blow: { ...h.blow, landed: false } })).toBe(false);
+    expect(dislodges({ ...h, blow: { ...h.blow, floored: false } })).toBe(false);
+  });
+
+  it('tumbles from the head, settles on either side and stays put until the knight gets up', () => {
+    const sides = new Set<number>();
+    for (const f of all) for (const hit of f.hits.filter(dislodges)) {
+      const i = f.after.men.findIndex(m => m.who.id === hit.blow.on), at = hit.at;
+      const k = manAt(f, i, at), rest = spotFor(f.after.men, k.man);
+      const launch = { x: k.x, y: k.y - 44, floor: k.y, at };
+      const hat = (t: number) => looseHelm(manAt(f, i, t), rest, launch, t);
+      expect(hat(at - 1)).toBeNull();
+      expect(hat(at)).toMatchObject({ x: k.x, y: k.y - 44, degrees: 0 });
+      expect(hat(at + 140)!.y).toBeLessThan(k.y - 44);
+      expect(f.length).toBeGreaterThanOrEqual(at + 560);
+      const settled = looseHelm(k, rest, undefined, at);
+      expect((settled!.x - rest.x) * k.dir).toBeLessThan(0);
+      expect(Math.abs(settled!.x)).toBeLessThan(FIELD.half);
+      expect(hat(f.length)).toEqual(k.man.wind > 0 ? null : settled);
+      if (!f.after.verdict && k.man.wind <= 0) {
+        const next = manAt(filmFor(f.after, fightBeat(f.after)), i, 0);
+        expect(looseHelm(next, next, undefined, 0)).toEqual(settled);
+      }
+      sides.add(k.dir);
+    }
+    expect(sides.size).toBe(2);
+  });
+
   it('starts each beat where the last one ended, and shows who is really down', () => {
     for (const f of all) f.after.men.forEach((man, i) => {
       const end = manAt(f, i, f.length);

@@ -1,6 +1,9 @@
 // src/knights/melee/screen/scene.ts — puts a melee on one canvas: the field, two banners, eight knights
 // and the words over their heads. The whole field is always in shot, so nothing happens off screen.
-import { ARCHER_SIZE, archerFrame, FALL_SIZE, fallFrame, figureFrame, livery, SIZES, type Figure, type HouseId, type State } from '../../../art/knights';
+import { dressed } from '../../../art/knights/arms';
+import { kit, torsoAt } from '../../../art/knights/body';
+import { measuredFigure } from '../../../art/knights/sprite';
+import { bareheaded, HELMET_SIZE, helmetFrame, helmetTurn, ARCHER_SIZE, archerFrame, FALL_SIZE, fallFrame, figureFrame, livery, SIZES, type Figure, type HouseId, type State } from '../../../art/knights';
 import { ARROW_RADIUS, arrowArt, bowPose } from '../../../art/knights/archer';
 import { CREAM, GOLD, WOOD } from '../../../art/knights/palette';
 import { TEAM, type Melee, type Side } from '..';
@@ -9,7 +12,7 @@ import { fieldOf } from '../../joust/fields';
 import { Backdrop, css } from '../../joust/backdrop';
 import { FrameCache } from '../../joust/canvas';
 import { Particles } from '../../joust/particles';
-import { arrowAt, facing, FIELD, FLIGHT, filmFor, manAt, POLE, pullAt, shoutoutsAt, spotFor, waitingAt, type Film, type Hit, type ManAt } from './film';
+import { dislodges, looseHelm, type Launch, arrowAt, facing, FIELD, FLIGHT, filmFor, manAt, POLE, pullAt, shoutoutsAt, spotFor, waitingAt, type Film, type Hit, type ManAt } from './film';
 
 const SIDES: readonly Side[] = ['left', 'right'];
 /** Room over the heads of whoever stands furthest back, and under the feet of the nearest. */
@@ -39,6 +42,7 @@ export class MeleeScene {
   private readonly turf = turf();
   private readonly bits = new Particles();
   private readonly world = document.createElement('canvas');
+  private readonly launches = new Map<string, Launch>();
   private queue: (() => void)[] = [];
   private figures: Readonly<Record<string, Figure>> = {};
   private houses: Readonly<Record<Side, HouseId>> = { left: 'lastlight-teal', right: 'dragon' };
@@ -77,12 +81,31 @@ export class MeleeScene {
   /** Everyone waiting. While `hiding`, the rivals stand about by their own banner. */
   ready(m: Melee, hiding: boolean): void {
     this.melee = m; this.film = null; this.hiding = hiding; this.t = 0; this.bits.reset(m.seed);
-    this.queue = [];
+    this.launches.clear(); this.queue = [];
     // Paint what the fight will need a few frames at a time while the player is choosing.
     for (const state of ['idle', 'walk', 'slash', 'cheer'] as const) for (let f = 0; f < 8; f++) for (const k of m.men) this.queue.push(() => this.art(k.who.id, k.side, state, f));
     for (let f = 1; f < 10; f++) for (const k of m.men) this.queue.push(() => this.fallen(k.who.id, k.side, f));
   }
-  play(before: Melee, after: Melee): void { this.melee = after; this.film = filmFor(before, after); this.hiding = false; this.t = 0; this.struck = 0; }
+  play(before: Melee, after: Melee): void {
+    this.melee = after; this.film = filmFor(before, after); this.hiding = false; this.t = 0; this.struck = 0;
+    this.launches.clear();
+    if (this.still) return;
+    for (const hit of this.film.hits.filter(dislodges)) {
+      const id = hit.blow.on, figure = this.figures[id]!;
+      if (bareheaded(figure) === figure) continue;
+      // Sample the last standing pose just once, including a duck, recoil or drawn bow.
+      const k = manAt(this.film, this.film.mid.findIndex(m => m.who.id === id), hit.at - 1);
+      const house = this.houses[k.man.side];
+      let head;
+      if (k.bow) {
+        const { pose } = bowPose(figure, { house, ...k.bow });
+        head = torsoAt(kit(figure, dressed(house, figure.look.pattern)).f, pose).head;
+      } else {
+        head = measuredFigure(figure, { house, state: k.state, frame: k.frame, mode: 'foot', running: k.running, jolted: !!k.jolted, sidearm: true }).anchors.head;
+      }
+      this.launches.set(id, { at: hit.at, x: k.x + k.dir * head[0], y: k.y + head[1], floor: k.y });
+    }
+  }
 
   tick(ms: number): void {
     const until = performance.now() + 5;
@@ -125,7 +148,7 @@ export class MeleeScene {
     return this.frames.get(key, () => archerFrame(this.figures[id]!, { house: this.houses[side], ...bow }));
   }
   private fallen(id: string, side: Side, frame: number): HTMLCanvasElement {
-    return this.frames.get(`${id}-fall-${frame}`, () => fallFrame(this.figures[id]!, this.houses[side], frame));
+    return this.frames.get(`${id}-fall-${frame}`, () => fallFrame(bareheaded(this.figures[id]!), this.houses[side], frame));
   }
 
   private people(): ManAt[] {
@@ -158,7 +181,23 @@ export class MeleeScene {
     // Paint fallen figures first. Keep the fighters in contact above those waiting to swing.
     const depth = (k: ManAt): number => k.down ? -200 : k.y + (k.jolted || (k.state === 'slash' && k.frame === 4) ? 150 : 0);
     for (const side of SIDES) this.banner(ctx, side, ox, oy);
+    const helm = (k: ManAt, airborne: boolean): void => {
+      const { id } = k.man.who, figure = this.figures[id]!;
+      if (bareheaded(figure) === figure) return;
+      const launch = this.launches.get(id);
+      const rest = launch && this.t >= launch.at ? spotFor(m.men, k.man) : k;
+      const h = looseHelm(k, rest, launch, this.t)!;
+      if (h.airborne !== airborne) return;
+      const x = Math.round(ox + h.x), step = helmetTurn(h.degrees);
+      const hat = this.frames.get(`${id}-helm-${step}`, () => helmetFrame(figure, this.houses[k.man.side], step, k.dir < 0));
+      ctx.fillStyle = 'rgba(48, 34, 30, 0.32)';
+      ctx.fillRect(x - 10, Math.round(oy + h.floor) - 2, 20, 4);
+      ctx.drawImage(hat, x - HELMET_SIZE.x, Math.round(oy + h.y) - HELMET_SIZE.y);
+    };
+    // A loose helmet can pass in front of someone. Once at rest it must not cover a face.
+    for (const k of people) if (k.down) helm(k, false);
     for (const k of people.sort((a, b) => depth(a) - depth(b))) this.person(ctx, k, ox, oy);
+    for (const k of people) if (k.down) helm(k, true);
     this.bits.draw(ctx, ox, oy, ['dust', 'spark', 'confetti']);
     if (f && !this.still) for (const hit of f.hits) {
       const since = this.t - hit.at;
@@ -185,7 +224,7 @@ export class MeleeScene {
     if (!f) for (const k of people) { const [x, y] = at(k.x, k.y + 11); word(k.man.who.name, x, y, 16, '#fffaf0'); }
     if (f) for (const o of shoutoutsAt(f, this.t)) {
       const k = people.find((person) => person.man.who.id === o.id)!;
-      const [x, y] = at(k.x, k.y - (k.down ? 52 : 70) - (this.still ? 0 : o.age * 10));
+      const [x, y] = at(k.x, k.y - (k.down && this.launches.has(o.id) ? 94 : k.down ? 52 : 86) - (this.still ? 0 : o.age * 10));
       out.globalAlpha = Math.min(1, (1 - o.age) * 3);
       word(o.text, x, Math.max(y, (this.top + 48) * s), o.loud ? 23 : 17, o.loud ? '#ffe28a' : '#e6ebf7');
     }
@@ -203,7 +242,7 @@ export class MeleeScene {
 
   /** How much fight is left, over their head. */
   private bar(ctx: CanvasRenderingContext2D, k: ManAt, ox: number, oy: number): void {
-    const foot = Math.round(oy + k.y), x = Math.round(ox + k.x) - 13, y = foot - 67, full = 24, left = Math.max(1, Math.round(full * k.wind));
+    const foot = Math.round(oy + k.y), x = Math.round(ox + k.x) - 13, y = foot - 76, full = 24, left = Math.max(1, Math.round(full * k.wind));
     // Draw markers last so even two green houses keep their cream and red.
     ctx.fillStyle = MARK[k.man.side]; ctx.fillRect(x + 1, foot + 4, 24, 2);
     ctx.fillRect(x - 2, foot + 1, 3, 3); ctx.fillRect(x + 25, foot + 1, 3, 3);
