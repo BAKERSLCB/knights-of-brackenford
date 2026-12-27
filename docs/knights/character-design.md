@@ -132,6 +132,14 @@ Keep each knight’s own kit and tell. Give recruits the same joint movement and
 3. **Land.** Let the body and helmet take different paths. The knight lands first. The helmet bounces, rolls and finally comes to rest. A late little wobble can get the laugh. In calm motion, cut to the readable aftermath.
 4. **Remember.** Replay from the original kit. Keep a lost helmet out of the rest of the fall. Only a recorded change to equipment or injury can alter the next event.
 
+### A knight fights on
+
+Use the [approved Bram duel](https://0f43cf94.brackenford-playtest.pages.dev/) as the reference for every named knight and generated recruit. Inspect the [roster viewer](../../damage/README.md) at the same paused frame across builds.
+
+1. **Cut at 850 ms.** Release the arm at its moving shoulder and the actual weapon at the glove. Give the shield its own path if the knight carries one. Keep the face clear of the burst.
+2. **Catch at 2150 ms.** Let the knight register the empty shoulder, lower their weight and reach across. Transfer the grip from the ground to the surviving glove on one frame. A dagger and a long sword need different reaches.
+3. **Fight on.** Drive the next attack through the remaining shoulder. Keep the empty sleeve visible through the fall, recovery and final pose. The duel scripts two replies. In the [melee](melee.md#fighting-on), the record decides who strikes next.
+
 ### Visual vocabulary for future injuries
 
 | Moment | Direction |

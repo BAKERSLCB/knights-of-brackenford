@@ -10,6 +10,14 @@ On a recorded knockdown, a removable helmet or cap flies from its owner's head, 
 - Tests: `tests/knights/melee.test.ts`, `meleeScreen.test.ts`, and `meleeCalendar.test.ts` for its place in the season.
   The bots that check the balance are in `meleeBots.ts` beside them.
 
+## Fighting on
+
+Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The current visual threshold is half the target’s full wind. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.
+
+Keep the loose arm and discarded shield at the impact point. The knight picks up their own weapon with the surviving hand. A guard throws a shaft one-handed on subsequent ranged attacks. Calm motion shows the aftermath directly. Falls, rescues, replays and mid-match reloads use the same recorded blows. The animation adds no damage, changes no calls or outcomes and ends with the bout. Lasting injuries remain an [open design question](bible.md).
+
+To see a counterattack, open `#meleelab?seed=854&recruit=29` and leave the starting positions and calls alone. Corin replaces Pip. Change the recruit seed for another draw. The [review viewer](../../damage/README.md) can bring a selected fighter into this lab.
+
 ## How it goes
 
 1. **See who you are facing**, what sort of day everyone is having, and one true thing overheard about

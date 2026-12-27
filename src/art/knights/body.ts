@@ -9,7 +9,7 @@ import type { Foot, Pose } from './pose';
 import { drawFace } from './people/head';
 import { telltalesOf } from './people/telltales';
 import { drawTelltale } from './people/telltalesSmall';
-import type { Build, Figure } from './roster';
+import type { Build, Figure, Look, Weapon } from './roster';
 
 export interface Frame {
   /** Half the chest's width. */
@@ -128,7 +128,7 @@ function leg(b: Brush, k: Kit, hip: Vec, foot: Foot, far: boolean) {
   }
 }
 export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, motion?: Pose['motion']): Vec {
-  const { armR: r, pauldron: w } = k.f;
+  const r = k.f.armR;
   const { style, action, t } = motion ?? { style: 'standard', action: '', t: 0 };
   const { pivot: shoulder, elbow, roll } = solveArm(style, action, t, k.f, socket, hand, far);
   const cloth = far ? dim(k.sleeve) : k.sleeve;
@@ -137,6 +137,35 @@ export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, moti
   b.limb(cloth, elbow, hand, r * 0.95, r * 0.9);
   b.stamp();
 
+  pauldron(b, k, shoulder, roll, far);
+  gauntlet(b, k, elbow, hand, far);
+  if (!far) armTrim(b, k, shoulder, [elbow, hand]);
+  return shoulder;
+}
+
+/** The shoulder and cuff can part company. Keep the smith's work on the piece it belongs to. */
+export function armTrim(b: Brush, k: Kit, shoulder?: Vec, forearm?: readonly [Vec, Vec]): void {
+  const made = k.knight.look.made?.armour;
+  if (!made) return;
+  const lines: number[][] = [];
+  if (shoulder) {
+    const [x, y] = shoulder, p = k.f.pauldron;
+    lines.push([x - p + 0.5, y + 1, x - p * 0.6, y - p * 0.6, x, y - p + 1, x + p * 0.6, y - p * 0.6, x + p - 0.5, y + 1]);
+  }
+  if (forearm) {
+    const [elbow, hand] = forearm;
+    const x = elbow[0] + (hand[0] - elbow[0]) * 0.6, y = elbow[1] + (hand[1] - elbow[1]) * 0.6;
+    lines.push([x - 2, y - 2, x + 2, y + 2]);
+  }
+  if (shoulder) trimmed(b, k.c, made, [shoulder[0] - 2, shoulder[1] - 2], ...lines);
+  else if (forearm) {
+    b.line(made === 2 ? GOLD[4] : k.c.trim[3], ...lines[0]);
+    b.stamp(null);
+  }
+}
+
+export function pauldron(b: Brush, k: Kit, shoulder: Vec, roll: number, far: boolean): void {
+  const w = k.f.pauldron;
   const [x, y] = shoulder;
   const heavy = k.cap === FUR;
   if (heavy) {
@@ -171,6 +200,10 @@ export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, moti
       b.stamp(null);
     });
   }
+}
+
+export function gauntlet(b: Brush, k: Kit, elbow: Vec, hand: Vec, far: boolean): void {
+  const r = k.f.armR, heavy = k.cap === FUR;
   const a = (Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) * 180) / Math.PI;
   const shell = heavy ? IRON : k.sleeve === k.metal ? k.metal : LEATHER,
     band = heavy ? STEEL : GOLD;
@@ -185,24 +218,6 @@ export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, moti
     b.line(shell[0], 2, 0, 3, 0);
     b.stamp(null);
   });
-  const {
-    f,
-    knight: { look },
-  } = k;
-  if (look.made?.armour && !far) {
-    const [x, y] = shoulder,
-      p = f.pauldron,
-      cuff: Vec = [elbow[0] + (hand[0] - elbow[0]) * 0.6, elbow[1] + (hand[1] - elbow[1]) * 0.6];
-    trimmed(
-      b,
-      k.c,
-      look.made.armour,
-      [x - 2, y - 2],
-      [x - p + 0.5, y + 1, x - p * 0.6, y - p * 0.6, x, y - p + 1, x + p * 0.6, y - p * 0.6, x + p - 0.5, y + 1],
-      [cuff[0] - 2, cuff[1] - 2, cuff[0] + 2, cuff[1] + 2],
-    );
-  }
-  return shoulder;
 }
 
 export function torso(b: Brush, k: Kit): void {
@@ -292,7 +307,14 @@ export function torso(b: Brush, k: Kit): void {
     b.stamp(null);
   }
 }
-function axe(b: Brush, k: Kit) {
+/** Compact daggers use the longer blade to keep the point clear of the glove. */
+export function sidearmOf(look: Look): Weapon {
+  return look.weapon === 'dagger' && look.build === 'compact' ? 'shortsword' : look.weapon;
+}
+
+export function sidearm(b: Brush, k: Kit): void {
+  const { look } = k.knight;
+  if (look.weapon !== 'axe' || !look.fur) return drawWeapon(b, sidearmOf(look), k.c);
   const c = k.c;
   b.limb(WOOD, [-10, 0], [29, 0], 1.85);
   b.stamp();
@@ -462,7 +484,10 @@ export function torsoAt(f: Frame, pose: Pose, seat?: Seat) {
  * Draw the knight. With a `seat` they ride: `steed` is called once the parts behind the horse are
  * down, so its neck covers the shield arm and its back carries the cape and near leg.
  */
-export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat?: Seat, steed?: () => void): Anchors {
+export function drawKnight(
+  b: Brush, knight: Figure, c: Livery, pose: Pose, seat?: Seat, steed?: () => void,
+  { nearArm = arm, showShield }: { nearArm?: typeof arm; showShield?: boolean } = {},
+): Anchors {
   const k = kit(knight, c, !!seat),
     { f } = k,
     { look } = knight;
@@ -512,9 +537,7 @@ export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat
     if (lance && !pose.snapped && pose.tip) return drawAimedLance(b, c, near, pose.tip, look.lance, look.made?.lance);
     b.at(near[0], near[1], pose.aim, () =>
       !lance
-        ? look.weapon === 'axe' && look.fur
-          ? axe(b, k)
-          : drawWeapon(b, look.weapon === 'dagger' && look.build === 'compact' ? 'shortsword' : look.weapon, c)
+        ? sidearm(b, k)
         : pose.snapped
           ? drawStump(b, c)
           : drawLance(b, c, length, look.lance, look.made?.lance),
@@ -534,7 +557,8 @@ export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat
   arm(b, k, farShoulder, far, true, pose.motion);
   if (pose.held === 'bow') carryBow(b, far, pose.aim);
   const guard: Vec = look.shield ? [far[0] + 2, far[1]] : chest(0, -up + 6);
-  if (look.shield && !(pose.motion?.style === 'pip' && pose.motion.action === 'idle')) {
+  const adjustingCap = pose.motion?.style === 'pip' && pose.motion.action === 'idle';
+  if (look.shield && (showShield ?? !adjustingCap)) {
     const s = look.shield;
     b.at(guard[0], guard[1], lean * 0.5, () => drawShield(b, s, c, look.emblem, look.made?.shield, pose.cracked));
   }
@@ -570,7 +594,7 @@ export function drawKnight(b: Brush, knight: Figure, c: Livery, pose: Pose, seat
     look.face ? drawFace(b, look.face, look.metal, c, mood) : drawHead(b, look.head, c, mood),
   );
   if (!pose.behind) held();
-  const shoulder = arm(b, k, nearShoulder, near, false, pose.motion);
+  const shoulder = nearArm(b, k, nearShoulder, near, false, pose.motion);
   carried(b, knight, [shoulder[0] - f.pauldron, shoulder[1]], [hip[0] - f.wide * 0.8, hip[1] + 4]);
   return { shoulder: nearShoulder, hand: near, far, head, guard };
 }

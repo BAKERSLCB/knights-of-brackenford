@@ -55,7 +55,7 @@ export interface Film {
   length: number;
 }
 
-export function filmFor(before: Melee, after: Melee): Film {
+export function filmFor(before: Melee, after: Melee, finishWith?: number): Film {
   const beat = after.beats[after.beats.length - 1];
   if (!beat) throw new Error('No beat to film');
   const mid = before.men.map((k, i) => {
@@ -64,8 +64,12 @@ export function filmFor(before: Melee, after: Melee): Film {
     return { ...k, at, wind, wild: after.men[i]!.wild };
   });
   const runFrom = beat.rises.length ? GET_UP : 0, swingFrom = runFrom + (beat.moves.length || beat.rises.length || beat.number === 1 ? RUN : 120), gone = new Set<string>();
-  const hits = beat.blows.map((blow, i): Hit => {
-    const start = swingFrom + i * GAP, late = gone.has(blow.on);
+  // Stage a single closing swing when nobody falls. Keep the recorded order intact.
+  const order = [...beat.blows];
+  if (finishWith !== undefined) order.push(...order.splice(finishWith,1));
+  const hits = order.map((blow, i): Hit => {
+    const close = finishWith !== undefined && i === order.length - 1;
+    const start = swingFrom + i * GAP + (close ? 265 : 0), late = gone.has(blow.on);
     if (blow.floored) gone.add(blow.on);
     return { start, at: start + (blow.kind === 'arrow' ? LOOSE + FLIGHT : STRIKE), blow, late };
   });
@@ -101,6 +105,15 @@ export function waitingAt(m: Melee, i: number, ms: number, spot: Spot = spotFor(
   return { ...spot, man, dir: facing(man.side), state: 'idle', frame: clipFrame('idle', ms + i * 210), down: man.wind <= 0 ? flat(ms) : null, wind: man.wind / man.full, running: false };
 }
 
+/** At the instant of contact, the two leaders are a sword's reach apart. */
+export function contactSpot(place: Man['at'], dir: number, rank = 0): Spot {
+  if (place === 'front' || place === 'flank') {
+    return { x: -dir * (21 + rank * 36), y: (place === 'front' ? 42 : -30) + (rank % 2) * 9 };
+  }
+  const pole = place === 'left' ? -162 : 162;
+  return { x: pole - dir * (21 + Math.ceil(rank / 2) * 36), y: rank === 1 ? -28 : rank === 2 ? 51 : 12 };
+}
+
 interface Step extends Spot { at: number }
 
 /** At a given line the next pair steps in, with the others a shoulder-width apart behind.
@@ -122,13 +135,7 @@ function exchanges(mid: readonly Man[], hits: readonly Hit[]): Map<string, Step[
       if (leader < 0) continue;
       pathsHere.forEach((path, i) => {
         const rank = i === leader ? 0 : i < leader ? i + 1 : i;
-        if (man.at === 'front' || man.at === 'flank') {
-          const y = (man.at === 'front' ? 42 : -30) + (rank % 2) * 9;
-          path.push({ at, x: -dir * (21 + rank * 36), y });
-        } else {
-          const pole = man.at === 'left' ? -162 : 162;
-          path.push({ at, x: pole - dir * (21 + Math.ceil(rank / 2) * 36), y: rank === 1 ? -28 : rank === 2 ? 51 : 12 });
-        }
+        path.push({ at, ...contactSpot(man.at, dir, rank) });
       });
     }
   }

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14121d">
+<title>Bram fights on · Knights of Brackenford</title>
+<style>
+@font-face{font-family:Jersey;src:url(jersey-10.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcb79;--pale:#ffefd0;--line:#494054;--paper:#241f2e}
+body{margin:0;color:var(--pale);font:16px system-ui;background:radial-gradient(ellipse at 50% 37%,#382737,#15121d 72%);min-height:100vh;min-height:100svh;display:grid;place-items:center}
+main{width:min(1060px,94vw,max(620px,calc((100svh - 405px) * 2)));padding:12px 0;display:grid;gap:12px}
+header,.tools,.actions,.legend,#more{display:flex;align-items:center;gap:8px}
+header,.tools,.legend{justify-content:space-between}
+h1{font:normal clamp(36px,5vw,58px)/.9 Jersey;margin:4px 0 0}
+.eyebrow,.legend{font:700 11px/1.4 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+button,a{text-decoration:none;cursor:pointer;border:1px solid var(--line);border-radius:5px;min-height:44px;background:var(--paper);color:var(--pale);font:normal 23px/.95 Jersey;box-shadow:inset 0 -3px #0003;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;touch-action:manipulation}
+button:hover,button:focus-visible,a:hover,a:focus-visible{border-color:var(--gold)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:active,a:active{transform:translateY(1px)}
+button[aria-pressed=true],#play,#roster a[aria-current=true]{color:#301820;border-color:#ffe1a4;background:var(--gold);box-shadow:inset 0 -3px #b46934}
+svg{width:17px;height:17px;fill:currentColor;flex-shrink:0}
+#scene{display:block;width:100%;padding:0;border:2px solid #cf9861;border-radius:2px;overflow:hidden;box-shadow:0 0 0 4px #120f19,0 8px 40px #0005;position:relative;transform:none}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#quote{position:absolute;top:14%;left:42%;font:normal clamp(19px,3vw,35px)/1 Jersey;background:#fff2cf;color:#201a25;box-shadow:0 0 0 3px #221b28,0 4px 0 3px #221b2877;padding:4px 10px;transform:translateX(-50%)}
+#quote:after{content:'';position:absolute;top:100%;left:50%;border:7px solid transparent;border-top:9px solid #fff2cf;filter:drop-shadow(0 3px #221b28)}
+.legend{letter-spacing:.1em}
+#stamp{letter-spacing:normal;font:600 12px ui-monospace,monospace;color:#dfd4cc}
+input{display:block;margin:0;width:100%;height:30px;background:none;accent-color:var(--gold);cursor:pointer}
+#clock:focus-visible{outline-offset:-2px}
+#play{min-width:102px}
+#speed button{min-width:48px;padding-inline:10px}
+#cues{display:flex;gap:6px}
+#cues button{flex:1;background:none;color:#ddcdc8;min-height:40px;white-space:nowrap;font-size:22px;padding:5px;border-color:#423645}
+#cues [aria-current=true]{border-color:#ce9852;color:var(--gold);background:#39262c}
+#cues small{font:600 11px system-ui;color:var(--gold)}
+#tone{min-width:106px}
+#roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#roster a{padding:2px 0 6px;flex-direction:column;gap:0}
+#roster img{image-rendering:pixelated;width:48px;height:48px}
+#more>*{flex:1}
+#more a{color:var(--gold);border-color:transparent;background:none;box-shadow:none}
+#more a:hover{text-decoration:underline}
+#recruit{border-color:#a77c52;color:var(--gold);gap:10px;white-space:nowrap}
+#recruit svg{width:22px;height:22px}
+#seed{display:block;color:#dfd4cc;font:11px/1.1 ui-monospace,monospace}
+@media(max-width:660px) and (orientation:portrait){
+ main{gap:10px;padding-block:8px}
+ .long,#tone span{display:none}
+ #tone{min-width:44px;padding:6px}
+ h1{font-size:clamp(30px,8vw,40px)}
+ #quote{top:8%}
+ #roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #roster a{font-size:20px}
+ #roster img{width:38px;height:38px}
+ #cues{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #cues button{min-height:44px}
+ .tools{flex-wrap:wrap}
+ .actions{width:100%}
+ .actions button{flex:1;padding:5px}
+ #more>*{font-size:20px;padding:4px}
+ #recruit{gap:5px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ main{gap:7px}
+ #cues{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #cues button{font-size:19px;padding:3px}
+ #cues small{display:none}
+ #roster img{width:33px;height:33px}
+ #roster a{padding-block:1px 3px}
+}
+@media(orientation:portrait) and (max-height:630px){
+ .actions button,#speed button,#play{min-width:0;font-size:18px;padding:4px}
+ .actions{gap:4px;width:auto;flex:4}
+ #speed{flex:3}
+ #roster img{width:29px;height:29px}
+}
+@media(orientation:landscape){
+ main{
+  --rail:clamp(165px,23vw,280px);
+  --gap:clamp(10px,1.6vw,20px);
+  width:min(1340px,100vw,calc(200svh - 180px + var(--rail) + var(--gap)));
+  padding:6px max(9px,env(safe-area-inset-right)) 6px max(9px,env(safe-area-inset-left));
+  grid-template-columns:minmax(0,1fr) var(--rail);
+  column-gap:var(--gap);row-gap:8px
+ }
+ #stage{grid-column:1;grid-row:1/6;align-self:center}
+ header,.timing,.tools,#cues,#more{grid-column:2}
+ h1{font-size:clamp(26px,3.8vw,42px)}
+ h1 .tail,.long,#tone span,#cues small{display:none}
+ #tone{min-width:40px;min-height:40px;padding:6px}
+ .legend{letter-spacing:0;font-size:11px}
+ #stamp{font-size:11px}
+ .tools{flex-direction:column;gap:6px}
+ .actions{width:100%;gap:4px}
+ .actions button,#speed button,#play{padding:4px;min-width:0;flex:1;font-size:21px}
+ .actions button svg{width:14px}
+ #play{flex:1.7}
+ #cues{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #cues button{font-size:21px;padding-inline:2px}
+ #more{flex-direction:column;gap:4px}
+ #more>*{width:100%;padding:3px}
+ #roster a{font-size:clamp(18px,2.5vw,24px)}
+}
+#stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(orientation:landscape) and (max-height:465px){
+ main{row-gap:5px}
+ #stage{gap:8px}
+ #roster{gap:4px}
+ #roster img{width:38px;height:38px}
+ #roster a{padding:0 0 4px}
+ #stamp,.legend{font-size:10px}
+ #more>*{font-size:20px;min-height:36px}
+ .actions button,#speed button,#play,#cues button{font-size:19px;min-height:38px}
+}
+@media(orientation:landscape) and (max-height:365px){
+ main{row-gap:3px}
+ .legend{display:none}
+ h1{font-size:25px}
+ .eyebrow{font-size:10px}
+ #tone{min-height:36px}
+ #more a{min-height:29px}
+ .actions button,#speed button,#play,#cues button{min-height:34px}
+}
+@media(orientation:landscape) and (max-width:620px){
+ #roster{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #roster a{padding:2px 0;min-height:42px;flex-direction:row;gap:1px;font-size:16px}
+ #roster img{width:25px;height:25px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div aria-live="polite" aria-atomic="true"><div class="eyebrow" id="order"></div><h1><span id="name">Bram</span><span class="tail"> fights on</span></h1></div>
+<button id="tone" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 18 18"><path d="M1 6h4L10 2v14l-5-4H1z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" d="M12 6l5 6m-5 0 5-6"/></svg><span>Sound off</span></button></header>
+<div id="stage">
+<button id="scene" aria-describedby="duel" aria-label="Pause animation"><canvas width="640" height="320" role="img" id="duel"></canvas><span id="quote" hidden>Had a spare.</span></button>
+<nav id="roster" aria-label="Choose a knight"></nav>
+</div>
+<div class="timing"><div class="legend"><span id="action">Face off</span><span id="stamp"></span></div>
+<input type="range" id="clock" min="0" max="5550" step="25" value="0" aria-label="Scrub the fight"></div>
+<div class="tools">
+<div class="actions">
+<button id="play">Pause</button>
+<button id="restart" aria-label="Replay from start" title="Replay"><svg viewBox="0 0 18 18"><path d="M2 1v6h6L5.5 4.5A6 6 0 1 1 3 10H1a8 8 0 1 0 3-7Z"/></svg><span class="long">Replay</span></button>
+<button id="prev" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 18 18"><path d="M2 3h2v12H2zm3 6 10-6v12z"/></svg></button>
+<button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 18 18"><path d="M14 3h2v12h-2zM13 9 3 3v12z"/></svg></button>
+</div>
+<div class="actions" id="speed" role="group" aria-label="Speed"><button data-speed=".25" aria-pressed="false">¼×</button><button data-speed=".5" aria-pressed="false">½×</button><button data-speed="1" aria-pressed="true">1×</button></div>
+</div>
+<nav id="cues" aria-label="Inspect a pose">
+<button data-seek="1225"><small>01</small>The cut</button>
+<button data-seek="2150"><small>02</small>Pickup</button>
+<button data-seek="3050"><small>03</small>Counter</button>
+<button data-seek="4075"><small>04</small>Helmet</button>
+</nav>
+<div id="more">
+<button id="recruit"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(14 12 12)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></g></svg>
+<span><span id="roll">Random recruit</span><small id="seed"></small></span></button>
+<a href="/#meleelab?seed=918">Play melee <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 8h12l-5-5 2-1 7 7-7 7-2-1 5-5H1z"/></svg></a>
+</div>
+</main>
+<script src="fight.js"></script>
+</body></html>
