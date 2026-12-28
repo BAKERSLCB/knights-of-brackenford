@@ -74,11 +74,19 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
 };
 
 /** What is different about an event when it is part of a stage: every house is there, and nobody pays to come in. */
+const ONE: readonly (readonly [place: number, crowns: number, renown: number])[] = [[1, 200, 10], [2, 130, 6], [3, 95, 4], [4, 70, 2], [6, 50, 1], [8, 35, 0]];
+const ranked = (...said: readonly string[]): Prize[] => ONE.map(([place, crowns, renown], i) => prize(place, said[i]!, crowns, renown));
+/** What is different about an event when it is part of a stage: every house is there, nobody pays to come in, and nobody goes home with nothing. */
 export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<CompetitionNumbers>>>> = {
-  grand: { enter: [1, 1] },
-  melee: { teams: true, riders: 32, enter: [2, 4], prizes: [prize(1, 'Won the field', 260, 16), prize(2, 'Lost the final', 120, 8), prize(4, 'Reached the semi-finals', 50, 3)] },
-  castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 300, 18), prize(2, 'Lost the final', 140, 9), prize(4, 'Reached the semi-finals', 60, 4)] },
-  popinjay: { riders: 8 }, pies: { riders: 8 }, dragons: { riders: 8 }, poetry: { riders: 8 }, hats: { riders: 8 },
+  lists: { prizes: [prize(1, 'Won it', 360, 16), prize(2, 'Lost the final', 220, 9), prize(4, 'Reached the semi-finals', 130, 4), prize(8, 'Rode once, and fell well', 60, 1)] },
+  grand: { enter: [1, 1], prizes: [prize(1, 'Won it', 900, 40), prize(2, 'Lost the final', 450, 18), prize(4, 'Reached the semi-finals', 220, 8), prize(8, 'Was there', 90, 2)] },
+  melee: { teams: true, riders: 32, enter: [2, 4], prizes: [prize(1, 'Won the field', 320, 16), prize(2, 'Lost the final', 200, 9), prize(4, 'Reached the semi-finals', 120, 4), prize(8, 'Lost the field, kept the mud', 60, 1)] },
+  castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 340, 18), prize(2, 'Lost the final', 210, 10), prize(4, 'Reached the semi-finals', 130, 4), prize(8, 'Left it standing', 60, 1)] },
+  popinjay: { riders: 8, prizes: ranked('Brought the parrot down', 'Took the most feathers after that', 'Took a good few feathers', 'Took a few feathers', 'Took a feather', 'Frightened the parrot') },
+  pies: { riders: 8, prizes: ranked('Ate the lot', 'Came second, slowly', 'Came third, greenly', 'Asked for custard', 'Left the crust', 'Left the pie') },
+  dragons: { riders: 8, prizes: ranked('First over the line', 'Second over the line', 'Third over the line', 'Fourth, still on board', 'Finished', 'Walked back') },
+  poetry: { riders: 8, prizes: ranked('Brought the tent down', 'Got an encore', 'Was warmly clapped', 'Was politely clapped', 'Was heard out', 'Met the vegetables') },
+  hats: { riders: 8, prizes: ranked('Took the most hats', 'Took plenty of hats', 'Took some hats', 'Took a hat or two', 'Took somebody’s hat', 'Took fright') },
 };
 
 /** The tour: which weeks have a stage, what is on, and what it is worth. */

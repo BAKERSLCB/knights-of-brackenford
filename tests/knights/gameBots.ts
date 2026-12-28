@@ -12,18 +12,19 @@ import type { Game } from '../../src/knights/game';
 import { lengthsFor, type Length } from '../../src/knights/contracts';
 import { captainOf } from '../../src/knights/captain';
 import { isRestless } from '../../src/knights/loyalty';
-import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, turnOf, villageOf, wageBill, whereabouts, type HouseKnight, type HouseState } from '../../src/knights/house';
+import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYear, turnOf, villageOf, wageBill, weeksIn, whereabouts, type HouseKnight, type HouseState } from '../../src/knights/house';
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { currentJoust, numbersOf, rating, suitability, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
+import { currentJoust, numbersOf, rating, suitability, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
-import { reachOf, type Recruit } from '../../src/knights/people';
+import { learns, reachOf, type Recruit } from '../../src/knights/people';
 import type { LodgerId } from '../../src/knights/lodgers';
 import type { RoomId } from '../../src/knights/keep';
 import { SPREAD_IDS, SPREADS } from '../../src/knights/feast';
 import { costOf, PURSES, type Plan as Show, type PurseId } from '../../src/knights/hosting';
+import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
 import { dressed, kindsWorn, shop } from './armouryBots';
 import { isFamilyId } from '../../src/knights/families';
@@ -157,21 +158,27 @@ function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: 
   const saved = (o: Offer, id: string): boolean => o.competition !== 'grand' && promisedGrand(game, plan, id);
   // Dearest first, counting a point of renown as six crowns, as the quest and contest bots do.
   const top = (o: Offer): number => { const p = numbersOf(o).prizes[0]!; return p.crowns + 6 * p.renown; };
-  for (const offer of [...G.onThisWeek(game)].sort((a, b) => top(b) - top(a))) {
-    if (!G.canEnter(game, offer)) continue;
+  if (G.stageNow(game)) return tour(game, plan, (g, o, ids) => one(g, o, ids));
+  for (const offer of [...G.onThisWeek(game)].sort((a, b) => top(b) - top(a))) game = one(game, offer);
+  return game;
+
+  /** Enter one event, with whoever is best for it, or with these. */
+  function one(game: Game, offer: Offer, chosen?: readonly string[]): Game {
+    if (!G.canEnter(game, offer)) return game;
     const n = numbersOf(offer), [fewest, most] = G.seatsFor(game, offer);
-    const able = atHome(game.house).filter((k) => G.whyNot(game, offer, k.id) === null && !saved(offer, k.id) && (promisedGrand(game, plan, k.id) || (G.ratedFor(game, offer, k) >= n.level - plan.dare && !(plan.kind && G.legsIn(game, k.id) === 'spent'))))
+    const able = chosen ? chosen.map((id) => knightIn(game.house, id)!) : atHome(game.house).filter((k) => G.whyNot(game, offer, k.id) === null && !saved(offer, k.id) && (promisedGrand(game, plan, k.id) || (G.ratedFor(game, offer, k) >= n.level - plan.dare && !(plan.kind && G.legsIn(game, k.id) === 'spent'))))
       .sort((a, b) => Number(promisedGrand(game, plan, b.id)) - Number(promisedGrand(game, plan, a.id)) || G.ratedFor(game, offer, b) - G.ratedFor(game, offer, a)).slice(0, most);
     let ids = able.map((k) => k.id);
     while (ids.length > fewest && G.whyNotEnter(game, offer, ids)) ids = ids.slice(0, -1);
-    if (ids.length < fewest) continue;
+    if (ids.length < fewest) return game;
     const before = game.house, setOut = Object.fromEntries(ids.map((id) => [id, G.legsIn(game, id)])), joust = G.wantsGear(offer), asked = joust && plan.armoury !== 'never' && G.armouryOpen(game) ? dressed(game, ids, G.othersAt(game, offer, ids).map((r) => r.id), plan.armoury === 'bold') : {}, wears = joust ? kindsWorn(game, ids, asked) : {}, went = G.enterCompetition(game, offer.id, ids, asked);
-    if (!went.ok) continue;
+    if (!went.ok) return game;
     for (const [id, now] of Object.entries(wears)) { const was = sets.last[id]; sets.last[id] = now; if (was !== undefined) { sets.of++; if (was !== now) sets.changed++; } }
     const fee = before.crowns - went.game.house.crowns;
     game = went.game;
     for (let i = 0; !G.isOver(game.competitions.running!); i++) {
       if (i > 400) throw new Error(`${offer.competition} never ends`);
+      if (G.sportFor(offer.competition) !== 'joust') { game = G.leaveThemToIt(game); continue; }
       const next = G.nextJoust(game.competitions.running!), joust = next?.yours && plan.calls ? currentJoust(game.competitions.running!) : null;
       if (joust) {
         const tell = tellOf(joust, 'right');
@@ -187,6 +194,25 @@ function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: 
       const k = able.find((o) => o.id === f.knightId)!, r = result.record[k.id];
       rode.push({ event: `${turnOf(before)}-${offer.id}`, joust, competition: offer.competition, season: before.season, place: f.place, crowns: result.crowns / result.finishes.length, renown: result.renown / result.finishes.length, fee: fee / ids.length, by: k.id, order: k.order, traits: k.traits, rating: suitability(n, k), level: n.level, won: r?.won ?? 0, ridden: r?.ridden ?? 0, legs: setOut[k.id]! });
     }
+    return game;
+  }
+}
+
+/** A stage of the tour: what goes on the wagon, and who does what. */
+function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly string[]) => Game): Game {
+  const stop = G.stageNow(game)!, home = stop.host === game.house.colours, fit = atHome(game.house).filter((k) => !plan.kind || G.legsIn(game, k.id) !== 'spent');
+  const needs = new Set<CargoId>(['joust']), known = stop.events.filter((o) => !o.stage!.secret);
+  for (const o of known) { const kit = G.kitFor(o); if (kit) needs.add(kit); }
+  const cargo = [...needs];
+  for (const c of ['horse', 'healer', 'smith', 'goods', 'bows'] as const) if (!cargo.includes(c) && spaceFor([...cargo, c]) <= STAGES.wagon) cargo.push(c);
+  game = did(game, G.setOff(game, home ? 'host' : plan.dare < 0 || fit.length < 2 ? (fit.length ? 'alone' : 'home') : 'wagon', cargo));
+  for (let o = G.nextUp(game); o; o = G.nextUp(game)) {
+    const offer = o, able = game.house.knights.filter((k) => G.whyNot(game, offer, k.id) === null && (!plan.kind || G.legsIn(game, k.id) !== 'spent' || promisedGrand(game, plan, k.id)));
+    const best = [...able].sort((a, b) => Number(promisedGrand(game, plan, b.id)) - Number(promisedGrand(game, plan, a.id)) || rating(b) - rating(a))[0], [fewest, most] = G.seatsFor(game, offer);
+    const ranked = able.sort((a, b) => G.ratedFor(game, offer, b) - G.ratedFor(game, offer, a)), others = ranked.filter((k) => k !== best);
+    const going = offer.stage!.no === offer.stage!.of ? [best] : others.length >= fewest ? others : ranked, ids = going.filter((k) => k !== undefined).slice(0, most).map((k) => k.id);
+    const after = ids.length >= fewest ? enter(game, offer, ids) : game;
+    game = after === game ? G.sitOut(game) : after;
   }
   return game;
 }
@@ -198,11 +224,13 @@ function quest(game: Game, plan: Plan): Game {
     if (free.length < fewest + 1 || chanceFor(questId, party) < 0.6) continue;
     game = did(game, G.sendParty(game, id, party.map((k) => k.id)));
   }
+  // Whoever is well rested trains hard in a week at home.
+  if (!G.stageNow(game)) for (const k of atHome(game.house)) if (G.legsIn(game, k.id) === 'fresh' && learns(k.age)) game = G.drillThem(game, k.id, true);
   return game;
 }
 
 /** What the last season brought in is what a wage bill has to be paid from. */
-const incomeOf = (house: HouseState): number => (house.seasons[house.seasons.length - 1]?.earned ?? house.tally.earned * (12 / house.week)) / 12;
+const incomeOf = (house: HouseState): number => (house.seasons[house.seasons.length - 1]?.earned ?? house.tally.earned * (weeksIn(house) / house.week)) / weeksIn(house.seasons.length ? { ...house, season: house.season - 1 } : house);
 
 /** Talk to everybody whose contract is ending, best first. `unwanted` is anybody they would rather let go. */
 function sign(game: Game, plan: Plan, unwanted: Set<string>): Game {
@@ -259,7 +287,7 @@ function buy(game: Game, plan: Plan): Game {
 function entertain(game: Game, plan: Plan): Game {
   if (NEXT.some((b) => !game.village.buildings.some((o) => o.id === b))) return game;
   if (plan.hosts !== 'never' && G.isOpen(game, 'hosting') && !G.whyNoTourney(game)) {
-    const show = (purse: Show['purse']): Show => ({ event: 'pies', purse, gate: 'fair', extra: 'pies' }), best = (Object.keys(PURSES) as PurseId[]).sort((a, b) => PURSES[b].crowns - PURSES[a].crowns);
+    const show = (purse: Show['purse']): Show => ({ ...(G.onTour(game) ? { event: 'lists', events: ['popinjay', 'melee'] } : { event: 'pies' }), purse, gate: 'fair', extra: 'pies' }), best = (Object.keys(PURSES) as PurseId[]).sort((a, b) => PURSES[b].crowns - PURSES[a].crowns);
     const one = (plan.hosts === 'cheap' ? best.slice(-1) : best).map(show).find((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= costOf(s));
     if (one) game = did(game, G.sendInvitations(game, one));
   }
@@ -297,7 +325,7 @@ function tend(game: Game, plan: Plan): Game {
   if (dues !== game.estate.dues) game = did(game, G.setDues(game, dues));
   if (!plan.feeds) return game;
   const { short, price, needs, store } = G.larder(game), sacks = Math.min(short, Math.floor(Math.max(0, spare(game.house, 1)) / price));
-  if (sacks && game.house.week >= CHEAP) game = did(game, G.buyGrain(game, sacks));
+  if (sacks && timeOfYear(game.house) >= CHEAP) game = did(game, G.buyGrain(game, sacks));
   return store >= needs + G.mouthsIn(game) ? did(game, G.harvestSupper(game)) : game;
 }
 
@@ -320,8 +348,8 @@ function chores(game: Game, plan: Plan): Game {
   return game;
 }
 
-export interface Season { /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
-export interface Career { game: Game; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
+export interface Season { /** Where the house ended in the season's table, how many points it had, and how many stages it was the best at. */ place: number; points: number; stages: number; /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
+export interface Career { game: Game; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
 
 
 /** Where a crown came from or went, from the line in the diary. */
@@ -335,10 +363,10 @@ function source(text: string, what: string): string {
 export function play(seed: number, seasons: number, plan: Plan, start: (g: Game) => Game = (g) => g, /** Something done to the house each Monday, to try a rule out. */ each: (h: HouseState) => HouseState = (h) => h, watch?: Watch): Career {
   let game = start(G.newGame({ seed, name: 'Bot', colours: 'lastlight-teal' })), ledger: Record<string, number> = {};
   const unwanted = new Set<string>(), sets: Sets = { last: {}, changed: 0, of: 0 };
-  const out: Career = { game, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
+  const out: Career = { game, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
   const ending: Record<string, number> = {};
   const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) }); };
-  for (let i = 0; i < seasons * 12; i++) {
+  for (; game.house.season <= seasons; out.weeks++) {
     const monday = game;
     for (const k of G.contractsEnding(game)) ending[k.id] ??= turnOf(game.house);
     // Somebody who has signed again starts afresh.
@@ -366,7 +394,8 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     out.owing += house.owed ? 1 : 0;
     if (house.week !== 1) continue;
     const all = house.knights.map(overallOf), homed = game.families.here.filter((s) => G.homeOf(game, s.id));
-    out.seasons.push({ loyalty: mean(house.knights.map((k) => k.loyalty.now)), restless: mean(house.knights.map((k) => Number(isRestless(k.loyalty)))), wishes: game.memory.facts.filter((f) => f.what === 'wish').length, knights: all.length, bill: wageBill(house), crowns: house.crowns, renown: house.renown, overall: all.reduce((a, b) => a + b, 0) / all.length, best: Math.max(...house.knights.map(rating)), rooms: game.keep.rooms.length, buildings: game.village.buildings.length, earned: house.seasons[house.seasons.length - 1]!.earned, homes: homed.length, happy: homed.filter((s) => ['settled', 'devoted'].includes(G.moodOf(game, s.id).word)).length, plots: plotsOf(house.land, 'you').length, ledger });
+    const table = game.stages.past[game.stages.past.length - 1]!.table;
+    out.seasons.push({ place: table.findIndex((r) => r.house === house.colours) + 1, points: table.find((r) => r.house === house.colours)!.points, stages: friday.stages.results.filter((r) => G.tableAt(friday, r)[0]!.house === house.colours).length, loyalty: mean(house.knights.map((k) => k.loyalty.now)), restless: mean(house.knights.map((k) => Number(isRestless(k.loyalty)))), wishes: game.memory.facts.filter((f) => f.what === 'wish').length, knights: all.length, bill: wageBill(house), crowns: house.crowns, renown: house.renown, overall: all.reduce((a, b) => a + b, 0) / all.length, best: Math.max(...house.knights.map(rating)), rooms: game.keep.rooms.length, buildings: game.village.buildings.length, earned: house.seasons[house.seasons.length - 1]!.earned, homes: homed.length, happy: homed.filter((s) => ['settled', 'devoted'].includes(G.moodOf(game, s.id).word)).length, plots: plotsOf(house.land, 'you').length, ledger });
     ledger = {};
   }
   return { ...out, game };
@@ -391,12 +420,12 @@ if (asked) {
   for (const [name, plan] of Object.entries(PLANS).filter(([n]) => !only || only.includes(n))) {
     const all = Array.from({ length: asked }, (_, i) => play(i * 7919 + 1, years, plan)), rode = all.flatMap((c) => c.rode);
     const jousts = rode.reduce((n, r) => n + r.ridden, 0), won = rode.reduce((n, r) => n + r.won, 0);
-    console.log(`\n${name}: owes wages ${(100 * mean(all.map((c) => c.owing / (years * 12)))).toFixed(1)}% of weeks, wins ${Math.round((100 * won) / jousts)}% of jousts, ${(rode.length / asked / years).toFixed(0)} entries a season`);
-    console.log(['season', 'knights', 'overall', 'week of wages', 'crowns 10/50/90%', 'weeks in hand', 'renown', 'rooms', 'first places', 'won the Grand'].map((h) => h.padStart(17)).join(''));
+    console.log(`\n${name}: owes wages ${(100 * mean(all.map((c) => c.owing / c.weeks))).toFixed(1)}% of weeks, wins ${Math.round((100 * won) / jousts)}% of jousts, ${(rode.length / asked / years).toFixed(0)} entries a season`);
+    console.log(['season', 'knights', 'overall', 'week of wages', 'crowns 10/50/90%', 'weeks in hand', 'renown', 'rooms', 'first places', 'won the Grand', 'titles', 'place', 'points'].map((h) => h.padStart(17)).join(''));
     for (let y = 0; y < years; y++) {
       const at = (of: (s: Season) => number, p = 0.5): number => Math.round(middle(all.map((c) => of(c.seasons[y]!)), p)), then = rode.filter((r) => r.season === y + 1);
       console.log([y + 1, at((s) => s.knights), at((s) => s.overall), at((s) => s.bill), [0.1, 0.5, 0.9].map((p) => at((s) => s.crowns, p)).join('/'), at((s) => s.crowns / s.bill), at((s) => s.renown), mean(all.map((c) => c.seasons[y]!.rooms)).toFixed(1),
-        `${Math.round(100 * mean(then.map((r) => Number(r.place === 1))))}%`, `${Math.round((100 * then.filter((r) => r.competition === 'grand' && r.place === 1).length) / asked)}%`].map((v) => String(v).padStart(17)).join(''));
+        `${Math.round(100 * mean(then.map((r) => Number(r.place === 1))))}%`, `${Math.round((100 * then.filter((r) => r.competition === 'grand' && r.place === 1).length) / asked)}%`, `${Math.round(100 * mean(all.map((c) => Number(c.seasons[y]!.place === 1))))}%`, mean(all.map((c) => c.seasons[y]!.place)).toFixed(1), mean(all.map((c) => c.seasons[y]!.points)).toFixed(0)].map((v) => String(v).padStart(17)).join(''));
     }
   }
 }
