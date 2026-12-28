@@ -5,7 +5,7 @@ import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
 import { aboutToBreak, asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, hasSaid, homeOf, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
-import { buildAt, knightIn, moveBuilding, passTime, SEASON, sendTo, takeDown, turnOf, villageOf, weekPart } from '../../house';
+import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
 import { textOf } from '../../tourney';
 import {
@@ -232,7 +232,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   }
   function changed(): void {
     const game = desk.game(), { house, competitions: { running } } = game, on = ready(game);
-    purse.replaceChildren(crowns(house.crowns)); week.textContent = `Week ${house.week} of ${SEASON.weeks}`;
+    purse.replaceChildren(crowns(house.crowns)); week.textContent = `Week ${house.week} of ${weeksIn(house)}`;
     for (const { def, node: b } of homes) {
       const waiting = def.waiting?.(game) ?? false, fresh = !!def.hello && !hasSaid(game, def.hello);
       b.hidden = def.when?.(game) === false; b.classList.toggle('is-waiting', waiting || fresh);
@@ -240,7 +240,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     }
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
     const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
-    const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
+    const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
     if (now !== noticed) {
       noticed = now; notice.hidden = !offers.length && !calls.length;
       notice.replaceChildren(...calls.map((c) => button(c.text, () => desk.go(c.id)).node), ...(offers.length ? [el('h3', { text: running ? 'Waiting for you' : 'On this week' })] : []), ...offers.map((o) => button(textOf(o).title, () => (running ? desk.go('contest') : desk.go('entry', o.id))).node));
@@ -250,7 +250,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       if (turnOf(house) === 1 && !running) { if (offers.length) desk.tell('notice'); else if (game.competitions.finished.length) desk.tell('week'); }
       if (game.lodgers.gate.length) desk.tell('lodger');
     }
-    stage.follow(villageOf(game)); stage.setWeek(house.week);
+    stage.follow(villageOf(game)); stage.setWeek(timeOfYear(house));
     if (house.land !== shownLand) { shownLand = house.land; stage.setLand(Object.fromEntries(Object.entries(house.land.plots).flatMap(([id, { owner }]) => (owner === 'wild' ? [] : [[id, owner === 'you' ? house.colours : owner]])))); }
     stage.setHomes(homesIn(game)); daily.follow(game, pace === 0); cheer(game);
     if (panel) fill();
@@ -269,7 +269,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       let paid = false;
       for (const e of events) if (e.kind === 'leave') { stage.pop(e.resident, e.gains); if (e.gains.stats) stage.cast.cheer(e.resident, ms); paid ||= !!(e.gains.stats || e.gains.coins); }
       if (paid) desk.set({ ...game });
-      sun.style.transform = `scaleX(${weekPart(game).toFixed(3)})`; stage.setTime(weekPart(game)); daily.step(steps * TICK_MS, game.house.week, weekPart(game));
+      sun.style.transform = `scaleX(${weekPart(game).toFixed(3)})`; stage.setTime(weekPart(game)); daily.step(steps * TICK_MS, timeOfYear(game.house), weekPart(game));
       if (panel) fill();
     }
     if (next.node.hidden && ready(desk.game())) changed();

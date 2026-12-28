@@ -164,7 +164,8 @@ describe('over a career', () => {
   it('starts a feud or two in the first season, and keeps sworn enemies rare', () => {
     expect(mean((c) => c.feuds[0]![1]! + c.feuds[0]![2]! + c.feuds[0]![3]!)).toBeGreaterThan(2);
     for (const season of [0, 2, 4]) expect(mean((c) => c.feuds[season]![3]!)).toBeLessThan(3);
-    expect(mean((c) => c.feuds[4]![3]!)).toBeGreaterThan(0.5);
+    // With six in every house there are twice as many to fall out with, so it is seldom the same one often enough to be sworn.
+    expect(mean((c) => c.feuds[4]![2]! + c.feuds[4]![3]!)).toBeGreaterThan(1);
   });
   it('settles some feuds, for a bonus and not a living', () => {
     expect(mean((c) => c.settled)).toBeGreaterThan(2);

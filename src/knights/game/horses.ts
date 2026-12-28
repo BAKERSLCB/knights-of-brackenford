@@ -1,7 +1,7 @@
 // src/knights/game/horses.ts — horses in the house game: what an event did to them, what the week did, and everybody who has to be
 // told when one dies. The rules are in src/knights/armoury/horses.ts.
 import { horseLegs, horseNotes, horsesAfter, horsesWeek, horseText, isHorse, onlyKnow, ready, thingIn, type HorseNews, type HorseNote } from '../armoury';
-import { knightIn, note, turnOf, type Line, type WeekStep } from '../house';
+import { dayOf, knightIn, note, turnOf, type Line, type WeekStep } from '../house';
 import { WEIGHTS } from '../memory';
 import { textOf, type Competition, type Offer } from '../tourney';
 import { packsSpares, setsFor, wantsGear, type Asked } from './armoury';
@@ -14,7 +14,7 @@ const asLine = (n: HorseNews, offer?: string): Line => ({ what: n.what === 'died
 
 /** The event is over: tire the horses, and write down whatever else happened to them. Call it once, as the event is put away. */
 export function settleHorses(game: Game, c: Competition): { game: Game; horses: readonly HorseNews[] } {
-  const { armoury, news } = horsesAfter(game.armoury, c, { turn: turnOf(game.house), at: textOf(c.offer).title });
+  const { armoury, news } = horsesAfter(game.armoury, c, { ...dayOf(game.house), at: textOf(c.offer).title });
   const told = { ...game, armoury, house: note(game.house, ...news.map((n) => asLine(n, c.offer.id))) };
   return { horses: news, game: putOnRecord(told, news.filter((n) => n.what === 'died').map(({ horse, rider, knew = [], risked }) => {
     const what = risked ? 'horseRisked' : 'horseDied';
@@ -39,15 +39,15 @@ export function horseWarnings(game: Game, offer: Offer, ids: readonly string[], 
   return [...ids.flatMap((id): HorseNote[] => {
     const k = knightIn(game.house, id), { horse, spare } = sets[id] ?? {}, usual = thingIn(game.armoury, (asked[id] ?? game.armoury.wearing[id])?.horse);
     if (!k) return [];
-    const taken = [horse, spare?.id].flatMap((t) => { const thing = thingIn(game.armoury, t); return thing ? horseNotes(thing, k, turn) : []; });
+    const taken = [horse, spare?.id].flatMap((t) => { const thing = thingIn(game.armoury, t); return thing ? horseNotes(thing, k, dayOf(game.house)) : []; });
     return [...taken, ...(!horse && isHorse(usual) && ready(usual, turn) && horseLegs(usual) === 'tired' ? [{ tone: 'bad' as const, text: `${usual.horse.name} is Tired and stays at home. ${k.name} has the village horse.` }] : [])];
   }), ...(wantsGear(offer) ? mindings(game, sets) : []).map((text) => ({ tone: 'bad' as const, text: `${text}.` }))];
 }
 
 /** After the last event of the week, and after the memory has seen who is in the house. */
 export const horseWeek: WeekStep<Game> = {
-  id: 'horses', when: 'season', run: (game, { turn, lastOfSeason }) => {
-    const { armoury, news } = horsesWeek(onlyKnow(game.armoury, game.house.knights.map((k) => k.id)), { turn, lastOfSeason });
+  id: 'horses', when: 'season', run: (game, { turn, short, lastOfSeason }) => {
+    const { armoury, news } = horsesWeek(onlyKnow(game.armoury, game.house.knights.map((k) => k.id)), { turn, short, lastOfSeason });
     return armoury === game.armoury && !news.length ? game : { ...game, armoury, house: note(game.house, ...news.map((n) => asLine(n))) };
   },
 };

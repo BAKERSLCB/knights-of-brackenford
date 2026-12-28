@@ -13,7 +13,8 @@ export interface StandKnobs {
 }
 
 export const ARCHERY_TUNING = {
-  archers: 6,
+  /** How many can enter: six on a village green, and one from every house at a stage. */
+  archers: [6, 8] as readonly number[],
   /** Feathers holding the parrot to its pole. More makes a longer contest. */
   feathers: 16,
   /** After this many turns each it is too dark to go on, and the most feathers wins. */

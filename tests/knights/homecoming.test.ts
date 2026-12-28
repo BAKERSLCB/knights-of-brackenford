@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { BADGES, dressed, FLAG_FRAMES, groundAt, keepsakeArt, muddied, paradeBannerArt, PATTERNS, prizeCartArt, TOWN, VILLAGE_H, type KeepsakePose } from '../../src/art/knights';
 import { CHEESE_BITES, cheeseBites, comingHome, enterCompetition, finish, gameFrom, isOver, keepsakesIn, leaveThemToIt, newGame, nextWeek, onThisWeek, riderIn, ridesIn, saveOf, sendParty, whyNotSend, SYSTEMS, type Game } from '../../src/knights/game';
 import { homecomingOf, KEEPSAKES, LOSSES, MARCH, headStart, offQuesting, offTo, PRIZE_OF, processionAt, reactionAt, QUEST_CARGO, QUEST_LOSSES, QUEST_WINS, questHomecoming, WINS, type Homecoming } from '../../src/knights/homecoming';
-import { SEASON, turnOf } from '../../src/knights/house';
+import { turnOf } from '../../src/knights/house';
 import { COMPETITION_IDS, type CompetitionId } from '../../src/knights/tourney';
 import { trudgeFrame } from '../../src/art/knights/village/trudge';
 import { castFor } from '../../src/knights/ui/roadside';
 import { HOMES } from '../../src/knights/ui/homecoming';
 import { coinsFor, countAt, MOST_COINS } from '../../src/knights/ui/winnings';
+import { SEASON } from './days';
 
 const at = (place: number, knightId = 'torra'): { knightId: string; place: number; for: string } => ({ knightId, place, for: '' });
 const party = (id: CompetitionId, places: number[], crowns = 50, renown = 5): Homecoming | null => homecomingOf(id, { week: 3, crowns, renown, finishes: places.map((p, i) => at(p, `k${i}`)) });

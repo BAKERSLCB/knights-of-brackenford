@@ -15,10 +15,12 @@ and mix are drafts. Nothing here is connected to the main game. The four odd one
 
 ## How a season works
 
-Twelve weeks, all announced on the first day so you can plan. Weeks 4 and 8 have a Quarter-Day Tourney
-and week 12 has the Grand Tourney. An ordinary week has two other competitions and a big week has one
-beside the main event. A knight can only be in one place, so who goes where is the puzzle.
-Once a season the house can add [a tourney of its own](hosting.md).
+**Since 29 December 2026 a season is a tour of the eight houses: see [season.md](season.md).** It holds the joust, the melee, the castle,
+archery and the four odd ones. Everything else on this page is off the calendar until the road and the side shows are built, but the rules
+still work, and a house saved in the middle of an old season finishes it as it was:
+
+Twelve weeks, all announced on the first day. Weeks 4 and 8 have a Quarter-Day Tourney and week 12 has the Grand Tourney. An ordinary
+week has two other competitions and a big week has one beside the main event (`seasonCalendar()` in `calendar.ts`).
 
 ## Harder each season
 
@@ -26,7 +28,7 @@ Leon's call, 26 December 2026. Your knights get better every season, so the comp
 each season** after the first: a Quarter-Day is 50 in season one, 50.5 in season two and 54.5 in season ten. It is `harder` in
 `tuning.ts`, and `numbersOf(offer)` adds it, so ask there and never read a level from the table when there is an offer to hand.
 
-- **The level decides who turns up.** Better rivals come, and better wandering knights make up the numbers. The entry page already shows
+- **The level decides who turns up, except on tour,** where the rival houses send their own and get better by themselves. Elsewhere, Better rivals come, and better wandering knights make up the numbers. The entry page already shows
   who is coming and your chances against them. Fees, prizes and who may enter stay the same.
 - **Not the Squeaky Boots Cup,** which is for beginners whatever the year, **or a tourney of your own,** which goes by the purse you put up.
 - **The race to the Grand Tourney** counts stars from the level in the table, so no competition is worth more later on.
@@ -171,7 +173,7 @@ seasons in 100, and a season has about 16 jousts where it had 17.
 
 ## Who you meet
 
-Seven rival houses of two to five named riders each. They start with three. Riders are bought, signed, let go and retire, and
+Seven rival houses of four to eight named riders each. They start with six. Riders are bought, signed, let go and retire, and
 what a house does with its week is on [a page of its own](houses.md). Now and then a wandering knight makes up the numbers. Nobody wears your colours.
 
 They live in the save, in the `houses` section (`src/knights/houses/`). The seed deals them once, as a house is
@@ -294,6 +296,7 @@ the house's armoury, or the old set. See [armoury.md](armoury.md).
 
 A knight who keeps winning the same way earns a move with a name. It bends one thing for one pass, once a
 competition, and you choose when. Rivals have them too. Every joust won counts towards exactly one move.
+Six of the eight took more wins when a house rode about 32 jousts a season. On tour it rides about 14.
 
 Each cell is wins in a hundred more than the same rider without the move, measured as for the traits above.
 "Reads" also spends the move at the first chance. "Worked" is how often it was used and changed something,
@@ -301,14 +304,14 @@ in even jousts.
 
 | Move | Earned by | What it does | Even | Even, reads | 40 v 60 | 60 v 40 | Worked |
 |---|---|---|---:|---:|---:|---:|---:|
-| The Long Goodbye | 5 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +8 | +11 | +6 | 25% |
-| The Runaway Wardrobe | 3 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +7 | +6 | +7 | +4 | 35% |
+| The Long Goodbye | 3 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +8 | +11 | +6 | 25% |
+| The Runaway Wardrobe | 2 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +7 | +6 | +7 | +4 | 35% |
 | Closed for Lunch | 2 falls from Set shield | With Set shield, the rival can do no better than a scrape | +5 | +5 | +5 | +3 | 25% |
-| The Unwanted Encore | 3 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +4 | +9 | +4 | +2 | 19% |
+| The Unwanted Encore | 2 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +4 | +9 | +4 | +2 | 19% |
 | The Second Breakfast | 2 wins on points from behind | When behind, a broken lance scores four | +4 | +4 | +4 | +3 | 13% |
 | The Tin Opener | 2 wins on points with two cracked shields | A scrape cracks the shield instead | +7 | +6 | +8 | +4 | 28% |
-| Nobody Home | 4 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +6 | +7 | +5 | 30% |
-| The Sensible Option | 10 other wins on points | A miss breaks the lance anyway | +6 | +5 | +6 | +4 | 26% |
+| Nobody Home | 2 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +6 | +7 | +5 | 30% |
+| The Sensible Option | 5 other wins on points | A miss breaks the lance anyway | +6 | +5 | +6 | +4 | 26% |
 
 - The rows are in `src/knights/people/moves.ts`. The first move takes about 12 wins, whoever the knight is.
 - The best three or four rivals have a move from the first day, each a different one. The rest earn theirs: in
@@ -369,7 +372,7 @@ rider who answers the tell.
 
 Rules in `src/knights/rivals/`, tests in `tests/knights/rivals.test.ts`. The numbers are drafts.
 
-The house keeps a ledger of every joust with each of the 21 rivals. Each meeting adds bad blood: 1 for a
+The house keeps a ledger of every joust with every rival. Each meeting adds bad blood: 1 for a
 win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
 
 | Level | Called | Bad blood | Extra renown for settling it |
@@ -451,6 +454,8 @@ It wins 6 and loses 3, and ends each season with one to three hats on the wrong 
 `HAT_SURVEY=30 npx vite-node tests/knights/hatBots.ts`.
 
 ## The race to the Grand Tourney
+
+**On tour this only finds the season's best jouster.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
 
 Rules in `src/knights/tourney/circuit.ts`, tests in `circuit.test.ts` and `gameCircuit.test.ts`. The numbers are drafts.
 

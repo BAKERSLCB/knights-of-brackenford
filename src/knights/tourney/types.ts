@@ -8,6 +8,10 @@ import type { CompetitionId } from './content';
 import type { Legs } from './legs';
 import type { TwistId } from './twists';
 
+/** What a wagon can carry. */
+export const CARGO_IDS = ['joust', 'armour', 'bows', 'smith', 'healer', 'horse', 'feast', 'goods'] as const;
+export type CargoId = (typeof CARGO_IDS)[number];
+
 /** How a competition is run: who meets whom. All but `contest` are bouts of two, a few lines each in shapes.ts. A `contest` is one bout with everybody in it. */
 export const SHAPES = ['knockout', 'duel', 'house', 'table', 'bridge', 'contest'] as const;
 export type Shape = (typeof SHAPES)[number];
@@ -77,6 +81,20 @@ export interface Offer {
   twist?: TwistId;
   /** Held at your own place: what it is called there, and what it pays. Read it through offer.ts. */
   hosted?: HostedTerms;
+  /** One event of a stage of the tour. See stage.ts. */
+  stage?: StageTerms;
+}
+/** Where an event stands in the season's tour. */
+export interface StageTerms {
+  /** The stage's own id, which all its events share: "s2-w4". */
+  id: string;
+  /** Whose place it is at. Nobody's, for the Grand Tourney. */
+  host: HouseId | null;
+  /** When it is that day, from 1, and how many there are. The joust is always last. */
+  no: number;
+  of: number;
+  /** Nobody is told what this one is until they get there. */
+  secret?: true;
 }
 export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[] }
 
@@ -101,6 +119,21 @@ export interface Bout {
   toll?: Readonly<Record<string, Toll>>;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
+  /** Whose horse went lame as they rode off. They won this one, and with no other horse they can't ride the next. */
+  lame?: string;
+}
+/** What one of yours did in a fight between houses. */
+export interface Feat { turns: number; mishaps: number; floored: number; tended: number; up: boolean }
+/** One fight in a knockout between houses: a whole melee, or a whole castle. */
+export interface Tie {
+  label: string;
+  left: HouseId;
+  right: HouseId;
+  winner: HouseId;
+  /** How many were still on their feet. */
+  score: Readonly<{ left: number; right: number }>;
+  /** What yours did, if it was yours. */
+  did?: Readonly<Record<string, Feat>>;
 }
 
 /** A competition being ridden. Saving this, before each pass plays, is all it takes to pick it up again. */
@@ -112,6 +145,10 @@ export interface Competition {
   mine: readonly string[];
   /** Finished bouts, in order. Always empty in a `contest`, which is played again from its calls. */
   bouts: readonly Bout[];
+  /** The fights so far, in a knockout between houses. */
+  ties?: readonly Tie[];
+  /** What came on the wagon, away from home. Missing when everything is to hand. See stage.ts. */
+  camp?: readonly CargoId[];
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */

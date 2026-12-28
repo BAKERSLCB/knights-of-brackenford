@@ -10,7 +10,7 @@ export type KeepsakeId = (typeof KEEPSAKES)[number];
 
 /** Win one of these and its prize lives in the village from then on. */
 export const PRIZE_OF: Partial<Readonly<Record<CompetitionId, KeepsakeId>>> = {
-  goose: 'goose', cheese: 'cheese', pigfair: 'pig', stranger: 'mask', quarterday: 'cup', grand: 'goat',
+  goose: 'goose', cheese: 'cheese', pigfair: 'pig', stranger: 'mask', quarterday: 'cup', lists: 'cup', grand: 'goat',
   novices: 'boots', heavies: 'bigcup', grudge: 'plaque', neighbours: 'hedge', banners: 'colours', garden: 'roses', bridge: 'plank', ogre: 'chair',
   pies: 'pie', dragons: 'egg', poetry: 'bust', hats: 'scarecrow', melee: 'mudflag', castle: 'fort', popinjay: 'parrot',
 };
@@ -25,6 +25,7 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
   pigfair: 'won the Pig Fair. One of the pigs came too.',
   stranger: 'beat the Masked Stranger and kept the mask. The baker looks pale.',
   quarterday: 'won the cup. Somebody find it a shelf.',
+  lists: 'won the joust, and the last word all the way home.',
   grand: 'won the Grand Tourney. Somebody has already named a goat.',
   novices: 'won the Squeaky Boots Cup. You can hear it coming.',
   heavies: 'won the Immovable Cup. The horses would like a chair.',

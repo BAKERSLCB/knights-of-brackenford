@@ -4,7 +4,7 @@ import {
   ARMOURY_TUNING as T, buy, dealerAt, FOR_SALE, horsesOn, improve, lookedAt, mend, mendNow, mendQueue, mendTakes, nameOf, priceOf, roomFor, sell, takes, thingIn, upgradeOf,
   type Deal, type ForSale, type Kinds, type Thing, type ThingSlot, type Yard,
 } from '../armoury';
-import { change, spend, turnOf, WAGES, type WeekStep } from '../house';
+import { change, dayOf, spend, turnOf, WAGES, type WeekStep } from '../house';
 import { WORDS } from '../house/words';
 import { pikeDid, pikeIsFree, pikePrice, smithyWeeks } from './brings';
 import { soldTheirs } from './minds';
@@ -91,7 +91,7 @@ const GONE: Done = { ok: false, message: 'That has gone.' };
 export function buyThing<S extends (typeof FOR_SALE)[number]>(game: Game, slot: S, kind: Kinds[S]): Done {
   return settle(game, whyNotBuy(game, slot, priceOf(slot, kind)), () => buy(game.armoury, { slot, kind }), `Bought: ${lower(nameOf({ slot, kind, step: 0 }))}`);
 }
-export const atDealer = ({ armoury, house }: Pick<Game, 'armoury' | 'house'>): readonly ForSale[] | null => horsesOn(armoury, house.seed, turnOf(house));
+export const atDealer = ({ armoury, house }: Pick<Game, 'armoury' | 'house'>): readonly ForSale[] | null => horsesOn(armoury, house.seed, dayOf(house));
 export function buyHorse(game: Game, id: string): Done {
   const horses = atDealer(game), it = horses?.find((h) => h.id === id);
   if (!it) return GONE;
@@ -101,7 +101,7 @@ export function buyHorse(game: Game, id: string): Done {
   }, `Bought ${it.horse.name}`);
 }
 /** Having looked at his horses, nobody needs telling that he's here. */
-export const seeDealer = (game: Game): Game => { const armoury = lookedAt(game.armoury, game.house.seed, turnOf(game.house)); return armoury === game.armoury ? game : { ...game, armoury }; };
+export const seeDealer = (game: Game): Game => { const armoury = lookedAt(game.armoury, game.house.seed, dayOf(game.house)); return armoury === game.armoury ? game : { ...game, armoury }; };
 
 /** Weeks the next step would take, or 0 for the same day. */
 export const improveWeeks = (game: Game, what: Thing | 'lances'): number => { const { weeks = 0 } = upgradeOf(what, game.armoury.lances) ?? {}; return takes(what) === 'smithy' ? smithyWeeks(game, weeks) : weeks; };
@@ -121,7 +121,7 @@ export function sellThing(game: Game, id: string): Done {
   const t = thingIn(game.armoury, id), why = t && whyNotSell(game, t);
   if (!t) return GONE;
   if (why) return { ok: false, message: why };
-  const { armoury, crowns } = sell(game.armoury, id, turnOf(game.house));
+  const { armoury, crowns } = sell(game.armoury, id, dayOf(game.house));
   return { ok: true, game: soldTheirs({ ...game, armoury, house: crowns ? change(game.house, { crowns }, `Sold: ${t.horse ? t.horse.name : lower(nameOf(t))}`) : game.house }, game, t) };
 }
 

@@ -1,4 +1,5 @@
 // src/knights/estate/estate.ts — the sums behind the Land page. Pure: what a harvest comes to, what a winter eats, and what grain costs.
+import { timeOfYear, weekFor, weeksIn, type Date } from '../house/time';
 import type { MoodWord } from '../families';
 import { DUES, HARVEST, WINTER, WORK } from './tuning';
 import type { DuesId, Harvest, WeatherId } from './types';
@@ -13,11 +14,16 @@ export function harvestOf(families: readonly Hands[], townFields: number, weathe
   return { plots, hands, town, weather, sacks: Math.round((plots + hands + town) * HARVEST.weather[weather]) };
 }
 
-export const isWinter = (week: number): boolean => WINTER.weeks.includes(week);
-/** Weeks of winter still to be eaten through this season, this one included. */
-export const winterLeft = (week: number): number => WINTER.weeks.filter((w) => w >= week).length;
-export const eatenBy = (mouths: number, weeks: number): number => mouths * weeks * WINTER.mouth;
-export const grainPrice = (week: number): number => { const { early, late, snow } = WINTER.price; return week < HARVEST.week ? early : week <= WINTER.weeks[0]! ? late : snow; };
+export const isWinter = (d: Date): boolean => WINTER.weeks.includes(timeOfYear(d));
+/** How much winter is still to be eaten through this season, this week included, in weeks of a short season. A longer winter is no hungrier: everybody eats a little less each week. */
+export function winterLeft(d: Date): number {
+  const last = weeksIn(d), first = weekFor(d, WINTER.weeks[0]!);
+  return (WINTER.weeks.length * Math.max(0, last + 1 - Math.max(first, d.week))) / (last + 1 - first);
+}
+export const eatenBy = (mouths: number, weeks: number): number => Math.round(mouths * weeks * WINTER.mouth);
+/** What everybody eats this week. */
+export const eatenIn = (mouths: number, d: Date): number => eatenBy(mouths, winterLeft(d)) - eatenBy(mouths, winterLeft({ ...d, week: d.week + 1 }));
+export const grainPrice = (d: Date): number => { const { early, late, snow } = WINTER.price; return d.week < weekFor(d, HARVEST.week) ? early : d.week <= weekFor(d, WINTER.weeks[0]!) ? late : snow; };
 
 /** The weeks of dues still felt, a week later. Fair ones let everybody forget. */
 export function feltAfter(felt: number, dues: DuesId): number {

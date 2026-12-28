@@ -13,17 +13,17 @@ const record = (r: Partial<RivalRecord>): RivalRecord => ({ met: 1, won: 0, metN
 const start = (rivals: Record<string, RivalRecord> = {}, seed = 7): Game => { const g = newGame({ seed, name: 'House Test', colours: 'dragon' }); return { ...g, rivals: { ...g.rivals, rivals } }; };
 
 describe('what the page knows', () => {
-  it('has all seven houses and 21 riders from the first day, in the order they always have', () => {
+  it('has all seven houses and 42 riders from the first day, in the order they always have', () => {
     const book = rivalBook(start());
     expect(book.map((h) => h.house)).toEqual(rivalsOf(start()).map((h) => h.house));
-    expect(book.flatMap((h) => h.riders)).toHaveLength(21);
+    expect(book.flatMap((h) => h.riders)).toHaveLength(42);
     for (const h of book) expect(h).toMatchObject({ met: 0, won: 0, feud: 0, riding: null, more: T.learn.rumour });
   });
 
   it('adds up a house, and gives its worst feud', () => {
     const [h] = rivalBook(start({ 'rival-0-0': record({ met: 3, won: 1 }), 'rival-0-2': record({ met: 4, won: 2, heat: T.levels[2], owed: true }), 'rival-1-0': record({ met: 9 }) }));
     expect(h).toMatchObject({ met: 7, won: 3, feud: 2, more: 0 });
-    expect(h!.riders.map((r) => [r.record.met, r.feud, r.honour])).toEqual([[3, 0, false], [0, 0, false], [4, 2, true]]);
+    expect(h!.riders.map((r) => [r.record.met, r.feud, r.honour])).toEqual([[3, 0, false], [0, 0, false], [4, 2, true], [0, 0, false], [0, 0, false], [0, 0, false]]);
     expect(h!.riding!.name).toBe(STYLES[h!.riders[0]!.rider.style].name);
   });
 

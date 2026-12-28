@@ -12,12 +12,14 @@ interface Running {
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
 const nth = (i: number): string => ORDINALS[i] ?? `Number ${i + 1}`;
-const loser = (b: Bout): string => (b.winner === b.left ? b.right : b.left);
+const loser = (b: Readonly<{ left: string; right: string; winner: string }>): string => (b.winner === b.left ? b.right : b.left);
 
+/** All a knockout needs to know about a fight, whether it was two riders or two houses. */
+type Won = Readonly<{ left: string; right: string; winner: string }>;
 const roundName = (riders: number): string => (riders === 2 ? 'Final' : riders === 4 ? 'Semi-final' : riders === 8 ? 'Quarter-final' : `Round of ${riders}`);
 
-const knockout: Running = {
-  next(draw, bouts) {
+export const knockout = {
+  next(draw: readonly string[], bouts: readonly Won[]): Pairing | null {
     let field = [...draw], ridden = 0;
     while (field.length > 1) {
       const through: string[] = [];
@@ -30,7 +32,13 @@ const knockout: Running = {
     }
     return null;
   },
-  places(draw, bouts) {
+  /** Whoever else is still to meet in the same round as the next fight. */
+  later(draw: readonly string[], bouts: readonly Won[]): Pairing[] {
+    const next = knockout.next(draw, bouts), out: Pairing[] = [];
+    for (let done = [...bouts], p = next; p && p.label === next!.label; p = knockout.next(draw, done)) { out.push(p); done = [...done, { left: p.left, right: p.right, winner: p.left }]; }
+    return out.slice(1);
+  },
+  places(draw: readonly string[], bouts: readonly Won[]): Standing[] {
     const out: Standing[] = [];
     for (let left = draw.length, i = 0; left > 1; left /= 2) for (let n = 0; n < left / 2; n++) out.push({ id: loser(bouts[i++]!), place: left / 2 + 1 });
     return [...out, { id: bouts[bouts.length - 1]!.winner, place: 1 }];

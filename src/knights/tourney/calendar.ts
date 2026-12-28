@@ -1,5 +1,5 @@
-// src/knights/tourney/calendar.ts — a season's competitions, all announced on its first day so you can
-// plan around them. Several can share a week: which knight goes where is the player's puzzle.
+// src/knights/tourney/calendar.ts — the calendar from before the tour (stage.ts has today's). Kept for a season that was
+// under way when the tour came in, the labs, the bots, and the road to come. All announced on its first day so you can plan around them. Several can share a week: which knight goes where is the player's puzzle.
 import { branch } from '../people/roll';
 import { COMPETITION_IDS, type CompetitionId } from './content';
 import { COMPETITION_NUMBERS, TOURNEY_TUNING as T } from './tuning';

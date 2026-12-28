@@ -1,7 +1,7 @@
 // src/knights/game/matters/leaving.ts — a furious family comes to say so before they go. Nobody leaves over their mood without it.
 import { DUES, ESTATE_WORDS, LEAVING } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { SEASON, turnOf } from '../../house';
+import { dayOf, seasonAt } from '../../house';
 import { fedUp, hearThem, setDues, whyNotDues } from '../estate';
 import { minds, settlerIn, turnAway, wouldTake } from '../families';
 import { moodOf } from '../moods';
@@ -25,8 +25,8 @@ export const askLeave: Matter = {
   stands: (game, { who }) => isFamilyId(who) && !!settlerIn(game, who) && game.estate.warned[who] === undefined,
   scene(game, { who }) {
     if (!isFamilyId(who)) throw new Error(`No family called ${who}`);
-    const f = FAMILIES[who], { dues } = game.estate, less = dues === 'heavy' ? 'fair' : 'light', lord = wouldTake(game, who)?.lord ?? null, felt = minds(game, who), goes = [ESTATE_WORDS.goesTo(lord), ...FAMILY_WORDS.minds(felt.badly.map((o) => FAMILIES[o]), felt.gladly.map((o) => FAMILIES[o]))].join('. '), turn = turnOf(game.house);
-    const last = Math.ceil((turn + LEAVING.notice) / SEASON.weeks) === game.house.season ? 'this season' : 'next season';
+    const f = FAMILIES[who], { dues } = game.estate, less = dues === 'heavy' ? 'fair' : 'light', lord = wouldTake(game, who)?.lord ?? null, felt = minds(game, who), goes = [ESTATE_WORDS.goesTo(lord), ...FAMILY_WORDS.minds(felt.badly.map((o) => FAMILIES[o]), felt.gladly.map((o) => FAMILIES[o]))].join('. ');
+    const last = seasonAt({ short: game.house.short, turn: dayOf(game.house).turn + LEAVING.notice }) === game.house.season ? 'this season' : 'next season';
     const lower: Answer[] = dues !== 'light' && who !== 'hobb' && whyNotDues(game) === null && settlerIn(game, who)!.plot
       ? [{ say: `Then everybody pays less. ${less === 'fair' ? 'Fair' : 'Light'} dues, from today.`, more: `${DUES.rate[less]} crowns a plot instead of ${DUES.rate[dues]}, for every family`, marks: [yes(who)], also: (g) => { const done = setDues(hearThem(g, who), less); return done.ok ? done.game : g; }, then: 'They go home to tell the others, and by supper everybody has heard. Two of them wave.' }] : [];
     return {

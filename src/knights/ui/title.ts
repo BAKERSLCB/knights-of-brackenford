@@ -4,7 +4,7 @@ import { HOUSE_IDS, isHouseId, type Arms, type HouseId } from '../../art/knights
 import { setBackLayer } from '../../ui/back';
 import { el } from '../../ui/dom';
 import { armsFrom, CHECKS, gameFrom, newGame, rollBanner, saveOf, tidyMotto, wearing, type Game } from '../game';
-import { knightIn, SEASON, villageOf } from '../house';
+import { knightIn, villageOf } from '../house';
 import { SURNAMES } from '../people/names';
 import { HouseSaves, type OpenHouse, type Slot, type SlotListing } from '../save';
 import { bannerPicture, designer, dress } from './banner';
@@ -59,7 +59,7 @@ export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game
     if (s.status !== 'ready') return el('article', { class: 'kn-card kh-slot' }, el('h2', { text: 'Can’t be opened' }), el('p', { text: s.message }), ...(s.status === 'damaged' ? [remove] : []));
     const { houseName, colours, season, week, crowns: purse, motto } = s.summary, arms = armsFrom(s.summary.arms), node = el('article', { class: 'kn-card kh-slot has-house' },
       el('div', { class: 'kh-slot-name' }, ...(arms && isHouseId(colours) ? [bannerPicture(1, colours, arms).node] : []), el('div', {}, el('h2', { text: houseName }), ...(motto ? [el('p', { class: 'kh-motto', text: `“${motto}”` })] : []))),
-      el('p', {}, `Season ${season}, week ${week} of ${SEASON.weeks}. `, crowns(purse)), el('p', { class: 'kn-soft', text: `Played ${agoOf(s.lastPlayed)}${s.recovered ? '. Its newest save was damaged, so this is the one before' : ''}` }),
+      el('p', {}, `Season ${season}, week ${week}. `, crowns(purse)), el('p', { class: 'kn-soft', text: `Played ${agoOf(s.lastPlayed)}${s.recovered ? '. Its newest save was damaged, so this is the one before' : ''}` }),
       button('Carry on', () => { void carryOn(s.slot); }, { kind: s.slot === latest?.slot ? 'main' : 'plain' }).node, remove);
     if (isHouseId(colours)) dress(node, colours);
     return node;

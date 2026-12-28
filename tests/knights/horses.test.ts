@@ -8,6 +8,7 @@ import type { Bout, Competition, Entrant } from '../../src/knights/tourney';
 import { attack, simulateJoust, type Jouster, type Kit } from '../../src/match/joust';
 import { makeRng } from '../../src/utils/rng';
 import { signedForGood } from './forGood';
+import { day_, SHORT } from './days';
 
 const START = { seed: 11, name: 'Test', colours: 'emerald' } as const;
 const stable = (horse: Partial<HorseSelf> = {}, thing: Partial<Thing> = {}): Armoury => {
@@ -21,7 +22,7 @@ const day = (a: Armoury, seed: number, jousts = 1, competition: Competition['off
   entrants: [{ id: 'ann', name: 'Ann', house: 'emerald', order: 'Crusader', stats: {}, kit: kitOf(a, lent ? {} : { horse: a.things[0]!.id }, 'ann') } as unknown as Entrant],
   bouts: Array.from({ length: jousts }, (): Bout => ({ label: '', left: 'ann', right: 'bo', winner: 'ann', by: '', score: { left: 1, right: 0 }, fallen: null, toll: { ann: { lances: 0 } } })),
 });
-const about = { turn: 2, at: 'The Pig Fair' };
+const about = { turn: 2, ...SHORT, at: 'The Pig Fair' };
 /** The first event, by its seed, that ends like this. */
 const seedWhere = (a: Armoury, what: string, jousts = 1): number => { for (let s = 0; s < 20000; s++) if (horsesAfter(a, day(a, s, jousts), about).news.some((n) => n.what === what)) return s; throw new Error(`never ${what}`); };
 const SAFE = (a: Armoury): number => { for (let s = 0; ; s++) if (!horsesAfter(a, day(a, s), about).news.some((n) => n.what !== 'knows')) return s; };
@@ -29,18 +30,18 @@ const SAFE = (a: Armoury): number => { for (let s = 0; ; s++) if (!horsesAfter(a
 describe('who a horse is', () => {
   it('has an age, one habit and a last season, always the same ones', () => {
     for (let i = 0; i < 200; i++) {
-      const h = rollHorse(makeRng(i), 40, ['Turnip']), { habit: _, ...older } = h;
-      expect(h.name).not.toBe('Turnip'); expect(ageOf(h, 40)).toBeGreaterThanOrEqual(4); expect(ageOf(h, 40)).toBeLessThanOrEqual(7);
+      const h = rollHorse(makeRng(i), day_(40), ['Turnip']), { habit: _, ...older } = h;
+      expect(h.name).not.toBe('Turnip'); expect(ageOf(h, day_(40))).toBeGreaterThanOrEqual(4); expect(ageOf(h, day_(40))).toBeLessThanOrEqual(7);
       expect(habitOf(older)).toBe(habitOf(older)); expect(HABITS[habitOf(older)]).toBeDefined();
-      let last = 0; while (!inLastSeason(h, last * 12 + 40)) last++;
-      expect(last).toBeLessThanOrEqual(6); expect(horseWords(h, last * 12 + 40)).toHaveLength(3);
+      let last = 0; while (!inLastSeason(h, day_(last * 12 + 40))) last++;
+      expect(last).toBeLessThanOrEqual(6); expect(horseWords(h, day_(last * 12 + 40))).toHaveLength(3);
     }
-    expect(ageOf({ name: 'A', coat: 'bay', since: -30 }, 1)).toBe(7);
+    expect(ageOf({ name: 'A', coat: 'bay', since: -30 }, day_(1))).toBe(7);
   });
   it('goes to the field after five to seven seasons, and says so a season before', () => {
     let a = stable(), told = 0;
     for (let turn = 1; a.things.length; turn++) {
-      const { armoury, news } = horsesWeek(a, { turn, lastOfSeason: turn % 12 === 0 }); a = armoury;
+      const { armoury, news } = horsesWeek(a, { turn, ...SHORT, lastOfSeason: turn % 12 === 0 }); a = armoury;
       if (news[0]?.what === 'old') told = turn;
       if (news[0]?.what === 'retired') { expect(turn - told).toBe(12); expect(turn).toBeGreaterThanOrEqual(60); expect(turn).toBeLessThanOrEqual(84); expect(a.wearing).toEqual({}); expect(a.field).toEqual([{ id: 'thing-1', name: 'Nell', coat: 'bay', turn }]); }
     }
@@ -66,8 +67,8 @@ describe('what riding does to a horse', () => {
     for (let i = 0; i < 3; i++) { a = horsesAfter(a, day(a, SAFE(a)), about).armoury; words.push(horseLegs(nell(a))); }
     expect(words).toEqual(['fine', 'tired', 'spent']);
     expect(whyNotUse(nell(a), 3)).toMatch(/Spent/);
-    a = horsesWeek({ ...a, things: [{ ...nell(a), used: 2 }] }, { turn: 2, lastOfSeason: false }).armoury; expect(horseLegs(nell(a))).toBe('spent');
-    a = horsesWeek(a, { turn: 3, lastOfSeason: false }).armoury; expect(horseLegs(nell(a))).toBe('tired');
+    a = horsesWeek({ ...a, things: [{ ...nell(a), used: 2 }] }, { turn: 2, ...SHORT, lastOfSeason: false }).armoury; expect(horseLegs(nell(a))).toBe('spent');
+    a = horsesWeek(a, { turn: 3, ...SHORT, lastOfSeason: false }).armoury; expect(horseLegs(nell(a))).toBe('tired');
   });
   it('starts a Tired horse as if it had been spurred once, and makes nothing else of it', () => {
     const stats = { strength: 55, speed: 50, defense: 52, melee: 58, nerve: 45 }, who = (kit: Kit): Jouster => ({ id: 'a', name: 'a', house: 'emerald', stats, kit }), them = { who: who({}), condition: { cracks: 0, spurs: 0 }, call: 'high' as const };
@@ -95,7 +96,7 @@ describe('what riding does to a horse', () => {
   it('makes a habit do what it says', () => {
     const tired = (habit: HorseSelf['habit'], at: 'grand' | 'pigfair'): number => { const a = stable({ habit: habit! }); return nell(horsesAfter(a, day(a, SAFE(a), 1, at), about).armoury).horse!.tired!; };
     expect(tired('drums', 'grand')).toBeGreaterThan(tired('drums', 'pigfair')); expect(tired('sighs', 'grand')).toBe(tired('sighs', 'pigfair'));
-    const rested = (habit: HorseSelf['habit']): number => nell(horsesWeek(stable({ habit: habit!, tired: 60 }), { turn: 2, lastOfSeason: false }).armoury).horse!.tired!;
+    const rested = (habit: HorseSelf['habit']): number => nell(horsesWeek(stable({ habit: habit!, tired: 60 }), { turn: 2, ...SHORT, lastOfSeason: false }).armoury).horse!.tired!;
     expect(rested('sleeper')).toBeLessThan(rested('sighs'));
     const after = (habit: HorseSelf['habit'], n: number): boolean => knowsRider(nell(stable({ habit: habit!, together: { ann: n } })), 'ann');
     expect([after('shadow', 4), after('sighs', 5), after('sighs', 6), after('biter', 8), after('biter', 9)]).toEqual([true, false, true, false, true]);
@@ -110,7 +111,7 @@ describe('dying', () => {
     expect(tired / rested).toBe(4); expect(HORSE_TUNING.lastSeason).toBe(2);
     expect(died(stable())).toBeGreaterThan(rested * 0.7); expect(died(stable())).toBeLessThan(rested * 1.3);
     expect(died(stable({ tired: 60 }))).toBeGreaterThan(tired * 0.8); expect(died(stable({ tired: 60 }))).toBeLessThan(tired * 1.2);
-    expect(inLastSeason(nell(stable()).horse!, OLD)).toBe(true); expect(died(stable(), 40000, OLD)).toBeGreaterThan(rested * 1.6);
+    expect(inLastSeason(nell(stable()).horse!, day_(OLD))).toBe(true); expect(died(stable(), 40000, OLD)).toBeGreaterThan(rested * 1.6);
   }, 30_000);
   it('never happens to a village horse, which only goes lame', () => {
     const a = stable(), all = Array.from({ length: 3000 }, (_, s) => horsesAfter(a, day(a, s, 3, 'pigfair', true), about));
@@ -124,7 +125,7 @@ describe('dying', () => {
   it('is never risked on a Tired horse unless you ask for it, and is always warned about', () => {
     const a = stable({ tired: 60 });
     expect(dressFor(a, ['ann'], 2, ['ann'])).toEqual({ ann: {} }); expect(dressFor(a, ['ann'], 2, ['ann'], { ann: { horse: 'thing-1' } })).toEqual({ ann: { horse: 'thing-1' } });
-    const said = (t: Armoury, turn: number): string[] => horseNotes(nell(t), { id: 'bo', name: 'Bo' }, turn).filter((n) => n.tone === 'bad').map((n) => n.text);
+    const said = (t: Armoury, turn: number): string[] => horseNotes(nell(t), { id: 'bo', name: 'Bo' }, day_(turn)).filter((n) => n.tone === 'bad').map((n) => n.text);
     expect(said(stable(), 2)).toEqual([]); expect(said(a, 2)[0]).toMatch(/Tired.*four times/); expect(said(stable(), OLD)[0]).toMatch(/last season.*twice/); expect(said(a, OLD)[0]).toMatch(/Tired.*last season.*eight times/);
   });
 });

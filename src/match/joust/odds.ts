@@ -11,6 +11,8 @@ export interface Rider {
   condition: Condition;
   /** Multiplies the call's edge when they have it, and when it is against them. 1 each unless an effect says so. */
   edge?: { won: number; lost: number };
+  /** What their things do in this condition, for whoever asks about the same rider many times over. Worked out here otherwise. */
+  brought?: ReturnType<typeof knobsOn>;
 }
 export interface Attack {
   odds: Odds;
@@ -25,7 +27,7 @@ const knobs = (call: Call): CallKnobs => T.calls[call];
 export function attack(me: Rider, them: Rider, pressure: boolean): Attack {
   const a = me.who.stats, d = them.who.stats, mine = knobs(me.call), theirs = knobs(them.call);
   // What each of them brought. Without a kit every one of these is nought, or times one.
-  const own = knobsOn(me.who.kit, me.condition), facingMe = knobsOn(them.who.kit, them.condition), hurt = me.condition.hurt ?? 0;
+  const own = me.brought ?? knobsOn(me.who.kit, me.condition), facingMe = them.brought ?? knobsOn(them.who.kit, them.condition), hurt = me.condition.hurt ?? 0;
   const beat = callEdge(me.call, them.call);
   const edge = beat > 0 ? (me.edge?.won ?? 1) * (them.edge?.lost ?? 1) : beat < 0 ? -(me.edge?.lost ?? 1) * (them.edge?.won ?? 1) : 0;
   const land = clamp(

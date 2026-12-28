@@ -5,18 +5,19 @@ import { emptyRoomArt, ROOM_ART, roomArt } from '../../src/art/knights/village/r
 import {
   buildRoom, CHECKS, enterCompetition, finish, gameFrom, leaveThemToIt, isOver, newGame, nextWeek, onThisWeek, pullDownRoom, saveOf, whyNot, whyNotEnter, type Game,
 } from '../../src/knights/game';
-import { endWeek, HOUSE, hurt, knightIn, turnOf, wageBill, whereabouts, type HouseState } from '../../src/knights/house';
+import { endWeek, HOUSE, hurt, knightIn, turnOf, wageBill, weeksIn, whereabouts, type HouseState } from '../../src/knights/house';
 import { checkKeep, homeEarly, KEEP, keepSteps, newKeep, ROOM_COSTS, ROOM_IDS, roomCost, ROOMS, whyNotRoom, type HasKeep, type Rode, type RoomId } from '../../src/knights/keep';
 import { COMPETITION_NUMBERS, type Offer } from '../../src/knights/tourney';
 import { middle, playHouse, STYLES } from './houseBots';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { KEEP_CSS } from '../../src/knights/ui/screens/keep';
+import { oldSeason } from './onTour';
 
 const start = (seed = 7, crowns = 5000): Game => { const g = newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' }); return { ...g, house: { ...g.house, crowns } }; };
 const withRooms = (g: Game, ...ids: RoomId[]): Game => ids.reduce((at, id) => { const done = buildRoom(at, id); if (!done.ok) throw new Error(done.message); return done.game; }, g);
 /** A house and a keep on their own, with whatever results the test wants. */
 const week = (g: Game, rode: readonly Rode[] = []): HasKeep => endWeek<HasKeep>({ house: g.house, keep: g.keep }, keepSteps(() => rode));
-const lastDay = (g: Game): Game => ({ ...g, house: { ...g.house, week: 12 } });
+const lastDay = (g: Game): Game => ({ ...g, house: { ...g.house, week: weeksIn(g.house) } });
 const total = (h: HouseState, id: string): number => Object.values(knightIn(h, id)!.stats).reduce((a, b) => a + b, 0);
 const offer = (competition: Offer['competition']): Offer => ({ id: `s1-w1-${competition}-test`, competition, season: 1, week: 1, seed: 5 });
 const offering = (g: Game, o: Offer): Game => ({ ...g, competitions: { ...g.competitions, calendar: [...g.competitions.calendar, o] } });
@@ -60,7 +61,7 @@ describe('what each room changes', () => {
     };
     let fit = 0;
     for (let seed = 1; seed <= 12; seed++) {
-      const out = ride(nextWeek(withRooms(start(seed), 'maps'))), at = whereabouts(out.house, 'torra').at;
+      const out = ride(oldSeason(nextWeek(withRooms(start(seed), 'maps')))), at = whereabouts(out.house, 'torra').at;
       expect(at).toBe(out.competitions.finished[0]!.hurts.length ? 'hurt' : 'home');
       if (at === 'home') { fit++; expect(whyNot(out, onThisWeek(out)[1]!, 'torra') ?? '').not.toMatch(/^Busy/); }
       expect(whereabouts(ride(nextWeek(start(seed))).house, 'torra').at).toBe('busy');
@@ -70,16 +71,16 @@ describe('what each room changes', () => {
     expect(homeEarly({ ...newKeep(), rooms: ['maps'] }, away, ['torra'])).toEqual(away);
   });
 
-  it('guest wing: your own Quarter-Day, every season, once', () => {
+  it('guest wing: your own Quarter-Day in a season from before the tour, and nothing on the calendar after it', () => {
     const mine = (g: Game): Offer[] => g.competitions.calendar.filter((o) => o.id.endsWith('hosted'));
-    let g = withRooms(start(), 'guests');
+    let g = withRooms(oldSeason(start()), 'guests');
     expect(mine(g)).toMatchObject([{ week: KEEP.hostWeek, competition: 'quarterday', season: 1 }]);
     const gone = pullDownRoom(g, 'guests'); expect(gone.ok && mine(gone.game)).toEqual([]);
     for (let i = 0; i < 5; i++) g = nextWeek(g);
     expect(onThisWeek(g).map((o) => o.id)).toContain(mine(g)[0]!.id);
     expect(whyNotEnter(g, mine(g)[0]!, ['torra'])).toBeNull();
     for (let i = 0; i < 7; i++) g = nextWeek(g);
-    expect(g.house).toMatchObject({ season: 2, week: 1 }); expect(mine(g)).toMatchObject([{ season: 2 }]);
+    expect(g.house).toMatchObject({ season: 2, week: 1 }); expect(mine(g)).toEqual([]);
     // Too late this season: it waits for the next.
     let late = start(); for (let i = 0; i < 8; i++) late = nextWeek(late);
     late = withRooms({ ...late, house: { ...late.house, crowns: 5000 } }, 'guests'); expect(mine(late)).toEqual([]);
@@ -149,7 +150,7 @@ describe('what each room changes', () => {
     const purse = g.house.crowns, wages = g.house.knights.reduce((n, k) => n + k.wage, 0);
     g = week({ ...start(), ...g });
     expect(g.house.knights).toHaveLength(5); expect(g.house.crowns).toBe(purse - wages);
-    for (let i = 0; i < 12; i++) g = week({ ...start(), ...g, house: { ...g.house, week: 12 } });
+    for (let i = 0; i < 12; i++) g = week({ ...start(), ...g, house: { ...g.house, week: weeksIn(g.house) } });
     expect(g.house.knights).toHaveLength(HOUSE.most); expect(new Set(g.house.knights.map((k) => k.name)).size).toBe(HOUSE.most);
     expect(JSON.stringify(g.house.lastWeek!.lines)).toMatch(/no bed/);
   });

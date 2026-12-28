@@ -5,8 +5,8 @@ import type { FactKind } from './types';
 export const MEMORY = {
   /** Ordinary memories kept at once. The faintest go first. */
   most: 400,
-  /** What is left of an ordinary memory after each season. */
-  fade: 0.5,
+  /** What is left of an ordinary memory after this many weeks. */
+  fade: 0.5, weeks: 12,
   /** How many are given as the answer to "why?". */
   reasons: 3,
 } as const;
@@ -17,6 +17,8 @@ export const SCARS: Readonly<Record<FactKind, boolean>> = { won: false, lost: fa
 /** How much the main events matter to whoever won, lost or was left out. Nothing else on the calendar is remembered here. */
 export const MAIN_EVENTS: Readonly<Partial<Record<CompetitionId, Readonly<Record<'won' | 'lost' | 'leftOut', number>>>>> = {
   quarterday: { won: 2, lost: -1, leftOut: -1 },
+  // Every stage of the tour ends with one, so it is an honour to win and no shame to sit out.
+  lists: { won: 1, lost: 0, leftOut: 0 },
   grand: { won: 3, lost: -1, leftOut: -2 },
 };
 /** The rest always matter the same. */

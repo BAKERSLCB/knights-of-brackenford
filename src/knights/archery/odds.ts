@@ -25,15 +25,15 @@ export const isPressure = (left: number): boolean => left <= T.stands.far.feathe
 export const marksmanship = (s: ArcherStats): number => Math.round(s.archery * T.rating.archery + s.strength * T.rating.strength + s.piety * T.rating.piety);
 
 type Ahead = readonly (readonly number[])[];
-const known = new Map<number, Ahead>();
+const known = new Map<string, Ahead>();
 /**
  * `[left][k]`: the chance of bringing the parrot down for whoever shoots k turns from now, with `left`
  * feathers on it, when everybody is this good, chooses well, and the air is still.
  */
-function aheadFor(field: number): Ahead {
-  const level = Math.round(field / 5) * 5, seen = known.get(level);
+function aheadFor(field: number, n: number): Ahead {
+  const level = Math.round(field / 5) * 5, key = `${n} ${level}`, seen = known.get(key);
   if (seen) return seen;
-  const all: ArcherStats = { archery: level, strength: level, piety: level }, n = T.archers, table: number[][] = [];
+  const all: ArcherStats = { archery: level, strength: level, piety: level }, table: number[][] = [];
   for (let left = 0; left <= T.feathers; left++) {
     let row = Array.from({ length: n }, () => 1 / n);
     const after = (stand: Stand, k: number): number => {
@@ -47,13 +47,13 @@ function aheadFor(field: number): Ahead {
     }
     table.push(row);
   }
-  known.set(level, table);
+  known.set(key, table);
   return table;
 }
 
 /** Roughly how likely the archer is to win from here if they choose this stand now. */
-export function promise({ left, field, chances }: Turn, stand: Stand): number {
-  const { feathers } = T.stands[stand], p = chances[stand], next = T.archers - 1, ahead = aheadFor(field);
+export function promise({ left, field, chances, of }: Turn, stand: Stand): number {
+  const { feathers } = T.stands[stand], p = chances[stand], next = of - 1, ahead = aheadFor(field, of);
   return p * (feathers >= left ? 1 : ahead[left - feathers]![next]!) + (1 - p) * ahead[left]![next]!;
 }
 export const wisest = (turn: Turn): Stand => STANDS.reduce((a, b) => (promise(turn, b) > promise(turn, a) ? b : a));

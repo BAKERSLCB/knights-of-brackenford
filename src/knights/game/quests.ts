@@ -1,7 +1,7 @@
 // src/knights/game/quests.ts — the quest board as the house lives it: what is offered, who can go, who is
 // out and who came home. The rules are in src/knights/quests/, and what a quest pays the house in
 // src/knights/house/questing.ts. The stories' memory is part of this section, so it is saved with it.
-import { callOffQuest, questsStep, SEASON, sendOnQuest, whereabouts, type HouseKnight } from '../house';
+import { callOffQuest, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
 import {
   answerLetter, chanceAfter, fitOf, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
 } from '../quests';
@@ -56,7 +56,7 @@ export interface Outing extends QuestPreview { /** They would miss the Grand Tou
 /** What you are told before they go, for a party that could. The chance shown is the one rolled. */
 export function outing(game: Game, offerId: string, ids: readonly string[]): Outing | null {
   const seen = previewQuest(game.quests, game.house.knights, offerId, ids);
-  return seen.ok ? { ...seen.preview, missesGrand: game.house.week + seen.preview.weeksAway.length > SEASON.weeks } : null;
+  return seen.ok ? { ...seen.preview, missesGrand: game.house.week + seen.preview.weeksAway.length > weeksIn(game.house) } : null;
 }
 
 export function sendParty(game: Game, offerId: string, ids: readonly string[]): { ok: true; game: Game } | { ok: false; message: string } {

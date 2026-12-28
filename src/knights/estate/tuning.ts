@@ -27,7 +27,7 @@ export const TOWN = {
 } as const;
 
 export const HARVEST = {
-  /** The week it comes in. The weeks after it are winter. */
+  /** The week it comes in, of a short season (house/time.ts), as everything here is. The weeks after it are winter. */
   week: 9,
   /** Sacks from a plot of good soil with a family on it, from each grown pair of hands anywhere on your land, and from each field in town. */
   plot: 11, hand: 2, town: 5,

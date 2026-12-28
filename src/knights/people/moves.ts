@@ -35,15 +35,15 @@ export interface SignatureMove {
 
 export const SIGNATURE_MOVES = [
   {
-    id: 'long-goodbye', name: 'The Long Goodbye', way: 'fall-high', times: 5,
-    because: '{name} has put five riders on the ground by aiming high. They all had time to wave.',
+    id: 'long-goodbye', name: 'The Long Goodbye', way: 'fall-high', times: 3,
+    because: '{name} has put three riders on the ground by aiming high. They all had time to wave.',
     promise: 'With Aim high, any solid hit is a fall.',
     line: '{rival} is leaving. Slowly. Still leaving. Gone.', flop: '{name} said a long goodbye. {rival} stayed for tea.',
     when: { calls: ['high'] }, asked: {}, rules: [{ kind: 'turn', lance: 'own', from: 'crack', to: 'unhorse' }, { kind: 'turn', lance: 'own', from: 'shatter', to: 'unhorse' }],
   },
   {
-    id: 'runaway-wardrobe', name: 'The Runaway Wardrobe', way: 'fall-spur', times: 3,
-    because: '{name} has flattened three riders at full gallop. One of them said it was like meeting furniture.',
+    id: 'runaway-wardrobe', name: 'The Runaway Wardrobe', way: 'fall-spur', times: 2,
+    because: '{name} has flattened two riders at full gallop. One of them said it was like meeting furniture.',
     promise: 'With Spur on, a scrape or a broken lance cracks the shield.',
     line: '{rival} has been hit by something the size of a wardrobe.', flop: 'The wardrobe went straight past. It was a very fast wardrobe.',
     when: { calls: ['spur'] }, asked: {}, rules: [{ kind: 'turn', lance: 'own', from: 'glance', to: 'crack' }, { kind: 'turn', lance: 'own', from: 'shatter', to: 'crack' }],
@@ -56,8 +56,8 @@ export const SIGNATURE_MOVES = [
     when: { calls: ['brace'] }, asked: {}, rules: [{ kind: 'turn', lance: 'rival', from: 'unhorse', to: 'glance' }, { kind: 'turn', lance: 'rival', from: 'crack', to: 'glance' }, { kind: 'turn', lance: 'rival', from: 'shatter', to: 'glance' }],
   },
   {
-    id: 'encore', name: 'The Unwanted Encore', way: 'extra', times: 3,
-    because: '{name} has won three jousts after everyone had started packing up. The trumpeter has asked for more money.',
+    id: 'encore', name: 'The Unwanted Encore', way: 'extra', times: 2,
+    because: '{name} has won two jousts after everyone had started packing up. The trumpeter has asked for more money.',
     promise: 'From the last pass on, out-calling the rival is worth three times as much.',
     line: '{name} came back on for one more. Nobody had asked.', flop: '{name} did an encore. Somebody coughed.',
     when: { pass: 'late' }, asked: {}, rules: [{ kind: 'edge', won: 3 }],
@@ -77,15 +77,15 @@ export const SIGNATURE_MOVES = [
     asked: {}, rules: [{ kind: 'turn', lance: 'own', from: 'glance', to: 'crack' }],
   },
   {
-    id: 'nobody-home', name: 'Nobody Home', way: 'shutout', times: 4,
-    because: '{name} has won four jousts while hardly being touched. Two of the rivals aren\'t sure they turned up.',
+    id: 'nobody-home', name: 'Nobody Home', way: 'shutout', times: 2,
+    because: '{name} has won two jousts while hardly being touched. Neither rival is sure they turned up.',
     promise: 'A lance that would break on them misses instead.',
     line: '{rival} hit the exact place where {name} had just been.', flop: '{name} was nowhere to be found. {rival} wasn\'t looking.',
     asked: {}, rules: [{ kind: 'turn', lance: 'rival', from: 'shatter', to: 'miss' }],
   },
   {
-    id: 'sensible-option', name: 'The Sensible Option', way: 'steady', times: 10,
-    because: '{name} has won ten jousts without doing anything exciting at all. A small crowd now comes to watch them not do it.',
+    id: 'sensible-option', name: 'The Sensible Option', way: 'steady', times: 5,
+    because: '{name} has won five jousts without doing anything exciting at all. A small crowd now comes to watch them not do it.',
     promise: 'A miss breaks the lance anyway.',
     line: '{name} had packed a spare lance, just in case.', flop: '{name} was so sensible that nobody noticed.',
     asked: {}, rules: [{ kind: 'turn', lance: 'own', from: 'miss', to: 'shatter' }],

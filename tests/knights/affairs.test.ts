@@ -62,7 +62,7 @@ describe('a quarrel', () => {
     const fresh = living('sallow'); expect(callers('barley', { ...fresh, families: { ...fresh.families, here: fresh.families.here.map((s) => (s.id === 'sallow' ? { ...s, since: turnOf(fresh.house) } : s)) } })).toEqual([]);
   });
   it('is remembered by both, and each knows whose side you took', () => {
-    const { g, v } = at(living('sallow'), 'barley', null), after = must(answerAtCourt(g, v, 0)), said = (id: string): string => involving(after.memory, { person: id }).filter((f) => f.about === 'barley').map((f) => tell(after.memory, f, 'emerald', id)).join(' ');
+    const { g, v } = at(living('sallow'), 'barley', null), after = must(answerAtCourt(g, v, 0)), said = (id: string): string => involving(after.memory, { person: id }).filter((f) => f.about === 'barley').map((f) => tell(after.memory, f, after.house, id)).join(' ');
     expect(said('hobb')).toContain('You said yes to the Hobbs about the sheep in the barley.');
     expect(said('sallow')).toContain('You said no to the Sallows about the sheep in the barley, and sided with the Hobbs.');
     expect(priceOf(g, sceneAt(g, v).answers[0]!).remembers).toBe('The Hobbs and the Sallows will remember');
@@ -83,7 +83,7 @@ describe('a quarrel', () => {
 });
 
 describe('a friend who was sent away', () => {
-  const gone = (ago: number): Game => { const g = living('reed', 'brandt'), now = turnOf(g.house); return { ...g, house: { ...g.house, season: 3 }, families: { ...g.families, gone: [{ id: 'sallow', since: 1, left: now + 24 - ago, to: 'emerald', why: 'sentAway' }] } }; };
+  const gone = (ago: number): Game => { const g = living('reed', 'brandt'), now = turnOf(g.house); return { ...g, house: { ...g.house, season: 3 }, families: { ...g.families, gone: [{ id: 'sallow', since: 1, left: now + 30 - ago, to: 'emerald', why: 'sentAway' }] } }; };
   it('is asked for once, after a while', () => {
     expect(callers('comeHome', gone(HOME.after - 1))).toEqual([]);
     const g = gone(HOME.after); expect(callers('comeHome', g)).toMatchObject([{ who: 'reed' }]);

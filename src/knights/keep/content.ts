@@ -23,7 +23,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   guests: {
     name: 'Guest wing',
-    rule: 'You hold a Quarter-Day of your own in week 6 of every season.',
+    rule: 'For every three people who came to your own stage of the tour before, four do now, and they all pay at the gate.',
     about: 'Eight riders, eight horses, and one of them always wants a different pillow.',
   },
   cheese: {
@@ -48,7 +48,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   costumes: {
     name: 'Dressing-up room',
-    rule: 'Any knight can enter any competition, whatever their class and however good they are.',
+    rule: 'A knight can do three events in one day on the tour, the third as their own cousin. Nobody asks anybody’s class, either.',
     about: 'False beards, borrowed halos, and a sash that says BEGINNER.',
   },
   press: {

@@ -5,7 +5,7 @@ import {
 } from '../../src/knights/game';
 import { atLooseEnds } from '../../src/knights/game/brings';
 import { add, longTogether } from '../../src/knights/armoury';
-import { COURT, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
+import { COURT, mainWeeks, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
 import { affair, AFFAIR_IDS, FAMILY_IDS } from '../../src/knights/families';
 import { atHome, knightIn, turnOf, whereabouts } from '../../src/knights/house';
 import { involving, record, why, type Party } from '../../src/knights/memory';
@@ -52,7 +52,7 @@ describe('who comes', () => {
     for (let seed = 1; seed <= 12; seed++) {
       let g = start(seed);
       for (; turnOf(g.house) < OPENS.court; g = nextWeek(g)) expect(waitingAtCourt(g)).toEqual([]);
-      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (COURT.mainEvents.includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
+      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (mainWeeks(g.house).includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
     }
   });
   it('leaves about one week in three empty, and is never more than three people', () => {
@@ -60,7 +60,8 @@ describe('who comes', () => {
     expect(Math.max(...court)).toBe(COURT.most);
     const empty = mean(court.map((n) => Number(n === 0)));
     expect(empty).toBeGreaterThan(0.25); expect(empty).toBeLessThan(0.4);
-  }, 60_000);
+    // The tour's seasons are half as long again, and this came within two seconds of a minute on GitHub.
+  }, 120_000);
   it('is never the same person twice in a morning, or twice within three weeks unless it can’t wait, even if nobody is ever answered', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const last = new Map<string, number>();
@@ -87,7 +88,7 @@ describe('who comes', () => {
 
 describe('somebody in their last season', () => {
   const end = weeksOn(start(), 11), told: Game = nextWeek({ ...end, ageing: { notices: {}, best: {} } });
-  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 12 } } });
+  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 18 } } });
   const m = MATTERS.find((o) => o.id === 'lastSeason')!;
   it('comes the morning after they said so, and nobody loses anything by not answering', () => {
     const g = says(told, 'cael'), [c] = m.callers(g);
@@ -151,8 +152,8 @@ describe('every matter', () => {
 describe('an answer', () => {
   it('is remembered in words, by the one who won and the one who lost', () => {
     const { game, visit } = visited('gooseBed', 'cael', ['torra']), after = must(answerAtCourt(game, visit, 0)), at = turnOf(game.house);
-    expect(why(after.memory, 'cael', { house: YOURS }, at, YOURS).join(' ')).toContain('You said yes to Cael about the goose.');
-    expect(why(after.memory, 'torra', { house: YOURS }, at, YOURS).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
+    expect(why(after.memory, 'cael', { house: YOURS }, at, after.house).join(' ')).toContain('You said yes to Cael about the goose.');
+    expect(why(after.memory, 'torra', { house: YOURS }, at, after.house).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
   });
   it('can be given only once, even after closing the game', () => {
     const { game, visit } = visited('turnip', 'hobb', ['pip']), after = saved(must(answerAtCourt(game, visit, 0)));

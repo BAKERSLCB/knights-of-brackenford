@@ -464,6 +464,30 @@ Leon's call, 26 December 2026 ([the rule](competitions.md#harder-each-season)). 
 - **It costs weak houses most.** One that ignores its village owes wages in 3.5% of weeks, and the careless one in 5.5%, up from 2.1% and 4.5%.
 - **48 houses are too few for this.** One point a season gave 41% in the first 48, just before the dues came down, and 36% in 96 after.
 
+## On tour
+
+[The tour](season.md), 29 December 2026. 32 sensible houses for ten seasons, without a player's calls. The tables further up are from the old
+calendar, where a house chose which rivals to meet, so their 43% can't be compared with this.
+
+| | Season 1 | 5 | 6 | 10 | Target for ten |
+|---|---|---|---|---|---|
+| Season titles | 0% | 6% | 22% | **31%** | About 30% |
+
+| In season ten | |
+|---|---|
+| First places | **19%** (target 15% to 20%) |
+| Usual place in the table | 2.9 |
+| Firsts in the popinjay / melee / joust / castle | 15% / 10% / 8% / 29% |
+| Firsts in the odd contests, and at the Grand Tourney | 10% to 15%, and 10% |
+| Rides on Tired legs | 20% |
+
+It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
+
+- **The castle is the easiest to win and the joust the hardest.** Nothing has been done about either yet.
+- **Rivals get 0.7 better a season, up to 6.** `lift` in `src/knights/tourney/tuning.ts` is the one number to move if titles come too easily.
+- **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
+- **Nothing settles a feud** until grudge jousts come back, so they only grow.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

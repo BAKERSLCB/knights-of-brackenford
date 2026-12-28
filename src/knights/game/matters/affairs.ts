@@ -2,7 +2,7 @@
 // with, and what comes of it seasons later. The words and choices are all in src/knights/families/affairs.ts. This turns each into a
 // Matter: who may come, what an answer costs, and what is written down.
 import { affair, AFFAIR_IDS, chapter, FAMILIES, FAMILIES_TUNING, FAMILY_WORDS as W, type AffairAnswer, type AffairId, type Chapter, type FamilyId, type Side } from '../../families';
-import { knightIn, turnOf, wageBill, atHome } from '../../house';
+import { knightIn, timeOfYear, turnOf, wageBill, atHome } from '../../house';
 import { diceFor } from '../../quests/dice';
 import { askedBack, comeBack, homeOf, minds, settleAffair, settlerIn, turnAway, wouldTake } from '../families';
 import type { Game } from '../systems';
@@ -21,7 +21,7 @@ function due(game: Game, id: AffairId): Chapter | null {
   const { between, knight, weeks } = affair(id), told = game.families.told?.[id], turn = turnOf(game.house);
   if (!between.every((f) => settlerIn(game, f)) || (told && told.next === null)) return null;
   if (told) return turn >= told.turn + T.later + diceFor(game.house.seed, told.turn, `affair:${id}`).int(0, T.spread) ? chapter(id, told.next) ?? null : null;
-  if (weeks && !weeks.includes(game.house.week)) return null;
+  if (weeks && !weeks.includes(timeOfYear(game.house))) return null;
   if (knight && !atHome(game.house).some((k) => k.id === knight)) return null;
   const last = Math.max(-T.gap, ...Object.values(game.families.told ?? {}).map((t) => t.turn));
   const settledIn = between.every((f) => turn - settlerIn(game, f)!.since >= T.here && (between.length > 1 || homeOf(game, f)));

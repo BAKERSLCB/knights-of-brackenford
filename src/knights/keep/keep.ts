@@ -55,7 +55,8 @@ const hostedId = (season: number): string => `s${season}-w${KEEP.hostWeek}-hoste
 /** Guest wing: this season's calendar with your own Quarter-Day on it, or without. One that has started stays. */
 export function hosted(keep: Keep, house: Pick<HouseState, 'seed' | 'season' | 'week'>, calendar: readonly Offer[]): readonly Offer[] {
   const { seed, season, week } = house, id = hostedId(season), there = calendar.some((o) => o.id === id), wanted = hasRoom(keep, 'guests');
-  if (there === wanted || week > KEEP.hostWeek) return calendar;
+  // On the tour your own stage is the one that is held at yours, and the guest wing fills it instead (src/knights/game/hosting.ts).
+  if (there === wanted || week > KEEP.hostWeek || calendar.some((o) => o.stage)) return calendar;
   if (there) return calendar.filter((o) => o.id !== id);
   return [...calendar, { id, competition: 'quarterday', season, week: KEEP.hostWeek, seed: branch(seed, `hosted ${season}`).int(0, 0x7fffffff) }];
 }

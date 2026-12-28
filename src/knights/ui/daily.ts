@@ -15,7 +15,7 @@ import type { Guest } from '../../labs/knights/villageStage';
 import { findPath, WalkGrid } from '../../world/path';
 import { FAMILIES, FAMILY_IDS, isFamilyId, type FamilyId, type Soul } from '../families';
 import { homeOf, oldHands, waitingAtCourt, type Game, type OldHand } from '../game';
-import { turnOf } from '../house';
+import { timeOfYear, turnOf } from '../house';
 import { groundOf } from '../land';
 import { planOf } from '../village';
 
@@ -107,7 +107,7 @@ export class Daily {
     const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game);
     this.homes = new Map(game.families.here.map(({ id }) => [id, homeOf(game, id)]));
     this.old = oldHands(game); this.colours = game.house.colours; this.foal = game.brings.foal?.horse.coat ?? null;
-    this.snow = seasonOf(game.house.week) === 'snow';
+    this.snow = seasonOf(timeOfYear(game.house)) === 'snow';
     this.survey(game);
     if (morning) { this.turn = turn; this.dark = false; }
     const parts = new Map<FamilyId, Part>(game.families.here.map(({ id }) => [id, 'home']));

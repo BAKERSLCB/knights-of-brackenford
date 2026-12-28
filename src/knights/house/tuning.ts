@@ -18,8 +18,6 @@ export const HOUSE = {
   renown: 0,
 } as const;
 
-export const SEASON = { weeks: 12 } as const;
-
 export const TRAINING = {
   /** Experience for a week at home with nothing else on. A joust pays about 10, and 10 more for winning it. */
   week: 20,

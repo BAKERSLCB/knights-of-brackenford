@@ -14,7 +14,7 @@ export const CONTRACT_WORDS = {
   volunteer: 'There was nobody left, so they came up from the village and offered.',
   volunteers: (names: string): string => `The hall was empty, so ${names} came up from the village to help. Neither has been asked to leave yet.`,
   no: {
-    closed: (name: string): string => `${name} won’t talk about it until week 8 of their last season.`,
+    closed: (name: string, week: number): string => `${name} won’t talk about it until week ${week} of their last season.`,
     leaving: (name: string): string => `${name} won’t sign again. Win back some loyalty first.`,
     retiring: (name: string): string => `${name} is stopping when this season ends.`,
     over: (name: string): string => `${name} has already packed.`,

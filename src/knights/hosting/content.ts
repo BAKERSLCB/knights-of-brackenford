@@ -10,6 +10,7 @@ export interface EventText { label: string; title: string; pitch: string }
  * prizes, the crowd and the screen follow. One the game has no screen for is not offered.
  */
 export const EVENTS = {
+  lists: { label: 'A stage of the tour', title: 'The {house} Cup', pitch: 'Eight champions, your lawn, and seven other houses’ horses all over it.' },
   quarterday: { label: 'A knockout', title: 'The {house} Cup', pitch: 'Eight riders, your lawn. The lawn has been told to expect the worst.' },
   cheese: { label: 'All ride all', title: 'The {house} Round', pitch: 'Four riders, everyone rides everyone, and nobody goes home until the cheese does.' },
   bridge: { label: 'Hold the bridge', title: 'The Battle of {house} Bridge', pitch: 'One knight against five. You have dug a small stream specially.' },
@@ -68,6 +69,7 @@ export const VERDICTS = ['Several people asked where the tourney was.', 'It happ
 
 export const WORDS = {
   no: {
+    tour: 'You have no stage this season.', done: 'Your stage has been and gone.', two: 'Choose two things to go before the joust.',
     unknown: 'Nobody has heard of your house yet. Come back with {n} renown.',
     again: 'Once a season is plenty. Ask the lawn.',
     late: 'Too late in the season. Everybody is saving themselves for the Grand Tourney.',

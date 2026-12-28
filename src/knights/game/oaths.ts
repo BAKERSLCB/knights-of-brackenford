@@ -27,7 +27,7 @@ function factsFor(game: Game, k: Pick<HouseKnight, 'id' | 'order' | 'joined'>, o
   return {
     order: k.order, others: house.knights.filter((o) => o.id !== k.id),
     rode: [...ridden, ...(running ? [running] : [])].filter((c) => c.mine.includes(k.id)).map((c) => c.offer.competition).concat(plan && 'competition' in plan ? plan.competition : []),
-    rodeLastWeek: oath.rode === turn - 1, idle: turn - Math.max(oath.rode ?? 0, oath.since), quest: out ? { id: out.id, kind: questDef(out.questId).kind } : null,
+    rodeLast: oath.rode !== undefined && oath.rode < turn && oath.rode >= turn - 2, idle: turn - Math.max(oath.rode ?? 0, oath.since), quest: out ? { id: out.id, kind: questDef(out.questId).kind } : null,
     hurt: at.at === 'hurt', weeks: turn - k.joined + 1, on: calendar.filter((o) => o.week >= house.week && o.week <= last).map((o) => o.competition), owed: house.owed > 0,
     creatures: game.lodgers.here.length, buildings: game.village.buildings.map((b) => b.id), obeying: decreeNow(game)?.answer === 'obey',
   };

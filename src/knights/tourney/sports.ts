@@ -14,7 +14,7 @@ import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TE
 import { styleEffects } from '../rivals/styles';
 import { kitOn, lasting, outOfTheTent } from './tent';
 import { twistEffects } from './twists';
-import type { Bout, Competition, Entrant, Offer, Standing, Toll } from './types';
+import type { Bout, Competition, Entrant, Feat, Offer, Standing, Toll } from './types';
 
 type Rated = Pick<Entrant, 'stats'>;
 
@@ -69,6 +69,9 @@ export interface FieldResult {
   did: Readonly<Record<string, { turns: number; mishaps: number }>>;
   /** The chance that each mishap means a week in the infirmary. */
   hurt: number;
+  /** In a fight between two sides: how many of each were still on their feet, and what your side did. */
+  standing?: Readonly<{ left: number; right: number }>;
+  feats?: Readonly<Record<string, Feat>>;
 }
 export type Sport<M = unknown, C extends string = string> = PairSport<M, C> | FieldSport<M, C>;
 
@@ -155,6 +158,8 @@ const melee: FieldSport<Muster> = {
     return {
       places: m.men.map((k) => ({ id: k.who.id, place: k.side === winner ? 1 : 2 })).sort((a, b) => a.place - b.place),
       did: Object.fromEntries(yours.map(({ id }) => [id, { turns, mishaps: floored(id) }])), hurt,
+      standing: { left: m.men.filter((k) => k.side === 'left' && k.wind > 0).length, right: m.men.filter((k) => k.side === 'right' && k.wind > 0).length },
+      feats: Object.fromEntries(m.men.filter((k) => k.side === 'left').map((k) => [k.who.id, { turns, mishaps: floored(k.who.id), floored: k.floored, tended: k.tended, up: k.wind > 0 }])),
     };
   },
 };
@@ -174,6 +179,8 @@ const castle: FieldSport<Storm> = {
     return {
       places: siege.men.map((k) => ({ id: k.who.id, place: k.camp === winner ? 1 : 2 })).sort((a, b) => a.place - b.place),
       did: Object.fromEntries(yours.map(({ id }) => [id, { turns, mishaps: floored(id) }])), hurt,
+      standing: { left: siege.men.filter((k) => k.camp === 'storm' && k.wind > 0).length, right: siege.men.filter((k) => k.camp !== 'storm' && k.wind > 0).length },
+      feats: Object.fromEntries(siege.men.filter((k) => k.camp === 'storm').map((k) => [k.who.id, { turns, mishaps: floored(k.who.id), floored: k.floored, tended: k.tended, up: k.wind > 0 }])),
     };
   },
 };

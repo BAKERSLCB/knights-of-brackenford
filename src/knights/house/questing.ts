@@ -3,7 +3,8 @@
 import { afterQuest } from '../bonds';
 import { callHome, nameList, nextWeek, previewQuest, questDef, sendQuest, type QuestState } from '../quests';
 import { diceFor } from '../quests/dice';
-import { bonded, callBack, change, hurt, note, remember, send, turnOf } from './house';
+import { bonded, callBack, change, hurt, note, remember, send } from './house';
+import { turnOf } from './time';
 import { takeSpoils } from './spoils';
 import type { HouseState } from './types';
 import type { HasHouse, WeekStep } from './week';

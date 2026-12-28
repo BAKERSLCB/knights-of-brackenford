@@ -4,7 +4,7 @@
 import { isHouseId } from '../../art/knights';
 import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
-import { atHome, bonded, knightIn, letGo, note, SEASON, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
+import { atHome, bonded, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
 import { MAIN_EVENTS, newMemory, record, tell, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
@@ -52,7 +52,7 @@ export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], we
 export interface Reason { text: string; points: number; /** It was about what they wanted most, so it counted twice. */ double: boolean }
 /** Why this knight is as loyal as they are, whatever moved it most first. */
 export const whyLoyal = (game: Game, k: HouseKnight): Reason[] => because(game.memory, k.id, k.loyalty, game.house.colours)
-  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, game.house.colours, k.id), points, double }));
+  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, game.house, k.id), points, double }));
 
 /** What this matters as a main event, or undefined if it isn't one. One held at your own place never is. */
 const mainEvent = (o: Offer): (typeof MAIN_EVENTS)[Offer['competition']] => (o.hosted ? undefined : MAIN_EVENTS[o.competition]);
@@ -67,7 +67,7 @@ export const gaveWord = (game: Game, id: string, what: 'kept' | 'broke'): Game =
 /** How your knights did at a main event, one fact each, and who was too tired to be at any. `finish` calls this once it has paid them. */
 export function rememberResult(before: Game, { offer, entrants, mine }: Pick<Competition, 'offer' | 'entrants' | 'mine'>, { finishes }: Pick<CompetitionResult, 'finishes'>): Game {
   const main = mainEvent(offer), game = sentSpent(before, entrants.filter((e) => e.legs === 'spent' && mine.includes(e.id)).map((e) => e.id), offer.competition);
-  return main ? putOnRecord(game, finishes.map(({ knightId, place }) => {
+  return main ? putOnRecord(game, finishes.filter((f) => main[f.place === 1 ? 'won' : 'lost']).map(({ knightId, place }) => {
     const what = place === 1 ? 'won' : 'lost';
     return { what, by: ours(game, knightId), to: ours(game), about: offer.competition, weight: main[what] };
   })) : game;
@@ -88,7 +88,7 @@ const leftOut: WeekStep<Game> = {
   // The memory is first in SYSTEMS, so this comes before the village's takings or anybody coming home can change who could have gone.
   id: 'memory-left-out', when: 'village', run: (game) => onThisWeek(game).reduce((g, offer) => {
     const main = mainEvent(offer), { running } = g.competitions;
-    if (!main) return g;
+    if (!main?.leftOut) return g;
     const went = running?.offer.id === offer.id ? running.mine : finishedIn(g, offer.id)?.finishes.map((f) => f.knightId);
     if (!went && !canEnter({ ...g, competitions: { ...g.competitions, running: null } }, offer)) return g;
     const then = beforeThey(went ?? [], g), rode = new Set([...g.competitions.ridden, ...(running ? [running] : [])].flatMap((c) => c.mine));
@@ -107,8 +107,8 @@ const unpaid: WeekStep<Game> = {
 
 /** Everybody who has been here for all of a season, as it ends. */
 const served: WeekStep<Game> = {
-  id: 'memory-served', when: 'season', run: (game, { turn, lastOfSeason }) => {
-    const stayed = lastOfSeason ? game.house.knights.filter((k) => k.joined <= turn - SEASON.weeks + 1).map((k) => k.id) : [];
+  id: 'memory-served', when: 'season', run: (game, { lastOfSeason }) => {
+    const stayed = lastOfSeason ? game.house.knights.filter((k) => k.joined <= startOf(game.house, game.house.season)).map((k) => k.id) : [];
     return stayed.length ? putOnRecord(game, [{ what: 'served', by: ours(game, ...stayed), to: ours(game), weight: WEIGHTS.served }]) : game;
   },
 };

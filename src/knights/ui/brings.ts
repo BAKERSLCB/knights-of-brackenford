@@ -3,7 +3,7 @@
 import { el } from '../../ui/dom';
 import { BRINGS_WORDS as W, DOES, FAMILIES, FAMILY_WORDS, TROUBLE, type FamilyId } from '../families';
 import { chooseDrill, drillsNow, homeOf, latelyFrom, lessonsNow, nextTo, rodeFor, roomForFoal, whyNoHelp, type Game, type OldHand } from '../game';
-import { atHome, SEASON, turnOf } from '../house';
+import { atHome, dayOf, seasonAt, turnOf } from '../house';
 import { learns } from '../people';
 import { picker, toned } from './parts';
 import { list, plural } from './words';
@@ -20,7 +20,7 @@ export function whatTheyDo(game: Game, id: FamilyId, set?: (game: Game) => void)
   return [
     el('h3', { text: W.does }), el('p', {}, why ? el('span', { text: `${DOES[id]}.` }) : toned('good', `${DOES[id]}.`)),
     ...(why ? [el('p', {}, toned('bad', why))] : []),
-    ...(id === 'harrow' && foal ? [el('p', { text: W.waiting(foal.horse.name, Math.ceil(foal.born / SEASON.weeks) < game.house.season || !roomForFoal(game)) })] : []),
+    ...(id === 'harrow' && foal ? [el('p', { text: W.waiting(foal.horse.name, seasonAt({ ...dayOf(game.house), turn: foal.born }) < game.house.season || !roomForFoal(game)) })] : []),
     ...(id === 'vane' && !why && set ? [drill(game, set)] : []),
     ...(trouble ? [el('p', {}, el('b', { text: `${W.trouble}: ` }), trouble)] : []),
     ...(near.length ? [el('p', {}, el('b', { text: `${W.next}: ` }), `${FAMILY_WORDS.up(list(near))}.`)] : []),

@@ -3,7 +3,8 @@
 import { makeRecruit, type Recruit } from '../people';
 import { diceFor } from '../quests/dice';
 import { questDef, type QuestId, type RewardItem } from '../quests';
-import { change, note, turnOf, welcome } from './house';
+import { change, note, welcome } from './house';
+import { turnOf } from './time';
 import { movePlot } from './holdings';
 import { HOUSE, SPOILS } from './tuning';
 import type { HouseState } from './types';

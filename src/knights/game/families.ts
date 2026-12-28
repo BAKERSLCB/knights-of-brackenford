@@ -4,7 +4,7 @@
 import type { HouseId } from '../../art/knights';
 import { isPlotId } from '../../art/knights/village/plots';
 import { AFFAIR_IDS, FAMILIES, FAMILIES_TUNING as T, FAMILY_IDS, FAMILY_WORDS, isFamilyId, type AffairId, type FamiliesState, type FamilyId, type GoneWhy, type Settler } from '../families';
-import { knightIn, note, SEASON, turnOf } from '../house';
+import { knightIn, note, dayOf, seasonAt, timeOfYear, turnOf } from '../house';
 import { groundOf, plotsOf, type PlotId } from '../land';
 import { WEIGHTS } from '../memory';
 import { NEIGHBOURS } from '../neighbours';
@@ -14,7 +14,7 @@ import { isOpen } from './opening';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
-const seasonAt = (turn: number): number => Math.ceil(turn / SEASON.weeks);
+const seasonOf = (game: Pick<Game, 'house'>, turn: number): number => seasonAt({ ...dayOf(game.house), turn });
 const news = (game: Game, text: string): Game => ({ ...game, house: note(game.house, { what: 'news', text }) });
 const set = (game: Game, change: Partial<FamiliesState>): Game => ({ ...game, families: { ...game.families, ...change } });
 
@@ -31,16 +31,16 @@ export const suits = (id: FamilyId, plot: PlotId): boolean => { const { ground }
 export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
 
 /** Whether they have worked a season out. From then on they can be given land. */
-export const hasEarned = (game: Game, s: Settler): boolean => seasonAt(turnOf(game.house)) > seasonAt(s.since);
+export const hasEarned = (game: Game, s: Settler): boolean => game.house.season > seasonOf(game, s.since);
 /** Everybody with a reason to come and ask for land, first come first. Somebody you asked to wait gives it a season, and then until there is land that would suit them. */
 export const wantsLand = (game: Game): Settler[] =>
-  game.families.here.filter((s) => !homeOf(game, s.id) && hasEarned(game, s) && (!s.waited || (seasonAt(turnOf(game.house)) > seasonAt(s.waited) && plotsFor(game, s.id).length > 0)));
+  game.families.here.filter((s) => !homeOf(game, s.id) && hasEarned(game, s) && (!s.waited || (game.house.season > seasonOf(game, s.waited) && plotsFor(game, s.id).length > 0)));
 
 // ── Who comes ──────────────────────────────────────────────────────────────
 
 const metBefore = (game: Game, id: FamilyId): boolean => !!settlerIn(game, id) || game.families.gone.some((g) => g.id === id);
 /** How many have come and asked this season. */
-const askedThisSeason = ({ house, families: { here, gone } }: Game): number => [...here.filter((s) => s.id !== 'hobb'), ...gone].filter((s) => seasonAt(s.since) === house.season).length;
+const askedThisSeason = (game: Game): number => { const { house, families: { here, gone } } = game; return [...here.filter((s) => s.id !== 'hobb'), ...gone].filter((s) => seasonOf(game, s.since) === house.season).length; };
 const canCome = (game: Game, id: FamilyId): boolean => { const { kin } = FAMILIES[id]; return id !== 'hobb' && !metBefore(game, id) && (!kin || !!knightIn(game.house, kin)); };
 /** Somebody will be in trouble this winter, so a place is kept for them. */
 const inTrouble = (game: Game): FamilyId | null => {
@@ -64,7 +64,7 @@ export function comesForWork(game: Game): FamilyId | null {
 }
 /** Whoever turns up in the snow this morning, or nobody. */
 export const comesForShelter = (game: Game): FamilyId | null =>
-  (isOpen(game, 'court') && T.snow.includes(game.house.week) && askedThisSeason(game) < T.aSeason ? inTrouble(game) : null);
+  (isOpen(game, 'court') && T.snow.includes(timeOfYear(game.house)) && askedThisSeason(game) < T.aSeason ? inTrouble(game) : null);
 
 // ── What you tell them ─────────────────────────────────────────────────────
 

@@ -12,7 +12,9 @@ describe('three ways to run a house', () => {
 
   it('raises its own: takes on beginners, and never sends anybody away', () => {
     for (const c of all.raise) {
-      expect(c.gone.filter((g) => !g.retired)).toEqual([]);
+      expect(c.gone.filter((g) => !g.retired && !g.lost)).toEqual([]);
+      // A long season is a long time to want a better wage. One a season may walk.
+      expect(c.gone.filter((g) => g.lost).length).toBeLessThanOrEqual(SEASONS);
       expect(c.game.house.knights.length).toBeGreaterThan(6);
     }
   });
@@ -64,7 +66,7 @@ describe('what is counted', () => {
   it('fills in every line of the table', () => {
     const row = summarise([tally(play(1, 1, PLANS.plain))]), of = (firsts: number) => ({ ...row, firsts });
     const rows = table({ sensible: row, plain: row, family: row, raise: of(0.5), stars: of(0.4), veterans: of(0.45) } satisfies Record<ReleasePlan, typeof row>, 1);
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     expect(rows.flat().join()).not.toMatch(/NaN|undefined|Infinity/);
     expect(apart([0.5, 0.4, 0.45])).toBeCloseTo(0.2);
   });

@@ -4,6 +4,7 @@ import { el } from '../../../ui/dom';
 import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
 import { buyGrain, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { weekFor } from '../../house';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
@@ -56,7 +57,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function drawGrain(game: Game): void {
-    const l = larder(game), { harvest, short } = game.estate, { season, week } = game.house, hungry = short === season;
+    const l = larder(game), { harvest, short } = game.estate, { season, week } = game.house, reaped = weekFor(game.house, HARVEST.week), hungry = short === season;
     const fact = (name: string, n: string): HTMLElement => el('div', {}, el('dt', { text: name }), el('dd', { text: n }));
     const says = hungry ? toned('bad', W.short) : l.needs === 0 ? el('span', { text: W.after }) : l.short ? toned('bad', W.shortBy(l.short)) : toned('good', W.plenty);
     // Each button is the whole job: what is missing, or as much of it as there is money for.
@@ -67,7 +68,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     supper.block(whyNoSupper(game));
     const from = harvest?.season === season ? harvest : null;
     grain.replaceChildren(el('h2', { text: 'Grain' }),
-      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= HARVEST.week ? [fact(`Harvest, week ${HARVEST.week}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
+      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
       el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
       el('div', { class: 'kh-row' }, ...(l.short && !hungry ? [buy.node] : []), supper.node));
   }

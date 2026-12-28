@@ -1,5 +1,6 @@
 // src/knights/contracts/contracts.ts — how long a knight is yours for, and what they ask to stay. Pure. A contract always
 // ends as a season does, so everything about when is counted in seasons and kept as a turn.
+import { endOf, seasonAt, weekAt, weekFor, type Day } from '../house/time';
 import type { LoyaltyWord } from '../loyalty/types';
 import { CONTRACTS, LENGTHS, type Length } from './tuning';
 
@@ -17,23 +18,20 @@ export interface Contract {
   over?: true;
 }
 
-/** Weeks in a season. The house's own number is in src/knights/house/tuning.ts, which is built on this folder. */
-const WEEKS = 12;
-const weekOf = (turn: number): number => ((turn - 1) % WEEKS) + 1;
-const endOf = (season: number): number => season * WEEKS;
-export const seasonOf = (turn: number): number => Math.ceil(turn / WEEKS);
+/** The week of this season that talks about a new contract open in. */
+export const talksFrom = (d: Day): number => weekFor({ short: d.short, season: seasonAt(d) }, CONTRACTS.talks);
 
 /**
  * The last turn of a contract for this many seasons, signed on this one. The season it is signed in counts as the first, unless
  * it is too late in it: then it would be over before anybody had time to talk about another.
  */
-export const lastsUntil = (turn: number, seasons: number): number => endOf(seasonOf(turn) + seasons - (weekOf(turn) < CONTRACTS.talks - 1 ? 1 : 0));
-export const newContract = (turn: number, seasons: number, release?: number): Contract => ({ signed: turn, until: lastsUntil(turn, seasons), ...(release === undefined ? {} : { release }) });
+export const lastsUntil = (d: Day, seasons: number): number => endOf(d, seasonAt(d) + seasons - (weekAt(d) < talksFrom(d) - 1 ? 1 : 0));
+export const newContract = (d: Day, seasons: number, release?: number): Contract => ({ signed: d.turn, until: lastsUntil(d, seasons), ...(release === undefined ? {} : { release }) });
 
 /** Whether this is the season it ends in. */
-export const lastSeasonOf = (c: Contract, turn: number): boolean => seasonOf(turn) >= seasonOf(c.until);
+export const lastSeasonOf = (c: Contract, d: Day): boolean => seasonAt(d) >= seasonAt({ ...d, turn: c.until });
 /** Whether they will talk about another. They have until the week it ends. */
-export const canTalk = (c: Contract, turn: number): boolean => !c.over && lastSeasonOf(c, turn) && weekOf(turn) >= CONTRACTS.talks;
+export const canTalk = (c: Contract, d: Day): boolean => !c.over && lastSeasonOf(c, d) && weekAt(d) >= talksFrom(d);
 
 /** Everything a wage is made of, as shares of what they are worth, so a screen can say why. */
 export interface Ask {
@@ -66,8 +64,8 @@ export const feeFor = (fee: number, seasons: Length): number => toFive(fee * CON
 export const lengthsFor = (age: number | undefined): readonly Length[] => (age !== undefined && age >= CONTRACTS.oneAtATime ? [1] : LENGTHS);
 
 /** One to three seasons for everybody in a house saved before there were any, spread evenly. */
-export const spread = <K extends { contract?: Contract }>(knights: readonly K[], turn: number): (K & { contract: Contract })[] =>
-  knights.map((k, i) => ({ ...k, contract: k.contract ?? newContract(turn, (i % LENGTHS.length) + 1) }));
+export const spread = <K extends { contract?: Contract }>(knights: readonly K[], d: Day): (K & { contract: Contract })[] =>
+  knights.map((k, i) => ({ ...k, contract: k.contract ?? newContract(d, (i % LENGTHS.length) + 1) }));
 
 const isTurn = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 1;
 export function isContract(v: unknown): boolean {

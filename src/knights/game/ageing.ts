@@ -1,7 +1,7 @@
 // src/knights/game/ageing.ts — birthdays in the house game, yours and the rivals' alike: every season makes everybody a
 // year older, and those who have had enough say so a whole season before they go. What a year does to somebody is in src/knights/people/ageing.ts.
 import { HOUSES, STAT_IDS, STAT_NAMES } from '../../art/knights';
-import { knightIn, note, overallOf, retire, SEASON, turnOf, type HouseKnight, type Line, type Moment } from '../house';
+import { knightIn, note, overallOf, retire, endOf, type HouseKnight, type Line, type Moment } from '../house';
 import { newSeason } from '../houses';
 import { AGEING, birthday, hasHadEnough, yearsOf } from '../people';
 import { diceFor } from '../quests/dice';
@@ -23,7 +23,7 @@ type Known = Pick<Game, 'ageing'>;
 /** Whether this is their last season, yours or a rival. */
 export const retiring = ({ ageing }: Known, id: string): boolean => id in ageing.notices;
 /** Your knights who said so as the last week ended, for anybody who wants to talk about it. */
-export const saidSo = (game: Game): HouseKnight[] => game.house.knights.filter((k) => game.ageing.notices[k.id] === turnOf(game.house) - 1 + SEASON.weeks);
+export const saidSo = (game: Game): HouseKnight[] => game.house.knights.filter((k) => game.house.week === 1 && game.ageing.notices[k.id] === endOf(game.house, game.house.season));
 
 const SAY = {
   notice: (name: string): string => `${name} means to retire when next season is over`,
@@ -49,7 +49,7 @@ function newYear(game: Game, { turn }: Moment): Game {
   const asks = (id: string, age: number | undefined, was: number, now: number): boolean => {
     if (yearsOf(age) === 'fading') best[id] = Math.max(best[id] ?? 0, was, now);
     if (id in notices || !hasHadEnough({ ...(age === undefined ? {} : { age }), overall: now, best: best[id] ?? now }, enough(id))) return false;
-    notices[id] = turn + SEASON.weeks;
+    notices[id] = endOf(game.house, game.house.season + 1);
     return true;
   };
 

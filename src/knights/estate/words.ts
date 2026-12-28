@@ -47,7 +47,7 @@ export const ESTATE_WORDS = {
   enough: 'There is enough already',
   supper: 'Harvest supper',
   supperMore: (n: number): string => `Uses ${sacks(n)}. Every family will remember it`,
-  supperEarly: 'After the harvest, in week 9', supperDone: 'You had one this season', supperShort: (n: number): string => `Needs ${n} more ${n === 1 ? 'sack' : 'sacks'} than the winter does`,
+  supperEarly: (week: number): string => `After the harvest, in week ${week}`, supperDone: 'You had one this season', supperShort: (n: number): string => `Needs ${n} more ${n === 1 ? 'sack' : 'sacks'} than the winter does`,
   supperNews: 'There was a harvest supper in the big barn. Farmer Hobb made a speech about a turnip, and nobody stopped him.',
   notice: (n: number): string => `${sacks(n)} short for winter`,
   // Leaving.

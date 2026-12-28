@@ -17,7 +17,7 @@ export function keepsakesIn(game: Game): Won {
   const won: Partial<Record<KeepsakeId, number>> = { ...game.keepsakes.won };
   for (const f of game.competitions.finished) {
     const offer = offerIn(game, f.id), prize = offer && PRIZE_OF[offer.competition];
-    if (prize && f.finishes[0]?.place === 1) won[prize] = Math.max(won[prize] ?? 0, turnOf({ season: game.competitions.season, week: f.week }));
+    if (prize && f.finishes[0]?.place === 1) won[prize] = Math.max(won[prize] ?? 0, turnOf({ short: game.house.short, season: game.competitions.season, week: f.week }));
   }
   return won;
 }

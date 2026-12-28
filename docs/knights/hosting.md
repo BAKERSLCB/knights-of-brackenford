@@ -1,5 +1,10 @@
 # A tourney of your own
 
+**On [tour](season.md), yours is one of the eight stages.** It has a week of its own, whether you plan it or not. You choose the two events before the
+joust from archery, the melee, the castle and the four odd ones, and everything below but the event and the day. It counts for the table like any other,
+you need no wagon, and the prize you put up is for the joust. If you send no invitations, it is held plainly, with no gate. The rest of this page is
+as it was before, and still true for a season that began then.
+
 From its second season, your house can hold its own tourney once a season. You pick the event, the twist, the prize, the price of getting in
 and something to look at. Tap the keep in the village, then **Host a tourney**. Every name, line and number here is a
 **draft** that Leon has not agreed yet.

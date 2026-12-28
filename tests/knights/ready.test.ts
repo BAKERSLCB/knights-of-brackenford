@@ -19,7 +19,7 @@ function give<S extends ThingSlot>(g: Game, slot: S, kind: Kinds[S], step: Step 
 function week4(competition: CompetitionId, seed = 11): { game: Game; offer: Offer } {
   let game = signedForGood(newGame({ seed, name: 'Test', colours: 'emerald' }));
   while (game.house.week < 4) game = nextWeek(game);
-  const { twist: _, ...first } = onThisWeek(game)[0]!, offer: Offer = { ...first, competition };
+  const { twist: _, stage: __, ...first } = onThisWeek(game)[0]!, offer: Offer = { ...first, competition };
   return { offer, game: { ...game, house: { ...game.house, crowns: 900, renown: 90 }, competitions: { ...game.competitions, calendar: [offer] } } };
 }
 const enter = (g: Game, offer: Offer, ids: readonly string[], asked?: Asked): Game => { const done = enterCompetition(g, offer.id, ids, asked); if (!done.ok) throw new Error(done.message); return toMine(done.game); };
