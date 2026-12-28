@@ -21,7 +21,7 @@ type Feel = 'friends' | 'rivals' | 'notSpeaking';
 const feel = (g: Game, a: string, b: string, feeling: Feel): Game => ({ ...g, house: { ...g.house, knights: g.house.knights.map((k) => (k.id === a || k.id === b ? { ...k, bond: { with: k.id === a ? b : a, feeling, over: 'cheese', since: 1 } as never } : k)) } });
 const nell = (g: Game) => g.armoury.things.find((t) => t.horse?.name === 'Nell')!;
 /** Everybody can go to this, and they can take a spare. */
-const event = (g: Game): { game: Game; offer: Offer } => { const { twist: _, ...first } = onThisWeek(g)[0]!, offer: Offer = { ...first, competition: 'quarterday' }; return { offer, game: { ...g, competitions: { ...g.competitions, running: null, calendar: [offer] } } }; };
+const event = (g: Game): { game: Game; offer: Offer } => { const { twist: _, stage: __, ...first } = onThisWeek(g)[0]!, offer: Offer = { ...first, competition: 'quarterday' }; return { offer, game: { ...g, competitions: { ...g.competitions, running: null, calendar: [offer] } } }; };
 const went = (g: Game, offer: Offer, ids: string[], asked: Asked): Game => { const done = enterCompetition(g, offer.id, ids, asked); if (!done.ok) throw new Error(done.message); return done.game; };
 const loyalty = (g: Game, id: string): number => knightIn(g.house, id)!.loyalty.now;
 const moved = (before: Game, after: Game): Record<string, number> => Object.fromEntries(before.house.knights.map((k) => [k.id, loyalty(after, k.id) - k.loyalty.now] as const).filter(([, n]) => n));

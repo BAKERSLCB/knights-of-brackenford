@@ -12,6 +12,7 @@ import { open } from '../../src/knights/ui/screens/knights';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
 import { PLANS, play } from './gameBots';
+import { readyFor } from './onTour';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
@@ -87,7 +88,7 @@ describe('what moves it', () => {
     // Paid what he is worth, so that nothing else moves him.
     let g = having(skipTo(start(), 12), 'cael', { wage: 99 });
     g = { ...g, circuit: { ...g.circuit, points: { ...g.circuit.points, torra: 9999, cael: 9998 } }, house: { ...g.house, crowns: 900 } };
-    const before = Object.fromEntries(g.house.knights.map((k) => [k.id, k.loyalty.now])), rode = ride(g, 'grand', ['torra']);
+    const before = Object.fromEntries(g.house.knights.map((k) => [k.id, k.loyalty.now])), rode = ride(readyFor(g, 'grand'), 'grand', ['torra']);
     expect(get(rode, 'torra').loyalty.now).toBe(before.torra! + 5);
     const over = nextWeek(rode), cael = get(over, 'cael');
     // Twice six for the thing he wants most, and then two for the season.

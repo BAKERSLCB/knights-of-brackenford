@@ -7,6 +7,7 @@ import {
   type CompetitionId, type Entrant, type Legs, type Offer,
 } from '../../src/knights/tourney';
 import { firstPick } from '../../src/knights/ui/screens/entry';
+import { oldSeason } from './onTour';
 
 const { off, most } = TOURNEY_TUNING.legs;
 const start = (seed = 7): Game => newGame({ seed, name: 'House Test', colours: 'lastlight-teal' });
@@ -105,7 +106,7 @@ describe('in the house game', () => {
   });
 
   it('tires rivals too, whether you were there or not, and shows it', () => {
-    let g = start(); for (let i = 0; i < 8; i++) g = nextWeek(g);
+    let g = oldSeason(start()); for (let i = 0; i < 8; i++) g = nextWeek(g);
     const words = ridersNow(g).flatMap((h) => h.riders).map((r) => legsIn(g, r.id));
     expect(new Set(words).size).toBeGreaterThan(2);
     const worn = tired(g, Object.fromEntries(ridersNow(g).flatMap((h) => h.riders).map((r) => [r.id, 60])));
@@ -123,7 +124,7 @@ describe('in the house game', () => {
 
   it('is in the odds you are shown, and in who is picked for you', () => {
     // Somebody else may be better today than a better knight who is worn out.
-    let g = start(); g = nextWeek(nextWeek(g));
+    const g = oldSeason(nextWeek(nextWeek(start())));
     const on = onThisWeek(g).find((o) => COMPETITION_NUMBERS[o.competition].enter[0] === 1 && firstPick(g, o).length === 1)!;
     const [first] = firstPick(g, on) as [string], k = g.house.knights.find((o) => o.id === first)!, worn = tired(g, { [first]: 90 });
     expect(ratedFor(worn, on, k)).toBeLessThan(ratedFor(g, on, k)); expect(ratedFor(g, on, k)).toBe(suitability(COMPETITION_NUMBERS[on.competition], k));

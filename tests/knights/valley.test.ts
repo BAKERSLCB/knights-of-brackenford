@@ -28,8 +28,8 @@ describe('ten seasons in the valley', () => {
     if (g.house.week === 5) expect(CHECKS['houses']!(json(g.houses))).toBeNull();
   }));
 
-  it('leaves every house with two to five riders and a purse that is never below nothing', () => {
-    for (const v of all) { expect(v.fewest).toBeGreaterThanOrEqual(2); expect(v.most).toBeLessThanOrEqual(5); expect(v.poorest).toBeGreaterThanOrEqual(0); }
+  it('leaves every house with three to eight riders and a purse that is never below nothing', () => {
+    for (const v of all) { expect(v.fewest).toBeGreaterThanOrEqual(3); expect(v.most).toBeLessThanOrEqual(T.riders.most); expect(v.poorest).toBeGreaterThanOrEqual(0); }
   });
   it('sees houses rise and fall: at least five are the best at some point, on average', () => {
     const r = all.map(reigns);
@@ -72,7 +72,7 @@ describe('a week', () => {
     expect(state.houses[0]!.riders.length).toBeGreaterThanOrEqual(2); expect(state.moves.some((m) => m.what === 'volunteer' && m.house === s.houses[0]!.house)).toBe(true);
   });
   it('only takes strangers off your board who were leaving tonight', () => {
-    const leaving = Array.from({ length: 5 }, (_, i) => makeRecruit(900 + i, { tier: 'star' })); let seen = 0;
+    const leaving = Array.from({ length: T.riders.most }, (_, i) => makeRecruit(900 + i, { tier: 'star' })); let seen = 0;
     for (let turn = 13; turn < 40; turn++) {
       const { state, taken } = weekOfHouses(rich(s, 3000), at({ turn, week: 5, leaving })), here = state.houses.flatMap((h) => h.riders.map((r) => r.id));
       for (const id of taken) { expect(leaving.some((r) => r.id === id)).toBe(true); expect(here.filter((o) => o === id)).toHaveLength(1); }
@@ -123,11 +123,11 @@ describe('somebody who used to be yours', () => {
   });
   it('can’t join twice, or join you', () => { expect(joinRivals(joined.game, torra)).toBeNull(); expect(joinRivals(gone.game, torra, g.house.colours)).toBeNull(); });
   it('gets a bed even when every house is full, if they are any good', () => {
-    const s = g.houses, full = { ...s, houses: s.houses.map((h, n) => ({ ...h, riders: Array.from({ length: 5 }, (_, i) => ({ ...h.riders[0]!, id: `x${n}-${i}`, overall: 30, stats: makeRecruit(3, { tier: 'prospect' }).stats, ceilings: makeRecruit(3, { tier: 'prospect' }).stats })) })) };
+    const s = g.houses, full = { ...s, houses: s.houses.map((h, n) => ({ ...h, riders: Array.from({ length: T.riders.most }, (_, i) => ({ ...h.riders[0]!, id: `x${n}-${i}`, overall: 30, stats: makeRecruit(3, { tier: 'prospect' }).stats, ceilings: makeRecruit(3, { tier: 'prospect' }).stats })) })) };
     const until = Object.fromEntries(full.houses.flatMap((h) => h.riders.map((r) => [r.id, 5]))), star = { ...riders(joined.game).find((r) => r.id === 'torra')!, overall: 80 }, to = whoWants({ ...full, until }, star)!;
     expect(to).not.toBeNull();
     const { state, gone: out } = takeIn({ ...full, until }, { ...star, house: to }, to, 14, 2, new Set());
-    expect(state.houses.find((h) => h.house === to)!.riders).toHaveLength(5); expect(out).toHaveLength(1);
+    expect(state.houses.find((h) => h.house === to)!.riders).toHaveLength(T.riders.most); expect(out).toHaveLength(1);
   });
   it('really goes to the neighbour who bought them by letter', () => {
     const letter = LETTER_IDS.find((id) => letterOf(id).offer)!, choice = letterOf(letter).answers.findIndex((a) => a.sell), { house } = g.neighbours.neighbours.find((n) => n.who === letterOf(letter).from)!;

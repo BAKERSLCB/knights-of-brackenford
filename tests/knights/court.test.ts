@@ -5,7 +5,7 @@ import {
 } from '../../src/knights/game';
 import { atLooseEnds } from '../../src/knights/game/brings';
 import { add, longTogether } from '../../src/knights/armoury';
-import { COURT, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
+import { COURT, mainWeeks, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
 import { affair, AFFAIR_IDS, FAMILY_IDS } from '../../src/knights/families';
 import { atHome, knightIn, turnOf, whereabouts } from '../../src/knights/house';
 import { involving, record, why, type Party } from '../../src/knights/memory';
@@ -52,7 +52,7 @@ describe('who comes', () => {
     for (let seed = 1; seed <= 12; seed++) {
       let g = start(seed);
       for (; turnOf(g.house) < OPENS.court; g = nextWeek(g)) expect(waitingAtCourt(g)).toEqual([]);
-      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (COURT.mainEvents.includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
+      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (mainWeeks(g.house).includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
     }
   });
   it('leaves about one week in three empty, and is never more than three people', () => {
@@ -87,7 +87,7 @@ describe('who comes', () => {
 
 describe('somebody in their last season', () => {
   const end = weeksOn(start(), 11), told: Game = nextWeek({ ...end, ageing: { notices: {}, best: {} } });
-  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 12 } } });
+  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 18 } } });
   const m = MATTERS.find((o) => o.id === 'lastSeason')!;
   it('comes the morning after they said so, and nobody loses anything by not answering', () => {
     const g = says(told, 'cael'), [c] = m.callers(g);

@@ -400,7 +400,7 @@ describe('the money, over whole careers', () => {
   const careers = (style: keyof typeof STYLES, seasons = SEASONS): ReturnType<typeof playHouse>[] => Array.from({ length: SEEDS }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
 
   it('keeps a sensibly run house out of debt and short of a fortune, with a full house in the end', () => {
-    const all = careers('sensible'), owing = all.reduce((n, c) => n + c.owing, 0) / (SEEDS * SEASONS * 12);
+    const all = careers('sensible'), owing = all.reduce((n, c) => n + c.owing, 0) / all.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     for (let y = 0; y < SEASONS; y++) {
       const inHand = all.map((c) => c.seasons[y]!.crowns / c.seasons[y]!.bill);
@@ -413,7 +413,7 @@ describe('the money, over whole careers', () => {
   }, 60_000);
 
   it('lets a house answer quests as well without going broke or running away with it', () => {
-    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / (SEEDS * 3 * 12);
+    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / busy.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     expect(busy.reduce((n, c) => n + plotsOf(c.house.land, 'you').length, 0)).toBeGreaterThan(3 * SEEDS);
     expect(middle(busy.map((c) => c.seasons[2]!.crowns / c.seasons[2]!.bill))).toBeLessThan(18);

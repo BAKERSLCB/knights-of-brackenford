@@ -11,7 +11,7 @@ import { open } from '../../src/knights/ui/screens/contract';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { PLANS, play } from './gameBots';
 import { day_, SEASON } from './days';
-const seasonOn = (turn: number): number => seasonAt(day_(turn));
+const seasonOn = (turn: number): number => seasonAt({ turn, short: 1 });
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
@@ -130,7 +130,7 @@ describe('when it runs out', () => {
   it('never takes more than two in a season: the least loyal go, and the rest stay a season for what they asked, and mind', () => {
     const g = [['torra', 30], ['pip', 45], ['cael', 90], ['aldous', 90]].reduce((o, [id, now]) => loyal(o, id as string, now as number), until(skipTo(start(), 12), 12)), after = nextWeek(g);
     expect(after.house.knights.map((k) => k.id).sort()).toEqual(['aldous', 'cael']);
-    for (const k of after.house.knights) { expect(k.contract.until).toBe(24); expect(whyLoyal(after, k).some((r) => r.points < 0 && r.text.includes('run out'))).toBe(true); }
+    for (const k of after.house.knights) { expect(k.contract.until).toBe(30); expect(whyLoyal(after, k).some((r) => r.points < 0 && r.text.includes('run out'))).toBe(true); }
   });
   it('waits for somebody on a quest to come home first', () => {
     const g = skipTo(start(), 12), sent = send(g.house, ['cael'], { kind: 'quest', id: 'q', title: 'A walk' }, 3);
@@ -142,11 +142,11 @@ describe('when it runs out', () => {
   it('leaves two village volunteers when there is nobody else at all', () => {
     const g = skipTo(start(), 12), alone: Game = { ...g, house: { ...g.house, knights: g.house.knights.filter((k) => k.id === 'cael') } }, after = saved(nextWeek(alone));
     expect(after.house.knights).toHaveLength(CONTRACTS.volunteers); expect(news(after)).toContain('village');
-    expect(contractsEnding(skipTo(after, 20)).length).toBeGreaterThan(0);
+    expect(contractsEnding(skipTo(after, 27)).length).toBeGreaterThan(0);
   });
   it('is no matter for somebody who is retiring', () => {
-    const g = skipTo(start(), 12), told: Game = { ...g, ageing: { ...g.ageing, notices: { cael: 24 } } };
-    expect(contractsEnding(told)).toEqual([]); expect(get(nextWeek(told), 'cael').contract.until).toBe(24);
+    const g = skipTo(start(), 12), told: Game = { ...g, ageing: { ...g.ageing, notices: { cael: 30 } } };
+    expect(contractsEnding(told)).toEqual([]); expect(get(nextWeek(told), 'cael').contract.until).toBe(30);
   });
 });
 
@@ -182,7 +182,7 @@ describe('a wage left behind', () => {
 describe('the neighbours', () => {
   const letter = (Object.keys(LETTERS) as (keyof typeof LETTERS)[]).find((id) => 'offer' in LETTERS[id])!;
   it('take back an offer for somebody who has said they are retiring, and never make one', () => {
-    const g = skipTo(start(), 13), told: Game = { ...g, ageing: { ...g.ageing, notices: { torra: 24 } }, neighbours: { ...g.neighbours, post: [{ letter, house: g.neighbours.neighbours[0]!.house, turn: 13, details: { knight: 'Torra', price: '100' }, offer: { knightId: 'torra', crowns: 100 } }] } };
+    const g = skipTo(start(), 13), told: Game = { ...g, ageing: { ...g.ageing, notices: { torra: 30 } }, neighbours: { ...g.neighbours, post: [{ letter, house: g.neighbours.neighbours[0]!.house, turn: 13, details: { knight: 'Torra', price: '100' }, offer: { knightId: 'torra', crowns: 100 } }] } };
     expect(goingAnyway(told)).toContain('torra');
     let now = nextWeek(told);
     for (let i = 0; i < 8; i++, now = nextWeek(now)) expect(now.neighbours.post.some((p) => p.offer?.knightId === 'torra')).toBe(false);
@@ -195,7 +195,7 @@ describe('over whole careers', () => {
       const c = play(seed, 5, PLANS[plan]);
       expect(Math.min(...c.warned, 99), `${plan} ${seed}`).toBeGreaterThanOrEqual(4);
       const each: Record<number, number> = {};
-      for (const f of c.game.memory.facts) if (f.what === 'ranOut') each[seasonOn(f.turn - 6)] = (each[seasonOn(f.turn - 6)] ?? 0) + f.to.people.length;
+      for (const f of c.game.memory.facts) if (f.what === 'ranOut') each[seasonOn(f.turn - 10)] = (each[seasonOn(f.turn - 10)] ?? 0) + f.to.people.length;
       expect(Math.max(0, ...Object.values(each))).toBeLessThanOrEqual(CONTRACTS.mostWalk);
       if (plan === 'plain') expect(c.warned.length).toBeGreaterThan(0);
     }

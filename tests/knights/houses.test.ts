@@ -67,7 +67,7 @@ describe('the houses in the save', () => {
   it('come back the same from a save, seasons later', () => {
     let g = start();
     for (let season = 2; season <= 3; season++) {
-      for (let week = 1; week <= 12; week++) g = nextWeek(g);
+      do g = nextWeek(g); while (g.house.week !== 1);
       expect(g.houses.season).toBe(season); expect(reopened(g)).toEqual(g);
     }
   });
@@ -79,7 +79,7 @@ describe('the houses in the save', () => {
     const there = facing(changed, BOB.id); expect(riderIn(there, there.competitions.running!, BOB.id).name).toBe(`New ${BOB.name}`);
   });
 
-  it('take up little room', () => expect(JSON.stringify(start().houses).length).toBeLessThan(40_000));
+  it('take up little room', () => expect(JSON.stringify(start().houses).length).toBeLessThan(65_000));
 
   it('are refused when something is missing, doubled or in the wrong place', () => {
     const good = json(start().houses), [h, other] = good.houses, [r] = h!.riders;

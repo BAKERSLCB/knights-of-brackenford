@@ -6,15 +6,16 @@ import { answerLetter, letterOf } from '../../src/knights/neighbours';
 import { COMPETITION_NUMBERS } from '../../src/knights/tourney';
 import { priceOf } from '../../src/knights/ui/screens/letters';
 import { LETTERS_CSS } from '../../src/knights/ui/lettersStyle';
+import { letItPass, setOut } from './onTour';
 import { comfortProblems } from '../../src/knights/ui/rules';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 function rideWeek(game: Game): Game {
-  let g = game;
+  let g = setOut(game);
   for (const offer of onThisWeek(g)) {
     const free = g.house.knights.filter((k) => whyNot(g, offer, k.id) === null).slice(0, COMPETITION_NUMBERS[offer.competition].enter[0]).map((k) => k.id);
     const done = canEnter(g, offer) ? enterCompetition(g, offer.id, free) : null;
-    if (!done?.ok) continue;
+    if (!done?.ok) { g = letItPass(g, offer); continue; }
     g = done.game;
     while (!isOver(g.competitions.running!)) g = leaveThemToIt(g);
     g = finish(g).game;

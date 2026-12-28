@@ -151,11 +151,11 @@ describe('the case page', () => {
   it('counts everybody once, and has a face for all but a hired knight who left', () => {
     const g = start(5), hired: OldKnight = { ...OLD, id: 'r9', name: 'Wat', title: 'Wat Tuck' }, open: Game = { ...g, stranger: { ...g.stranger, home: [], old: [OLD, hired] } };
     const fresh = strangerCase(open);
-    expect([fresh.suspects.length, fresh.ruledOut]).toEqual([24, 0]);
+    expect([fresh.suspects.length, fresh.ruledOut]).toEqual([45, 0]);
     expect(fresh.suspects.filter((s) => !suspectFigure(open, s)).map((s) => s.id)).toEqual(['r9']);
     for (const s of fresh.suspects) expect(whoTheyAre(s)).not.toContain('undefined');
     const later = strangerCase({ ...open, stranger: { ...open.stranger, met: 3 } });
-    expect(later.suspects.length + later.ruledOut).toBe(24); expect(later.clues).toHaveLength(3);
+    expect(later.suspects.length + later.ruledOut).toBe(45); expect(later.clues).toHaveLength(3);
   });
   it('shows today\'s clue while you are facing them', () => {
     const entry = enterCompetition(start(5), 's1-w1-stranger', ['torra']);

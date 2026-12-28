@@ -83,7 +83,7 @@ describe('a quarrel', () => {
 });
 
 describe('a friend who was sent away', () => {
-  const gone = (ago: number): Game => { const g = living('reed', 'brandt'), now = turnOf(g.house); return { ...g, house: { ...g.house, season: 3 }, families: { ...g.families, gone: [{ id: 'sallow', since: 1, left: now + 24 - ago, to: 'emerald', why: 'sentAway' }] } }; };
+  const gone = (ago: number): Game => { const g = living('reed', 'brandt'), now = turnOf(g.house); return { ...g, house: { ...g.house, season: 3 }, families: { ...g.families, gone: [{ id: 'sallow', since: 1, left: now + 30 - ago, to: 'emerald', why: 'sentAway' }] } }; };
   it('is asked for once, after a while', () => {
     expect(callers('comeHome', gone(HOME.after - 1))).toEqual([]);
     const g = gone(HOME.after); expect(callers('comeHome', g)).toMatchObject([{ who: 'reed' }]);

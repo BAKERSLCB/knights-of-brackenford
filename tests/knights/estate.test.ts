@@ -6,7 +6,7 @@ import { answerAtCourt, buyGrain, CHECKS, duesAt, gameFrom, harvestNow, harvestS
 import { fedUp } from '../../src/knights/game/estate';
 import { moodWord } from '../../src/knights/game/moods';
 import { ours, putOnRecord } from '../../src/knights/game/memory';
-import { turnOf } from '../../src/knights/house';
+import { turnOf, weekAt } from '../../src/knights/house';
 import type { PlotId } from '../../src/knights/land';
 import { LAND_CSS } from '../../src/knights/ui/screens/land';
 import { comfortProblems } from '../../src/knights/ui/rules';
@@ -154,7 +154,7 @@ describe('leaving', () => {
     let n = nextWeek(g); expect(waitingAtCourt(n).some((v) => v.matter === 'askLeave' && v.who === 'tull')).toBe(true);
     // Nobody answers. That is still a warning, and the Land page says when.
     n = nextWeek(n); const told = n.estate.warned.tull!, goes = leavesOn(n, 'tull')!;
-    expect(told).toBeGreaterThan(0); expect(goes - told).toBeGreaterThanOrEqual(LEAVING.notice); expect(goes % 12).toBe(0);
+    expect(told).toBeGreaterThan(0); expect(goes - told).toBeGreaterThanOrEqual(LEAVING.notice); expect(weekAt({ turn: goes, short: 1 })).toBe(goes <= 12 ? 12 : 18);
     n = sore(n, 'tull'); while (turnOf(n.house) <= goes) { expect(settlerIn(n, 'tull')).toBeTruthy(); n = nextWeek(sore(n, 'tull', 1)); }
     expect(settlerIn(n, 'tull')).toBeUndefined(); expect(n.families.gone.find((o) => o.id === 'tull')?.why).toBe('unhappy');
   });

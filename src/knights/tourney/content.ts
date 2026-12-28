@@ -4,7 +4,7 @@ export interface CompetitionText { title: string; pitch: string }
 export const COMPETITIONS = {
   quarterday: { title: 'The Quarter-Day Tourney', pitch: 'Eight riders, one cup, and a pie stall that runs out by noon. The one everybody turns up for.' },
   grand: { title: 'The Grand Tourney', pitch: 'The best eight riders in the land. Win this and strangers will name their goats after you.' },
-  lists: { title: "The Champions' Joust", pitch: 'One champion from every house, and three jousts to win it. It is always last, so that everybody stays and buys a pie.' },
+  lists: { title: "The Champions' Joust", pitch: 'One champion a house, and three jousts to win it. It is always last, so that everybody stays and buys a pie.' },
   novices: { title: 'The Squeaky Boots Cup', pitch: 'For riders who still check which end of the lance is which. Parents, please stay behind the rope.' },
   heavies: { title: 'The Immovable Cup', pitch: 'Crusaders, Templars and Berserkers only. The horses have asked for a word with the organisers.' },
   pigfair: { title: 'The Pig Fair Tilt', pitch: 'Four riders and a field that was, until this morning, full of pigs. Mind where you fall.' },

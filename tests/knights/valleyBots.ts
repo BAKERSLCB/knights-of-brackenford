@@ -19,7 +19,7 @@ export interface Valley {
 export function live(seed: number, seasons: number, look?: (game: Game) => void): Valley {
   let g = newGame({ seed, name: 'Watching', colours: 'lastlight-teal' });
   const v: Valley = { best: [], ever: [], top: [], bottom: [], overall: [], riders: [], fewest: 99, most: 0, poorest: Infinity, richest: 0, moves: Object.fromEntries(MOVE_KINDS.map((k) => [k, 0])) as Record<MoveKind, number>, printed: 0, weeks: 0 };
-  for (let week = 0; week < seasons * 12; week++) {
+  while (g.house.season <= seasons) {
     const turn = turnOf(g.house);
     g = nextWeek(g); look?.(g);
     for (const m of g.houses.moves) if (m.turn === turn) v.moves[m.what]++;

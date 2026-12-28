@@ -11,6 +11,7 @@ import { ARMOURY_CSS } from '../../src/knights/ui/screens/armoury';
 import { OPENERS } from '../../src/knights/ui/screens/contest';
 import { firstPick } from '../../src/knights/ui/screens/entry';
 import { howItWent, howMany, list, shapeOf, whoFor } from '../../src/knights/ui/words';
+import { letItPass, setOut } from './onTour';
 
 const PLAIN = { id: 'x', season: 1, week: 1, seed: 1 };
 
@@ -58,9 +59,10 @@ describe('who is picked already', () => {
   it('is Torra for the goose', () => { const g = start(); expect(firstPick(g, onThisWeek(g)[0]!)).toEqual(['torra']); });
   it('can always be entered as they stand, for two seasons', () => {
     let game = start(12), entered = 0;
-    for (let week = 0; week < 24; week++) {
+    while (game.house.season <= 2) {
+      game = setOut(game);
       for (const offer of onThisWeek(game)) {
-        if (!canEnter(game, offer)) continue;
+        if (!canEnter(game, offer)) { game = letItPass(game, offer); continue; }
         const ids = firstPick(game, offer);
         expect(whyNotEnter(game, offer, ids), COMPETITIONS[offer.competition].title).toBeNull();
         const into = enterCompetition(game, offer.id, ids);

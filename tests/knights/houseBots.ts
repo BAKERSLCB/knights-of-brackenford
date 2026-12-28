@@ -120,7 +120,7 @@ const signAll = (h: HouseState): HouseState => h.knights.filter((k) => k.contrac
 export function playHouse(seed: number, seasons: number, style: Style, start: HouseState = newHouse({ seed, name: 'Bot', colours: 'lastlight-teal' })): Career {
   let house = start, village = openTown(start, { land: LAND, buildings: FIRST }), board = openBoard(seed), quests = startQuests(seed), keep = newKeep(), run = 0, rivals: readonly RivalHouse[] = [], year: readonly Offer[] = [];
   const ways: Record<string, Ways> = {}, earned: number[] = [], all = (h: HouseState): number => h.tally.earned + h.seasons.reduce((n, s) => n + s.earned, 0);
-  const out: Career = { house, village, keep, seasons: [], weeks: seasons * 12, owing: 0, longest: 0 };
+  const out: Career = { house, village, keep, seasons: [], weeks: turnOf({ ...house, season: house.season + seasons }) - turnOf(house), owing: 0, longest: 0 };
   for (let i = 0; i < out.weeks; i++) {
     if (!i || house.week === 1) { rivals = rivalHouses(seed, house.season, house.colours); year = seasonCalendar(seed, house.season); }
     year = hosted(keep, house, year);

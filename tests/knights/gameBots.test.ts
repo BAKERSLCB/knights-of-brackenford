@@ -12,7 +12,8 @@ describe('the whole game, played by bots', () => {
     expect(mean(all.map((c) => c.owing))).toBeLessThan(2);
     expect(middle(hand)).toBeGreaterThan(2); expect(middle(hand)).toBeLessThan(12);
     const rode = all.flatMap((c) => c.rode), won = rode.reduce((n, r) => n + r.won, 0) / rode.reduce((n, r) => n + r.ridden, 0);
-    expect(won).toBeGreaterThan(0.55); expect(won).toBeLessThan(0.82);
+    // One champion a house, and all of them good: winning half your jousts is a fine season.
+    expect(won).toBeGreaterThan(0.35); expect(won).toBeLessThan(0.65);
     // The armoury is for using: they buy, they make things better, and they dress for whoever is coming.
     for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.5); }
   }, 60_000);

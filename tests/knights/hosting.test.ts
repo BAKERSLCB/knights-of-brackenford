@@ -12,9 +12,11 @@ import { howItWent } from '../../src/knights/ui/words';
 import { showgroundArt } from '../../src/art/knights/village';
 import { livery } from '../../src/art/knights/palette';
 import { survey } from './hostingBots';
+import { oldSeason } from './onTour';
 
 const PLAN: Plan = { event: 'quarterday', twist: 'none', purse: 'handshake', gate: 'fair', extra: 'pies' };
-const rich = (seed = 7, crowns = 5000, renown = 100): Game => { const g = newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' }); return { ...g, house: { ...g.house, crowns, renown } }; };
+/** In a season from before the tour, which a house saved in the middle of one still finishes. Your own stage of the tour is in tour.test.ts. */
+const rich = (seed = 7, crowns = 5000, renown = 100): Game => { const g = oldSeason(newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' })); return { ...g, house: { ...g.house, crowns, renown } }; };
 const must = <T extends { ok: true; game: Game } | { ok: false; message: string }>(done: T): Game => { if (!done.ok) throw new Error(done.message); return done.game; };
 function saved(game: Game): Game {
   const { sections } = JSON.parse(JSON.stringify(saveOf(game))) as ReturnType<typeof saveOf>;
@@ -131,7 +133,7 @@ describe('holding one in the house game', () => {
     expect(g.competitions.calendar.filter((o) => !o.hosted)).toEqual(start.competitions.calendar);
     for (let i = 0; i < 12; i++) g = nextWeek(g);
     expect(g.house.season).toBe(2); expect(whyNoTourney(g)).toBeNull(); expect(offerIn(g, 'nothing')).toBeUndefined();
-    expect(must(sendInvitations(g, PLAN)).hosting.booked!.season).toBe(2);
+    expect(whyNotHold(g, PLAN)).not.toBeNull(); expect(must(sendInvitations(g, { ...PLAN, event: 'lists', events: ['popinjay', 'castle'] })).hosting.booked!.season).toBe(2);
   });
 
   it('is a button in the keep from the second season, and the village says so until it is opened', () => {

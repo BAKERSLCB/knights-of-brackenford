@@ -82,12 +82,12 @@ describe('how hard they are', () => {
 });
 
 describe('the rival houses', () => {
-  it('are seven houses of three people you could not mix up, never in your colours', () => {
+  it('are seven houses of six people you could not mix up, never in your colours', () => {
     for (const seed of seeds(12)) {
       const houses = rivalHouses(seed, 1, 'dragon'), riders = houses.flatMap((h) => h.riders);
-      expect(houses).toHaveLength(7); expect(riders).toHaveLength(21);
+      expect(houses).toHaveLength(7); expect(riders).toHaveLength(42);
       expect(new Set(houses.map((h) => h.house)).size).toBe(7); expect(houses.map((h) => h.house)).not.toContain('dragon');
-      expect(new Set(riders.map((r) => r.id)).size).toBe(21); expect(new Set(riders.map((r) => r.title)).size).toBe(21);
+      expect(new Set(riders.map((r) => r.id)).size).toBe(42); expect(new Set(riders.map((r) => r.title)).size).toBe(42);
     }
   });
 

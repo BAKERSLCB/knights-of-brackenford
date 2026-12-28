@@ -9,6 +9,7 @@ import {
 } from '../../src/knights/memory';
 import { TOURNEY_TUNING } from '../../src/knights/tourney';
 import { SEASON, SHORT } from './days';
+import { oldSeason, readyFor } from './onTour';
 
 const YOURS = 'lastlight-teal', YOU = { house: YOURS } as const, US = { colours: YOURS, ...SHORT } as const;
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: YOURS });
@@ -95,24 +96,35 @@ describe('the record', () => {
 
 describe('the house game', () => {
   it('knows which events are the main ones', () => {
-    expect(new Set(Object.keys(MAIN_EVENTS))).toEqual(new Set(Object.values(TOURNEY_TUNING.season.backbone)));
+    expect(new Set(Object.keys(MAIN_EVENTS))).toEqual(new Set([...Object.values(TOURNEY_TUNING.season.backbone), 'lists']));
   });
 
   it('remembers a main event for whoever rode and the best of whoever could have, and no other event', () => {
     const early = ride(start(), 'goose', ['torra']);
     expect(early.memory).toEqual(newMemory());
-    let g = ride(skipTo(start(), 4), 'quarterday', ['torra']);
-    const place = g.competitions.finished.find((f) => f.id.includes('quarterday'))!.finishes[0]!.place;
-    expect(g.memory.facts).toMatchObject([{ turn: 4, what: place === 1 ? 'won' : 'lost', by: us('torra'), to: us(), about: 'quarterday' }]);
+    let g = ride(readyFor(skipTo(start(), 12), 'grand'), 'grand', ['torra']);
+    const place = g.competitions.finished.find((f) => f.id.includes('grand'))!.finishes[0]!.place;
+    expect(g.memory.facts.filter((f) => f.about === 'grand')).toMatchObject([{ turn: 12, what: place === 1 ? 'won' : 'lost', by: us('torra'), to: us() }]);
     g = nextWeek(g);
     const [left] = g.memory.facts.filter((f) => f.what === 'leftOut');
-    expect(left).toMatchObject({ turn: 4, by: us(), other: us('torra') });
+    expect(left).toMatchObject({ turn: 12, by: us(), other: us('torra') });
     // Pip is a beginner, and not among the three best for it.
     expect([...left!.to.people].sort()).toEqual(['aldous', 'cael']);
   });
 
+  it('remembers a win at a stage, and nothing else about one: there is another in a fortnight', () => {
+    const facts = Array.from({ length: 12 }, (_, i) => ride(readyFor(skipTo(start(i + 1), 4), 'lists'), 'lists', ['torra'])).map((g) => [g.competitions.finished.find((f) => f.id.includes('lists'))!.finishes[0]!.place, nextWeek(g).memory.facts.filter((f) => f.about === 'lists').map((f) => f.what)] as const);
+    for (const [place, what] of facts) expect(what).toEqual(place === 1 ? ['won'] : []);
+    expect(new Set(facts.map(([place]) => place === 1)).size).toBe(2);
+  });
+
+  it('counts nobody as left out of anything by a house that stayed at home', () => {
+    expect(nextWeek(skipTo(start(), 12)).memory.facts.filter((f) => f.what === 'leftOut')).toEqual([]);
+  });
+
+  // The next four are about a season from before the tour, which a house saved in the middle of one still finishes.
   it('remembers it when you walk out halfway and they finish without you', () => {
-    const g = skipTo(start(), 4), done = enterCompetition(g, onThisWeek(g).find((o) => o.competition === 'quarterday')!.id, ['pip']);
+    const g = oldSeason(skipTo(start(), 4)), done = enterCompetition(g, onThisWeek(g).find((o) => o.competition === 'quarterday')!.id, ['pip']);
     if (!done.ok) throw new Error(done.message);
     const next = nextWeek(done.game);
     expect(kinds(next.memory, 'pip').filter((k) => k !== 'leftOut' && k !== 'felt')).toHaveLength(1);
@@ -120,7 +132,7 @@ describe('the house game', () => {
   });
 
   it('counts nobody sent as the best three left out, but not in a house too poor to go or a knight who was hurt', () => {
-    const g = skipTo(start(), 4), hurt = { ...g, house: { ...g.house, hurt: { cael: turnOf(g.house) + 3 } } };
+    const g = oldSeason(skipTo(start(), 4)), hurt = { ...g, house: { ...g.house, hurt: { cael: turnOf(g.house) + 3 } } };
     const [left] = nextWeek(hurt).memory.facts;
     expect([...left!.to.people].sort()).toEqual(['aldous', 'pip', 'torra']); expect(left!.other).toBeUndefined();
     expect(why(nextWeek(hurt).memory, 'pip', YOU, 5, US)).toEqual(['You left Pip out of the Quarter-Day Tourney and sent nobody. Season 1, week 4.']);
@@ -128,12 +140,12 @@ describe('the house game', () => {
   });
 
   it("doesn't call a rest being left out", () => {
-    const g = skipTo(start(), 4), [left] = nextWeek({ ...g, legs: { tiredness: { cael: TOURNEY_TUNING.legs.from.tired, pip: TOURNEY_TUNING.legs.from.spent } } }).memory.facts;
+    const g = oldSeason(skipTo(start(), 4)), [left] = nextWeek({ ...g, legs: { tiredness: { cael: TOURNEY_TUNING.legs.from.tired, pip: TOURNEY_TUNING.legs.from.spent } } }).memory.facts;
     expect([...left!.to.people].sort()).toEqual(['aldous', 'torra']);
   });
 
   it("doesn't call a knight left out of a Grand Tourney they had no place in", () => {
-    let g = skipTo(start(), 12);
+    let g = oldSeason(skipTo(start(), 12));
     // Torra has earned a place and takes it, so there is none for a local hero.
     g = { ...g, circuit: { ...g.circuit, points: { ...g.circuit.points, torra: 9999 } } };
     expect(whyNot(g, onThisWeek(g).find((o) => o.competition === 'grand')!, 'pip')).not.toBeNull();
@@ -172,7 +184,7 @@ describe('in the save', () => {
     let g = start();
     for (let i = 0; i < SEASON.weeks; i++) {
       if (g.house.week === 2) { const gone = sendAway(g, 'cael'); if (gone.ok) g = gone.game; }
-      if (g.house.week === 4) g = ride(g, 'quarterday', ['torra']);
+      if (g.house.week === 4) g = ride(readyFor(g, 'lists'), 'lists', ['torra']);
       if (g.house.week === 9) g = { ...g, house: { ...g.house, crowns: 0 } };
       g = nextWeek(g);
     }

@@ -107,7 +107,7 @@ describe('their horses', () => {
   });
   it('grow old and go out to grass, and the house buys another', () => {
     let now = gear; const old = horseOf(gear)!.id;
-    for (let turn = 7; turn <= 120; turn++) { now = week(now, h, turn).gear; if (turn % 12 === 0) for (const t of now.armoury.things) if (isHorse(t)) expect(inLastSeason(t.horse, day_(turn))).toBe(false); }
+    for (let turn = 7; turn <= 126; turn++) { now = week(now, h, turn).gear; if (turn % 12 === 0) for (const t of now.armoury.things) if (isHorse(t)) expect(inLastSeason(t.horse, day_(turn))).toBe(false); }
     expect(now.armoury.things.some((t) => t.id === old)).toBe(false); expect(now.armoury.things.filter(isHorse).length).toBeGreaterThanOrEqual(h.riders.length); expect(now.armoury.field).toBeUndefined();
   });
 });

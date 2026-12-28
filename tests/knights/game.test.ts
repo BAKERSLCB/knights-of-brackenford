@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   callIn, canEnter, chances, CHECKS, checkCompetitions, checkHouse, enterCompetition, finish, finishedIn, gameFrom, hear, isOver, latest, leaveThemToIt, LINES, newGame, nextWeek,
-  onThisWeek, playable, rideCall, riderIn, saveOf, sportFor, SCREENS, SYSTEMS, toMine, whyNot, whyNotEnter, type Game,
+  onThisWeek, playable, rideCall, riderIn, rivalsOf, saveOf, sportFor, SCREENS, SYSTEMS, toMine, whyNot, whyNotEnter, type Game,
 } from '../../src/knights/game';
 import { turnOf, whereabouts } from '../../src/knights/house';
-import { COMPETITION_NUMBERS, seasonCalendar, SPORTS } from '../../src/knights/tourney';
+import { COMPETITION_NUMBERS, SPORTS, tourCalendar } from '../../src/knights/tourney';
 import { SEASON } from './days';
+import { letItPass, setOut } from './onTour';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 /** Out to text and back, as a save does it, through every check. */
@@ -19,16 +20,18 @@ const must = (done: ReturnType<typeof enterCompetition>): Game => { if (!done.ok
 
 /** Enter everything that will have anybody, make every call, and be paid. */
 function playWeek(game: Game, each: (g: Game) => Game = (g) => g): Game {
-  let g = game;
+  let g = setOut(game);
   for (const offer of onThisWeek(g)) {
     const { enter: [fewest] } = COMPETITION_NUMBERS[offer.competition];
     const free = g.house.knights.filter((k) => whyNot(g, offer, k.id) === null).slice(0, fewest).map((k) => k.id);
-    if (!canEnter(g, offer) || whyNotEnter(g, offer, free) !== null) continue;
+    if (!canEnter(g, offer) || whyNotEnter(g, offer, free) !== null) { g = letItPass(g, offer); continue; }
     g = must(enterCompetition(g, offer.id, free));
     for (let i = 0; !isOver(g.competitions.running!); i++) {
       g = toMine(g);
       if (isOver(g.competitions.running!)) break;
-      g = each(callIn(g, SPORTS[sportFor(offer.competition)].calls[i % 3]!).game);
+      const sport = sportFor(offer.competition);
+      // Orders for a team are given once, and what can be shouted after that is another matter.
+      g = each(sport === 'melee' || sport === 'castle' ? leaveThemToIt(g) : callIn(g, SPORTS[sport].calls[i % 3]!).game);
     }
     g = finish(g).game;
     expect(finishedIn(g, offer.id)).toBeDefined();
@@ -37,22 +40,22 @@ function playWeek(game: Game, each: (g: Game) => Game = (g) => g): Game {
 }
 
 describe('the opening of a new house', () => {
-  it('is a goose on its own, then a pig fair and one more joust that anybody can enter', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const year = seasonCalendar(seed, 1), on = (week: number): string[] => year.filter((o) => o.week === week).map((o) => o.competition);
-      expect(on(1)[0]).toBe('goose'); expect(on(2)[0]).toBe('pigfair');
-      expect(on(1)).toHaveLength(1); expect(on(2)).toHaveLength(2);
-      expect(['bridge', 'cheese', 'grudge']).toContain(on(2)[1]);
+  it('is a goose, then a pig fair, then a stage of the tour every fortnight and the Grand Tourney, each with something new', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const { calendar } = newGame({ seed, name: 'B', colours: 'dragon' }).competitions, on = (week: number): string[] => calendar.filter((o) => o.week === week).map((o) => o.competition);
+      expect([1, 2, 3, 5, 7, 9, 11].map(on)).toEqual([['goose'], ['pigfair'], [], [], [], [], []]);
+      expect(on(4)).toEqual(['lists']);
+      for (const week of [6, 8, 10]) expect(on(week)[on(week).length - 1]).toBe('lists');
+      expect(on(12)[on(12).length - 1]).toBe('grand');
+      const seen = [4, 6, 8, 10, 12].map((week) => new Set([4, 6, 8, 10, 12].filter((w) => w <= week).flatMap(on)).size);
+      expect(seen).toEqual([...seen].sort((x, y) => x - y)); expect(calendar.some((o) => o.stage?.host === 'dragon')).toBe(false);
     }
-    expect(new Set(Array.from({ length: 40 }, (_, seed) => seasonCalendar(seed, 2)[0]!.competition)).size).toBeGreaterThan(2);
   });
 
   it('only offers what there is a screen for', () => {
-    for (let seed = 1; seed <= 60; seed++) for (const season of [1, 2, 3]) {
-      const { calendar } = newGame({ seed, name: 'B', colours: 'dragon' }).competitions;
+    for (let seed = 1; seed <= 20; seed++) for (const season of [1, 2, 3]) {
+      const g = newGame({ seed, name: 'B', colours: 'dragon' }), calendar = tourCalendar(seed, season, { yours: 'dragon', rivals: rivalsOf(g) });
       expect(calendar.every((o) => playable(o.competition))).toBe(true);
-      const later = seasonCalendar(seed, season, calendar.map((o) => o.competition));
-      expect(later.length).toBe(9 * 2 + 3 * 2 - (season === 1 ? 1 : 0));
     }
   });
 
@@ -70,12 +73,12 @@ describe('competing', () => {
     g = must(enterCompetition(g, fair!.id, ['torra']));
     expect(g.house.crowns).toBe(purse - 5);
     expect(whereabouts(g.house, 'torra').at).toBe('busy');
-    expect(enterCompetition(g, onThisWeek(g)[1]!.id, ['aldous'])).toMatchObject({ ok: false });
+    expect(enterCompetition(g, fair!.id, ['aldous'])).toMatchObject({ ok: false });
     while (!isOver(g.competitions.running!)) g = leaveThemToIt(g);
     const { game, result } = finish(g);
     expect(game.house.crowns).toBe(purse - 5 + result.crowns);
     expect(enterCompetition(game, fair!.id, ['aldous'])).toMatchObject({ ok: false });
-    expect(whyNot(game, onThisWeek(game)[1]!, 'torra')).toMatch(/^Busy/);
+    expect(whyNot(game, onThisWeek(game)[0]!, 'torra')).toMatch(/^Busy/);
   });
 
   it('takes your knights in with their own traits, and keeps them in the save', () => {
@@ -142,7 +145,7 @@ describe('the list of systems', () => {
     expect(gameFrom(older)).toEqual(start());
     expect(gameFrom({})).toBeNull();
     for (const s of SYSTEMS) for (const bad of [null, 3, {}, []]) expect(s.check(bad), s.id).not.toBeNull();
-    expect(checkHouse({ ...start().house, week: 13 })).not.toBeNull();
+    expect(checkHouse({ ...start().house, week: 19 })).not.toBeNull();
     expect(checkCompetitions({ ...start().competitions, running: {} })).not.toBeNull();
   });
 });

@@ -49,7 +49,7 @@ describe('the turns', () => {
   });
 
   it('refuse a bad seed, the wrong number of archers, the same archer twice or a made-up stand', () => {
-    expect(() => open(1.5)).toThrow(/seed/); expect(() => open(1, field().slice(1))).toThrow(/6 archers/);
+    expect(() => open(1.5)).toThrow(/seed/); expect(() => open(1, field().slice(1))).toThrow(/6 or 8 archers/);
     expect(() => open(1, [...field().slice(1), archer('r0')])).toThrow(/once/); expect(() => shoot(open(), 'sideways' as Stand)).toThrow(/Not a stand/);
   });
 });
