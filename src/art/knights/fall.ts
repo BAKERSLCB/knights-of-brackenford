@@ -8,6 +8,7 @@ import { FRAMES, drawKnight } from './body';
 import { Brush } from './brush';
 import { drawSparkles } from './effects';
 import { drawShield } from './gear';
+import { drawFighter } from './injury';
 import { dressed, type Pattern } from './arms';
 import type { HouseId } from './palette';
 import { poseAt, type Pose } from './pose';
@@ -81,11 +82,14 @@ export function fallPose(frame: number): Pose {
   };
 }
 
-export function fallFrame(who: Someone, house: HouseId, frame: number): PixelBuffer {
+export function fallFrame(who: Someone, house: HouseId, frame: number, missingArm = false): PixelBuffer {
   const f = Math.min(FALL_FRAMES - 1, Math.max(0, Math.trunc(frame))), knight = figureOf(who);
   const b = new Brush(FALL_SIZE.w, FALL_SIZE.h, FALL_SIZE.x, FALL_SIZE.y);
   // Turn about the belt, which sits a hip's height above their feet.
-  b.at(0, 0, TURN[f]!, () => b.at(0, -FRAMES[knight.look.build].hip + 6, 0, () => { drawKnight(b, knight, dressed(house, knight.look.pattern), fallPose(f)); }));
+  b.at(0, 0, TURN[f]!, () => b.at(0, -FRAMES[knight.look.build].hip + 6, 0, () => {
+    if (missingArm) drawFighter(b, knight, house, fallPose(f), 'lost');
+    else drawKnight(b, knight, dressed(house, knight.look.pattern), fallPose(f));
+  }));
   if (f >= DAZED) {
     const a = ((f - DAZED) / 4) * Math.PI;
     for (let i = 0; i < 3; i++) {

@@ -71,6 +71,7 @@ What's in the game, with the PR that added each.
 
 ## Recently added
 
+- **Knights of Brackenford · 27 December 2026.** All eight knights and generated recruits can lose a weapon arm, pick up their own weapon and [fight on in the melee](../knights/melee.md#fighting-on).
 - **Knights of Brackenford · 27 December 2026.** Melee knockdowns can send helmets tumbling across the turf, as in the joust. [How it plays](../knights/melee.md)
 
 - **Knights of Brackenford · 27 December 2026.** The cast and generated recruits lift and turn their shoulders with their arms. See the [illustrated character guide](../knights/character-design.md#movement) and [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254).

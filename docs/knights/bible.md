@@ -219,7 +219,7 @@ surprisingly brutal. Use exaggerated pixel-art violence and dark comedy. A helm 
 fly off in a fight or a joust. Give the knight a beat to react, then let the helmet
 land somewhere ridiculous. The [character design bible](character-design.md#combat-and-consequences)
 covers loose equipment, limb loss, scars, prosthetics and how to show the same knight
-afterwards. This sets the art direction. The competition rules still decide the outcome.
+afterwards. All named knights and generated recruits can [fight on one-handed](melee.md#fighting-on) for the rest of a melee. The competition rules still decide the outcome.
 
 **Open.**
 
@@ -266,3 +266,4 @@ afterwards. This sets the art direction. The competition rules still decide the 
 | 2026-12-26 | Use the portrait artwork for moving heads and the same face painter for generated recruits. See the [illustrated character guide](character-design.md) and [approved revision](https://github.com/ch-leon/knights-of-brackenford/pull/248). | Leon |
 | 2026-12-27 | Adopt the [revised body and shoulder study](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/victory) across the cast and generated recruits. Keep the grip on the weapon as the shoulder turns. [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254) | Leon |
 | 2026-12-27 | Adorable knights, brutal impacts and dark visual comedy. Include flying helmets in both melee and jousts, lasting marks, limb loss and prosthetics in the [art direction](character-design.md#combat-and-consequences). [#255](https://github.com/ch-leon/knights-of-brackenford/issues/255) | Leon |
+| 2026-12-27 | Extend the [Bram study](https://github.com/ch-leon/knights-of-brackenford/issues/258) to the full roster and generated recruits [#259](https://github.com/ch-leon/knights-of-brackenford/issues/259). The visual injury lasts for the bout. Permanent injuries and treatment remain open. | Leon |

@@ -1,5 +1,6 @@
 // src/knights/melee/screen/scene.ts — puts a melee on one canvas: the field, two banners, eight knights
 // and the words over their heads. The whole field is always in shot, so nothing happens off screen.
+import { fightFilm, INJURED, RECOVER, woundFor } from './wound';
 import { dressed } from '../../../art/knights/arms';
 import { kit, torsoAt } from '../../../art/knights/body';
 import { measuredFigure } from '../../../art/knights/sprite';
@@ -10,9 +11,9 @@ import { TEAM, type Melee, type Side } from '..';
 import { makeRng } from '../../../utils/rng';
 import { fieldOf } from '../../joust/fields';
 import { Backdrop, css } from '../../joust/backdrop';
-import { FrameCache } from '../../joust/canvas';
+import { FrameCache, toCanvas } from '../../joust/canvas';
 import { Particles } from '../../joust/particles';
-import { dislodges, looseHelm, type Launch, arrowAt, facing, FIELD, FLIGHT, filmFor, manAt, POLE, pullAt, shoutoutsAt, spotFor, waitingAt, type Film, type Hit, type ManAt } from './film';
+import { dislodges, looseHelm, type Launch, arrowAt, facing, FIELD, FLIGHT, manAt, POLE, pullAt, shoutoutsAt, spotFor, waitingAt, type Film, type Hit, type ManAt } from './film';
 
 const SIDES: readonly Side[] = ['left', 'right'];
 /** Room over the heads of whoever stands furthest back, and under the feet of the nearest. */
@@ -42,6 +43,8 @@ export class MeleeScene {
   private readonly turf = turf();
   private readonly bits = new Particles();
   private readonly world = document.createElement('canvas');
+  private loose?: { owner: ReturnType<typeof woundFor>; frame: number; items: {x: number; y: number; art: HTMLCanvasElement}[] };
+  private wound: ReturnType<typeof woundFor> = null;
   private readonly launches = new Map<string, Launch>();
   private queue: (() => void)[] = [];
   private figures: Readonly<Record<string, Figure>> = {};
@@ -62,6 +65,7 @@ export class MeleeScene {
   dress(m: Melee, figures: Readonly<Record<string, Figure>>): void {
     const of = (side: Side): HouseId => m.men.find((k) => k.side === side)!.who.house as HouseId;
     this.figures = figures; this.houses = { left: of('left'), right: of('right') };
+    if (m.verdict) this.wound = woundFor(m, figures, this.film, this.still);
     this.frames.clear(); this.yard.dress(this.houses.left, this.houses.right, fieldOf('melee').side);
   }
 
@@ -81,13 +85,16 @@ export class MeleeScene {
   /** Everyone waiting. While `hiding`, the rivals stand about by their own banner. */
   ready(m: Melee, hiding: boolean): void {
     this.melee = m; this.film = null; this.hiding = hiding; this.t = 0; this.bits.reset(m.seed);
+    this.wound = woundFor(m, this.figures, null, this.still);
     this.launches.clear(); this.queue = [];
     // Paint what the fight will need a few frames at a time while the player is choosing.
     for (const state of ['idle', 'walk', 'slash', 'cheer'] as const) for (let f = 0; f < 8; f++) for (const k of m.men) this.queue.push(() => this.art(k.who.id, k.side, state, f));
     for (let f = 1; f < 10; f++) for (const k of m.men) this.queue.push(() => this.fallen(k.who.id, k.side, f));
   }
   play(before: Melee, after: Melee): void {
-    this.melee = after; this.film = filmFor(before, after); this.hiding = false; this.t = 0; this.struck = 0;
+    this.melee = after; this.hiding = false; this.t = 0; this.struck = 0;
+    const {film, wound} = fightFilm(before, after, this.figures, this.still);
+    this.film = film; this.wound = wound;
     this.launches.clear();
     if (this.still) return;
     for (const hit of this.film.hits.filter(dislodges)) {
@@ -97,7 +104,9 @@ export class MeleeScene {
       const k = manAt(this.film, this.film.mid.findIndex(m => m.who.id === id), hit.at - 1);
       const house = this.houses[k.man.side];
       let head;
-      if (k.bow) {
+      if (this.wound?.id === id && this.wound.active(hit.at - 1)) {
+        head = torsoAt(kit(figure, dressed(house, figure.look.pattern)).f, this.wound.stance(k, hit.at - 1).pose).head;
+      } else if (k.bow) {
         const { pose } = bowPose(figure, { house, ...k.bow });
         head = torsoAt(kit(figure, dressed(house, figure.look.pattern)).f, pose).head;
       } else {
@@ -147,8 +156,8 @@ export class MeleeScene {
     const key = `${id}-bow-${bow.aim}-${bow.action}-${bow.draw}`;
     return this.frames.get(key, () => archerFrame(this.figures[id]!, { house: this.houses[side], ...bow }));
   }
-  private fallen(id: string, side: Side, frame: number): HTMLCanvasElement {
-    return this.frames.get(`${id}-fall-${frame}`, () => fallFrame(bareheaded(this.figures[id]!), this.houses[side], frame));
+  private fallen(id: string, side: Side, frame: number, missing = false): HTMLCanvasElement {
+    return this.frames.get(`${id}-fall-${frame}-${missing}`, () => fallFrame(bareheaded(this.figures[id]!), this.houses[side], frame, missing));
   }
 
   private people(): ManAt[] {
@@ -158,7 +167,7 @@ export class MeleeScene {
     return m.men.map((k, i) => {
       if (!f) return waitingAt(m, i, ms, this.hiding && k.side === 'right' ? { x: 98 + (i - TEAM) * 39, y: (i % 2 ? 38 : -14) + (i - TEAM) * 6 } : undefined);
       const fighter = manAt(f, i, this.t);
-      if (!this.still) return fighter;
+      if (!this.still) return this.wound?.place(fighter, this.t) ?? fighter;
       // Calm mode cuts between still stances at the same hit and rise times.
       const resting = waitingAt(m, i, 0, spotFor(f.mid, f.mid[i]!));
       return { ...resting, frame: 0, wind: fighter.wind, down: fighter.down ? { height: 12, frame: 6 } : null };
@@ -179,7 +188,8 @@ export class MeleeScene {
 
     const people = this.people();
     // Paint fallen figures first. Keep the fighters in contact above those waiting to swing.
-    const depth = (k: ManAt): number => k.down ? -200 : k.y + (k.jolted || (k.state === 'slash' && k.frame === 4) ? 150 : 0);
+    const depth = (k: ManAt): number => k.down ? -200 :
+      this.wound?.id === k.man.who.id && this.t >= this.wound.at && this.t < this.wound.at + RECOVER ? 320 : k.y + (k.jolted || (k.state === 'slash' && k.frame === 4) ? 150 : 0);
     for (const side of SIDES) this.banner(ctx, side, ox, oy);
     const helm = (k: ManAt, airborne: boolean): void => {
       const { id } = k.man.who, figure = this.figures[id]!;
@@ -194,16 +204,46 @@ export class MeleeScene {
       ctx.fillRect(x - 10, Math.round(oy + h.floor) - 2, 20, 4);
       ctx.drawImage(hat, x - HELMET_SIZE.x, Math.round(oy + h.y) - HELMET_SIZE.y);
     };
+    const wound = this.wound;
+    if (wound && wound.active(this.t)) {
+      const t = Math.min(2200, Math.floor(wound.clock(this.t) / 25) * 25);
+      const x = Math.round(ox + wound.from.x), y = Math.round(oy + wound.from.y);
+      ctx.save(); ctx.translate(x, y); ctx.scale(wound.dir, 1);
+      if (t !== this.loose?.frame || this.loose.owner !== wound) {
+        const { arm, weapon, shield } = wound.drop.parts(t);
+        this.loose = { owner: wound, frame: t, items: [shield, arm, weapon].flatMap(p =>
+          p ? [{ x: p.x, y: p.y, art: toCanvas(p.art) }] : []) };
+      }
+      for (const {x, y, art} of this.loose.items) {
+        ctx.fillStyle = '#351a244d';
+        ctx.fillRect(Math.round(x) - 9, 0, 18, 3);
+        ctx.drawImage(art, Math.round(x) - art.width / 2, Math.round(y) - art.height / 2);
+      }
+      ctx.restore();
+    }
     // A loose helmet can pass in front of someone. Once at rest it must not cover a face.
     for (const k of people) if (k.down) helm(k, false);
     for (const k of people.sort((a, b) => depth(a) - depth(b))) this.person(ctx, k, ox, oy);
     for (const k of people) if (k.down) helm(k, true);
+    if (wound && wound.active(this.t) && !this.still) {
+      const p = Math.min(1, (this.t - wound.at) / 520);
+      const [dx,dy] = wound.drop.cut;
+      const base = wound.from;
+      for (let i = 0; i < 24; i++) {
+        const u = Math.min(1, p * (1 + (i % 4) / 6));
+        const x = base.x + wound.dir * (dx - u * ((i * 31) % 71 - 11));
+        const y = base.y + dy * (1 - u) + i % 7 * u - (14 + i % 6 * 4) * 4 * u * (1-u);
+        ctx.fillStyle = u === 1 ? '#801132a0' : i % 2 ? '#e33237' : '#97142d';
+        ctx.fillRect(Math.round(ox+x), Math.round(oy+y), 2 + i % 2, u === 1 ? 1 : 3);
+      }
+    }
     this.bits.draw(ctx, ox, oy, ['dust', 'spark', 'confetti']);
     if (f && !this.still) for (const hit of f.hits) {
       const since = this.t - hit.at;
       if (!hit.late && hit.blow.landed && since >= 0 && since < 100) {
         const target = people.find((k) => k.man.who.id === hit.blow.on)!;
-        const x = Math.round(ox + target.x + facing(target.man.side) * 10), y = Math.round(oy + target.y - 30);
+        const contact = wound?.id === hit.blow.on && hit.at === wound.at ? wound.drop.cut : [10,-30];
+        const x = Math.round(ox + target.x + facing(target.man.side) * contact[0]), y = Math.round(oy + target.y + contact[1]);
         const r = Math.ceil((hit.blow.floored ? 10 : 7) * (1 - since / 100));
         ctx.fillStyle = css(GOLD[3]);
         ctx.fillRect(x - r, y - 1, 2 * r + 1, 3); ctx.fillRect(x - 1, y - r, 3, 2 * r + 1);
@@ -234,10 +274,19 @@ export class MeleeScene {
   private person(ctx: CanvasRenderingContext2D, k: ManAt, ox: number, oy: number): void {
     const x = Math.round(ox + k.x), y = Math.round(oy + k.y), { id } = k.man.who, side = k.man.side, half = k.down ? 24 : 15;
     ctx.fillStyle = 'rgba(48, 34, 30, 0.32)'; ctx.fillRect(x - half, y - 1, half * 2, 4); ctx.fillRect(x - half + 3, y - 2, half * 2 - 6, 6);
-    const art = k.down ? this.fallen(id, side, k.down.frame) : k.bow ? this.archer(id, side, k.bow) : this.art(id, side, k.state, k.frame, k.jolted, k.running);
-    const at = k.down ? FALL_SIZE : k.bow ? ARCHER_SIZE : SIZES.foot, foot = k.down ? y - Math.round(k.down.height) : y;
-    if (k.dir > 0) { ctx.drawImage(art, x - at.x, foot - at.y); return; }
-    ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(art, -at.x, foot - at.y); ctx.restore();
+    const wound = this.wound?.id === id && this.wound.showing(this.t) ? this.wound : null;
+    const stance = !k.down && wound?.stance(k, this.t);
+    const art = k.down ? this.fallen(id, side, k.down.frame, !!wound) :
+      stance && wound ? this.frames.get(`${id}-injured-${stance.key}`, () => wound.render(stance)) :
+      k.bow ? this.archer(id, side, k.bow) : this.art(id, side, k.state, k.frame, k.jolted, k.running);
+    const at = k.down ? FALL_SIZE : stance ? INJURED : k.bow ? ARCHER_SIZE : SIZES.foot, foot = k.down ? y - Math.round(k.down.height) : y;
+    ctx.save(); ctx.translate(x, foot); ctx.scale(k.dir, 1);
+    ctx.drawImage(art, -at.x, -at.y);
+    if (wound && k.bow?.action === 'draw' && !k.down) {
+      const [tx,ty] = wound.dart(k,this.t);
+      ctx.drawImage(this.frames.get(`arrow-${-k.bow.aim}`, () => arrowArt(-k.bow!.aim)), Math.round(tx)-ARROW_RADIUS, Math.round(ty)-ARROW_RADIUS);
+    }
+    ctx.restore();
   }
 
   /** How much fight is left, over their head. */
@@ -262,7 +311,9 @@ export class MeleeScene {
 
   private arrow(ctx: CanvasRenderingContext2D, film: Film, hit: Hit, ox: number, oy: number): void {
     const id = hit.blow.by, shooter = manAt(film, film.mid.findIndex((k) => k.who.id === id), hit.at - FLIGHT);
-    const { tip } = bowPose(this.figures[id]!, { house: this.houses[shooter.man.side], ...shooter.bow! });
+    const tip = this.wound?.id === id && this.wound.active(hit.at - FLIGHT)
+      ? this.wound.dart(shooter,hit.at - FLIGHT)
+      : bowPose(this.figures[id]!, { house: this.houses[shooter.man.side], ...shooter.bow! }).tip;
     const arrow = arrowAt(film, hit, this.t, tip)!;
     const angle = Math.round(arrow.angle * 180 / Math.PI);
     ctx.save(); ctx.translate(Math.round(ox + arrow.x), Math.round(oy + arrow.y));
