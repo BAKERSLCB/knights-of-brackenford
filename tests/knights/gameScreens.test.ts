@@ -12,6 +12,8 @@ import { OPENERS } from '../../src/knights/ui/screens/contest';
 import { firstPick } from '../../src/knights/ui/screens/entry';
 import { howItWent, howMany, list, shapeOf, whoFor } from '../../src/knights/ui/words';
 
+const PLAIN = { id: 'x', season: 1, week: 1, seed: 1 };
+
 const start = (seed = 7): Game => newGame({ seed, name: 'House Test', colours: 'lastlight-teal' });
 
 describe('the look', () => {
@@ -77,12 +79,12 @@ describe('who is picked already', () => {
 
 describe('the words', () => {
   it('say what a competition is and who it is for', () => {
-    expect(shapeOf('goose')).toBe('Single joust');
-    expect(shapeOf('bridge')).toBe('Hold the bridge, 5 challengers');
-    expect(shapeOf('pies')).toBe('Odd contest, 5 knights');
-    expect(whoFor('goose')).toBeNull();
-    expect(whoFor('garden')).toBe('Paladins, Clerics and Commanders only. Houses with 20 renown.');
-    expect(howMany('neighbours')).toBe('Send 3 knights');
+    expect(shapeOf({ ...PLAIN, competition: 'goose' })).toBe('Single joust');
+    expect(shapeOf({ ...PLAIN, competition: 'bridge' })).toBe('Hold the bridge, 5 challengers');
+    expect(shapeOf({ ...PLAIN, competition: 'pies' })).toBe('Odd contest, 5 knights');
+    expect(whoFor({ ...PLAIN, competition: 'goose' })).toBeNull();
+    expect(whoFor({ ...PLAIN, competition: 'garden' })).toBe('Paladins, Clerics and Commanders only. Houses with 20 renown.');
+    expect(howMany({ ...PLAIN, competition: 'neighbours' })).toBe('Send 3 knights');
     expect(list(['a', 'b', 'c'])).toBe('a, b and c');
   });
 });

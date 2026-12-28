@@ -15,7 +15,7 @@ export const LINES = {
   gooseLost: "Fifteen crowns and all your teeth. I've seen worse Tuesdays.",
   week: "That's a week. We get twelve this year, and the big one is the last.",
   wages: "Wages. They want them every week. I've asked.",
-  calendar: 'Two things on, four knights. You do the sums.',
+  calendar: 'The whole season on one sheet. Somebody has already spilt soup on ours.',
   knockout: "Win and you go again. That's the catch.",
   melee: 'Everybody in, on foot. Guard the flag, mind your toes.',
   castle: 'It took a month to build. Try to leave some of it.',

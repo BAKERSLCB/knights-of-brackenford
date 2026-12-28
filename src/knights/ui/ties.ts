@@ -1,7 +1,7 @@
 // src/knights/ui/ties.ts — a knockout between houses, drawn as a column for each round: used while you are in one, and when it is over.
 import { HOUSES, type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
-import { nextTie, type Competition } from '../tourney';
+import { laterToday, nextTie, type Competition } from '../tourney';
 import { dressed } from './faces';
 
 function side(c: Competition, house: HouseId, winner?: HouseId, score?: number): HTMLElement {
@@ -14,5 +14,5 @@ export function tieBoard(c: Competition): HTMLElement {
   const ties = c.ties ?? [], next = nextTie(c), rounds = [...new Set([...ties.map((t) => t.label), ...(next ? [next.label] : [])])];
   return el('div', { class: 'kh-board' }, ...rounds.map((label) => el('section', {}, el('h3', { text: label }),
     ...ties.filter((t) => t.label === label).map((t) => el('div', { class: 'kh-bout' }, side(c, t.left, t.winner, t.score.left), side(c, t.right, t.winner, t.score.right))),
-    ...(next?.label === label ? [el('div', { class: 'kh-bout is-next' }, side(c, next.left), side(c, next.right))] : []))));
+    ...(next?.label === label ? [el('div', { class: 'kh-bout is-next' }, side(c, next.left), side(c, next.right)), ...laterToday(c).map((p) => el('div', { class: 'kh-bout' }, side(c, p.left as HouseId), side(c, p.right as HouseId)))] : []))));
 }

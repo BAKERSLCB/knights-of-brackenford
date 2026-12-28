@@ -3,7 +3,7 @@
 //   VALLEY_GAMES=128 npx vite-node tests/knights/valleyBots.ts
 import { newGame, nextWeek, rivalsOf, type Game } from '../../src/knights/game';
 import { MOVE_KINDS, squadOf, standings, weekOfHouses, type MoveKind } from '../../src/knights/houses';
-import { turnOf } from '../../src/knights/house';
+import { turnOf, weeksIn } from '../../src/knights/house';
 
 export interface Valley {
   /** Which house had the best squad as each season ended, and how good on average the best and worst squads were. */
@@ -43,7 +43,7 @@ export const reigns = ({ best, ever }: Pick<Valley, 'best' | 'ever'>): { differe
 export function weekTakes(seed: number, times = 200): number {
   let g = newGame({ seed, name: 'Watching', colours: 'lastlight-teal' }), took = 0;
   for (let i = 0; i < times; i++) {
-    const { house } = g, at = { seed: house.seed, turn: turnOf(house) + 12, season: house.season, week: house.week, lastOfSeason: house.week === 12, leaving: [], retiring: new Set<string>(), stays: null, known: [] }, from = performance.now();
+    const { house } = g, at = { seed: house.seed, turn: turnOf(house) + 12, short: house.short, season: house.season, week: house.week, lastOfSeason: house.week === weeksIn(house), leaving: [], retiring: new Set<string>(), stays: null, known: [] }, from = performance.now();
     weekOfHouses(g.houses, at); took += performance.now() - from;
     g = nextWeek(g);
   }

@@ -43,4 +43,6 @@ export const legs: System<Game, 'legs'> = {
   id: 'legs',
   fresh: () => ({ tiredness: {} }),
   check: (v) => (isRecord(v) && isRecord(v.tiredness) && Object.values(v.tiredness).every((n) => Number.isFinite(n) && (n as number) >= 0) ? null : 'somebody is tired beyond counting'),
+  // Nobody rides anywhere between two seasons, so everybody starts the next one rested.
+  morning: (game) => (game.house.week === 1 ? { ...game, legs: { tiredness: {} } } : game),
 };

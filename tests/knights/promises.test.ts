@@ -4,7 +4,7 @@ import {
   aboutToBreak, answerPost, CHECKS, doubts, enterCompetition, gameFrom, givePromise, giveRaise, hireSworn, keepWord, leavesOut, makeCaptain, newGame, nextWeek, promisesFor, promiseTerms, promiseWorth, refusesPromise, saveOf, SCREENS, sendAway, takeOn,
   takesPlaceOf, whyLoyal, wouldBreak, type Desk, type Game,
 } from '../../src/knights/game';
-import { HOUSE, knightIn, overallOf, SEASON, turnOf, type HouseKnight } from '../../src/knights/house';
+import { HOUSE, knightIn, overallOf, turnOf, type HouseKnight } from '../../src/knights/house';
 import { LEANINGS } from '../../src/knights/loyalty';
 import { makeRecruit, OATH_IDS, type Recruit } from '../../src/knights/people';
 import { aboutPromise, KINDS, PROMISE_IDS, PROMISE_TEXT, PROMISE_WORDS, PROMISES, type PromiseId } from '../../src/knights/promises';
@@ -13,6 +13,7 @@ import { open as knightsPage } from '../../src/knights/ui/screens/knights';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
 import { PLANS, play } from './gameBots';
+import { SEASON } from './days';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));

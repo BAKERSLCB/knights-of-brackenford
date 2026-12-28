@@ -4,8 +4,9 @@ import {
   callIn, canEnter, chances, CHECKS, checkCompetitions, checkHouse, enterCompetition, finish, finishedIn, gameFrom, hear, isOver, latest, leaveThemToIt, LINES, newGame, nextWeek,
   onThisWeek, playable, rideCall, riderIn, saveOf, sportFor, SCREENS, SYSTEMS, toMine, whyNot, whyNotEnter, type Game,
 } from '../../src/knights/game';
-import { SEASON, turnOf, whereabouts } from '../../src/knights/house';
+import { turnOf, whereabouts } from '../../src/knights/house';
 import { COMPETITION_NUMBERS, seasonCalendar, SPORTS } from '../../src/knights/tourney';
+import { SEASON } from './days';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 /** Out to text and back, as a save does it, through every check. */

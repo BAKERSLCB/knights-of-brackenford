@@ -4,11 +4,12 @@ import {
   boardIsUp, candidates, CHECKS, gameFrom, homeThisWeek, mail, mostFor, newGame, nextWeek, outing, outOnQuests, QUESTING, questWords, reply, saveOf, sendParty, whyNotSend, type Game,
   OPENS,
 } from '../../src/knights/game';
-import { SEASON, whereabouts } from '../../src/knights/house';
+import { whereabouts } from '../../src/knights/house';
 import { LETTER, letterAfter, nextPart, payFor, QUEST_IDS, QUEST_KINDS, QUEST_TUNING, questDef, rewardFor, type QuestId } from '../../src/knights/quests';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { questList, QUESTS_CSS, rewardWords, termsFor } from '../../src/knights/ui/screens/quests';
 import { YARDSTICK } from './questBots';
+import { SEASON } from './days';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Quest Test', colours: 'lastlight-teal' });
 function saved(game: Game): Game {

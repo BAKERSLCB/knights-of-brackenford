@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KNIGHT_IDS, KNIGHTS, STAT_IDS } from '../../src/art/knights/roster';
 import {
-  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, SEASON, send,
+  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, send,
   sendOnQuest, spend, SPOILS, takeSpoils, TRAINING, turnOf, WAGES, wageBill, WEEK_ORDER, weekSteps, whereabouts, type CompetitionResult, type HouseState, type Line, type Outcome, type WeekStep,
 } from '../../src/knights/house';
 import { plotsOf } from '../../src/knights/land';
@@ -10,6 +10,7 @@ import { makeHousehold, makeRecruit } from '../../src/knights/people';
 import { QUEST_IDS, questDef, QUESTS, rewardFor, startQuests, type QuestId } from '../../src/knights/quests';
 import { makeRng } from '../../src/utils/rng';
 import { middle, playHouse, STYLES } from './houseBots';
+import { day_, SEASON } from './days';
 
 /** Everything inside is frozen, so a rule that edits what it was given throws. */
 function deepFreeze<T>(x: T): T {
@@ -55,7 +56,7 @@ describe('a new house', () => {
 describe('the knights', () => {
   it('holds all eight named knights, each with room to grow and a fair wage', () => {
     for (const id of KNIGHT_IDS) {
-      const k = namedKnight(id, 1);
+      const k = namedKnight(id, day_(1));
       expect(k).toMatchObject({ id, name: KNIGHTS[id].name, stats: KNIGHTS[id].stats, look: KNIGHTS[id].look, mount: KNIGHTS[id].mount, wage: askingWage(k) });
       for (const s of STAT_IDS) { expect(k.ceilings[s]).toBeGreaterThan(k.stats[s]); expect(k.ceilings[s]).toBeLessThanOrEqual(99); }
     }

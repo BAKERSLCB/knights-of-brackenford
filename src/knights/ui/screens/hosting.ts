@@ -81,7 +81,8 @@ export function open(desk: Desk<Game>): OpenScreen {
     function two(): HTMLElement {
       const buttons = HOST_EVENTS.map((id) => ({ id, node: el('button', { class: 'kn-btn kn-plain', attrs: { type: 'button' }, onClick: () => { const now = plan.events ?? []; plan = { ...plan, events: now.includes(id) ? now.filter((e) => e !== id) : [...now, id].slice(-2) }; draw(); } }, el('span', { class: 'kn-label' }, mark('chosen'), textOf({ competition: id }).title)) }));
       const words = el('p', { class: 'kn-soft' });
-      redraws.push(() => { const now: readonly CompetitionId[] = plan.events ?? []; for (const b of buttons) b.node.setAttribute('aria-pressed', String(now.includes(b.id))); words.textContent = now.map((id) => textOf({ competition: id }).pitch).join(' '); });
+      const at = { ...yourStage(desk.game())!.events[0]!.stage! };
+      redraws.push(() => { const now: readonly CompetitionId[] = plan.events ?? []; for (const b of buttons) b.node.setAttribute('aria-pressed', String(now.includes(b.id))); words.textContent = now.map((id) => textOf({ competition: id, stage: at }).pitch).join(' '); });
       return el('section', {}, el('h3', { text: 'What goes before the joust? Choose two' }), el('div', { class: 'kn-picker', attrs: { role: 'group', 'aria-label': 'Before the joust' } }, ...buttons.map((b) => b.node)), words);
     }
     const twist = choice<TwistChoice>('Anything we should know?', ['none', ...ARRANGED], (id) => (id === 'none' ? NO_TWIST.label : TWISTS[id].title), (id) => (id === 'none' ? NO_TWIST.pitch : TWISTS[id].rule), () => plan.twist ?? 'none', (id) => { plan = { ...plan, twist: id }; });

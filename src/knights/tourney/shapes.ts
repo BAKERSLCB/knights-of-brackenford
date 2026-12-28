@@ -32,6 +32,12 @@ export const knockout = {
     }
     return null;
   },
+  /** Whoever else is still to meet in the same round as the next fight. */
+  later(draw: readonly string[], bouts: readonly Won[]): Pairing[] {
+    const next = knockout.next(draw, bouts), out: Pairing[] = [];
+    for (let done = [...bouts], p = next; p && p.label === next!.label; p = knockout.next(draw, done)) { out.push(p); done = [...done, { left: p.left, right: p.right, winner: p.left }]; }
+    return out.slice(1);
+  },
   places(draw: readonly string[], bouts: readonly Won[]): Standing[] {
     const out: Standing[] = [];
     for (let left = draw.length, i = 0; left > 1; left /= 2) for (let n = 0; n < left / 2; n++) out.push({ id: loser(bouts[i++]!), place: left / 2 + 1 });

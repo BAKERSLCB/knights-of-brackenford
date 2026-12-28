@@ -10,13 +10,14 @@ import { STYLE_IDS } from '../../src/knights/rivals';
 import type { Rival } from '../../src/knights/tourney';
 import { fortunesOf, riderNote, standingText } from '../../src/knights/ui/rivalFortunes';
 import { live, reigns, weekTakes } from './valleyBots';
+import { SHORT } from './days';
 
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const start = (seed = 11): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 const weeks = (g: Game, n: number): Game => { for (let i = 0; i < n; i++) g = nextWeek(g); return g; };
 const riders = (g: Game): Rival[] => rivalsOf(g).flatMap((h) => h.riders);
 const reopened = (g: Game): Game => { const { sections } = json(saveOf(g)); for (const [name, v] of Object.entries(sections)) expect(CHECKS[name]!(v), name).toBeNull(); return gameFrom(sections)!; };
-const at = (more: Partial<HousesWeek> = {}): HousesWeek => ({ seed: 11, turn: 20, season: 2, week: 8, lastOfSeason: false, leaving: [], retiring: new Set(), stays: null, known: [], ...more });
+const at = (more: Partial<HousesWeek> = {}): HousesWeek => ({ seed: 11, ...SHORT, turn: 20, season: 2, week: 8, lastOfSeason: false, leaving: [], retiring: new Set(), stays: null, known: [], ...more });
 /** The same houses, all as rich as this. */
 const rich = (s: HousesState, purse: number): HousesState => ({ ...s, books: Object.fromEntries(Object.entries(s.books).map(([h, b]) => [h, { ...b!, purse }])) });
 

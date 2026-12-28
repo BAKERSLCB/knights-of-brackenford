@@ -1,7 +1,7 @@
 // Birthdays: who learns, who holds, who fades, and that nobody, yours or a rival, ever goes without a season's notice.
 import { describe, expect, it } from 'vitest';
 import { asSeen, CHECKS, gameFrom, newGame, nextWeek, retiring, rivalBook, rivalsOf, saidSo, saveOf, type Game } from '../../src/knights/game';
-import { atHome, giveStat, giveXp, hiredKnight, hurt, knightIn, overallOf, retire, send, turnOf, type HouseKnight } from '../../src/knights/house';
+import { atHome, dayOf, giveStat, giveXp, hiredKnight, hurt, knightIn, overallOf, retire, send, type HouseKnight } from '../../src/knights/house';
 import { AGEING, birthday, hasHadEnough, hiringFee, learns, makeRecruit, reachOf, yearsOf } from '../../src/knights/people';
 import { RIVALS_TUNING, type RivalRecord } from '../../src/knights/rivals';
 import type { Rival } from '../../src/knights/tourney';
@@ -125,7 +125,7 @@ describe('retiring', () => {
   it('never leaves you with nobody', () => {
     const g = atTheEnd(), alone: Game = { ...g, house: { ...g.house, knights: g.house.knights.filter((k) => k.id === 'aldous') } }, after = nextWeek(alone);
     expect(after.house.knights).toHaveLength(1); expect(atHome(after.house)).toHaveLength(1);
-    const company = { ...after, house: { ...after.house, knights: [...after.house.knights, hiredKnight(makeRecruit(9, { tier: 'prospect' }), turnOf(after.house))] } };
+    const company = { ...after, house: { ...after.house, knights: [...after.house.knights, hiredKnight(makeRecruit(9, { tier: 'prospect' }), dayOf(after.house))] } };
     expect(nextWeek(company).house.knights.map((k) => k.id)).not.toContain('aldous');
     expect(retire(g.house, 'nobody')).toBe(g.house);
   });

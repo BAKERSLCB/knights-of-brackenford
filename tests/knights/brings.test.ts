@@ -8,12 +8,13 @@ import {
 } from '../../src/knights/game';
 import { atLooseEnds, betterArrows, calledUnfit, ignoredHer, keepFor, takeInRival } from '../../src/knights/game/brings';
 import { putOnRecord, ours } from '../../src/knights/game/memory';
-import { atHome, knightIn, overallOf, retire, SEASON, turnOf } from '../../src/knights/house';
+import { atHome, knightIn, overallOf, retire, turnOf } from '../../src/knights/house';
 import { PLOT_IDS, type PlotId } from '../../src/art/knights/village/plots';
 import { HARVEST } from '../../src/knights/estate';
 import { groundOf } from '../../src/knights/land';
 import { learns } from '../../src/knights/people';
 import { signedForGood } from './forGood';
+import { SEASON } from './days';
 
 const start = (seed = 7): Game => signedForGood(newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' }));
 const weeksOn = (g: Game, n: number): Game => (n > 0 ? weeksOn(nextWeek(g), n - 1) : g);

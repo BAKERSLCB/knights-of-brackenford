@@ -10,7 +10,7 @@ import { addWays, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
 import {
-  COMPETITION_NUMBERS, chooseJob, fieldFor, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
+  COMPETITION_NUMBERS, chooseJob, fieldFor, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
@@ -154,6 +154,13 @@ export function enterCompetition(game: Game, offerId: string, ids: readonly stri
 /** Whoever Orla Quince has said shouldn't go, of these. */
 export const unfit = (game: Game, ids: readonly string[]): HouseKnight[] => calledUnfit(game, ids, (id) => legsIn(game, id) === 'spent');
 
+/** Everybody there who isn't yours. At a stage that is one entry from each of the other houses. */
+function strangersAt(game: Game, offer: Offer, rivals: readonly RivalHouse[], ids: readonly string[], places: number): Entrant[] {
+  if (!offer.stage) return fieldFor(offer, rivals, places, game.house.colours);
+  const yours = ids.flatMap((id) => knightIn(game.house, id) ?? []).map((k) => entrantOf(game, k, offer));
+  return stageDraw(offer, yours, rivals, game.house.colours).filter((e) => rivals.some((r) => r.house === e.house));
+}
+
 /** One rival at a joust, exactly as they will ride. */
 export interface Tip { id: string; name: string; house: HouseId; kit: Kit; /** How everybody in that house rides. */ habit: string | null }
 const tips = new WeakMap<Game, Map<string, Tip | null>>();
@@ -164,7 +171,7 @@ export function tipFor(game: Game, offer: Offer): Tip | null {
   if (!all) tips.set(game, all = new Map());
   const had = all.get(offer.id);
   if (had !== undefined) return had;
-  const houses = comers(game, offer, []), numbers = numbersOf(offer), field = fieldFor(offer, houses, numbers.riders - seatsFor(game, offer)[0], game.house.colours).filter((e) => !isPassing(e) && e.kit);
+  const houses = comers(game, offer, []), numbers = numbersOf(offer), field = strangersAt(game, offer, houses, [], numbers.riders - seatsFor(game, offer)[0]).filter((e) => !isPassing(e) && e.kit);
   const best = field.sort((a, b) => suitability(numbers, b) - suitability(numbers, a))[0], style = best && houses.find((h) => h.riders.some((r) => r.id === best.id))?.style;
   const tip = best ? { id: best.id, name: best.name, house: best.house, kit: best.kit!, habit: style ? STYLES[style].habit : null } : null;
   all.set(offer.id, tip);
@@ -248,7 +255,7 @@ function riderAs(game: Game, offer: Offer, e: Entrant, mine: boolean): Rider {
 /** Who else will be there if you send these knights: the same people, looking the same, that entering brings. */
 export function othersAt(game: Game, offer: Offer, ids: readonly string[]): Rider[] {
   const places = numbersOf(offer).riders - Math.max(ids.length, seatsFor(game, offer)[0]);
-  return fieldFor(offer, asKnown(game, comers(game, offer, ids), tipFor(game, offer)?.id), places, game.house.colours).map((e) => riderAs(game, offer, e, false));
+  return strangersAt(game, offer, asKnown(game, comers(game, offer, ids), tipFor(game, offer)?.id), ids, places).map((e) => riderAs(game, offer, e, false));
 }
 
 export function checkCompetitions(v: unknown): string | null {

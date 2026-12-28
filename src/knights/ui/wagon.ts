@@ -36,7 +36,7 @@ export function packer(start: readonly CargoId[], needed: ReadonlySet<CargoId>, 
   const picture = el('div'), count = el('p', { class: 'kh-spaces', attrs: { role: 'status' } }), missing = el('p', { class: 'kn-soft' });
   const tiles = CARGO_IDS.map((id) => {
     const node = el('button', { class: 'kn-btn kn-plain kh-pack', attrs: { type: 'button', 'aria-pressed': 'false' }, onClick: () => { if (node.getAttribute('aria-disabled')) return; cargo = cargo.includes(id) ? cargo.filter((c) => c !== id) : [...cargo, id]; show(); onChange(cargo); } },
-      cargoIcon(id), el('span', {}, el('span', { class: 'kn-label' }, mark('chosen'), CARGO[id].name), el('small', { text: CARGO[id].does })), el('b', { text: plural(STAGES.spaces[id], 'space') }));
+      cargoIcon(id), el('span', {}, el('span', { class: 'kn-label' }, mark('chosen'), CARGO[id].name), el('small', {}, el('b', { text: `${plural(STAGES.spaces[id], 'space')}. ` }), CARGO[id].does)));
     return { id, node };
   });
   function show(): void {

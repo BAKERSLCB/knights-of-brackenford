@@ -11,6 +11,9 @@ import { COMPETITION_NUMBERS, isOver, playCall, rating, seasonCalendar, settle, 
 import { open as enterPopinjay } from './tourneyBots';
 import { archer, byClass, field, winRate } from './archeryBots';
 
+/** How many shoot, when nobody says otherwise. */
+const ALL = T.archers[0]!;
+
 const seeds = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
 const open = (seed = 1, archers = field()): Popinjay => startPopinjay({ seed, archers });
 const inSave = <V>(v: V): V => JSON.parse(JSON.stringify(v)) as V;
@@ -21,17 +24,17 @@ describe('the turns', () => {
     for (const seed of seeds(60)) {
       const p = finish(open(seed)), order = p.archers.map((a) => a.id);
       expect([...order].sort()).toEqual(field().map((a) => a.id).sort());
-      p.shots.forEach((s, i) => expect(s.archer).toBe(order[i % T.archers]));
+      p.shots.forEach((s, i) => expect(s.archer).toBe(order[i % ALL]));
       firsts.add(order[0]!);
     }
-    expect(firsts.size).toBe(T.archers);
+    expect(firsts.size).toBe(ALL);
   });
 
   it('take feathers off one parrot, and whoever takes the last one wins', () => {
     for (const seed of seeds(200)) {
       const p = finish(open(seed)), v = p.verdict!, last = p.shots[p.shots.length - 1]!;
       expect(v.places.map((x) => x.place)).toEqual([1, 2, 3, 4, 5, 6]);
-      expect(new Set(v.places.map((x) => x.id)).size).toBe(T.archers); expect(v.places[0]!.id).toBe(v.winner);
+      expect(new Set(v.places.map((x) => x.id)).size).toBe(ALL); expect(v.places[0]!.id).toBe(v.winner);
       const behind = v.places.slice(1).map((x) => feathersTaken(p, x.id));
       expect(behind).toEqual([...behind].sort((a, b) => b - a));
       if (v.by === 'parrot') { expect(feathersLeft(p)).toBe(0); expect(v.winner).toBe(last.archer); }
@@ -42,7 +45,7 @@ describe('the turns', () => {
   it('stop at dusk if nobody can hit it, and count feathers', () => {
     const hopeless = field(-150);
     const p = finish(open(3, hopeless), Object.fromEntries(hopeless.map((a) => [a.id, () => 'far' as const])));
-    expect(p.verdict!.by).toBe('dusk'); expect(p.shots).toHaveLength(T.archers * T.turns); expect(p.verdict!.places).toHaveLength(T.archers);
+    expect(p.verdict!.by).toBe('dusk'); expect(p.shots).toHaveLength(ALL * T.turns); expect(p.verdict!.places).toHaveLength(ALL);
   });
 
   it('refuse a bad seed, the wrong number of archers, the same archer twice or a made-up stand', () => {
@@ -134,7 +137,7 @@ describe('the balance', () => {
 
   it('is the place to send an Archer, who wins more than a Crusader or a Berserker', () => {
     const best = byClass('Archer', 1500).win;
-    expect(best).toBeGreaterThan(1.2 / T.archers);
+    expect(best).toBeGreaterThan(1.2 / ALL);
     for (const order of ['Crusader', 'Berserker', 'Templar'] as const) expect(best).toBeGreaterThan(byClass(order, 1500).win * 1.5);
     const all = Object.values(KNIGHTS).map((k) => ({ id: k.id, mark: marksmanship(asArcher(k).stats) }));
     expect(all.reduce((a, b) => (b.mark > a.mark ? b : a)).id).toBe('cael');

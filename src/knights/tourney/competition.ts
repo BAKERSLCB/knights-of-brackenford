@@ -12,7 +12,7 @@ import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
-import { stageDraw } from './stage';
+import { housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
 import { knockout, RUNNING, type Pairing } from './shapes';
@@ -64,6 +64,12 @@ export function nextTie(c: Competition): NextTie | null {
   const pair = rowOf(c).teams ? (knockout.next(housesIn(c), c.ties ?? []) as Omit<NextTie, 'yours'> | null) : null, ours = c.mine.length ? find(c, c.mine[0]!).house : null;
   if (!pair) return null;
   return pair.right === ours ? { ...pair, left: pair.right, right: pair.left, yours: true } : { ...pair, yours: pair.left === ours };
+}
+
+/** Who else is still to meet in this round of a knockout, riders or houses. */
+export function laterToday(c: Competition): Pairing[] {
+  const { shape, teams } = rowOf(c);
+  return teams ? knockout.later(housesIn(c), c.ties ?? []) : shape === 'knockout' ? knockout.later(drawOf(c), c.bouts) : [];
 }
 
 /** Whoever of these two has no horse to ride. */
@@ -327,14 +333,17 @@ export interface Outlook {
   renown: number;
   /** The chance that somebody comes home hurt. */
   hurt: number;
+  /** Points for the house on average, at a stage of the tour. */
+  points: number;
 }
 /** An honest guess before you enter: the same riders, over and over, with other dice than the real ones. */
 export function outlook(competition: Competition, tries = 200): Outlook {
-  const { offer, mine } = competition, { tent: _none, ties: _ties, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0 };
+  const { offer, mine } = competition, { tent: _none, ties: _ties, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house;
   for (let i = 0; i < tries; i++) {
-    const r = settle(rideOut({ ...fresh, offer: { ...offer, seed: branch(offer.seed, `outlook ${i}`).int(0, 0x7fffffff) } }));
+    const over = rideOut({ ...fresh, offer: { ...offer, seed: branch(offer.seed, `outlook ${i}`).int(0, 0x7fffffff) } }), r = settle(over);
+    if (offer.stage) sum.points += housePoints(over, placings(over))[house] ?? 0;
     sum.win += r.finishes[0]!.place === 1 ? 1 : 0; sum.crowns += r.crowns; sum.renown += r.renown; sum.hurt += r.hurts.length ? 1 : 0;
   }
   const fee = numbersOf(offer).fee * mine.length;
-  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries };
+  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries, points: sum.points / tries };
 }

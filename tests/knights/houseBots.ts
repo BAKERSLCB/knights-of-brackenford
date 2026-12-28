@@ -4,7 +4,7 @@
 //   HOUSE_SURVEY=200 npx vite-node tests/knights/houseBots.ts
 import { inTown, VILLAGE_H, VILLAGE_ROADS, VILLAGE_W } from '../../src/art/knights/village/layout';
 import { newContract, signingFee } from '../../src/knights/contracts';
-import { applyResult, askingWage, atHome, buildAt, change, endWeek, hire, letGo, newHouse, openTown, overallOf, questsStep, resign, send, sendOnQuest, spend, turnOf, villageOf, villageStep, wageBill, type HasTown, type HouseKnight, type HouseState, type Outcome, type Town } from '../../src/knights/house';
+import { applyResult, askingWage, atHome, buildAt, change, dayOf, endWeek, hire, letGo, newHouse, openTown, overallOf, questsStep, resign, send, sendOnQuest, spend, turnOf, villageOf, villageStep, wageBill, type HasTown, type HouseKnight, type HouseState, type Outcome, type Town } from '../../src/knights/house';
 import { addRoom, homeEarly, hosted, keepSteps, newKeep, whyNotRoom, hasRoom, roomCost, type HasKeep, type Keep, type Rode, type RoomId } from '../../src/knights/keep';
 import { addWays, nextWeek, openBoard, type Ways } from '../../src/knights/people';
 import { bestFirst, chanceFor, questDef, startQuests, type QuestState } from '../../src/knights/quests';
@@ -114,7 +114,7 @@ export interface Career {
 /** Everybody whose contract has just run out signs for two more seasons, at what they are worth. Talking about it is the whole game's business (gameBots.ts). */
 const signAll = (h: HouseState): HouseState => h.knights.filter((k) => k.contract.until < turnOf(h)).reduce((now, k) => {
   const wage = askingWage(k);
-  return resign(change(now, { crowns: -Math.min(now.crowns, signingFee(wage, 2)) }, 'Signed again'), k.id, newContract(turnOf(h), 2), wage, 'Signed again');
+  return resign(change(now, { crowns: -Math.min(now.crowns, signingFee(wage, 2)) }, 'Signed again'), k.id, newContract(dayOf(h), 2), wage, 'Signed again');
 }, h);
 
 export function playHouse(seed: number, seasons: number, style: Style, start: HouseState = newHouse({ seed, name: 'Bot', colours: 'lastlight-teal' })): Career {

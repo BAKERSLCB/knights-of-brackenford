@@ -23,7 +23,7 @@ function lookOn(theirs: 'live' | 'plain'): Watch & { edges: number[][] } {
     week: (game) => {
       year = game.house.season - 1;
       if (theirs === 'live') return game;
-      const books = Object.fromEntries(rivalsOf(game).map((h) => { const b = game.houses.books[h.house]!; return [h.house, { ...b, gear: foundGear(game.house.seed, h, 1) } as Books]; }));
+      const books = Object.fromEntries(rivalsOf(game).map((h) => { const b = game.houses.books[h.house]!; return [h.house, { ...b, gear: foundGear(game.house.seed, h, { turn: 1, short: game.house.short }) } as Books]; }));
       return { ...game, houses: { ...game.houses, books } };
     },
     after: (c) => {

@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   answerAtCourt, CHECKS, contractsEnding, gameFrom, givePromise, goingAnyway, houseOfRider, inTalks, newGame, nextWeek, promiseWorth, rivalsOf, sceneAt, saveOf, signAgain, termsFor, waitingAtCourt, whyLoyal, whyNoTalk, type Desk, type Game,
 } from '../../src/knights/game';
-import { askFor, CONTRACTS, feeFor, lastsUntil, lengthsFor, seasonOf, type Contract } from '../../src/knights/contracts';
-import { askingWage, knightIn, SEASON, send, turnOf, type HouseKnight } from '../../src/knights/house';
+import { askFor, CONTRACTS, feeFor, lastsUntil, lengthsFor, type Contract } from '../../src/knights/contracts';
+import { askingWage, knightIn, seasonAt, send, turnOf, type HouseKnight } from '../../src/knights/house';
 import { involving } from '../../src/knights/memory';
 import { LETTERS } from '../../src/knights/neighbours/content';
 import { open } from '../../src/knights/ui/screens/contract';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { PLANS, play } from './gameBots';
+import { day_, SEASON } from './days';
+const seasonOn = (turn: number): number => seasonAt(day_(turn));
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
@@ -31,16 +33,16 @@ const news = (g: Game): string => g.house.lastWeek!.lines.map((l) => l.text).joi
 
 describe('how long one lasts', () => {
   it('is to the end of a season, and never so short that the talks are missed', () => {
-    expect([1, 2, 3].map((n) => lastsUntil(1, n))).toEqual([12, 24, 36]);
+    expect([1, 2, 3].map((n) => lastsUntil(day_(1), n))).toEqual([12, 24, 36]);
     for (let turn = 1; turn <= 36; turn++) for (const n of [1, 2, 3]) {
-      const end = lastsUntil(turn, n);
+      const end = lastsUntil(day_(turn), n);
       expect(end % SEASON.weeks).toBe(0);
       // Somebody is always in the house when the talks open.
       expect(end - SEASON.weeks + CONTRACTS.talks).toBeGreaterThan(turn);
     }
   });
   it('is one season for Cael, two for Torra and Aldous, and three for Pip', () => {
-    expect(Object.fromEntries(start().house.knights.map((k) => [k.id, seasonOf(k.contract.until)]))).toEqual({ torra: 2, cael: 1, pip: 3, aldous: 2 });
+    expect(Object.fromEntries(start().house.knights.map((k) => [k.id, seasonOn(k.contract.until)]))).toEqual({ torra: 2, cael: 1, pip: 3, aldous: 2 });
   });
   it('is one to three seasons, spread evenly, in a house saved before there were any', () => {
     const { sections } = JSON.parse(JSON.stringify(saveOf(skipTo(start(), 10)))) as { sections: Record<string, unknown> & { house: { knights: Record<string, unknown>[] } } };
@@ -49,7 +51,7 @@ describe('how long one lasts', () => {
     const old = gameFrom(sections)!;
     expect(CHECKS.house!(sections.house)).toBeNull();
     // Week 10 is too late for a contract that ends this season.
-    expect(old.house.knights.map((k) => seasonOf(k.contract.until))).toEqual([2, 3, 4, 2]); expect(old.contracts.free).toEqual([]);
+    expect(old.house.knights.map((k) => seasonOn(k.contract.until))).toEqual([2, 3, 4, 2]); expect(old.contracts.free).toEqual([]);
   });
   it('costs a stranger’s fee more for longer', () => {
     expect([1, 2, 3].map((n) => feeFor(200, n as 1))).toEqual([170, 200, 240]);
@@ -81,7 +83,7 @@ describe('signing again', () => {
   it('costs what it said, changes the wage, and lasts as long as it said after this season', () => {
     const g = skipTo(start(), 9), t = termsFor(g, get(g, 'cael'), 3, true)!, after = saved(must(signAgain(g, 'cael', 3, true))), k = get(after, 'cael');
     expect(after.house.crowns).toBe(g.house.crowns - t.fee); expect(k.wage).toBe(t.wage); expect(k.contract).toEqual(t.contract);
-    expect(seasonOf(k.contract.until)).toBe(4); expect(contractsEnding(after)).toEqual([]);
+    expect(seasonOn(k.contract.until)).toBe(4); expect(contractsEnding(after)).toEqual([]);
     expect(get(skipTo(after, 13), 'cael')).toBeDefined();
   });
 });
@@ -193,7 +195,7 @@ describe('over whole careers', () => {
       const c = play(seed, 5, PLANS[plan]);
       expect(Math.min(...c.warned, 99), `${plan} ${seed}`).toBeGreaterThanOrEqual(4);
       const each: Record<number, number> = {};
-      for (const f of c.game.memory.facts) if (f.what === 'ranOut') each[seasonOf(f.turn - 6)] = (each[seasonOf(f.turn - 6)] ?? 0) + f.to.people.length;
+      for (const f of c.game.memory.facts) if (f.what === 'ranOut') each[seasonOn(f.turn - 6)] = (each[seasonOn(f.turn - 6)] ?? 0) + f.to.people.length;
       expect(Math.max(0, ...Object.values(each))).toBeLessThanOrEqual(CONTRACTS.mostWalk);
       if (plan === 'plain') expect(c.warned.length).toBeGreaterThan(0);
     }

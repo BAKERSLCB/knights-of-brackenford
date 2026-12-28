@@ -7,6 +7,7 @@ import { turnOf } from '../../src/knights/house';
 import { open } from '../../src/knights/ui/screens/armoury';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
+import { day_ } from './days';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
@@ -68,18 +69,18 @@ describe('buying and selling', () => {
     for (const slot of FOR_SALE) for (const kind of Object.keys(KIND_TEXT[slot])) for (const step of [0, 1, 2] as const) {
       let paid = priceOf(slot, kind), thing = buy({ things: [], lances: 0, wearing: {}, next: 1 }, { slot, kind: kind as never }).thing;
       for (let s = 0; s < step; s++) { const next = upgradeOf(thing)!; paid += next.crowns; thing = { ...thing, step: next.step, paid }; }
-      expect(worth(thing, 1)).toBeLessThanOrEqual(paid / 2);
+      expect(worth(thing, day_(1))).toBeLessThanOrEqual(paid / 2);
     }
     const g = start(7), before = g.house.crowns, [horse] = atDealer(g)!, after = yes(sellThing(yes(buyHorse(g, horse!.id)), `thing-${g.armoury.next}`));
-    expect(before - after.house.crowns).toBe(horse!.crowns - Math.floor((horse!.crowns / 2) * (1 - seasonsOf(horse!.horse, 7) * T.horseAges)));
+    expect(before - after.house.crowns).toBe(horse!.crowns - Math.floor((horse!.crowns / 2) * (1 - seasonsOf(horse!.horse, day_(7)) * T.horseAges)));
     // Going round and round only ever costs money.
     expect(atDealer(after)!.map((h) => h.id)).not.toContain(horse!.id);
   });
   it('gives nothing for a horse who was here first, less each season for one who was not, and less for a dent', () => {
-    const g = start(4); expect(worth(g.armoury.things[0]!, 4)).toBe(0);
+    const g = start(4); expect(worth(g.armoury.things[0]!, day_(4))).toBe(0);
     const { thing } = buy(g.armoury, { slot: 'horse', kind: 'fast', horse: { name: 'Ham', coat: 'grey', since: 7 } }, 200);
-    expect([7, 19, 43, 100].map((t) => worth(thing, t))).toEqual([100, 83, 50, 0]);
-    const plate = buy(g.armoury, { slot: 'armour', kind: 'plate' }).thing; expect(worth({ ...plate, mend: 6 }, 4)).toBe(39);
+    expect([7, 19, 43, 100].map((t) => worth(thing, day_(t)))).toEqual([100, 83, 50, 0]);
+    const plate = buy(g.armoury, { slot: 'armour', kind: 'plate' }).thing; expect(worth({ ...plate, mend: 6 }, day_(4))).toBe(39);
   });
   it('stops when the stalls or the racks are full, or the purse is empty', () => {
     let g = start(7); g = yes(buyHorse(g, atDealer(g)![0]!.id)); expect(no(buyHorse(g, atDealer(g)![0]!.id))).toBe('No stall free');
@@ -124,8 +125,8 @@ describe('the horse dealer', () => {
   it('brings one of each kind, all with names of their own, and different ones next time', () => {
     const { armoury } = start(4), names = new Set<string>(), ages = new Set<number>();
     for (let seed = 0; seed < 60; seed++) for (const t of [7, 11]) {
-      const horses = horsesOn(armoury, seed, t)!; expect(new Set(horses.map((h) => h.kind)).size).toBe(3); expect(new Set(horses.map((h) => h.horse.name)).size).toBe(3);
-      for (const h of horses) { const old = seasonsOf(h.horse, t), left = 1 - old * T.horseAges; expect(h.crowns).toBeGreaterThanOrEqual(T.horse.from * left - 5); expect(h.crowns).toBeLessThanOrEqual(T.horse.to * left + 5); expect(inLastSeason(h.horse, t)).toBe(false); names.add(h.horse.name); ages.add(old); }
+      const horses = horsesOn(armoury, seed, day_(t))!; expect(new Set(horses.map((h) => h.kind)).size).toBe(3); expect(new Set(horses.map((h) => h.horse.name)).size).toBe(3);
+      for (const h of horses) { const old = seasonsOf(h.horse, day_(t)), left = 1 - old * T.horseAges; expect(h.crowns).toBeGreaterThanOrEqual(T.horse.from * left - 5); expect(h.crowns).toBeLessThanOrEqual(T.horse.to * left + 5); expect(inLastSeason(h.horse, day_(t))).toBe(false); names.add(h.horse.name); ages.add(old); }
     }
     expect(names.size).toBeGreaterThan(30); expect([...ages].sort()).toEqual([0, 1, 2, 3]);
   });
@@ -153,7 +154,7 @@ describe('the page', () => {
   it('has everything for sale in the shop, and says when the dealer is back', () => {
     const shop = page(start(5), 'shop'); for (const slot of FOR_SALE) for (const { name } of Object.values(KIND_TEXT[slot])) expect(shop).toContain(name);
     expect(page(start(5), 'dealer')).toContain('first expected in 2 weeks, in week 7'); expect(page(start(7), 'dealer')).toContain(atDealer(start(7))![0]!.horse.name);
-    expect(page(start(7), 'dealer')).toContain(horseWords(atDealer(start(7))![0]!.horse, 7)[1]); expect(page(start(7), 'thing-1')).toContain('Knows Torra.');
+    expect(page(start(7), 'dealer')).toContain(horseWords(atDealer(start(7))![0]!.horse, day_(7))[1]); expect(page(start(7), 'thing-1')).toContain('Knows Torra.');
   });
   it('draws every kind of thing whole, and every step of it differently', () => {
     const c = livery('emerald');

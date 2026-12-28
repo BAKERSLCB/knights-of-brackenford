@@ -128,7 +128,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const c = run === rated ? waiting.shift() : undefined;
     if (closed || !c) return;
     if (numbers.enter[0] > 1) c.odds.textContent = `Rated ${ratedFor(start, offer, c.k)}`;
-    else { const o = chances(desk.game(), offer, [c.k.id], 60, asked); c.odds.textContent = o ? `${percent(o.win)} chance of winning` : `Rated ${ratedFor(start, offer, c.k)}`; }
+    else { const o = chances(desk.game(), offer, [c.k.id], 60, asked); c.odds.textContent = o ? `${percent(o.win)} chance of winning${offer.stage ? `, about ${plural(Math.round(o.points), 'point')}` : ''}` : `Rated ${ratedFor(start, offer, c.k)}`; }
     setTimeout(() => next(run), 0);
   };
   /** From the top, since what they wear changes it. */

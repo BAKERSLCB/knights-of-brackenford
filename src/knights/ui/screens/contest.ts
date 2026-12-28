@@ -17,7 +17,7 @@ import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { competitionPostcard } from '../../postcard';
-import { currentContest, currentJoust, currentMelee, currentPopinjay, currentStorm, kitOn, nextTie, numbersOf, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
+import { currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, kitOn, nextTie, numbersOf, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -108,10 +108,12 @@ export function open(desk: Desk<Game>): OpenScreen {
   function board(c: Competition): HTMLElement {
     const rounds = new Map<string, Bout[]>(), single = numbersOf(c.offer).shape !== 'knockout';
     for (const b of c.bouts) { const at = single ? 'So far' : b.label; rounds.set(at, [...(rounds.get(at) ?? []), b]); }
-    const next = nextJoust(c);
+    const next = nextJoust(c), later = single ? [] : laterToday(c);
+    if (next && !single && !rounds.has(next.label)) rounds.set(next.label, []);
+    const waiting = (label: string): HTMLElement[] => (next && !single && next.label === label ? [el('div', { class: 'kh-bout is-next' }, el('p', {}, name(c, next.left)), el('p', {}, name(c, next.right))), ...later.map((p) => el('div', { class: 'kh-bout' }, el('p', {}, name(c, p.left)), el('p', {}, name(c, p.right))))] : []);
     return el('div', { class: 'kh-board' }, ...[...rounds].map(([label, bouts]) => el('section', {}, el('h3', { text: label }), ...bouts.map((b) => el('div', { class: 'kh-bout' },
-      ...([[b.left, b.score.left], [b.right, b.score.right]] as const).map(([id, score]) => el('p', { class: b.winner === id ? 'is-through' : 'is-out' }, name(c, id, b.winner), el('b', { text: b.by === 'walkover' ? (b.winner === id ? 'Rode over' : 'No horse') : b.fallen === id ? 'Fell off' : String(score) }), el('span', { class: 'kn-spoken', text: b.winner === id ? 'won' : 'lost' }))))))),
-    ...(next ? [el('section', {}, el('h3', { text: single ? 'Next' : next.label }), el('div', { class: 'kh-bout is-next' }, el('p', {}, name(c, next.left)), el('p', {}, name(c, next.right))))] : []));
+      ...([[b.left, b.score.left], [b.right, b.score.right]] as const).map(([id, score]) => el('p', { class: b.winner === id ? 'is-through' : 'is-out' }, name(c, id, b.winner), el('b', { text: b.by === 'walkover' ? (b.winner === id ? 'Rode over' : 'No horse') : b.fallen === id ? 'Fell off' : String(score) }), el('span', { class: 'kn-spoken', text: b.winner === id ? 'won' : 'lost' }))))), ...waiting(label))),
+    ...(next && single ? [el('section', {}, el('h3', { text: 'Next' }), el('div', { class: 'kh-bout is-next' }, el('p', {}, name(c, next.left)), el('p', {}, name(c, next.right))))] : []));
   }
 
   /** Make a call and save it. */

@@ -151,8 +151,8 @@ describe('every matter', () => {
 describe('an answer', () => {
   it('is remembered in words, by the one who won and the one who lost', () => {
     const { game, visit } = visited('gooseBed', 'cael', ['torra']), after = must(answerAtCourt(game, visit, 0)), at = turnOf(game.house);
-    expect(why(after.memory, 'cael', { house: YOURS }, at, YOURS).join(' ')).toContain('You said yes to Cael about the goose.');
-    expect(why(after.memory, 'torra', { house: YOURS }, at, YOURS).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
+    expect(why(after.memory, 'cael', { house: YOURS }, at, after.house).join(' ')).toContain('You said yes to Cael about the goose.');
+    expect(why(after.memory, 'torra', { house: YOURS }, at, after.house).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
   });
   it('can be given only once, even after closing the game', () => {
     const { game, visit } = visited('turnip', 'hobb', ['pip']), after = saved(must(answerAtCourt(game, visit, 0)));

@@ -62,7 +62,7 @@ describe('a quarrel', () => {
     const fresh = living('sallow'); expect(callers('barley', { ...fresh, families: { ...fresh.families, here: fresh.families.here.map((s) => (s.id === 'sallow' ? { ...s, since: turnOf(fresh.house) } : s)) } })).toEqual([]);
   });
   it('is remembered by both, and each knows whose side you took', () => {
-    const { g, v } = at(living('sallow'), 'barley', null), after = must(answerAtCourt(g, v, 0)), said = (id: string): string => involving(after.memory, { person: id }).filter((f) => f.about === 'barley').map((f) => tell(after.memory, f, 'emerald', id)).join(' ');
+    const { g, v } = at(living('sallow'), 'barley', null), after = must(answerAtCourt(g, v, 0)), said = (id: string): string => involving(after.memory, { person: id }).filter((f) => f.about === 'barley').map((f) => tell(after.memory, f, after.house, id)).join(' ');
     expect(said('hobb')).toContain('You said yes to the Hobbs about the sheep in the barley.');
     expect(said('sallow')).toContain('You said no to the Sallows about the sheep in the barley, and sided with the Hobbs.');
     expect(priceOf(g, sceneAt(g, v).answers[0]!).remembers).toBe('The Hobbs and the Sallows will remember');

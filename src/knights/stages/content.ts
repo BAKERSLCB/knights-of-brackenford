@@ -5,7 +5,7 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
   joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
   armour: { name: 'Armour and clubs', does: 'For the melee and the castle. It rattles the whole way.', without: 'Nobody can enter the melee or the castle.' },
   bows: { name: 'Bows', does: 'For the parrot, and for hats.', without: 'Nobody can shoot at anything.' },
-  smith: { name: 'The smith, and an anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
+  smith: { name: 'The smith and anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
   healer: { name: 'A healer', does: 'Gets anybody who was only a bit hurt back on their feet the same day.', without: 'Whoever is hurt sits out the rest, and some of next week.' },
   horse: { name: 'A spare horse', does: 'Stands about looking spare.', without: 'If a horse goes lame after a joust, that is the end of your joust.' },
   feast: { name: 'Supper for everybody', does: 'You lay the table for all eight houses. Good for your name, bad for your purse.', without: 'You eat at somebody else’s table.' },

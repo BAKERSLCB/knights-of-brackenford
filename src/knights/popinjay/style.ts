@@ -34,7 +34,7 @@ export const POPINJAY_CSS = `
 
 /* Names matter more than faces, and a notch takes 47px off each side. */
 @container (max-width: 800px) { .pj-face { width: 24px; height: 24px; } }
-@container (max-width: 680px) { .pj-face { display: none; } }
+@container (max-width: 760px) { .pj-face { display: none; } }
 @media (max-width: 760px) { .pj .pj-caller { max-width: 58vw; } }
 @media (max-width: 760px) and (orientation: landscape) { .pj-dock { min-height: 92px; } .pj .pj-stand { min-height: 54px; } }
 /* Upright: two rows of archers, and the caller under the tags. */

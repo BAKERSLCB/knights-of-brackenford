@@ -10,7 +10,7 @@ import { plural } from './words';
 
 /** The houses in order. `note` goes after a name. */
 export function houseTable(yours: HouseId, rows: readonly { house: HouseId; points: number; note?: string }[]): HTMLElement {
-  return el('ol', { class: 'kh-race kh-tour' }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: ordinal(i + 1) }),
+  return el('ol', { class: 'kh-race kh-tour' }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }),
     el('div', {}, el('strong', { text: HOUSES[r.house].name }), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', { text: plural(r.points, 'point') })), r.house)));
 }
 /** The season so far. */

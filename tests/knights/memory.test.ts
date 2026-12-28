@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   answerPost, CHECKS, enterCompetition, finish, gameFrom, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, saveOf, sendAway, SYSTEMS, whyNot, type Game,
 } from '../../src/knights/game';
-import { letGo, SEASON, turnOf, wageBill } from '../../src/knights/house';
+import { letGo, turnOf, wageBill } from '../../src/knights/house';
 import {
   involving, knownTo, MAIN_EVENTS, MEMORY, newMemory, reasons, record, strength, tell, why, type Fact, type Memory, type Party,
 } from '../../src/knights/memory';
 import { TOURNEY_TUNING } from '../../src/knights/tourney';
+import { SEASON, SHORT } from './days';
 
-const YOURS = 'lastlight-teal', YOU = { house: YOURS } as const;
+const YOURS = 'lastlight-teal', YOU = { house: YOURS } as const, US = { colours: YOURS, ...SHORT } as const;
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: YOURS });
 const us = (...people: string[]): Party => ({ house: YOURS, people });
 const PEOPLE = ['cael', 'bram', 'pip'].map((id) => ({ id, name: id[0]!.toUpperCase() + id.slice(1) }));
@@ -85,10 +86,10 @@ describe('the record', () => {
 
   it('tells it in plain words', () => {
     let m = record(newMemory(), 12, [{ what: 'leftOut', by: us(), to: us('pip', 'cael'), other: us('bram'), about: 'grand', weight: -2 }], PEOPLE);
-    expect(why(m, 'cael', YOU, 12, YOURS)).toEqual(['You left Cael out of the Grand Tourney and sent Bram. Season 1, week 12.']);
-    expect(tell(m, m.facts[0]!, YOURS)).toContain('left Pip and Cael out');
+    expect(why(m, 'cael', YOU, 12, US)).toEqual(['You left Cael out of the Grand Tourney and sent Bram. Season 1, week 12.']);
+    expect(tell(m, m.facts[0]!, US)).toContain('left Pip and Cael out');
     m = record(m, 13, [sold], PEOPLE);
-    expect(why(m, 'cael', YOU, 13, YOURS)[0]).toBe('You sold Cael to the house of Dragon Knight. Season 2, week 1.');
+    expect(why(m, 'cael', YOU, 13, US)[0]).toBe('You sold Cael to the house of Dragon Knight. Season 2, week 1.');
   });
 });
 
@@ -122,7 +123,7 @@ describe('the house game', () => {
     const g = skipTo(start(), 4), hurt = { ...g, house: { ...g.house, hurt: { cael: turnOf(g.house) + 3 } } };
     const [left] = nextWeek(hurt).memory.facts;
     expect([...left!.to.people].sort()).toEqual(['aldous', 'pip', 'torra']); expect(left!.other).toBeUndefined();
-    expect(why(nextWeek(hurt).memory, 'pip', YOU, 5, YOURS)).toEqual(['You left Pip out of the Quarter-Day Tourney and sent nobody. Season 1, week 4.']);
+    expect(why(nextWeek(hurt).memory, 'pip', YOU, 5, US)).toEqual(['You left Pip out of the Quarter-Day Tourney and sent nobody. Season 1, week 4.']);
     expect(nextWeek({ ...g, house: { ...g.house, crowns: 0 } }).memory.facts.some((f) => f.what === 'leftOut')).toBe(false);
   });
 
@@ -151,7 +152,7 @@ describe('the house game', () => {
     const g = start(), gone = sendAway(g, 'cael'), plain = letGo(g.house, 'cael');
     if (!gone.ok || !plain.ok) throw new Error('He should be free to go');
     expect(gone.game.house).toEqual(plain.house);
-    expect(why(gone.game.memory, 'cael', YOU, 1, YOURS)).toEqual(['You sent Cael away. Season 1, week 1.']);
+    expect(why(gone.game.memory, 'cael', YOU, 1, US)).toEqual(['You sent Cael away. Season 1, week 1.']);
     expect(sendAway(g, 'nobody').ok).toBe(false);
   });
 
@@ -179,9 +180,9 @@ describe('in the save', () => {
     const back = saved(g), now = turnOf(g.house);
     expect(back.memory).toEqual(g.memory);
     for (const id of ['torra', 'pip', 'cael', 'aldous']) {
-      const said = why(g.memory, id, YOU, now, YOURS);
+      const said = why(g.memory, id, YOU, now, US);
       expect(said.length, id).toBeGreaterThan(0);
-      expect(why(back.memory, id, YOU, now, YOURS)).toEqual(said);
+      expect(why(back.memory, id, YOU, now, US)).toEqual(said);
     }
   });
 

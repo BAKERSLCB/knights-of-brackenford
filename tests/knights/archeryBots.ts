@@ -5,7 +5,7 @@ import { ARCHERY_TUNING, asArcher, finish, marksmanship, startPopinjay, wisest, 
 import { makeRecruit, ORDERS, type Order } from '../../src/knights/people';
 
 export const archer = (id: string, archery = 50, strength = archery, piety = archery): Archer => ({ id, name: id, house: 'emerald', stats: { archery, strength, piety } });
-export const field = (level = 50, me = archer('me', level)): Archer[] => [me, ...Array.from({ length: ARCHERY_TUNING.archers - 1 }, (_, i) => archer(`r${i}`, level))];
+export const field = (level = 50, me = archer('me', level)): Archer[] => [me, ...Array.from({ length: ARCHERY_TUNING.archers[0]! - 1 }, (_, i) => archer(`r${i}`, level))];
 
 const guess = (n: number): StandPlan => (t) => (['near', 'middle', 'far'] as const)[(n + t.number * 7 + t.wind) % 3];
 export const PLANS = {

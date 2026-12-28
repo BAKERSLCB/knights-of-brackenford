@@ -147,12 +147,14 @@ export const GAME_CSS = `
 .kh .kh-week { padding: 8px 10px; border: 1px solid var(--kn-line); border-radius: 8px; display: grid; gap: 4px; align-content: start; } .kh .kh-week small { display: block; }
 .kh .kh-week.is-big { border: 2px solid var(--kn-bad); } .kh .kh-week.is-now { background: var(--kn-raised); border-color: var(--kn-gold); } .kh .kh-week.is-gone { color: var(--kn-soft); }
 
+/* The first round has room for two side by side. */
+.kh .kh-board > section:only-child { max-width: none; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } .kh .kh-board > section:only-child > h3 { grid-column: 1 / -1; }
 /* The tour: what is on, the houses' table, and the wagon */
 .kh .kh-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; } .kh .kh-event { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--kn-line); border-radius: 8px; background-color: var(--kn-panel); } .kh .kh-event > div { min-width: 0; display: grid; }
 .kh .kh-event.is-next { border: 2px solid var(--kn-gold); } .kh .kh-event.is-over { padding-left: 20px; box-shadow: inset 6px 0 0 var(--cloth), inset 9px 0 0 var(--trim); } .kh .kh-event-points { flex: none; font-weight: 700; }
 .kh .kh-tour { gap: 4px; } .kh .kh-tour > li { padding-block: 4px; } .kh .kh-side { padding-left: 16px !important; }
 .kh .kh-packing { display: grid; gap: 10px; } .kh .kh-packed { display: grid; gap: 4px; justify-items: center; text-align: center; } .kh .kh-packed > div:first-child { width: 100%; max-width: 380px; } .kh .kh-spaces { font-weight: 700; }
-.kh .kh-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .kh .kh-pack { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; text-align: left; } .kh .kh-pack > span { flex: 1; min-width: 0; } .kh .kh-pack > b { flex: none; } .kh .kh-pack small { display: block; } .kh .kh-pack[aria-pressed="true"] small { color: inherit; }
+.kh .kh-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 8px; } .kh .kh-pack { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; text-align: left; } .kh .kh-pack > span { flex: 1; min-width: 0; } .kh .kh-pack .kn-label { white-space: nowrap; } .kh .kh-pack small { display: block; } .kh .kh-pack[aria-pressed="true"] small { color: inherit; }
 .kh .kh-cargo { flex: none; width: 36px; height: 30px; image-rendering: pixelated; }
 .kh .kh-bed { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; min-height: 48px; padding: 4px 5px 5px; border: 4px solid #6b4a2a; border-top: 0; border-radius: 0 0 6px 6px; background: #3d2917; }
 .kh .kh-crate { display: grid; place-items: center; border: 2px solid #4a2f18; border-radius: 3px; background: #b98a52; } .kh .kh-space { border: 2px dashed #7d5a35; border-radius: 3px; }
