@@ -25,6 +25,8 @@ export interface CompetitionNumbers {
   renown?: number;
   /** House against house: the rivals all come from one other house, and yours is paid once however many went. */
   asHouse?: true;
+  /** Every house against every house, in a knockout: each fight is a whole one of these. */
+  teams?: true;
   /** Never on more than once in a season: somebody has to build it. */
   yearly?: true;
   /** Only these classes. */
@@ -39,6 +41,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   // The backbone: weeks 4 and 8, and the end of the season.
   quarterday: { shape: 'knockout', riders: 8, enter: [1, 3], level: 50, fee: 15, prizes: [prize(1, 'Won it', 420, 16), prize(2, 'Lost the final', 190, 8), prize(4, 'Reached the semi-finals', 80, 3)] },
   grand: { shape: 'knockout', riders: 8, enter: [1, 3], level: 62, fee: 60, prizes: [prize(1, 'Won it', 1000, 40), prize(2, 'Lost the final', 450, 18), prize(4, 'Reached the semi-finals', 190, 8)] },
+  // The joust that ends every stage of the tour: one champion from each house.
+  lists: { shape: 'knockout', riders: 8, enter: [1, 1], level: 56, fee: 0, prizes: [prize(1, 'Won it', 300, 14), prize(2, 'Lost the final', 140, 7), prize(4, 'Reached the semi-finals', 60, 3)] },
   // Knockouts for some.
   novices: { shape: 'knockout', riders: 8, enter: [1, 3], level: 36, fee: 5, noBetterThan: 42, prizes: [prize(1, 'Won it', 130, 7), prize(2, 'Lost the final', 65, 3), prize(4, 'Reached the semi-finals', 30, 1)] },
   heavies: { shape: 'knockout', riders: 8, enter: [1, 2], level: 52, fee: 15, orders: ['Crusader', 'Templar', 'Berserker'], prizes: [prize(1, 'Won it', 330, 12), prize(2, 'Lost the final', 150, 6), prize(4, 'Reached the semi-finals', 65, 2)] },
@@ -69,6 +73,39 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   castle: { shape: 'contest', sport: 'castle', asHouse: true, yearly: true, riders: 10, enter: [5, 5], level: 52, fee: 5, prizes: [prize(1, 'Took the castle', 420, 28), prize(2, 'Left it standing', 50, 4)] },
 };
 
+/** What is different about an event when it is part of a stage: every house is there, and nobody pays to come in. */
+export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<CompetitionNumbers>>>> = {
+  grand: { enter: [1, 1] },
+  melee: { teams: true, riders: 32, enter: [2, 4], prizes: [prize(1, 'Won the field', 260, 16), prize(2, 'Lost the final', 120, 8), prize(4, 'Reached the semi-finals', 50, 3)] },
+  castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 300, 18), prize(2, 'Lost the final', 140, 9), prize(4, 'Reached the semi-finals', 60, 4)] },
+  popinjay: { riders: 8 }, pies: { riders: 8 }, dragons: { riders: 8 }, poetry: { riders: 8 }, hats: { riders: 8 },
+};
+
+/** The tour: which weeks have a stage, what is on, and what it is worth. */
+export const TOUR = {
+  /** Weeks with a stage, in a full season, and the last of them, which belongs to nobody. Every other week is at home. */
+  weeks: [2, 4, 6, 8, 10, 12, 14, 16] as readonly number[], grand: 18,
+  /** What is on at the Grand Tourney. */
+  grandEvents: ['melee', 'castle', 'grand'] as readonly CompetitionId[],
+  /** A new house's first season is short, and every stage adds something: these are what comes before the joust. `null` is whatever the host likes. */
+  first: { weeks: { 4: [], 6: ['popinjay'], 8: ['melee'], 10: null } as Readonly<Record<number, readonly CompetitionId[] | null>>, grand: 12, opening: { 1: 'goose', 2: 'pigfair' } as Readonly<Record<number, CompetitionId>> },
+  /** Your own stage is never one of the first this many. */
+  yoursAfter: 1,
+  /** Points for a house by where it finished, and the same for a knockout, where four go out at once. */
+  ranked: [10, 7, 5, 3, 2, 1, 1, 0] as readonly number[],
+  knockout: [10, 7, 4, 4, 1, 1, 1, 1] as readonly number[],
+  /** Times this much at the Grand Tourney. */
+  double: 2,
+  /** Events one knight can do in a day. The second is done Tired at best. */
+  most: 2,
+  /** How good somebody lent to a house short of hands is, and somebody local who makes up the numbers when you stay out. */
+  lent: 40, local: 42,
+  /** How far, in rating points, a rival house's choice of champion wanders. */
+  whim: 5,
+  /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
+  lame: 0.12,
+} as const;
+
 export const TOURNEY_TUNING = {
   /** Weeks in a season, and the weeks the backbone falls on. */
   season: {
@@ -97,13 +134,16 @@ export const TOURNEY_TUNING = {
     near: 5,
   },
   rivals: {
-    riders: 3,
-    /** Seven rival houses, weakest first. Which house gets which row is up to the dice. */
+    /** Seven rival houses, weakest first: the three best known in each. Which house gets which row is up to the dice. */
     houses: [
       ['prospect', 'prospect', 'solid'], ['prospect', 'prospect', 'solid'],
       ['prospect', 'solid', 'solid'], ['prospect', 'solid', 'solid'],
       ['solid', 'solid', 'star'], ['solid', 'solid', 'star'], ['solid', 'star', 'star'],
     ] as readonly (readonly Tier[])[],
+    /** And three more in every house, for all the other things there are to win. */
+    more: ['prospect', 'solid', 'solid'] as readonly Tier[],
+    /** Rival houses learn from the tour as well. Every season everybody in them gets this many points better at everything, whatever their ceiling was, and so does whoever they send for, until it is `most` in all. */
+    lift: { each: 1, most: 14 },
     /** Points a rival who is still learning (AGEING in src/knights/people/tuning.ts) gains in each stat every season, up to their own ceiling. A knight of yours at home learns about four. */
     learns: 4,
     /** The oldest somebody new can be, when they take a retired rider's place. */

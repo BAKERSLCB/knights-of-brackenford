@@ -8,8 +8,9 @@ export { barred, fieldFor, isPassing, isStranger, joins, newcomer, rivalHouses, 
 export * from './legs';
 export { numbersOf, textOf } from './offer';
 export type { Pairing } from './shapes';
+export * from './stage';
 export { rating, SPORT_IDS, sportOf, SPORTS, suitability, type FieldResult, type FieldSport, type PairResult, type PairSport, type Sport, type SportId } from './sports';
 export { bagOf, kitOn, pointless, putRight, squiresJob, TENT_JOBS, wearOf } from './tent';
-export { COMPETITION_NUMBERS, TENT_TUNING, TOURNEY_TUNING, type CompetitionNumbers } from './tuning';
+export { COMPETITION_NUMBERS, TENT_TUNING, TOUR, TOURNEY_TUNING, type CompetitionNumbers } from './tuning';
 export { TWIST_IDS, twistOf, TWISTS, type Twist, type TwistId } from './twists';
 export * from './types';

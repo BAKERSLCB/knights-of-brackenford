@@ -73,6 +73,8 @@ export const HOSTING = {
     each: 0.25, most: 500,
     /** More for each step of the tourney's own name, as a share. */
     fame: 0.2,
+    /** With a guest wing to put people up in, on the tour. */
+    wing: 1.3,
     /** The day itself: this much either way. */
     weather: 0.1,
   },

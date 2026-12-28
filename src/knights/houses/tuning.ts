@@ -8,11 +8,11 @@ export const HOUSES_TUNING = {
   /** The first turn anybody but you does anything, so a new house has its first few weeks in peace. It is when the first letters come, too. */
   starts: 7,
   /** Riders in one house: never fewer than `least`, never more than `most`, and `usual` is what a house wants if nothing says otherwise. */
-  riders: { least: 2, usual: 3, most: 5 },
+  riders: { least: 4, usual: 6, most: 8 },
   /** The best this many of a house's riders are what people mean by its squad. An empty place counts as `nobody`. */
   squad: { counts: 3, nobody: 25 },
   /** Crowns to start with, crowns every week whatever happens, and the share of a prize that reaches the house. With `full` in the purse, a lord spends the week's income on himself, so nobody buys the whole valley. */
-  purse: { opens: [250, 500], income: 112, prizes: 0.55, full: 1000 },
+  purse: { opens: [500, 1000], income: 235, prizes: 0.55, full: 2000 },
   /** The weeks of a season when anybody with a contract can be bought. */
   fairs: [[1, 3], [7, 10]] as readonly (readonly [from: number, to: number])[],
   /** From this week a house can sign its own riders again before their contract is up. */
@@ -88,13 +88,13 @@ export interface Manner {
 }
 /** How each of them runs a house, which is the spec's table in numbers. */
 export const MANNERS: Readonly<Record<StyleId, Manner>> = {
-  soup: { pays: 1.05, asks: 1.2, wants: 3, keepsBest: true, loyal: true },
-  hedge: { pays: 0.95, asks: 1.15, wants: 5 },
-  cows: { pays: 1.2, asks: 1.05, wants: 3, ageless: true },
-  noon: { pays: 1, asks: 0.8, wants: 3, late: 1.35 },
-  bills: { pays: 1, asks: 1.15, wants: 4, youngest: 27 },
-  moon: { pays: 1.15, asks: 0.95, wants: 3, whim: 30 },
-  blunt: { pays: 1.1, asks: 1, wants: 3 },
+  soup: { pays: 1.05, asks: 1.2, wants: 6, keepsBest: true, loyal: true },
+  hedge: { pays: 0.95, asks: 1.15, wants: 8 },
+  cows: { pays: 1.2, asks: 1.05, wants: 6, ageless: true },
+  noon: { pays: 1, asks: 0.8, wants: 6, late: 1.35 },
+  bills: { pays: 1, asks: 1.15, wants: 7, youngest: 27 },
+  moon: { pays: 1.15, asks: 0.95, wants: 6, whim: 30 },
+  blunt: { pays: 1.1, asks: 1, wants: 6 },
 };
 
 /** What a season's plan does: to what they pay and ask, how many riders they want, and how much they look at what somebody could become. */

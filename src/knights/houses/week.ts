@@ -7,7 +7,7 @@ import { AGEING, hiringFee, learns, overallAs, reachOf, trait, weeklyWage, type 
 import { branch, chance, weighted } from '../people/roll';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
-import { joins, sentFor, type Rival, type RivalHouse } from '../tourney/field';
+import { joins, liftBy, sentFor, type Rival, type RivalHouse } from '../tourney/field';
 import { timeOfYear, type Date } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { billOf, carries, planFor, rail, signsUntil, squadOf, standings } from './houses';
@@ -142,7 +142,7 @@ function sign(v: Valley, house: HouseId, at: HousesWeek, dice: Rng, stays: Reado
   const { style } = v.at(house), names = new Set([...v.riders().map((r) => r.name), ...at.known]), lean = rail(v.houses), { tiers, looksAt } = T.strangers;
   const options: { r: Rival; board: boolean }[] = pool.filter((r) => !names.has(r.name)).map((r) => ({ r: joins(r, r.id, house, style), board: true }));
   // However many they look at, only one is ever sent for by name, so the others never lived anywhere.
-  for (let i = 0; i < looksAt; i++) options.push({ r: sentFor(at.seed + i * 7919, at.turn, { house, style, tier: weighted(dice, tiers) as Tier, lean }, v.riders(), at.known), board: false });
+  for (let i = 0; i < looksAt; i++) options.push({ r: sentFor(at.seed + i * 7919, at.turn, { house, style, tier: weighted(dice, tiers) as Tier, lean, lift: liftBy(at.season) }, v.riders(), at.known), board: false });
   const best = options.flatMap((o) => { const likes = gain(v, house, o.r, stays); return likes !== null && v.affords(house, o.r.fee, o.r.wage) ? [{ ...o, likes }] : []; }).sort((a, b) => b.likes - a.likes)[0];
   if (!best) return null;
   v.pay(house, -best.r.fee); v.add(house, best.r, signsUntil(v.season, best.r.age, dice)); v.tell('signed', house, { who: whoIs(best.r), crowns: best.r.fee, ...(best.board ? { board: true as const } : {}) });
@@ -152,7 +152,7 @@ function sign(v: Valley, house: HouseId, at: HousesWeek, dice: Rng, stays: Reado
 
 /** Somebody from the village, who costs nothing and is worth every crown of it. */
 function volunteer(v: Valley, house: HouseId, at: HousesWeek): void {
-  const { style } = v.at(house), n = v.at(house).riders.length, r = sentFor(at.seed + 104729 * (n + 1), at.turn, { house, style, tier: 'prospect', lean: -1, young: true }, v.riders(), at.known);
+  const { style } = v.at(house), n = v.at(house).riders.length, r = sentFor(at.seed + 104729 * (n + 1), at.turn, { house, style, tier: 'prospect', lean: -1, young: true, lift: liftBy(at.season) }, v.riders(), at.known);
   // Two can come in one week, to a house with nobody.
   v.add(house, { ...r, id: `${r.id}-v${n}` }, v.season + 1); v.tell('volunteer', house, { who: whoIs({ ...r, id: `${r.id}-v${n}` }) });
 }

@@ -4,6 +4,7 @@ export interface CompetitionText { title: string; pitch: string }
 export const COMPETITIONS = {
   quarterday: { title: 'The Quarter-Day Tourney', pitch: 'Eight riders, one cup, and a pie stall that runs out by noon. The one everybody turns up for.' },
   grand: { title: 'The Grand Tourney', pitch: 'The best eight riders in the land. Win this and strangers will name their goats after you.' },
+  lists: { title: "The Champions' Joust", pitch: 'One champion from every house, and three jousts to win it. It is always last, so that everybody stays and buys a pie.' },
   novices: { title: 'The Squeaky Boots Cup', pitch: 'For riders who still check which end of the lance is which. Parents, please stay behind the rope.' },
   heavies: { title: 'The Immovable Cup', pitch: 'Crusaders, Templars and Berserkers only. The horses have asked for a word with the organisers.' },
   pigfair: { title: 'The Pig Fair Tilt', pitch: 'Four riders and a field that was, until this morning, full of pigs. Mind where you fall.' },
@@ -24,6 +25,18 @@ export const COMPETITIONS = {
   melee: { title: 'The Great Muddy Melee', pitch: 'Four of yours, four of theirs, two banners and one field. Mud is provided. Laundry is not.' },
   castle: { title: 'The Wooden Castle', pitch: 'Five of yours, one castle, and five of theirs inside with the vegetables. Be home by the supper bell.' },
 } as const satisfies Record<string, CompetitionText>;
+
+/** What is said of an event when it is part of a stage, where that differs. */
+export const STAGE_PITCH: Partial<Record<string, string>> = {
+  grand: 'One champion from every house, one last time. Win this and strangers will name their goats after you.',
+  popinjay: 'Eight archers, one wooden parrot on a very tall pole. Last feather wins. The parrot has asked for a transfer.',
+  melee: 'Eight houses, four a side, and the losers go home muddy. Three fights to win it.',
+  castle: 'Eight houses, five a side, and one castle that has been put back up seven times today.',
+  pies: 'Eight houses, eight pies, still only one bucket.',
+  dragons: 'Eight borrowed dragons, four laps, and a field that used to be flat.',
+  poetry: 'Eight poets, four verses each. The tent flaps have been sewn shut.',
+  hats: 'Eight archers and more scarecrows than anybody needs. If one of them says "ow", that was the verger.',
+};
 
 export type CompetitionId = keyof typeof COMPETITIONS;
 export const COMPETITION_IDS = Object.keys(COMPETITIONS) as CompetitionId[];

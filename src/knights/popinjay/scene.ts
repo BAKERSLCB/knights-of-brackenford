@@ -71,7 +71,7 @@ export class PopinjayScene {
     this.stands(ctx, v); this.shooter(ctx, v); this.pole(ctx, v); this.watchers(ctx, v, w - ox);
     ctx.restore();
     // It gets late if nobody can hit the thing.
-    const late = Math.max(0, v.game.shots.length / (ARCHERY_TUNING.archers * ARCHERY_TUNING.turns) - 0.5);
+    const late = Math.max(0, v.game.shots.length / (v.game.archers.length * ARCHERY_TUNING.turns) - 0.5);
     if (late) { ctx.fillStyle = `rgba(32, 24, 78, ${(late * 0.9).toFixed(2)})`; ctx.fillRect(0, 0, w, h); }
     out.imageSmoothingEnabled = false;
     out.drawImage(this.world, 0, 0, w, h, 0, 0, w * zoom * this.density, h * zoom * this.density);

@@ -92,7 +92,7 @@ export function toGrass(a: Armoury, id: string, turn: number): Armoury { const t
 export const promiseHorse = (a: Armoury, id: string, to: string, until: number): Armoury => { const t = a.things.find((o) => o.id === id); return isHorse(t) ? put(a, t, {}, { promised: { to, until } }) : a; };
 const put = (a: Armoury, t: HorseThing, change: Partial<Thing>, horse: Partial<HorseSelf> = {}): Armoury => ({ ...a, things: a.things.map((o) => (o.id === t.id ? { ...o, ...change, horse: { ...t.horse, ...horse } } : o)) });
 
-const LOUD: readonly string[] = ['quarterday', 'grand'];
+const LOUD: readonly string[] = ['quarterday', 'lists', 'grand'];
 
 /**
  * What a finished event did to the horses, once, as it finishes. Every joust is a chance of a lame horse and a much smaller one of a

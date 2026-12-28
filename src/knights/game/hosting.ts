@@ -2,9 +2,11 @@
 // gates, and counting up. The riding is a competition on the calendar like any other, so your knights enter it
 // from there. Its rules are in src/knights/hosting/.
 import { change, note, spend } from '../house';
-import { checkHosting, costOf, countUp, EVENT_IDS, HOSTING, newHosting, nextDay, offerFor, PURSES, WORDS, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
-import { placings, rideWithout, textOf, type Competition } from '../tourney';
+import { checkHosting, costOf, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
+import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, type Competition, type CompetitionId } from '../tourney';
 import { playedIt, showRenown } from './brings';
+import { hasRoom } from '../keep';
+import { onTour, yourStage } from './tour';
 import { finishedIn, offerIn, playable, riderIn, ridersNow } from './competitions';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
@@ -15,10 +17,18 @@ type Done = { ok: true; game: Game } | { ok: false; message: string };
 const fill = (text: string, words: Readonly<Record<string, string | number>>): string => text.replace(/\{(\w+)\}/g, (all, w: string) => String(words[w] ?? all));
 
 /** What can be held: whatever there is a screen to play it on. */
-export const eventsToHold = (): EventId[] => EVENT_IDS.filter(playable);
+export const eventsToHold = (): EventId[] => EVENT_IDS.filter((id) => id !== 'lists' && playable(id));
+/** What is usually held at your own stage, or whatever you have asked for. */
+export const yourEvents = (game: Game): CompetitionId[] => yourStage(game)?.events.filter((o) => o.stage!.no < o.stage!.of).map((o) => o.competition) ?? [];
 
 /** Why there can't be one now, whatever you chose, or null. */
-export function whyNoTourney({ house, hosting }: Game): string | null {
+export function whyNoTourney(game: Game): string | null {
+  const { house, hosting } = game;
+  if (onTour(game)) {
+    // Every house has one, whoever has heard of it. The word has to go out before the day does.
+    const stop = yourStage(game);
+    return !stop ? WORDS.no.tour : hosting.booked || hosting.held.some((h) => h.season === house.season) ? WORDS.no.again : stop.week <= house.week ? WORDS.no.done : null;
+  }
   if (house.renown < HOSTING.renown) return fill(WORDS.no.unknown, { n: HOSTING.renown });
   if (hosting.booked || hosting.held.some((h) => h.season === house.season)) return WORDS.no.again;
   return nextDay(house.week) === null ? WORDS.no.late : null;
@@ -28,6 +38,7 @@ export function whyNotHold(game: Game, plan: Plan): string | null {
   const why = whyNoTourney(game), short = costOf(plan) - game.house.crowns;
   if (why) return why;
   if (!playable(plan.event)) return WORDS.no.event;
+  if (onTour(game) && (plan.event !== 'lists' || plan.events?.length !== 2 || new Set(plan.events).size !== 2 || !plan.events.every((e) => HOST_EVENTS.includes(e)))) return WORDS.no.two;
   if (PURSES[plan.purse].fame > game.hosting.fame) return WORDS.no.famous;
   return short > 0 ? fill(WORDS.no.poor, { n: short }) : null;
 }
@@ -36,12 +47,23 @@ export function whyNotHold(game: Game, plan: Plan): string | null {
 export function sendInvitations(game: Game, plan: Plan): Done {
   const message = whyNotHold(game, plan);
   if (message) return { ok: false, message };
+  if (onTour(game)) return sendForTheTour(game, plan);
   const { house, competitions } = game, week = nextDay(house.week)!, offer = offerFor(plan, house, week), paid = spend(house, costOf(plan), fill(WORDS.paid, { title: textOf(offer).title }));
   if (!paid.ok) return paid;
   // First in its week, being the main event.
   const at = competitions.calendar.findIndex((o) => o.week >= week), calendar = [...competitions.calendar.slice(0, at), offer, ...competitions.calendar.slice(at)];
   const { event, purse, gate, extra } = plan;
   return { ok: true, game: { ...game, house: paid.house, competitions: { ...competitions, calendar }, hosting: { ...game.hosting, booked: { event, purse, gate, extra, offerId: offer.id, season: house.season, week } } } };
+}
+
+/** Your own stage, as you would like it: the calendar has it already, with whatever is usual. */
+function sendForTheTour(game: Game, plan: Plan): Done {
+  const { house, competitions, keep } = game, { week, id } = yourStage(game)!, { twist = 'none', event, events, purse, gate, extra } = plan;
+  const offers = stageOffers(house.seed, house.season, week, house.colours, [...events!, 'lists']).map((o) => (o.competition === 'lists' ? { ...o, ...(twist !== 'none' ? { twist } : {}), hosted: hostedTerms(plan, house.name) } : o)), joust = offers[offers.length - 1]!;
+  const paid = spend(house, costOf(plan), fill(WORDS.paid, { title: textOf(joust).title }));
+  if (!paid.ok) return paid;
+  const calendar = [...competitions.calendar.filter((o) => o.week < week), ...offers, ...competitions.calendar.filter((o) => o.week >= week && o.stage?.id !== id)];
+  return { ok: true, game: { ...game, house: paid.house, competitions: { ...competitions, calendar }, hosting: { ...game.hosting, booked: { event, events: events!, purse, gate, extra, ...(hasRoom(keep, 'guests') ? { room: true as const } : {}), offerId: joust.id, season: house.season, week } } } };
 }
 
 /** Whoever won it. On a bridge that nobody held to the end, that is whoever knocked the last holder off. */
@@ -54,7 +76,8 @@ function championOf(game: Game, c: Competition): Champion {
 export function holdTourney(game: Game): { game: Game; held: Held } | null {
   const { hosting, house, competitions } = game, { booked } = hosting, offer = booked && offerIn(game, booked.offerId);
   if (!booked || !offer || booked.week !== house.week || booked.season !== house.season || competitions.running?.offer.id === offer.id) return null;
-  const mine = competitions.ridden.find((c) => c.offer.id === offer.id), c = mine ?? rideWithout(offer, ridersNow(game), house.colours);
+  // At a stage it goes ahead with the rest of the day.
+  const mine = [...competitions.ridden, ...game.stages.missed].find((c) => c.offer.id === offer.id), c = mine ?? (offer.stage ? null : rideWithout(offer, ridersNow(game), house.colours));
   if (!c) return null;
   const { title } = textOf(offer), held = countUp(booked, offer, house.renown, hosting.fame, championOf(game, c), finishedIn(game, offer.id)?.crowns ?? 0, showRenown(game)), { champion, crowd, gateMoney, stall, damage, renown } = held;
   let h = note(house, { what: 'news', text: fill(champion.mine ? WORDS.mine : WORDS.theirs, { name: champion.name }) });

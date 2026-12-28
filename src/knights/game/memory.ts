@@ -67,7 +67,7 @@ export const gaveWord = (game: Game, id: string, what: 'kept' | 'broke'): Game =
 /** How your knights did at a main event, one fact each, and who was too tired to be at any. `finish` calls this once it has paid them. */
 export function rememberResult(before: Game, { offer, entrants, mine }: Pick<Competition, 'offer' | 'entrants' | 'mine'>, { finishes }: Pick<CompetitionResult, 'finishes'>): Game {
   const main = mainEvent(offer), game = sentSpent(before, entrants.filter((e) => e.legs === 'spent' && mine.includes(e.id)).map((e) => e.id), offer.competition);
-  return main ? putOnRecord(game, finishes.map(({ knightId, place }) => {
+  return main ? putOnRecord(game, finishes.filter((f) => main[f.place === 1 ? 'won' : 'lost']).map(({ knightId, place }) => {
     const what = place === 1 ? 'won' : 'lost';
     return { what, by: ours(game, knightId), to: ours(game), about: offer.competition, weight: main[what] };
   })) : game;
@@ -88,7 +88,7 @@ const leftOut: WeekStep<Game> = {
   // The memory is first in SYSTEMS, so this comes before the village's takings or anybody coming home can change who could have gone.
   id: 'memory-left-out', when: 'village', run: (game) => onThisWeek(game).reduce((g, offer) => {
     const main = mainEvent(offer), { running } = g.competitions;
-    if (!main) return g;
+    if (!main?.leftOut) return g;
     const went = running?.offer.id === offer.id ? running.mine : finishedIn(g, offer.id)?.finishes.map((f) => f.knightId);
     if (!went && !canEnter({ ...g, competitions: { ...g.competitions, running: null } }, offer)) return g;
     const then = beforeThey(went ?? [], g), rode = new Set([...g.competitions.ridden, ...(running ? [running] : [])].flatMap((c) => c.mine));

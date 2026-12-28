@@ -117,7 +117,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     if (phase === 'call') {
       const turn = nextTurn(game)!, after = game.archers[(game.shots.length + 1) % game.archers.length]!;
       dock.replaceChildren(
-        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }), game.shots.length < T.archers ? POPINJAY_TEXT.how : `${after.name} shoots next.`),
+        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }), game.shots.length < game.archers.length ? POPINJAY_TEXT.how : `${after.name} shoots next.`),
         el('div', { class: 'pj-stands', attrs: { role: 'group', 'aria-label': 'Where to stand' } }, ...STANDS.map((stand) => {
           const { text, wins } = standNote(turn, stand), b = button(STAND_INFO[stand].name, () => call(stand), { note: text, class: `pj-stand${wins ? ' is-win' : ''}` }).node;
           b.setAttribute('data-stand', stand);

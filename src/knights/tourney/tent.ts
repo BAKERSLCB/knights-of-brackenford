@@ -41,15 +41,19 @@ export function wearOf(c: Competition, id: string, swap = false): Wear {
 }
 
 /** What the squire does when nobody says. A cracked shield always comes first. Null when there is nothing to put right. */
-export const squiresJob = ({ cracks, spurs }: Wear): 'mend' | 'rest' | null => (cracks > 0 ? 'mend' : spurs > 0 ? 'rest' : null);
+export const squiresJob = ({ cracks, spurs }: Wear, noSmith = false): 'mend' | 'rest' | null => (cracks > 0 && !noSmith ? 'mend' : spurs > 0 ? 'rest' : null);
 
 /** Why there is no point in this job, or null if there is one. */
-export function pointless(job: TentJob, { cracks, spurs }: Wear, bag: Spare | null = null): string | null {
+export function pointless(job: TentJob, { cracks, spurs }: Wear, bag: Spare | null = null, noSmith = false): string | null {
+  if (job === 'mend' && noSmith) return 'The smith stayed at home';
   if (job === 'mend' && cracks <= 0) return 'Not a scratch on it';
   if (job === 'rest' && spurs <= 0) return 'Already fresh';
   if (job === 'swap' && !bag) return 'Nothing else was packed';
   return null;
 }
+
+/** Away from home without the smith, which only ever happens to yours. */
+export const smithless = (c: Pick<Competition, 'camp' | 'mine'>, id: string): true | undefined => (c.camp && !c.camp.includes('smith') && c.mine.includes(id) ? true : undefined);
 
 /** After the job. */
 export const putRight = ({ cracks, spurs }: Wear, job: TentJob | null): Wear => ({ cracks: job === 'mend' ? 0 : cracks, spurs: job === 'rest' ? 0 : spurs });
@@ -69,7 +73,7 @@ export const lasting = (id: string): boolean => ![CALMED, RESTED, SPIED_ON].some
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
   const asked = c.tent && (c.tent.knight === p.left || c.tent.knight === p.right) ? c.tent : null, mine = asked?.knight === rider.id;
-  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear), { cracks, spurs } = putRight(wear, job);
+  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear, smithless(c, rider.id)), { cracks, spurs } = putRight(wear, job);
   const effects = [...(rider.effects ?? [])];
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);

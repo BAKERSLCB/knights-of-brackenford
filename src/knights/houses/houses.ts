@@ -8,7 +8,7 @@ import { STAT_IDS } from '../../art/knights/roster';
 import type { Day } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { between, branch } from '../people/roll';
-import { isPassing, newcomer, rivalHouses, yearOlder, type Rival, type RivalHouse } from '../tourney/field';
+import { isPassing, liftBy, newcomer, rivalHouses, yearOlder, type Rival, type RivalHouse } from '../tourney/field';
 import { STYLE_IDS } from '../rivals/styles';
 import { foundGear } from './gear';
 import { HOUSES_TUNING, PLANNING } from './tuning';
@@ -65,7 +65,7 @@ export function withBooks(s: Pick<HousesState, 'season' | 'houses'> & Partial<Ho
 /** Everybody a year on, as a season ends, and somebody new in the place of each rider in `going`, if the house needs anybody: as good as it can pay for. `dice` are a rider's own, this season, and `known` is names nobody new may have. */
 export function newSeason(s: HousesState, seed: number, going: readonly string[], known: readonly string[], dice: (riderId: string) => Rng): { state: HousesState; swaps: { gone: Rival; came: Rival | null }[] } {
   const swaps: { gone: Rival; came: Rival | null }[] = [], books: Record<string, Books> = { ...s.books } as Record<string, Books>, until: Record<string, number> = { ...s.until }, lean = rail(s.houses);
-  let all = s.houses.flatMap((h) => h.riders.map((r) => (going.includes(r.id) ? r : yearOlder(r, dice(r.id)))));
+  let all = s.houses.flatMap((h) => h.riders.map((r) => (going.includes(r.id) ? r : yearOlder(r, dice(r.id), liftBy(s.season + 1) - liftBy(s.season)))));
   for (const gone of all.filter((r) => going.includes(r.id))) {
     const { house, style } = gone, left = all.filter((r) => r.house === house && r !== gone), { purse } = books[house]!;
     let came: Rival | null = null;
@@ -80,6 +80,11 @@ export function newSeason(s: HousesState, seed: number, going: readonly string[]
     }
     delete until[gone.id];
     swaps.push({ gone, came }); all = all.flatMap((r) => (r === gone ? (came ? [came] : []) : [r]));
+  }
+  // Nobody starts a season short-handed. A house saved when three were plenty finds the rest here.
+  for (const { house, style } of s.houses) for (let n = all.filter((r) => r.house === house).length; n < RIDERS.usual; n++) {
+    const came = newcomer(seed, s.season + 1, 100 + all.length, { house, style, tier: 'solid', lean }, all, known);
+    until[came.id] = signsUntil(s.season, came.age, dice(came.id)); all = [...all, came];
   }
   return { swaps, state: { ...s, season: s.season + 1, books, until, houses: s.houses.map((h) => ({ ...h, riders: all.filter((r) => r.house === h.house) })) } };
 }
