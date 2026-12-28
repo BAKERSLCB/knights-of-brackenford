@@ -9,6 +9,10 @@ Play it at `#siegelab`, or in the [house game](house-game.md) when [The Wooden C
 - Tests: `siege.test.ts`, `siegeScreen.test.ts`, `siegeLab.test.ts` and `siegeCalendar.test.ts` in `tests/knights/`.
   The bots that check the balance are in `siegeBots.ts` beside them.
 
+## On tour
+
+Eight teams of five, one from each house, in three rounds. See [the season](season.md).
+
 ## How it goes
 
 1. **See who is inside**, what sort of day your five are having, and one true thing overheard about where the others

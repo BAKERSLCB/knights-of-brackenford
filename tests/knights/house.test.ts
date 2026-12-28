@@ -397,10 +397,11 @@ describe('what quests bring home', () => {
 
 describe('the money, over whole careers', () => {
   const SEASONS = 6, SEEDS = 24;
-  const careers = (style: keyof typeof STYLES, seasons = SEASONS): ReturnType<typeof playHouse>[] => Array.from({ length: SEEDS }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
+  const careers = (style: keyof typeof STYLES, seasons = SEASONS, houses = SEEDS): ReturnType<typeof playHouse>[] => Array.from({ length: houses }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
 
   it('keeps a sensibly run house out of debt and short of a fortune, with a full house in the end', () => {
-    const all = careers('sensible'), owing = all.reduce((n, c) => n + c.owing, 0) / all.reduce((n, c) => n + c.weeks, 0);
+    // The middle of 24 houses is out by a week or more either way, so this one plays 48.
+    const all = careers('sensible', SEASONS, 48), owing = all.reduce((n, c) => n + c.owing, 0) / all.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     for (let y = 0; y < SEASONS; y++) {
       const inHand = all.map((c) => c.seasons[y]!.crowns / c.seasons[y]!.bill);

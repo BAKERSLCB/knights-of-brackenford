@@ -4,7 +4,7 @@ import { turnOf } from '../house';
 import type { Game } from './systems';
 
 /**
- * The first turn each part of the game is there. Week 1 is the goose, week 4 the Quarter-Day, week 12 the Grand Tourney.
+ * The first turn each part of the game is there. Week 1 is the goose, week 4 the first stage, week 12 the Grand Tourney.
  * The armoury opens in week 4, from its own tuning file, and is the only thing that shares a week with a big day.
  * His lordship and the lodgers choose their own first week, in their own tuning files: 9 and 10. A quest can bring a lodger sooner.
  * A tourney of your own waits for the second season, when there is money for one, and oaths come the week after. The keep's rooms follow, so

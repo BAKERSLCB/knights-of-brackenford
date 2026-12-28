@@ -13,8 +13,8 @@ without you. Every number is a first guess that the bots have corrected.
 
 | | |
 |---|---|
-| **Riders** | Two to five. Three to start with, the same ones as before |
-| **A purse** | 112 crowns a week, unless it has 1,000 already, and 55% of any prize its riders win. Out of it come wages, fees and [gear](armoury.md#the-rivals-things). It was 84 before there were horses and gear to pay for. It never goes below nothing: a house that can't pay everybody pays what it has |
+| **Riders** | Four to eight, and six is usual. It was two to five before [the tour](season.md), which needs a joust, a team and an archer from every house on one day |
+| **A purse** | 235 crowns a week, unless it has 2,000 already, and 55% of any prize its riders win. Out of it come wages, fees and [gear](armoury.md#the-rivals-things). It was 112 with three riders to pay, and 84 before there were horses and gear. It never goes below nothing: a house that can't pay everybody pays what it has |
 | **Contracts** | Each rider's last season, in `houses.until`. New ones are for one to three seasons, or one for anybody of 40 or more |
 | **Horses and gear** | Its own, bought, mended and made better from the purse. See [the rivals' things](armoury.md#the-rivals-things) |
 | **A plan** | Picked on the first morning of each season |
@@ -33,7 +33,7 @@ The lord or lady who writes the letters, so knowing them pays. The numbers are `
 | | How it shows |
 |---|---|
 | Lady Marrowfat | Never sells her best, unless she is broke. Signs everybody again |
-| Lord Grubb | Wants five riders, and won't pay full price |
+| Lord Grubb | Wants more riders than anybody, and won't pay full price |
 | Lady Catchpole | Pays well for the strongest, whatever their age |
 | Lord Lull | Only deals in the last week of a fair. Sells cheap, and pays a third over the odds |
 | Lady Strake | Buys nobody over 27, and sells whoever gets there |
@@ -44,7 +44,7 @@ The lord or lady who writes the letters, so knowing them pays. The numbers are `
 
 It comes near the end of yours, in the `season` steps. Each house is paid, pays its riders, and does **at most one thing**, in an order the dice pick:
 
-1. With fewer than two riders, it takes a volunteer from the village, who costs nothing.
+1. With fewer than four riders, it takes a volunteer from the village, who costs nothing.
 2. If its money would run out within seven weeks and there is a fair, it sells its dearest rider for what it can get.
 3. From week 8, it signs somebody again whose contract is ending.
 4. At a fair (weeks 1 to 3 and 7 to 10) it sells or buys.
@@ -72,6 +72,8 @@ stats, byname and move, and `yours` on the rider holds what they did for you. Wi
 all seven are full, a house lets its least wanted go for somebody better. A knight you sell by [letter](letters.md) goes to whoever wrote.
 
 ## What the bots found
+
+The table is from before [the tour](season.md), with three riders to a house.
 
 `VALLEY_GAMES=128 npx vite-node tests/knights/valleyBots.ts`, ten seasons each:
 

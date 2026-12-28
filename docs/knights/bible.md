@@ -179,10 +179,14 @@ empty-handed**.
 
 **Decided** (23 December 2026): there are **a lot of different types of tourneys and
 competitions to enter**. This is where Knights differs most from NRL Sim, which has one
-fixture a week. The backbone is an eight-rider knockout every fourth week, and the season
+fixture a week. The backbone was an eight-rider knockout every fourth week, and the season
 ends in a Grand Tourney. **Odd ones are in too**, not just fighting. The first four, a pie-eating
 contest, a dragon race, a poetry slam and a hat shoot, are drafts to play at `#contestlab`. The
 whole list is in [competitions.md](competitions.md).
+
+**Decided** (28 and 29 December 2026, in place of the knockout every fourth week): a season is **a tour of stages, each held by one house,
+with a week at home before every one**. That makes it 18 weeks. You travel with a wagon, hold one stage yourself, and may skip any of them. The rules
+and draft numbers are in [season.md](season.md).
 
 **Draft: what makes them different.** Each competition is a row of data that mixes these, so
 adding one is cheap.
@@ -267,3 +271,5 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-27 | Adopt the [revised body and shoulder study](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/victory) across the cast and generated recruits. Keep the grip on the weapon as the shoulder turns. [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254) | Leon |
 | 2026-12-27 | Adorable knights, brutal impacts and dark visual comedy. Include flying helmets in both melee and jousts, lasting marks, limb loss and prosthetics in the [art direction](character-design.md#combat-and-consequences). [#255](https://github.com/ch-leon/knights-of-brackenford/issues/255) | Leon |
 | 2026-12-27 | Extend the [Bram study](https://github.com/ch-leon/knights-of-brackenford/issues/258) to the full roster and generated recruits [#259](https://github.com/ch-leon/knights-of-brackenford/issues/259). The visual injury lasts for the bout. Permanent injuries and treatment remain open. | Leon |
+| 2026-12-28 | A season is a tour of stages, each held by a house, with a week at home before every one. Skip whenever you like. Replaces the knockout every fourth week | Leon |
+| 2026-12-29 | Eighteen weeks, with a stage at all eight houses, yours included. Built in steps, and played before the next one starts ([season.md](season.md)) | Leon |

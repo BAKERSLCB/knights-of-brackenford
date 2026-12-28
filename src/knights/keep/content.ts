@@ -23,7 +23,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   guests: {
     name: 'Guest wing',
-    rule: 'Three people come to your own stage of the tour for every two who did before, near enough, and they all pay at the gate.',
+    rule: 'For every three people who came to your own stage of the tour before, four do now, and they all pay at the gate.',
     about: 'Eight riders, eight horses, and one of them always wants a different pillow.',
   },
   cheese: {

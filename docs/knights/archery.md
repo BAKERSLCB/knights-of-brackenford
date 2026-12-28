@@ -11,6 +11,10 @@ An open shoot (a few rounds of near, middle or far for points) was planned as we
 already is that, so it was left out. The Popinjay differs because everybody shares one
 target: a hit helps the next archer unless it finishes the job.
 
+## On tour
+
+Eight archers, one from each house, where any other shoot has six. See [the season](season.md).
+
 ## How it goes
 
 The parrot has 16 feathers. The order of turns is drawn. Before each of your arrows you see the wind, the

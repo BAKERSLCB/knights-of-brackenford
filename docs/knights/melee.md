@@ -10,6 +10,11 @@ On a recorded knockdown, a removable helmet or cap flies from its owner's head, 
 - Tests: `tests/knights/melee.test.ts`, `meleeScreen.test.ts`, and `meleeCalendar.test.ts` for its place in the season.
   The bots that check the balance are in `meleeBots.ts` beside them.
 
+## On tour
+
+Eight teams of four, one from each house, in three rounds. You fight your own, and the other fights are told in a line.
+See [the season](season.md).
+
 ## Fighting on
 
 Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The current visual threshold is half the target’s full wind. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.

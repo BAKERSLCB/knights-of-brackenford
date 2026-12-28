@@ -122,7 +122,7 @@ The pattern, badge and motto are the `banner` system. How to draw your knights u
 
 ## The rules this step added
 
-- **Season 1 opens the same way for everybody:** Trial by Joust alone in week 1, the Pig Fair Tilt and one other joust in week 2
+- **Season 1 opens the same way for everybody:** Trial by Joust in week 1, the Pig Fair Tilt in week 2, then [the tour](season.md)
   ([first ten minutes](first-ten-minutes.md)).
 - **A competition with no screen is never on the calendar.** `playable()` in `competitions.ts` decides. To add one that
   isn't a joust, put its sport in `ON_SCREEN` there and an opener in `OPENERS` in `src/knights/ui/screens/contest.ts`.
@@ -132,8 +132,7 @@ The pattern, badge and motto are the `banner` system. How to draw your knights u
 - **The twist of the day** is named on the calendar from the season's first day, and explained on this week's cards and
   the entry page. The chances shown there already count it ([competitions](competitions.md)).
 - **Riding tires knights,** and rivals too. The words are on the entry page and Your knights ([tired legs](competitions.md#tired-legs)).
-- **The Grand Tourney is by invitation.** The first seven in the season's race ride, and a local hero
-  ([competitions](competitions.md#the-race-to-the-grand-tourney)).
+- **A week is a stage or a week at home.** `stageNow(game)` says which, and `season.md` has [the rules](season.md).
 - **The season's calendar is saved** when the season starts, so an update can't change it halfway.
 
 ## Following one rider through a week

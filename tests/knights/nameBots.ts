@@ -29,7 +29,7 @@ export function playNames(seed: number, seasons: number): { id: EarnedNameId; se
       if (sent.ok) game = sent.game;
     }
   };
-  for (let i = 0; i < seasons * 12; i++) {
+  for (let i = 0; game.house.season <= seasons; i++) {
     const { season, colours } = game.house;
     const ride = (): void => { game = { ...game, house: compete(game.house, seasonCalendar(seed, season), rivalHouses(seed, season, colours), { ...STYLES.sensible, ...(seed % 2 ? {} : { dare: 40 }) }) }; };
     for (const act of i % 2 ? [ride, quest] : [quest, ride]) act();
