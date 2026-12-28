@@ -76,9 +76,10 @@ export const knobsOn = (kit: Kit | undefined, condition: Condition): readonly Ge
   (kit ? SLOTS.map((slot) => { const piece = kit[slot]; return !piece || (slot === 'shield' && isSplit(condition)) ? NOTHING : knobsOf(slot, piece); }) : []);
 
 type Sum = 'aim' | 'nerve' | 'force' | 'spur' | 'guard' | 'dodge' | 'slip';
-export const sum = (of: readonly GearKnobs[], what: Sum): number => of.reduce((n, k) => n + (k[what] ?? 0), 0);
-export const times = (of: readonly GearKnobs[], what: 'seat' | 'high' | 'tire'): number => of.reduce((n, k) => n * (k[what] ?? 1), 1);
-export const strikes = (of: readonly GearKnobs[], what: 'shatter' | 'crack' | 'unhorse'): number => of.reduce((n, k) => n * (k.strike?.[what] ?? 1), 1);
+// Plain loops: rival houses go through thousands of sets a week, and nearly all of the time goes here.
+export const sum = (of: readonly GearKnobs[], what: Sum): number => { let n = 0; for (const k of of) n += k[what] ?? 0; return n; };
+export const times = (of: readonly GearKnobs[], what: 'seat' | 'high' | 'tire'): number => { let n = 1; for (const k of of) n *= k[what] ?? 1; return n; };
+export const strikes = (of: readonly GearKnobs[], what: 'shatter' | 'crack' | 'unhorse'): number => { let n = 1; for (const k of of) n *= k.strike?.[what] ?? 1; return n; };
 export const firstOf = (kit: Kit | undefined): number => (kit?.lance ? knobsOf('lance', kit.lance).first ?? 0 : 0);
 
 /** Whether their saddle stops the fall that is coming. A high one does it once a joust. */

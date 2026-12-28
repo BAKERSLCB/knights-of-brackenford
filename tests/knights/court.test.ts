@@ -60,7 +60,8 @@ describe('who comes', () => {
     expect(Math.max(...court)).toBe(COURT.most);
     const empty = mean(court.map((n) => Number(n === 0)));
     expect(empty).toBeGreaterThan(0.25); expect(empty).toBeLessThan(0.4);
-  }, 60_000);
+    // The tour's seasons are half as long again, and this came within two seconds of a minute on GitHub.
+  }, 120_000);
   it('is never the same person twice in a morning, or twice within three weeks unless it can’t wait, even if nobody is ever answered', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const last = new Map<string, number>();

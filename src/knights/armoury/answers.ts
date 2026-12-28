@@ -1,6 +1,6 @@
 // src/knights/armoury/answers.ts — about how often one set of gear beats another between equal riders, read off the joust's own odds. No
 // dice, so it is the same every time, and quick enough to go through every set a house could put together.
-import { attack, CALLS, GEAR_TUNING, JOUST_TUNING, knobsOf, OUTCOMES, SLOTS, type Condition, type Jouster, type Kit, type Outcome, type Piece, type Slot } from '../../match/joust';
+import { attack, CALLS, GEAR_TUNING, JOUST_TUNING, knobsOf, knobsOn, OUTCOMES, SLOTS, type Condition, type Jouster, type Kit, type Outcome, type Piece, type Rider, type Slot } from '../../match/joust';
 
 const { points: POINTS, passes: PASSES } = JOUST_TUNING;
 const EVEN: Jouster['stats'] = { strength: 55, speed: 55, defense: 55, melee: 55, nerve: 55 };
@@ -11,20 +11,22 @@ interface State { who: Jouster; cracks: number; split: number; spurs: number; hu
 const fresh = (kit: Kit): State => ({ who: jouster(kit), cracks: 0, split: 0, spurs: 0, hurt: 0, seat: kit.saddle?.kind === 'high' ? 1 : 0 });
 const stateOf = ({ cracks, split, spurs, hurt }: State): Condition => ({ cracks: split > 0.5 ? Math.max(cracks, GEAR_TUNING.broken) : Math.min(cracks, GEAR_TUNING.broken - 0.01), spurs, hurt });
 
+const asRider = (s: State): Omit<Rider, 'call'> => { const condition = stateOf(s); return { who: s.who, condition, brought: knobsOn(s.who.kit, condition) }; };
+
 const none = (): Record<Outcome, number> => ({ miss: 0, glance: 0, shatter: 0, crack: 0, unhorse: 0 });
 /** What each lance does in a pass, over whatever the two of them might call. */
 function clash(me: State, them: State, last: boolean): [mine: Record<Outcome, number>, theirs: Record<Outcome, number>] {
-  const out = [none(), none()] as const, mine = { who: me.who, condition: stateOf(me) }, theirs = { who: them.who, condition: stateOf(them) }, share = 1 / (CALLS.length * CALLS.length);
+  const out = [none(), none()] as const, mine = asRider(me), theirs = asRider(them), share = 1 / (CALLS.length * CALLS.length);
   const first = ({ who: { kit } }: State): number => (kit?.lance ? knobsOf('lance', kit.lance).first ?? 0 : 0), long = [first(me), first(them)] as const;
   for (const a of CALLS) for (const b of CALLS) {
     const hits = [attack({ ...mine, call: a }, { ...theirs, call: b }, last), attack({ ...theirs, call: b }, { ...mine, call: a }, last)] as const;
     // Two good hits at once: the longer lance spoils the other one. Two falls at once: the heavier hit gets there, and the other lance breaks on the way.
-    const well = hits.map(({ odds: o }) => o.shatter + o.crack + o.unhorse), both = hits[0].odds.unhorse * hits[1].odds.unhorse, late = hits[0].heft === hits[1].heft ? 0.5 : hits[0].heft > hits[1].heft ? 0 : 1;
-    ([0, 1] as const).forEach((i) => {
-      const { odds } = hits[i], spoilt = long[i] ? 0 : long[1 - i]! * well[1 - i]!, slower = both * (i ? 1 - late : late);
-      const now = { miss: odds.miss, glance: odds.glance + well[i]! * spoilt, shatter: odds.shatter * (1 - spoilt) + slower, crack: odds.crack * (1 - spoilt), unhorse: odds.unhorse * (1 - spoilt) - slower };
-      for (const o of OUTCOMES) out[i]![o] += now[o] * share;
-    });
+    const landed = ({ shatter, crack, unhorse }: Record<Outcome, number>): number => shatter + crack + unhorse, well = [landed(hits[0].odds), landed(hits[1].odds)] as const, both = hits[0].odds.unhorse * hits[1].odds.unhorse, late = hits[0].heft === hits[1].heft ? 0.5 : hits[0].heft > hits[1].heft ? 0 : 1;
+    for (const i of [0, 1] as const) {
+      const { odds } = hits[i], sum = out[i], spoilt = long[i] ? 0 : long[1 - i]! * well[1 - i]!, slower = both * (i ? 1 - late : late);
+      sum.miss += odds.miss * share; sum.glance += (odds.glance + well[i] * spoilt) * share; sum.shatter += (odds.shatter * (1 - spoilt) + slower) * share;
+      sum.crack += odds.crack * (1 - spoilt) * share; sum.unhorse += (odds.unhorse * (1 - spoilt) - slower) * share;
+    }
   }
   return [out[0], out[1]];
 }
