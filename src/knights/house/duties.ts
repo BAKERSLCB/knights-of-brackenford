@@ -2,7 +2,8 @@
 // less than the week they would have had on their feet, so nobody is ever glad to be hurt.
 import type { Rng } from '../../utils/rng';
 import { learns } from '../people';
-import { change, giveXp, knightIn, note, turnOf, whereabouts } from './house';
+import { change, giveXp, knightIn, note, whereabouts } from './house';
+import { turnOf } from './time';
 import { overallOf } from './knight';
 import { DUTIES } from './tuning';
 import type { HouseKnight, HouseState } from './types';

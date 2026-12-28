@@ -2,7 +2,7 @@
 // it, and what has changed since you last looked. The rules are in src/knights/houses/gear.ts, and their week in game/houses.ts.
 import type { HouseId } from '../../art/knights';
 import { EMPTY, type Armoury, type HorseNews } from '../armoury';
-import { turnOf } from '../house';
+import { dayOf, turnOf } from '../house';
 import { gearAfter, kitsNow, watched, type Books, type Got } from '../houses';
 import { numbersOf, type Competition, type RivalHouse } from '../tourney';
 import { rivalHorsesDied } from './horses';
@@ -25,7 +25,7 @@ export function afterThem(game: Game, c: Competition): Game {
   for (const { id } of c.entrants) { const house = c.mine.includes(id) ? null : houseOfRider(game, id); if (house) there.set(house, [...(there.get(house) ?? []), id]); }
   if (!there.size) return game;
   const books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
-  for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, turn); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
+  for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, dayOf(game.house)); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
   return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
 }
 

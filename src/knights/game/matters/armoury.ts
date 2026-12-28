@@ -3,8 +3,8 @@
 import { branch } from '../../people/roll';
 import { feelingBetween } from '../../bonds';
 import { inLastSeason, isHorse, knowsRider, mend, mendQueue, nameOf, promiseHorse, toGrass, type HorseThing, type Thing } from '../../armoury';
-import { COURT } from '../../court';
-import { atHome, SEASON, turnOf, type HouseKnight } from '../../house';
+import { mainWeeks } from '../../court';
+import { atHome, dayOf, endOf, turnOf, weeksIn, type HouseKnight } from '../../house';
 import { NEIGHBOUR_IDS, NEIGHBOURS } from '../../neighbours';
 import { isOut, mendsLeft } from '../smith';
 import { knownBy, promisedTo, sellingText, soldTheirs } from '../minds';
@@ -12,7 +12,7 @@ import type { Game } from '../systems';
 import { HORSE_PRICES, ignored, no, oneOf, sided, the, yes, type Answer, type Matter } from './matter';
 
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
-const seasonEnds = ({ house }: Game): number => turnOf(house) + SEASON.weeks - house.week;
+const seasonEnds = ({ house }: Game): number => endOf(house, house.season);
 const rides = (t: HorseThing, id: string): number => t.horse.together?.[id] ?? 0;
 const horses = (game: Game): HorseThing[] => game.armoury.things.filter(isHorse);
 /** In its stall, or it will be by the time anybody wants it. */
@@ -28,7 +28,7 @@ function given(game: Game, t: HorseThing, to: string): Game {
 // ── Two knights, one horse ─────────────────────────────────────────────────
 
 /** The horse they both want: the one the first of them knows best. */
-const wanted = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => !promisedTo(game, t) && !inLastSeason(t.horse, turnOf(game.house)) && about(game, t));
+const wanted = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => !promisedTo(game, t) && !inLastSeason(t.horse, dayOf(game.house)) && about(game, t));
 /** Who else wants it: somebody it knows as well, or somebody who can't stand the first and hasn't a horse to call their own. */
 function claimant(game: Game, k: HouseKnight, t: HorseThing): HouseKnight | undefined {
   const has = (o: HouseKnight): boolean => horses(game).some((h) => h !== t && knowsRider(h, o.id));
@@ -38,12 +38,12 @@ export const sameHorse: Matter = {
   id: 'sameHorse', again: 10,
   callers: (game) => {
     // It only matters with one of the great days coming.
-    if (!COURT.mainEvents.some((w) => w > game.house.week && w <= game.house.week + HORSE_PRICES.soon)) return [];
+    if (!mainWeeks(game.house).some((w) => w > game.house.week && w <= game.house.week + HORSE_PRICES.soon)) return [];
     return atHome(game.house).flatMap((k) => { const t = wanted(game, k.id), o = t && claimant(game, k, t); return o ? [{ who: k.id, about: [o.id], pull: 2 }] : []; });
   },
   stands: (game, { who }) => wanted(game, who) !== undefined,
   scene(game, { who, about: [other] }) {
-    const a = the(game, who), b = the(game, other), t = wanted(game, who)!, { name } = t.horse, event = game.house.week < COURT.mainEvents[0]! ? 'the Quarter-Day' : 'the Grand Tourney';
+    const a = the(game, who), b = the(game, other), t = wanted(game, who)!, { name } = t.horse, event = mainWeeks(game.house).find((w) => w > game.house.week) !== weeksIn(game.house) ? 'the first stage' : 'the Grand Tourney';
     const gets = (k: HouseKnight, o: HouseKnight): Answer => ({
       say: `${name} is ${k.name}’s, until the season ends.`, more: `${o.name} can’t ride ${name} without upsetting ${k.name}`, marks: sided(k.id, o.id), also: (g) => given(g, t, k.id),
       then: k === a ? `${k.name} goes straight to the stables to tell ${name}, who was asleep. ${o.name} is looking at the other horses.` : `${k.name} thanks you, twice. ${o.name} asks to say goodbye to ${name}, as if it were moving further than one stall.`,
@@ -97,7 +97,7 @@ export const smithsTime: Matter = {
 
 /** What a neighbour would give for this horse: well over what anybody else would, because they have seen it with its rider. */
 export const offerFor = (t: Thing): number => Math.round((Math.max(t.paid, HORSE_PRICES.least) * HORSE_PRICES.offer) / 5) * 5;
-const loved = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => !inLastSeason(t.horse, turnOf(game.house)) && !promisedTo(game, t) && about(game, t) && !t.mend);
+const loved = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => !inLastSeason(t.horse, dayOf(game.house)) && !promisedTo(game, t) && about(game, t) && !t.mend);
 export const horseOffer: Matter = {
   id: 'horseOffer', again: 14,
   // Nobody asks for the only horse you have.
@@ -120,11 +120,11 @@ export const horseOffer: Matter = {
 
 // ── An old horse ───────────────────────────────────────────────────────────
 
-const old = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => inLastSeason(t.horse, turnOf(game.house)) && !promisedTo(game, t) && !isOut(game, t.id));
+const old = (game: Game, who: string): HorseThing | undefined => theirs(game, who, (t) => inLastSeason(t.horse, dayOf(game.house)) && !promisedTo(game, t) && !isOut(game, t.id));
 export const oldHorse: Matter = {
   id: 'oldHorse', again: 6,
   // With the season nearly over there's nothing left to decide.
-  callers: (game) => (game.house.week > SEASON.weeks - 2 ? [] : atHome(game.house).flatMap((k) => (old(game, k.id) && knownBy(game, old(game, k.id)!)[0] === k ? [{ who: k.id, pull: 2.5 }] : []))),
+  callers: (game) => (game.house.week > weeksIn(game.house) - 2 ? [] : atHome(game.house).flatMap((k) => (old(game, k.id) && knownBy(game, old(game, k.id)!)[0] === k ? [{ who: k.id, pull: 2.5 }] : []))),
   stands: (game, { who }) => old(game, who) !== undefined,
   scene(game, { who }) {
     const k = the(game, who), t = old(game, who)!, { name } = t.horse;

@@ -1,6 +1,6 @@
 // src/knights/game/court.ts — the morning court: up to three people who come to see you after the week's paper. This
 // picks them, puts a price on every answer, and does what you chose. What they come about is in matters/.
-import { COURT, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, type VillagerId } from '../court';
+import { COURT, mainWeeks, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, type VillagerId } from '../court';
 import { FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
 import { change, knightIn, letGo, note, send, turnOf, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
@@ -37,7 +37,7 @@ const holds = (game: Game, v: Visit): boolean => { const m = matterOf(v.matter);
 /** Everybody still waiting for an answer, first come first. */
 export const waitingAtCourt = (game: Game): Visit[] => game.court.waiting.filter((v) => holds(game, v));
 /** Whoever the paper sends you to this morning. In the week of a main event, only somebody whose last week it is. */
-export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) => !COURT.mainEvents.includes(game.house.week) || v.until <= turnOf(game.house));
+export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) => !mainWeeks(game.house).includes(game.house.week) || v.until <= turnOf(game.house));
 export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : { knight: knightIn(game.house, who)! });
 const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? VILLAGERS[v.who].name : isFamilyId(v.who) ? FAMILIES[v.who].head : knightIn(game.house, v.who)!.name);
 export const sceneAt = (game: Game, v: Visit): Scene => matterOf(v.matter)!.scene(game, v);
@@ -46,7 +46,7 @@ export const sceneAt = (game: Game, v: Visit): Scene => matterOf(v.matter)!.scen
 function morning(game: Game): Game {
   const { house, court: { came } } = game, turn = turnOf(house), left = waitingAtCourt(game).filter((v) => v.until >= turn);
   if (!isOpen(game, 'court')) return game;
-  const dice = diceFor(house.seed, turn, 'court'), main = COURT.mainEvents.includes(house.week), quiet = dice.next() < COURT.quiet;
+  const dice = diceFor(house.seed, turn, 'court'), main = mainWeeks(house).includes(house.week), quiet = dice.next() < COURT.quiet;
   const since = (key: string): number => turn - (came[key] ?? -Infinity);
   // Each has their own dice, so adding a matter doesn't reshuffle who else comes.
   const all = MATTERS.flatMap((m) => m.callers(game).map((c) => ({ m, c, roll: diceFor(house.seed, turn, `court:${m.id}:${c.who}`).next() })))

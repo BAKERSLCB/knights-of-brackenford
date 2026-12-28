@@ -3,7 +3,8 @@ import { loyaltyTraining } from '../loyalty';
 import { FUSSED_OVER, mendsOthers, missesChance, teachingHabit, trainingHabit } from '../people/habits';
 import { sulking } from '../people/oaths';
 import { diceFor } from '../quests/dice';
-import { atHome, knightIn, turnOf } from './house';
+import { atHome, knightIn } from './house';
+import { turnOf } from './time';
 import type { HouseKnight, HouseState } from './types';
 
 /** The youngest in the house, for a Mother Hen to fuss over. A knight whose age nobody knows is never one of them. */

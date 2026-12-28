@@ -10,7 +10,8 @@ import { newLand } from '../land';
 import { diceFor } from '../quests/dice';
 import { hiredKnight, learn, namedKnight, raiseStat } from './knight';
 import { becauseOf, namesFor } from './naming';
-import { HOUSE, SEASON } from './tuning';
+import { dayOf, turnOf } from './time';
+import { HOUSE } from './tuning';
 import type { CompetitionResult, Errand, HouseKnight, HouseState, Line, Outcome, SeasonTally } from './types';
 import { WORDS } from './words';
 
@@ -26,13 +27,11 @@ export function newHouse({ seed, name, colours, knights = HOUSE.starters }: NewH
   if (!Number.isInteger(seed)) throw new Error('A house seed is a whole number');
   const { crowns, renown } = HOUSE;
   return {
-    seed, name, colours, crowns, renown, season: 1, week: 1, knights: knights.map((id) => namedKnight(id, 1)),
+    seed, name, colours, crowns, renown, season: 1, week: 1, short: 1, knights: knights.map((id) => namedKnight(id, { turn: 1, short: 1 })),
     hurt: {}, busy: {}, owed: 0, land: newLand(colours), ...NO_SPOILS, applied: [], diary: { crowns, renown, lines: [] }, lastWeek: null, tally: newTally(1), seasons: [],
   };
 }
 
-/** Weeks since the start, from 1. It never goes back to 1. */
-export const turnOf = (h: Pick<HouseState, 'season' | 'week'>): number => (h.season - 1) * SEASON.weeks + h.week;
 export const wageBill = (h: Pick<HouseState, 'knights'>): number => h.knights.reduce((n, k) => n + k.wage, 0);
 export const knightIn = (h: Pick<HouseState, 'knights'>, id: string): HouseKnight | undefined => h.knights.find((k) => k.id === id);
 
@@ -160,13 +159,13 @@ export function hire(h: HouseState, r: Recruit, seasons?: Length): Outcome {
   if (knightIn(h, r.id)) return no(WORDS.no.already(r.name));
   if (h.owed > 0) return no(WORDS.no.owing);
   if (r.fee > h.crowns) return no(WORDS.no.poor(r.fee, h.crowns));
-  return { ok: true, house: change({ ...h, knights: [...h.knights, hiredKnight(r, turnOf(h), seasons)] }, { crowns: -r.fee }, WORDS.joined(r.title), 'joined') };
+  return { ok: true, house: change({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h), seasons)] }, { crowns: -r.fee }, WORDS.joined(r.title), 'joined') };
 }
 
 /** A knight a quest promised. No fee, and they come even to a house that owes wages. With no bed free they wait for one. */
 export function welcome(h: HouseState, r: Recruit): HouseState {
   if (h.knights.length >= HOUSE.most) return note({ ...h, waiting: [...h.waiting, r] }, { what: 'news', text: WORDS.waiting(r.title) });
-  return note({ ...h, knights: [...h.knights, hiredKnight(r, turnOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
+  return note({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
 }
 
 /** Send a knight on their way, which is how a house that has grown too fast gets its wages down. They must be at home. */

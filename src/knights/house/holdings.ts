@@ -1,6 +1,7 @@
 // src/knights/house/holdings.ts — land coming to your house and leaving it. `movePlot` is the only thing that changes who owns a plot.
 import { groundOf, LAND, LAND_WORDS, plotsOf, transfer, type LandMove, type PlotId } from '../land';
-import { change, note, turnOf } from './house';
+import { change, note } from './house';
+import { turnOf } from './time';
 import type { HouseState } from './types';
 
 export interface Moved { house: HouseState; /** False if it wasn't theirs to lose, and nothing has changed. */ ok: boolean; /** The plot by your village that changed hands, if it was one of those. */ plot: PlotId | null }

@@ -8,6 +8,7 @@ import { branch, chance, weighted } from '../people/roll';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import { joins, sentFor, type Rival, type RivalHouse } from '../tourney/field';
+import { timeOfYear, type Date } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { billOf, carries, planFor, rail, signsUntil, squadOf, standings } from './houses';
 import { gearWeek } from './gear';
@@ -16,7 +17,7 @@ import type { Books, HousesState, Move, PlanId } from './types';
 
 /** What the houses need to know about the week, from the game around them. */
 export interface HousesWeek {
-  seed: number; turn: number; season: number; week: number; lastOfSeason: boolean;
+  seed: number; turn: number; short: number; season: number; week: number; lastOfSeason: boolean;
   /** Strangers on your own hiring board who are leaving tonight, so nobody takes anybody you could still have had. */
   leaving: readonly Recruit[];
   /** Riders in their last season, whom nobody buys and nobody signs. */
@@ -29,8 +30,8 @@ export interface HousesWeek {
 export interface AfterWeek { state: HousesState; /** The strangers who were taken off your board. */ taken: readonly string[]; /** Riders no house has any more. */ gone: readonly Rival[] }
 
 const steps = (crowns: number): number => Math.max(5, Math.round(crowns / 5) * 5);
-export const inFair = (week: number): boolean => T.fairs.some(([from, to]) => week >= from && week <= to);
-const lastOfFair = (week: number): boolean => T.fairs.some(([, to]) => week === to);
+export const inFair = (d: Date): boolean => { const now = timeOfYear(d); return T.fairs.some(([from, to]) => now >= from && now <= to); };
+const lastOfFair = (d: Date): boolean => inFair(d) && !inFair({ ...d, week: d.week + 1 });
 
 /** What somebody with a contract is worth, before anybody haggles: how good they are, how good they could be, their age, and the seasons left. */
 export function worthOf(r: Pick<Rival, 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>, seasonsLeft: number): number {
@@ -166,14 +167,14 @@ function keeps(v: Valley, house: HouseId, r: Rival): boolean {
 
 /** One house's one thing. */
 function act(v: Valley, house: HouseId, at: HousesWeek, pool: Recruit[], taken: string[], stays: ReadonlySet<string>): void {
-  const dice = diceFor(at.seed, at.turn, `house:${house}`), { purse, plan } = v.books[house]!, h = v.at(house), manner: Manner = MANNERS[h.style], fair = inFair(at.week), late = lastOfFair(at.week);
+  const dice = diceFor(at.seed, at.turn, `house:${house}`), { purse, plan } = v.books[house]!, h = v.at(house), manner: Manner = MANNERS[h.style], fair = inFair(at), late = lastOfFair(at);
   if (h.riders.length < T.riders.least) { volunteer(v, house, at); return; }
   const free = h.riders.filter((r) => !stays.has(r.id)), dearest = [...free].sort((a, b) => worthOf(b, v.left(b.id)) - worthOf(a, v.left(a.id)));
   // Money troubles come first, and there is only one way out of them.
   if (fair && purse + (T.purse.income - billOf(h)) * T.worries < 0) {
     for (const r of dearest) if (sellFrom(v, house, r, dice, late, stays, true)) { v.tell('broke', house, { who: whoIs(r) }); return; }
   }
-  const ending = at.week >= T.renewsFrom ? free.filter((r) => v.until[r.id] === at.season && keeps(v, house, r)).sort((a, b) => v.likes(house, b) - v.likes(house, a))[0] : undefined;
+  const ending = timeOfYear(at) >= T.renewsFrom ? free.filter((r) => v.until[r.id] === at.season && keeps(v, house, r)).sort((a, b) => v.likes(house, b) - v.likes(house, a))[0] : undefined;
   if (ending) {
     v.put(house, h.riders.map((r) => (r === ending ? { ...r, wage: asks(r) } : r))); v.until[ending.id] = signsUntil(at.season, ending.age, dice);
     v.tell('renewed', house, { who: whoIs(ending) }); return;
@@ -212,7 +213,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;

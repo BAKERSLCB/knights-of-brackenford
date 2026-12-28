@@ -22,7 +22,7 @@ const SAY_MS = 4200;
 const HELD: Readonly<Record<Exclude<Hour, 'clock'>, (week: number) => number>> = { day: () => 0.4, dusk: (w) => sunsetOf(w) + 0.05, night: () => 0.94 };
 
 /** The eight have their traits here as they do in the game. */
-const whoIs = (id: string): Someone | undefined => (isKnightId(id) ? namedKnight(id, 1) : personOf(id));
+const whoIs = (id: string): Someone | undefined => (isKnightId(id) ? namedKnight(id, { turn: 1, short: 1 }) : personOf(id));
 const coin = (): HTMLElement => h('i', { class: 'kv-coin', attrs: { 'aria-hidden': 'true' } });
 
 export class VillageView {

@@ -93,7 +93,7 @@ export function prizesWon(game: Game, competitions: readonly Competition[]): Gam
   return Object.keys(won).length ? { ...game, houses: payPrizes(game.houses, won) } : game;
 }
 
-const theirWeek = (game: Game, at: { turn: number; season: number; week: number; lastOfSeason: boolean }): Game => {
+const theirWeek = (game: Game, at: { turn: number; short: number; season: number; week: number; lastOfSeason: boolean }): Game => {
   const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1).map((c) => c.recruit);
   const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, known: [...house.knights, ...house.waiting].map((k) => k.name) });
   const after = farewell(settledIn(game, { ...game, houses: state }), gone).game;

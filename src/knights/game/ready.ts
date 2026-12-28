@@ -3,7 +3,7 @@
 import type { Coat, Figure } from '../../art/knights';
 import { GEAR, SLOTS, type KindOf, type Kit, type Slot, type Step } from '../../match/joust';
 import { ARMOURY_TUNING, horseLegs, horseNotes, isHorse, kitOf, knowsRider, lentCoat, nameOf, OLD_SET, pieceName, ready, TASTES, textOf, thingIn, usualKit, whyNotUse, type FindId, type Thing, type Wearing } from '../armoury';
-import { knightIn, turnOf } from '../house';
+import { dayOf, knightIn, turnOf } from '../house';
 import { NEIGHBOURS } from '../neighbours';
 import type { Offer, RivalHouse } from '../tourney';
 import { inTheirGear, packsSpares, setsFor, type Asked } from './armoury';
@@ -51,7 +51,7 @@ export function asDressed(game: Game, offer: Offer, ids: readonly string[], aske
 /** What there is to know about this rider taking this thing, before they do. */
 export function notesOn(game: Game, thing: Thing, rider: string): Note[] {
   if (!isHorse(thing)) return thing.found?.by === rider ? [{ tone: 'good', text: `${nameFor(game, rider)} found it` }] : [];
-  const { wearing } = game.armoury, name = nameFor(game, rider), notes: Note[] = horseNotes(thing, { id: rider, name }, turnOf(game.house)), hurts = givingText(game, thing, rider), other = Object.keys(wearing).find((id) => id !== rider && wearing[id]!.horse === thing.id);
+  const { wearing } = game.armoury, name = nameFor(game, rider), notes: Note[] = horseNotes(thing, { id: rider, name }, dayOf(game.house)), hurts = givingText(game, thing, rider), other = Object.keys(wearing).find((id) => id !== rider && wearing[id]!.horse === thing.id);
   if (hurts) return [...notes, { tone: 'bad', text: hurts }];
   // Knowing them says more than being the usual one.
   if (wearing[rider]?.horse === thing.id) return knowsRider(thing, rider) ? notes : [...notes, { tone: 'good', text: `${name}’s usual horse` }];

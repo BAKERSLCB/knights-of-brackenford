@@ -2,8 +2,8 @@
 // it costs, why they ask what they ask, and what happens if you leave it. `about` is a knight's id.
 import { el } from '../../../ui/dom';
 import { askOf, asSeen, contractsEnding, ifTheyWent, lengthsOf, promisesFor, promiseTerms, retiring, rippleText, signAgain, termsFor, whyNoTalk, type Desk, type Game, type OpenScreen, type Terms } from '../../game';
-import { CONTRACT_WORDS, CONTRACTS, seasonOf, type Ask, type Length } from '../../contracts';
-import { knightIn, overallOf, wageBill, type HouseKnight } from '../../house';
+import { CONTRACT_WORDS, CONTRACTS, type Ask, type Length } from '../../contracts';
+import { dayOf, knightIn, overallOf, seasonAt, wageBill, weeksIn, type HouseKnight } from '../../house';
 import { LOYALTY_NAMES, loyaltyWord } from '../../loyalty';
 import type { PromiseId } from '../../promises';
 import { crowns, face } from '../faces';
@@ -15,7 +15,7 @@ const TIED = { yes: 'With a release price', no: 'Without one' } as const;
 
 /** How long they are yours for, in a line for their page. */
 export function contractText(game: Game, k: HouseKnight): string {
-  const left = seasonOf(k.contract.until) - game.house.season;
+  const left = seasonAt({ ...dayOf(game.house), turn: k.contract.until }) - game.house.season;
   if (k.contract.over) return 'Their contract is over, and they are packed.';
   if (retiring(game, k.id)) return 'They stay until they retire.';
   return left > 0 ? `Their contract runs for ${plural(left, 'more season')} after this one.` : 'Their contract ends with this season.';
@@ -42,7 +42,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const others = ending.filter((o) => o !== k), next = others[0];
     const left = next ? [button(`${next.name} is waiting too`, () => { who = next.id; seasons = 2; word = undefined; draw(); }).node] : [];
     if (!k) { node.replaceChildren(screen({ title: 'Contracts', back, body: [el('p', { text: 'Nobody’s contract is ending. Everybody is yours for a while yet.' })], left })); return; }
-    const lose = house.season === seasonOf(k.contract.until) && !retiring(game, k.id) ? [el('p', {}, toned('bad', `Sign nothing, and ${k.name} walks out when week 12 ends, for nothing.`))] : [];
+    const lose = house.season === seasonAt({ ...dayOf(house), turn: k.contract.until }) && !retiring(game, k.id) ? [el('p', {}, toned('bad', `Sign nothing, and ${k.name} walks out when week ${weeksIn(house)} ends, for nothing.`))] : [];
     const felt = lose.length ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
     const top = el('div', { class: 'kh-who' }, face(asSeen(game, k), house.colours, 84), el('div', {}, el('h2', { text: k.title }), el('p', { text: `${k.order}, rated ${overallOf(k)}. ${LOYALTY_NAMES[loyaltyWord(k.loyalty.now)]}.` }), ...(lose.length ? lose : [el('p', { text: contractText(game, k) })]), el('span', {}, 'Paid ', crowns(k.wage), ' a week now')));
     const why = whyNoTalk(game, k), ask = askOf(game, k), lengths = lengthsOf(k), status = [crowns(house.crowns)];

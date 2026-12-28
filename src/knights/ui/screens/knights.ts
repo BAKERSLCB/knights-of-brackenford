@@ -3,7 +3,7 @@ import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
 import { asSeen, giveRaise, ifCaptain, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
-import { askingWage, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
+import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
 import { weeksUntil } from '../../tourney';
@@ -38,7 +38,7 @@ function ridesWhat({ armoury, house }: Game, k: HouseKnight): string {
   const t = thingIn(armoury, armoury.wearing[k.id]?.horse);
   if (!isHorse(t)) return 'Rides whatever the village lends.';
   const legs = horseLegs(t);
-  return `Rides ${t.horse.name}, a ${t.horse.coat}, ${ageOf(t.horse, turnOf(house))} years old${knowsRider(t, k.id) ? ', who knows them' : ''}${legs === 'tired' || legs === 'spent' ? `. ${LEGS_WORDS[legs]} just now` : ''}.`;
+  return `Rides ${t.horse.name}, a ${t.horse.coat}, ${ageOf(t.horse, dayOf(house))} years old${knowsRider(t, k.id) ? ', who knows them' : ''}${legs === 'tired' || legs === 'spent' ? `. ${LEGS_WORDS[legs]} just now` : ''}.`;
 }
 
 /** How old they are, and what that means. */

@@ -1,7 +1,7 @@
 // src/knights/armoury/shop.ts — buying, selling, mending and making better. Pure, and the same for your house and a rival's: an armoury in,
 // and an armoury out with what it cost. Whether there are the crowns, the building or the room is asked first, by whoever is paying.
 import type { Step } from '../../match/joust';
-import { SEASON } from '../house/tuning';
+import { seasonsSince, type Day } from '../house/time';
 import { add, priceOf, upgradeOf, type NewThing } from './armoury';
 import { ARMOURY_TUNING as T } from './tuning';
 import type { Armoury, Thing, ThingSlot } from './types';
@@ -48,11 +48,11 @@ export function mend(a: Armoury, id: string, turn: number): Deal {
 export const mendNow = (a: Armoury, id: string): Armoury => change(a, id, ({ mend: _, first: __, ...t }) => t);
 
 /** What somebody would give you for it: half of what went in, less for a horse who has been about a while, and less what it needs doing to it. */
-export function worth({ paid, horse, mend: broken = 0 }: Thing, turn: number): number {
-  const seasons = horse ? Math.max(0, Math.floor((turn - horse.since) / SEASON.weeks)) : 0;
+export function worth({ paid, horse, mend: broken = 0 }: Thing, d: Day): number {
+  const seasons = horse ? seasonsSince(horse.since, d) : 0;
   return Math.max(0, Math.floor(paid * T.sellsFor * Math.max(0, 1 - seasons * T.horseAges)) - broken);
 }
-export const sell = (a: Armoury, id: string, turn: number): Deal => ({ armoury: { ...a, things: a.things.filter((t) => t.id !== id) }, crowns: worth(find(a, id), turn) });
+export const sell = (a: Armoury, id: string, d: Day): Deal => ({ armoury: { ...a, things: a.things.filter((t) => t.id !== id) }, crowns: worth(find(a, id), d) });
 
 /** Everything that is ready on this turn is back on its peg. */
 export function workDone(a: Armoury, turn: number): Armoury {

@@ -5,6 +5,7 @@
 import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { checkArmoury } from '../armoury';
 import { STAT_IDS } from '../../art/knights/roster';
+import type { Day } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { between, branch } from '../people/roll';
 import { isPassing, newcomer, rivalHouses, yearOlder, type Rival, type RivalHouse } from '../tourney/field';
@@ -45,16 +46,16 @@ export const signsUntil = (season: number, age: number, dice: Rng): number => se
 export const foundHouses = (seed: number, season: number, yours: HouseId): HousesState => withBooks({ season, houses: rivalHouses(seed, season, yours) }, seed);
 
 /** Give the houses books and contracts, if they were saved before they had any. */
-export function withBooks(s: Pick<HousesState, 'season' | 'houses'> & Partial<HousesState>, seed: number, turn = 1): HousesState {
+export function withBooks(s: Pick<HousesState, 'season' | 'houses'> & Partial<HousesState>, seed: number, on: Day = { turn: 1, short: 1 }): HousesState {
   if (s.books && s.until && s.moves) {
     // Saved before the houses had any things of their own: they get what their riders were always seen in.
     if (s.houses.every((h) => s.books![h.house]?.gear as unknown)) return s as HousesState;
-    return { ...s, books: Object.fromEntries(s.houses.map((h) => { const b = s.books![h.house]!; return [h.house, { ...b, gear: b.gear as unknown ? b.gear : foundGear(seed, h, turn) }]; })) } as HousesState;
+    return { ...s, books: Object.fromEntries(s.houses.map((h) => { const b = s.books![h.house]!; return [h.house, { ...b, gear: b.gear as unknown ? b.gear : foundGear(seed, h, on) }]; })) } as HousesState;
   }
   const place = standings(s.houses), books: Record<string, Books> = {}, until: Record<string, number> = {};
   for (const h of s.houses) {
     const dice = branch(seed, `books ${h.house}`), purse = between(dice, PURSE.opens);
-    books[h.house] = { purse, plan: planFor(h, purse, place[h.house]!), won: 0, lastWon: 0, began: place[h.house]!, gear: foundGear(seed, h, turn) };
+    books[h.house] = { purse, plan: planFor(h, purse, place[h.house]!), won: 0, lastWon: 0, began: place[h.house]!, gear: foundGear(seed, h, on) };
     // One in this season's last contract, one in next, so nobody loses everybody at once.
     h.riders.forEach((r, i) => { until[r.id] = s.season + ((i + place[h.house]!) % CONTRACT.seasons[1]); });
   }

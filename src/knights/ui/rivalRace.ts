@@ -3,7 +3,7 @@ import { HOUSES } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import { raceIn, type Game, type RaceRow } from '../game';
-import { SEASON } from '../house';
+import { weeksIn } from '../house';
 import { pointsShort, TOURNEY_TUNING } from '../tourney';
 import { dressed } from './faces';
 import type { RivalPart } from './rivalParts';
@@ -34,7 +34,7 @@ export const race: RivalPart = {
   page: { id: 'race', label: 'The race', draw: (desk) => {
     const game = desk.game(), { through, rest } = raceRows(game), rows = (list: RaceRow[]): HTMLElement[] => list.map((r) => row(game, r));
     return [
-      el('p', { text: `The Grand Tourney is in week ${SEASON.weeks}. Every competition gives its riders points, and the table is added up as each week ends.` }),
+      el('p', { text: `The Grand Tourney is in week ${weeksIn(game.house)}. Every competition gives its riders points, and the table is added up as each week ends.` }),
       el('ol', { class: 'kh-race' }, ...rows(through), el('li', { class: 'kh-line', text: lineText(through.length) }), ...rows(rest)),
     ];
   } },

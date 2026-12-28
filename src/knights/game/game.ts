@@ -3,7 +3,7 @@ import { isHouseId, STAT_IDS } from '../../art/knights';
 import { FEELINGS } from '../bonds';
 import { isCaptaincy, isHero } from '../captain';
 import { isContract } from '../contracts';
-import { aged, contracted, endWeek, newHouse, NO_SPOILS, SEASON, turnOf, type HouseState, type NewHouse } from '../house';
+import { aged, contracted, endWeek, newHouse, NO_SPOILS, dayOf, YEAR, turnOf, type HouseState, type NewHouse } from '../house';
 import { isLoyalty, newLoyalty } from '../loyalty';
 import { withBooks } from '../houses';
 import { isLand, newLand } from '../land';
@@ -49,7 +49,7 @@ export function checkHouse(v: unknown): string | null {
   return firstProblem(
     [Number.isInteger(v.seed) && typeof v.name === 'string', 'no name or seed'], [typeof v.colours === 'string' && isHouseId(v.colours), 'colours nobody has'],
     [['crowns', 'renown', 'owed'].every((k) => isCount(v[k])), 'the purse is not a number'], [isCount(v.season) && (v.season as number) > 0, 'no season'],
-    [isCount(v.week) && (v.week as number) >= 1 && (v.week as number) <= SEASON.weeks, 'no such week'],
+    [isCount(v.week) && (v.week as number) >= 1 && (v.week as number) <= YEAR.weeks, 'no such week'], [Number.isInteger(v.short) && (v.short as number) >= 1, 'nobody knows how long its seasons were'],
     [Array.isArray(v.knights) && v.knights.length > 0 && v.knights.every(knight), 'a knight is missing something'],
     [Array.isArray(v.knights) && v.knights.filter((k) => isRecord(k) && k.captain !== undefined).length <= 1, 'two captains'],
     [isRecord(v.hurt) && isRecord(v.busy) && Array.isArray(v.applied) && isRecord(v.diary) && isRecord(v.tally) && Array.isArray(v.seasons), 'the books are missing'],
@@ -69,7 +69,7 @@ export function gameFrom(sections: Readonly<Record<string, unknown>>): Game | nu
   if (sections.house === undefined) return null;
   const found = sections.house as HouseState;
   const house = aged({ ...NO_SPOILS, ...found, land: (found.land as unknown) ? found.land : newLand(found.colours) });
-  const game = furnish(settled(contracted(house, turnOf(house))), sections);
+  const game = furnish(settled(contracted(house, dayOf(house))), sections);
   // The first saves with rival houses in them had no books for them.
-  return { ...game, village: onThisLand(game.village), houses: withBooks(game.houses, game.house.seed, turnOf(game.house)) };
+  return { ...game, village: onThisLand(game.village), houses: withBooks(game.houses, game.house.seed, dayOf(game.house)) };
 }

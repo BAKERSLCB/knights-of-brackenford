@@ -5,8 +5,8 @@ import type { FactKind } from './types';
 export const MEMORY = {
   /** Ordinary memories kept at once. The faintest go first. */
   most: 400,
-  /** What is left of an ordinary memory after each season. */
-  fade: 0.5,
+  /** What is left of an ordinary memory after this many weeks. */
+  fade: 0.5, weeks: 12,
   /** How many are given as the answer to "why?". */
   reasons: 3,
 } as const;

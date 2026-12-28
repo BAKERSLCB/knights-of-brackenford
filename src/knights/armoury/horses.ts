@@ -5,7 +5,7 @@
 // nothing, and picking another horse doesn't pick other dice.
 import type { Rng } from '../../utils/rng';
 import type { Coat } from '../../art/knights/roster';
-import { SEASON } from '../house/tuning';
+import { seasonAt, seasonsAgo, type Day } from '../house/time';
 import { HORSES } from '../people/names';
 import { between, branch } from '../people/roll';
 import { legsFor, restedBy, tireBy, tiringOf, type Legs } from '../tourney/legs';
@@ -25,20 +25,19 @@ const HABIT_IDS = Object.keys(HABITS) as HabitId[];
 /** The one thing it does. A horse from before there were any has had one all along. */
 export const habitOf = (h: HorseSelf): HabitId => (h.habit !== undefined && h.habit in HABITS ? h.habit : own(h, 'habit').pick(HABIT_IDS));
 
-const seasonOf = (turn: number): number => Math.floor((turn - 1) / SEASON.weeks);
 /** How many seasons it has been ridden. */
-export const seasonsOf = (h: HorseSelf, turn: number): number => Math.max(0, seasonOf(turn) - seasonOf(h.since));
-export const ageOf = (h: HorseSelf, turn: number): number => T.startsAt + seasonsOf(h, turn);
+export const seasonsOf = (h: HorseSelf, d: Day): number => Math.max(0, seasonAt(d) - seasonAt({ ...d, turn: h.since }));
+export const ageOf = (h: HorseSelf, d: Day): number => T.startsAt + seasonsOf(h, d);
 /** Whether this season is its last. Everybody is told as the one before it ends. */
-export const inLastSeason = (h: HorseSelf, turn: number): boolean => seasonsOf(h, turn) >= between(own(h, 'seasons'), T.seasons) - 1;
+export const inLastSeason = (h: HorseSelf, d: Day): boolean => seasonsOf(h, d) >= between(own(h, 'seasons'), T.seasons) - 1;
 /** Its age and its habit, and whether it is nearly done. */
-export const horseWords = (h: HorseSelf, turn: number): string[] => [YEARS(ageOf(h, turn)), HABITS[habitOf(h)], ...(inLastSeason(h, turn) ? [LAST_SEASON] : [])];
+export const horseWords = (h: HorseSelf, d: Day): string[] => [YEARS(ageOf(h, d)), HABITS[habitOf(h)], ...(inLastSeason(h, d) ? [LAST_SEASON] : [])];
 
 const COATS = Object.keys(COAT_KIND) as Coat[];
 /** Somebody new, for a dealer or a rival. An older one has an earlier `since`, which can be before the game began. */
-export function rollHorse(dice: Rng, turn: number, taken: readonly string[] = [], coats: readonly Coat[] = COATS): HorseSelf {
+export function rollHorse(dice: Rng, d: Day, taken: readonly string[] = [], coats: readonly Coat[] = COATS): HorseSelf {
   const free = HORSES.filter((n) => !taken.includes(n)), name = dice.pick(free.length ? free : HORSES), coat = dice.pick(coats);
-  return { name, coat, since: turn - between(dice, T.dealer) * SEASON.weeks, habit: dice.pick(HABIT_IDS) };
+  return { name, coat, since: seasonsAgo(d, between(dice, T.dealer)), habit: dice.pick(HABIT_IDS) };
 }
 
 // ── How it is ──────────────────────────────────────────────────────────────
@@ -53,9 +52,9 @@ export const longTogether = (h: HorseSelf, rider: string): HorseSelf => ({ ...h,
 
 export interface HorseNote { tone: 'bad' | 'good'; text: string }
 /** What to be told before this rider takes it out. `rider` is a knight's id and name. */
-export function horseNotes(t: Thing, rider: { id: string; name: string }, turn: number): HorseNote[] {
+export function horseNotes(t: Thing, rider: { id: string; name: string }, d: Day): HorseNote[] {
   if (!isHorse(t)) return [];
-  const { name } = t.horse, tired = horseLegs(t) === 'tired', old = inLastSeason(t.horse, turn), risk = tired && old ? NOTES.tiredAndOld : tired ? NOTES.tired : old ? NOTES.old : null;
+  const { name } = t.horse, tired = horseLegs(t) === 'tired', old = inLastSeason(t.horse, d), risk = tired && old ? NOTES.tiredAndOld : tired ? NOTES.tired : old ? NOTES.old : null;
   return [...(risk ? [{ tone: 'bad' as const, text: risk(name) }] : []), ...(knowsRider(t, rider.id) ? [{ tone: 'good' as const, text: NOTES.knows(name, rider.name) }] : [])];
 }
 
@@ -99,7 +98,7 @@ const LOUD: readonly string[] = ['quarterday', 'grand'];
  * What a finished event did to the horses, once, as it finishes. Every joust is a chance of a lame horse and a much smaller one of a
  * dead one, and it shows after the last of them, so nobody rides a horse that isn't there. `mine` is whose horses these are.
  */
-export function horsesAfter(start: Armoury, c: Competition, { turn, at, mine = c.mine }: { turn: number; at: string; mine?: readonly string[] }): Happened {
+export function horsesAfter(start: Armoury, c: Competition, { turn, short, at, mine = c.mine }: Day & { at: string; mine?: readonly string[] }): Happened {
   const news: HorseNews[] = [];
   let a = start;
   for (const id of mine) {
@@ -115,7 +114,7 @@ export function horsesAfter(start: Armoury, c: Competition, { turn, at, mine = c
     for (const [on, dice] of rode) {
       const t = a.things.find((o) => o.id === on);
       if (!isHorse(t)) { if (!on && dice.some((d) => d.lame < T.lame)) news.push({ what: 'lentLame', horse: '', rider, at }); continue; }
-      const { horse } = t, about = { horse: horse.name, coat: horse.coat, rider, at }, tired = horseLegs(t) === 'tired' || horseLegs(t) === 'spent', old = inLastSeason(horse, turn);
+      const { horse } = t, about = { horse: horse.name, coat: horse.coat, rider, at }, tired = horseLegs(t) === 'tired' || horseLegs(t) === 'spent', old = inLastSeason(horse, { turn, short });
       if (dice.some((d) => d.dies < (tired ? T.dies.tired : T.dies.rested) * (old ? T.lastSeason : 1))) {
         const knew = Object.keys(horse.together ?? {}).filter((o) => knowsRider(t, o));
         a = gone(a, t, turn, true);
@@ -134,14 +133,14 @@ export function horsesAfter(start: Armoury, c: Competition, { turn, at, mine = c
 }
 
 /** The end of a week: whoever stayed in the stable is rested, and as a season ends the old ones go to the field. */
-export function horsesWeek(start: Armoury, { turn, lastOfSeason }: { turn: number; lastOfSeason: boolean }): Happened {
+export function horsesWeek(start: Armoury, { turn, short, lastOfSeason }: Day & { lastOfSeason: boolean }): Happened {
   const news: HorseNews[] = [];
   let a = start;
   for (const t of start.things) {
     if (!isHorse(t)) continue;
     const { horse } = t, about = { horse: horse.name, coat: horse.coat };
-    if (lastOfSeason && inLastSeason(horse, turn)) { a = gone(a, t, turn, false); news.push({ ...about, what: 'retired' }); continue; }
-    if (lastOfSeason && inLastSeason(horse, turn + 1)) news.push({ ...about, what: 'old' });
+    if (lastOfSeason && inLastSeason(horse, { turn, short })) { a = gone(a, t, turn, false); news.push({ ...about, what: 'retired' }); continue; }
+    if (lastOfSeason && inLastSeason(horse, { turn: turn + 1, short })) news.push({ ...about, what: 'old' });
     if (horse.tired && t.used !== turn) a = put(a, t, {}, { tired: habitOf(horse) === 'sleeper' ? Math.max(0, horse.tired - T.sleeperRest) : restedBy(horse.tired) });
   }
   return { armoury: a, news };

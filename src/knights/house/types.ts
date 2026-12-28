@@ -100,8 +100,10 @@ export interface HouseState {
   renown: number;
   /** From 1. */
   season: number;
-  /** 1 to 12, within the season. */
+  /** From 1, within the season. How many there are is in time.ts. */
   week: number;
+  /** How many of its seasons were short ones, from the first. One, unless it was founded before there was a tour. */
+  short: number;
   knights: readonly HouseKnight[];
   /** Hurt knights, and the first turn each is fit again. */
   hurt: Readonly<Record<string, number>>;
