@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101321">
+<title>Bram vs Torra · Knights of Brackenford</title>
+<style>
+@font-face{font-family:Jersey;src:url(jersey-10.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff1d5;--gold:#ffcd75;--edge:#645469;--ink:#101321;--panel:#222439}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:
+ radial-gradient(ellipse at 20% 40%,#4824337a,transparent 60%),
+ radial-gradient(ellipse at 85% 30%,#13354b94,transparent 64%),var(--ink);
+ color:var(--cream);font:normal 24px/1 Jersey,system-ui}
+main{--gap:clamp(12px,1.7vw,28px);--head:clamp(56px,9svh,96px);--track:48px;--card:80px;
+ --bottom:max(10px,env(safe-area-inset-bottom));
+ --target:48px;
+ width:min(97vw,860px);
+ padding:10px max(6px,env(safe-area-inset-right)) var(--bottom) max(6px,env(safe-area-inset-left));
+ display:grid;align-items:center;gap:var(--gap)}
+section{min-width:0}
+h1{margin:0;height:var(--head);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+ font:normal clamp(30px,5.5svh,58px)/.86 Jersey,system-ui;letter-spacing:.02em;text-shadow:0 3px #0b0918}
+h1 strong{font:bold .66em/1 Jersey;color:var(--gold);margin:0 .6em}
+.fighter{position:relative;display:flex;align-items:center;gap:.25em}
+.fighter:after{content:"";height:4px;flex:1;background:var(--house);box-shadow:0 3px #070911;border-block:1px solid #ffffff38}
+#hero{flex-direction:row-reverse}
+.fighter img{display:block;width:var(--head);height:var(--head);image-rendering:pixelated}
+#rival img{transform:scaleX(-1)}
+button,input,a{cursor:pointer;touch-action:manipulation}
+button,a{text-decoration:none;font:inherit;color:inherit;border:1px solid var(--edge);border-radius:5px;background:var(--panel);
+ min-width:0;min-height:var(--target);display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;
+ box-shadow:inset 0 -3px #0003,inset 0 1px #ffffff0a}
+button:focus-visible,button:hover,a:focus-visible,a:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+button:active,a:active{transform:translateY(1px)}
+button[aria-pressed=true]{color:var(--gold);border-color:#b28752;background:#392c31}
+#scene{display:block;width:100%;padding:0;border:2px solid #c99350;overflow:hidden;
+ border-radius:2px;box-shadow:0 0 0 3px #090812,0 8px 28px #05020f66;transform:none}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+#timeline{display:flex;align-items:center;gap:12px;height:var(--track);padding-top:5px}
+time{font:600 12px/1 ui-monospace,monospace;letter-spacing:-.03em;color:#c7c6d9}
+#stamp{color:var(--gold)}
+#track{position:relative;flex:1}
+#clock{appearance:none;-webkit-appearance:none;position:relative;z-index:1;width:100%;display:block;
+ background:none;min-width:0;margin:0;height:calc(var(--track) - 5px)}
+#clock::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--cream);width:14px;height:20px;
+ border:2px solid var(--ink);border-radius:3px}
+#clock::-moz-range-thumb{background:var(--cream);width:10px;height:16px;border:2px solid var(--ink);border-radius:3px}
+#bar{position:absolute;top:calc(50% - 2px);left:7px;right:7px;height:4px;background:linear-gradient(to right,var(--gold) var(--pct),#595770 var(--pct))}
+#bar i{position:absolute;width:7px;height:7px;background:var(--gold);transform:translate(-50%,-1.5px) rotate(45deg)}
+aside{display:grid;gap:12px;min-width:0}
+.row,#cues{display:grid;gap:8px}
+.row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#controls{grid-template-columns:1.65fr repeat(3,minmax(0,1fr))}
+#speed{grid-template-columns:repeat(3,minmax(0,1fr))}
+svg{width:18px;height:18px;fill:currentColor;flex:none}
+#roster [aria-current=true],#play{background:var(--gold);border-color:#ffe5ae;color:#351f1d;box-shadow:inset 0 -4px #b16a38,inset 0 1px #ffefd0}
+#cues{margin-block:5px}
+#cues:before{content:"Freeze on";color:#b5b1c7;font:700 12px/1.3 system-ui;text-transform:uppercase;letter-spacing:.14em}
+#cues button{justify-content:flex-start;padding-inline:14px;gap:12px;background:#13172680;border-color:#45415a;
+ color:#dcd9e8;box-shadow:none;white-space:nowrap}
+#cues button:before{content:"";width:6px;height:6px;transform:rotate(45deg);border:2px solid #85798b}
+#cues time{margin-left:auto}
+#cues [aria-current=true],#cues button:hover{background:#392c31;color:var(--gold);border-color:#b28752}
+#cues [aria-current=true]:before{background:var(--gold);border-color:var(--gold)}
+#cues [aria-current=true] time{color:inherit}
+#sound-on,#tone[aria-pressed=true] #sound-off{display:none}
+#tone[aria-pressed=true] #sound-on{display:block}
+#roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#roster a{flex-direction:column;gap:0;padding:0 0 4px;height:var(--card);min-height:0;font-size:clamp(17px,2.5vw,24px)}
+#roster img{width:calc(var(--card) - 30px);max-width:100%;image-rendering:pixelated}
+#melee,#recruit{color:var(--gold)}
+#melee{background:none;box-shadow:none}
+#recruit svg{width:22px;height:22px}
+#seed{display:block;color:#dfd4cc;font:11px/1.1 ui-monospace,monospace}
+@media(orientation:landscape){
+ main{--rail:clamp(196px,22vw,275px);
+  --scene:calc((100svh - var(--head) - var(--track) - var(--card) - var(--bottom) - 14px) * 2);
+  width:min(99vw,calc(var(--scene) + var(--rail) + var(--gap) +
+   max(6px,env(safe-area-inset-left)) + max(6px,env(safe-area-inset-right))),1510px);
+  grid-template-columns:minmax(0,1fr) var(--rail);min-width:0}
+ aside{gap:clamp(6px,1.5svh,18px)}
+ #cues{gap:clamp(5px,1.25svh,12px)}
+ #cues button{min-height:clamp(48px,7.5svh,64px)}
+}
+@media(orientation:landscape) and (max-height:640px){
+ main{--head:clamp(36px,10.5svh,60px);--track:32px;--card:clamp(44px,14svh,72px);--gap:12px;
+  --rail:clamp(178px,24vw,220px);--bottom:max(5px,env(safe-area-inset-bottom));
+  --target:clamp(26px,calc((100svh - var(--bottom) - 45px) / 10),48px);padding-top:5px}
+ body{font-size:clamp(18px,5.2svh,22px)}
+ button,a{padding-block:1px}
+ .row,#cues,aside,#roster{gap:4px}
+ #cues{margin:1px 0}
+ #cues:before{display:none}
+ #cues button{min-height:var(--target);padding-inline:10px;gap:9px}
+ #roster a{font-size:clamp(16px,4.6svh,21px);padding-bottom:2px}
+ #roster img{width:calc(var(--card) - 23px)}
+ #recruit{padding:0}
+ #seed{font-size:10px}
+ h1{font-size:clamp(25px,8svh,38px)}
+}
+@media(orientation:portrait){
+ main{--gap:8px;--card:70px;--head:clamp(46px,14vw,78px);--track:40px;
+  padding-top:max(6px,env(safe-area-inset-top));grid-template-columns:minmax(0,1fr)}
+ h1{font-size:clamp(26px,7.7vw,54px)}
+ .fighter{gap:2px}
+ h1 strong{margin-inline:.35em}
+ aside,.row,#cues{gap:6px}
+ #cues{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}
+ #cues:before,#cues button:before{display:none}
+ #cues button{padding-inline:0;justify-content:center;flex-direction:column;gap:2px}
+ #cues time{margin:0;font-size:10px}
+}
+@media(orientation:portrait) and (max-width:660px){
+ #roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #roster a{padding:0;font-size:20px}
+}
+@media(orientation:landscape) and (max-width:660px){
+ #roster{gap:2px}
+ #roster a{font-size:clamp(13px,2.5vw,16px)}
+ h1{font-size:22px}
+ h1 strong{margin-inline:.25em}
+}
+@media(orientation:portrait) and (max-height:810px){
+ main{--target:42px;--track:34px;--card:56px;--gap:6px}
+ body{font-size:21px}
+ #roster img{width:33px}
+ #roster a{padding:0;font-size:19px}
+ #cues time{display:none}
+}
+@media(orientation:portrait) and (max-height:720px){
+ main{--target:36px;--card:44px;--head:39px;--track:30px;--gap:4px}
+ #recruit{padding-block:0}
+ #roster img{width:25px}
+ #roster a{font-size:17px}
+ .row,#cues,aside{gap:4px}
+}
+@media(orientation:portrait) and (min-aspect-ratio:3/5) and (max-height:940px){
+ main{width:min(97vw,calc(200svh - 460px))}
+ h1{font-size:min(6vw,38px)}
+ #roster{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #roster a{font-size:clamp(14px,3vw,20px)}
+ aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #controls,#cues{grid-column:1 / -1}
+ #speed{grid-row:3}
+ #recruit{padding:0}
+}
+@media(orientation:landscape) and (max-height:350px){
+ main{--target:26px}
+ #recruit{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<section aria-label="The duel">
+<h1 aria-live="polite" aria-atomic="true"><span class="fighter" id="hero"></span> <strong>VS</strong> <span class="fighter" id="rival"></span></h1>
+<button id="scene" aria-label="Pause duel" aria-describedby="duel"><canvas id="duel" width="320" height="160" role="img"></canvas></button>
+<div id="timeline"><time id="stamp">0.00</time><div id="track"><div id="bar"></div>
+<input type="range" min="0" value="0" id="clock" aria-label="Scrub the duel">
+</div><time id="duration"></time></div>
+<nav id="roster" aria-label="Choose a knight"></nav>
+</section>
+<aside aria-label="Playback and practice">
+<div class="row" id="controls">
+<button id="play">Pause</button>
+<button id="restart" aria-label="Replay" title="Replay"><svg viewBox="0 0 18 18"><path d="M2 1v6h6L5.5 4.5A6 6 0 1 1 3 10H1a8 8 0 1 0 3-7Z"/></svg></button>
+<button id="prev" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 18 18"><path d="M2 3h2v12H2zm3 6 10-6v12z"/></svg></button>
+<button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 18 18"><path d="M14 3h2v12h-2zM13 9 3 3v12z"/></svg></button>
+</div>
+<div class="row" id="speed" role="group" aria-label="Playback speed">
+<button data-speed=".25" aria-pressed="false">¼×</button>
+<button data-speed=".5" aria-pressed="false">½×</button>
+<button data-speed="1" aria-pressed="true">1×</button>
+</div>
+<nav id="cues" aria-label="Freeze on a beat"></nav>
+<div class="row">
+<button id="loop" aria-pressed="true"><svg viewBox="0 0 18 18"><path d="M1 4h11V1l5 4-5 4V6H3v4H1zm16 10H6v3l-5-4 5-4v3h9V8h2z"/></svg>Loop</button>
+<button id="tone" aria-pressed="false"><svg viewBox="0 0 18 18"><path d="M1 6h4L10 2v14l-5-4H1z"/><g fill="none" stroke="currentColor" stroke-width="2"><path id="sound-off" d="M12 6l5 6m-5 0 5-6"/><path id="sound-on" d="M12 5q4 4 0 8m2-10q6 6 0 12"/></g></svg>Sound</button>
+</div>
+<button id="recruit"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(14 12 12)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/></g></svg>
+<span><span id="roll">Random recruit</span><small id="seed"></small></span></button>
+<a id="melee">Play melee <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 8h12l-5-5 2-1 7 7-7 7-2-1 5-5H1z"/></svg></a>
+</aside>
+</main>
+<script src="duel.js"></script>
+</body>
+</html>
