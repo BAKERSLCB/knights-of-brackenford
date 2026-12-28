@@ -6,7 +6,7 @@ export const POPINJAY_CSS = `
 .pj-stage { position: absolute; inset: 0; } .pj-stage canvas { display: block; width: 100%; height: 100%; }
 .pj-top { position: relative; display: flex; align-items: stretch; gap: 6px; padding: calc(4px + env(safe-area-inset-top, 0px)) var(--kn-side-r) 4px var(--kn-side-l); background: var(--kn-ink); }
 .pj-top a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
-.pj-plates { container-type: inline-size; flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pj-plates { container-type: inline-size; flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pj-plate { min-width: 0; height: 48px; display: flex; align-items: center; gap: 5px; padding: 0 4px 0 9px; border-radius: 6px; overflow: hidden; background: var(--kn-panel); box-shadow: inset 5px 0 0 var(--cloth), inset 7px 0 0 var(--trim); border: 2px solid transparent; }
 .pj-plate.is-mine { border-color: var(--kn-gold); } .pj-plate.is-now { background: var(--kn-raised); }
 .pj-plate.is-winner { background: var(--kn-gold); color: var(--kn-onGold); }
@@ -37,9 +37,9 @@ export const POPINJAY_CSS = `
 @container (max-width: 680px) { .pj-face { display: none; } }
 @media (max-width: 760px) { .pj .pj-caller { max-width: 58vw; } }
 @media (max-width: 760px) and (orientation: landscape) { .pj-dock { min-height: 92px; } .pj .pj-stand { min-height: 54px; } }
-/* Upright: two rows of three archers, and the caller under the tags. */
+/* Upright: two rows of archers, and the caller under the tags. */
 @media (orientation: portrait) {
-  .pj-top { flex-wrap: wrap; } .pj-plates { flex: 1 0 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); order: 1; }
+  .pj-top { flex-wrap: wrap; } .pj-plates { flex: 1 0 100%; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); order: 1; }
   .pj-line { grid-template-columns: 1fr 1fr; } .pj .pj-caller { grid-column: 1 / -1; grid-row: 1; max-width: none; justify-self: stretch; border-radius: 0; margin: 0 calc(var(--kn-side-r) * -1) 0 calc(var(--kn-side-l) * -1); } .pj-tag:last-child { grid-column: 2; }
   .pj-dock { min-height: 172px; } .pj .pj-stand { padding: 4px; } .pj .pj-stand .kn-label { font-size: var(--kn-text-name); }
   .pj-after { flex-direction: column; align-items: stretch; }

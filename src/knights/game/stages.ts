@@ -5,7 +5,8 @@ import { ordinal } from '../../utils/ordinal';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
 import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
 import { housePoints, numbersOf, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
-import { nextUp, seasonTable, stageNow, tableAt } from './tour';
+import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
+import { isOpen } from './opening';
 import { ridersNow } from './competitions';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -36,6 +37,16 @@ export function setOff(game: Game, how: Trip['how'], cargo: readonly CargoId[] =
   if (!paid.ok) return paid;
   // A jouster alone has the jousting kit on, and nothing else.
   return { ok: true, game: { ...game, house: paid.house, stages: { ...game.stages, trip: { stage: stop.id, how, cargo: how === 'wagon' ? [...new Set(cargo)] : how === 'alone' ? ['joust'] : [] } } } };
+}
+
+/** Set off, and get as far as the first thing you could be in: a jouster on their own waits for the joust, and nobody waits for a house that stayed at home. */
+export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): Done {
+  const off = setOff(game, how, cargo);
+  if (!off.ok) return off;
+  if (how === 'home') return { ok: true, game: holdTheRest(off.game) };
+  let g = off.game;
+  if (how === 'alone') for (let o = nextUp(g); o && kitFor(o) !== 'joust'; o = nextUp(g)) g = sitOut(g);
+  return { ok: true, game: g };
 }
 
 /** The next event goes ahead with nobody of yours in it. */
@@ -107,5 +118,7 @@ export const stages: System<Game, 'stages'> = {
     // After the competitions' own step, which finishes anything you walked out of.
     { id: 'stages', when: 'competitions', run: holdTheRest },
   ],
+  screens: [{ id: 'stage', label: 'The tour', place: 'inside', load: () => import('../ui/screens/stage'),
+    notice: (game) => { const stop = stageNow(game); return stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } }],
   morning: (game) => ({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
 };

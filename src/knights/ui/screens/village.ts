@@ -240,7 +240,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     }
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
     const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
-    const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
+    const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
     if (now !== noticed) {
       noticed = now; notice.hidden = !offers.length && !calls.length;
       notice.replaceChildren(...calls.map((c) => button(c.text, () => desk.go(c.id)).node), ...(offers.length ? [el('h3', { text: running ? 'Waiting for you' : 'On this week' })] : []), ...offers.map((o) => button(textOf(o).title, () => (running ? desk.go('contest') : desk.go('entry', o.id))).node));

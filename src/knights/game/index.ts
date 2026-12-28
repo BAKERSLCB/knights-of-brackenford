@@ -21,7 +21,7 @@ export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost,
 export * from './game';
 export { eventsToHold, holdTourney, sendInvitations, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
-export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
+export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
 export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';
 export { answerLiege, decreeNow, mustAnswer } from './liege';

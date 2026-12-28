@@ -28,6 +28,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     grand: { on: ['grand'], head: '{name} wins the Grand Tourney', under: 'Three goats renamed by teatime. More expected.' },
     grandAgain: { on: ['grand'], head: 'Best in the land, and from here', under: '{name} won the Grand Tourney. The Crier always said so, and has burnt the back issues.' },
     quarterday: { on: ['quarterday'], head: '{name} takes Quarter-Day cup', under: 'It holds four pints. This was checked at once.' },
+    lists: { on: ['lists'], head: '{name} wins the joust', under: 'Eight champions went in. Seven came out with excuses.' },
     novices: { on: ['novices'], head: 'Beginner wins thing', under: '{name} lifted the Squeaky Boots Cup. Parents asked to come down off the rope.' },
     heavies: { on: ['heavies'], head: 'Large knight remains on horse', under: '{name} won the Immovable Cup. The horse has asked not to be named.' },
     pigfair: { on: ['pigfair'], head: '{name} triumphs in pig field', under: 'Winner praised from a distance.' },

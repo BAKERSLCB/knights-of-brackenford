@@ -37,6 +37,13 @@ export const newStages = (season: number): StagesState => ({ season, trip: null,
 
 export const spaceFor = (cargo: readonly CargoId[]): number => cargo.reduce((n, c) => n + T.spaces[c], 0);
 
+/** What most people would take to a stage with these on: the kits, and then whoever is useful, while there is room. */
+export function packFor(kits: ReadonlySet<CargoId>): CargoId[] {
+  const out: CargoId[] = [];
+  for (const c of [...CARGO_IDS.filter((id) => kits.has(id)), ...T.next]) if (!out.includes(c) && spaceFor([...out, c]) <= T.wagon) out.push(c);
+  return out;
+}
+
 /** Points at one stage, by house. */
 export function totals({ events }: Pick<StageResult, 'events'>): Record<string, number> {
   const out: Record<string, number> = {};

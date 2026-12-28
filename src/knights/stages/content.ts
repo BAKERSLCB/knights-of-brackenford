@@ -29,4 +29,29 @@ export const STAGE_WORDS = {
   champion: (points: number) => `The season is yours, with ${points} points. There is a cup, a song, and somebody has already dropped the cup.`,
   season: (winner: string, points: number, yours: string) => `${winner} won the season with ${points} points. Your house was ${yours}.`,
   prize: 'The season’s prize',
+  // ── The page ──
+  best_: (n: number) => (n === 1 ? 'best at one stage' : `best at ${n} stages`), next: 'Next',
+  final: {
+    houses: (won: string, lost: string, up: number) => `${won} beat ${lost} in the final, with ${up} still standing.`,
+    joust: (won: string, lost: string, a: number, b: number) => `${won} beat ${lost} in the final, ${a} to ${b}.`,
+    fell: (won: string, lost: string) => `${won} put ${lost} on the grass in the final.`,
+    walkover: (won: string, lost: string) => `${won} won the final by turning up. ${lost} had no horse left.`,
+    ranked: (won: string, second: string) => `${won} won it, and ${second} came second.`, won: (who: string) => `${who} won it.`,
+  },
+  page: {
+    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', home: 'Home',
+    pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
+    double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
+    twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',
+    unbooked: 'Nobody has sent the invitations, so there will be no gate money. They are coming anyway.',
+  },
+  ways: {
+    wagon: { label: 'Take the wagon', pitch: 'Everybody comes. What isn’t on the wagon stays at home.' },
+    alone: { label: 'Send one jouster', pitch: 'One knight, one horse, and only the joust. Everybody else has the week at home.' },
+    home: { label: 'Stay at home', pitch: 'No points, and nobody minds. The others hold it without you.' },
+  },
+  week: {
+    title: 'A week at home', next: (n: number, place: string) => `${place} is ${n === 1 ? 'next week' : `in ${n} weeks`}.`, none: 'That was the last of the tour.', secret: 'and something nobody will talk about',
+    drill: 'Who trains hard?', drillPitch: 'They learn much faster, and they get tired instead of rested. Everybody else puts their feet up.', on: 'Training hard', off: 'Resting', quests: 'The quest board', calendar: 'The calendar',
+  },
 } as const;

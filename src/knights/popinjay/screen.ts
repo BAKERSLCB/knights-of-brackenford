@@ -73,7 +73,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
   let game = o.game, settled = game.shots.some((s) => s.archer === me) ? game.shots.length : 0, film: Film | null = null, t = 0;
   let phase: PopinjayPhase = 'call', speed: Speed = o.speed ?? 1, last = performance.now(), raf = 0, closed = false, wantsSize = true, said = '';
 
-  // ── Top: six plates in the order they shoot ──────────────────────────────
+  // ── Top: a plate each in the order they shoot ──────────────────────────────
   // The stage and the plates share this screen's copy, never the caller's cast.
   const figures = { ...o.figures };
   const plates = game.archers.map(({ id, name, house }) => {

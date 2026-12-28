@@ -7,6 +7,8 @@ export const STAGES = {
   wagon: 8,
   /** What each thing takes up. */
   spaces: { joust: 2, armour: 2, bows: 1, smith: 2, healer: 1, horse: 1, feast: 2, goods: 1 } satisfies Record<CargoId, number>,
+  /** What goes on after the kits, if nobody says otherwise. */
+  next: ['healer', 'smith', 'horse', 'goods'] as readonly CargoId[],
   /** What you can't do without. Pies need nothing but courage. */
   needs: { joust: 'joust', melee: 'armour', castle: 'armour', popinjay: 'bows', hats: 'bows' } as Readonly<Partial<Record<SportId, CargoId>>>,
   /** What a stall sells away from home, and a supper laid for seven other houses. */
