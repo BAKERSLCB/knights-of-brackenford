@@ -19,8 +19,8 @@ export interface Facts {
   others: readonly { id: string; order: Order }[];
   /** What this knight has been entered in this week. */
   rode: readonly CompetitionId[];
-  /** Whether they competed last week too. */
-  rodeLastWeek: boolean;
+  /** Whether they competed last week, or the one before: with a week at home in between, that is the last stage. */
+  rodeLast: boolean;
   /** Weeks since they last competed, or since they joined, this one included. */
   idle: number;
   /** The quest they are out on. */
@@ -82,9 +82,9 @@ const ROWS = {
   pies: { says: 'I must be home for the Pie-Off. Not nearby. Home.', rule: 'When the Great Pie-Off is on, they enter it or stay at home.',
     broken: '{name} swore to be here for the Pie-Off and was somewhere else. They can still smell the one they missed.',
     check: (f) => when(f.on.includes('pies') && !went(f, 'pies') && (f.rode.length > 0 || f.quest !== null)), likes: ['works-for-pie'] },
-  farm: { says: 'I will not ride for a goose. Or near pigs. I had a childhood.', rule: 'Never enter them in Trial by Joust or the Pig Fair Tilt.',
+  farm: { says: 'I will not ride for a goose, near a pig or on a dragon. I had a childhood.', rule: 'Never enter them in Trial by Joust, the Pig Fair Tilt or the Dragon Dash.',
     broken: '{name} swore off farm animals, and you sent them to compete among some. There are feathers, or possibly bristles, in their bed.',
-    check: (f) => when(went(f, 'goose', 'pigfair')), likes: ['geese'] },
+    check: (f) => when(went(f, 'goose', 'pigfair', 'dragons')), likes: ['geese'] },
   melee: { says: 'I do not fight on foot. That is what the horse is for.', rule: 'Never enter them in the Great Muddy Melee.',
     broken: '{name} swore never to fight on foot, and has come home with mud in places armour does not open.',
     check: (f) => when(went(f, 'melee')), likes: ['lone-wolf', 'glass-jaw'], not: ['team-player'] },
@@ -94,15 +94,15 @@ const ROWS = {
   wars: { says: 'I will fight anybody once. Wars go on and on.', rule: 'Never send them to a war.',
     broken: '{name} swore not to go to war and has written to you from one. The handwriting gets angrier towards the end.',
     check: (f) => (f.quest?.kind === 'war' ? { quest: f.quest.id } : null), likes: ['homebody', 'wobbly-knees'], not: ['old-campaigner'] },
-  rest: { says: 'One week on, one week lying down. It is medical.', rule: 'Never enter them in competitions two weeks running.',
-    broken: '{name} swore not to compete two weeks running. They have brought a note from the physician, in their own handwriting.',
-    check: (f) => when(f.rodeLastWeek && f.rode.length > 0), likes: ['heavy-sleeper', 'glass-jaw'], not: ['daredevil'] },
+  rest: { says: 'One tourney on, one tourney lying down. It is medical.', rule: 'Never enter them at two stages running.',
+    broken: '{name} swore not to compete at two stages running. They have brought a note from the physician, in their own handwriting.',
+    check: (f) => when(f.rodeLast && f.rode.length > 0), likes: ['heavy-sleeper', 'glass-jaw'], not: ['daredevil'] },
   idle: { says: 'I did not buy a lance to lean on it.', rule: `Enter them in something at least once every ${OATHS.idle} weeks.`,
     broken: `{name} was sworn a competition every ${OATHS.idle} weeks and has had none. They have been jousting the washing.`,
     check: (f) => when(f.idle >= OATHS.idle && !f.rode.length && !f.quest && !f.hurt), likes: ['daredevil', 'crowd-darling'], not: ['heavy-sleeper'] },
-  quarterday: { says: 'Every Quarter-Day, I ride. My mother comes to those.', rule: 'Enter them in every Quarter-Day Tourney, if they are fit.',
-    broken: '{name} was sworn a place in every Quarter-Day Tourney. Their mother turned up, with a banner and sandwiches for six.',
-    check: (f) => when(f.on.includes('quarterday') && !went(f, 'quarterday') && !f.hurt), likes: ['crowd-darling', 'show-off'], not: ['no-fuss'] },
+  quarterday: { says: 'Every Grand Tourney, I compete. My mother comes to those.', rule: 'Enter them in something at every Grand Tourney, if they are fit.',
+    broken: '{name} was sworn a place at every Grand Tourney. Their mother turned up, with a banner and sandwiches for six.',
+    check: (f) => when(f.on.includes('grand') && !f.rode.length && !f.hurt), likes: ['crowd-darling', 'show-off'], not: ['no-fuss'] },
   tavern: { says: 'There will be a tavern. I can wait. Not long.', rule: `A tavern in the village within ${OATHS.tavern} weeks, and from then on.`,
     broken: '{name} was sworn a tavern. There is no tavern. {name} is sitting where it ought to be, holding a mug.',
     check: (f) => when(f.weeks > OATHS.tavern && !f.buildings.includes('tavern')), standing: true, likes: ['sunny'] },

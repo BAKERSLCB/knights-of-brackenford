@@ -63,7 +63,7 @@ export function tentScreen({ tent, kits, onJob, onRide, back }: TentScreenOpts):
   const on = kits?.() ?? {}, theirs = rivalJob === 'mend' ? 'Being mended now' : rivalJob === 'rest' ? 'Being rested now' : null;
   const jobs = TENT_JOBS.filter((id) => id !== 'swap' || tent.bag).map((id): { id: TentJob; b: Button } => {
     const b = button(JOBS[id].label(tent), () => { const now = onJob(id); if (now) show(now.chosen); }, { note: JOBS[id].note(tent) });
-    b.block(pointless(id, wear, tent.bag));
+    b.block(pointless(id, wear, tent.bag, tent.noSmith));
     return { id, b };
   });
   const ride = el('div'), hint = el('span', { class: 'kn-soft kn-tent-hint', attrs: { 'aria-live': 'polite' } });

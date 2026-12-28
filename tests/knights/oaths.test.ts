@@ -51,7 +51,7 @@ describe('who asks for what', () => {
 });
 
 describe('each oath', () => {
-  const calm: Facts = { order: 'Templar', others: [{ id: 'a', order: 'Squire' }], rode: [], rodeLastWeek: false, idle: 1, quest: null, hurt: false, weeks: 2, on: [], owed: false, creatures: 0, buildings: [], obeying: false };
+  const calm: Facts = { order: 'Templar', others: [{ id: 'a', order: 'Squire' }], rode: [], rodeLast: false, idle: 1, quest: null, hurt: false, weeks: 2, on: [], owed: false, creatures: 0, buildings: [], obeying: false };
   const war = { id: 'q', kind: 'war' as const };
   const cases: Record<OathId, { breaks: Partial<Facts>[]; keeps: Partial<Facts>[] }> = {
     archers: { breaks: [{ others: [{ id: 'b', order: 'Archer' }] }], keeps: [{}] },
@@ -65,9 +65,9 @@ describe('each oath', () => {
     melee: { breaks: [{ rode: ['melee'] }], keeps: [{ on: ['melee'] }] },
     poetry: { breaks: [{ rode: ['poetry'] }], keeps: [{ on: ['poetry'] }] },
     wars: { breaks: [{ quest: war }], keeps: [{ quest: { id: 'q', kind: 'search' } }] },
-    rest: { breaks: [{ rodeLastWeek: true, rode: ['goose'] }], keeps: [{ rodeLastWeek: true }, { rode: ['goose'] }] },
+    rest: { breaks: [{ rodeLast: true, rode: ['goose'] }], keeps: [{ rodeLast: true }, { rode: ['goose'] }] },
     idle: { breaks: [{ idle: OATHS.idle }], keeps: [{ idle: OATHS.idle - 1 }, { idle: 9, rode: ['goose'] }, { idle: 9, hurt: true }, { idle: 9, quest: war }] },
-    quarterday: { breaks: [{ on: ['quarterday'] }], keeps: [{}, { on: ['quarterday'], hurt: true }, { on: ['quarterday'], rode: ['quarterday'] }] },
+    quarterday: { breaks: [{ on: ['grand'] }], keeps: [{}, { on: ['grand'], hurt: true }, { on: ['grand'], rode: ['melee'] }] },
     tavern: { breaks: [{ weeks: OATHS.tavern + 1 }], keeps: [{ weeks: OATHS.tavern }, { weeks: 30, buildings: ['tavern'] }] },
   };
   it.each(OATH_IDS)('%s is broken by what it says, and nothing else', (id) => {
