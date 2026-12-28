@@ -16,6 +16,7 @@ const GET_UP = 420, RUN = 720, GAP = 85, SETTLE = 260;
 /** From the start of a slash to the blade arriving, and from an arrow leaving to it landing. */
 const STRIKE = CLIPS.slash.hold.slice(0, 4).reduce((a, b) => a + b, 0), SLASH = CLIPS.slash.hold.reduce((a, b) => a + b, 0);
 export const FLIGHT = 380;
+const ROLL = 560;
 const LOOSE = 150, TOPPLE = 300, FLINCH = 220;
 
 export const facing = (side: Side): 1 | -1 => (side === 'left' ? 1 : -1);
@@ -69,7 +70,9 @@ export function filmFor(before: Melee, after: Melee): Film {
     return { start, at: start + (blow.kind === 'arrow' ? LOOSE + FLIGHT : STRIKE), blow, late };
   });
   const windsAt = Math.max(swingFrom, ...hits.map((x) => x.at)) + TOPPLE + 160, end = Math.max(swingFrom + 300, ...hits.map((x) => x.start + SLASH));
-  return { before, after, beat, mid, runFrom, swingFrom, hits, steps: exchanges(mid, hits), windsAt, toldAt: Math.max(swingFrom, ...hits.map((x) => x.at)) + 120, length: Math.max(end, beat.winds.length ? windsAt + GET_UP : 0) + SETTLE + (after.verdict ? 900 : 0) };
+  // The last hit can be an arrow, well after the last sword swing.
+  const settled = Math.max(0, ...hits.filter(dislodges).map((x) => x.at + ROLL));
+  return { before, after, beat, mid, runFrom, swingFrom, hits, steps: exchanges(mid, hits), windsAt, toldAt: Math.max(swingFrom, ...hits.map((x) => x.at)) + 120, length: Math.max(settled, Math.max(end, beat.winds.length ? windsAt + GET_UP : 0) + SETTLE) + (after.verdict ? 900 : 0) };
 }
 
 export interface ManAt extends Spot {
@@ -200,6 +203,24 @@ export function manAt(f: Film, i: number, t: number): ManAt {
     return { ...fighter, state: 'slash', frame: caught ? 4 : frame, jolted: fighter.jolted && !(frame === 3 || frame === 4 || caught) };
   }
   return fighter;
+}
+
+export const dislodges = (h: Hit): boolean => h.blow.landed && h.blow.floored && !h.late;
+
+export interface Launch extends Spot { at: number; floor: number }
+
+/** One fall, one flight. A fighter already down at the horn keeps the helmet on the turf. */
+export function looseHelm(k: ManAt, rest: Spot, launch: Launch | undefined, t: number) {
+  if (!k.down) return null;
+  const stop = Math.max(22 - FIELD.half, Math.min(FIELD.half - 22, rest.x - k.dir * 64));
+  const floor = rest.y + 1;
+  if (!launch || t < launch.at || t >= launch.at + ROLL) return { x: stop, y: floor - 12, floor, degrees: 450, airborne: false };
+  const ms = t - launch.at, p = ms / ROLL, travel = 1 - (1 - p) ** 2.5;
+  const x = mix(launch.x, stop, travel), ground = mix(launch.floor, floor, travel);
+  const hop = (q: number, h: number) => 4 * h * q * (1 - q);
+  const lift = ms < 330 ? mix(launch.floor - launch.y, 12, ms / 330) + hop(ms / 330, 55)
+    : 12 + (ms < 480 ? hop((ms - 330) / 150, 10) : hop((ms - 480) / 80, 3));
+  return { x, y: Math.max(FIELD.back - 65, ground - lift), floor: ground, degrees: 450 * travel, airborne: true };
 }
 
 /** A fixed start and end keep a shot in flight independent of subsequent recoil. */
