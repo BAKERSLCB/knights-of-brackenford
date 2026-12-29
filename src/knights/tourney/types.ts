@@ -89,7 +89,11 @@ export interface Offer {
   stage?: StageTerms;
   /** Met on the way to a stage, and this is which. It is on no calendar until it has been ridden. See src/knights/road/. */
   road?: string;
+  /** For a plot of land, between two houses. It is on no calendar either. See src/knights/claims/. */
+  claim?: ClaimTerms;
 }
+/** What is ridden for, and against whom. */
+export interface ClaimTerms { /** The other house, whose best rested jouster comes. */ house: HouseId; /** Whose claim it is. */ by: 'you' | 'them'; title: string; pitch: string; fee: number; prizes: readonly Prize[] }
 /** Where an event stands in the season's tour. */
 export interface StageTerms {
   /** The stage's own id, which all its events share: "s2-w4". */

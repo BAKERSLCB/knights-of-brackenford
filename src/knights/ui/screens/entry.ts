@@ -55,7 +55,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     desk.set(toMine(done.game));
     const saved = desk.saveNow();
     // The village shows them riding out, then opens it. Not to a tourney in your own yard, or when they are there already, or for anyone who asked for less motion.
-    if (saved && (offer.hosted || offer.road || isCalm() || (offer.stage && (offer.stage.no > 1 || start.stages.trip?.how === 'host')))) desk.go('contest'); else if (saved) desk.home();
+    if (saved && (offer.hosted || offer.road || offer.claim || isCalm() || (offer.stage && (offer.stage.no > 1 || start.stages.trip?.how === 'host')))) desk.go('contest'); else if (saved) desk.home();
     if (picked.includes('pip')) desk.tell('pip');
   };
   /** What everybody wears, once it's known who is going. What was chosen is kept while they go back and forth. */
@@ -106,7 +106,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const alone = shape === 'duel', rivals = [el('h2', { class: 'kh-others-title', text: alone || shape === 'house' || shape === 'bridge' || sport === 'melee' || sport === 'castle' ? 'Who are you up against?' : 'Who else is going?' }), others];
   const arrows = betterArrows(start, sport), tip = tipFor(start, offer), only = whoFor(offer), purse = el('ul', { class: 'kh-prizes' }, ...prizesFor(start, offer).map((p) => el('li', {}, el('span', { text: p.for }), el('span', { class: 'kh-pay' }, ...(p.crowns ? [crowns(p.crowns)] : []), ...(p.renown ? [`${p.renown} renown`] : [])))));
   const node = screen({
-    title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.stage ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
+    title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.claim ? 'claims' : offer.stage ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
     body: [el('div', { class: 'kh-split' },
       el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
       el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
