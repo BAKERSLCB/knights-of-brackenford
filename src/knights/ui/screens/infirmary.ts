@@ -20,7 +20,7 @@ export const INFIRMARY_CSS = `
 export function noPupils(game: Game, { pupils }: Patient): string | null {
   if (pupils.length) return null;
   if (game.house.owed > 0) return 'No lessons until wages are paid';
-  return `Nobody free rates ${DUTIES.coach.better} lower`;
+  return 'No beginner free to coach';
 }
 
 /** A button that can be the chosen one: gold, with a dot. */
@@ -63,7 +63,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     ward.replaceChildren(...(patients.length ? patients.map(bed) : [el('p', { text: 'Every bed is empty. The surgeon is alphabetising the leeches.' })]));
   }
   draw();
-  const node = screen({ title: 'The infirmary', back: { name: 'Back to the village', go: () => desk.home() }, status: [count],
+  const node = screen({ title: 'The infirmary', status: [count],
     body: [style, el('p', { text: 'One gentle job each, paid when the week ends. It won’t keep anybody in bed longer.' }), ward] });
   return { node, changed: draw };
 }

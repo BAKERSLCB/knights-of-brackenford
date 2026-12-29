@@ -14,7 +14,7 @@ export interface PopinjaySetup { seed: number; archers: readonly Archer[] }
 /** The order they take their turns in is drawn from the seed, so entering first is no help. */
 export function startPopinjay({ seed, archers }: PopinjaySetup): Popinjay {
   if (!Number.isInteger(seed)) throw new Error('The Popinjay needs a whole-number seed');
-  if (archers.length !== T.archers) throw new Error(`The Popinjay needs ${T.archers} archers`);
+  if (!T.archers.includes(archers.length)) throw new Error(`The Popinjay needs ${T.archers.join(' or ')} archers`);
   if (new Set(archers.map((a) => a.id)).size < archers.length) throw new Error('An archer can only enter once');
   return { seed: seed >>> 0, archers: branch(seed, 'turns').shuffle(archers), shots: [], verdict: null };
 }
@@ -26,11 +26,11 @@ export const feathersLeft = (p: Popinjay): number => T.feathers - p.shots.reduce
 /** The arrow about to be shot, or null once it is over. */
 export function nextTurn(p: Popinjay): Turn | null {
   if (p.verdict) return null;
-  const at = p.shots.length, archer = p.archers[at % T.archers]!, left = feathersLeft(p), pressure = isPressure(left);
+  const at = p.shots.length, archer = p.archers[at % p.archers.length]!, left = feathersLeft(p), pressure = isPressure(left);
   const wind = Number(weighted(branch(p.seed, `wind ${at}`), Object.fromEntries(T.wind.map((often, force) => [force, often]))));
   const chance = (stand: Stand): number => hitChance(archer.stats, stand, wind, pressure);
   const field = p.archers.reduce((n, a) => n + marksmanship(a.stats), 0) / p.archers.length;
-  return { archer, number: Math.floor(at / T.archers) + 1, left, wind, field, pressure, chances: { near: chance('near'), middle: chance('middle'), far: chance('far') } };
+  return { archer, number: Math.floor(at / p.archers.length) + 1, of: p.archers.length, left, wind, field, pressure, chances: { near: chance('near'), middle: chance('middle'), far: chance('far') } };
 }
 
 /** Shoot one arrow. Without a stand, the archer whose turn it is chooses for themselves. */
@@ -65,7 +65,7 @@ function reasonsFor({ name, stats }: Archer, stand: Stand, wind: number, pressur
 
 function judge(p: Popinjay, last: Archer): Verdict | null {
   const down = feathersLeft(p) === 0;
-  if (!down && p.shots.length < T.archers * T.turns) return null;
+  if (!down && p.shots.length < p.archers.length * T.turns) return null;
   // Behind the winner: most feathers, then whoever took their first one sooner, then the draw.
   const first = (id: string): number => { const i = p.shots.findIndex((s) => s.archer === id && s.hit); return i < 0 ? Infinity : i; };
   const row = p.archers.map(({ id }) => ({ id, won: down && id === last.id ? 1 : 0, took: feathersTaken(p, id), first: first(id) }));

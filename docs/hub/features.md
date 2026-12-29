@@ -71,6 +71,11 @@ What's in the game, with the PR that added each.
 
 ## Recently added
 
+- **Knights of Brackenford · 27 December 2026.** All eight knights and generated recruits can lose a weapon arm, pick up their own weapon and [fight on in the melee](../knights/melee.md#fighting-on).
+- **Knights of Brackenford · 27 December 2026.** Melee knockdowns can send helmets tumbling across the turf, as in the joust. [How it plays](../knights/melee.md)
+
+- **Knights of Brackenford · 27 December 2026.** The cast and generated recruits lift and turn their shoulders with their arms. See the [illustrated character guide](../knights/character-design.md#movement) and [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254).
+
 - **Call Posts charge.** A prop with Wrecking Ball II or III brings a special into the match. With the ball near the posts, the COACH tray shows his face in a Specials row: tap it and the short ball goes to him at the next play-the-ball, once a half. Leave it and he calls it himself late in the half. Rivals' props call theirs too. Whenever one fires his card slides in from the side with one of Mick's lines, and the tag over COACH says how it went. [#1580](https://github.com/ch-leon/nrl-sim/issues/1580)
 
 - **The board wants.** The top of SEASON ▸ Ladder lists every board goal from round 1, each On track, At risk or Off track; tap one to see where you stand ("You're 11th on 14 pts; 8th has 20. 4 rounds left."). Board patience, Card Week strikes and, in Roguelite, the academy goal sit in the same block. The same block is Staff & Board's Board segment once it opens at round 4, and the Staff & Board tile now names the worst goal ("Top 4 · at risk") instead of board patience. [#1379](https://github.com/ch-leon/nrl-sim/issues/1379)

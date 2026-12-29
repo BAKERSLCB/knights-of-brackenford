@@ -3,7 +3,7 @@ import type { Competition } from '../tourney';
 import type { News } from '../quests';
 
 /** One line of the house's week, as src/knights/house writes them. Only the parts the Crier reads. */
-export interface WeekLine { what: string; text: string; crowns?: number; renown?: number; knightId?: string; weeks?: number }
+export interface WeekLine { what: string; text: string; crowns?: number; renown?: number; knightId?: string; weeks?: number; at?: string }
 interface Change { from: number; to: number }
 
 /** The parts of the house the Crier reads. A whole `HouseState` fits as it is. */
@@ -24,13 +24,15 @@ export interface CrierWeek {
   competitions?: readonly Competition[];
   /** `quests.news` after `endWeek()`. */
   quests?: readonly News[];
+  /** What the other houses have been up to, a line or two, already written. */
+  elsewhere?: readonly string[];
   /** Earlier editions, oldest first, so the paper doesn't repeat itself. The last few are enough. */
   back?: readonly Edition[];
 }
 
 export const STORY_KINDS = [
   'win', 'houseWin', 'fall', 'runnerUp', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
-  'questWon', 'questLost', 'unpaid', 'joined', 'left', 'raise', 'fit', 'quiet',
+  'horse', 'questWon', 'questLost', 'unpaid', 'feast', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'quiet',
 ] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 
@@ -56,6 +58,8 @@ export interface Edition {
   lead: Story;
   /** Smaller stories, best first. Often none. */
   others: readonly Story[];
+  /** "Comings and goings": what the rival houses did. Missing when they did nothing worth printing. */
+  elsewhere?: readonly string[];
   /** What the week did to the purse and the name of the house. */
   crowns: Change;
   renown: Change;

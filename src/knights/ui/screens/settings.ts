@@ -16,7 +16,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   const tells = picker('Reading a rival', TELLS, (id) => { changeSettings({ tellWords: id === 'words' }); show(); });
   show();
   return { node: screen({
-    title: 'Settings', back: { name: 'Back to the village', go: () => desk.home() },
+    title: 'Settings',
     body: [el('h2', { text: 'Sound' }), sound.node, el('h2', { class: 'kh-gap', text: 'Text size' }), sizes.node,
       el('h2', { class: 'kh-gap', text: 'Reading a rival' }), tells.node, el('p', { class: 'kn-soft', text: 'Before a joust, your rival gives something away. Spot it yourself, or have it called out.' }),
       el('p', { class: 'kn-soft kh-gap', text: 'The house saves itself after everything you do.' })],

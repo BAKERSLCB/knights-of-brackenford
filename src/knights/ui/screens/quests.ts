@@ -1,13 +1,16 @@
 // src/knights/ui/screens/quests.ts — the quest board: who is home and what they brought, what is on offer
 // and who should go, and who is still out there. One list on the left, the chosen one on the right.
-import { postcardAlt, postcardArt, sceneFor, type Ending } from '../../../art/knights/quests';
-import { toCanvas } from '../../../labs/knights/canvas';
+import { postcardAlt, sceneFor, type Ending } from '../../../art/knights/quests';
+import { showPostcard } from '../showPostcard';
 import { el, hintScroll } from '../../../ui/dom';
-import { candidates, homeThisWeek, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, sendParty, whyNotSend, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
+import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
 import { bondReasons, bondText } from '../../bonds';
-import { knightIn, whereabouts, type HouseKnight } from '../../house';
+import { theFind, type Thing } from '../../armoury';
+import { knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
 import { afterBaths, type Keep } from '../../keep';
 import { KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
+import { questPostcard } from '../../postcard';
+import { questFigures } from '../../postcard/moments';
 import { crowns, face } from '../faces';
 import { button, screen, toned } from '../parts';
 import { percent, plural } from '../words';
@@ -34,7 +37,8 @@ export const QUESTS_CSS = `
 .kn .qs-tale { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; align-items: start; } .kn .qs-tale > div { display: grid; gap: 8px; }
 .kn .qs-letter { display: grid; gap: 6px; } .kn .qs-letter small { color: var(--kn-soft); }
 .kn .qs-spoils { display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 600; }
-@media (max-width: 700px) { .kn .qs { grid-template-columns: minmax(0, 1fr); height: auto; } .kn .qs-list, .kn .qs-one { overflow: visible; } .kn .qs-tale { grid-template-columns: minmax(0, 1fr); } }
+@container kn-page (max-width: 740px) { .kn .qs-tale { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); } }
+@container kn-page (max-width: 700px) { .kn .qs { grid-template-columns: minmax(0, 1fr); height: auto; } .kn .qs-list, .kn .qs-one { overflow: visible; } .kn .qs-tale { grid-template-columns: minmax(0, 1fr); } }
 `;
 const STYLE_ID = 'kn-quest-styles';
 /** What scrolls: the two columns, or the whole body on a narrow phone, where one is under the other. */
@@ -42,16 +46,19 @@ const SCROLLERS = ['.kn-body', '.qs-list', '.qs-one'] as const;
 
 const FITS: Readonly<Record<Fit, string>> = { ideal: 'Ideal', good: 'Good', fair: 'Fair', poor: 'Poor' };
 const weeks = (n: number): string => plural(n, 'week');
-export function rewardWords(r: RewardItem): string {
+/** What it pays, in words. With `copy`, you have that find already, and this is what comes instead. */
+export function rewardWords(r: RewardItem, copy: number | null = null): string {
   switch (r.kind) {
     case 'coins': return `${r.amount} crowns`;
     case 'renown': return `${r.amount} renown`;
-    case 'land': return r.amount === 1 ? '1 field' : `${r.amount} fields`;
+    case 'land': return r.amount === 1 ? '1 plot of land' : `${r.amount} plots of land`;
     case 'knight': return r.amount === 1 ? 'a new knight' : `${r.amount} new knights`;
-    case 'gear': return r.gear.name;
+    case 'gear': return copy === null ? r.gear.name : `${copy} more crowns, because you already have ${r.gear.name}`;
     case 'patron': return `a patron: ${r.patron}`;
   }
 }
+/** The same for what is still to come. */
+const paysWords = (game: Game, pays: readonly RewardItem[]): string => pays.map((r) => rewardWords(r, r.kind === 'gear' ? alreadyHas(game, r.gear) : null)).join(', ');
 const partyWords = ([fewest, most]: readonly [number, number]): string => (fewest === most ? (most === 1 ? '1 knight' : `${most} knights`) : `${fewest} to ${most} knights`);
 
 type Pick = { what: 'home'; news: Homecoming } | { what: 'offer'; offer: Offer } | { what: 'out'; trip: Expedition };
@@ -77,21 +84,23 @@ export const questList = (game: Game): Pick[] => [
 
 export function open(desk: Desk<Game>, about?: string): OpenScreen {
   if (!document.getElementById(STYLE_ID)) document.head.append(el('style', { text: QUESTS_CSS, attrs: { id: STYLE_ID } }));
-  const node = el('div', { attrs: { style: 'display:contents' } }), painted = new Map<string, HTMLCanvasElement>();
+  const node = el('div', { attrs: { style: 'display:contents' } });
+  let picture: ReturnType<typeof showPostcard> | undefined, pictureKey = '';
   let sure = false, chosen = about ?? null, party: string[] = [], lastTapped: string | null = null, unhint: (() => void)[] = [];
 
-  /** Kept while the screen is up, so tapping about doesn't paint it again. */
+  // Keep just the current card across redraws. A different party must get a fresh picture.
   function postcard(game: Game, id: QuestId, ending: Ending, who: readonly { id: string; name: string }[]): HTMLElement {
-    const key = `${id}/${ending}`, scene = sceneFor({ id, kind: questDef(id).kind });
-    let canvas = painted.get(key);
-    if (!canvas) {
-      // Somebody who has left the house since isn't there to be painted, but the picture still names them.
-      const there = who.map((k) => knightIn(game.house, k.id)).filter((k): k is HouseKnight => k !== undefined);
-      canvas = toCanvas(postcardArt({ scene, ending, house: game.house.colours, who: there }));
-      canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', postcardAlt(scene, ending, nameList(who.map((k) => k.name))));
-      painted.set(key, canvas);
+    const scene = sceneFor({ id, kind: questDef(id).kind });
+    const card = { scene, ending, house: game.house.colours, who: questFigures(game, who, ending) };
+    // Someone who has left is still named in the caption.
+    const alt = postcardAlt(scene, ending, nameList(who.map((k) => k.name)));
+    const key = JSON.stringify([card, alt]);
+    if (!picture || pictureKey !== key) {
+      picture?.stop();
+      picture = showPostcard(card, alt);
+      pictureKey = key;
     }
-    return el('div', { class: 'qs-card' }, canvas);
+    return el('div', { class: 'qs-card' }, picture.canvas);
   }
 
   function choose(key: string): void { chosen = key; party = []; sure = false; lastTapped = null; draw();
@@ -155,7 +164,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     return [
       heading(offer.questId), el('p', { text: pitch }),
       ...(recall ? [el('p', { class: 'qs-recall' }, el('b', { text: 'Last time: ' }), recall)] : []),
-      facts(['Takes', `${partyWords(def.party)}, away for ${weeks(terms.away)}`], ['Pays', terms.pays.map(rewardWords).join(', ')], ['Or else', `${terms.hurt}. Nothing to show for it`]),
+      facts(['Takes', `${partyWords(def.party)}, away for ${weeks(terms.away)}`], ['Pays', paysWords(game, terms.pays)], ['Or else', `${terms.hurt}. Nothing to show for it`]),
       el('div', { class: 'qs-party', attrs: { role: 'group', 'aria-label': 'Who goes' } }, ...tiles),
     ];
   }
@@ -168,17 +177,25 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     return text ? [el('small', { text })] : [];
   }
 
+  /** Whoever in the party is Spent, who will hold it against you. Tiredness does nothing to a quest's chances, so nothing else here would say. */
+  function weary(game: Game): HTMLElement[] {
+    const who = party.filter((id) => legsIn(game, id) === 'spent').map((id) => knightIn(game.house, id)!.name);
+    return who.length ? [toned('bad', `${nameList(who)} ${who.length === 1 ? 'is' : 'are'} spent. Being sent out like this costs loyalty.`)] : [];
+  }
+
   /** Beside Send, where it is always in sight: the chance, and why the last knight you tapped suits it or doesn't. */
   function odds(game: Game, offer: Offer): HTMLElement {
     const seen = outing(game, offer.id, party), about = candidates(game, offer).find((c) => c.knight.id === lastTapped);
     return el('div', { class: 'qs-odds', attrs: { 'aria-live': 'polite' } }, el('span', { class: 'kn-big', text: seen ? percent(seen.chance) : '–' }),
       el('div', {}, el('span', { text: about ? `${about.knight.name}: ${about.reason}` : 'Pick who goes to see their chances.' }),
+        ...weary(game),
         ...company(game, offer, about?.knight),
+        ...party.flatMap((id) => { const rule = wouldBreak(game, id, { quest: offer.questId, weeks: seen?.weeksAway.length ?? questDef(offer.questId).weeks }); return rule ? [toned('bad', `Breaks your word to ${knightIn(game.house, id)!.name}: ${rule}`)] : []; }),
         ...(seen?.missesGrand ? [toned('bad', 'They would miss the Grand Tourney.')] : about ? [] : [el('small', { text: `No more than ${QUESTING.mostAway} can be away on quests at once.` })])));
   }
 
   /** What the pay comes to in crowns and renown, short enough for a button. */
-  const inShort = (pays: readonly RewardItem[]): string => pays.filter((r) => r.kind === 'coins' || r.kind === 'renown').map(rewardWords).join(', ');
+  const inShort = (pays: readonly RewardItem[]): string => pays.filter((r) => r.kind === 'coins' || r.kind === 'renown').map((r) => rewardWords(r)).join(', ');
 
   function away(game: Game, trip: Expedition): HTMLElement[] {
     const m = mail(game).find((o) => o.trip === trip), how = trip.called ? 'Called home' : trip.answer ? (trip.answer === 'push' ? 'Told to push on' : 'Told to play it safe') : null;
@@ -189,38 +206,45 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     }
     const { questId } = trip.offer, gone = game.quests.week - trip.leftWeek, all = trip.backWeek - trip.leftWeek;
     return [heading(questId), el('div', { class: 'qs-tale' }, postcard(game, questId, 'away', trip.party), el('div', {},
-      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : payFor(questId, trip.answer, trip.extraCoins).map(rewardWords).join(', ')])))];
+      facts(['Gone', nameList(trip.party.map((k) => k.name))], ['Back', `In ${weeks(trip.backWeek - game.quests.week)}${gone ? `, after ${gone} of ${all}` : ''}`], ...(trip.called ? [] : [['Chance', percent(trip.chance)] as const]), ...(how ? [['You said', how] as const] : []), ['Pays', trip.called ? 'Nothing' : paysWords(game, payFor(questId, trip.answer, trip.extraCoins))])))];
   }
 
+  /** What they brought home for the armoury this time, if it is still there. */
+  const foundOn = (game: Game, n: Homecoming): Thing | undefined => (n.success ? n.reward.flatMap((r) => (r.kind === 'gear' ? theFind(game.armoury, r.gear.find) ?? [] : [])).find((t) => t.found?.by === n.party[0]?.id && turnOf(game.house) - t.found!.turn <= 1) : undefined);
   function returned(game: Game, n: Homecoming): HTMLElement[] {
     const names = nameList(n.party.map((k) => k.name)), still = n.party.filter((k) => whereabouts(game.house, k.id).at === 'hurt');
     return [heading(n.questId), el('div', { class: 'qs-tale' }, postcard(game, n.questId, n.success ? 'won' : 'lost', n.party), el('div', {},
       el('h2', { text: n.success ? `${names} did it` : `${names} came home hurt` }), el('p', { text: n.story }),
-      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r)))) : [el('li', {}, toned('bad', still.length ? hurtWords(still.map((k) => ({ name: k.name, weeks: afterBaths(game.keep, k.hurtWeeks ?? n.hurtWeeks) }))) : 'Hurt, and mended since')), el('li', { text: 'Nothing to show for it' })])),
+      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r, r.kind === 'gear' && !foundOn(game, n) ? alreadyHas(game, r.gear) : null)))) : [el('li', {}, toned('bad', still.length ? hurtWords(still.map((k) => ({ name: k.name, weeks: afterBaths(game.keep, k.hurtWeeks ?? n.hurtWeeks) }))) : 'Hurt, and mended since')), el('li', { text: 'Nothing to show for it' })])),
       ...(n.more ? [el('p', { class: 'qs-more', text: 'You haven\'t heard the last of this.' })] : [])))];
   }
 
   function draw(focus?: string): void {
     const game = desk.game(), all = questList(game), scroll = SCROLLERS.map((s) => node.querySelector(s)?.scrollTop ?? 0);
-    const back = { name: 'Back to the village', go: () => desk.home() };
     const now = all.find((p) => keyOf(p) === chosen) ?? all[0];
     if (now && keyOf(now) !== chosen) { chosen = keyOf(now); party = []; }
+    if (!now || now.what === 'offer') { picture?.stop(); picture = undefined; }
     const one = el('article', { class: 'qs-one' }, ...(!now ? [el('p', { text: 'The board is bare. Turn the week and see who needs something.' })] : now.what === 'offer' ? offered(game, now.offer) : now.what === 'out' ? away(game, now.trip) : returned(game, now.news)));
     const left: Node[] = [], right: Node[] = [];
     if (now?.what === 'offer' && questOffer(game, now.offer.id)) {
       const go = button(party.length > 1 ? `Send ${party.length}` : 'Send', () => send(now.offer), { kind: 'main' });
       go.block(whyNotSend(game, now.offer.id, party)); right.push(go.node); left.push(odds(game, now.offer));
     }
+    if (now?.what === 'home') {
+      const find = foundOn(game, now.news);
+      if (find) left.push(button('Look at it in the armoury', () => desk.go('armoury', find.id)).node);
+      right.push(questPostcard(game, now.news));
+    }
     const m = now?.what === 'out' ? mail(game).find((o) => o.trip === now.trip) : undefined;
     if (m) {
       left.push(button(sure ? 'Sure? No prize' : 'Call them home', () => answer(m, 'home'), { kind: 'careful' }).node);
       for (const how of ['safe', 'push'] as const) right.push(button(m.letter[how], () => answer(m, how), { note: `${percent(m.after[how].chance)} for ${inShort(m.after[how].pays)}` }).node);
     }
-    node.replaceChildren(screen({ title: 'Quests', back, status: [crowns(game.house.crowns)], body: [el('div', { class: 'qs' }, list(game, all), one)], left, right }));
+    node.replaceChildren(screen({ title: 'Quests', status: [crowns(game.house.crowns)], body: [el('div', { class: 'qs' }, list(game, all), one)], left, right }));
     unhint.forEach((off) => off());
     unhint = SCROLLERS.map((s, i) => { const box = node.querySelector<HTMLElement>(s)!; box.scrollTop = scroll[i]!; return hintScroll(box); });
     if (focus) node.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }
   draw();
-  return { node, changed: () => draw(), close: () => unhint.forEach((off) => off()) };
+  return { node, changed: () => draw(), close: () => { picture?.stop(); unhint.forEach((off) => off()); } };
 }

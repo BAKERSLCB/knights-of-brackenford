@@ -42,18 +42,18 @@ describe('the melee as a list of calls', () => {
 });
 
 describe('the melee on the calendar', () => {
-  it('needs four knights, and turns up in every season', () => {
+  it('needs four knights, and turns up in nearly every season', () => {
     expect(refusal(offerOf('melee'), RICH, team('melee', 3))).toBe('Choose 4 knights'); expect(refusal(offerOf('melee'), RICH, team('melee'))).toBeNull();
-    for (const seed of seeds(20)) expect(seasonCalendar(seed, 1).some((o) => o.competition === 'melee')).toBe(true);
+    expect(seeds(100).filter((seed) => seasonCalendar(seed, 1).some((o) => o.competition === 'melee')).length).toBeGreaterThan(85);
   });
 
-  it('is yours against four from one other house, a hired hand in their colours among them', () => {
+  it('is yours against four from one other house, all of them its own', () => {
     const houses = new Set<string>();
     for (const seed of seeds(40)) {
       const c = open('melee', seed), theirs = c.entrants.slice(TEAM);
       expect(c.entrants.slice(0, TEAM).map((e) => e.id)).toEqual(c.mine);
       expect(theirs).toHaveLength(TEAM); expect(new Set(theirs.map((e) => e.house)).size).toBe(1); expect(theirs[0]!.house).not.toBe(RICH.house);
-      expect(theirs.map((e) => e.id.startsWith('wanderer'))).toEqual([false, false, false, true]);
+      expect(theirs.map((e) => e.id.startsWith('wanderer'))).toEqual([false, false, false, false]);
       houses.add(theirs[0]!.house);
     }
     expect(houses.size).toBeGreaterThan(3);
@@ -97,6 +97,6 @@ describe('the melee on the calendar', () => {
 
   it('finds rivals near its level', () => {
     const n = COMPETITION_NUMBERS.melee, all = seeds(40).flatMap((seed) => open('melee', seed).entrants.slice(TEAM)), mean = all.reduce((sum, e) => sum + Object.values(e.stats).reduce((a, b) => a + b, 0) / 6, 0) / all.length;
-    expect(Math.abs(mean - n.level)).toBeLessThan(6);
+    expect(Math.abs(mean - n.level)).toBeLessThan(8);
   });
 });

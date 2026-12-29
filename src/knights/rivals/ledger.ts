@@ -3,9 +3,11 @@
 // Every step takes a ledger and returns a new one. After a competition, call `noteCompetition` beside
 // `settle` and save both together. Before entering one, pass the rival houses through `callOut`, so that
 // A Matter of Honour is with somebody who has beaten you.
+import type { HouseId } from '../../art/knights/palette';
 import { branch } from '../people/roll';
 import { isOver, type Bout, type Competition, type RivalHouse } from '../tourney';
-import { isRival } from '../tourney/field';
+import type { HouseOf } from '../houses';
+import { isPassing } from '../tourney/field';
 import { grewLines, settledLines } from './content';
 import { RIVALS_TUNING as T } from './tuning';
 import type { FeudLevel, RivalLedger, RivalNews, RivalRecord } from './types';
@@ -28,9 +30,31 @@ export const recordOf = (ledger: RivalLedger, rivalId: string): RivalRecord => l
 export const feudOf = (ledger: RivalLedger, rivalId: string): FeudLevel => levelAt(recordOf(ledger, rivalId).heat);
 
 /** Jousts against every rider of this rival's house, all career. A house shares its riding style, so this is what teaches it. */
-export function metHouse(ledger: RivalLedger, rivalId: string): number {
-  const house = rivalId.slice(0, rivalId.lastIndexOf('-') + 1);
-  return Object.entries(ledger.rivals).reduce((n, [id, r]) => (id.startsWith(house) ? n + r.met : n), 0);
+export function metHouse(ledger: RivalLedger, rivalId: string, houseOf: HouseOf): number {
+  const house = houseOf(rivalId);
+  return house === null ? 0 : againstHouse(ledger, house, houseOf).met;
+}
+/** The jousts against somebody since they came to the house they are in, or retired from. */
+function since({ met, won, before = {} }: RivalRecord): Pick<RivalRecord, 'met' | 'won'> {
+  return Object.values(before).reduce((n, b) => ({ met: n.met - b.met, won: n.won - b.won }), { met, won });
+}
+/** Jousts against a house, and how many of them your knights won. Riders who have retired from it, or have moved since, still count for what they rode there. */
+export function againstHouse(ledger: RivalLedger, house: HouseId, houseOf: HouseOf): Pick<RivalRecord, 'met' | 'won'> {
+  const all = Object.entries(ledger.rivals).flatMap(([id, r]) => [...((houseOf(id) ?? r.retired) === house ? [since(r)] : []), ...(r.before?.[house] ? [r.before[house]] : [])]);
+  return { met: all.reduce((n, r) => n + r.met, 0), won: all.reduce((n, r) => n + r.won, 0) };
+}
+/** They have left this house for another. Their record and any feud go with them, and what you learnt of the old house stays with it. */
+export function moveRival(ledger: RivalLedger, id: string, from: HouseId): RivalLedger {
+  const r = ledger.rivals[id];
+  if (!r) return ledger;
+  const here = since(r), was = r.before?.[from];
+  return { ...ledger, rivals: { ...ledger.rivals, [id]: { ...r, before: { ...r.before, [from]: { met: here.met + (was?.met ?? 0), won: here.won + (was?.won ?? 0) } } } } };
+}
+
+/** They have ridden their last. Nobody feuds with somebody's grandmother, but what you learnt of their house you keep. */
+export function retireRival(ledger: RivalLedger, id: string, from: HouseId): RivalLedger {
+  const r = ledger.rivals[id];
+  return r ? { ...ledger, rivals: { ...ledger.rivals, [id]: { ...r, heat: 0, owed: false, retired: from } } } : ledger;
 }
 
 /** What beating them in A Matter of Honour would pay in extra renown. 0 if they owe you nothing. */
@@ -72,7 +96,7 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
   const { offer } = c, now = asOf(ledger, offer.season);
   if (offer.season < now.season || now.noted.includes(offer.id)) return { ledger, news: [], renown: 0 };
   const rivals = { ...now.rivals }, news: RivalNews[] = [];
-  const met = offer.competition === 'stranger' ? [] : c.entrants.filter(isRival);
+  const met = offer.competition === 'stranger' ? [] : c.entrants.filter((e) => !c.mine.includes(e.id) && !isPassing(e));
   for (const { id, name } of met) {
     const jousts = c.bouts.filter((b: Bout) => (b.left === id && c.mine.includes(b.right)) || (b.right === id && c.mine.includes(b.left)));
     if (!jousts.length) continue;

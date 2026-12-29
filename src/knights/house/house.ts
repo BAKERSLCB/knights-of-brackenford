@@ -3,12 +3,15 @@
 import type { HouseId } from '../../art/knights/palette';
 import type { KnightId, StatId } from '../../art/knights/roster';
 import { afterCompetition, forget, type Changed } from '../bonds';
-import { knownAs, type Deed, type EarnedNameId, type Recruit } from '../people';
+import type { Contract, Length } from '../contracts';
+import { addWays, knownAs, learns, moveEarned, moveOf, type Deed, type EarnedNameId, type Recruit, type Ways } from '../people';
 import { hurtWeeksFor, renownHabit, sulkingHabit } from '../people/habits';
+import { newLand } from '../land';
 import { diceFor } from '../quests/dice';
 import { hiredKnight, learn, namedKnight, raiseStat } from './knight';
 import { becauseOf, namesFor } from './naming';
-import { HOUSE, SEASON } from './tuning';
+import { dayOf, turnOf } from './time';
+import { HOUSE } from './tuning';
 import type { CompetitionResult, Errand, HouseKnight, HouseState, Line, Outcome, SeasonTally } from './types';
 import { WORDS } from './words';
 
@@ -16,7 +19,7 @@ const no = (message: string): { ok: false; message: string } => ({ ok: false, me
 export const newTally = (season: number): SeasonTally => ({ season, earned: 0, spent: 0, renown: 0, ridden: 0, won: 0, unhorsings: 0 });
 
 /** What a house has before its first quest, and what one saved before quests paid in full is given when it is opened. */
-export const NO_SPOILS: Pick<HouseState, 'land' | 'patrons' | 'waiting'> = { land: 0, patrons: {}, waiting: [] };
+export const NO_SPOILS: Pick<HouseState, 'patrons' | 'waiting'> = { patrons: {}, waiting: [] };
 
 export interface NewHouse { seed: number; name: string; colours: HouseId; /** The first four, if not the usual ones. */ knights?: readonly KnightId[] }
 
@@ -24,13 +27,11 @@ export function newHouse({ seed, name, colours, knights = HOUSE.starters }: NewH
   if (!Number.isInteger(seed)) throw new Error('A house seed is a whole number');
   const { crowns, renown } = HOUSE;
   return {
-    seed, name, colours, crowns, renown, season: 1, week: 1, knights: knights.map((id) => namedKnight(id, 1)),
-    hurt: {}, busy: {}, owed: 0, ...NO_SPOILS, applied: [], diary: { crowns, renown, lines: [] }, lastWeek: null, tally: newTally(1), seasons: [],
+    seed, name, colours, crowns, renown, season: 1, week: 1, short: 1, knights: knights.map((id) => namedKnight(id, { turn: 1, short: 1 })),
+    hurt: {}, busy: {}, owed: 0, land: newLand(colours), ...NO_SPOILS, applied: [], diary: { crowns, renown, lines: [] }, lastWeek: null, tally: newTally(1), seasons: [],
   };
 }
 
-/** Weeks since the start, from 1. It never goes back to 1. */
-export const turnOf = (h: Pick<HouseState, 'season' | 'week'>): number => (h.season - 1) * SEASON.weeks + h.week;
 export const wageBill = (h: Pick<HouseState, 'knights'>): number => h.knights.reduce((n, k) => n + k.wage, 0);
 export const knightIn = (h: Pick<HouseState, 'knights'>, id: string): HouseKnight | undefined => h.knights.find((k) => k.id === id);
 
@@ -111,7 +112,8 @@ const statLine = (k: HouseKnight, stat: StatId, points: number, why: string): Li
 /** Experience from anywhere. `source` keeps its dice apart from everything else's that week. */
 export function giveXp(h: HouseState, id: string, xp: number, why: string, source: string): HouseState {
   const k = knightIn(h, id);
-  if (!k || xp <= 0) return h;
+  // Past a certain age there is nothing left to teach them.
+  if (!k || xp <= 0 || !learns(k.age)) return h;
   const { knight, gained } = learn(k, xp, diceFor(h.seed, turnOf(h), `xp:${source}:${id}`));
   return note(swap(h, knight), ...(Object.entries(gained) as [StatId, number][]).map(([s, n]) => statLine(k, s, n, why)));
 }
@@ -119,7 +121,7 @@ export function giveXp(h: HouseState, id: string, xp: number, why: string, sourc
 /** Points in one stat, up to the knight's ceiling. For a building that trains that stat. */
 export function giveStat(h: HouseState, id: string, stat: StatId, points: number, why: string): HouseState {
   const k = knightIn(h, id);
-  if (!k) return h;
+  if (!k || !learns(k.age)) return h;
   const got = raiseStat(k, stat, points);
   return got.points ? note(swap(h, got.knight), statLine(k, stat, got.points, why)) : h;
 }
@@ -151,18 +153,19 @@ export function answerName(h: HouseState, id: string, nameId: EarnedNameId, stic
 
 // ── Coming and going ───────────────────────────────────────────────────────
 
-export function hire(h: HouseState, r: Recruit): Outcome {
+/** Take somebody on, for the fee they are asking. It is two seasons if nobody says. */
+export function hire(h: HouseState, r: Recruit, seasons?: Length): Outcome {
   if (h.knights.length >= HOUSE.most) return no(WORDS.no.full(HOUSE.most));
   if (knightIn(h, r.id)) return no(WORDS.no.already(r.name));
   if (h.owed > 0) return no(WORDS.no.owing);
   if (r.fee > h.crowns) return no(WORDS.no.poor(r.fee, h.crowns));
-  return { ok: true, house: change({ ...h, knights: [...h.knights, hiredKnight(r, turnOf(h))] }, { crowns: -r.fee }, WORDS.joined(r.title), 'joined') };
+  return { ok: true, house: change({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h), seasons)] }, { crowns: -r.fee }, WORDS.joined(r.title), 'joined') };
 }
 
 /** A knight a quest promised. No fee, and they come even to a house that owes wages. With no bed free they wait for one. */
 export function welcome(h: HouseState, r: Recruit): HouseState {
   if (h.knights.length >= HOUSE.most) return note({ ...h, waiting: [...h.waiting, r] }, { what: 'news', text: WORDS.waiting(r.title) });
-  return note({ ...h, knights: [...h.knights, hiredKnight(r, turnOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
+  return note({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
 }
 
 /** Send a knight on their way, which is how a house that has grown too fast gets its wages down. They must be at home. */
@@ -171,6 +174,28 @@ export function letGo(h: HouseState, id: string): Outcome {
   if (why || !k) return no(why ?? WORDS.no.stranger);
   if (h.knights.length <= HOUSE.fewest) return no(WORDS.no.last);
   return { ok: true, house: note({ ...h, knights: forget(h.knights.filter((o) => o !== k), id) }, { what: 'left', knightId: id, text: WORDS.left(k.title) }) };
+}
+
+/** A new contract, at this wage. What it cost to sign is paid with `change`. */
+export function resign(h: HouseState, id: string, contract: Contract, wage: number, text: string): HouseState {
+  const k = knightIn(h, id);
+  return k ? note(swap(h, { ...k, contract, wage }), { what: wage > k.wage ? 'raise' : 'news', knightId: id, text }) : h;
+}
+
+/** Whether they will be at home and well as the next week starts. */
+export const freeNext = (h: HouseState, id: string): boolean => { const next = turnOf(h) + 1; return (h.busy[id]?.freeFrom ?? 0) <= next && (h.hurt[id] ?? 0) <= next; };
+/** Somebody whose contract is over goes, even if they were the last one here. Whoever calls this makes sure that somebody still is. */
+export const walkOut = (h: HouseState, id: string, text: string): HouseState => (knightIn(h, id)
+  ? note({ ...h, knights: forget(h.knights.filter((o) => o.id !== id), id) }, { what: 'left', knightId: id, text }) : h);
+
+/**
+ * Somebody whose last season is over goes home for good, as the week ends. They finish what they are doing first, and mend, and
+ * the last one in the house stays on until there is somebody else to answer the door. The house comes back as it was if they do.
+ */
+export function retire(h: HouseState, id: string): HouseState {
+  const k = knightIn(h, id);
+  if (!k || !freeNext(h, id) || h.knights.length <= HOUSE.fewest) return h;
+  return note({ ...h, knights: forget(h.knights.filter((o) => o !== k), id) }, { what: 'retired', knightId: id, text: WORDS.retired(k.title) });
 }
 
 // ── Competitions ───────────────────────────────────────────────────────────
@@ -199,5 +224,17 @@ export function applyResult(h: HouseState, r: CompetitionResult, title: string =
     next = giveXp(next, id, lost ? Math.round(xp * sulkingHabit(knightIn(next, id)?.traits)) : xp, title, r.id);
   }
   for (const { knightId, weeks } of r.hurts) next = hurt(next, knightId, weeks, title);
-  return bonded(next, afterCompetition(next.knights, r.record, turnOf(next), diceFor(next.seed, turnOf(next), `bonds:${r.id}`)));
+  next = bonded(next, afterCompetition(next.knights, r.record, turnOf(next), diceFor(next.seed, turnOf(next), `bonds:${r.id}`)));
+  return countWays(next, r.ways ?? {});
+}
+
+/** Remember how they won. The first signature move that earns a knight is theirs for good, and the diary says so. */
+function countWays(h: HouseState, won: Readonly<Record<string, Ways>>): HouseState {
+  return Object.entries(won).reduce((next, [id, more]) => {
+    const k = knightIn(next, id);
+    if (!k) return next;
+    const ways = addWays(k.ways ?? {}, more), move = k.move ? undefined : moveOf(moveEarned(ways) ?? undefined);
+    if (!move) return swap(next, { ...k, ways });
+    return note(swap(next, { ...k, ways, move: move.id }), { what: 'news', knightId: id, text: WORDS.move(move.because.split('{name}').join(k.name), move.name, move.promise) });
+  }, h);
 }

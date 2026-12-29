@@ -1,10 +1,13 @@
 // The odd contests as a game screen (src/knights/contest/screen): who it takes, what it reports, and picking up part way.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { figureKey, HOUSE_IDS } from '../../src/art/knights';
+import { figureKey, HOUSE_IDS, wearing } from '../../src/art/knights';
 import { CONTEST_IDS, contestOver, MOVES, playRound, prospect, ranking, startContest, type Contest, type ContestId, type Move } from '../../src/knights/contest';
 import { openContest, type ContestScreen, type ContestScreenOptions } from '../../src/knights/contest/screen';
-import { filmOf, shownAt } from '../../src/knights/contest/screen/film';
-import { ContestStage } from '../../src/knights/contest/screen/stage';
+import { poet } from '../../src/knights/contest/screen/recital';
+import { trickShot } from '../../src/knights/contest/screen/trickShot';
+import { flight, meal, reading, shot } from '../../src/knights/contest/screen/acting';
+import { FILM, filmOf, shownAt } from '../../src/knights/contest/screen/film';
+import { ContestStage, type Pose } from '../../src/knights/contest/screen/stage';
 import { CONTEST_CSS } from '../../src/knights/contest/screen/style';
 import { makeRecruit } from '../../src/knights/people';
 import { currentContest, enter, isOver, makeMove, rivalHouses, type Competition } from '../../src/knights/tourney';
@@ -151,6 +154,133 @@ describe('the film', () => {
       expect(shownAt(film, film.length, me.id).out).toBe(true);
     }
     expect(found).toBeGreaterThan(0);
+  });
+});
+
+describe('the pie table and the saddle', () => {
+  const pose = (move: Move, at: number, mishap = false, strain = 0): Pose => ({
+    act: { move, at, mishap }, last: null, cue: null, strain, out: false, fell: false, scored: false, lead: 0, won: false,
+  });
+
+  it('holds a pinch, takes two scoops, or lifts the whole pie, no matter how it ends', () => {
+    for (const mishap of [true, false]) {
+      const eating = (move: Move, at: number) => meal(pose(move, at * FILM.lands, mishap), false);
+      expect(eating('safe', 0.5)).toMatchObject({ bite: 'pinch', lift: 0.7 });
+      expect(eating('safe', 0.75)).toEqual(eating('safe', 0.5));
+      expect([0.29, 0.57, 0.95].map((at) => eating('solid', at).lift)).toEqual([1, 0, 1]);
+      expect(eating('bold', 0.95)).toMatchObject({ bite: 'whole', lift: 1, eaten: 0 });
+      expect(eating('bold', 1).bite).toBe(mishap ? 'wince' : 'gulp');
+    }
+    expect(meal(pose('bold', 0.7, false, 52), false).bite).toBe('full');
+    expect(meal(pose('bold', 0.7, false, 26), false).bite).toBe('cheer');
+  });
+
+  it('keeps the three dragon calls distinct and never races on a refusal', () => {
+    for (const mishap of [true, false]) {
+      const before = MOVES.map((m) => flight(pose(m, FILM.lands - 0.001, mishap), 0, false).ride);
+      expect(before).toEqual(['offer', 'grip', 'spur']);
+      expect(flight(pose('bold', FILM.lands, mishap), 0, false).ride).toBe(mishap ? 'brake' : 'race');
+    }
+    for (let i = 42; i < 100; i++) expect(flight(pose('bold', i / 100, true), 0, false).dx).toBeLessThanOrEqual(0);
+  });
+
+  it('uses the actual caption for the prop and the landing', () => {
+    for (const [move, seed, cue] of [
+      ['safe', 12, 'sausage'], ['safe', 4, 'scratch'], ['safe', 90, 'bag'], ['solid', 30, 'pond'], ['solid', 43, 'cloud'], ['bold', 12, 'nap'],
+    ] as const) {
+      const game = openLab({ contest: 'dragons', knight: 'iri', seed });
+      const film = filmOf(currentContest(game)!, makeMove(game, move).contest), beat = film.beats[0]!;
+      expect(beat.cue).toBe(cue);
+      const at = (n: number) => flight({ ...pose(move, n, beat.turn.mishap), cue: beat.cue }, 0, false);
+      expect(at(0.4).snack).toBe(cue === 'sausage' || cue === 'bag' ? cue : null);
+      expect(at(FILM.lands).snack).toBeNull();
+      expect(at(0.86).napping).toBe(cue === 'nap');
+      expect(at(0.86).grounded).toBe(beat.turn.mishap && cue !== 'cloud');
+    }
+  });
+
+  it('holds one calm frame on each side of the outcome', () => {
+    for (const move of MOVES) for (const mishap of [true, false]) for (const [a, b] of [[0.03, 0.4], [0.42, 0.96]]) {
+      expect(meal(pose(move, a, mishap), true)).toEqual(meal(pose(move, b, mishap), true));
+      expect(flight(pose(move, a, mishap), 0, true)).toEqual(flight(pose(move, b, mishap), 400, true));
+    }
+  });
+
+  it('plays every remaining turn at the original pace after Torra exits on the first pie', () => {
+    const game = openLab({ contest: 'pies', knight: 'torra', seed: 12 });
+    const before = currentContest(game)!, after = makeMove(game, 'bold').contest, film = filmOf(before, after);
+    expect(after.rounds).toHaveLength(5);
+    expect(film.beats[0]!.turn.mishap).toBe(true);
+    const s = show({ contest: before, figures: figuresIn(game), onCall: () => after });
+    pick(s, 'bold');
+    for (const b of film.beats) {
+      expect(said(s)).toBe(b.turn.line);
+      expect(b.to - b.from).toBe(700 + b.turn.line.length * 15);
+      expect(b.lands).toBe(b.from + (b.to - b.from) * 0.42);
+      run(b.to - now);
+    }
+    expect(s.phase()).toBe('after');
+    expect(s.contest()).toEqual(after);
+  });
+});
+
+describe('the poetry audience and the Hat Shoot targets', () => {
+  function staged(id: 'poetry' | 'hats', move: Move, seed: number) {
+    const game = openLab({ contest: id, knight: id === 'poetry' ? 'pip' : 'cael', seed });
+    const film = filmOf(currentContest(game)!, makeMove(game, move).contest), { cue, turn } = film.beats[0]!;
+    return (at: number): Pose => ({
+      act: { move, at, mishap: turn.mishap }, last: null, cue, strain: 0,
+      out: false, fell: false, scored: false, lead: 0, won: false,
+    });
+  }
+
+  it('holds the room until the line lands and throws a turnip only for the recorded turnip', () => {
+    for (const [move, seed, response] of [
+      ['safe', 12, 'moon'], ['solid', 12, 'pause'], ['bold', 12, 'cheers'],
+      ['safe', 16, 'ham'], ['solid', 45, 'heckle'], ['bold', 7, 'mother'], ['bold', 24, 'turnip'],
+    ] as const) {
+      const at = staged('poetry', move, seed);
+      for (const calm of [true, false]) {
+        expect(reading(at(FILM.lands - 0.001), calm)).toMatchObject({ response: null, flub: false });
+        expect(reading(at(FILM.lands), calm)).toMatchObject({ response, flub: seed !== 12 });
+      }
+      expect(reading(at(0.45), true)).toEqual(reading(at(0.81), true));
+    }
+  });
+
+  it('aims at separate rows and keeps the correct hats on every miss', () => {
+    const near = shot(staged('hats', 'safe', 12)(0.2), false);
+    const far = shot(staged('hats', 'solid', 12)(0.2), false);
+    expect(far.x).toBeGreaterThan(near.x);
+    expect(far.y).toBeLessThan(near.y);
+    for (const [move, seed, response] of [
+      ['safe', 105, 'root'], ['solid', 9, 'fence'], ['bold', 1, 'judge'], ['bold', 6, 'crack'],
+    ] as const) {
+      const at = staged('hats', move, seed);
+      for (const calm of [true, false]) {
+        expect(shot(at(0.25), calm)).toMatchObject({ back: move === 'bold', hit: false, response: null, fly: 0 });
+        expect(shot(at(0.72), calm)).toMatchObject({ hit: false, response, fly: 0 });
+      }
+    }
+    for (const [move, seed, count] of [['safe', 12, 1], ['solid', 3, 2], ['bold', 12, 3]] as const) {
+      const at = staged('hats', move, seed);
+      expect(shot(at(FILM.lands - 0.001), false)).toMatchObject({ count, hit: false, fly: 0 });
+      expect(shot(at(FILM.lands), false)).toMatchObject({ count, hit: true });
+      expect(shot(at(0.65), false).fly).toBeGreaterThan(0);
+      expect(shot(at(0.45), true)).toEqual(shot(at(0.81), true));
+    }
+  });
+
+  it('draws a generated face and a trophy hat without changing either', () => {
+    const recruit = figures[me.id]!, prize = wearing(recruit, { headgear: 'antlers', house: 'emerald', metal: 'silver' });
+    const ink = new Set<string>(), pose = staged('hats', 'bold', 12);
+    for (const who of [recruit, prize]) {
+      const original = JSON.stringify(who);
+      for (const move of MOVES) ink.add(poet(who, move, 2, null, false, 0).art.data.join());
+      for (const time of [0.2, 0.8]) ink.add(trickShot(who, shot(pose(time), false), true, 0).art.data.join());
+      expect(JSON.stringify(who)).toBe(original);
+    }
+    expect(ink.size).toBe(10);
   });
 });
 

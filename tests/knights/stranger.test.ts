@@ -1,6 +1,7 @@
 // Who is the Masked Stranger? (src/knights/rivals/stranger.ts): the clues, the suspects, the reveal, and the case in the house game.
 import { describe, expect, it } from 'vitest';
 import { CHECKS, enterCompetition, finish, gameFrom, isOver, leaveThemToIt, newGame, nextWeek, riderIn, saveOf, SCREENS, strangerCase, suspectFigure, talkBefore, type Game } from '../../src/knights/game';
+import { bareheaded, fallFrame, helmetFrame } from '../../src/art/knights';
 import { letGo } from '../../src/knights/house';
 import { caseNotes, culprit, meetStranger, newMystery, whoLeft, type OldKnight, type Scene, type StrangerState } from '../../src/knights/rivals';
 import { CLUES, COLD, REVEALS } from '../../src/knights/rivals/strangerWords';
@@ -88,6 +89,18 @@ const saved = (game: Game): Game => {
 };
 
 describe('the Stranger in the house game', () => {
+  it('keeps the helm on when they are knocked off, so a fall shows nobody', () => {
+    const entry = enterCompetition(start(1), 's1-w1-stranger', ['torra']);
+    if (!entry.ok) throw new Error(entry.message);
+    const face = riderIn(entry.game, entry.game.competitions.running!, 'stranger');
+    expect(bareheaded(face)).toBe(face);
+    expect(helmetFrame(face, 'dragon', 0).data.some((v) => v > 0)).toBe(false);
+    // Anybody else in the same helm loses it.
+    const { keepsHat, ...look } = face.look, other = { ...face, look };
+    expect(keepsHat).toBe(true); expect(bareheaded(other)).not.toBe(other);
+    expect(fallFrame(bareheaded(other), 'dragon', 6).data.join()).not.toBe(fallFrame(face, 'dragon', 6).data.join());
+  });
+
   it('turns up in a mask, gives a clue before the joust, and is only unmasked if you win', () => {
     let won = 0, lost = 0;
     for (let seed = 1; seed <= 60; seed++) {
@@ -132,17 +145,17 @@ describe('the Stranger in the house game', () => {
 
 describe('the case page', () => {
   it('takes no room in the village, and goes back where it came from', () => {
-    expect(SCREENS.find((s) => s.id === 'stranger')).toMatchObject({ place: 'inside' });
+    expect(SCREENS.some((s) => s.id === 'stranger')).toBe(true);
     expect(backTo()).toBeNull(); expect(backTo('calendar')).toEqual(['calendar']); expect(backTo('entry:s1-w4-stranger')).toEqual(['entry', 's1-w4-stranger']);
   });
   it('counts everybody once, and has a face for all but a hired knight who left', () => {
     const g = start(5), hired: OldKnight = { ...OLD, id: 'r9', name: 'Wat', title: 'Wat Tuck' }, open: Game = { ...g, stranger: { ...g.stranger, home: [], old: [OLD, hired] } };
     const fresh = strangerCase(open);
-    expect([fresh.suspects.length, fresh.ruledOut]).toEqual([24, 0]);
+    expect([fresh.suspects.length, fresh.ruledOut]).toEqual([45, 0]);
     expect(fresh.suspects.filter((s) => !suspectFigure(open, s)).map((s) => s.id)).toEqual(['r9']);
     for (const s of fresh.suspects) expect(whoTheyAre(s)).not.toContain('undefined');
     const later = strangerCase({ ...open, stranger: { ...open.stranger, met: 3 } });
-    expect(later.suspects.length + later.ruledOut).toBe(24); expect(later.clues).toHaveLength(3);
+    expect(later.suspects.length + later.ruledOut).toBe(45); expect(later.clues).toHaveLength(3);
   });
   it('shows today\'s clue while you are facing them', () => {
     const entry = enterCompetition(start(5), 's1-w1-stranger', ['torra']);

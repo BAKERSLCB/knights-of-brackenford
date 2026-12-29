@@ -17,7 +17,7 @@ export const HOUSE_CSS = `
   ${vars('text-', TEXT, 'rem')}
   ${vars('size-', SIZE, 'px')}
   --kn-pixel: "Jersey 10", "Inter", sans-serif;
-  --kn-side-l: max(var(--kn-size-edge), env(safe-area-inset-left, 0px)); --kn-side-r: max(var(--kn-size-edge), env(safe-area-inset-right, 0px));
+  --kn-side-l: max(var(--kn-size-edge), var(--kn-notch-l, env(safe-area-inset-left, 0px))); --kn-side-r: max(var(--kn-size-edge), env(safe-area-inset-right, 0px));
   --kn-press: .96;
   box-sizing: border-box; pointer-events: auto; color: var(--kn-text);
   font: 500 var(--kn-text-body)/1.4 "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
@@ -63,7 +63,8 @@ export const HOUSE_CSS = `
 .kn .kn-toned[data-tone] .kn-mark { transform: translateY(.05em); }
 .kn [data-tone="good"] { color: var(--kn-good); } .kn [data-tone="bad"] { color: var(--kn-bad); } .kn [data-tone="mixed"] { color: var(--kn-mixed); }
 
-.kn-screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--kn-ink); }
+/* A page asks how wide it is itself, with @container kn-page: beside the menu it is narrower than the phone. */
+.kn-screen { container: kn-page / size; position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--kn-ink); }
 .kn-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) var(--kn-side-r) 4px var(--kn-side-l); background: var(--kn-panel); }
 .kn-head h1 { min-width: 0; } .kn-head .kn-status { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .kn-body { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 10px var(--kn-side-r) 10px var(--kn-side-l); }

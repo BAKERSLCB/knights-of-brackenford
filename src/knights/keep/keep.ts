@@ -6,7 +6,7 @@ import { branch } from '../people/roll';
 import { makeRecruit } from '../people';
 import { STAT_LIMITS } from '../people/tuning';
 import { STAT_IDS } from '../../art/knights/roster';
-import { change, giveXp, HOUSE, hire, note, spend, turnOf, type HouseState, type Moment, type WeekStep } from '../house';
+import { change, giveXp, HOUSE, hire, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
 import { COMPETITION_NUMBERS, COMPETITIONS, type CompetitionId, type Offer } from '../tourney';
 import { KEEP_WORDS as WORDS, ROOM_IDS, ROOMS, type RoomId } from './content';
 import { KEEP, ROOM_COSTS } from './tuning';
@@ -55,7 +55,8 @@ const hostedId = (season: number): string => `s${season}-w${KEEP.hostWeek}-hoste
 /** Guest wing: this season's calendar with your own Quarter-Day on it, or without. One that has started stays. */
 export function hosted(keep: Keep, house: Pick<HouseState, 'seed' | 'season' | 'week'>, calendar: readonly Offer[]): readonly Offer[] {
   const { seed, season, week } = house, id = hostedId(season), there = calendar.some((o) => o.id === id), wanted = hasRoom(keep, 'guests');
-  if (there === wanted || week > KEEP.hostWeek) return calendar;
+  // On the tour your own stage is the one that is held at yours, and the guest wing fills it instead (src/knights/game/hosting.ts).
+  if (there === wanted || week > KEEP.hostWeek || calendar.some((o) => o.stage)) return calendar;
   if (there) return calendar.filter((o) => o.id !== id);
   return [...calendar, { id, competition: 'quarterday', season, week: KEEP.hostWeek, seed: branch(seed, `hosted ${season}`).int(0, 0x7fffffff) }];
 }
@@ -65,9 +66,14 @@ export function hosted(keep: Keep, house: Pick<HouseState, 'seed' | 'season' | '
 /** The renown for coming first, and for coming where you did. */
 const renownAt = (id: CompetitionId, place: number): number => COMPETITION_NUMBERS[id].prizes.find((p) => place <= p.place)?.renown ?? 0;
 
-function payInCheese<G extends HasKeep>(game: G): G {
+/** Once a season: the first week you can't pay, or else the last week, when the crowns the house has just handed over come back. */
+function payInCheese<G extends HasKeep>(game: G, { lastOfSeason }: Moment): G {
   const { house, keep } = game;
-  if (!hasRoom(keep, 'cheese') || !house.owed || keep.cheese === house.season) return game;
+  if (!hasRoom(keep, 'cheese') || keep.cheese === house.season) return game;
+  if (!house.owed) {
+    if (!lastOfSeason) return game;
+    return { ...game, keep: { ...keep, cheese: house.season }, house: change(house, { crowns: wageBill(house) }, WORDS.cheeseWeek, 'wages') };
+  }
   return { ...game, keep: { ...keep, cheese: house.season }, house: note({ ...house, owed: 0 }, { what: 'wages', text: WORDS.cheese(house.owed) }) };
 }
 

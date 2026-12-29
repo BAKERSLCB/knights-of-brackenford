@@ -3,7 +3,7 @@
 //
 // Origin is the middle of the skull, as in ../heads.ts.
 import type { Brush, ToneAt } from '../brush';
-import { BONE, BROWN, FLAME, GREY_HAIR, WHITE_HAIR, type Mood } from '../heads';
+import { BONE, BROWN, capFeather, GREY_HAIR, WHITE_HAIR, type Mood } from '../heads';
 import { CREAM, GOLD, IRON, SILVER, SKIN, STEEL, TAN, type Livery, type Ramp } from '../palette';
 import type { Head } from '../roster';
 
@@ -22,9 +22,9 @@ const BACKS: Readonly<Record<Head, DrawHead>> = {
     // The visor's edge, just showing past the dome.
     b.poly(STEEL, 1, -12, -4, -14, 1, -12, 8, -9, 9, -9, -4); b.stamp();
     b.line(GOLD[2], -9, 8, 0, 10.5, 9, 8); b.line(STEEL[1], 2, -11, 5, -3, 5, 8); b.dot(GOLD[4], -9, -1); b.stamp(null);
-    const s = -m.sway * 1.6, p = c.cloth;
-    b.limb(p, [2, -11], [5, -18], 2.4, 3.4); b.limb(p, [5, -18], [12, -17 + s * 0.4], 3.6, 3.4); b.limb(p, [12, -17 + s * 0.4], [16, -8 + s], 3.4, 1.5); b.stamp();
-    b.line(p[1], 3, -14, 8, -17, 14, -11 + s * 0.7); b.line(p[4], 6, -20, 11, -20 + s * 0.3); b.stamp(null);
+    const s = -m.sway * 2.2, p = c.cloth;
+    b.limb(p, [2, -11], [6, -21], 2.4, 3.4); b.limb(p, [6, -21], [15, -20 + s * 0.4], 3.6, 3.4); b.limb(p, [15, -20 + s * 0.4], [20, -16 + s * 0.65], 3.4, 1.5); b.stamp();
+    b.line(p[1], 3, -14, 9, -19, 18, -17 + s * 0.5); b.line(p[4], 7, -23, 14, -23 + s * 0.3); b.stamp(null);
   },
   hood(b, c, m) {
     cheek(b, TAN);
@@ -37,7 +37,7 @@ const BACKS: Readonly<Record<Head, DrawHead>> = {
     cheek(b, SKIN);
     b.ball(BROWN, 1.5, 2, 11.8, 11); b.stamp();
     for (const [x, y] of [[-4, 8], [1, 9], [6, 8]] as const) b.line(BROWN[3], x, y - 5, x, y); b.stamp(null);
-    b.limb(FLAME, [6, -9], [14, -17 - m.sway], 1.4, 2.2); b.stamp();
+    capFeather(b, -m.sway, -1);
     b.ball(c.cloth, 1, -7.5, 12, 7, 8); b.limb(c.cloth, [-12, -5], [12, -3], 2.4, 2.4); b.stamp();
     b.line(c.trim[2], -12, -4, 0, -2.5, 12, -2); b.line(c.cloth[1], -9, -8, 2, -7, 11, -6); b.stamp(null);
   },

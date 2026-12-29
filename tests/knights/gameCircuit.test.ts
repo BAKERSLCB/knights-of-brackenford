@@ -2,8 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { CHECKS, canEnter, chances, enterCompetition, finish, gameFrom, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, raceIn, saveOf, whyNot, whyNotEnter, type Game } from '../../src/knights/game';
 import { COMPETITION_NUMBERS, rating } from '../../src/knights/tourney';
+import { oldSeason } from './onTour';
 
-const start = (seed: number): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
+/** Only a season from before the tour has places to earn, and a house saved in the middle of one still finishes it. */
+const start = (seed: number): Game => oldSeason(newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' }));
 const saved = (game: Game): Game => {
   const { sections } = JSON.parse(JSON.stringify(saveOf(game))) as ReturnType<typeof saveOf>;
   for (const [name, value] of Object.entries(sections)) expect(CHECKS[name]!(value), name).toBeNull();
@@ -34,7 +36,7 @@ const news = (g: Game): string[] => g.house.lastWeek!.lines.filter((l) => l.what
 describe('the race in the house game', () => {
   it('moves on every week, whether you ride or not, and comes back the same from a save', () => {
     let g = start(4);
-    expect(raceIn(g)).toHaveLength(21 + g.house.knights.length);
+    expect(raceIn(g)).toHaveLength(42 + g.house.knights.length);
     for (let week = 1; week < 12; week++) {
       const before = Object.values(g.circuit.points).reduce((a, b) => a + b, 0);
       g = nextWeek(week % 2 ? playWeek(g) : g);

@@ -1,7 +1,7 @@
 // Traits that work at home: training, mending, quests and renown (src/knights/people/habits.ts), and the named knights' own.
 import { describe, expect, it } from 'vitest';
 import { KNIGHT_IDS, STAT_IDS } from '../../src/art/knights/roster';
-import { VILLAGE_H, VILLAGE_ROADS, VILLAGE_W } from '../../src/art/knights/village/layout';
+import { inTown, VILLAGE_H, VILLAGE_ROADS, VILLAGE_W } from '../../src/art/knights/village/layout';
 import {
   applyResult, endWeek, fussedOver, hurt, knightIn, NAMED_AGE, NAMED_TRAITS, namedKnight, newHouse, openTown, overslept, passTime, questsStep, send, sendOnQuest, TRAINING, trainingRate, villageStep, whereabouts,
   type CompetitionResult, type HouseState,
@@ -11,11 +11,12 @@ import {
   bestFirst, chanceFor, fitOf, nextWeek, previewQuest, QUEST_IDS, QUESTS, questDef, reasonFor, rewardFor, sendQuest, startQuests, suitability, traitReasons, whereabouts as questWhereabouts,
   type QuestId, type QuestKnight, type QuestState,
 } from '../../src/knights/quests';
+import { day_ } from './days';
 
-/** The usual four, with only the traits given here. */
+/** The usual four, all young enough to learn, with only the traits given here. */
 function house(traits: Record<string, readonly string[]> = {}, seed = 7): HouseState {
   const h = newHouse({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
-  return { ...h, knights: h.knights.map((k) => ({ ...k, traits: traits[k.id] ?? [] })) };
+  return { ...h, knights: h.knights.map((k) => ({ ...k, traits: traits[k.id] ?? [], age: Math.min(27, k.age!) })) };
 }
 const week = (h: HouseState): HouseState => endWeek({ house: h }).house;
 /** Everything learned so far, in experience. */
@@ -62,7 +63,7 @@ describe('habits', () => {
 describe('the eight named knights', () => {
   it('have two traits each, that fit them, are about different things, and do something', () => {
     for (const id of KNIGHT_IDS) {
-      const k = namedKnight(id, 1), got = k.traits.map(trait);
+      const k = namedKnight(id, day_(1)), got = k.traits.map(trait);
       expect([k.traits, k.age]).toEqual([NAMED_TRAITS[id], NAMED_AGE[id]]);
       expect(got).toHaveLength(2);
       expect(got[0]!.about).not.toBe(got[1]!.about);
@@ -113,7 +114,7 @@ describe('training', () => {
 
   it('comes to the same with a village: the yards teach at the knight\'s own rate, and nobody trains in bed', () => {
     const land = { w: VILLAGE_W, h: VILLAGE_H, rows: VILLAGE_ROADS };
-    const buildings = [{ id: 'keep', gx: 7, gy: 0 }, { id: 'barracks', gx: 12, gy: 2 }, { id: 'pellYard', gx: 11, gy: 5 }] as const;
+    const buildings = ([{ id: 'keep', gx: 7, gy: 0 }, { id: 'barracks', gx: 12, gy: 2 }, { id: 'pellYard', gx: 11, gy: 5 }] as const).map(inTown);
     let taught = 0, missed = 0;
     for (const seed of seeds(20)) {
       const h = house({ torra: ['takes-notes'], cael: ['heavy-sleeper'] }, seed), game = { house: h, village: openTown(h, { land, buildings }) };

@@ -2,10 +2,10 @@
 // letter with its answers beside them. Anyone else who writes has a row above them that opens their own page. `about` is a rival house's id, to open on that neighbour.
 import { HOUSES, isHouseId, type HouseId } from '../../../art/knights/palette';
 import { el, hintScroll } from '../../../ui/dom';
-import { postRows, type Desk, type Game, type OpenScreen, type PostRow } from '../../game';
+import { answerPost, brokenBySale, ifSold, postRows, rippleText, type Desk, type Game, type OpenScreen, type PostRow } from '../../game';
 import { turnOf } from '../../house';
 import {
-  answerLetter, cantAnswer, crownsFor, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, NEIGHBOURS,
+  cantAnswer, crownsFor, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, NEIGHBOURS,
   type Answer, type Feeling, type Neighbour, type Post,
 } from '../../neighbours';
 import { LETTERS_CSS } from '../lettersStyle';
@@ -38,7 +38,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   function choose(house: HouseId): void { chosen = house; draw(); list.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true }); }
   function answer(post: Post, choice: number): void {
-    const got = answerLetter(desk.game(), post.letter, choice);
+    const got = answerPost(desk.game(), post.letter, choice);
     if (!got.ok) { desk.say(got.message); return; }
     replies[post.house] = { said: fill(letterOf(post.letter).answers[choice]!.say, post.details), then: got.then, was: got.was, now: got.now, turn: turnOf(got.game.house) };
     desk.set(got.game);
@@ -57,10 +57,12 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     return [
       el('article', { class: 'kn-card kn-paper' }, el('p', { text: fill(l.text, post.details) }), el('p', { class: 'kn-lt-signed', text: NEIGHBOURS[l.from].name })),
       el('div', { class: 'kn-lt-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...l.answers.map((a, i) => {
-        const b = button(fill(a.say, post.details), () => answer(post, i), { note: priceOf(post, a), kind: a.sell ? 'careful' : 'plain' });
+        const b = button(fill(a.say, post.details), () => answer(post, i), { note: [priceOf(post, a), ...(a.sell && brokenBySale(desk.game(), post.offer?.knightId) ? ['breaks your word to them'] : [])].join(', '), kind: a.sell ? 'careful' : 'plain' });
         b.block(cantAnswer(house, post, a));
         return b.node;
       })),
+      // Selling somebody the others look up to costs more than the one knight.
+      ...l.answers.flatMap((a, i) => { const felt = a.sell ? rippleText(ifSold(desk.game(), post.letter, i) ?? []) : ''; return felt ? [el('p', {}, toned('bad', `If ${post.details.knight} goes: ${felt}`))] : []; }),
       el('small', { text: left <= 1 ? 'Last week to answer. Saying nothing won\'t go down well.' : `${left} weeks to answer.` }),
     ];
   }
@@ -81,7 +83,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   }
 
   const body = el('div', { class: 'kn-lt' }, list, page);
-  const node = screen({ title: 'Post', back: { name: 'Back to the village', go: () => desk.home() }, status: [status], body: [style, body] });
+  const node = screen({ title: 'Post', status: [status], body: [style, body] });
   hintScroll(list); hintScroll(page);
   draw();
   // Someone above the neighbours is waiting: stay at the top, so their row is seen.

@@ -2,10 +2,15 @@
 //
 // A "turn" is a week counted from the start of the game and never goes back to 1. Anything that lasts
 // (being hurt, being away) is kept as the first turn it is over, so a new season can't confuse it.
+import type { LandState } from '../land';
 import type { HouseId } from '../../art/knights/palette';
 import type { Figure, StatId } from '../../art/knights/roster';
 import type { Bond } from '../bonds';
-import type { Deeds, EarnedNameId, Order, Recruit, Stats } from '../people';
+import type { Captaincy, Hero } from '../captain';
+import type { Contract } from '../contracts/contracts';
+import type { Loyalty } from '../loyalty/types';
+import type { Deeds, EarnedNameId, Order, Recruit, Stats, Sworn, Ways } from '../people';
+import type { GivenWord } from '../promises/types';
 import type { GearFind } from '../quests';
 import type { CompetitionId } from '../tourney/content';
 
@@ -26,21 +31,36 @@ export interface HouseKnight extends Figure {
   ceilings: Stats;
   /** Ids into people/traits.ts, one or two. */
   traits: readonly string[];
-  /** Crowns, every week. Looked at again when a season ends. */
+  /** Crowns, every week. It only changes with a new contract. */
   wage: number;
+  /** How long they are yours for (src/knights/contracts/). */
+  contract: Contract;
   /** Experience towards the next point. */
   xp: number;
   record: JoustRecord;
+  /** How they have won their jousts, counted from the first one won here, and the signature move it has earned them (people/moves.ts). */
+  ways?: Ways;
+  move?: string;
   /** What they have done here that people might name them after. Jousts are on `record`. Nothing yet, for somebody new or from an older save. */
   deeds?: Deeds;
   /** Earned names the player has said yes or no to, so nobody is asked twice. */
   namesAnswered?: readonly EarnedNameId[];
   /** The turn they joined. */
   joined: number;
+  /** How loyal they are to you, and what they want most. Only facts in the long memory move it (game/memory.ts). */
+  loyalty: Loyalty;
   /** The one other knight they feel strongly about, if there is one. */
   bond?: Bond;
-  /** What they found on quests and kept. What it did for them is already in their stats. Missing means nothing. */
-  finds?: readonly GearFind[];
+  /** The one other knight they look up to, if there is one. */
+  hero?: Hero;
+  /** Only on the one who leads the house. */
+  captain?: Captaincy;
+  /** The one condition they joined on, if you agreed to it. */
+  oath?: Sworn;
+  /** What you have promised them, until you keep it or break it (game/promises.ts). */
+  promise?: GivenWord;
+  /** What they found on quests and kept, before finds went in the armoury. What it did for them is already in their stats. Missing means nothing. */
+  finds?: readonly Pick<GearFind, 'name' | 'like'>[];
   /** The hired ones turn up with one. Anyone can earn a new one: see naming.ts. */
   byname?: string;
   age?: number;
@@ -48,18 +68,20 @@ export interface HouseKnight extends Figure {
   background?: string;
 }
 
-/** What a knight is doing with their week. One thing only. A `duty` is something the liege wants done. */
-export interface Errand { kind: 'competition' | 'quest' | 'duty'; id: string; title: string }
+/** What a knight is doing with their week. One thing only. A `duty` is something the liege wants done, and `court` is something you settled at the morning court. */
+export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court'; id: string; title: string }
 
 /** One thing that happened this week, and why. Lines that move crowns or renown say by how much, and add up to the change. */
 export interface Line {
-  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'raise' | 'result' | 'news' | 'name';
+  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse';
   text: string;
   crowns?: number;
   renown?: number;
   knightId?: string;
   stat?: StatId;
   points?: number;
+  /** The id of the event it happened at, for the Crier: on the `horse` line of a horse who died. */
+  at?: string;
   /** The whole weeks a hurt knight misses, traits and all. On the `hurt` line, and on any later line that changes it. */
   weeks?: number;
 }
@@ -78,8 +100,10 @@ export interface HouseState {
   renown: number;
   /** From 1. */
   season: number;
-  /** 1 to 12, within the season. */
+  /** From 1, within the season. How many there are is in time.ts. */
   week: number;
+  /** How many of its seasons were short ones, from the first. One, unless it was founded before there was a tour. */
+  short: number;
   knights: readonly HouseKnight[];
   /** Hurt knights, and the first turn each is fit again. */
   hurt: Readonly<Record<string, number>>;
@@ -89,8 +113,8 @@ export interface HouseState {
   owed: number;
   /** Experience each knight has had from the village's yards this week. It comes out of their week's training, so nobody is trained twice. */
   taught?: Readonly<Record<string, number>>;
-  /** Fields won in wars. Each pays rent every week. */
-  land: number;
+  /** Who holds the land round the village. Only `movePlot` changes it. */
+  land: LandState;
   /** Who backs the house, and the crowns each sends at a season's end. */
   patrons: Readonly<Record<string, number>>;
   /** Promised knights with no bed yet, first come first. They cost nothing until they move in. */
@@ -117,6 +141,8 @@ export interface CompetitionResult {
   xp: Readonly<Record<string, number>>;
   hurts: readonly { knightId: string; weeks: number }[];
   record: Readonly<Record<string, JoustRecord>>;
+  /** How each rider won, yours or not. */
+  ways?: Readonly<Record<string, Ways>>;
   /** Which competition it was and where your knights came, for the names they earn. */
   competition?: CompetitionId;
   finishes?: readonly { knightId: string; place: number }[];

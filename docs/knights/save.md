@@ -45,8 +45,8 @@ if (!auto.now().ok) return;                         // before each joust pass: s
 
 ## Changing the format
 
-Raise `SAVE_VERSION` in `upgrades.ts` and add one step there. None is written yet. A system can
-add new fields without a new version if its check allows them to be missing.
+Raise `SAVE_VERSION` in `upgrades.ts` and add one step there. There are three so far, for the bigger map, for
+plots of land ([land.md](land.md#saves)) and for longer seasons ([season.md](season.md#saves)). A system can add new fields without a new version if its check allows them to be missing.
 
 ## Limits
 

@@ -3,8 +3,10 @@
 // Names, orders, traits and six of the stat lines come from the standalone prototype
 // (src/domain/knights.ts there). Pip and Iri never had any, so theirs are
 // marked `draft`: bible section 7 (Knights) is still open.
+import type { Badge, Pattern } from './arms';
 import type { HouseId } from './palette';
 import type { Face } from './people/face';
+import { telltalesOf } from './people/telltales';
 
 export const KNIGHT_IDS = ['torra', 'cael', 'pip', 'iri', 'hesper', 'bram', 'osric', 'aldous'] as const;
 export type KnightId = (typeof KNIGHT_IDS)[number];
@@ -25,9 +27,13 @@ export type GearId = (typeof GEAR_IDS)[number];
 /** The sheet's four positional body types. */
 export type Build = 'heavy' | 'balanced' | 'nimble' | 'compact';
 export type Head = 'bascinet' | 'hood' | 'cap' | 'winged' | 'greatHelm' | 'horned' | 'tonsure' | 'crowned';
-export type Weapon = 'broadsword' | 'longsword' | 'shortsword' | 'dagger' | 'axe' | 'mace';
+export type Weapon = 'broadsword' | 'longsword' | 'shortsword' | 'dagger' | 'axe' | 'mace' | 'spear' | 'net';
 export type Shield = 'tower' | 'kite' | 'heater' | 'round' | 'buckler';
-export type Emblem = 'cross' | 'leaf' | 'star' | 'wing' | 'sun' | 'claw' | 'lion';
+export type LanceKind = 'long' | 'oak' | 'hollow';
+export type SaddleKind = 'high' | 'straps';
+export type ArmourKind = 'light' | 'mail' | 'plate';
+export type Made = Readonly<Partial<Record<'horse' | 'armour' | 'shield' | 'lance' | 'saddle', 1 | 2>>>;
+export type Emblem = Badge;
 export type Metal = 'steel' | 'iron' | 'silver';
 export type Coat = 'bay' | 'dun' | 'grey' | 'black' | 'chestnut' | 'white' | 'roan' | 'palomino';
 
@@ -36,10 +42,26 @@ export interface Look {
   head: Head;
   /** A hired knight's own head, drawn instead of `head`. `head` then only picks the clothes under it. */
   face?: Face;
+  /** A view-only expression after a result is revealed. Never stored on the knight. */
+  reaction?: 'victory' | 'defeat';
+  /** Theirs stays on through any fall, because nobody is to see who it is. */
+  keepsHat?: true;
   metal: Metal;
   weapon: Weapon;
+  /** Nobody who fights: a portrait leaves the weapon out. */
+  unarmed?: true;
   shield?: Shield;
+  /** What they are armoured in for the day. Missing means whatever `head` and `metal` have them in. */
+  armour?: ArmourKind;
+  /** What they joust with. Missing means the plain striped one. */
+  lance?: LanceKind;
+  /** What keeps them on the horse. Missing means the plain one. */
+  saddle?: SaddleKind;
+  /** Which of it is better than plain: 1 has a trim in the house's colours, 2 has metalwork that catches the light. */
+  made?: Made;
   emblem: Emblem;
+  /** How their house divides its cloth. Missing means plain. */
+  pattern?: Pattern;
   /** Undyed surcoat with house-coloured borders, for the Templar. */
   creamSurcoat?: true;
   cape?: true;
@@ -57,7 +79,12 @@ export interface Mount {
 }
 
 /** All the drawing code needs to know about someone. */
-export interface Figure { look: Look; mount: Mount }
+export interface Figure {
+  look: Look;
+  mount: Mount;
+  /** Ids into src/knights/people/traits.ts. Some can be seen: people/telltales.ts. */
+  traits?: readonly string[];
+}
 
 export interface Knight extends Figure {
   id: KnightId;
@@ -143,6 +170,6 @@ const keys = new WeakMap<Figure, string>();
 export function figureKey(who: Someone): string {
   if (typeof who === 'string') return who;
   let key = keys.get(who);
-  if (key === undefined) { const { face, ...look } = who.look, parts = (o: object): string => Object.entries(o).sort().map((e) => e.join('=')).join(','); key = `${who.mount.coat};${parts(look)};${face ? parts(face) : ''}`; keys.set(who, key); }
+  if (key === undefined) { const { face, made, ...look } = who.look, parts = (o: object): string => Object.entries(o).sort().map((e) => e.join('=')).join(','); key = `${who.mount.coat};${parts(look)};${face ? parts(face) : ''}${made ? `;${parts(made)}` : ''};${telltalesOf(who).join()}`; keys.set(who, key); }
   return key;
 }

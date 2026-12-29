@@ -1,20 +1,21 @@
 // The neighbours' letters in the house game: hearing the week's jousts, being saved, and the letters screen's words.
 import { describe, expect, it } from 'vitest';
-import { canEnter, CHECKS, enterCompetition, finish, gameFrom, leaveThemToIt, isOver, newGame, nextWeek, onThisWeek, OPENS, postRows, postWaiting, saveOf, SCREENS, whyNot, type Game } from '../../src/knights/game';
+import { canEnter, CHECKS, enterCompetition, finish, gameFrom, houseOfRider, leaveThemToIt, isOver, newGame, nextWeek, onThisWeek, OPENS, postRows, postWaiting, saveOf, SCREENS, whyNot, type Game } from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
 import { answerLetter, letterOf } from '../../src/knights/neighbours';
 import { COMPETITION_NUMBERS } from '../../src/knights/tourney';
 import { priceOf } from '../../src/knights/ui/screens/letters';
 import { LETTERS_CSS } from '../../src/knights/ui/lettersStyle';
+import { letItPass, setOut } from './onTour';
 import { comfortProblems } from '../../src/knights/ui/rules';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 function rideWeek(game: Game): Game {
-  let g = game;
+  let g = setOut(game);
   for (const offer of onThisWeek(g)) {
     const free = g.house.knights.filter((k) => whyNot(g, offer, k.id) === null).slice(0, COMPETITION_NUMBERS[offer.competition].enter[0]).map((k) => k.id);
     const done = canEnter(g, offer) ? enterCompetition(g, offer.id, free) : null;
-    if (!done?.ok) continue;
+    if (!done?.ok) { g = letItPass(g, offer); continue; }
     g = done.game;
     while (!isOver(g.competitions.running!)) g = leaveThemToIt(g);
     g = finish(g).game;
@@ -32,7 +33,7 @@ describe('letters in the house game', () => {
         g = nextWeek(ridden);
         for (const p of g.neighbours.post.filter((x) => !had.has(x.letter) && ['gloat', 'sulk'].includes(letterOf(x.letter).on))) {
           came++;
-          const riders = ridden.competitions.ridden.flatMap((c) => c.entrants.filter((e) => e.house === p.house && e.id.startsWith('rival-')).map((e) => e.name));
+          const riders = ridden.competitions.ridden.flatMap((c) => c.entrants.filter((e) => houseOfRider(ridden, e.id) === p.house).map((e) => e.name));
           expect(riders).toContain(p.details.rider);
         }
         expect(g.neighbours.met).toEqual([]);
@@ -60,9 +61,8 @@ describe('letters in the house game', () => {
 });
 
 describe('the letters screen', () => {
-  it('has a button beside the village from the week the post opens, with a letter in it, and nobody else writes before that', () => {
+  it('can be opened from the menu from the week the post opens, with a letter in it, and nobody else writes before that', () => {
     const def = SCREENS.find((s) => s.id === 'letters')!;
-    expect([def.place, def.label]).toEqual(['home', 'Post']);
     for (let seed = 1; seed <= 20; seed++) {
       let g = start(seed);
       for (; turnOf(g.house) < OPENS.post; g = nextWeek(g)) { expect(def.when!(g)).toBe(false); expect(g.neighbours.post).toHaveLength(1); }
@@ -70,7 +70,7 @@ describe('the letters screen', () => {
     }
   });
 
-  it('gives its button a dot while anything wants an answer, and none when nothing does', () => {
+  it('gets a dot while anything wants an answer, and none when nothing does', () => {
     const g = start(), empty: Game = { ...g, neighbours: { ...g.neighbours, post: [] } }, def = SCREENS.find((s) => s.id === 'letters')!;
     expect([postWaiting(g), def.waiting!(g)]).toEqual([true, true]);
     expect(postWaiting(empty)).toBe(postRows(empty).some((r) => r.waiting));

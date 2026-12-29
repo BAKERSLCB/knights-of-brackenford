@@ -1,12 +1,12 @@
 // src/knights/neighbours/neighbours.ts — who writes, when, and what your answer does. Pure: everything takes the
 // game and gives back a new one.
 //
-// A feeling belongs to a house and only your answers move it. Results never do: beating or losing to a house only
+// A feeling belongs to a house, and only your answers and your table (src/knights/feast/) move it. Results never do: beating or losing to a house only
 // decides which letter it sends. What riders remember about each other is src/knights/rivals/'s business.
 import type { HouseId } from '../../art/knights/palette';
 import { change, knightIn, letGo, note, overallOf, turnOf, whereabouts, type HouseState, type WeekStep } from '../house';
 import { branch, chance } from '../people/roll';
-import { COMPETITIONS, rivalHouses, type Competition } from '../tourney';
+import { isPassing, rivalHouses, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, NEIGHBOURS, type LetterId, type NeighbourId } from './content';
 import { FEELING_LIMITS, FEELINGS, LETTERS_TUNING as T } from './tuning';
@@ -29,34 +29,34 @@ export const fill = (text: string, details: Details): string => text.replace(/\{
 interface Draft { id: LetterId; house: HouseId; details: Details; offer?: Post['offer'] }
 
 /** Your best knight and a price, or null when there is nobody to spare. */
-function bestOffer(h: HouseState): { knightId: string; crowns: number; name: string } | null {
-  const home = h.knights.filter((k) => whereabouts(h, k.id).at === 'home');
+function bestOffer(h: HouseState, spoken: readonly string[]): { knightId: string; crowns: number; name: string } | null {
+  const home = h.knights.filter((k) => whereabouts(h, k.id).at === 'home' && !spoken.includes(k.id));
   if (h.knights.length < T.offerKnights || !home.length) return null;
   const best = home.reduce((a, b) => (overallOf(b) > overallOf(a) ? b : a));
   return { knightId: best.id, crowns: Math.round((best.wage * T.offerWeeks) / 5) * 5, name: best.name };
 }
 
-function draftsFor(s: NeighboursState, h: HouseState, n: Neighbour, occasions: readonly Occasion[], turn: number, met?: Meeting): Draft[] {
+function draftsFor(s: NeighboursState, h: HouseState, n: Neighbour, occasions: readonly Occasion[], turn: number, spoken: readonly string[], met?: Meeting): Draft[] {
   if (s.post.some((p) => p.house === n.house)) return [];
   return LETTER_IDS.flatMap((id): Draft[] => {
     const l = letterOf(id), last = s.past[id];
     if (l.from !== n.who || !occasions.includes(l.on) || (last && turn - last.turn < T.rest[l.on])) return [];
     if (l.after && typeof s.past[l.after as LetterId]?.answer !== 'number') return [];
     if (!l.offer) return [{ id, house: n.house, details: met ? { knight: met.knight, rider: met.rider, title: met.title } : {} }];
-    const o = bestOffer(h);
+    const o = bestOffer(h, spoken);
     return o ? [{ id, house: n.house, details: { knight: o.name, price: String(o.crowns) }, offer: { knightId: o.knightId, crowns: o.crowns } }] : [];
   });
 }
 
 /** This week's letter, if there is one. A house you met this week goes first. */
-function write(s: NeighboursState, h: HouseState, turn: number, rng: Rng): Draft | null {
+function write(s: NeighboursState, h: HouseState, turn: number, spoken: readonly string[], rng: Rng): Draft | null {
   if (s.post.length >= T.most) return null;
-  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.youWon ? 'sulk' : 'gloat'], turn, m) : []; });
+  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.youWon ? 'sulk' : 'gloat'], turn, spoken, m) : []; });
   if (after.length && chance(rng, T.chance.met)) return rng.pick(after);
   if (!chance(rng, T.chance.quiet)) return null;
   const others = s.neighbours.flatMap((n) => {
-    const mood = feelingOf(n), strong = mood === 'feud' || mood === 'friend' ? draftsFor(s, h, n, [mood], turn) : [];
-    return [...draftsFor(s, h, n, ['quiet'], turn), ...Array.from({ length: T.moodWeight }, () => strong).flat()];
+    const mood = feelingOf(n), strong = mood === 'feud' || mood === 'friend' ? draftsFor(s, h, n, [mood], turn, spoken) : [];
+    return [...draftsFor(s, h, n, ['quiet'], turn, spoken), ...Array.from({ length: T.moodWeight }, () => strong).flat()];
   });
   return others.length ? rng.pick(others) : null;
 }
@@ -70,7 +70,7 @@ const deliver = (s: NeighboursState, { id, house, details, offer }: Draft, turn:
 export function startNeighbours(h: HouseState, turn = turnOf(h)): NeighboursState {
   const rng = branch(h.seed, 'neighbours'), who = rng.shuffle(NEIGHBOUR_IDS);
   const s: NeighboursState = { neighbours: rivalHouses(h.seed, 1, h.colours).map(({ house }, i) => ({ house, who: who[i]!, feeling: 0 })), post: [], met: [], past: {} };
-  const first = s.neighbours.flatMap((n) => draftsFor(s, h, n, ['quiet'], turn)).filter((d) => !d.offer);
+  const first = s.neighbours.flatMap((n) => draftsFor(s, h, n, ['quiet'], turn, [])).filter((d) => !d.offer);
   return deliver(s, rng.pick(first), turn);
 }
 
@@ -79,12 +79,12 @@ export function startNeighbours(h: HouseState, turn = turnOf(h)): NeighboursStat
  * whoever won more of those jousts, or the last of them if it was even. Hired strangers don't count, whatever they wear.
  */
 export function hearResult(s: NeighboursState, c: Competition): NeighboursState {
-  const met = new Map(s.met.map((m) => [m.house, m] as const)), title = COMPETITIONS[c.offer.competition].title;
+  const met = new Map(s.met.map((m) => [m.house, m] as const)), title = textOf(c.offer).title;
   for (const { house } of s.neighbours) {
     const faced = c.bouts.flatMap((b) => {
       const mine = c.mine.find((id) => id === b.left || id === b.right), other = c.entrants.find((e) => e.id === (mine === b.left ? b.right : b.left));
       const me = c.entrants.find((e) => e.id === mine);
-      return me && other && other.house === house && other.id.startsWith('rival-') ? [{ house, youWon: b.winner === me.id, knight: me.name, rider: other.name, title }] : [];
+      return me && other && other.house === house && !isPassing(other) ? [{ house, youWon: b.winner === me.id, knight: me.name, rider: other.name, title }] : [];
     });
     if (!faced.length) continue;
     const won = faced.filter((f) => f.youWon).length * 2, last = faced[faced.length - 1]!;
@@ -97,8 +97,11 @@ const moved = (s: NeighboursState, house: HouseId, by: number): NeighboursState 
   ...s, neighbours: s.neighbours.map((n) => (n.house === house ? { ...n, feeling: Math.max(FEELING_LIMITS[0], Math.min(FEELING_LIMITS[1], n.feeling + by)) } : n)),
 });
 
-/** The letters' week: the unanswered give up on you, and somebody may write. Hand it to `endWeek()`. */
-export function neighboursStep<G extends HasNeighbours>(): WeekStep<G> {
+/** Something other than a letter has moved how a house feels, such as who it sat beside at your feast. Never a result. */
+export const warm = moved;
+
+/** The letters' week: the unanswered give up on you, and somebody may write. Hand it to `endWeek()`. Nobody offers to buy anybody in `spoken`, who are going anyway. */
+export function neighboursStep<G extends HasNeighbours>(spoken: (game: G) => readonly string[] = () => []): WeekStep<G> {
   return { id: 'neighbours', when: 'season', run: (game, at) => {
     const next = at.turn + 1, stale = game.neighbours.post.filter((p) => p.turn + T.open <= next);
     let { house, neighbours: s } = game;
@@ -107,13 +110,19 @@ export function neighboursStep<G extends HasNeighbours>(): WeekStep<G> {
       house = note(house, { what: 'news', text: `${nameOf(letterOf(p.letter).from)} has stopped waiting for your answer.` });
     }
     s = { ...s, post: s.post.filter((p) => !stale.includes(p)) };
-    const draft = write(s, house, next, at.dice);
+    const draft = write(s, house, next, spoken(game), at.dice);
     if (draft) {
       s = deliver(s, draft, next);
       house = note(house, { what: 'news', text: `A letter has come from ${nameOf(letterOf(draft.id).from)}.` });
     }
     return { ...game, house, neighbours: { ...s, met: [] } };
   } };
+}
+
+/** Take back every offer for these knights: nobody pays for somebody who is going anyway. How anybody feels stays as it was. */
+export function withdrawOffers(s: NeighboursState, ids: readonly string[]): NeighboursState {
+  const post = s.post.filter((p) => !p.offer || !ids.includes(p.offer.knightId));
+  return post.length === s.post.length ? s : { ...s, post };
 }
 
 // ── Answering ──────────────────────────────────────────────────────────────

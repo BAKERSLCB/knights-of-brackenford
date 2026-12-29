@@ -2,13 +2,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KNIGHT_IDS, KNIGHTS, STAT_IDS } from '../../src/art/knights/roster';
 import {
-  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, SEASON, send,
+  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, send,
   sendOnQuest, spend, SPOILS, takeSpoils, TRAINING, turnOf, WAGES, wageBill, WEEK_ORDER, weekSteps, whereabouts, type CompetitionResult, type HouseState, type Line, type Outcome, type WeekStep,
 } from '../../src/knights/house';
+import { plotsOf } from '../../src/knights/land';
 import { makeHousehold, makeRecruit } from '../../src/knights/people';
 import { QUEST_IDS, questDef, QUESTS, rewardFor, startQuests, type QuestId } from '../../src/knights/quests';
 import { makeRng } from '../../src/utils/rng';
 import { middle, playHouse, STYLES } from './houseBots';
+import { day_, SEASON } from './days';
 
 /** Everything inside is frozen, so a rule that edits what it was given throws. */
 function deepFreeze<T>(x: T): T {
@@ -16,7 +18,8 @@ function deepFreeze<T>(x: T): T {
   return x;
 }
 /** The usual four with their traits taken away, so these are the rules for anybody. What traits change is in habits.test.ts. */
-const start = (seed = 7): HouseState => { const h = newHouse({ seed, name: 'Brackenford', colours: 'lastlight-teal' }); return deepFreeze({ ...h, knights: h.knights.map((k) => ({ ...k, traits: [] })) }); };
+/** Without their traits, and all young enough to learn. */
+const start = (seed = 7): HouseState => { const h = newHouse({ seed, name: 'Brackenford', colours: 'lastlight-teal' }); return deepFreeze({ ...h, knights: h.knights.map((k) => ({ ...k, traits: [], age: Math.min(27, k.age!) })) }); };
 const week = (h: HouseState): HouseState => deepFreeze(endWeek({ house: h })).house;
 const weeks = (h: HouseState, n: number): HouseState => (n ? weeks(week(h), n - 1) : h);
 const ok = (o: Outcome): HouseState => { if (!o.ok) throw new Error(o.message); return deepFreeze(o.house); };
@@ -53,7 +56,7 @@ describe('a new house', () => {
 describe('the knights', () => {
   it('holds all eight named knights, each with room to grow and a fair wage', () => {
     for (const id of KNIGHT_IDS) {
-      const k = namedKnight(id, 1);
+      const k = namedKnight(id, day_(1));
       expect(k).toMatchObject({ id, name: KNIGHTS[id].name, stats: KNIGHTS[id].stats, look: KNIGHTS[id].look, mount: KNIGHTS[id].mount, wage: askingWage(k) });
       for (const s of STAT_IDS) { expect(k.ceilings[s]).toBeGreaterThan(k.stats[s]); expect(k.ceilings[s]).toBeLessThanOrEqual(99); }
     }
@@ -92,7 +95,7 @@ describe('the week', () => {
   it('runs in one order, however the steps were handed over', () => {
     const extra = [spy('homecoming', 'quests'), spy('prizes', 'competitions'), spy('shops', 'village'), spy('second prizes', 'competitions')];
     expect(WEEK_ORDER).toEqual(['village', 'training', 'healing', 'wages', 'competitions', 'quests', 'season']);
-    expect(weekSteps(extra).map((s) => s.id)).toEqual(['rent', 'shops', 'training', 'healing', 'wages', 'prizes', 'second prizes', 'homecoming', 'bonds', 'wage-review', 'patrons', 'beds']);
+    expect(weekSteps(extra).map((s) => s.id)).toEqual(['shops', 'training', 'healing', 'wages', 'prizes', 'second prizes', 'homecoming', 'bonds', 'patrons', 'beds']);
     expect(endWeek<Game>({ house: start(), seen: [] }, extra).seen).toEqual(['shops', 'prizes', 'second prizes', 'homecoming']);
     expect(() => weekSteps([spy('wages', 'wages')])).toThrow('Two week steps are called wages');
   });
@@ -225,14 +228,10 @@ describe('wages', () => {
     expect(lines(week(h), 'stat').length).toBeGreaterThan(0);
   });
 
-  it('are looked at once a season, and only go up', () => {
-    const better = giveXp({ ...start(), crowns: 5000 }, 'pip', 900, 'a very long book', 'book');
-    const h = weeks(better, 11), after = week(h), was = knightIn(h, 'pip')!, now = knightIn(after, 'pip')!;
-    expect(was.wage).toBe(7);
-    expect(now.wage).toBeGreaterThan(was.wage);
-    expect(now.wage).toBeLessThan(askingWage(now));
-    expect(lines(after, 'raise').some((l) => l.knightId === 'pip')).toBe(true);
-    for (const k of after.knights) expect(k.wage).toBeGreaterThanOrEqual(knightIn(h, k.id)!.wage);
+  it('stay where they were signed, however good somebody gets', () => {
+    const better = giveXp({ ...start(), crowns: 5000 }, 'pip', 900, 'a very long book', 'book'), after = weeks(better, 12);
+    expect(askingWage(knightIn(after, 'pip')!)).toBeGreaterThan(knightIn(after, 'pip')!.wage);
+    for (const k of after.knights) expect(k.wage).toBe(knightIn(better, k.id)!.wage);
   });
 });
 
@@ -313,14 +312,15 @@ describe('quests in the house', () => {
 });
 
 describe('what quests bring home', () => {
-  const take = (h: HouseState, id: QuestId, leader = 'torra'): HouseState => deepFreeze(takeSpoils(h, id, rewardFor(id), leader));
+  const take = (h: HouseState, id: QuestId): HouseState => deepFreeze(takeSpoils(h, id, rewardFor(id)));
   const full = (): HouseState => makeHousehold(makeRng(3), 8).reduce((h, r) => ok(hire(h, r)), { ...start(), crowns: 99999 });
 
   it('leaves no quest promising something the house does nothing with', () => {
     for (const id of QUEST_IDS) for (const r of rewardFor(id)) {
-      if (r.kind === 'coins' || r.kind === 'renown') continue;
-      const before = start(), after = deepFreeze(takeSpoils(before, id, [r], 'torra')), stats = (h: HouseState): number => h.knights.reduce((n, k) => n + points(h, k.id), 0);
-      const did = { land: after.land - before.land, knight: after.knights.length - 4, patron: Object.keys(after.patrons).length, gear: (stats(after) - stats(before)) / SPOILS.gear };
+      // What is found goes in the armoury, and finds.test.ts looks there.
+      if (r.kind === 'coins' || r.kind === 'renown' || r.kind === 'gear') continue;
+      const before = start(), after = deepFreeze(takeSpoils(before, id, [r]));
+      const did = { land: plotsOf(after.land, 'you').length - plotsOf(before.land, 'you').length, knight: after.knights.length - 4, patron: Object.keys(after.patrons).length };
       expect(did[r.kind], `${id} ${r.kind}`).toBe(r.amount);
       expect(after.diary.lines.length, id).toBeGreaterThan(0);
     }
@@ -371,10 +371,10 @@ describe('what quests bring home', () => {
     expect([h.knights.length, h.waiting.length, knightIn(h, them.id)?.title]).toEqual([12, 0, them.title]);
   });
 
-  it('collects rent on land every week', () => {
+  it('is paid nothing for land by itself: that takes a family, and dues', () => {
     const h = take(take(start(), 'geese'), 'duke');
-    expect(h.land).toBe(3);
-    expect(week(h).crowns).toBe(week(start()).crowns + 3 * SPOILS.rent);
+    expect(plotsOf(h.land, 'you')).toHaveLength(6);
+    expect(week(h).crowns).toBe(week(start()).crowns);
   });
 
   it('gets a gift from every patron as a season ends, and more from one won twice', () => {
@@ -384,13 +384,9 @@ describe('what quests bring home', () => {
     expect(weeks(h, 12).crowns).toBe(weeks(base, 12).crowns + 3 * SPOILS.gift);
   });
 
-  it('gives a find to whoever led, past their ceiling but never past 99', () => {
-    const was = knightIn(start(), 'torra')!, k = knightIn(take(start(), 'toe'), 'torra')!;
-    expect([k.stats.piety, k.ceilings.piety]).toEqual([was.stats.piety + SPOILS.gear, was.ceilings.piety + SPOILS.gear]);
-    expect(k.finds).toEqual([QUESTS.toe.gear]);
-    let h = start();
-    for (let i = 0; i < 40; i++) h = take(h, 'toe');
-    expect(knightIn(h, 'torra')!.stats.piety).toBe(99);
+  it('gives nobody any points for a find', () => {
+    const h = start();
+    for (const id of QUEST_IDS) { const after = take(h, id); for (const k of h.knights) expect(knightIn(after, k.id)).toMatchObject({ stats: k.stats, ceilings: k.ceilings }); }
   });
 
   it('survives being saved as text', () => {
@@ -401,10 +397,11 @@ describe('what quests bring home', () => {
 
 describe('the money, over whole careers', () => {
   const SEASONS = 6, SEEDS = 24;
-  const careers = (style: keyof typeof STYLES, seasons = SEASONS): ReturnType<typeof playHouse>[] => Array.from({ length: SEEDS }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
+  const careers = (style: keyof typeof STYLES, seasons = SEASONS, houses = SEEDS): ReturnType<typeof playHouse>[] => Array.from({ length: houses }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
 
   it('keeps a sensibly run house out of debt and short of a fortune, with a full house in the end', () => {
-    const all = careers('sensible'), owing = all.reduce((n, c) => n + c.owing, 0) / (SEEDS * SEASONS * 12);
+    // The middle of 24 houses is out by a week or more either way, so this one plays 48.
+    const all = careers('sensible', SEASONS, 48), owing = all.reduce((n, c) => n + c.owing, 0) / all.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     for (let y = 0; y < SEASONS; y++) {
       const inHand = all.map((c) => c.seasons[y]!.crowns / c.seasons[y]!.bill);
@@ -413,14 +410,13 @@ describe('the money, over whole careers', () => {
       expect(middle(inHand), `season ${y + 1}`).toBeLessThan(26);
     }
     expect(middle(all.map((c) => c.seasons[2]!.knights))).toBeGreaterThanOrEqual(11);
-    expect(middle(all.map((c) => overallOf(c.house.knights[0]!)))).toBeGreaterThan(55);
+    expect(middle(all.map((c) => Math.max(...c.house.knights.map(overallOf))))).toBeGreaterThan(55);
   }, 60_000);
 
   it('lets a house answer quests as well without going broke or running away with it', () => {
-    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / (SEEDS * 3 * 12);
+    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / busy.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
-    expect(busy.reduce((n, c) => n + c.house.land, 0)).toBeGreaterThan(0);
-    expect(busy.reduce((n, c) => n + c.house.knights.reduce((m, k) => m + (k.finds?.length ?? 0), 0), 0)).toBeGreaterThan(SEEDS);
+    expect(busy.reduce((n, c) => n + plotsOf(c.house.land, 'you').length, 0)).toBeGreaterThan(3 * SEEDS);
     expect(middle(busy.map((c) => c.seasons[2]!.crowns / c.seasons[2]!.bill))).toBeLessThan(18);
   }, 60_000);
 
@@ -435,7 +431,8 @@ describe('the money, over whole careers', () => {
     for (let i = 0; i < SEEDS; i++) {
       const idle = playHouse(i * 7919 + 1, 2, STYLES.idle).house;
       expect(idle.owed).toBeGreaterThan(0);
-      if (playHouse(i * 7919 + 1, 2, STYLES.small, idle).house.owed === 0) back++;
+      // Clear by the end of either season: about one house in a hundred gets out and then has a bad month, which isn't being stuck.
+      if ([1, 2].some((seasons) => playHouse(i * 7919 + 1, seasons, STYLES.small, idle).house.owed === 0)) back++;
     }
     expect(back).toBe(SEEDS);
   }, 60_000);

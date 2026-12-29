@@ -1,27 +1,38 @@
 // src/knights/house/knight.ts — turning somebody into a member of the house, and how they get better.
 import { KNIGHTS, STAT_IDS, type KnightId, type StatId } from '../../art/knights/roster';
+import { CONTRACTS, NAMED_SEASONS, newContract, spread, type Length } from '../contracts';
+import { newLoyalty } from '../loyalty';
+import type { Day } from './time';
 import type { Rng } from '../../utils/rng';
 import { overallAs, weeklyWage, type Order, type Recruit, type Stats } from '../people';
-import { CLASSES, STAT_LIMITS } from '../people/tuning';
+import { AGEING, CLASSES, STAT_LIMITS } from '../people/tuning';
 import { NAMED_AGE, NAMED_ROOM, NAMED_TRAITS, TRAINING } from './tuning';
 import type { HouseKnight } from './types';
 
 const fresh = { xp: 0, record: { ridden: 0, won: 0, unhorsings: 0 } } as const;
 const perStat = (of: (s: StatId) => number): Stats => Object.fromEntries(STAT_IDS.map((s) => [s, of(s)])) as Record<StatId, number>;
 
-export function namedKnight(id: KnightId, joined: number): HouseKnight {
+export function namedKnight(id: KnightId, on: Day): HouseKnight {
   const k = KNIGHTS[id], order = k.order as Order, room = NAMED_ROOM[id], traits = NAMED_TRAITS[id];
   return {
     id, name: k.name, title: k.title, order, look: k.look, mount: k.mount, stats: k.stats,
     ceilings: perStat((s) => Math.min(STAT_LIMITS[1], k.stats[s] + room)),
-    traits, wage: weeklyWage(overallAs(k.stats, order), traits), ...fresh, joined, age: NAMED_AGE[id],
+    traits, wage: weeklyWage(overallAs(k.stats, order), traits), ...fresh, joined: on.turn, age: NAMED_AGE[id],
+    contract: newContract(on, NAMED_SEASONS[id]), loyalty: newLoyalty({ id, order, traits, age: NAMED_AGE[id] }, 'named', 0, on.turn),
   };
 }
 
-export function hiredKnight(r: Recruit, joined: number): HouseKnight {
+export function hiredKnight(r: Recruit, on: Day, seasons: Length = CONTRACTS.usual): HouseKnight {
   const { id, name, title, order, look, mount, stats, ceilings, traits, wage, age, byname, background } = r;
-  return { id, name, title, order, look, mount, stats, ceilings, traits, wage, ...fresh, joined, age, byname, background };
+  return { id, name, title, order, look, mount, stats, ceilings, traits, wage, ...fresh, joined: on.turn, age, byname, background, contract: newContract(on, seasons), loyalty: newLoyalty(r, 'hired', r.seed, on.turn) };
 }
+
+/** Everybody with an age. The first saves only had one for some of them. */
+export const aged = <H extends { knights: readonly HouseKnight[] }>(h: H): H => (h.knights.every((k) => k.age !== undefined) ? h
+  : { ...h, knights: h.knights.map((k) => ({ ...k, age: k.age ?? NAMED_AGE[k.id as KnightId] ?? AGEING.unknown })) });
+
+/** Everybody with a contract. The first saves had none. */
+export const contracted = <H extends { knights: readonly HouseKnight[] }>(h: H, on: Day): H => (h.knights.every((k) => k.contract as unknown) ? h : { ...h, knights: spread(h.knights, on) });
 
 export const overallOf = (k: Pick<HouseKnight, 'stats' | 'order'>): number => overallAs(k.stats, k.order);
 /** What they would ask for if they were hired today. */

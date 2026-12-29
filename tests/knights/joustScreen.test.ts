@@ -2,12 +2,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TextSize } from '../../src/core/state';
 import { KNIGHT_IDS, KNIGHTS, type Figure } from '../../src/art/knights';
-import { openJoust, tellsInWords, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';
+import { enterCompetition, newGame, onThisWeek, type Desk, type Game } from '../../src/knights/game';
+import { openJoust, tellsInWords, type FilmControls, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';
 import { lesson, showing } from '../../src/knights/joust/tells';
-import { joustEffects, makeRecruit } from '../../src/knights/people';
+import { joustEffects, makeRecruit, moveEffects } from '../../src/knights/people';
 import { currentJoust, enter, makeCall, rivalHouses, type Competition, type Offer } from '../../src/knights/tourney';
+import { open as openContest } from '../../src/knights/ui/screens/contest';
+import { riderAt } from '../../src/knights/joust/script';
+import { filmTools } from '../../src/labs/knights/joust/film';
 import { matchFor } from '../../src/labs/knights/joust/state';
-import { habitsOf, jouster, ridePass, startJoust, tellOf, type Call, type JoustMatch } from '../../src/match/joust';
+import { habitsOf, jouster, ridePass, startJoust, tellOf, withAsk, type Call, type JoustMatch } from '../../src/match/joust';
 import { StubNode, stubDocument } from '../ui/stubDom';
 
 const named = { left: KNIGHTS.torra, right: KNIGHTS.bram };
@@ -84,6 +88,74 @@ describe('what traits show', () => {
   });
 });
 
+describe('a spy', () => {
+  const spied = (seed: number): JoustMatch => startJoust({ seed, left: jouster('torra'), right: { ...jouster('bram'), effects: [{ id: 'tent-spy', name: 'Spied on', when: { pass: 'first' }, line: '', rules: [{ kind: 'tell', honest: 1 }] }] } });
+  const WILL: Record<Call, string> = { high: 'will aim high', brace: 'will set the shield', spur: 'will spur on' };
+  it('says the first call outright and is right, with tells in words or without, then says no more', () => {
+    for (let seed = 1; seed <= 12; seed++) for (const words of [false, true]) {
+      const s = show({ joust: spied(seed), scout: 'the cook', words }); run(1300);
+      const told = said(s); call(s, 'high');
+      expect(told).toBe(`The cook says Bram ${WILL[s.joust().passes[0]!.calls.right]}.`);
+      if (s.joust().verdict) { s.close(); continue; }
+      run(9000); press(s, 'Next pass'); run(1300);
+      expect(said(s)).not.toContain('The cook'); expect(node(s).querySelector('.jl-prompt')!.textContent).not.toContain('The cook');
+      s.close();
+    }
+  });
+  it('is not mentioned when nobody went', () => { const s = show(); run(1300); expect(said(s)).toBe('Watch Bram: the lance, the seat, the horse.'); });
+});
+
+describe('a signature move', () => {
+  const armed = (seed = 3): JoustMatch => startJoust({ seed, left: { ...jouster('torra'), effects: moveEffects('long-goodbye') }, right: jouster('bram') });
+  const button = (s: JoustScreen) => node(s).querySelector('.jl-move')! as StubNode & { hidden: boolean };
+  const host: JoustScreenOptions['onCall'] = (left, m, move) => ridePass(m, { left: withAsk(left, move) });
+
+  it('goes with the next call when armed, limits which, and is gone once spent', () => {
+    const onCall = vi.fn(host), s = show({ joust: armed(), onCall });
+    run(100);
+    expect(button(s).hidden).toBe(false);
+    expect(button(s).textContent).toContain('any solid hit is a fall');
+    button(s).click();
+    expect(button(s).getAttribute('aria-pressed')).toBe('true');
+    call(s, 'spur');
+    expect(onCall).not.toHaveBeenCalled();
+    call(s, 'high');
+    expect(onCall).toHaveBeenCalledWith('high', expect.anything(), 'long-goodbye');
+    expect(s.joust().passes[0]!.asked!.left).toBe('long-goodbye');
+    run(1000);
+    expect(node(s).words()).toContain('with The Long Goodbye');
+  });
+
+  it('can be put away again, and then nothing is asked for', () => {
+    const onCall = vi.fn(host), s = show({ joust: armed(), onCall });
+    run(100); button(s).click(); button(s).click(); call(s, 'spur');
+    expect(onCall).toHaveBeenCalledWith('spur', expect.anything(), undefined);
+  });
+
+  it('is not offered to a knight without one, and a host that loses it is told', () => {
+    const plain = show(); run(100);
+    expect(button(plain).hidden).toBe(true);
+    const s = show({ joust: armed(), onCall: (left, m) => ridePass(m, { left }) });
+    run(100); button(s).click();
+    expect(() => call(s, 'high')).toThrow(/onCall/);
+  });
+
+  it('is spent in the house game too', () => {
+    const fresh = newGame({ seed: 7, name: 'House Test', colours: 'lastlight-teal' });
+    const house = { ...fresh.house, knights: fresh.house.knights.map((k) => ({ ...k, move: 'long-goodbye' })) };
+    const into = enterCompetition({ ...fresh, house }, onThisWeek(fresh)[0]!.id, ['torra']);
+    if (!into.ok) throw new Error(into.message);
+    let game: Game = into.game;
+    const desk = { game: () => game, set: (g) => { game = g; }, keep: (g) => { game = g; }, saveNow: () => true, tell: () => {}, home: () => {} } as Partial<Desk<Game>> as Desk<Game>;
+    const contest = openContest(desk), at = contest.node as unknown as StubNode;
+    run(100);
+    at.querySelector('.jl-move')!.click();
+    at.querySelector('[data-call="high"]')!.click();
+    expect(currentJoust(game.competitions.running!)?.passes[0]!.asked?.left).toBe('long-goodbye');
+    contest.close?.();
+  });
+});
+
 describe('who can ride', () => {
   it('takes two strangers it has never heard of, in the colours they came in', () => {
     const a = makeRecruit(11), b = makeRecruit(12), as = (r: typeof a, house: string) => ({ ...jouster('torra'), id: r.id, name: r.name, house });
@@ -102,6 +174,41 @@ describe('who can ride', () => {
     expect(() => show({ joust: over })).toThrow(/over/);
     expect((document.body as unknown as StubNode).childNodes).toHaveLength(0);
     expect((document.head as unknown as StubNode).childNodes).toHaveLength(0);
+  });
+});
+
+describe('the riders’ gestures', () => {
+  it('shows only our rider before the tell, yields on an early call and waits for a public verdict', () => {
+    const s = show(), panel = node(s).querySelector('.jl-salutes')!;
+    run(400);
+    expect(panel.hidden).toBe(false);
+    expect(panel.children.map((n) => n.hidden)).toEqual([false, true]);
+    call(s, 'high');
+    expect(s.phase()).toBe('ride');
+    expect(s.joust().verdict?.winner).toBe('left');
+    expect(panel.hidden).toBe(true);
+    run(4000);
+    expect(panel.hidden).toBe(true);
+    run(3200);
+    expect(s.phase()).toBe('after');
+    expect(panel.hidden).toBe(false);
+    expect(panel.children.map((n) => n.hidden)).toEqual([false, false]);
+    s.pause(true); expect(panel.hidden).toBe(true);
+    s.pause(false); press(s, 'Replay'); run(600);
+    expect(panel.hidden).toBe(true);
+  });
+
+  it('leaves the tell to the rival and skips celebrations between passes', () => {
+    const s = show({ joust: bout(1), words: true }), panel = node(s).querySelector('.jl-salutes')!;
+    run(1300);
+    expect(panel.hidden).toBe(true);
+    expect(said(s)).toBe(tellOf(s.joust(), 'right')!.line);
+    call(s, 'brace'); run(7500);
+    expect(s.joust().verdict).toBeNull();
+    expect(panel.hidden).toBe(true);
+    press(s, 'Next pass'); run(600);
+    expect(s.phase()).toBe('call');
+    expect(panel.hidden).toBe(true);
   });
 });
 
@@ -247,5 +354,74 @@ describe('a joust from start to finish', () => {
     expect(s.joust().seed).toBe(8); expect(node(s).words()).toContain('Final');
     s.close();
     expect((document.body as unknown as StubNode).childNodes).toHaveLength(0); expect(keys.keydown).toHaveLength(0);
+  });
+});
+
+describe('reviewing the last pass in the joust lab', () => {
+  const shots = [
+    ['quarterday', 'torra', 'bram', 2, 'spur', 'unhorse', 5, 0, 'right', 'left'],
+    ['stranger', 'iri', 'aldous', 2, 'spur', 'unhorse', 5, 0, 'right', 'left'],
+    ['bridge', 'iri', 'aldous', 15, 'brace', 'unhorse', 2, 5, 'left', 'right'],
+    ['grand', 'torra', 'bram', 1, 'spur', 'shatter', 0, 2, null, null],
+    ['pigfair', 'torra', 'bram', 67, 'high', 'miss', 0, 0, null, null],
+  ] as const;
+
+  it.each(shots)('holds the HUD and replays %s without another call or soundtrack', (field, left, right, seed, rival, outcome, a, b, fallen, winner) => {
+    const audio = { ready: vi.fn(), play: vi.fn(), tick: vi.fn(), leave: vi.fn() };
+    const onCall = vi.fn((c: Call, m: JoustMatch) => ridePass(m, { left: c }));
+    const tools = filmTools(() => document.createElement('a'));
+    const s = show({ joust: matchFor({ left, right, seed }), figures: { left: KNIGHTS[left], right: KNIGHTS[right] },
+      field, audio, onCall, inspect: tools.update, tools: { start: tools.buttons } });
+    s.root.append(tools.strip);
+    const film = tools.controls, scores = () => node(s).querySelectorAll('.jl-score').map((n) => n.textContent);
+    film.replay(); film.seek(2700);
+    expect(s.phase()).toBe('call');
+    call(s, 'high'); run(100);
+    const saved = s.joust(), script = film.script!;
+    expect(saved).toMatchObject({ seed, riders: { left: { id: left }, right: { id: right } }, score: { left: a, right: b } });
+    expect(script.pass).toMatchObject({ calls: { left: 'high', right: rival }, fallen, outcome });
+    expect(script.winner).toBe(winner);
+    expect(film.landing).toBe(fallen ? 4560 : null);
+    audio.tick.mockClear();
+    press(s, 'Film'); press(s, 'Exchange'); run(200);
+    expect(film.time).toBe(1050);
+    expect(node(s).querySelector('.jl-ride')!.hidden).toBe(false);
+    expect(said(s)).toContain(saved.riders.right.name);
+    press(s, '+1'); expect(film.time).toBeCloseTo(1050 + 1000 / 60);
+    press(s, '−1'); expect(film.time).toBeCloseTo(1050);
+    press(s, 'Contact');
+    expect(film.time).toBe(script.contact);
+    expect(scores()).toEqual([String(a), String(b)]);
+    press(s, 'Landing'); expect(film.time).toBe(film.landing ?? script.contact);
+    press(s, 'Horse'); expect(film.time).toBe(600);
+    expect(scores()).toEqual(['0', '0']);
+    s.pause(true); s.pause(false); run(200);
+    expect(film.time).toBe(600);
+    press(s, 'Resume'); run(7000);
+    expect(s.phase()).toBe('after');
+    press(s, 'Replay'); run(600);
+    expect(film.time).toBe(600);
+    expect(scores()).toEqual(['0', '0']);
+    expect(film.match()).toBe(saved); expect(film.script).toBe(script);
+    expect(onCall).toHaveBeenCalledOnce(); expect(audio.play).toHaveBeenCalledOnce();
+    expect(audio.leave).toHaveBeenCalledOnce(); expect(audio.tick).not.toHaveBeenCalled();
+  });
+
+  it('lands at the real instant in reduced motion and restores sound on a fresh bout', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const audio = { ready: vi.fn(), play: vi.fn(), tick: vi.fn(), leave: vi.fn() };
+    let film!: FilmControls;
+    const s = show({ audio, inspect: (now) => { film = now; } });
+    call(s, 'high');
+    expect(film.landing).toBe(3340);
+    film.seek(film.landing!);
+    expect(riderAt(film.script!, 'right', film.time).fall?.landed).toBe(true);
+    film.seek(-1); expect(film.time).toBe(0);
+    film.seek(Number.NaN); expect(film.time).toBe(0);
+    film.seek(99999); expect(s.phase()).toBe('after');
+    s.load(bout(67), named);
+    expect(film.script).toBeNull(); expect(film.held).toBe(false);
+    call(s, 'high'); run(100);
+    expect(audio.play).toHaveBeenCalledTimes(2); expect(audio.tick).toHaveBeenCalledWith(100, 1);
   });
 });

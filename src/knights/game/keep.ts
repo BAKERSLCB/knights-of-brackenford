@@ -5,11 +5,11 @@ import { hasSaid } from './steward';
 import type { System } from './system';
 import type { Game } from './systems';
 
-/** What the house finished this week, with its best place in each. */
+/** What the house finished this week, with its best place in each. Your own tourney doesn't count: you bought the cup. */
 function rodeThisWeek({ house, competitions: { calendar, finished } }: Game): Rode[] {
   return finished.filter((f) => f.week === house.week && f.finishes.length).flatMap((f) => {
     const offer = calendar.find((o) => o.id === f.id);
-    return offer ? [{ competition: offer.competition, place: Math.min(...f.finishes.map((k) => k.place)) }] : [];
+    return offer && !offer.hosted ? [{ competition: offer.competition, place: Math.min(...f.finishes.map((k) => k.place)) }] : [];
   });
 }
 
@@ -30,6 +30,6 @@ export const keep: System<Game, 'keep'> = {
   check: checkKeep,
   steps: keepSteps<Game>(rodeThisWeek),
   morning: invited,
-  screens: [{ id: 'keep', label: 'Rooms', place: 'inside', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
+  screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
     notice: (game) => (isOpen(game, 'rooms') && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
 };

@@ -1,7 +1,7 @@
 // src/knights/village/build.ts — putting buildings up, moving them and taking them down.
 import { BUILDING_IDS, building, type BuildingId } from '../../art/knights/village/catalogue';
 import { bonusesOf, findBonuses, type Bonus } from './bonuses';
-import { footprint, isRoad, makePlan, onLand, planOf, routeTo } from './land';
+import { footprint, isRoad, makePlan, onLand, planOf, routeTo, townBox } from './land';
 import { TRADES, VILLAGE } from './tuning';
 import type { Cell, Placed, Village } from './types';
 
@@ -21,6 +21,9 @@ function withOne(v: Village, id: BuildingId, gx: number, gy: number, moving?: nu
   return moving === undefined ? [...v.buildings, { uid: v.nextUid, id, gx, gy }] : v.buildings.map((p) => (p.uid === moving ? { ...p, gx, gy } : p));
 }
 
+/** What this one costs here today. Show this, not the number in the tuning file. */
+export const costOf = ({ cut = 1 }: Pick<Village, 'cut'>, id: BuildingId): number => Math.ceil(TRADES[id].cost * cut);
+
 /** Whether a building can go here. Give `moving` when it is already up and only changing places. */
 export function checkSpot(v: Village, id: BuildingId, gx: number, gy: number, moving?: number): Check {
   if (moving === undefined && id === 'keep') return { ok: false, why: 'keep' };
@@ -34,7 +37,7 @@ export function checkSpot(v: Village, id: BuildingId, gx: number, gy: number, mo
   const mine = moving ?? v.nextUid, { cutOff } = makePlan(v.land, withOne(v, id, gx, gy, moving));
   if (cutOff.includes(mine)) return { ok: false, why: 'noRoad' };
   if (cutOff.length) return { ok: false, why: 'cutsOff', uid: cutOff[0] };
-  if (moving === undefined && v.coins < TRADES[id].cost) return { ok: false, why: 'coins' };
+  if (moving === undefined && v.coins < costOf(v, id)) return { ok: false, why: 'coins' };
   return { ok: true };
 }
 
@@ -58,7 +61,7 @@ export function place(v: Village, id: BuildingId, gx: number, gy: number): Check
   const check = checkSpot(v, id, gx, gy);
   if (!check.ok) return check;
   const uid = v.nextUid;
-  v.buildings = withOne(v, id, gx, gy); v.nextUid++; v.coins -= TRADES[id].cost;
+  v.buildings = withOne(v, id, gx, gy); v.nextUid++; v.coins -= costOf(v, id);
   resettle(v);
   return { ok: true, uid };
 }
@@ -96,7 +99,8 @@ export function bonusesAt(v: Village, id: BuildingId, gx: number, gy: number, mo
 /** Every corner tile a building could stand on, money aside. */
 export function openSpots(v: Village, id: BuildingId, moving?: number): Cell[] {
   const out: Cell[] = [];
-  for (let y = 0; y < v.land.h; y++) for (let x = 0; x < v.land.w; x++) { const c = checkSpot(v, id, x, y, moving); if (c.ok || c.why === 'coins') out.push({ x, y }); }
+  const { x0, y0, x1, y1 } = townBox(v.land);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = checkSpot(v, id, x, y, moving); if (c.ok || c.why === 'coins') out.push({ x, y }); }
   return out;
 }
 

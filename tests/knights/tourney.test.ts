@@ -5,8 +5,8 @@ import { CONTEST_IDS, CONTEST_NUMBERS, contestOver, MOVES } from '../../src/knig
 import { branch } from '../../src/knights/people/roll';
 import { CALLS, simulateJoust } from '../../src/match/joust';
 import {
-  barred, COMPETITION_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, isOver, makeCall, makeMove, nextJoust, prizeFor, rating, refusal, rideNext, rideOut,
-  rivalHouses, seasonCalendar, settle, SHAPES, skipToMine, sportOf, suitability, TOURNEY_TUNING,
+  barred, COMPETITION_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, enter, fieldFor, isOver, makeCall, makeMove, nextJoust, numbersOf, prizeFor, rating, refusal, rideNext, rideOut,
+  rivalHouses, seasonCalendar, settle, SHAPES, skipToMine, sportOf, suitability, TOURNEY_TUNING, type CompetitionId, type Offer,
 } from '../../src/knights/tourney';
 import { flat, offerOf, open, RICH, seeds, team } from './tourneyBots';
 
@@ -45,13 +45,49 @@ describe('the season calendar', () => {
   });
 });
 
+describe('how hard they are', () => {
+  const level = (competition: CompetitionId, season: number, hosted?: Offer['hosted']): number => numbersOf({ competition, season, ...(hosted ? { hosted } : {}) }).level;
+
+  it('goes up half a point a season, and stops nine points up', () => {
+    for (const id of COMPETITION_IDS.filter((c) => c !== 'novices')) {
+      const { level: base } = COMPETITION_NUMBERS[id];
+      expect([1, 2, 3, 10, 19, 20, 60].map((season) => level(id, season) - base), id).toEqual([0, 0.5, 1, 4.5, 9, 9, 9]);
+    }
+  });
+
+  it('never changes for beginners, or at a tourney of your own', () => {
+    expect(level('novices', 30)).toBe(COMPETITION_NUMBERS.novices.level);
+    expect(level('pigfair', 30, { title: 'Ours', pitch: '', level: 44, prizes: [] })).toBe(44);
+  });
+
+  it('changes who turns up, and nothing else about the day', () => {
+    const offer = offerOf('quarterday'), { level: _, ...now } = numbersOf(offer), { level: __, ...later } = numbersOf({ ...offer, season: 10 });
+    expect(later).toEqual(now);
+    // The same houses both times, so only the level moves.
+    const mean = (season: number): number => {
+      const all = seeds(60).flatMap((seed) => fieldFor({ ...offerOf('quarterday', seed), season }, rivalHouses(seed, 1, RICH.house), 7, RICH.house));
+      return all.reduce((sum, e) => sum + rating(e), 0) / all.length;
+    };
+    expect(mean(19)).toBeGreaterThan(mean(1) + 3);
+  });
+
+  it('still fills every competition with riders who are allowed in, twenty seasons on', () => {
+    for (const id of COMPETITION_IDS) for (const seed of seeds(6)) {
+      const n = COMPETITION_NUMBERS[id], entry = enter({ ...offerOf(id, seed), season: 20 }, RICH, team(id), rivalHouses(seed, 20, RICH.house));
+      if (!entry.ok) throw new Error(entry.message);
+      expect(entry.competition.entrants).toHaveLength(n.riders);
+      for (const e of entry.competition.entrants) expect(barred(n, e)).toBeNull();
+    }
+  });
+});
+
 describe('the rival houses', () => {
-  it('are seven houses of three people you could not mix up, never in your colours', () => {
+  it('are seven houses of six people you could not mix up, never in your colours', () => {
     for (const seed of seeds(12)) {
       const houses = rivalHouses(seed, 1, 'dragon'), riders = houses.flatMap((h) => h.riders);
-      expect(houses).toHaveLength(7); expect(riders).toHaveLength(21);
+      expect(houses).toHaveLength(7); expect(riders).toHaveLength(42);
       expect(new Set(houses.map((h) => h.house)).size).toBe(7); expect(houses.map((h) => h.house)).not.toContain('dragon');
-      expect(new Set(riders.map((r) => r.id)).size).toBe(21); expect(new Set(riders.map((r) => r.title)).size).toBe(21);
+      expect(new Set(riders.map((r) => r.id)).size).toBe(42); expect(new Set(riders.map((r) => r.title)).size).toBe(42);
     }
   });
 
@@ -172,8 +208,8 @@ describe('the sports', () => {
   it('leave a joust exactly as the joust itself would ride it, for plain riders on their first of the day', () => {
     const jouster = (c: ReturnType<typeof open>, id: string) => { const e = c.entrants.find((x) => x.id === id)!, s = e.stats; return { id, name: e.name, house: e.house, stats: { strength: s.strength, speed: s.speed, defense: s.defense, melee: s.melee, nerve: s.piety } }; };
     for (const id of JOUSTS) for (const seed of seeds(5)) {
-      // Traits, twists and a house's riding habit have tests of their own, and so does what a rider carries from one joust to the next.
-      const plain = open(id, seed), { twist: _none, ...offer } = plain.offer, c = rideOut({ ...plain, offer, entrants: plain.entrants.map(({ style: _habit, ...e }) => ({ ...e, traits: [] })) });
+      // Traits, twists, signature moves and a house's riding habit have tests of their own, and so does what a rider carries from one joust to the next.
+      const plain = open(id, seed), { twist: _none, ...offer } = plain.offer, c = rideOut({ ...plain, offer, entrants: plain.entrants.map(({ style: _habit, move: _move, ...e }) => ({ ...e, traits: [] })) });
       c.bouts.forEach((b, i) => {
         if (c.bouts.slice(0, i).some((x) => [x.left, x.right].some((r) => r === b.left || r === b.right))) return;
         const m = simulateJoust({ seed: branch(c.offer.seed, `joust ${i}`).int(0, 0x7fffffff), left: jouster(c, b.left), right: jouster(c, b.right) }), fell = m.passes[m.passes.length - 1]!.fallen;

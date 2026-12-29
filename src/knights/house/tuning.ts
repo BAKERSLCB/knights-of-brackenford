@@ -3,7 +3,7 @@
 // Wages themselves come from src/knights/people/tuning.ts (PAY), and prizes from src/knights/tourney/tuning.ts.
 // A full house of twelve hired at random costs about 260 crowns a week, so about 1,000 a month, which is what
 // winning the Grand Tourney pays. tests/knights/houseBots.ts plays whole seasons to check that it adds up.
-import type { GearId, KnightId, StatId } from '../../art/knights/roster';
+import type { KnightId } from '../../art/knights/roster';
 import { HOUSE_SIZE, type Tier } from '../people';
 
 export const HOUSE = {
@@ -17,8 +17,6 @@ export const HOUSE = {
   crowns: 400,
   renown: 0,
 } as const;
-
-export const SEASON = { weeks: 12 } as const;
 
 export const TRAINING = {
   /** Experience for a week at home with nothing else on. A joust pays about 10, and 10 more for winning it. */
@@ -40,8 +38,6 @@ export const DUTIES = {
 export const WAGES = {
   /** Wages never take the last of the purse: this much always stays, which is one knight's entry to the dearest competition. Without it, a broke house can't ride its way out. */
   leave: 60,
-  /** At a season's end a knight's wage goes up by this share of the gap to what a stranger as good would ask. Bringing your own knights on is cheaper than hiring. */
-  raise: 0.35,
   /** Unpaid wages are owed, but never more than this many weeks of them. The rest is forgiven. */
   mostOwedWeeks: 2,
   /** Renown lost in each week that wages go unpaid. It never drops below nothing. */
@@ -50,17 +46,8 @@ export const WAGES = {
 
 /** What a quest's prizes are worth once they are home. Drafts: Leon hasn't priced land or patrons. */
 export const SPOILS = {
-  /** Crowns a week from each field. A war wins one or two, so a house that fights a lot pays a knight or two out of it. */
-  rent: 6,
   /** Crowns a patron sends at each season's end. Winning the same one over again adds this much to their gift. */
   gift: 50,
-  /** Points a find adds to one stat of the knight who led, and to its ceiling, so it helps even one who has nothing left to learn. */
-  gear: 3,
-  /** Which stat, by the sort of thing it is. */
-  gearStat: {
-    sword: 'melee', shield: 'defense', lance: 'strength', crossbow: 'archery', helm: 'defense', gauntlet: 'strength',
-    chalice: 'piety', potion: 'strength', key: 'speed', horn: 'speed', horseshoe: 'speed',
-  } satisfies Record<GearId, StatId> as Readonly<Record<GearId, StatId>>,
   /** A promised knight is as good as an ordinary one off the hiring board, and no older than this. */
   knight: { tier: 'solid' as Tier, oldest: 34 },
 } as const;

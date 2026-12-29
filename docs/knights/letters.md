@@ -36,7 +36,7 @@ out by the game's seed, and stays the same all career.
 6. **What it is worth.** A friend sends crowns or renown now and then. A house at feud costs you a gatepost, some
    renown or an orchard's worth of apples, but always offers a way back.
 
-Lady Strake sometimes offers to buy your best knight, for ten weeks of their wages. If you agree, they leave.
+Lady Strake sometimes offers to buy your best knight, for ten weeks of their wages. If you agree, they leave and ride for her house from then on. She never asks for somebody who is retiring, or whose contract is already over, and takes the offer back if they say so later.
 
 ## Riders' feuds are something else
 
@@ -58,11 +58,10 @@ Rerun it with `LETTER_SURVEY=1 npx vitest run tests/knights/neighbours.test.ts`.
 ## In the house game
 
 `src/knights/game/neighbours.ts` joins it to the [list of systems](house-game.md): the week's competitions are heard as the
-week ends, and letters come in time for the next. The screen is `src/knights/ui/screens/letters.ts`, behind the Post button, which has a dot while
+week ends, and letters come in time for the next. The screen is `src/knights/ui/screens/letters.ts`, behind Post in the menu, which has a dot while
 anything waits. It appears in week 7, with one letter already on the mat, and nobody else writes before then. A house saved before there were letters gets its neighbours when it loads.
 
 ## Open, for Leon
 
 - Should a friend or a feud do more than write? A friendly house could lend a rider, or a feuding one could turn up the heat.
-- Should a knight you sell turn up later riding for the other house? Now they only leave.
 - Should jousts move the feeling too? Now they don't, so that a good season doesn't cost you your friends.

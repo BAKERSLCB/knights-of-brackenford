@@ -14,6 +14,8 @@ export type Vec = readonly [x: number, y: number];
 export type Tone = 0 | 1 | 2 | 3 | 4;
 /** Chooses a tone from local coordinates. */
 export type ToneAt = (x: number, y: number) => Tone;
+/** Chooses a whole ramp from local coordinates, for cloth in two colours. */
+export type RampAt = (x: number, y: number) => Ramp;
 
 const LIGHT = [-0.5, -0.68, 0.54] as const;
 const tone = (d: number): Tone => (d > 0.93 ? 4 : d > 0.64 ? 3 : d > 0.12 ? 2 : d > -0.38 ? 1 : 0);
@@ -81,7 +83,7 @@ export class Brush {
   }
 
   /** A flat-shaded polygon, as x, y pairs. */
-  poly(ramp: Ramp, t: Tone | ToneAt, ...v: number[]): void {
+  poly(ramp: Ramp | RampAt, t: Tone | ToneAt, ...v: number[]): void {
     const pts: Vec[] = [];
     for (let i = 0; i < v.length; i += 2) pts.push(this.p(v[i], v[i + 1]));
     const top = Math.floor(Math.min(...pts.map((q) => q[1]))), bottom = Math.ceil(Math.max(...pts.map((q) => q[1])));
@@ -94,14 +96,15 @@ export class Brush {
       xs.sort((a, b) => a - b);
       for (let i = 0; i + 1 < xs.length; i += 2) {
         for (let x = Math.ceil(xs[i] - 0.5); x <= Math.floor(xs[i + 1] - 0.5); x++) {
-          this.put(x, y, ramp[typeof t === 'number' ? t : t(...this.local(x + 0.5, cy))]);
+          const at = this.local(x + 0.5, cy);
+          this.put(x, y, (typeof ramp === 'function' ? ramp(...at) : ramp)[typeof t === 'number' ? t : t(...at)]);
         }
       }
     }
   }
 
   /** A rounded solid. `angle` turns it inside the current frame; `lift` makes it lighter or darker. */
-  ball(ramp: Ramp, x: number, y: number, rx: number, ry = rx, angle = 0, lift = 0): void {
+  ball(ramp: Ramp | RampAt, x: number, y: number, rx: number, ry = rx, angle = 0, lift = 0): void {
     const [cx, cy] = this.p(x, y);
     const a = angle * RAD, c = this.cos * Math.cos(a) - this.sin * Math.sin(a), s = this.sin * Math.cos(a) + this.cos * Math.sin(a);
     const r = Math.max(rx, ry) + 1;
@@ -112,7 +115,7 @@ export class Brush {
         if (q > 1) continue;
         // Back to screen space for the light.
         const nx = u * c - v * s, ny = u * s + v * c, nz = Math.sqrt(1 - q);
-        this.put(px, py, ramp[tone(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2] + lift)]);
+        this.put(px, py, (typeof ramp === 'function' ? ramp(...this.local(px + 0.5, py + 0.5)) : ramp)[tone(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2] + lift)]);
       }
     }
   }
@@ -166,6 +169,36 @@ export class Brush {
     }
     for (let y = y0; y <= y1; y++) data.fill(0, (y * w + x0) * 4, (y * w + x1 + 1) * 4);
     this.x0 = this.y0 = Infinity; this.x1 = this.y1 = -1;
+  }
+
+  /** Place the portrait's transparent head on the moving neck. Sample backwards
+   * from each destination pixel so a nod or a fall cannot tear gaps in the face.
+   * Weight by coverage before snapping the outside edge to a solid sprite pixel. */
+  picture(src: PixelBuffer, originX: number, originY: number, scale: number): void {
+    this.stamp();
+    const { tx, ty, cos, sin, out } = this;
+    const { w, h, data } = src;
+    const c = cos / scale, s = sin / scale;
+    const [cx, cy] = this.p((w / 2 - originX) * scale, (h / 2 - originY) * scale);
+    const rx = (Math.abs(cos) * w + Math.abs(sin) * h) * scale / 2;
+    const ry = (Math.abs(sin) * w + Math.abs(cos) * h) * scale / 2;
+    const left = Math.max(0, Math.floor(cx - rx)), right = Math.min(out.w, Math.ceil(cx + rx));
+    const top = Math.max(0, Math.floor(cy - ry)), bottom = Math.min(out.h, Math.ceil(cy + ry));
+    for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+      const dx = x + 0.5 - tx, dy = y + 0.5 - ty;
+      const u = dx * c + dy * s + originX - 0.5, v = dy * c - dx * s + originY - 0.5;
+      const i = Math.floor(u), j = Math.floor(v);
+      if (i < -1 || i >= w || j < -1 || j >= h) continue;
+      const fx = u - i, fy = v - j;
+      let a = 0, r = 0, g = 0, b = 0;
+      for (let yy = j; yy <= j + 1; yy++) for (let xx = i; xx <= i + 1; xx++) {
+        if (xx < 0 || xx >= w || yy < 0 || yy >= h) continue;
+        const k = (yy * w + xx) * 4;
+        const weight = data[k + 3] * (xx === i ? 1 - fx : fx) * (yy === j ? 1 - fy : fy);
+        a += weight; r += weight * data[k]; g += weight * data[k + 1]; b += weight * data[k + 2];
+      }
+      if (a >= 127.5) out.set(x, y, (Math.round(r / a) << 16) | (Math.round(g / a) << 8) | Math.round(b / a));
+    }
   }
 
   /** Put another finished picture behind or in front, pixel for pixel. */

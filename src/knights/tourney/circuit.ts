@@ -8,7 +8,10 @@ import { ordinal } from '../../utils/ordinal';
 import { branch } from '../people/roll';
 import { isOver, placings, rideOut } from './competition';
 import type { CompetitionId } from './content';
-import { drawFor, fieldFor, isRival, type RivalHouse } from './field';
+import { pointsAt, stageDraw } from './stage';
+import { drawFor, fieldFor, isPassing, type RivalHouse } from './field';
+import { legsCost } from './legs';
+import { numbersOf } from './offer';
 import { rating } from './sports';
 import { COMPETITION_NUMBERS, TOURNEY_TUNING as T } from './tuning';
 import type { Competition, Entrant, Offer } from './types';
@@ -29,14 +32,17 @@ export function starsOf(competition: CompetitionId): number {
   return 1 + (T.circuit.most.includes(competition) ? T.circuit.stars.length : T.circuit.stars.filter((from) => COMPETITION_NUMBERS[competition].level >= from).length);
 }
 
-/** What each named rider takes from a finished competition. The Masked Stranger never gets any, because the table would say who they are. */
-export function pointsFrom(c: Competition, stars = starsOf(c.offer.competition)): Record<string, number> {
+/** What each named rider takes from a finished competition. Your own tourney counts for nothing: nobody marks their own homework. The Masked Stranger never gets any, because the table would say who they are. */
+export function pointsFrom(c: Competition, stars = c.offer.hosted ? 0 : starsOf(c.offer.competition)): Record<string, number> {
   if (!isOver(c)) throw new Error('This competition is still going');
+  // On the tour only the jousts count, for the best jouster of the year.
+  if (c.offer.stage) return numbersOf(c.offer).shape !== 'knockout' ? {} : Object.fromEntries(placings(c).filter(({ id }) => c.mine.includes(id) || !isPassing({ id })).map(({ id, place }) => [id, pointsAt(c.offer, place)]));
+  if (c.offer.road) return {};
   const { competition } = c.offer, { rode, wins, contest } = T.circuit, out: Record<string, number> = {};
   if (!stars) return out;
   const places = COMPETITION_NUMBERS[competition].shape === 'contest' ? placings(c) : [], upTo = (list: readonly number[], i: number): number => list[Math.min(i, list.length - 1)]!;
   for (const e of c.entrants) {
-    if (!c.mine.includes(e.id) && (!isRival(e) || competition === 'stranger')) continue;
+    if (!c.mine.includes(e.id) && isPassing(e)) continue;
     const jousts = c.bouts.filter((b) => b.left === e.id || b.right === e.id), place = places.find((p) => p.id === e.id)?.place;
     // Whoever was still in the queue for the bridge when it fell never rode.
     if (jousts.length || place) out[e.id] = rode + stars * (place ? upTo(contest, place - 1) : upTo(wins, jousts.filter((b) => b.winner === e.id).length));
@@ -55,6 +61,7 @@ export const score = (circuit: Circuit, c: Competition): Circuit => (c.offer.sea
 /** A competition you kept out of, ridden to the end. `away` is whoever is riding elsewhere this week. Null for the Masked Stranger, who only comes for you. */
 export function rideWithout(offer: Offer, rivals: readonly RivalHouse[], yours: HouseId, away: ReadonlySet<string> = new Set()): Competition | null {
   if (offer.competition === 'stranger') return null;
+  if (offer.stage) return rideOut({ offer, entrants: stageDraw(offer, [], rivals, yours), mine: [], bouts: [], calls: [] });
   const { shape, riders } = COMPETITION_NUMBERS[offer.competition];
   const free = rivals.map((h) => ({ ...h, riders: h.riders.filter((r) => !away.has(r.id)) }));
   let others: Entrant[];
@@ -70,10 +77,10 @@ export function rideWithout(offer: Offer, rivals: readonly RivalHouse[], yours: 
 
 /**
  * The rest of a week, once your own competitions are in: what you skipped is ridden without you, and the
- * best of whoever is left over rides in the next county. The same week always goes the same way.
+ * best of whoever is left over rides in the next county, and `elsewhere` is that. Only the rested go. The same week always goes the same way.
  */
-export function finishWeek(circuit: Circuit, week: WeekOut): { circuit: Circuit; missed: Competition[] } {
-  const { seed, number, offers, ridden, rivals, yours } = week, away = new Set<string>(), missed: Competition[] = [];
+export function finishWeek(circuit: Circuit, week: WeekOut): { circuit: Circuit; missed: Competition[]; elsewhere: Competition | null } {
+  const { seed, number, offers, ridden, rivals, yours, quiet } = week, away = new Set<string>(), missed: Competition[] = [];
   let at = circuit;
   const seen = (c: Competition): void => { for (const e of c.entrants) away.add(e.id); at = score(at, c); };
   ridden.forEach(seen);
@@ -81,14 +88,18 @@ export function finishWeek(circuit: Circuit, week: WeekOut): { circuit: Circuit;
     const c = ridden.some((r) => r.offer.id === offer.id) ? null : rideWithout(offer, rivals, yours, away);
     if (c) { missed.push(c); seen(c); }
   }
-  const { riders, stars } = T.circuit.elsewhere, id = `s${circuit.season}-w${number}-elsewhere`;
-  const idle = rivals.flatMap((h) => h.riders).filter((r) => !away.has(r.id)).sort((a, b) => rating(b) - rating(a)).slice(0, riders);
-  if (number < T.season.weeks && idle.length === riders) {
-    // Run like a Quarter-Day, but nobody is paid and nobody sees it.
-    const offer: Offer = { id, competition: 'quarterday', season: circuit.season, week: number, seed: branch(seed, id).int(0, 0x7fffffff) };
-    at = add(at, id, pointsFrom(rideOut({ offer, entrants: drawFor(offer, [], idle), mine: [], bouts: [], calls: [] }), stars));
+  const { sizes, stars } = T.circuit.elsewhere, id = `s${circuit.season}-w${number}-elsewhere`;
+  // Nobody makes a tired rider go all that way, so in a hard month it is a smaller day out, or there isn't one.
+  const idle = rivals.flatMap((h) => h.riders).filter((r) => !away.has(r.id) && !legsCost(r.legs)).sort((a, b) => rating(b) - rating(a));
+  const competition = sizes.find((size) => COMPETITION_NUMBERS[size].riders <= idle.length);
+  let elsewhere: Competition | null = null;
+  if (!quiet && number < T.season.weeks && competition) {
+    // Nobody is paid and nobody here sees it.
+    const offer: Offer = { id, competition, season: circuit.season, week: number, seed: branch(seed, id).int(0, 0x7fffffff) };
+    elsewhere = rideOut({ offer, entrants: drawFor(offer, [], idle.slice(0, COMPETITION_NUMBERS[competition].riders)), mine: [], bouts: [], calls: [] });
+    at = add(at, id, pointsFrom(elsewhere, stars));
   }
-  return { circuit: at, missed };
+  return { circuit: at, missed, elsewhere };
 }
 export interface WeekOut {
   /** The house's seed, for the dice in the next county. */
@@ -102,6 +113,8 @@ export interface WeekOut {
   /** For the Grand Tourney's week, passed through `invite` first. */
   rivals: readonly RivalHouse[];
   yours: HouseId;
+  /** On the tour, everybody who is anybody is at the stage, and nobody rides in the next county. */
+  quiet?: boolean;
 }
 
 export interface RaceRow {
@@ -112,23 +125,25 @@ export interface RaceRow {
   /** From 1. No two riders share one. */
   place: number;
   yours: boolean;
+  /** Who a tie goes to: the lower one. Yours come before every rival, in the order they are in the house. */
+  tie: number;
   /** Riding in the Grand Tourney, if the season ended now. */
   through: boolean;
 }
 
 /** The whole table, best first: every rival, and every knight in your house. */
 export function raceTable(circuit: Circuit, rivals: readonly RivalHouse[], house: HouseId, knights: readonly { id: string; name: string }[]): RaceRow[] {
-  const row = ({ id, name }: { id: string; name: string }, colours: HouseId, yours: boolean): Omit<RaceRow, 'place' | 'through'> => ({ id, name, house: colours, points: circuit.points[id] ?? 0, yours });
+  const row = ({ id, name }: { id: string; name: string }, colours: HouseId, yours: boolean): Omit<RaceRow, 'place' | 'tie' | 'through'> => ({ id, name, house: colours, points: circuit.points[id] ?? 0, yours });
   // Yours go first, and sorting keeps the order of a tie, so a tie goes to you. The clerk drinks at your tavern.
-  const all = [...knights.map((k) => row(k, house, true)), ...rivals.flatMap((h) => h.riders.map((r) => row(r, h.house, false)))];
-  return all.sort((a, b) => b.points - a.points).map((r, i) => ({ ...r, place: i + 1, through: i < T.circuit.places && r.points > 0 }));
+  const all = [...knights.map((k) => row(k, house, true)), ...rivals.flatMap((h) => h.riders.map((r) => row(r, h.house, false)))].map((r, tie) => ({ ...r, tie }));
+  return all.sort((a, b) => b.points - a.points || a.tie - b.tie).map((r, i) => ({ ...r, place: i + 1, through: i < T.circuit.places && r.points > 0 }));
 }
 
 /** Points this rider still needs for a place, or 0 if they have one. */
 export function pointsShort(table: readonly RaceRow[], id: string): number {
   const me = table.find((r) => r.id === id), last = table[T.circuit.places - 1];
   if (!me || me.through) return 0;
-  return Math.max(1, (last?.points ?? 0) + (me.yours && !last?.yours ? 0 : 1) - me.points);
+  return Math.max(1, (last?.points ?? 0) + (last && me.tie < last.tie ? 0 : 1) - me.points);
 }
 
 

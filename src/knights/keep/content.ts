@@ -23,12 +23,12 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   guests: {
     name: 'Guest wing',
-    rule: 'You hold a Quarter-Day of your own in week 6 of every season.',
+    rule: 'For every three people who came to your own stage of the tour before, four do now, and they all pay at the gate.',
     about: 'Eight riders, eight horses, and one of them always wants a different pillow.',
   },
   cheese: {
     name: 'Cheese dungeon',
-    rule: 'Once a season, wages you can’t pay are paid in cheese, and nothing is owed. You still lose the renown.',
+    rule: 'Once a season, a week’s wages are paid in cheese: the first you can’t pay, or else the last. Not paying still costs renown.',
     about: 'It has held no prisoners since the cheese moved in. Nobody would do that to a prisoner.',
   },
   baths: {
@@ -48,7 +48,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   costumes: {
     name: 'Dressing-up room',
-    rule: 'Any knight can enter any competition, whatever their class and however good they are.',
+    rule: 'A knight can do three events in one day on the tour, the third as their own cousin. Nobody asks anybody’s class, either.',
     about: 'False beards, borrowed halos, and a sash that says BEGINNER.',
   },
   press: {
@@ -68,6 +68,7 @@ export const KEEP_WORDS = {
   hosting: 'Your own Quarter-Day',
   supper: 'supper',
   cheese: (owed: number): string => `${owed} crowns of wages were paid in cheese. Nobody is owed anything. Nobody is happy.`,
+  cheeseWeek: 'The last week’s wages, paid in cheese',
   baths: (name: string): string => `${name} has been in the bath since the accident and will be back early.`,
   cup: (title: string): string => `A new cup on the shelf: ${title}`,
   press: (title: string): string => `${title}, as your own paper remembers it`,

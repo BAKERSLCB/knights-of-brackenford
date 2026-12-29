@@ -2,11 +2,13 @@
 import type { StoryKind } from './types';
 
 export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
+  // Nothing else that happened there goes in beside it.
+  horse: 100,
   // A win also gets `prize` below, so the Grand Tourney beats everything and a goose does not.
   win: 60, houseWin: 60,
   // Falling off is funnier than nearly winning.
-  fall: 58, questLost: 56, unpaid: 55, questWon: 54, ownSide: 50, runnerUp: 48, held: 46, unhorsing: 42, houseLoss: 40,
-  left: 38, joined: 36, loss: 30, raise: 20, fit: 18,
+  fall: 58, questLost: 56, unpaid: 55, questWon: 54, ownSide: 50, runnerUp: 48, held: 46, feast: 44, unhorsing: 42, houseLoss: 40,
+  retiring: 47, retired: 45, left: 38, joined: 36, loss: 30, raise: 20, fit: 18,
   // Only when nothing else happened at all.
   quiet: 0,
 };

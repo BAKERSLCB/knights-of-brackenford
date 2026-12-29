@@ -4,7 +4,7 @@
 // gets a row in OWN; anything without one, including a quest nobody has written yet, uses its kind's.
 import type { QuestId } from '../../../knights/quests/content';
 import type { QuestKind } from '../../../knights/quests/types';
-import type { PixelBuffer } from '../../pixel';
+import { PixelBuffer } from '../../pixel';
 import { livery, type HouseId } from '../palette';
 import type { Figure } from '../roster';
 import { beekeeping, longStay, sockWagon } from './ansel';
@@ -77,6 +77,41 @@ export function postcardArt({ scene, ending, house, who }: Postcard): PixelBuffe
   SCENES[scene].paint(s, { who, house, c: livery(house), ending });
   return s.out;
 }
+
+/** Paint the fixed layers once. Only the moving cast is redrawn at each beat. */
+class MovingStage extends Stage {
+  private back?: Uint8ClampedArray;
+  private draw?: (ms: number) => void;
+
+  override action(draw: (ms: number) => void): void {
+    this.back = this.out.data.slice();
+    this.draw = draw;
+    this.out.data.fill(0);
+  }
+
+  film(): { still: PixelBuffer; frame?: (ms: number) => PixelBuffer } {
+    const { back, draw, out } = this;
+    if (!back || !draw) return { still: out };
+    const front = new PixelBuffer(out.w, out.h, out.data.slice());
+    // Reuse the same working board throughout. The still can outlive playback.
+    const frame = (ms: number): PixelBuffer => {
+      out.data.set(back);
+      draw(ms);
+      out.blit(front);
+      return out;
+    };
+    return { still: new PixelBuffer(out.w, out.h, frame(0).data.slice()), frame };
+  }
+}
+
+/** Something that moves: a still, and a way to draw any moment of it. */
+export type Film = ReturnType<MovingStage['film']>;
+export function filmOf(paint: (s: Stage) => void): Film {
+  const s = new MovingStage();
+  paint(s);
+  return s.film();
+}
+export const postcardFilm = ({ scene, ending, house, who }: Postcard): Film => filmOf((s) => SCENES[scene].paint(s, { who, house, c: livery(house), ending }));
 
 /** The picture in words. `party` is a list of names, such as "Torra and Bram". */
 export const postcardAlt = (scene: SceneId, ending: Ending, party: string): string => SCENES[scene].says[ending].split('{party}').join(party);

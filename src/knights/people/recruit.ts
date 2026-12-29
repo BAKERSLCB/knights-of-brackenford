@@ -8,6 +8,7 @@ import type { Look } from '../../art/knights/roster';
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import type { Rng } from '../../utils/rng';
 import { BACKGROUNDS } from './backgrounds';
+import { learns } from './ageing';
 import { dress, saddle, silhouette } from './looks';
 import { BYNAMES, GIVEN, PLACES, SURNAMES } from './names';
 import { between, branch, chance, weighted } from './roll';
@@ -111,13 +112,19 @@ export function weeklyWage(overall: number, traits: readonly string[] = []): num
 
 export function hiringFee(r: Pick<Recruit, 'overall' | 'potential' | 'age' | 'traits'>): number {
   // On their worth, not on what they ask: somebody who works for pie is a bargain, not a cheap knight.
-  const worth = weeklyWage(r.overall) * PAY.feeWeeks + (r.potential - r.overall) * PAY.perPotentialPoint;
+  const worth = weeklyWage(r.overall) * PAY.feeWeeks + (learns(r.age) ? r.potential - r.overall : 0) * PAY.perPotentialPoint;
   const liked = 1 + r.traits.reduce((n, id) => n + PAY.traitFee[trait(id).kind], 0);
   const years = Math.max(PAY.fadeFloor, 1 - Math.max(0, r.age - PAY.fadeFrom + 1) * PAY.fadePerYear);
   return Math.max(PAY.feeStep, Math.round((worth * liked * years) / PAY.feeStep) * PAY.feeStep);
 }
 
 export interface RecruitOptions { tier?: Tier; order?: Order }
+
+/** The first thing anybody learns, and rolled on its own: it needs nothing else about them. */
+function rollNames(seed: number): Pick<Recruit, 'name' | 'surname' | 'byname'> & { list: Style } {
+  const naming = branch(seed, 'name'), list = weighted(naming, { sir: 4, dame: 4, any: 3 });
+  return { list, name: naming.pick(GIVEN[list]), surname: naming.pick(SURNAMES), byname: naming.pick(BYNAMES) };
+}
 
 export function makeRecruit(seed: number, opts: RecruitOptions = {}): Recruit {
   const s = seed >>> 0, who = branch(s, 'who');
@@ -130,8 +137,7 @@ export function makeRecruit(seed: number, opts: RecruitOptions = {}): Recruit {
   const overall = overallAs(stats, order), potential = overallAs(ceilings, order);
   const traits = rollTraits(branch(s, 'traits'), { stats, age, order, tier });
 
-  const naming = branch(s, 'name'), list = weighted(naming, { sir: 4, dame: 4, any: 3 }), style = STYLES[order][list];
-  const name = naming.pick(GIVEN[list]), surname = naming.pick(SURNAMES), byname = naming.pick(BYNAMES);
+  const { list, name, surname, byname } = rollNames(s), style = STYLES[order][list];
 
   const past = branch(s, 'background');
   const own = BACKGROUNDS.filter((b) => b.orders?.includes(order)), shared = BACKGROUNDS.filter((b) => !b.orders && age >= (b.from ?? 0) && age <= (b.to ?? 999));
@@ -146,12 +152,16 @@ export function makeRecruit(seed: number, opts: RecruitOptions = {}): Recruit {
   };
 }
 
+/** Somebody to tell apart from others. The eight named knights have no face of their own. */
+export type Someone = Pick<Recruit, 'name' | 'surname' | 'byname' | 'mount'> & { look: Look };
+type Named = Pick<Recruit, 'name' | 'surname' | 'byname'>;
+const sharesName = (a: Named, b: Named): boolean => a.name === b.name || a.surname === b.surname || (a.byname !== '' && a.byname === b.byname);
 /** Would you mix these two up in a list, or across a yard? For people in the same house. */
-export function confusable(a: Recruit, b: Recruit): boolean {
+export function confusable(a: Someone, b: Someone): boolean {
   const f = a.look.face, g = b.look.face;
-  return a.name === b.name || a.surname === b.surname || a.byname === b.byname
+  return sharesName(a, b)
     || (a.mount.name !== undefined && a.mount.name === b.mount.name)
-    || (silhouette(f) === silhouette(g) && (f.hairColour === g.hairColour || f.skin === g.skin));
+    || (!!f && !!g && silhouette(f) === silhouette(g) && (f.hairColour === g.hairColour || f.skin === g.skin));
 }
 
 /** The stricter test for a hiring board, where five people are read side by side. */
@@ -160,10 +170,15 @@ export function alike(a: Recruit, b: Recruit): boolean {
     || a.traits.some((t) => b.traits.includes(t)) || silhouette(a.look.face) === silhouette(b.look.face);
 }
 
-/** Draw seeds until somebody turns up who isn't a double of anyone in `others`. `back` counts from the latest arrival, 1. */
-export function makeUnlike(rng: Rng, others: readonly Recruit[], double: (a: Recruit, b: Recruit, back: number) => boolean, opts: RecruitOptions = {}): Recruit {
+/**
+ * Draw seeds until somebody turns up who isn't a double of anyone in `others`. `back` counts from the latest arrival, 1. A shared name
+ * always makes a double, and is looked for first: with fifty riders about, most are turned away at the gate before anything else is rolled.
+ */
+export function makeUnlike<S extends Named>(rng: Rng, others: readonly S[], double: (a: S, b: Recruit, back: number) => boolean, opts: RecruitOptions = {}): Recruit {
   for (let i = 0; i < 4000; i++) {
-    const r = makeRecruit(Math.floor(rng.next() * 4294967296), opts);
+    const seed = Math.floor(rng.next() * 4294967296), called = rollNames(seed);
+    if (others.some((o) => sharesName(o, called))) continue;
+    const r = makeRecruit(seed, opts);
     if (!others.some((o, at) => double(o, r, others.length - at))) return r;
   }
   throw new Error(`Nobody new to be found among ${others.length} others`);

@@ -7,6 +7,7 @@ import { drawFaceBack } from '../../src/art/knights/people/back';
 import { HEADGEAR, type Face } from '../../src/art/knights/people/face';
 import { drawFace } from '../../src/art/knights/people/head';
 import { fightingTalk, newLedger, noteCompetition, RIVALS_TUNING as T, temperOf, type RivalLedger } from '../../src/knights/rivals';
+import { houseOf } from '../../src/knights/houses';
 import { enter, rivalHouses, type Bout, type Competition, type CompetitionId, type Entrant, type Offer } from '../../src/knights/tourney';
 import { flat, RICH } from './tourneyBots';
 
@@ -54,7 +55,7 @@ describe('which temper they are in', () => {
   });
 
   it('comes with the words, and gives nobody away', () => {
-    expect(fightingTalk(after('L'), offerOf('goose', 2), ANN)!.temper).toBe('smug');
+    expect(fightingTalk(after('L'), offerOf('goose', 2), ANN, houseOf(HOUSES))!.temper).toBe('smug');
     expect(temperOf(after('L'), offerOf('stranger', 2), ANN)).toBeNull(); expect(temperOf(after('L'), offerOf('goose', 2), { id: 'wanderer-0' })).toBeNull();
   });
 
@@ -71,7 +72,7 @@ describe('wearing it', () => {
     for (const headgear of HEADGEAR) {
       const small = new Set<string>(), large = new Set<string>(), behind = new Set<string>();
       for (const temper of [undefined, ...TEMPERS]) {
-        const face: Face = { ...ANN.look.face, headgear, ...(temper ? { temper } : {}) }, b = new Brush(72, 72, 36, 40), back = new Brush(72, 72, 36, 40), still = { blink: false, shout: false, sway: 0 };
+        const face: Face = { ...ANN.look.face!, headgear, ...(temper ? { temper } : {}) }, b = new Brush(72, 72, 36, 40), back = new Brush(72, 72, 36, 40), still = { blink: false, shout: false, sway: 0 };
         drawFace(b, face, 'steel', livery('emerald'), still); drawFaceBack(back, face, 'steel', livery('emerald'), still); behind.add(print(back.out));
         small.add(print(b.out)); large.add(print(portraitArt({ ...ANN.look, face }, 'emerald')));
       }
@@ -81,7 +82,7 @@ describe('wearing it', () => {
 
   it('changes nothing but the face, and comes off again', () => {
     const was = JSON.stringify(ANN), smug = inTemper(ANN, 'smug');
-    expect(smug.look.face.temper).toBe('smug'); expect(JSON.stringify(ANN)).toBe(was); expect(inTemper(smug, null)).toEqual(ANN); expect(inTemper(ANN, null)).toBe(ANN);
+    expect(smug.look.face!.temper).toBe('smug'); expect(JSON.stringify(ANN)).toBe(was); expect(inTemper(smug, null)).toEqual(ANN); expect(inTemper(ANN, null)).toBe(ANN);
     expect(figureKey(smug)).not.toBe(figureKey(ANN));
     const spec = { house: ANN.house, mode: 'mounted', state: 'idle', frame: 0 } as const;
     expect(print(figureFrame(smug, spec))).not.toBe(print(figureFrame(ANN, spec)));

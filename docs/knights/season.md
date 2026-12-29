@@ -1,0 +1,111 @@
+# The season: a tour of the eight houses
+
+**Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
+one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). The other four are [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
+
+- Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
+- What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
+- In the house game: `src/knights/game/stages.ts` (going, sitting out, settling up) and `tour.ts` (questions only).
+- Screens: `src/knights/ui/screens/stage.ts`, with `wagon.ts`, `tourTable.ts` and `ties.ts` in `src/knights/ui/`.
+- How long a season is: `src/knights/house/time.ts`. **Never divide a turn by a number of weeks. Ask there.**
+- Tests: `tour.test.ts` and `time.test.ts` in `tests/knights/`. `onTour.ts` beside them gets a test to a stage.
+
+## The year
+
+| Season | Weeks | What is on |
+|---|---|---|
+| The first | 12 | Trial by Joust, the Pig Fair, then stages in weeks 4, 6, 8 and 10 and the Grand Tourney in week 12. Each stage adds one new thing: the joust, then archery, the melee, and whatever the host likes. You hold nothing |
+| Every other | 18 | A stage every even week, one at each of the eight houses, and the Grand Tourney in week 18. Odd weeks are at home |
+
+- **The hosts come in a new order every year,** all known on the first day. Yours is never the first.
+- **Everybody rests over the winter,** so week 1 starts with fresh legs.
+- **Anything that comes once a year** (harvest, winter, talks about contracts) keeps its place in the year: `weekFor()` turns a week of a short season into this one's.
+
+## A stage
+
+Three events in one day, the joust always last. Every house sends one entry to each: one champion, or one team.
+
+| Host | Holds, besides the joust |
+|---|---|
+| Lady Marrowfat, Lord Lull | Archery and the melee |
+| Lady Catchpole, Lady Blunt | The castle and the melee |
+| Lady Strake | Archery and the castle |
+| Lord Grubb | Whatever you held last time |
+| Lord Oddwick | An odd contest, and another that is a secret until you are there |
+| You | Your choice of two ([hosting](hosting.md)) |
+| The Grand Tourney | The melee and the castle. It belongs to nobody |
+
+- **The joust** is a knockout for eight champions, so three jousts win it.
+- **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
+- **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
+- **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
+- **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
+  (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
+- **Sit any event out** and it goes ahead with some locals in your place, who score for nobody.
+
+## Points
+
+| Finished | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
+|---|---|---|---|---|---|---|---|---|
+| Archery and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
+| The joust, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
+
+Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
+900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
+
+## Going, or not
+
+| Choice | What it means |
+|---|---|
+| Take the wagon | Eight spaces, and the whole lot would fill twelve. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
+| Send one jouster | The joust only. Ten points at most, and no camp |
+| Stay at home | Nothing but the points is lost, as often as you like |
+
+| On the wagon | Spaces | Without it |
+|---|---|---|
+| The jousting kit | 2 | No joust |
+| Armour for the melee and the castle | 2 | Neither of them |
+| The bows | 1 | No archery, and no hat shoot |
+| The smith and anvil | 2 | Nothing is mended between jousts |
+| The healer | 1 | Hurts last a week longer |
+| A spare horse | 1 | A horse can go lame after a joust it won (12%), which ends the day |
+| A supper for seven houses | 2 | Costs 35 crowns and brings 7 renown |
+| Goods to sell | 1 | Brings 55 crowns |
+
+## A week at home
+
+Quests, the keep, the land and House Night as before. Anybody at home can **train hard** (tap them on the stage page): 15 more experience,
+and it tires them instead of resting them.
+
+## Rival houses
+
+Six knights each, not three. Every season everybody in them gets 0.5 points better at everything, up to 4 in all, on top of what the young learn.
+See [the seven houses](houses.md).
+
+## Saves
+
+Version 4. **A season in progress finishes on its old calendar,** and the tour starts in week 1 of the next. A house keeps how many of its
+seasons were short (`house.short`), which is 1 for a new one. A house from before the tour takes on more riders as it goes, so its first
+stages may have a few borrowed ones.
+
+## What the bots found
+
+48 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#on-the-road)):
+
+| | Target | Came to |
+|---|---|---|
+| Season titles in season ten | About 30% | 27% |
+| First places in season ten | 15% to 20% | 17% |
+| Weeks owing wages | Few | 1.7% |
+
+It wins no titles in the first two seasons and about one in fifteen in the next three.
+
+## Not here yet
+
+These come in [the later steps](tour-steps/README.md), and are off the calendar until then:
+
+- **A Matter of Honour.** Feuds still grow, but nothing settles one for now.
+- **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
+  Disagreement and the Clash of Banners. Quarter-Days are gone for good.
+- **Everything else about travelling:** the camp, grounds that differ, and the morning cup.

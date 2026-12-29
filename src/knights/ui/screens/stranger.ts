@@ -19,7 +19,7 @@ export const CASE_CSS = `
 .kn .cs-nobody { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; background: var(--kn-raised); font: 400 var(--kn-text-title)/1 var(--kn-pixel); }
 .kn .cs-faces b { display: block; font: 400 var(--kn-text-name)/1.05 var(--kn-pixel); overflow-wrap: anywhere; }
 .kn .cs-past { display: grid; gap: 6px; margin-top: 4px; } .kn .cs-past li { display: grid; }
-@media (max-width: 640px) { .kn .cs { grid-template-columns: minmax(0, 1fr); } }
+@container kn-page (max-width: 640px) { .kn .cs { grid-template-columns: minmax(0, 1fr); } }
 `;
 const STYLE_ID = 'kn-case-styles';
 
@@ -49,7 +49,7 @@ export const caseButton = (desk: Desk<Game>, from?: string): HTMLElement => butt
 export function open(desk: Desk<Game>, about?: string): OpenScreen {
   if (!document.getElementById(STYLE_ID)) document.head.append(el('style', { text: CASE_CSS, attrs: { id: STYLE_ID } }));
   const node = el('div', { attrs: { style: 'display:contents' } }), from = backTo(about);
-  const back = { name: from ? 'Back' : 'Back to the village', go: () => (from ? desk.go(...from) : desk.home()) };
+  const back = from && { name: 'Back', go: () => desk.go(...from) };
 
   function draw(): void {
     const game = desk.game(), { clues, suspects, ruledOut } = strangerCase(game), past = [...game.stranger.unmasked].reverse();
@@ -60,7 +60,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const solved = past.length ? [el('div', { class: 'kn-card' }, el('h2', { text: 'Under the mask before' }),
       el('ul', { class: 'cs-past' }, ...past.map((u) => el('li', {}, el('b', { text: u.title }), el('small', { text: `Unmasked by ${u.by}, season ${u.season}, week ${u.week}. You promised not to tell.` })))))] : [];
     node.replaceChildren(screen({
-      title: 'Who is the Masked Stranger?', back,
+      title: 'Who is the Masked Stranger?', ...(back ? { back } : {}),
       body: [el('div', { class: 'cs' }, el('div', { class: 'cs-side' }, book, ...solved), el('section', { class: 'cs-side', attrs: { 'aria-label': 'Who it could be' } }, el('h2', { text: headline(clues.length, suspects.length, ruledOut) }), line))],
     }));
   }

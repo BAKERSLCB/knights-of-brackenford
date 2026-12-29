@@ -5,11 +5,12 @@
 // and legs share one frame that pitches in the gallop and rears about the hind hooves.
 import { joint, type Brush, type Vec } from './brush';
 import { CLIPS, wrapFrame, type State } from './clips';
+import { clothOver } from './arms';
 import { drawSnort } from './effects';
-import { drawEmblem } from './gear';
+import { drawEmblem, trimmed } from './gear';
 import { GOLD, LEATHER, STEEL, type Livery, type Ramp } from './palette';
 import { dim, type Seat } from './body';
-import type { Coat, Emblem } from './roster';
+import type { Coat, Emblem, Made, SaddleKind } from './roster';
 
 /** What the horse is doing in each knight state. */
 export const GAITS: Readonly<Record<State, 'stand' | 'trot' | 'rear' | 'brace' | 'gallop'>> = {
@@ -38,6 +39,8 @@ export interface Stance {
   ear: boolean;
 }
 
+/** Fractions of a gallop at which each hoof lands, in order. The soundtrack uses these too. */
+export const GALLOP_PLANTS = { nearHind: 0, farHind: 0.1, nearFore: 0.42, farFore: 0.54 } as const;
 /** A hoof's path. `duty` is the share of the cycle it is on the ground. */
 function hoof(phase: number, half: number, lift: number, duty: number): Leg {
   const p = ((phase % 1) + 1) % 1;
@@ -54,7 +57,7 @@ const TUCK: readonly Leg[] = [{ x: 2, y: 0 }, { x: 3, y: -3 }, { x: 5, y: -8 }, 
 const CHEST_UP = [-4, -12, -19, -21, -9, 3, 4, 1], TOSS = [2, 0, -3, -5, 0, 12, 12, 7];
 
 /** `pawing` is a waiting horse that won't stand still. */
-export function stanceAt(state: State, frame: number, pawing = false): Stance {
+export function stanceAt(state: State, frame: number, pawing = false, step = 0): Stance {
   const f = wrapFrame(state, frame), wave = Math.sin((f / 8) * 2 * Math.PI);
   if (pawing && GAITS[state] === 'stand') return { ...stanceAt(state, f), pitch: CHEST_UP[f]!, nearFore: PAW[f]!, farFore: TUCK[f]!, nod: TOSS[f]!, tail: wave * 5 - 3, sway: wave * 1.6, ear: false };
   switch (GAITS[state]) {
@@ -64,13 +67,15 @@ export function stanceAt(state: State, frame: number, pawing = false): Stance {
       return { y: [0, 0, 1, 0, 1, 1, 0, 0][f], pitch: [0, -2, -4, 2, 3, 2, 1, 0][f], nearHind: { x: -2, y: 0 }, farHind: { x: 1, y: 0 }, nearFore: { x: 2, y: 0 }, farFore: { x: 4, y: 0 }, nod: [0, -2, -4, 3, 4, 2, 1, 0][f], tail: [0, 1, 2, -1, -2, -1, 0, 0][f], sway: [0, 0.4, 0.8, -1, -1.4, -0.5, 0.4, 0][f], ear: f === 3 };
     case 'trot': {
       // Diagonal pairs move together.
-      const p = f / 8, half = CLIPS.walk.travel.mounted * 2, step = (o: number): Leg => hoof(p + o, half, 5, 0.5);
-      return { y: [0, 1, 0, -1][f % 4], pitch: 0, nearHind: step(0), farFore: step(0), farHind: step(0.5), nearFore: step(0.5), nod: [0, 2, 1, -1][f % 4], tail: wave * 1.4 - 1, sway: -0.5 + wave * 0.6, ear: false };
+      const p = (f + step / CLIPS.walk.travel.mounted) / 8, half = CLIPS.walk.travel.mounted * 2, plant = (o: number): Leg => hoof(p + o, half, 5, 0.5);
+      return { y: [0, 1, 0, -1][f % 4], pitch: 0, nearHind: plant(0), farFore: plant(0), farHind: plant(0.5), nearFore: plant(0.5), nod: [0, 2, 1, -1][f % 4], tail: wave * 1.4 - 1, sway: -0.5 + wave * 0.6, ear: false };
     }
     case 'gallop': {
-      const k = f < 2 ? f + 6 : f - 2, p = k / 8, step = (o: number): Leg => hoof(p + o, 13.5, 9, 0.375);
-      const s = Math.sin(p * 2 * Math.PI);
-      return { y: [1, 1, 0, -1, -3, -4, -3, -1][k], pitch: -4 * Math.cos(p * 2 * Math.PI + 0.6), nearHind: step(0), farHind: step(-0.1), nearFore: step(-0.42), farFore: step(-0.54), nod: s * 5, tail: -5 + s * 1.5, sway: -1.8 + s * 0.8, ear: false };
+      const k = f < 2 ? f + 6 : f - 2, travel = CLIPS.lanceCharge.travel.mounted;
+      // The body holds its drawing. The legs use the distance since then as well.
+      const plant = (o: number): Leg => hoof((k + step / travel) / 8 - o, 1.5 * travel, 9, 0.375);
+      const s = Math.sin(k / 8 * 2 * Math.PI);
+      return { y: [1, 1, 0, -1, -3, -4, -3, -1][k], pitch: -4 * Math.cos(k / 8 * 2 * Math.PI + 0.6), nearHind: plant(GALLOP_PLANTS.nearHind), farHind: plant(GALLOP_PLANTS.farHind), nearFore: plant(GALLOP_PLANTS.nearFore), farFore: plant(GALLOP_PLANTS.farFore), nod: s * 5, tail: -5 + s * 1.5, sway: -1.8 + s * 0.8, ear: false };
     }
     case 'rear': {
       const pitch = REAR[f], up = Math.max(0, -pitch) / 28, paw = f % 2 ? 3 : -2;
@@ -96,14 +101,14 @@ export function seatAt(state: State, frame: number, pawing = false): Seat {
   return { hip, foot, lean: s.pitch * 0.35 };
 }
 
-export interface Barding { colours: Livery; emblem: Emblem }
+export interface Barding { colours: Livery; emblem: Emblem; saddle?: SaddleKind; made?: Made }
 
 /**
  * Draw a horse. `barding` dresses it for the lists in the house's colours: caparison, neck cloth,
  * steel chanfron and crest. Without it, only saddle and bridle.
  */
-export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, barding?: Barding, pawing = false): void {
-  const s = stanceAt(state, frame, pawing), { hide, mane, sock } = COATS[coat], back = dim(hide);
+export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, barding?: Barding, pawing = false, step = 0): void {
+  const s = stanceAt(state, frame, pawing, step), { hide, mane, sock } = COATS[coat], back = dim(hide);
 
   const leg = (root: Vec, home: number, foot: Leg, hind: boolean, far: boolean): void => {
     const r = far ? back : hide, top = turn(root, s.pitch, s.y);
@@ -141,9 +146,9 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
     body(() => {
       // Caparison: hindquarters, then chest, hems scalloped and drifting.
       const fold = (x: number): 0 | 1 | 2 | 3 | 4 => ([3, 2, 2, 1] as const)[((Math.floor(x / 4) % 4) + 4) % 4];
-      b.poly(cloth, (x, y) => (y < -33 ? 3 : fold(x - w)),
+      b.poly(clothOver(barding.colours, -14, -23, 12, 13), (x, y) => (y < -33 ? 3 : fold(x - w)),
         -2, -36, -14, -36.5, -20, -34, -25, -28, -26 + w * 0.5, -18, -26.5 + w * 1.5, -11, -21 + w * 1.5, -9, -16 + w * 1.5, -11, -11 + w * 1.4, -9, -6 + w * 1.2, -11, -3, -14);
-      b.poly(cloth, (x, y) => (y < -33 ? 3 : fold(x - w)),
+      b.poly(clothOver(barding.colours, 13, -23, 11, 13), (x, y) => (y < -33 ? 3 : fold(x - w)),
         2, -36, 14, -36, 21, -32, 24, -25, 23 + w * 0.4, -16, 23 + w * 1.4, -11, 18 + w * 1.4, -9, 13 + w * 1.4, -11, 8 + w * 1.3, -9, 4 + w, -11, 2, -14);
       b.stamp();
       b.line(trim[3], -26 + w * 1.5, -12, -21 + w * 1.5, -10, -16 + w * 1.5, -12, -11 + w * 1.4, -10, -6 + w * 1.2, -12);
@@ -160,7 +165,9 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
     b.poly(LEATHER, (x) => (x < 0 ? 2 : 1), -2, -34, 2.5, -34, 2, -16.5, -1.5, -16.5); b.stamp();
     b.limb(LEATHER, [-9, -37], [6, -36.4], 2.6, 2.4); b.limb(LEATHER, [-10, -37], [-11, -41], 2, 1.6); b.limb(LEATHER, [7, -37], [8, -40.5], 1.8, 1.4);
     b.stamp();
+    if (barding?.saddle === 'high') { b.poly(LEATHER, (x) => (x < -11 ? 3 : 2), -8, -36, -9, -53, -14, -54, -14, -38); b.stamp(); b.line(GOLD[3], -9, -53, -14, -54, -14, -39); b.stamp(null); }
     b.line(GOLD[2], -8, -35, 5, -34); b.stamp(null);
+    if (barding?.made?.saddle) trimmed(b, barding.colours, barding.made.saddle, [-9, -37], [-11, -39, -8, -35, 6, -34, 8, -38], [-3, -31, 3, -31]);
   });
 
   // Neck and head carry their own nod on top of the body's pitch.
@@ -173,6 +180,8 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
     // Mane down the back of the neck.
     for (const [x, y] of [[-7, -5], [-4.5, -10], [-1.5, -15], [2, -19]]) b.limb(mane, [x + 2, y + 1], [x - 2.5 + w * 0.8, y + 4], 2.8, 1.5);
     b.stamp();
+    // A trained horse has its mane tied up, and a very well trained one has bells on.
+    if (barding?.made?.horse) trimmed(b, barding.colours, barding.made.horse, [7, -6], ...[[-7, -3], [-5, -8], [-2, -13], [2, -17]].map(([x, y]) => [x! - 1, y!, x! + 2, y! - 1]), ...(barding.made.horse === 2 ? [[1, 3, 6, -5, 10, -11]] : []));
     b.at(9, -17, 32, () => {
       if (s.ear) b.limb(hide, [-4, -4], [-8, -8], 2, 0.8); else b.limb(hide, [-3, -5], [-7, -11], 2.2, 0.8);
       b.limb(back, [0, -5], [-2, -11], 2, 0.8); b.stamp();

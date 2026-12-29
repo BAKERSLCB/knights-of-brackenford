@@ -3,7 +3,8 @@
 // Writing one: `head` is the headline and `under` is the line below it. The words in {braces} that each
 // kind may use are listed in TOKENS. Say only what the kind promises: a `loss` might not have been a joust,
 // and a `fall` might have hurt them (the Crier adds that itself). Any knight can be dropped in, so call
-// them "they". Nobody dies. Tone: docs/hub/tone.md, in armour.
+// them "they". No person ever dies, and
+// a horse who does (`horse`) is told plainly. Tone: docs/hub/tone.md, in armour.
 import type { CompetitionId } from '../tourney';
 import type { QuestKind } from '../quests';
 import type { StoryKind } from './types';
@@ -19,7 +20,7 @@ const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = 
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
-  unpaid: ['house', 'owed'], joined: NOTE, left: NOTE, raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
+  unpaid: ['house', 'owed'], horse: NOTE, feast: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -27,6 +28,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     grand: { on: ['grand'], head: '{name} wins the Grand Tourney', under: 'Three goats renamed by teatime. More expected.' },
     grandAgain: { on: ['grand'], head: 'Best in the land, and from here', under: '{name} won the Grand Tourney. The Crier always said so, and has burnt the back issues.' },
     quarterday: { on: ['quarterday'], head: '{name} takes Quarter-Day cup', under: 'It holds four pints. This was checked at once.' },
+    lists: { on: ['lists'], head: '{name} wins the joust', under: 'Eight champions went in. Seven came out with excuses.' },
     novices: { on: ['novices'], head: 'Beginner wins thing', under: '{name} lifted the Squeaky Boots Cup. Parents asked to come down off the rope.' },
     heavies: { on: ['heavies'], head: 'Large knight remains on horse', under: '{name} won the Immovable Cup. The horse has asked not to be named.' },
     pigfair: { on: ['pigfair'], head: '{name} triumphs in pig field', under: 'Winner praised from a distance.' },
@@ -111,10 +113,21 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     plain: { head: 'Quest goes badly', under: '"{quest}" is over. {lead} would rather talk about something else.' },
     cart: { head: '{lead} comes home on cart', under: '"{quest}" did not go to plan. The cart did very well.' },
   },
+  horse: {
+    hats: { head: 'A horse is lost', under: '{note}. The crowd took their hats off, and the lists were quiet.' },
+    stone: { head: '{house} loses a horse', under: '{note}. There will be a stone in the field.' },
+    walk: { head: 'The long walk home', under: '{note}. The saddle came back on a cart.' },
+  },
   unpaid: {
     fence: { head: 'Knights not paid', under: '{house} owes {owed} crowns. The fence is full of people sitting on it.' },
     purse: { head: 'Moth found in purse', under: 'It had the place nearly to itself. {house} owes its knights {owed} crowns.' },
     steward: { head: 'Steward hides behind door', under: 'The knights of {house} are on the other side of it, asking about {owed} crowns.' },
+  },
+  feast: {
+    mop: { head: 'Feast held, mop sent for', under: '{note}. The mop has declined to comment.' },
+    invite: { head: 'Crier not invited to feast', under: '{note}. The Crier watched through the window, and has views on the ham.' },
+    late: { head: 'Noise explained', under: '{house} held a feast. {note}. The rest of the village went home tired.' },
+    bones: { head: 'Dogs report excellent week', under: '{house} held a feast. {note}. So did the dogs.' },
   },
   joined: {
     bed: { head: 'New knight at {house}', under: '{note}. They have already asked about breakfast.' },
@@ -125,9 +138,18 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     bag: { head: '{house} one knight lighter', under: '{note}. The spoons are being counted.' },
     chair: { head: 'Good chair now free', under: '{note}. A queue has formed.' },
   },
+  retired: {
+    lance: { head: 'Lance hung up at {house}', under: '{note}. There was a supper, and a speech, and more speech.' },
+    knees: { head: 'Two knees celebrate', under: '{note}. The knees have asked for years.' },
+    horse: { head: 'Horse to live by the sea', under: '{note}. The horse chose the house.' },
+  },
+  retiring: {
+    last: { head: '{name}: one more year', under: '{note}. The stairs were mentioned.' },
+    goat: { head: '{name} names the day', under: '{note}. There is talk of a goat, and a chair facing it.' },
+  },
   raise: {
-    plain: { head: '{name} wants more money', under: '{note}. The steward has gone very quiet.' },
-    word: { head: '{name} "would like a word"', under: '{note}. That was the word.' },
+    plain: { head: '{name} gets more money', under: '{note}. The steward has gone very quiet.' },
+    word: { head: '{name} "had a word"', under: '{note}. That was the word.' },
   },
   fit: {
     plain: { head: '{name} back on feet', under: 'The infirmary has asked for its blanket back.' },

@@ -2,19 +2,22 @@
 //
 // Saves nothing but the sound being on or off. The address carries the bout, so a good one can be sent to someone:
 // #joustlab?left=torra&right=r1z-solid-Archer&seed=12 (a hired knight), &view=side for the side-on camera
-// and &field=pigfair for the field of any competition. &words=1 prints the rival's tells as well as showing them.
+// and &field=pigfair for the field of any competition. &words=1 prints the rival's
+// tells as well as showing them, and &move=long-goodbye lends your rider a signature move.
 import { isKnightId } from '../../../art/knights';
 import { knownFor, openJoust, VIEWS, type Phase, type Speed, type ViewId } from '../../../knights/joust';
 import { COMPETITION_IDS, COMPETITIONS } from '../../../knights/tourney/content';
 import { makeRecruit } from '../../../knights/people';
 import { changeSettings, houseAudio, settings } from '../../../knights/ui/settings';
-import { ridePass, SIDES, type JoustMatch, type Side } from '../../../match/joust';
+import { ridePass, SIDES, withAsk, type JoustMatch, type Side } from '../../../match/joust';
 import { applyTextSize } from '../../../ui/textSize';
 import { button, h, knightPicker, labLink, picture, reloadOnHop } from '../controls';
 import { faceOf, hiredId, personOf } from '../folk';
 import { JOUST_LAB_HASH, KNIGHTS_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
-import { boutFromHash, hashFor, matchFor, nextSeed, riding, seat, type Bout } from './state';
+import { dressed } from '../../../knights/armoury';
+import { filmTools } from './film';
+import { boutFromHash, hashFor, kitsFrom, matchFor, nextSeed, riding, seat, traitWords, type Bout } from './state';
 import { JOUST_LAB_CSS } from './style';
 
 export interface JoustLab { root: HTMLElement; match(): JoustMatch; phase(): Phase; stop(): void }
@@ -24,7 +27,10 @@ export function bootJoustLab(): JoustLab {
   const start = boutFromHash(location.hash, nextSeed(Date.now() % 99999));
   let bout: Bout = start.bout, draft = bout, speed: Speed = start.speed, view: ViewId = start.view, field = start.field, words = start.words;
   const share = (): void => history.replaceState(null, '', location.pathname + location.search + hashFor(bout, speed, view, field, words));
-  const looks = (b: Bout) => ({ left: personOf(b.left)!, right: personOf(b.right)! });
+  const looks = (b: Bout) => {
+    const left = personOf(b.left)!, right = personOf(b.right)!, kits = kitsFrom(b.gear);
+    return kits ? { left: dressed(left, kits.left), right: dressed(right, kits.right) } : { left, right };
+  };
   const occasion = (b: Bout): string => `Seed ${b.seed}`;
 
   // Changes the camera where the film stands, so the same moment can be seen both ways.
@@ -61,12 +67,12 @@ export function bootJoustLab(): JoustLab {
   function showDraft(): void {
     for (const side of SIDES) {
       const k = personOf(draft[side])!; pick[side].show(k.id); anyone[side].show(k.id);
-      about[side].textContent = `${k.title}, ${k.order}. Melee ${k.stats.melee}, strength ${k.stats.strength}, speed ${k.stats.speed}, defense ${k.stats.defense}, piety ${k.stats.piety}. ${knownFor(riding(k, k.house))}`;
+      about[side].textContent = `${k.title}, ${k.order}. Melee ${k.stats.melee}, strength ${k.stats.strength}, speed ${k.stats.speed}, defense ${k.stats.defense}, piety ${k.stats.piety}. ${knownFor(riding(k, k.house))}${traitWords(k)}`;
     }
     seedText.textContent = `Seed ${draft.seed}`;
   }
   function showPanel(open: boolean): void {
-    if (open) { draft = bout; fieldPick.value = field; showDraft(); }
+    if (open) { film.hide(); draft = bout; fieldPick.value = field; showDraft(); }
     const had = panel.contains(document.activeElement);
     panel.hidden = !open; ridersButton.setAttribute('aria-expanded', String(open)); ridersButton.setAttribute('aria-pressed', String(open)); screen.pause(open);
     if (open) panel.focus({ preventScroll: true }); else if (had) ridersButton.focus({ preventScroll: true });
@@ -76,19 +82,26 @@ export function bootJoustLab(): JoustLab {
   // Ahead of the screen's own stylesheet, which has the last word on anything they share.
   const style = h('style', { text: KNIGHTS_LAB_CSS + JOUST_LAB_CSS });
   document.head.append(style);
+  const film = filmTools(() => labLink('Art lab', KNIGHTS_LAB_HASH, 'Go to the art lab'));
   const screen = openJoust(document.body, {
     joust: matchFor(bout), figures: looks(bout), occasion: occasion(bout), field, view, speed, audio: houseAudio(), words,
-    onCall: (left, joust) => ridePass(joust, { left }),
+    onCall: (left, joust, move) => ridePass(joust, { left: withAsk(left, move) }),
     onSpeed: (to) => { speed = to; share(); },
     endings: [{ label: 'New seed', act: () => rebook({ ...bout, seed: nextSeed(bout.seed) }) }, { label: 'Rematch', act: () => rebook(bout) }],
-    tools: { start: [labLink('Art lab', KNIGHTS_LAB_HASH, 'Go to the art lab')], end: [soundButton, viewButton, ridersButton] },
+    inspect: film.update,
+    tools: { start: film.buttons, end: [soundButton, viewButton, ridersButton] },
   });
-  screen.root.classList.add('kl'); screen.root.append(panel);
+  screen.root.classList.add('kl'); screen.root.append(film.strip, panel);
+  // A capture script can seek synchronously without loading a second copy of the game.
+  Object.assign(screen.root, { film: film.controls });
   function rebook(to: Bout): void {
     if (screen.load(matchFor(to), looks(to), occasion(to), field)) { bout = to; share(); }
   }
 
-  const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !panel.hidden) showPanel(false); };
+  const onKey = (e: KeyboardEvent): void => {
+    if (panel.hidden) film.key(e);
+    else if (e.key === 'Escape') showPanel(false);
+  };
   window.addEventListener('keydown', onKey);
   const unhop = reloadOnHop(JOUST_LAB_HASH);
   share(); showView();

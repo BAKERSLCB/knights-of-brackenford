@@ -3,10 +3,25 @@
 Four against four on foot ([bible](bible.md), section 9). The names, numbers and jokes are drafts.
 Play it at `#meleelab`, or in the [house game](house-game.md) when [The Great Muddy Melee](competitions.md) comes round.
 
+On a recorded knockdown, a removable helmet or cap flies from its owner's head, turns and bounces twice. It rests beside the bareheaded knight until they get up. Calm mode cuts straight to that resting pose. Misses, glancing hits and blows arriving too late cannot dislodge it. As in the joust, secured headgear stays put. This is a visual gag and changes neither equipment nor injuries. See the [character guide](character-design.md#combat-and-consequences).
+
 - Rules: `src/knights/melee/`. Every number is in `tuning.ts` and every word in `words.ts`.
 - Screen: `src/knights/melee/screen/`. The lab in `src/labs/knights/melee/` opens the same one.
 - Tests: `tests/knights/melee.test.ts`, `meleeScreen.test.ts`, and `meleeCalendar.test.ts` for its place in the season.
   The bots that check the balance are in `meleeBots.ts` beside them.
+
+## On tour
+
+Eight teams of four, one from each house, in three rounds. You fight your own, and the other fights are told in a line.
+See [the season](season.md).
+
+## Fighting on
+
+Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The current visual threshold is half the target’s full wind. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.
+
+Keep the loose arm and discarded shield at the impact point. The knight picks up their own weapon with the surviving hand. A guard throws a shaft one-handed on subsequent ranged attacks. Calm motion shows the aftermath directly. Falls, rescues, replays and mid-match reloads use the same recorded blows. The animation adds no damage, changes no calls or outcomes and ends with the bout. Lasting injuries remain an [open design question](bible.md).
+
+To see a counterattack, open `#meleelab?seed=854&recruit=29` and leave the starting positions and calls alone. Corin replaces Pip. Change the recruit seed for another draw. The [review viewer](../../damage/README.md) can bring a selected fighter into this lab.
 
 ## How it goes
 
@@ -89,7 +104,24 @@ the fight doesn't stop for you: a shout is heard at the start of the next beat, 
 again to change your mind.
 
 It borrows the stands, dust and confetti from the joust. Everyone wears their side's colours, and lying down uses
-the joust's fall. There is no bow drawn yet, so guards loose arrows without one.
+the joust's fall. A guard draws a bow only for an arrow in the recorded beat. Its shaft starts on
+the same string as the [Popinjay](popinjay-screen.md), facing the mark, and has 380 ms to get there.
+
+Each pair steps into reach for its blow while the rest of that line make room. The blade pauses
+briefly when it connects. A miss or a late swing costs no wind and never triggers another fall.
+The portrait strip and the bar above the fighter change on each hit or rise, even when a knight
+goes down and gets a second wind in the same beat. Fallen figures are painted behind the standing
+fighters, with the cream and red marks drawn last. Reduced motion keeps the same beat and shout
+times, showing still poses, wind changes and the results of each exchange.
+
+To check the screen at 844 × 390, sound the horn and let the fight run without shouting.
+
+| Lab | What to watch |
+| --- | --- |
+| `#meleelab?place=ffsb&seed=12` | Osric misses, Pip takes two blows and gets back up next beat. In beat three Aldous swings after Pip has fallen. |
+| `#meleelab?place=ffsb&seed=3` | Osric and Aldous shoot from opposite ends. |
+| `#meleelab?place=fbsf&seed=12` | Cael’s arrow and Pip’s strike land together. |
+| `#meleelab?place=ffsb&seed=1` | In beat three the banner moves and Cael catches a second wind. |
 
 ## Open, for Leon
 

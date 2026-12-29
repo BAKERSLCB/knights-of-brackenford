@@ -4,7 +4,7 @@ import type { BuildingId } from '../../art/knights/village/catalogue';
 
 export interface Cell { x: number; y: number }
 
-/** The ground. One character a tile: '.' can be built on, anything else is road. */
+/** The ground. One character a tile: '.' can be built on, '=' and '#' are the town's roads, and anything else is country, which the town's rules leave alone. */
 export interface Land { w: number; h: number; rows: readonly string[] }
 
 export interface Placed { uid: number; id: BuildingId; gx: number; gy: number }
@@ -31,6 +31,9 @@ export interface Effect extends Gains {
 export interface Quirk { id: BuildingId; name: string; effect: Effect }
 /** A building nobody can use for now, and why. */
 export interface Shut { uid: number; why: string }
+
+/** A building somebody from the land runs this week, so no knight has to. `visits` is what a week of theirs pays, in visits. */
+export interface Run { uid: number; by: string; visits: number }
 
 export type Doing =
   | { kind: 'idle'; left: number }
@@ -70,6 +73,9 @@ export interface Village {
   nextUid: number;
   quirks?: readonly Quirk[];
   shut?: readonly Shut[];
+  runs?: readonly Run[];
+  /** What a building costs, of its usual price, while somebody is cutting the timber for you. */
+  cut?: number;
   residents: Resident[];
   /** Since dawn. */
   today: { coins: number; stats: number };

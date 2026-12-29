@@ -6,7 +6,9 @@
 - **Draft:** Claude's proposal. Read it, then keep it, change it or cut it.
 - **Open:** a question that needs Leon's answer.
 
-Last updated 23 December 2026.
+Last updated 27 December 2026.
+
+[Character design bible](character-design.md) · [Printable character guide](character-design.pdf)
 
 ---
 
@@ -58,7 +60,7 @@ mostly won before the fight, and their units are controlled indirectly.
 - **Decided:** **landscape**. Dungeon Village 2 is portrait on phones, but Leon
   prefers landscape here. That matches NRL Sim, whose grounds and match are already
   landscape.
-- **Decided:** pixel art in the style of the chibi sheet.
+- **Decided:** pixel art in the style of the chibi sheet. Give the whole roster expressive faces, including generated recruits. Use the brows and clear eyes of the approved Pip, Cael and Osric study, with individual noses and jaws. A win or loss should look different on each character. Use the [same portrait head on the moving figure](character-design.md), including on horseback.
 - **Draft:** the same stack as NRL Sim: Phaser 3 for the village and the tourney, DOM
   menus over the top, and Capacitor for the Android (and later iOS) builds.
 
@@ -118,8 +120,14 @@ not NRL Sim's 30, so each one matters.
 - A knight's card shows **all six stats**.
 - A knight **can change class**, for money or with a special item.
 - **Horses have stats.**
-- **Nobody dies.** A knight can be hurt, in a tourney or on a quest, and heals in the infirmary.
 - Money is called **crowns** for now.
+
+**Decided** (24 December 2026, in place of "nobody dies"): a knight **can die, rarely**, and only in a war, a plot or a
+dungeon. Never from sport or bad luck, and always after a warning the player could have read. Everywhere else a knight is
+only hurt, and heals in the infirmary. None of those three is built, so today nobody dies.
+
+**Draft:** knights have loyalty, contracts and ages, and rival houses trade them:
+[Release 1 specs](release-1/README.md).
 
 **Open.** To write together:
 
@@ -171,10 +179,14 @@ empty-handed**.
 
 **Decided** (23 December 2026): there are **a lot of different types of tourneys and
 competitions to enter**. This is where Knights differs most from NRL Sim, which has one
-fixture a week. The backbone is an eight-rider knockout every fourth week, and the season
+fixture a week. The backbone was an eight-rider knockout every fourth week, and the season
 ends in a Grand Tourney. **Odd ones are in too**, not just fighting. The first four, a pie-eating
 contest, a dragon race, a poetry slam and a hat shoot, are drafts to play at `#contestlab`. The
 whole list is in [competitions.md](competitions.md).
+
+**Decided** (28 and 29 December 2026, in place of the knockout every fourth week): a season is **a tour of stages, each held by one house,
+with a week at home before every one**. That makes it 18 weeks. You travel with a wagon, hold one stage yourself, and may skip any of them. The rules
+and draft numbers are in [season.md](season.md), and what happens on the way there is in [road.md](road.md).
 
 **Draft: what makes them different.** Each competition is a row of data that mixes these, so
 adding one is cheap.
@@ -184,6 +196,9 @@ adding one is cheap.
   holding a bridge against all comers.
 - **Who may enter:** anyone, only the young, only some classes, or only houses with enough renown.
 - **What it pays:** mostly crowns, mostly renown, or a gamble on finishing first.
+
+**Decided** (26 December 2026): competitions get **half a point harder each season**, all but the beginners' cup. The numbers
+are in [competitions.md](competitions.md#harder-each-season).
 
 Several can fall in the same week. A knight can only be in one place, so choosing is the game.
 
@@ -203,8 +218,16 @@ buildings and gear.
 and monsters are fair game for a joke, and the limits in NRL Sim's
 [tone guide](../hub/tone.md) still apply.
 
+**Decided · 27 December 2026 · Leon.** Keep the knights adorable and let combat be
+surprisingly brutal. Use exaggerated pixel-art violence and dark comedy. A helm can
+fly off in a fight or a joust. Give the knight a beat to react, then let the helmet
+land somewhere ridiculous. The [character design bible](character-design.md#combat-and-consequences)
+covers loose equipment, limb loss, scars, prosthetics and how to show the same knight
+afterwards. All named knights and generated recruits can [fight on one-handed](melee.md#fighting-on) for the rest of a melee. The competition rules still decide the outcome.
+
 **Open.**
 
+- Which events can cause permanent injuries, how often, and what options for treatment or prosthetics does the player have?
 - Where is Brackenford, and who rules it?
 - How much magic do knights themselves use? The chibi sheet's Cleric and Piety stat hint at some.
 
@@ -240,3 +263,16 @@ and monsters are fair game for a joke, and the limits in NRL Sim's
 | 2026-12-23 | Nobody dies; knights are only hurt | Leon |
 | 2026-12-23 | A lot of different types of tourneys and competitions to enter | Leon |
 | 2026-12-23 | Odd competitions too, not just fighting | Leon |
+| 2026-12-24 | Knights can die, rarely: only in wars, plots and dungeons, never from sport or bad luck, always after a warning. Replaces "Nobody dies" | Leon |
+| 2026-12-24 | The first deep systems to spec are your knights and the seven rival houses | Leon |
+| 2026-12-26 | Competitions get half a point harder each season, all but the beginners' cup | Leon |
+| 2026-12-26 | Apply the approved expressive chibi faces to named knights and generated recruits, with individual reactions to results ([#247](https://github.com/ch-leon/knights-of-brackenford/issues/247)) | Leon |
+| 2026-12-26 | Use the portrait artwork for moving heads and the same face painter for generated recruits. See the [illustrated character guide](character-design.md) and [approved revision](https://github.com/ch-leon/knights-of-brackenford/pull/248). | Leon |
+| 2026-12-27 | Adopt the [revised body and shoulder study](https://8306cc76.brackenford-playtest.pages.dev/?shoulders#bram/victory) across the cast and generated recruits. Keep the grip on the weapon as the shoulder turns. [#254](https://github.com/ch-leon/knights-of-brackenford/issues/254) | Leon |
+| 2026-12-27 | Adorable knights, brutal impacts and dark visual comedy. Include flying helmets in both melee and jousts, lasting marks, limb loss and prosthetics in the [art direction](character-design.md#combat-and-consequences). [#255](https://github.com/ch-leon/knights-of-brackenford/issues/255) | Leon |
+| 2026-12-27 | Extend the [Bram study](https://github.com/ch-leon/knights-of-brackenford/issues/258) to the full roster and generated recruits [#259](https://github.com/ch-leon/knights-of-brackenford/issues/259). The visual injury lasts for the bout. Permanent injuries and treatment remain open. | Leon |
+| 2026-12-28 | A season is a tour of stages, each held by a house, with a week at home before every one. Skip whenever you like. Replaces the knockout every fourth week | Leon |
+| 2026-12-29 | Eighteen weeks, with a stage at all eight houses, yours included. Built in steps, and played before the next one starts ([season.md](season.md)) | Leon |
+| 2026-12-29 | On with the second step, the road: distances, things to meet on the way, and who minds the land ([road.md](road.md)) | Leon |
+| 2026-12-29 | Write up the rest of the season for building: hosting properly, chariots and pairs, evenings in camp, and camping by the next host ([specs](tour-steps/README.md), [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272)). How each works is still a draft | Leon |
+| 2026-12-29 | One fixed menu down the left of every page. Nothing in it moves or disappears: what isn't ready is greyed out and says when ([house-game.md](house-game.md#the-menu)) | Leon |

@@ -1,11 +1,14 @@
 // src/knights/game/quests.ts — the quest board as the house lives it: what is offered, who can go, who is
 // out and who came home. The rules are in src/knights/quests/, and what a quest pays the house in
 // src/knights/house/questing.ts. The stories' memory is part of this section, so it is saved with it.
-import { callOffQuest, questsStep, SEASON, sendOnQuest, whereabouts, type HouseKnight } from '../house';
+import { callOffQuest, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
 import {
   answerLetter, chanceAfter, fitOf, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
 } from '../quests';
+import { bringHome } from './finds';
+import { legsIn } from './legs';
 import { turnUp } from './lodgers';
+import { sentSpent } from './memory';
 import { isOpen } from './opening';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
@@ -53,12 +56,14 @@ export interface Outing extends QuestPreview { /** They would miss the Grand Tou
 /** What you are told before they go, for a party that could. The chance shown is the one rolled. */
 export function outing(game: Game, offerId: string, ids: readonly string[]): Outing | null {
   const seen = previewQuest(game.quests, game.house.knights, offerId, ids);
-  return seen.ok ? { ...seen.preview, missesGrand: game.house.week + seen.preview.weeksAway.length > SEASON.weeks } : null;
+  return seen.ok ? { ...seen.preview, missesGrand: game.house.week + seen.preview.weeksAway.length > weeksIn(game.house) } : null;
 }
 
 export function sendParty(game: Game, offerId: string, ids: readonly string[]): { ok: true; game: Game } | { ok: false; message: string } {
   const message = whyNotSend(game, offerId, ids);
-  return message ? { ok: false, message } : sendOnQuest(game, offerId, ids);
+  if (message) return { ok: false, message };
+  const offer = questOffer(game, offerId)!, sent = sendOnQuest(game, offerId, ids);
+  return sent.ok ? { ok: true, game: sentSpent(sent.game, ids.filter((id) => legsIn(game, id) === 'spent'), `quest:${offer.questId}`) } : sent;
 }
 
 // ── Letters from the road ──────────────────────────────────────────────────
@@ -96,8 +101,10 @@ export const quests: System<Game, 'quests'> = {
   check: checkQuests,
   steps: [
     questsStep<Game>(),
+    // What they found goes in the armoury, unless it is there already.
+    { id: 'quests-found', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success && n.party[0]).reduce((now, n) => n.reward.reduce((g, r) => (r.kind === 'gear' ? bringHome(g, r.gear, n.party[0]!) : g), now), game) },
     // Some of what they meet out there follows them home.
     { id: 'quests-followed', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success).reduce((now, n) => turnUp(now, n.questId), game) },
   ],
-  screens: [{ id: 'quests', label: 'Quests', place: 'home', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
+  screens: [{ id: 'quests', label: 'Quests', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
 };

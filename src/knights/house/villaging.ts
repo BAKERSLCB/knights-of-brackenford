@@ -8,9 +8,10 @@
 import { STAT_IDS, type StatId } from '../../art/knights/roster';
 import { building, BUILDING_IDS, type BuildingId } from '../../art/knights/village/catalogue';
 import {
-  advance, DAY, headTo, move, newVillage, place, planOf, refundFor, refusalWords, remove, TRADES, VILLAGE,
+  advance, costOf, DAY, headTo, move, newVillage, place, planOf, refundFor, refusalWords, remove, VILLAGE,
   type Check, type Land, type Resident, type Stats, type Village, type VillageEvent,
 } from '../village';
+import { reachOf } from '../people';
 import { trainingRate } from './habits';
 import { atHome, change, giveStat, knightIn, spend } from './house';
 import { TRAINING } from './tuning';
@@ -43,7 +44,7 @@ export function villageOf({ house, village }: HasTown): Village {
       const at: Lodger = here ? { ...here, doing: here.doing.kind === 'walk' ? { ...here.doing, route: [...here.doing.route] } : { ...here.doing } }
         : { id: k.id, x: gate?.x ?? 0, y: gate?.y ?? 0, energy: VILLAGE.homeEnergy, doing: { kind: 'idle', left: 1 + i * VILLAGE.ticksPerSecond }, last: null };
       return {
-        ...at, stats: { ...k.stats }, ceilings: k.ceilings, practice: { ...practice[k.id] }, lessons: (house.taught?.[k.id] ?? 0) / LESSON_XP,
+        ...at, stats: { ...k.stats }, ceilings: reachOf(k), practice: { ...practice[k.id] }, lessons: (house.taught?.[k.id] ?? 0) / LESSON_XP,
         // Nobody trains while they are owed wages, or in a week they slept through. They will still work, which helps pay them.
         pace: house.owed > 0 ? 0 : trainingRate(house, k.id),
       };
@@ -124,7 +125,7 @@ function works<G extends HasTown>(game: G, act: (v: Village) => Check & { uid?: 
 }
 
 export function buildAt<G extends HasTown>(game: G, id: BuildingId, gx: number, gy: number): Built<G> {
-  return works(game, (v) => place(v, id, gx, gy), game.village.nextUid, (h) => { const paid = spend(h, TRADES[id].cost, building(id).name); return paid.ok ? paid.house : h; });
+  return works(game, (v) => place(v, id, gx, gy), game.village.nextUid, (h) => { const paid = spend(h, costOf(game.village, id), building(id).name); return paid.ok ? paid.house : h; });
 }
 
 export function moveBuilding<G extends HasTown>(game: G, uid: number, gx: number, gy: number): Built<G> {
@@ -153,7 +154,7 @@ function isDoing(d: unknown, uids: ReadonlySet<unknown>): boolean {
 /** What is wrong with a saved village, or null. Enough to be sure that it will draw and tick. */
 export function checkTown(value: unknown): string | null {
   if (!isObject(value)) return 'is not a village';
-  const { tick, rng, land, buildings, nextUid, quirks, shut, residents, practice, today } = value;
+  const { tick, rng, land, buildings, nextUid, quirks, shut, runs, cut, residents, practice, today } = value;
   if (!isCount(tick) || !Number.isInteger(rng) || !isCount(nextUid)) return 'has lost count of its days';
   if (!isObject(today) || !Number.isFinite(today['coins']) || !Number.isFinite(today['stats'])) return 'has lost count of today';
   if (!isObject(land) || !isCount(land['w']) || !Array.isArray(land['rows']) || land['rows'].length !== land['h'] || !land['rows'].every((r) => typeof r === 'string' && r.length === land['w'])) return 'has no land';
@@ -164,6 +165,8 @@ export function checkTown(value: unknown): string | null {
     if (uids.has(b['uid']) || b['uid'] >= nextUid) return 'has two buildings with one number';
     uids.add(b['uid']);
   }
+  if (cut !== undefined && !(typeof cut === 'number' && cut > 0 && cut <= 1)) return 'has timber at no price anybody knows';
+  if (runs !== undefined && !(Array.isArray(runs) && runs.every((r: unknown) => isObject(r) && isCount(r['uid']) && typeof r['by'] === 'string' && isCount(r['visits'])))) return 'has somebody working nowhere';
   if (![quirks, shut].every((l) => l === undefined || (Array.isArray(l) && l.every(isObject)))) return 'has something odd in it that makes no sense';
   if (!Array.isArray(residents)) return 'has nobody in it';
   for (const r of residents as unknown[]) {

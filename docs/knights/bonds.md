@@ -18,6 +18,7 @@ have more than six ties. It is kept on the knight (`bond`), so it saves with the
 
 - Ten points is worth 20%. The board says what each pair does to the odds, and the odds shown are the odds rolled.
 - On a search, two who are Not Speaking do worse than the better of them alone.
+- An oath broken over another knight, such as "no Archers", also leaves the two Not Speaking ([oaths](recruits.md#oaths-with-small-print)).
 - Nothing starts between two knights if either already has a tie. One event starts one new tie at most.
 - Friends stay friends when a quest fails or one beats the other. Only a pie can part them.
 - Rivals who share a quest can end up friends, or Not Speaking.
@@ -34,6 +35,7 @@ and more than half of those ties are rivalries. Quests add more friends and quar
   line in the week's diary.
 - **The knights' page** shows a knight's tie and what it does to a quest. The books under the Crier say when one starts or ends.
 - **The quest board** says beside the chance what each pair in the party does to it, from the same `bondReasons()` the odds use.
+- **[Loyalty](loyalty.md):** a knight who wants good company gets their wish by riding or questing beside a friend. A tie moves nobody's loyalty by itself.
 - **The village, not built:** two who are Not Speaking should use a building only at opposite ends. `feelingBetween()` says who they are.
 
 ## Open, for Leon

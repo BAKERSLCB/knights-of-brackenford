@@ -30,17 +30,31 @@ several usually work at once.
 | `src/knights/tourney/` | Competitions, the season calendar, rival houses, prizes (A2) |
 | `src/knights/contest/` | The odd contests that aren't jousts, such as the pie-off |
 | `src/knights/archery/`, `src/knights/melee/` | The rules of archery, and of the four-a-side melee |
+| `src/knights/siege/` | The Wooden Castle: its rules and its screen |
+| `src/knights/houses/` | The seven rival houses and their riders, as the save keeps them |
 | `src/knights/rivals/` | Rival riders who remember you, and feuds with them |
 | `src/knights/neighbours/` | The lords and ladies of the rival houses, and their letters |
 | `src/knights/liege/` | Your liege, his decrees and his favour |
 | `src/knights/bonds/` | Friends and rivals among your own knights |
+| `src/knights/memory/` | The long memory: one record of who did what to whom |
+| `src/knights/court/` | The morning court: its numbers and names. What people come about is in `src/knights/game/matters/` |
+| `src/knights/loyalty/` | How loyal your knights are, why, and the one thing each wants most |
+| `src/knights/armoury/` | The horses and gear the house owns, who wears what, what events break, and how horses tire, age and die. What gear does in a joust is `src/match/joust/kit.ts` |
+| `src/knights/contracts/` | How long each knight is yours for, and what they ask to stay |
+| `src/knights/captain/` | Your captain, and which of your knights look up to which |
+| `src/knights/promises/` | The six things you can promise a knight. Giving, keeping and breaking them is `src/knights/game/promises.ts` |
+| `src/knights/feast/` | The feast: who sits beside whom, and what comes of it |
 | `src/knights/save/` | The house save (A3) |
 | `src/knights/joust/` | The joust as a game screen (A5) |
 | `src/knights/ui/` | House screens and the parts they share (A6) |
+| `src/knights/land/` | The plots round the village and who holds them. Moving one is `movePlot` in `src/knights/house/holdings.ts` |
+| `src/knights/estate/` | Dues, the harvest, the winter store and work in town: numbers, words and sums. The weekly rules are `src/knights/game/estate.ts` |
+| `src/knights/families/` | The families on your land: who each is, in `content.ts`, and their words and numbers. Who comes and who gets a plot is `src/knights/game/families.ts` |
 | `src/knights/village/` | Village rules: land, buildings, what knights do there |
 | `src/knights/quests/` | Quests |
 | `src/knights/people/` | Knights for hire: names, looks, traits, the hiring board |
 | `src/knights/crier/` | The Brackenford Crier, the week's news sheet |
+| `src/knights/postcard/` | Pictures of big moments, to share or save |
 | `src/knights/sound/` | Knights sounds, generated in code |
 | `src/match/joust/` | The rules of a joust, its calls and its dice (A4) |
 | `src/art/knights/` | All Knights art. `assets/` holds PNGs; the rest is drawn in code |

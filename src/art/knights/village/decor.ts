@@ -2,8 +2,9 @@
 import { fromGrid, noise2, PixelBuffer } from '../../pixel';
 import { OUTLINE } from '../../grounds/palette';
 import { Brush } from '../brush';
-import { drawPennon } from '../gear';
+import { drawBanner, drawPennon } from '../gear';
 import { CREAM, GOLD, LEATHER, WOOD, type Livery, type Ramp } from '../palette';
+import type { Emblem } from '../roster';
 import { frost, type Season } from './seasons';
 
 /** A picture and the pixel in it that stands on the ground (or hangs from its anchor). */
@@ -18,7 +19,7 @@ const AUTUMN: readonly Ramp[] = [[0x6e2a1f, 0xa84425, 0xd9642b, 0xf08f42, 0xffc2
 /** Colours an oak has at that time of year. In the snow it has none. */
 const leaves = (season: Season, variant: number): Ramp => (season === 'blossom' ? BLOSSOM[variant % 3] : season === 'harvest' ? AUTUMN[variant % 3] : SUMMER_OAK);
 
-export const DECOR = ['oak', 'pine', 'bush', 'rock', 'tent', 'tentCream', 'well', 'lamp', 'cart', 'signpost'] as const;
+export const DECOR = ['oak', 'pine', 'bush', 'rock', 'tent', 'tentCream', 'well', 'lamp', 'cart', 'signpost', 'stake', 'railX', 'railY', 'stump', 'logs'] as const;
 export type DecorId = (typeof DECOR)[number];
 
 function tent(b: Brush, main: Ramp, c: Livery): void {
@@ -85,6 +86,18 @@ function paintDecor(id: DecorId, c: Livery, variant: number, season: Season): { 
       b.ball(WOOD, -3, -4, 5.6); b.stamp(); b.ball(LEATHER, -3, -4, 3.6); b.stamp(null); b.line(WOOD[3], -7, -4, 1, -4); b.line(WOOD[3], -3, -8, -3, 0); b.stamp(null); break;
     case 'signpost':
       b.limb(WOOD, [0, 0], [0, -22], 1.5); b.stamp(); b.poly(WOOD, 3, -3, -22, 10, -22, 13, -19, 10, -16, -3, -16); b.stamp(); b.poly(WOOD, 2, -11, -14, 3, -14, 3, -9, -11, -9, -14, -11.5); b.stamp(); break;
+    // On land somebody has cleared (plots.ts).
+    case 'stake': b.limb(WOOD, [0, 0], [0, -24], 1.4); b.stamp(); b.poly(c.cloth, (x) => (x < 5 ? 3 : 2), 1, -24, 13, -20, 1, -15); b.stamp(); break;
+    case 'railX': case 'railY': {
+      const s = id === 'railX' ? 1 : -1;
+      for (const x of [-14, 2]) { b.limb(WOOD, [x, (x * s) / 2], [x, (x * s) / 2 - 11], 1.3); b.stamp(); }
+      for (const up of [4, 9]) b.line(WOOD[3], -16, -8 * s - up, 16, 8 * s - up);
+      b.stamp(); break;
+    }
+    case 'stump': b.poly(WOOD, (x) => (x < 0 ? 2 : 1), -5, -6, 5, -6, 6, 1, 0, 2, -6, 1); b.stamp(); b.ball([0x9a6a3c, 0xb98a58, 0xd8b07a, 0xe6c794, 0xf5e0b8], 0, -6, 5, 2.4); b.stamp(); if (variant % 2) { b.line(WOOD[1], -2, -6, 2, -6); b.stamp(null); } break;
+    case 'logs':
+      for (const [x, y] of [[-8, 0], [0, 3], [-4, -5]] as const) { b.limb(WOOD, [x, y - 2], [x + 14, y - 9], 3.4); b.stamp(); b.ball([0x9a6a3c, 0xb98a58, 0xd8b07a, 0xe6c794, 0xf5e0b8], x, y - 2, 3); b.stamp(); }
+      break;
   }
   return { b, deep: id === 'bush' || id === 'rock' ? 3 : 2 };
 }
@@ -95,6 +108,12 @@ export function flagArt(c: Livery, frame: number): Decal {
   const b = new Brush(26, 20, 23, 4);
   drawPennon(b, c, 0, 0, [0, 0.8, 0, -0.8][frame % FLAG_FRAMES]);
   return { buf: b.out, x: 23, y: 4 };
+}
+/** The house's own banner, hung from the top of a pole for a parade: its pattern and its badge. */
+export function paradeBannerArt(c: Livery, emblem: Emblem, frame: number): Decal {
+  const b = new Brush(26, 28, 13, 4);
+  drawBanner(b, c, emblem, 0, 0, [0, 0.8, 0, -0.8][frame % FLAG_FRAMES]);
+  return { buf: b.out, x: 13, y: 4 };
 }
 
 export const SMOKE_FRAMES = 8;

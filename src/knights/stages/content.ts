@@ -1,0 +1,69 @@
+// src/knights/stages/content.ts — every word about the tour: the wagon, the road and the table. The numbers are in tuning.ts.
+import type { CargoId, CompetitionId } from '../tourney';
+
+export const CARGO: Readonly<Record<CargoId, { name: string; does: string; without: string }>> = {
+  joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
+  armour: { name: 'Armour and clubs', does: 'For the melee and the castle. It rattles the whole way.', without: 'Nobody can enter the melee or the castle.' },
+  bows: { name: 'Bows', does: 'For the parrot, and for hats.', without: 'Nobody can shoot at anything.' },
+  smith: { name: 'The smith and anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
+  healer: { name: 'A healer', does: 'Gets anybody who was only a bit hurt back on their feet the same day.', without: 'Whoever is hurt sits out the rest, and some of next week.' },
+  horse: { name: 'A spare horse', does: 'Stands about looking spare.', without: 'If a horse goes lame after a joust, that is the end of your joust.' },
+  feast: { name: 'Supper for everybody', does: 'You lay the table for all eight houses. Good for your name, bad for your purse.', without: 'You eat at somebody else’s table.' },
+  goods: { name: 'Things to sell', does: 'Turnips, eggs, and a very ugly rug. Somebody will want them.', without: 'No market money.' },
+};
+
+/** An event in one word, for a line that adds up several. */
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats' };
+
+export const STAGE_WORDS = {
+  nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',
+  secret: { title: 'A secret', pitch: 'The host won’t say. They are very pleased with themselves about it.' },
+  no: {
+    late: 'The wagon has gone', stage: 'There is no stage this week', space: (n: number) => `That is ${n} too many for one wagon`, home: 'You own this one. Nobody needs a wagon to cross a lawn',
+    away: 'You stayed at home', road: 'Choose how you are going first', order: 'Something else is on first', alone: 'Only the joust: nothing else would fit on the horse', twice: (name: string) => `${name} has done enough for one day`,
+    left: { joust: 'The jousting kit is at home', armour: 'The armour is at home', bows: 'The bows are at home' } as Readonly<Partial<Record<CargoId, string>>>,
+    poor: (n: number) => `Supper for eight houses costs ${n} crowns`, drill: 'There is a stage this week', busy: 'They are not at home this week',
+  },
+  feast: 'Supper for eight houses, on the road', feastWent: 'People are still talking about supper',
+  goods: 'Sold off the back of the wagon', best: 'Best house on the day', drill: 'Hard training',
+  won: (place: string, points: number) => `${place}: your house was the best there, with ${points} points. The trophy is ugly and it is yours.`,
+  took: (place: string, winner: string, yours: string, points: number) => `${place}: ${winner} went home the best house. Yours was ${yours}, with ${points === 1 ? '1 point' : `${points} points`}.`,
+  missed: (place: string, winner: string) => `${place}: you stayed at home, and ${winner} went home the best house.`,
+  champion: (points: number) => `The season is yours, with ${points} points. There is a cup, a song, and somebody has already dropped the cup.`,
+  season: (winner: string, points: number, yours: string) => `${winner} won the season with ${points} points. Your house was ${yours}.`,
+  prize: 'The season’s prize',
+  // ── The page ──
+  best_: (n: number) => (n === 1 ? 'best at one stage' : `best at ${n} stages`), next: 'Next',
+  final: {
+    houses: (won: string, lost: string, up: number) => `${won} beat ${lost} in the final, with ${up} still standing.`,
+    joust: (won: string, lost: string, a: number, b: number) => `${won} beat ${lost} in the final, ${a} to ${b}.`,
+    fell: (won: string, lost: string) => `${won} put ${lost} on the grass in the final.`,
+    walkover: (won: string, lost: string) => `${won} won the final by turning up. ${lost} had no horse left.`,
+    ranked: (won: string, second: string) => `${won} won it, and ${second} came second.`, won: (who: string) => `${who} won it.`,
+  },
+  /** Where the points came from. `points` is what going out now is worth, and `all` is what winning the lot is. */
+  score: {
+    ahead: (won: number, points: string, all: string) => (won === 0 ? `Win three in a row to take it, and ${all}. Lose this one and you go home with ${points}.` : won === 1 ? `One down, two to go. Lose this one and you go home with ${points}. Win both for ${all}.` : `This is the final. Win it for ${all}. Lose it and you go home with ${points}.`),
+    how: { won: 'won it', final: 'lost the final', semi: 'out in the semi-final', first: 'out in the quarter-final' }, yours: (how: string) => `You: ${how}.`, away: 'You weren’t in this one.',
+    earned: (points: string, all: string) => `${points} for your house. Winning all three was worth ${all}.`, earnedAll: (points: string) => `${points} for your house, and nobody could have had more.`, ranked: (points: string) => `${points} for your house.`,
+    only: 'The joust is the only event at this one, for all eight houses. There is something new at the next.', onlyWas: 'The joust was the only event, so everybody’s points came from that.',
+    from: 'Everybody could enter the same events. This is what each house took from them.',
+    lame: (name: string, round: string, rival: string) => `${name} won the ${round}, and then the horse went lame. There was no other to ride, so ${rival} went through without a joust. A spare horse on the wagon stops this happening.`,
+  },
+  page: {
+    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', home: 'Home',
+    pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
+    double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
+    twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',
+    unbooked: 'Nobody has sent the invitations, so there will be no gate money. They are coming anyway.',
+  },
+  ways: {
+    wagon: { label: 'Take the wagon', pitch: 'You choose who comes. What isn’t on the wagon stays at home.' },
+    alone: { label: 'Send one jouster', pitch: 'One knight, one horse, and only the joust. Everybody else has the week at home.' },
+    home: { label: 'Stay at home', pitch: 'No points, and nobody minds. The others hold it without you.' },
+  },
+  week: {
+    title: 'A week at home', next: (n: number, place: string) => `${place} is ${n === 1 ? 'next week' : `in ${n} weeks`}.`, none: 'That was the last of the tour.', secret: 'and something nobody will talk about',
+    drill: 'Who trains hard?', drillPitch: 'They learn much faster, and they get tired instead of rested. Everybody else puts their feet up.', on: 'Training hard', off: 'Resting', quests: 'The quest board', calendar: 'The calendar',
+  },
+} as const;

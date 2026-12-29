@@ -2,12 +2,13 @@
 // see whether the money works. Each has a village: a keep, a barracks, a field and a pell yard to begin with, and whoever
 // isn't riding uses it. Crowns come from there and from riding, and go on wages, entry fees, hiring and building. Used by house.test.ts; for the tables, run:
 //   HOUSE_SURVEY=200 npx vite-node tests/knights/houseBots.ts
-import { VILLAGE_H, VILLAGE_ROADS, VILLAGE_W } from '../../src/art/knights/village/layout';
-import { applyResult, atHome, buildAt, endWeek, hire, letGo, newHouse, openTown, overallOf, questsStep, send, sendOnQuest, spend, turnOf, villageOf, villageStep, wageBill, type HasTown, type HouseKnight, type HouseState, type Outcome, type Town } from '../../src/knights/house';
+import { inTown, VILLAGE_H, VILLAGE_ROADS, VILLAGE_W } from '../../src/art/knights/village/layout';
+import { newContract, signingFee } from '../../src/knights/contracts';
+import { applyResult, askingWage, atHome, buildAt, change, dayOf, endWeek, hire, letGo, newHouse, openTown, overallOf, questsStep, resign, send, sendOnQuest, spend, turnOf, villageOf, villageStep, wageBill, type HasTown, type HouseKnight, type HouseState, type Outcome, type Town } from '../../src/knights/house';
 import { addRoom, homeEarly, hosted, keepSteps, newKeep, whyNotRoom, hasRoom, roomCost, type HasKeep, type Keep, type Rode, type RoomId } from '../../src/knights/keep';
-import { nextWeek, openBoard } from '../../src/knights/people';
+import { addWays, nextWeek, openBoard, type Ways } from '../../src/knights/people';
 import { bestFirst, chanceFor, questDef, startQuests, type QuestState } from '../../src/knights/quests';
-import { COMPETITION_NUMBERS, COMPETITIONS, enter, rating, refusal, rideOut, rivalHouses, seasonCalendar, settle, type Offer, type RivalHouse } from '../../src/knights/tourney';
+import { COMPETITION_NUMBERS, COMPETITIONS, enter, numbersOf, rating, refusal, rideOut, rivalHouses, seasonCalendar, settle, withMoves, type Offer, type RivalHouse } from '../../src/knights/tourney';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import type { BuildingId } from '../../src/art/knights/village/catalogue';
 
@@ -47,7 +48,7 @@ export const STYLES = {
 interface Game extends HasTown { quests: QuestState }
 const LAND = { w: VILLAGE_W, h: VILLAGE_H, rows: VILLAGE_ROADS };
 /** The first town from the storyboard, then one of everything, yards beside their partners. */
-const FIRST: readonly { id: BuildingId; gx: number; gy: number }[] = [{ id: 'keep', gx: 7, gy: 0 }, { id: 'barracks', gx: 12, gy: 2 }, { id: 'field', gx: 1, gy: 5 }, { id: 'pellYard', gx: 11, gy: 5 }];
+const FIRST: readonly { id: BuildingId; gx: number; gy: number }[] = ([{ id: 'keep', gx: 7, gy: 0 }, { id: 'barracks', gx: 12, gy: 2 }, { id: 'field', gx: 1, gy: 5 }, { id: 'pellYard', gx: 11, gy: 5 }] as const).map(inTown);
 const NEXT: readonly BuildingId[] = ['sparringRing', 'market', 'mill', 'armoury', 'smithy', 'tiltyard', 'stables', 'archeryButts', 'fletcher', 'tavern', 'messHall', 'chapel', 'statue', 'banner', 'garden'];
 
 function build<G extends HasTown>(game: G, { builds }: Style): G {
@@ -67,21 +68,22 @@ function furnish(game: Kept, { builds = 0, rooms = [] }: Style): Kept {
 
 const must = (o: Outcome): HouseState => { if (!o.ok) throw new Error(o.message); return o.house; };
 
-/** This week's competitions: the best paid first, each with the best knights still free who are up to it. How it went is added to `rode`. */
-export function compete(h: HouseState, year: readonly Offer[], rivals: readonly RivalHouse[], { dare }: Style, keep: Keep = newKeep(), rode: Rode[] = []): HouseState {
+/** This week's competitions: the best paid first, each with the best knights still free who are up to it. How it went is added to `rode`, and how the rivals won to `ways`, which earns them their moves. */
+export function compete(h: HouseState, year: readonly Offer[], rivals: readonly RivalHouse[], { dare }: Style, keep: Keep = newKeep(), rode: Rode[] = [], ways: Record<string, Ways> = {}): HouseState {
   const today = year.filter((o) => o.week === h.week)
     .sort((a, b) => COMPETITION_NUMBERS[b.competition].prizes[0]!.crowns - COMPETITION_NUMBERS[a.competition].prizes[0]!.crowns);
   for (const offer of today) {
-    const { level, enter: [fewest, most] } = COMPETITION_NUMBERS[offer.competition], who = { house: h.colours, crowns: h.crowns, renown: h.renown, disguised: hasRoom(keep, 'costumes') };
+    const { level, enter: [fewest, most] } = numbersOf(offer), who = { house: h.colours, crowns: h.crowns, renown: h.renown, disguised: hasRoom(keep, 'costumes') };
     const able = atHome(h).filter((k) => rating(k) >= level - dare).sort((a, b) => rating(b) - rating(a));
     let team: HouseKnight[] = [];
     if (fewest > 1) team = able.slice(0, fewest);
     else for (const k of able) if (team.length < most && !refusal(offer, who, [...team, k])) team.push(k);
-    const entry = team.length ? enter(offer, who, team.map((k) => ({ ...k, house: h.colours })), rivals) : null;
+    const entry = team.length ? enter(offer, who, team.map((k) => ({ ...k, house: h.colours })), withMoves(rivals, ways)) : null;
     if (!entry?.ok) continue;
     const title = COMPETITIONS[offer.competition].title;
     h = must(send(must(spend(h, entry.fee, title)), team.map((k) => k.id), { kind: 'competition', id: offer.id, title }));
     const result = settle(rideOut(entry.competition));
+    for (const [id, won] of Object.entries(result.ways)) if (!team.some((k) => k.id === id)) ways[id] = addWays(ways[id] ?? {}, won);
     h = homeEarly(keep, applyResult(h, result, title), team.map((k) => k.id));
     rode.push({ competition: offer.competition, place: Math.min(...result.finishes.map((f) => f.place)) });
   }
@@ -109,16 +111,22 @@ export interface Career {
   owing: number; longest: number;
 }
 
+/** Everybody whose contract has just run out signs for two more seasons, at what they are worth. Talking about it is the whole game's business (gameBots.ts). */
+const signAll = (h: HouseState): HouseState => h.knights.filter((k) => k.contract.until < turnOf(h)).reduce((now, k) => {
+  const wage = askingWage(k);
+  return resign(change(now, { crowns: -Math.min(now.crowns, signingFee(wage, 2)) }, 'Signed again'), k.id, newContract(dayOf(h), 2), wage, 'Signed again');
+}, h);
+
 export function playHouse(seed: number, seasons: number, style: Style, start: HouseState = newHouse({ seed, name: 'Bot', colours: 'lastlight-teal' })): Career {
   let house = start, village = openTown(start, { land: LAND, buildings: FIRST }), board = openBoard(seed), quests = startQuests(seed), keep = newKeep(), run = 0, rivals: readonly RivalHouse[] = [], year: readonly Offer[] = [];
-  const earned: number[] = [], all = (h: HouseState): number => h.tally.earned + h.seasons.reduce((n, s) => n + s.earned, 0);
-  const out: Career = { house, village, keep, seasons: [], weeks: seasons * 12, owing: 0, longest: 0 };
+  const ways: Record<string, Ways> = {}, earned: number[] = [], all = (h: HouseState): number => h.tally.earned + h.seasons.reduce((n, s) => n + s.earned, 0);
+  const out: Career = { house, village, keep, seasons: [], weeks: turnOf({ ...house, season: house.season + seasons }) - turnOf(house), owing: 0, longest: 0 };
   for (let i = 0; i < out.weeks; i++) {
     if (!i || house.week === 1) { rivals = rivalHouses(seed, house.season, house.colours); year = seasonCalendar(seed, house.season); }
     year = hosted(keep, house, year);
     const before = all(house);
     const rode: Rode[] = [];
-    house = compete(house, year, rivals, style, keep, rode);
+    house = compete(house, year, rivals, style, keep, rode, ways);
     const lately = earned.slice(-12), afford = style.within ? (style.within * lately.reduce((n, e) => n + e, 0)) / Math.max(1, lately.length) : Infinity;
     const wanted = board.candidates.filter(({ recruit: r }) => house.crowns - r.fee >= style.cushion * (wageBill(house) + r.wage) && wageBill(house) + r.wage <= afford).sort((a, b) => b.recruit.potential - a.recruit.potential)[0];
     const joined = wanted && hire(house, wanted.recruit);
@@ -131,6 +139,7 @@ export function playHouse(seed: number, seasons: number, style: Style, start: Ho
     const steps = [villageStep<Kept>(), ...keepSteps<Kept>(() => rode), ...(style.quests ? [questsStep<Kept>()] : [])];
     ({ house, village, quests, keep } = endWeek(furnish({ ...build({ house, village }, style), quests, keep }, style), steps)); earned.push(all(house) - before); board = nextWeek(board);
     run = house.owed ? run + 1 : 0; out.owing += house.owed ? 1 : 0; out.longest = Math.max(out.longest, run);
+    if (house.week === 1) house = signAll(house);
     if (house.week === 1) out.seasons.push({
       knights: house.knights.length, bill: wageBill(house), crowns: house.crowns, renown: house.renown, rooms: keep.rooms.length, earned: house.seasons[house.seasons.length - 1]!.earned,
       overall: house.knights.reduce((n, k) => n + overallOf(k), 0) / house.knights.length,

@@ -3,7 +3,7 @@
 import { diceFor } from '../quests/dice';
 import { questDef, type News } from '../quests';
 import { weeksHurt } from '../house';
-import { COMPETITION_NUMBERS, COMPETITIONS, isOver, settle, type Competition } from '../tourney';
+import { isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { ADS, HEADLINES, HURT_NOTES } from './content';
 import { CRIER, NEWSWORTHY } from './tuning';
@@ -38,14 +38,14 @@ function lead(kind: StoryKind, event: string, knightId: string | null, words: Le
 /** Everything worth printing from one finished competition. */
 function fromCompetition(c: Competition, house: string, lines: readonly WeekLine[]): Lead[] {
   if (!isOver(c) || !c.mine.length) return [];
-  const id = c.offer.competition, { shape, riders, asHouse } = COMPETITION_NUMBERS[id], result = settle(c), out: Lead[] = [];
-  const event = COMPETITIONS[id].title.replace(/^The /, 'the '), mine = (who: string): boolean => c.mine.includes(who);
+  const id = c.offer.competition, { shape, riders, asHouse } = numbersOf(c.offer), result = settle(c), out: Lead[] = [];
+  const event = textOf(c.offer).title.replace(/^The /, 'the '), mine = (who: string): boolean => c.mine.includes(who);
   const nameOf = (who: string): string => c.entrants.find((e) => e.id === who)!.name.replace(/^The /, 'the ');
   const { crowns, renown, most } = CRIER.prize, prize = Math.min(most, result.crowns / crowns + result.renown / renown);
   const add = (kind: StoryKind, who: string | null, words: Lead['words'] = {}, extra = 0): void => {
     const hurt = who ? weeksHurt(lines, [who]) : 0, name = who ? nameOf(who) : '';
     out.push(lead(kind, c.offer.id, who, { house, event, ...(who ? { name } : {}), ...words }, {
-      on: id, prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
+      ...(c.offer.hosted ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
     }));
   };
   if (asHouse) add(result.finishes[0]!.place === 1 ? 'houseWin' : 'houseLoss', null, {}, result.finishes[0]!.place === 1 ? prize : 0);
@@ -77,12 +77,12 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
 function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
   const out: Lead[] = [], house = h.name;
   if (h.owed > 0) out.push(lead('unpaid', 'wages', null, { house, owed: String(h.owed) }));
-  for (const { what, text, knightId } of lines) {
-    if (what !== 'joined' && what !== 'left' && what !== 'raise' && what !== 'fit') continue;
+  for (const { what, text, knightId, at } of lines) {
+    if (what !== 'joined' && what !== 'left' && what !== 'retired' && what !== 'retiring' && what !== 'raise' && what !== 'fit' && what !== 'feast' && what !== 'horse') continue;
     // The line for a new knight has no id on it, only their name in full.
     const k = h.knights.find((o) => (knightId ? o.id === knightId : what === 'joined' && text.includes(o.title)));
-    if (!k && (what === 'raise' || what === 'fit')) continue;
-    out.push(lead(what, what, k?.id ?? null, { house, note: text, ...(k ? { name: k.name } : {}) }));
+    if (!k && (what === 'raise' || what === 'fit' || what === 'retiring')) continue;
+    out.push(lead(what, at ?? what, k?.id ?? null, { house, note: text, ...(k ? { name: k.name } : {}) }));
   }
   return out;
 }
@@ -113,7 +113,7 @@ function writeUp(l: Lead, used: readonly string[], dice: Rng): Story {
 
 /** Print the week just gone, or null if there hasn't been one yet. */
 export function printCrier(week: CrierWeek): Edition | null {
-  const { house, back = [] } = week, gone = house.lastWeek;
+  const { house, back = [], elsewhere = [] } = week, gone = house.lastWeek;
   if (!gone) return null;
   const { season, week: n, crowns, renown } = gone, recent = back.slice(-CRIER.memory), id = `s${season}-w${n}`;
   const used = recent.flatMap((e) => [e.lead, ...e.others].map((s) => s.line)), seen = new Set(recent.flatMap((e) => e.ads.map((a) => a.id)));
@@ -124,5 +124,5 @@ export function printCrier(week: CrierWeek): Edition | null {
   });
   const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
   const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
-  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), crowns: { ...crowns }, renown: { ...renown }, ads };
+  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
 }
