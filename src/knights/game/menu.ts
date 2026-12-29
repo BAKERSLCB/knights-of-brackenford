@@ -32,7 +32,7 @@ export const MENU: readonly Group[] = [
   { id: 'knights', label: 'Knights', steps: ['contract'], places: [
     { screen: 'knights', opens: OPENS.knights }, { screen: 'armoury', opens: ARMOURY_TUNING.opens }, { screen: 'hiring', opens: OPENS.hiring }, { screen: 'infirmary', none: 'Nobody hurt' }, { screen: 'names', none: 'None yet' },
   ] },
-  { id: 'keep', label: 'Keep', steps: [], places: [
+  { id: 'keep', label: 'Keep', steps: ['raid', 'uprising'], places: [
     // A quest can bring a lodger home sooner. The first to come by themselves does it as week `first` ends.
     { screen: 'land', opens: OPENS.court }, { screen: 'feast', opens: OPENS.feast }, { screen: 'hosting', opens: OPENS.hosting }, { screen: 'keep', opens: OPENS.rooms }, { screen: 'lodgers', opens: LODGERS.first + 1, none: 'Nobody staying' }, { screen: 'banner' },
   ] },

@@ -38,6 +38,8 @@ export const LINES = {
   post: 'Letters. The neighbours have learnt our address. I blame the goose.',
   court: 'There are people to see you. I have told them to form a queue. The goose is first.',
   land: 'Your land. The families are the ones waving. Some of them mean it.',
+  raid: 'Raiders. They wiped their feet on the way in last time. It didn\u2019t help.',
+  uprising: 'I\u2019ve seen this before. Last time we lost a door and a very good cheese.',
   liege: 'His lordship has had an idea. Sit down before you read it.',
   rooms: 'Four empty rooms. I kept them empty on purpose. It took years.',
   banner: "Paint's cheap. It's the laughing you pay for.",

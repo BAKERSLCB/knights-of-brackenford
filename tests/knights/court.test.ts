@@ -112,7 +112,7 @@ describe('every matter', () => {
     leftAtHome: ['cael', ['torra']], quarrel: ['cael', ['pip']], thanks: ['cael', ['pip']], lastSeason: ['cael', ['pip']], contract: ['cael', []], turnip: ['hobb', ['pip']], snoring: ['maud', ['torra']], bellRope: ['agnes', ['cael']],
     portrait: ['quill', ['cael', 'torra']], wedding: ['joan', ['pip']], gooseBed: ['cael', ['torra']],
     sameHorse: ['cael', ['torra']], smithsTime: ['wat', ['cael', 'torra']],
-    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askHand: ['hobb', []],
+    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], demands: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askHand: ['hobb', []],
     ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, [affair(id).first.by, [affair(id).knight ?? 'pip']]])),
   };
   it('has a name for "why?", and no two things share one id', () => {
@@ -120,7 +120,7 @@ describe('every matter', () => {
     for (const id of Object.keys(MATTER_NAMES)) expect(id in COMPETITIONS, id).toBe(false);
   });
   /** Two broken things, a horse somebody loves and one on its last legs: whatever the matter needs to be about. */
-  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, askPlot: withFamily, askLeave: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
+  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, askPlot: withFamily, askLeave: (g) => fedUp(withFamily(g)), demands: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
   for (const m of MATTERS) {
     const [who, others] = about[m.id] ?? ['cael', []];
     it(`${m.id}: two or three answers, each with a cost or somebody to remember it, and one an empty purse can give`, () => {

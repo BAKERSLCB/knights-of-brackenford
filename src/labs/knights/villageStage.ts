@@ -4,7 +4,7 @@
 // Buildings and knights are painted a few at a time between frames, so opening the tab or changing
 // house never freezes the page; until a new colour is ready the old one stays up.
 import {
-  BARN, behind, BOUNDS, BRIDGE_UP, bridgeTile, isBridge, isRough, CROP_UP, cropTile, isHome, isTilled, isTrodden, plotAt, plotDecor, PLOT_IDS, PLOTS, tilledTile, TOWN, WATER_TILES, waterTile, building, BUILDING_IDS, buildingArt, BUNTING_PLACEMENTS, buntingArt, buntingOf, cornerOf, DECOR_PLACEMENTS, decorArt, dressed, drawOrder, figureOf, HOMESTEADS, duskAt, glowOf, groundTiles, LAMP_LIT, litColours, seasonOf, FLAG_FRAMES, flagArt, groundAt, groundEdges,
+  BARN, behind, BOUNDS, BRIDGE_UP, bridgeTile, isBridge, isRough, CROP_UP, cropTile, scorchedTile, isHome, isTilled, isTrodden, plotAt, plotDecor, PLOT_IDS, PLOTS, tilledTile, TOWN, WATER_TILES, waterTile, building, BUILDING_IDS, buildingArt, BUNTING_PLACEMENTS, buntingArt, buntingOf, cornerOf, DECOR_PLACEMENTS, decorArt, dressed, drawOrder, figureOf, HOMESTEADS, duskAt, glowOf, groundTiles, LAMP_LIT, litColours, seasonOf, FLAG_FRAMES, flagArt, groundAt, groundEdges,
   lawnVariant, livery, SAIL_FRAMES, sailsArt, SIZES, SMOKE_FRAMES, smokeArt, frameCount, STAT_ICONS, STAT_IDS, VILLAGE_H, VILLAGE_W, worldToTile,
   type Arms, type BuildingId, type Drawn, type Figure, type Ground, type HouseId, type Livery, type Moving, type PlotId, type Season, type Someone, type StatId,
 } from '../../art/knights';
@@ -54,6 +54,10 @@ interface Pop { x: number; y: number; text: string; colour: string; stat?: StatI
 export type Pick = { kind: 'building'; uid: number } | { kind: 'knight'; id: string } | { kind: 'guest'; id: string } | { kind: 'plot'; id: PlotId } | { kind: 'family'; id: string; /** Which of them, if it wasn't their cottage. */ soul?: number };
 /** Plots somebody has cleared, and whose colours fly over each. The rest are wild. */
 export type Cleared = Readonly<Partial<Record<PlotId, HouseId>>>;
+/** What raiders got at each plot, and whether it has been put right. */
+export type Ruins = Readonly<Partial<Record<PlotId, { readonly loot: string; readonly mended?: true }>>>;
+/** Where a raided plot smokes, in tiles from its corner. */
+const SMOKES = [[2.6, 2.4], [1.4, 3.3], [3.7, 3.1]] as const;
 /** Somebody who isn't a knight, standing about. */
 type Response = { act: 'idle' | 'cheer' | 'wince'; frame: number; right: boolean };
 export interface Guest extends Critter { id: string; react?(act: Response['act'], frame: number): HTMLCanvasElement | undefined; /** Wants to be noticed: an arrow hangs over them. */ calls?: boolean; /** One of a family, and which. */ soul?: { family: string; n: number }; /** Taps go through. */ mute?: boolean }
@@ -134,7 +138,7 @@ export class VillageStage {
   private zoomStep = 0;
   private ground: HTMLCanvasElement | null = null;
   private surround: HTMLCanvasElement | null = null;
-  private tiles: { grass: HTMLCanvasElement[]; dirt: HTMLCanvasElement; path: HTMLCanvasElement; tilled: HTMLCanvasElement; crops: HTMLCanvasElement[]; water: HTMLCanvasElement[]; bridge: HTMLCanvasElement; curb: Map<Side, HTMLCanvasElement>; fringe: Map<Side, HTMLCanvasElement> } | null = null;
+  private tiles: { grass: HTMLCanvasElement[]; dirt: HTMLCanvasElement; path: HTMLCanvasElement; tilled: HTMLCanvasElement; crops: HTMLCanvasElement[]; scorched: HTMLCanvasElement; water: HTMLCanvasElement[]; bridge: HTMLCanvasElement; curb: Map<Side, HTMLCanvasElement>; fringe: Map<Side, HTMLCanvasElement> } | null = null;
   private readonly pictures = new Map<string, Picture>();
   private readonly outlines = new Map<string, HTMLCanvasElement>();
   private readonly small = new Map<string, { image: HTMLCanvasElement; glow: HTMLCanvasElement | null; x: number; y: number }>();
@@ -212,6 +216,9 @@ export class VillageStage {
     if (PLOT_IDS.every((id) => cleared[id] === this.cleared[id])) return;
     this.cleared = cleared; this.arranged = null;
   }
+  /** Plots raiders got to: black where a crop was, and smoking until it is put right. */
+  setRuins(ruins: Ruins): void { this.ruins = ruins; this.arranged = null; }
+  private ruins: Ruins = {};
   /** Who lives on the plots, or null for nobody and no barn. */
   setHomes(list: readonly Home[] | null): void { this.homeList = list; if (this.homes.set(list, this.season)) this.arranged = null; }
   private homeList: readonly Home[] | null = null;
@@ -339,10 +346,10 @@ export class VillageStage {
   private paintGround(): void {
     if (!this.tiles) {
       const t = groundTiles(this.season), edges = (all: Map<Side, PixelBuffer>): Map<Side, HTMLCanvasElement> => new Map([...all].map(([s, b]) => [s, toCanvas(b)]));
-      this.tiles = { grass: t.grass.map(toCanvas), dirt: toCanvas(t.dirt), path: toCanvas(t.path), tilled: toCanvas(tilledTile(this.season)), crops: [0, 1].map((v) => toCanvas(cropTile(this.season, v))), water: Array.from({ length: WATER_TILES }, (_, n) => toCanvas(waterTile(n, this.season))), bridge: toCanvas(bridgeTile(this.season)), curb: edges(t.curb), fringe: edges(t.fringe) };
+      this.tiles = { grass: t.grass.map(toCanvas), dirt: toCanvas(t.dirt), path: toCanvas(t.path), tilled: toCanvas(tilledTile(this.season)), crops: [0, 1].map((v) => toCanvas(cropTile(this.season, v))), scorched: toCanvas(scorchedTile(this.season)), water: Array.from({ length: WATER_TILES }, (_, n) => toCanvas(waterTile(n, this.season))), bridge: toCanvas(bridgeTile(this.season)), curb: edges(t.curb), fringe: edges(t.fringe) };
       this.surround = toCanvas(t.surround);
     }
-    const { grass, dirt, path, tilled, crops, water, bridge, curb, fringe } = this.tiles, c = this.ground ?? document.createElement('canvas');
+    const { grass, dirt, path, tilled, crops, scorched, water, bridge, curb, fringe } = this.tiles, c = this.ground ?? document.createElement('canvas');
     c.width = BOUNDS.w; c.height = BOUNDS.h;
     const ctx = c.getContext('2d')!, trodden = new Set([...planOf(this.village).footpaths, ...(this.homes.any ? BARN.path : [])].map((f) => `${f.x},${f.y}`));
     for (const id of PLOT_IDS) if (this.cleared[id] && this.homes.isLived(id)) for (const { x, y } of HOMESTEADS[id].path) trodden.add(`${x},${y}`);
@@ -352,7 +359,7 @@ export class VillageStage {
       const plot = plotAt(gx, gy), mine = plot !== null && this.cleared[plot] !== undefined;
       const lived = plot !== null && mine && this.homes.isLived(plot);
       // Barley stands up out of its tile, over the back of the one behind.
-      if (mine && isTilled(gx, gy) && !(lived && (isHome(plot, gx, gy) || isTrodden(plot, gx, gy)))) { if (lived) ctx.drawImage(crops[noise2(gx, gy, 463) < 0.45 ? 1 : 0]!, x, p.y - CROP_UP); else ctx.drawImage(tilled, x, p.y); continue; }
+      if (mine && isTilled(gx, gy) && !(lived && (isHome(plot, gx, gy) || isTrodden(plot, gx, gy)))) { const hit = this.ruins[plot]?.loot === 'crop' ? this.ruins[plot] : null; if (hit) ctx.drawImage(hit.mended ? tilled : scorched, x, p.y); else if (lived) ctx.drawImage(crops[noise2(gx, gy, 463) < 0.45 ? 1 : 0]!, x, p.y - CROP_UP); else ctx.drawImage(tilled, x, p.y); continue; }
       if (!mine && isRough(gx, gy)) continue;
       if (isBridge(gx, gy)) { ctx.drawImage(water[gx % WATER_TILES]!, x, p.y); ctx.drawImage(bridge, x, p.y - BRIDGE_UP / 2); continue; }
       ctx.drawImage(kind === 'water' ? water[Math.floor(noise2(gx, gy, 412) * WATER_TILES)]! : kind === 'dirt' ? dirt : kind === 'cobble' ? path : grass[lawnVariant(gx, gy)], x, p.y);
@@ -499,6 +506,10 @@ export class VillageStage {
       if (dark && s.lamp) dusk.lamp(x + s.lamp.x, y + s.lamp.y);
       for (const p of people.get(i) ?? []) { p.draw(ctx); if (dark) dusk.hide(p.draw); }
     });
+    for (const id of PLOT_IDS) if (this.ruins[id] && !this.ruins[id]!.mended) for (const [i, [dx, dy]] of SMOKES.entries()) {
+      const { gx, gy } = PLOTS[id], p = gridToScreen(gx + dx, gy + dy);
+      this.drawMoving(ctx, { kind: 'smoke', x: 0, y: 0 }, Math.round(p.x - o.x), Math.round(p.y - o.y), ms, i * 3);
+    }
     this.drawMarks(ctx, o, shown.away);
     for (const b of this.critters.birds(ms, w, h)) ctx.drawImage(b.image, b.x, b.y);
     drawFalling(ctx, this.week, ms, w, h, o);
