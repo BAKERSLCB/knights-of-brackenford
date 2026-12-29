@@ -1,5 +1,5 @@
 // src/knights/ui/tourTable.ts — how the tour is told on a screen: the houses' table, what each event was and how it went.
-import { HOUSES, type HouseId } from '../../art/knights';
+import { type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import { bestJousters, heldToday, seasonTable, tableAt, type Game } from '../game';
@@ -7,11 +7,12 @@ import { jousterRows, SHORT, STAGE_WORDS as SAY, type EventResult, type StageRes
 import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, type Offer, type Stop } from '../tourney';
 import { dressed } from './faces';
 import { plural } from './words';
+import { houseNamed } from './houseNames';
 
 /** The houses in order. `note` goes after a name, or under it if it is a longer story. */
 export function houseTable(yours: HouseId, rows: readonly { house: HouseId; points: number; note?: string }[], told = false): HTMLElement {
   return el('ol', { class: `kh-race kh-tour${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }),
-    el('div', {}, el('strong', { text: HOUSES[r.house].name }), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', { text: plural(r.points, 'point') })), r.house)));
+    el('div', {}, el('strong', { text: houseNamed(r.house) }), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', { text: plural(r.points, 'point') })), r.house)));
 }
 /** The season so far. */
 export const seasonHouses = (game: Game): HTMLElement => houseTable(game.house.colours, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
@@ -20,7 +21,7 @@ export const seasonHouses = (game: Game): HTMLElement => houseTable(game.house.c
 export function jousters(game: Game): HTMLElement {
   const { colours } = game.house, rows = jousterRows(bestJousters(game), colours), { title, how, none, yours, record } = SAY.plume;
   return el('section', { class: 'kh-jousters' }, el('h2', { class: 'kh-gap', text: title }), el('p', { class: 'kn-soft', text: how }), ...(rows.length ? [el('ol', { class: 'kh-race kh-tour' }, ...rows.map((r) => dressed(el('li', { class: `kh-flag${r.house === colours ? ' is-mine' : ''}` }, el('span', { text: ordinal(r.place) }),
-    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: `${r.house === colours ? yours : HOUSES[r.house].name}. ${record(`${plural(r.won, 'joust')} won`, r.falls)}` })), el('span', { text: plural(r.points, 'point') })), r.house)))] : [el('p', { text: none })]));
+    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: `${r.house === colours ? yours : houseNamed(r.house)}. ${record(`${plural(r.won, 'joust')} won`, r.falls)}` })), el('span', { text: plural(r.points, 'point') })), r.house)))] : [el('p', { text: none })]));
 }
 
 /** How far a house got in a knockout, from what it was paid. */
@@ -52,7 +53,7 @@ export function lameText(c: Competition): string | null {
 /** The last of it, for anybody who wasn't watching. */
 export function finalText(c: Competition): string {
   const tie = c.ties?.[c.ties.length - 1], places = placings(c), at = (place: number): string => { const id = places.find((p) => p.place === place)?.id; return c.entrants.find((e) => e.id === id)?.name ?? ''; };
-  if (tie) { const won = tie.winner === tie.left, lost = won ? tie.right : tie.left; return SAY.final.houses(HOUSES[tie.winner].name, HOUSES[lost].name, won ? tie.score.left : tie.score.right); }
+  if (tie) { const won = tie.winner === tie.left, lost = won ? tie.right : tie.left; return SAY.final.houses(houseNamed(tie.winner), houseNamed(lost), won ? tie.score.left : tie.score.right); }
   const bout = numbersOf(c.offer).shape === 'knockout' ? c.bouts[c.bouts.length - 1] : undefined;
   if (!bout) return SAY.final.ranked(at(1), at(2));
   const won = bout.winner === bout.left, { left, right } = bout.score;
@@ -65,7 +66,7 @@ const told = (offer: Offer, points: number | undefined): HTMLElement[] => (point
 /** One line for each event of a stage. A secret stays one until you are there. */
 export function eventRow(game: Game, offer: Offer, { result, next, there }: { result?: EventResult | undefined; next: boolean; there: boolean }): HTMLElement {
   const secret = offer.stage?.secret && !there && !result, held = heldToday(game).find((c) => c.offer.id === offer.id), text = secret ? SAY.secret : textOf(offer), mine = result?.points[game.house.colours] ?? 0;
-  const row = el('li', { class: `kh-event${next ? ' is-next' : ''}${result ? ' is-over' : ''}` }, el('div', {}, el('b', { text: text.title }), el('small', { text: result ? (held ? finalText(held) : SAY.final.won(result.name ?? HOUSES[result.house].name)) : text.pitch }), ...(result ? told(offer, result.points[game.house.colours]) : [])),
+  const row = el('li', { class: `kh-event${next ? ' is-next' : ''}${result ? ' is-over' : ''}` }, el('div', {}, el('b', { text: text.title }), el('small', { text: result ? (held ? finalText(held) : SAY.final.won(result.name ?? houseNamed(result.house))) : text.pitch }), ...(result ? told(offer, result.points[game.house.colours]) : [])),
     el('span', { class: 'kh-event-points', text: result ? plural(mine, 'point') : next ? SAY.next : '' }));
   return result ? dressed(row, result.house) : row;
 }

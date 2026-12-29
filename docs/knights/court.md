@@ -63,10 +63,12 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `askWork` | A [family](land.md#families) has come up the road and wants work until the season ends |
 | `askShelter` | A family in trouble has come in the snow |
 | `askPlot` | A family has worked a season for you, and wants a plot |
+| `demands` | Enough families have been unhappy for long enough, and somebody names the day they will [march](land.md#uprisings) |
 | `askLeave` | A family is furious, and means to go when the season ends. Not answering counts as being told |
 | `barley`, `millstream`, `bees`, `oldSoldier`, `smoke`, `hammer`, `ropes`, `truth` | Two [families](land.md#wants-and-quarrels) who can't stand each other have fallen out. Whoever loses may be back, seasons later |
 | `seedlings`, `tam`, `mare` and fourteen more | What each family wants from you |
 | `landClaim` | Another house has [claimed some of your land](land.md#claims), and its champion comes in two weeks. Ride, pay or give in |
+| `exile` | Somebody whose [house has fallen](land.md#houses-that-fall) would like a chair. They come once |
 | `comeHome` | You sent a family away, and their friends want them back |
 | `portrait`, `wedding`, `gooseBed` | Something small that only one of them can have |
 

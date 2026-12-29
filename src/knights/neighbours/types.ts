@@ -1,7 +1,8 @@
 // src/knights/neighbours/types.ts — the shapes the letters work in. The state is plain data, so a save can hold all of it.
 import type { HouseId } from '../../art/knights/palette';
 import type { HasHouse } from '../house';
-import type { LetterId, NeighbourId } from './content';
+import type { LetterId } from './content';
+import type { LordId } from './lords';
 import type { FEELINGS } from './tuning';
 
 /** What sets a letter off: nothing much, beating you, losing to you, or how they feel about you. */
@@ -23,7 +24,7 @@ export interface Answer {
 }
 
 export interface Letter {
-  from: NeighbourId;
+  from: LordId;
   on: Occasion;
   /** Only once this one has been answered. */
   after?: string;
@@ -34,7 +35,7 @@ export interface Letter {
 }
 
 /** One rival house, and who writes its letters. */
-export interface Neighbour { house: HouseId; who: NeighbourId; feeling: number }
+export interface Neighbour { house: HouseId; who: LordId; feeling: number }
 
 /** The words a letter needs that are only known on the day. */
 export type Details = Readonly<Partial<Record<'knight' | 'rider' | 'title' | 'price', string>>>;

@@ -1,7 +1,6 @@
 // src/knights/game/undone.ts — what is lost if the week ends now. Next week asks about these first (src/knights/ui/undone.ts).
 // Only what can't be done next week, and only what the player can still do something about: a warning that turns up every
 // week is one nobody reads. What can wait stays on the village's notice.
-import { HOUSES } from '../../art/knights/palette';
 import { FAMILIES, isFamilyId } from '../families';
 import { VILLAGERS } from '../court';
 import { atHome, knightIn, turnOf, weeksIn } from '../house';
@@ -9,7 +8,7 @@ import { eatenIn } from '../estate';
 import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
-import { letterOf, LETTERS_TUNING, NEIGHBOURS } from '../neighbours';
+import { letterOf, LETTERS_TUNING, lordOf } from '../neighbours';
 import { textOf } from '../tourney';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
@@ -25,7 +24,9 @@ import { mail } from './quests';
 import { onTheRoad } from './road';
 import { placeName } from './stages';
 import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
+import { atTheGate } from './uprising';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 export interface Undone { /** What is waiting, in a few words. */ what: string; /** What happens to it if the week ends. */ cost: string; /** The screen that sees to it, and what that screen is told. */ screen: string; about?: string }
 
@@ -43,13 +44,14 @@ const W = {
   contract: (who: string) => `Nothing signed with ${who}`, walks: (n: number) => `The season is ending, and ${n === 1 ? 'they' : 'some of them'} may walk out.`,
   liege: 'Your liege wants a yes or a no', no: 'He takes silence for a no.', letter: (who: string) => `A letter from ${who}`, stops: (n: number) => (n === 1 ? 'Stops waiting for your answer, and thinks less of you.' : 'They stop waiting for your answers, and think less of you.'),
   road: (who: string) => `A letter from the road, from ${who}`, carryOn: 'They carry on without your advice.',
+  people: 'Your people are at the gate', help: 'They help themselves to your barn, and nobody forgets it.',
   grain: 'There isn\u2019t enough grain for this week', hungry: 'Every family goes hungry.', gate: (who: string) => `At the gate: ${who}`, givesUp: 'Gives up and leaves.',
 } as const;
 
 function competing(game: Game): Undone[] {
   const { competitions: { running, ridden }, stages: { trip } } = game, stop = stageNow(game), land = defence(game);
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
-  if (land && canEnter(game, land)) return [{ what: W.land(HOUSES[land.claim!.house].name), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
+  if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));
@@ -81,7 +83,7 @@ function post(game: Game): Undone[] {
   const stale = game.neighbours.post.filter((p) => p.turn + LETTERS_TUNING.open <= turnOf(game.house) + 1), road = mail(game);
   return [
     ...(mustAnswer(game) ? [{ what: W.liege, cost: W.no, screen: 'liege' }] : []),
-    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => NEIGHBOURS[letterOf(p.letter).from].name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
+    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => lordOf(letterOf(p.letter).from).name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
     ...(road.length ? [{ what: W.road(names(road.flatMap(({ trip }) => trip.party.map((p) => p.name)))), cost: W.carryOn, screen: 'quests', about: `out-${road[0]!.trip.offer.id}` }] : []),
   ];
 }
@@ -91,6 +93,7 @@ function home(game: Game): Undone[] {
   const hungry = l.winter && short > 0 && isOpen(game, 'court') && estate.harvest?.season === house.season && estate.short !== house.season && house.crowns >= short * l.price;
   const stage = yourStage(game), invite = isOpen(game, 'hosting') && stage?.week === house.week + 1 && !whyNoTourney(game) && house.crowns >= PURSES.handshake.crowns;
   return [
+    ...(atTheGate(game) ? [{ what: W.people, cost: W.help, screen: 'uprising' }] : []),
     ...(hungry ? [{ what: W.grain, cost: W.hungry, screen: 'land' }] : []),
     ...(invite ? [{ what: W.invite, cost: W.gateMoney, screen: 'hosting' }] : []),
     ...(leaving ? [{ what: W.gate(LODGER_TEXT[leaving.id].short), cost: W.givesUp, screen: 'lodgers' }] : []),
