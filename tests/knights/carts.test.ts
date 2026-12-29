@@ -41,6 +41,15 @@ describe('getting a chariot ready', () => {
     a = harness(a, { cart: 'thing-3', horses: ['thing-2', null], held: OLD_SHIELD }, 5); expect(crewFor(a, 6)).toMatchObject({ cart: 'thing-3', held: OLD_SHIELD }); expect(crewFor(a, 6)!.part).toBeUndefined();
     expect(crewFor(a, 5)!.cart).toBe('thing-6');
   });
+
+  it('puts something new on where there was nothing, unless it was there and left at home', () => {
+    let a = add(EMPTY, { slot: 'cart', kind: 'racer' }).armoury; a = harness(a, crewFor(a, 5)!, 5); expect(crewFor(a, 6)).toMatchObject({ held: OLD_SHIELD }); expect(crewFor(a, 6)!.part).toBeUndefined();
+    a = add(a, { slot: 'part', kind: 'ram' }).armoury; const ram = a.things[a.things.length - 1]!.id; a = add(a, { slot: 'weapon', kind: 'pole' }).armoury; const pole = a.things[a.things.length - 1]!.id;
+    expect(crewFor(a, 6)).toMatchObject({ part: ram, held: pole });
+    // Out once, then left at home on purpose: it stays there.
+    a = harness(a, crewFor(a, 6)!, 6); const { part: _, ...bare } = crewFor(a, 7)!; a = harness(a, { ...bare, held: OLD_SHIELD }, 7);
+    expect(crewFor(a, 8)!.part).toBeUndefined(); expect(crewFor(a, 8)!.held).toBe(OLD_SHIELD);
+  });
   it('can’t be done without a cart, but the village lends horses', () => {
     expect(crewFor(EMPTY, 5)).toBeNull();
     const { armoury } = add(EMPTY, { slot: 'cart', kind: 'racer' }), crew = crewFor(armoury, 5)!;

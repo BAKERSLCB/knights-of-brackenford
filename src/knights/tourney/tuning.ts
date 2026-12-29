@@ -124,7 +124,7 @@ export const TOUR = {
   /** How far, in rating points, a rival house's choice of champion wanders. */
   whim: 5,
   /** The same, for each place in a chariot. High, because most lords think anybody can drive: it is what gives a house that chooses its crew with care a chance. */
-  reins: 25,
+  reins: 40,
   /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
   lame: 0.12,
   /** The morning cup: for riders younger than this, and what share of a joust's tiredness it costs. There is none in the first season. */
