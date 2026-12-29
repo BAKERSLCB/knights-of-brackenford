@@ -624,6 +624,19 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 
 - **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
 - **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- **Where the points go.** 32 careful houses, seasons three to eight, 373 race days:
+
+  | | Careful house | A rival | Rivals who won |
+  |---|---|---|---|
+  | Reached the final (an even share is 50%) | 44% | 49% | |
+  | Won the day (an even share is 12.5%) | 8% | 13% | |
+  | Out of their heat before the end | 32% | 24% | |
+  | Points | 3.0 | 3.7 | 10 |
+  | How good the driver is, and the knight behind | 59, 61 | 62, 64 | 66, 68 |
+  | Steps their things had been made better, in all | 2.7 | 3.8 | 3.9 |
+  | Nothing bolted on | 76% | 14% | 12% |
+
+  So winners have better knights for the job, an axle, and a pole or a big shield. The careful bots mostly race with nothing bolted on, which a person needn't.
 - The bots buy a cart in the third season. Sooner, and they can't finish their showground.
 
 ## Still out of line
