@@ -21,6 +21,12 @@ export const STAGES = {
   season: [{ crowns: 900, renown: 60 }, { crowns: 350, renown: 25 }, { crowns: 150, renown: 10 }] as readonly { crowns: number; renown: number }[],
   /** A week of hard training: experience on top of an ordinary week's, and what it takes out of them instead of a rest. */
   drill: { xp: 15, tires: 15 },
+  /**
+   * The best jouster of the season. `won` is for each joust ridden and won, `grand` is the same at the Grand Tourney, and `fall` is on top for
+   * putting them on the grass. `shown` rows are on the page. Whoever comes first wears the gold plume for a season, and brings `renown` if they are
+   * yours. What it does to a price is `plume` in src/knights/houses/tuning.ts.
+   */
+  plume: { won: 1, grand: 2, fall: 1, shown: 5, renown: 20 },
   /** Seasons whose tables are kept. */
   keeps: 40,
 } as const;

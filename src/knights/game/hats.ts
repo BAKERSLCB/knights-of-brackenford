@@ -1,6 +1,6 @@
 // src/knights/game/hats.ts — riding for hats in the house game. competitions.ts hands over each joust as it
 // is ridden, so the winner has the hat on by the next round, and it is saved with the result.
-import { isHouseId, type Figure } from '../../art/knights';
+import { isHouseId, withPlume, type Figure } from '../../art/knights';
 import { HEADGEAR, METAL_TONES } from '../../art/knights/people/face';
 import { hatOf, wearing as inHat } from '../../art/knights/people/trophy';
 import { knightIn, note } from '../house';
@@ -8,6 +8,7 @@ import { hatsAfter, hatsBefore, joustKey, newRack, onHead, onlyFor, type HatOwne
 import { nextJoust } from '../tourney';
 import { wearing } from './banner';
 import { lookUp, rivalsOf } from './houses';
+import { hasPlume } from './plume';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -56,9 +57,9 @@ export function settleHats(game: Game, from: number): Game {
 }
 
 const dressed = new WeakMap<Figure, { rack: HatRack; as: Figure }>();
-/** Anyone as they look today: in the hat they won, without the one they lost, and under your banner if they are yours. Draw your knights and the rivals through this. */
+/** Anyone as they look today: in the hat they won, without the one they lost, with the gold plume if it is theirs, and under your banner if they are yours. Draw your knights and the rivals through this. */
 export function asSeen<F extends Figure & { id: string }>(game: Game, who: F): F {
-  const now = inHatNow(game, who);
+  const hat = inHatNow(game, who), now = hasPlume(game, who.id) ? withPlume(hat) : hat;
   return knightIn(game.house, who.id) ? wearing(now, game.banner.raised) : now;
 }
 
