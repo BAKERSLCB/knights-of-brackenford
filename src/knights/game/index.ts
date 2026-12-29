@@ -31,7 +31,7 @@ export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, s
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
-export { camped, canGoOn, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
+export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
 export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, roadTo, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';

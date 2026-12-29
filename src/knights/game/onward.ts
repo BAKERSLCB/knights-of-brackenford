@@ -1,7 +1,7 @@
 // src/knights/game/onward.ts — going straight on from one stage to the next and spending the week between them in tents: who may, who does,
 // what it will mean, and what the week takes at its end. The rules every trip has are in road.ts, and every number is STAGES.tents.
 import type { ConcernId } from '../road';
-import { atHome, change, knightIn, note, send, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
+import { atHome, giveXp, TRAINING, trainingRate, change, knightIn, note, send, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
 import { WEIGHTS } from '../memory';
 import { tiringRoad } from '../road';
 import { ONWARD_WORDS as SAY, STAGES, type Trip } from '../stages';
@@ -45,8 +45,8 @@ export function goOn(game: Game, ids: readonly string[]): Done {
   return { ok: true, game: { ...game, stages: { ...game.stages, trip: ids.length ? { ...rest, on: party.filter((id) => ids.includes(id)) } : rest } } };
 }
 
-/** What is still on the wagon after a stage: the supper has been eaten and the stall has sold out. */
-export const leftOver = (cargo: readonly CargoId[]): CargoId[] => cargo.filter((c) => c !== 'feast' && c !== 'goods');
+/** What is still on the wagon after a stage: the supper has been eaten. The stall fills up again from whatever the locals can't sell each other. */
+export const leftOver = (cargo: readonly CargoId[]): CargoId[] => cargo.filter((c) => c !== 'feast');
 
 // ── What it will mean ──────────────────────────────────────────────────────
 
@@ -56,6 +56,8 @@ export interface Onward {
   /** Events they haven't the kit for. A secret says nothing. */
   cannot: readonly string[];
   supper: number;
+  /** Crowns for odd jobs, if nobody finds anything better to do. */
+  jobs: number;
   /** What needs watching at home while they are in tents, and who would do it. */
   home: { id: ConcernId; watch: Watch } | null;
   /** Raiders are expected that week or the next. */
@@ -70,7 +72,7 @@ export function onwardFor(game: Game, ids: readonly string[]): Onward | null {
   if (!stop || !trip) return null;
   const cargo = leftOver(trip.cargo), next = later(game.house), id = concernThisWeek({ ...game, house: next }), free = next.knights.filter((k) => !ids.includes(k.id) && whereabouts(next, k.id).at === 'home');
   return {
-    stop, cargo, supper: T.supper * ids.length, healer: cargo.includes('healer'), empty: !free.length, raid: [1, 2].includes((raidComing(game)?.turn ?? 0) - turnOf(game.house)),
+    stop, cargo, supper: T.supper * ids.length, jobs: T.jobs * ids.filter((k) => (next.hurt[k] ?? 0) <= turnOf(next)).length, healer: cargo.includes('healer'), empty: !free.length, raid: [1, 2].includes((raidComing(game)?.turn ?? 0) - turnOf(game.house)),
     cannot: stop.events.filter((o) => { const kit = kitFor(o); return !o.stage!.secret && kit && !cargo.includes(kit); }).map((o) => textOf(o).title),
     home: id ? { id, watch: mindedBy({ ...game, house: next }, id, ids) } : null,
   };
@@ -110,7 +112,8 @@ export function endOfTents(game: Game, place: string): Game {
   const g = neverArrived(game, place);
   if (g !== game) return { ...g, house: { ...g.house, busy: Object.fromEntries(Object.entries(g.house.busy).filter(([id, b]) => !(party.includes(id) && b.id === stop.id))) } };
   const cost = Math.min(g.house.crowns, T.supper * partyNow(g).length);
-  return setOut(backHome(cost ? { ...g, house: change(g.house, { crowns: -cost }, SAY.supper) } : g));
+  const paid = jobsNow(g), fed = cost ? change(g.house, { crowns: -cost }, SAY.supper) : g.house;
+  return setOut(backHome({ ...g, house: paid ? change(fed, { crowns: paid }, SAY.jobs) : fed }));
 }
 
 /** How long the house has stood empty, and what that comes to when it has been long enough. */
@@ -124,6 +127,13 @@ export function countEmpty(game: Game): Game {
 }
 /** Whoever is in tents this week and could do something with it. */
 export const inTents = (game: Game): HouseKnight[] => (tentsBy(game) && !onTheRoad(game) ? partyNow(game).filter((k) => (game.house.hurt[k.id] ?? 0) <= turnOf(game.house)) : []);
+
+/** What the locals will pay for odd jobs this week: so much for everybody who is on their feet and not on a quest or watching anybody. Training hard leaves the evenings. */
+export const jobsNow = (game: Game): number => T.jobs * aboutCamp(game).length;
+/** Whoever is in camp all week. */
+const aboutCamp = (game: Game): HouseKnight[] => inTents(game).filter((k) => ['rest', 'drill'].includes(doingNow(game, k.id).what));
+/** They practise behind the tents, and learn as much as in a week at home. */
+export const practise = (game: Game): HouseState => aboutCamp(game).reduce((h, k) => giveXp(h, k.id, Math.round(TRAINING.week * trainingRate(game.house, k.id)), SAY.practised, 'training'), game.house);
 
 // ── Sending for somebody ───────────────────────────────────────────────────
 

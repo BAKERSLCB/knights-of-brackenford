@@ -1,7 +1,7 @@
 // Going straight on: when it is offered, what it means, the week in tents, and what an empty house comes home to.
 import { describe, expect, it } from 'vitest';
 import {
-  atCourt, buildRoom, doingNow, doWith, couldCome, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
+  atCourt, buildRoom, doingNow, doWith, couldCome, jobsNow, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
   tentsBy, undone, whyNotDrill, whyNotGo, type Game,
 } from '../../src/knights/game';
 import { countEmpty, leftOver } from '../../src/knights/game/onward';
@@ -9,6 +9,7 @@ import { atHome, turnOf, whereabouts } from '../../src/knights/house';
 import { COUNTRY, HOST_QUESTS, isFarOff, questDef } from '../../src/knights/quests';
 import { ONWARD_WORDS, STAGES } from '../../src/knights/stages';
 import { tiringRoad } from '../../src/knights/road';
+import { STAT_IDS } from '../../src/art/knights/roster';
 import { tireBy } from '../../src/knights/tourney';
 import { goThere } from './onTour';
 import { getThere } from './roadBots';
@@ -55,7 +56,7 @@ describe('the week in tents', () => {
   it('puts them by the next host with what is left on the wagon, and keeps them there for the stage', () => {
     expect(camped(inTheField)).toBe(true);
     expect(tentsBy(inTheField)!.week).toBe(inTheField.house.week + 1);
-    expect(inTheField.stages.trip!.cargo).not.toContain('goods');
+    expect(inTheField.stages.trip!.cargo).not.toContain('feast');
     for (const id of two) expect(whereabouts(inTheField.house, id).at).toBe('busy');
     for (const id of ids.slice(2)) if (!(inTheField.house.hurt[id]! > turnOf(inTheField.house))) expect(whereabouts(inTheField.house, id).at).toBe('home');
     const stage = nextWeek(there);
@@ -82,6 +83,23 @@ describe('the week in tents', () => {
     expect(drilling(hard)).toEqual([a]);
     expect(next.legs.tiredness[a]).toBe(40 + STAGES.drill.tires);
     expect(next.legs.tiredness[b]).toBe(40 - 25 + STAGES.tents.less);
+  });
+  it('teaches whoever stays in camp as much as a week at home', () => {
+    const young = { ...there, house: { ...there.house, hurt: {}, owed: 0, knights: there.house.knights.map((k) => ({ ...k, age: 22 })) } }, learnt = (g: Game): string[] => nextWeek(g).house.lastWeek!.lines.filter((l) => l.text === ONWARD_WORDS.practised || l.text.includes(ONWARD_WORDS.practised)).map((l) => l.knightId!);
+    const [a, b] = two as [string, string], xp = (g: Game, id: string): number => { const k = g.house.knights.find((o) => o.id === id)!; return k.xp + 1000 * STAT_IDS.reduce((n, s) => n + k.stats[s], 0); };
+    const next = nextWeek(young), busy = nextWeek(must(doWith(young, a, { what: 'scout', event: toScout(young)[0]!.event.id })));
+    expect(xp(next, a)).toBeGreaterThan(xp(young, a));
+    expect(xp(busy, a)).toBe(xp(young, a));
+    expect(xp(busy, b)).toBe(xp(next, b));
+    expect(learnt(busy)).not.toContain(a);
+  });
+  it('pays whoever has nothing better to do', () => {
+    const well = { ...there, house: { ...there.house, hurt: {} } }, [a] = two as [string], jobs = (g: Game): number | undefined => nextWeek(g).house.lastWeek!.lines.find((l) => l.text === ONWARD_WORDS.jobs)?.crowns;
+    expect(jobsNow(well)).toBe(2 * STAGES.tents.jobs);
+    expect(jobs(well)).toBe(2 * STAGES.tents.jobs);
+    const [offer] = farOffers(well), busy = must(doWith(well, a, { what: 'quest', id: offer!.id }));
+    expect(jobsNow(busy)).toBe(STAGES.tents.jobs);
+    expect(jobs(busy)).toBe(STAGES.tents.jobs);
   });
   it('costs supper, and the land is minded that week too', () => {
     const lines = nextWeek(there).house.lastWeek!.lines;

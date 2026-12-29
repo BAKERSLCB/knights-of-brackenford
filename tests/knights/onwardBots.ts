@@ -16,10 +16,10 @@ export function costOf(game: G.Game, id: string): number {
 }
 /** What a week in tents may cost the best three between them before a house would sooner go home: a quest or two and a look at the locals are worth about this. */
 const WORTH = 3;
-/** Whoever it would pay to take straight on, or nobody. The next stage has to be worth going to with only them. */
+/** Whoever it would pay to take straight on, or nobody. The next stage has to be worth going to with only them, and everybody goes home before the Grand Tourney, which wants the best of the whole house. */
 export function worthGoing(game: G.Game): string[] {
   const all = bestOf(G.partyNow(game).filter((k) => !game.house.hurt[k.id])), ids = all.map((k) => k.id), o = G.onwardFor(game, ids), first = bestOf(game.house.knights)[0]!.id;
-  return o && !o.cannot.length && !o.empty && ids.length >= 3 && ids.includes(first) && ids.slice(0, 3).reduce((n, id) => n + costOf(game, id), 0) <= WORTH ? ids : [];
+  return o && o.stop.host && !o.cannot.length && !o.empty && ids.length >= 3 && ids.includes(first) && ids.slice(0, 3).reduce((n, id) => n + costOf(game, id), 0) <= WORTH ? ids : [];
 }
 export function onward(game: G.Game, plan: OnwardPlan): G.Game {
   if (!G.canGoOn(game) || plan === 'never') return game;

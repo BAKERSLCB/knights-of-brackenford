@@ -12,7 +12,7 @@ import { isOpen } from './opening';
 import { ridersNow } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
-import { countEmpty, endOfTents, inTents, tentsBy, wakeInTents } from './onward';
+import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from './onward';
 import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -128,7 +128,7 @@ export const stages: System<Game, 'stages'> = {
   check: checkStages,
   steps: [
     // An unpaid house doesn't train at all, hard or otherwise.
-    { id: 'drill', when: 'training', run: (game) => (game.house.owed ? game : { ...game, house: drilling(game).reduce((h, id) => giveXp(h, id, T.drill.xp, SAY.drill, 'drill'), game.house) }) },
+    { id: 'drill', when: 'training', run: (game) => (game.house.owed ? game : { ...game, house: drilling(game).reduce((h, id) => giveXp(h, id, T.drill.xp, SAY.drill, 'drill'), practise(game)) }) },
     // After the competitions' own step, which finishes anything you walked out of.
     { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); const by = tentsBy(game); return countEmpty(holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : by ? endOfTents(game, placeName(game, by)) : game)); } },
   ],

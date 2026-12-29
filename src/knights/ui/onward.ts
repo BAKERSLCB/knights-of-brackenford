@@ -3,7 +3,7 @@
 import { el } from '../../ui/dom';
 import { HOUSES } from '../../art/knights';
 import type { StatId } from '../../art/knights/roster';
-import { asSeen, doingNow, doWith, farOffers, farOuting, toScout, couldCome, legsThere, sendFor, whyNotDo, goingOn, goOn, howFar, inTents, legsBy, legsIn, onwardFor, partyNow, placeName, tentsBy, type Desk, type Doing, type Game } from '../game';
+import { asSeen, jobsNow, doingNow, doWith, farOffers, farOuting, toScout, couldCome, legsThere, sendFor, whyNotDo, goingOn, goOn, howFar, inTents, legsBy, legsIn, onwardFor, partyNow, placeName, tentsBy, type Desk, type Doing, type Game } from '../game';
 import { knightIn, whereabouts, type HouseKnight } from '../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../road';
 import { fitOf, questDef, reasonFor, rewardFor, type QuestId } from '../quests';
@@ -43,7 +43,7 @@ export function whoGoesOn(desk: Desk<Game>, show: (page: HTMLElement) => void, d
     const watch = home?.watch, sheet = el('div', { class: 'kn-card kn-paper kh-onward' },
       row(C.rest, sums.rest(rest, rest - STAGES.tents.less)), row(C.road, sums.road(ROAD.far[howFar(game, stop)].replace(/ away$/, ''))), row(C.meets, sums.meets),
       row(C.wagon, cargo.length ? sums.wagon(cargoText(cargo)) : sums.empty, ...(o.cannot.length ? [toned('bad', sums.cannot(list(o.cannot)))] : [])),
-      row(C.supper, on.length ? sums.supper(o.supper) : sums.supperEach(STAGES.tents.supper)), ...(hurt ? [row(C.hurt, o.healer ? sums.healer : toned('bad', sums.slower))] : []),
+      row(C.supper, on.length ? sums.supper(o.supper, o.jobs) : sums.supperEach(STAGES.tents.supper, STAGES.tents.jobs)), ...(hurt ? [row(C.hurt, o.healer ? sums.healer : toned('bad', sums.slower))] : []),
       row(C.land, ...(o.raid ? [toned('bad', sums.raid)] : []), ...(o.empty ? [toned('bad', sums.nobody)] : []), ...(watch ? [`${watch.concern.title}. ${watch.who ? ROAD.home.minds(watch.who.name, percent(watch.chance)) : ROAD.home.empty(percent(watch.chance))}`, toned('good', `${ROAD.home.if} ${homeText(watch.concern.good)}`), toned('bad', `${ROAD.home.else} ${homeText(watch.concern.bad)}`), sums.twice] : [])),
       row(C.waits, sums.waits));
     const cards = party.map((k) => { const legs = legsBy(game, k.id, stop), goes = on.includes(k.id), [a, b] = [LEGS_WORDS[legs.home], LEGS_WORDS[legs.tents]].map(lower) as [string, string];
@@ -102,7 +102,7 @@ export function weekInTents(desk: Desk<Game>, save: (next: Game) => void, again:
     body: [el('div', { class: 'kh-split kh-tents' },
       el('div', { class: 'kh-knight' }, el('h2', { text: SAY.whatNow }), el('p', { class: 'kn-soft', text: D.how }), ...rows),
       el('div', { class: 'kh-knight' }, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': SAY.whatNow } }, ...cards),
-        el('div', { class: 'kn-card kn-paper' }, el('p', { text: SAY.by(placeName(game, stop)) }), el('p', { text: SAY.next(list(stop.events.filter((o) => !o.stage!.secret).map((o) => textOf(o).title))) }), el('p', { text: `${trip.cargo.length ? SAY.onWagon(cargoText(trip.cargo)) : SAY.sums.empty} ${SAY.eats(STAGES.tents.supper * party.length)}` }),
+        el('div', { class: 'kn-card kn-paper' }, el('p', { text: SAY.by(placeName(game, stop)) }), el('p', { text: SAY.next(list(stop.events.filter((o) => !o.stage!.secret).map((o) => textOf(o).title))) }), el('p', { text: `${trip.cargo.length ? SAY.onWagon(cargoText(trip.cargo)) : SAY.sums.empty} ${SAY.eats(STAGES.tents.supper * party.length, jobsNow(game))}` }),
           ...(concern ? [el('p', { text: `${ROAD.home.title}: ${lower(CONCERNS[concern].title)}. ${mind ? SAY.minds(mind.name) : SAY.nobodyMinds}` })] : [])))) ],
     left: [button('The calendar', () => desk.go('calendar')).node], right: [button('Village', () => desk.home(), { kind: 'main' }).node],
   });
