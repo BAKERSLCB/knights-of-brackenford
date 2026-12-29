@@ -6,6 +6,7 @@ import { questDef, rewardFor } from './catalogue';
 import { payFor } from './road';
 import { QUEST_IDS, QUESTS, type QuestId } from './content';
 import { diceFor } from './dice';
+import { isFarOff } from './hosts';
 import { bestFirst, chanceFor, reasonFor, type Reason } from './odds';
 import { dueParts, isOpen, nameList, remember, storyOf } from './storyline';
 import { QUEST_TUNING } from './tuning';
@@ -27,7 +28,7 @@ export function startQuests(seed: number): QuestState {
 
 /** Quests that could turn up now: not on the board, not being done, not seen lately, and not out of turn in a story. A bare board can't be fussy, so then it is whichever has rested longest. */
 function waiting(state: QuestState): QuestId[] {
-  const free = QUEST_IDS.filter((id) => !state.offers.some((o) => o.questId === id) && !state.out.some((e) => e.offer.questId === id) && isOpen(state, id));
+  const free = QUEST_IDS.filter((id) => !isFarOff(id) && !state.offers.some((o) => o.questId === id) && !state.out.some((e) => e.offer.questId === id) && isOpen(state, id));
   const until = (id: QuestId): number => state.resting[id] ?? 0, rested = free.filter((id) => until(id) <= state.week);
   if (rested.length || state.offers.length) return rested;
   const soonest = Math.min(...free.map(until));
@@ -99,7 +100,7 @@ export function previewQuest(state: QuestState, house: readonly QuestKnight[], o
   if (busy) return refuse('busy', `${busy.name} is ${whereabouts(state, busy.id).at === 'hurt' ? 'still in the infirmary' : 'already away'}.`);
   if (chosen.length < fewest) return refuse('too-few', fewest === 1 ? 'Pick who goes.' : `This one needs at least ${fewest} knights.`);
   if (chosen.length > most) return refuse('too-many', most === 1 ? 'They only asked for one.' : `No more than ${most} on this one.`);
-  const party = bestFirst(offer.questId, chosen), weeks = def.weeks + extraWeeks(party);
+  const party = bestFirst(offer.questId, chosen), weeks = def.weeks + (isFarOff(offer.questId) ? 0 : extraWeeks(party));
   const hurts = party.map((k) => ({ knightId: k.id, weeks: hurtWeeksFor(def.hurt, k.traits) }));
   return { ok: true, preview: {
     offer, party, chance: chanceFor(offer.questId, party), reasons: party.map((k) => ({ knightId: k.id, ...reasonFor(offer.questId, k) })),

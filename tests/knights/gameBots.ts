@@ -31,6 +31,8 @@ import { FAMILY_WORDS, isFamilyId } from '../../src/knights/families';
 import type { SiteId } from '../../src/knights/grounds';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
+import { evening, type CampPlan } from './campBots';
+import { backup, inTheField, onward, type OnwardPlan } from './onwardBots';
 import { getThere } from './roadBots';
 import { guard } from './troubleBots';
 
@@ -91,10 +93,14 @@ export interface Plan {
   feeds: boolean;
   /** The families: `welcomes` them and hears them out; `neglects` them, which takes in and houses everybody and then never answers another thing they ask; or `ignores` them, which never answers one, so only Hobb lives there. */
   land: 'welcomes' | 'neglects' | 'ignores';
+  /** The evening before a stage: does whatever is worth most, or is always in bed early. Without it they never look at the camp. */
+  camp?: CampPlan | undefined;
+  /** Once a stage is over: goes straight on to the next when it is worth it, always, or never. */
+  onward?: OnwardPlan | undefined;
   /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
   claims: 'never' | 'calm' | 'all';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', claims: 'calm' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', onward: 'reads', claims: 'calm' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -114,6 +120,16 @@ export const PLANS = {
   /** Heavy dues, and never a word to anybody. If this house has no uprising, nobody will. */
   cruel: { ...SENSIBLE, dues: 'heavy', land: 'neglects', feeds: false },
   ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
+  /** The same, and in bed by nine at every stage. */
+  asleep: { ...SENSIBLE, camp: 'early' },
+  /** Goes straight on every time it can, or home every time. */
+  nomad: { ...SENSIBLE, onward: 'always' }, homely: { ...SENSIBLE, onward: 'never' },
+  /** Buys and sells whenever there is a deal to be had. */
+  trader: { ...SENSIBLE, camp: 'trades' },
+  /** Does something underhand at every stage. */
+  low: { ...SENSIBLE, camp: 'low' },
+  /** Goes after somebody else's rider every time one would listen. */
+  tempter: { ...SENSIBLE, camp: 'tempts' },
   /** The same, but never claims anybody's land, or claims all of it that can be had. */
   content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
@@ -131,13 +147,13 @@ export const PLANS = {
   /** Never has anybody round. */
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
   /** The three ways to run a house that Release 1 has to keep about level. Raises its own: beginners, kept for good. */
-  raise: { ...SENSIBLE, hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
+  raise: { ...SENSIBLE, camp: 'keeps', hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
   /** Buys stars, and sends the weakest away to make room. */
   stars: { ...SENSIBLE, most: 8, hires: 'stars', pages: false },
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans', pages: false },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never' },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', camp: undefined, onward: undefined },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -227,7 +243,8 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   const needs = new Set<CargoId>(['joust']), known = stop.events.filter((o) => !o.stage!.secret);
   for (const o of known) { const kit = G.kitFor(o); if (kit) needs.add(kit); }
   const cargo = [...needs];
-  for (const c of ['horse', 'healer', 'smith', 'goods', 'bows'] as const) if (!cargo.includes(c) && spaceFor([...cargo, c]) <= STAGES.wagon) cargo.push(c);
+  // With nobody else's supper to go to, they bring their own.
+  for (const c of [...(plan.camp && (home || !stop.host) ? ['feast' as const] : []), 'horse', 'healer', 'smith', 'goods', 'bows'] as const) if (!cargo.includes(c) && spaceFor([...cargo, c]) <= STAGES.wagon) cargo.push(c);
   const how = home ? 'host' : plan.dare < 0 || fit.length < 2 ? (fit.length ? 'alone' : 'home') : 'wagon';
   // Whoever is best for what is on, of those with legs left, and somebody to mind the land.
   const rested = { ...game, house: { ...game.house, knights: fit } }, party = how === 'wagon' || how === 'alone' ? G.bestParty(rested, stop, how, cargo) : undefined;
@@ -237,6 +254,8 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   // Nor is it for somebody who is going to lose it.
   if (fight && rider && (fight.competition === 'stranger' || (G.chances(game, fight, [rider.id], 30)?.win ?? 0) >= 0.2)) game = enter(game, fight, [rider.id]);
   game = getThere(game);
+  if (G.camped(game)) game = backup(game);
+  if (plan.camp) game = evening(game, plan.camp);
   for (let o = G.nextUp(game); o; o = G.nextUp(game)) {
     const offer = o, able = game.house.knights.filter((k) => G.whyNot(game, offer, k.id) === null && (!plan.kind || G.legsIn(game, k.id) !== 'spent' || promisedGrand(game, plan, k.id)));
     const best = [...able].sort((a, b) => Number(promisedGrand(game, plan, b.id)) - Number(promisedGrand(game, plan, a.id)) || rating(b) - rating(a))[0], [fewest, most] = G.seatsFor(game, offer);
@@ -245,7 +264,7 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
     const after = ids.length >= fewest ? enter(game, offer, ids) : game;
     game = after === game ? G.sitOut(game) : after;
   }
-  return game;
+  return plan.onward ? onward(game, plan.onward) : game;
 }
 
 function quest(game: Game, plan: Plan): Game {
@@ -256,7 +275,7 @@ function quest(game: Game, plan: Plan): Game {
     game = did(game, G.sendParty(game, id, party.map((k) => k.id)));
   }
   // Whoever is well rested trains hard in a week at home.
-  if (!G.stageNow(game)) for (const k of atHome(game.house)) if (G.legsIn(game, k.id) === 'fresh' && learns(k.age)) game = G.drillThem(game, k.id, true);
+  if (!G.stageNow(game)) for (const k of [...atHome(game.house), ...G.inTents(game)]) if (G.legsIn(game, k.id) === 'fresh' && learns(k.age) && ['rest', 'drill'].includes(G.doingNow(game, k.id).what)) game = G.drillThem(game, k.id, true);
   return game;
 }
 
@@ -385,6 +404,7 @@ function tend(game: Game, plan: Plan): Game {
   const sour = game.families.here.some((s) => ['grumbling', 'furious'].includes(G.moodOf(game, s.id).word)), dues = plan.dues === 'minded' ? (sour ? 'fair' : 'heavy') : plan.dues;
   if (dues !== game.estate.dues) game = did(game, G.setDues(game, dues));
   if (!plan.feeds) return game;
+  if (G.atRisk(game)) game = did(game, G.halfBread(game));
   const { short, price, needs, store } = G.larder(game), sacks = Math.min(short, Math.floor(Math.max(0, spare(game.house, 1)) / price));
   if (sacks && timeOfYear(game.house) >= CHEAP) game = did(game, G.buyGrain(game, sacks));
   return store >= needs + G.mouthsIn(game) ? did(game, G.harvestSupper(game)) : game;
@@ -412,7 +432,7 @@ function chores(start: Game, plan: Plan): Game {
 }
 
 export interface Season { /** Where the house ended in the season's table, how many points it had, and how many stages it was the best at. */ place: number; points: number; stages: number; /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
-export interface Career { game: Game; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
+export interface Career { game: Game; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
 
 
 /** Where a crown came from or went, from the line in the diary. */
@@ -426,9 +446,9 @@ function source(text: string, what: string): string {
 export function play(seed: number, seasons: number, plan: Plan, start: (g: Game) => Game = (g) => g, /** Something done to the house each Monday, to try a rule out. */ each: (h: HouseState) => HouseState = (h) => h, watch?: Watch): Career {
   let game = start(G.newGame({ seed, name: 'Bot', colours: 'lastlight-teal' })), ledger: Record<string, number> = {};
   const unwanted = new Set<string>(), sets: Sets = { last: {}, changed: 0, of: 0 };
-  const out: Career = { game, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
+  const out: Career = { game, evenings: {}, onward: { asked: 0, went: 0 }, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
   const ending: Record<string, number> = {};
-  const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) }); };
+  const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) && to.stages.trip?.evening?.deal?.id !== id }); };
   for (; game.house.season <= seasons; out.weeks++) {
     const monday = game;
     for (const k of G.contractsEnding(game)) ending[k.id] ??= turnOf(game.house);
@@ -437,7 +457,11 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     if (watch) game = watch.week(game);
     game = chores({ ...game, house: each(game.house) }, plan);
     if (plan.armoury !== 'never') game = shop(game, plan);
+    if (!G.stageNow(game)) game = inTheField(getThere(game));
     game = ride(game, plan, out.rode, out.gone, out.met, sets, watch);
+    const night = game.stages.trip?.evening?.did;
+    if (G.canGoOn(game)) { out.onward.asked++; if (G.goingOn(game).length) out.onward.went++; }
+    if (night) out.evenings[night] = (out.evenings[night] ?? 0) + 1;
     if (plan.quests) game = quest(game, plan);
     game = sign(game, plan, unwanted);
     leaving(monday, game, true);

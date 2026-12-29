@@ -27,6 +27,8 @@ export interface HousesWeek {
   stays: string | null;
   /** What next week's stage is on, if there is one and the host has said. */
   ground?: GroundId;
+  /** Whether there are chariot races to buy a cart for. */
+  races?: boolean;
   /** Whoever wears the gold plume, if anybody does. */
   plume?: string | null;
   /** Names nobody new may have. */
@@ -219,7 +221,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, ground: at.ground });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, races: at.races ?? false, ground: at.ground });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;
@@ -254,6 +256,16 @@ export function whoWants(s: HousesState, r: Rival): HouseId | null {
     return [{ house: h.house, score: likes - worst + (h.riders.length < T.riders.usual ? 20 : -5 * (h.riders.length - T.riders.usual)) + (carries(b.purse, billOf(h) + wage) ? 25 : 0) }];
   });
   return rows.sort((a, b) => b.score - a.score)[0]?.house ?? null;
+}
+
+/** One of theirs rides for you now, and this is what you paid the house for them, if you did. Hand back what `farewell` in game/houses.ts wants. */
+export function takeOut(s: HousesState, id: string, turn: number, season: number, crowns = 0): { state: HousesState; rider: Rival } | null {
+  const v = new Valley(s, turn, season), rider = v.riders().find((r) => r.id === id);
+  if (!rider) return null;
+  v.drop(rider); delete v.until[id];
+  if (crowns) v.pay(rider.house, crowns);
+  v.tell('toYours', rider.house, { who: whoIs(rider), ...(crowns ? { crowns } : {}) });
+  return { state: v.after(s), rider };
 }
 
 /** A house changes hands: everybody but `stays` looks for work, and whoever `asks` you is left to you. The new lord starts with this much, and starts again. `gone` is everybody no house has now. */

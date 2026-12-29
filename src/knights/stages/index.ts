@@ -2,4 +2,5 @@
 export { CARGO, SHORT, STAGE_WORDS } from './content';
 export * from './plume';
 export * from './stages';
+export { ONWARD_WORDS } from './onward';
 export { STAGES } from './tuning';

@@ -2,4 +2,4 @@
 export * from './pages';
 export { COACH, PAGES } from './tuning';
 export type { Coach, Lessons, Page, PagesState, Raised } from './types';
-export { CHILD_ASKS, PAGE_WORDS } from './words';
+export { CHILD_ASKS, LOCAL_ASKS, PAGE_WORDS } from './words';

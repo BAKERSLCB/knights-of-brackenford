@@ -3,7 +3,7 @@ import { withReaction } from '../../../art/knights/reaction';
 import { livery } from '../../../art/knights/palette';
 import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
-import { afterSupper, atYours, canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
+import { afterSupper, atYours, canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, soulsOf, type Desk, type Game, type OpenScreen } from '../../game';
 import {
   ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, GROUND_COSTS, GROUND_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
   type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type Star, type SupperId, type TwistChoice, type YourGround,
@@ -45,7 +45,7 @@ function listed(from: readonly Star[]): HTMLElement {
 const fill = (text: string, words: Readonly<Record<string, string | number>>): string => text.replace(/\{(\w+)\}/g, (all, w: string) => String(words[w] ?? all));
 const aSite = (id: SiteId): string => { const name = SITE_TEXT[id].name.toLowerCase(); return name.endsWith('s') ? name : `a ${name}`; };
 function picture(game: Game, heads: number, extra: ExtraId): HTMLCanvasElement {
-  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, sites: SITE_IDS.filter((id) => siteReady(game, id)), front: heads ? inTheCrowd(game).flatMap((id) => FAMILIES[id].souls.map((s) => s.look)) : [] }));
+  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, sites: SITE_IDS.filter((id) => siteReady(game, id)), front: heads ? inTheCrowd(game).flatMap((id) => soulsOf(game, id).map((s) => s.soul.look)) : [] }));
   c.setAttribute('aria-hidden', 'true');
   return c;
 }

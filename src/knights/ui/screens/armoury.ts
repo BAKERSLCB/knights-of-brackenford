@@ -3,8 +3,10 @@
 import { gearArt, stallArt, type Badge } from '../../../art/knights';
 import { dressed as patterned } from '../../../art/knights/arms';
 import { el, hintScroll } from '../../../ui/dom';
-import { ARMOURY_TUNING as T, dealerBack, FOR_SALE, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Step, type Thing, type ThingSlot } from '../../armoury';
-import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
+import { ARMOURY_TUNING as T, dealerBack, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Sold, type Step, type Thing, type ThingSlot } from '../../armoury';
+import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, onSale, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
+import type { WeaponKind } from '../../chariots/types';
+import { WEAPON_TEXT } from '../../chariots/words';
 import { BRINGS_WORDS } from '../../families';
 import { dayOf, turnOf, weekAt } from '../../house';
 import { toCanvas } from '../../joust/canvas';
@@ -38,7 +40,10 @@ const STYLE_ID = 'kn-armoury-styles', FRAME_MS = 160;
 
 type Page = 'yours' | 'shop' | 'dealer';
 type Horse = Pick<ForSale, 'kind' | 'horse'> & { step: Step };
-const SHELVES: Readonly<Record<(typeof FOR_SALE)[number], string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles' };
+const SHELVES: Readonly<Record<Sold, string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles', cart: 'Carts', part: 'To bolt on', weapon: 'For whoever stands behind' };
+/** Beside each, what it has to do with a race. */
+const NOTE: Partial<Readonly<Record<Sold, string>>> = { cart: 'Nobody lends one', part: 'One to a cart' };
+const raceText = (kind: string): string => WEAPON_TEXT[kind as WeaponKind].about;
 const inWeeks = (n: number): string => (n === 1 ? 'next week' : `in ${n} weeks`);
 const kindText = (slot: ThingSlot, kind: string): { name: string; about: string } => textOf({ slot, kind });
 /** The house has one of these already, for nothing, however many it needs. */
@@ -165,13 +170,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   // ── The shop ───────────────────────────────────────────────────────────
   function shop(game: Game): void {
-    const goods = FOR_SALE.flatMap((slot) => Object.keys(KIND_TEXT[slot]).map((kind) => ({ id: `${slot}.${kind}`, slot, kind }))), it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
+    const goods = onSale().map((g) => ({ id: `${g.slot}.${g.kind}`, ...g })), slots = [...new Set(goods.map((g) => g.slot))], races = slots.includes('cart'), it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
     shown.shop = it.id;
     const own = (slot: ThingSlot, kind: string): number => game.armoury.things.filter((t) => t.slot === slot && t.kind === kind).length;
-    shelves.replaceChildren(...FOR_SALE.map((slot) => shelf(SHELVES[slot], '', el('div', { class: 'ar-pegs' }, ...goods.filter((g) => g.slot === slot).map((g) => spot(g.id, thingArt(slot, g.kind, 0), kindText(slot, g.kind).name, [crowns(priceOf(slot, g.kind)), ...(own(slot, g.kind) ? [`You have ${own(slot, g.kind)}`] : [])], 'ar-peg is-shop'))))),
-      el('p', { class: 'kn-soft', text: 'Lances are on your own racks, and horses come with the dealer. Swords, axes and carts go on sale with the first event that uses them.' }));
+    shelves.replaceChildren(...slots.map((slot) => shelf(SHELVES[slot], NOTE[slot] ?? '', el('div', { class: 'ar-pegs' }, ...goods.filter((g) => g.slot === slot).map((g) => spot(g.id, thingArt(slot, g.kind, 0), kindText(slot, g.kind).name, [crowns(priceOf(slot, g.kind)), ...(own(slot, g.kind) ? [`You have ${own(slot, g.kind)}`] : [])], 'ar-peg is-shop'))))),
+      el('p', { class: 'kn-soft', text: `Lances are on your own racks, and horses come with the dealer. ${races ? 'Swords, spears and maces' : 'Swords, axes and carts'} go on sale with the first event that uses them.` }));
     const { slot, kind } = it, text = kindText(slot, kind), price = priceOf(slot, kind), fine = upgradeOf({ slot, kind, step: 0 } as Thing)!, master = upgradeOf({ slot, kind, step: 1 } as Thing)!;
-    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: text.about }),
+    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: slot === 'weapon' ? raceText(kind) : text.about }), ...(races && slot === 'shield' && kind === OLD_SET.shield.kind ? [el('p', { class: 'kn-soft', text: `On a chariot: ${raceText('shield')}` })] : []),
+      ...(slot === 'cart' || slot === 'part' ? [el('p', { class: 'kn-soft', text: `In a wreck a Plain one is lost, and a better one drops a step.${slot === 'cart' ? ' One of the horses might not get up.' : ''}` })] : []),
       ...(likeOld(slot, kind) ? [el('p', { class: 'kn-soft', text: 'No better than the old one you have for free, until you have it made better.' })] : []),
       el('div', { class: 'kh-row' }, thingArt(slot, kind, 1), thingArt(slot, kind, 2), el('small', { text: `Fine for ${fine.crowns} more, and Master for ${master.crowns} on top.` })));
     const go = button('Buy it', () => act(buyThing(desk.game(), slot, kind as never), `${text.name} bought. It’s on the rack.`), { kind: 'main', note: `${price} crowns` });

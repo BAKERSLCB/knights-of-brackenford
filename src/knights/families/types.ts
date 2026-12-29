@@ -1,6 +1,6 @@
 // src/knights/families/types.ts — the shapes the families work in. The state is plain data, so a save can hold all of it.
 import type { HouseId } from '../../art/knights/palette';
-import type { Face } from '../../art/knights/people/face';
+import type { Face, HairColour } from '../../art/knights/people/face';
 import type { PlotGround, PlotId } from '../../art/knights/village/plots';
 import type { Looks } from '../../art/knights/village/villagers';
 import type { YardId } from '../../art/knights/village/homes';
@@ -17,6 +17,8 @@ export interface Soul {
   job: string;
   look: Looks;
   works: Trade;
+  /** The children only: how old they are when they first come, and who they are if they ever ride. Their job is said after their age. */
+  grows?: { age: number; name: string; surname: string; hair: HairColour };
   /** What they say when you tap them. */
   says: string;
 }
