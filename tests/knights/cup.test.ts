@@ -91,6 +91,15 @@ describe('what it does', () => {
     }
     expect(won).toBeGreaterThan(0); expect(lost).toBeGreaterThan(0);
   });
+  it('tires a horse a third as much too', () => {
+    const g = second(), on = (x: Game): number[] => x.armoury.things.flatMap((t) => (t.horse ? [t.horse.tired ?? 0] : [])), told = tellCup(g, 'pip'), more = on(told).map((n, i) => n - on(g)[i]!).filter((n) => n > 0);
+    expect(on(told)).toHaveLength(on(g).length); expect(more).toHaveLength(1); expect(more[0]).toBeCloseTo(TOURNEY_TUNING.legs.ride / 3);
+  });
+  it('hurts nobody, however often they fall off', () => {
+    let fell = 0;
+    for (let seed = 1; seed <= 20; seed++) { const g = second(seed), told = tellCup(g, 'pip'); fell += only(told).bouts.filter((b) => b.fallen === 'pip').length; expect(told.house.hurt['pip']).toBeUndefined(); }
+    expect(fell).toBeGreaterThan(3);
+  });
   it('shows you whoever they met, for good, and starts no bad blood', () => {
     let seen = 0;
     for (let seed = 1; seed <= 6; seed++) {

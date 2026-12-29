@@ -35,6 +35,8 @@ export interface CompetitionNumbers {
   noBetterThan?: number;
   /** Only riders younger than this. */
   under?: number;
+  /** Everybody lands on something soft, so a fall hurts nobody. */
+  padded?: true;
 }
 
 const prize = (place: number, what: string, crowns: number, renown: number): Prize => ({ place, for: what, crowns, renown });
@@ -93,7 +95,7 @@ export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<Compe
 
 /** The Squeaky Boots Cup as it is held on the morning of a stage: four riders, and anybody young enough however good they are. */
 const { noBetterThan: _any, ...boots } = COMPETITION_NUMBERS.novices;
-export const CUP_NUMBERS: CompetitionNumbers = { ...boots, riders: 4, enter: [1, 1], level: 40, fee: 0, under: 20, prizes: [prize(1, 'Won it', 0, 3)] };
+export const CUP_NUMBERS: CompetitionNumbers = { ...boots, riders: 4, enter: [1, 1], level: 40, fee: 0, under: 20, padded: true, prizes: [prize(1, 'Won it', 0, 3)] };
 
 /** The tour: which weeks have a stage, what is on, and what it is worth. */
 export const TOUR = {

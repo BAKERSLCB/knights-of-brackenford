@@ -8,7 +8,7 @@ import type { Coat } from '../../art/knights/roster';
 import { seasonAt, seasonsAgo, type Day } from '../house/time';
 import { HORSES } from '../people/names';
 import { between, branch } from '../people/roll';
-import { legsFor, restedBy, tireBy, tiringOf, type Legs } from '../tourney/legs';
+import { legsFor, restedBy, shareOf, tireBy, tiringOf, type Legs } from '../tourney/legs';
 import { kitOn } from '../tourney/tent';
 import type { Competition } from '../tourney/types';
 import { COAT_KIND, HORSE_TUNING as T } from './tuning';
@@ -122,7 +122,7 @@ export function horsesAfter(start: Armoury, c: Competition, { turn, short, at, m
         continue;
       }
       const habit = habitOf(horse), lame = dice.some((d) => d.lame < T.lame * (habit === 'careful' ? T.careful : 1));
-      const together = { ...horse.together, [id]: (horse.together?.[id] ?? 0) + 1 }, now = { ...horse, together, tired: tireBy(horse.tired, tiringOf('joust') + (habit === 'drums' && LOUD.includes(c.offer.competition) ? T.drums : 0)) };
+      const together = { ...horse.together, [id]: (horse.together?.[id] ?? 0) + 1 }, now = { ...horse, together, tired: tireBy(horse.tired, tiringOf('joust') * shareOf(c.offer) + (habit === 'drums' && LOUD.includes(c.offer.competition) ? T.drums : 0)) };
       // It misses this many whole weeks, starting with the next.
       a = put(a, t, lame ? { away: { why: 'lame', until: turn + 1 + T.lameWeeks } } : {}, now);
       if (lame) news.push({ ...about, what: 'lame', weeks: T.lameWeeks });

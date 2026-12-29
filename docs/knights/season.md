@@ -100,7 +100,8 @@ starts in the second season.
 
 - **You may enter one knight** under twenty who came with you, until the first event starts. It needs the jousting kit, like any joust.
   One jouster sent alone rides in the joust only. Three other houses each send their youngest under twenty, and locals fill the gaps.
-- **Each joust teaches as much as any other** and tires them a third as much. It is one of the two things they can do that day. Winning pays 3 renown.
+- **Each joust teaches as much as any other** and tires them, and the horse, a third as much. It is one of the two things they can do that day. Winning pays 3 renown.
+- **Everybody lands on a quilt,** so a fall hurts nobody. Falls that did cost a house that raises beginners more training than the cup gave.
 - **Ride it, or send somebody** and hear how it went in two lines on the stage page. Starting the first event is how to say no.
 - **You see the others.** Any rival your knight met is on their house's page from then on with how good they could become. It starts no feud.
 - **Two wins in a season** are news: yours [likes you better for it](loyalty.md), and anybody who has done it costs [a tenth more](houses.md) until the season ends.
