@@ -4,8 +4,9 @@ import { building, GROUP_NAMES, GROUPS, HOUSES, PLOTS, STAT_IDS, STAT_NAMES, TOW
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, goneFrom, soulsOf, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
+import { asSeen, goneFrom, soulsOf, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, onThisWeek, rawUntil, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
+import { CLAIM_WORDS } from '../../claims';
 import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
 import { textOf } from '../../tourney';
@@ -132,13 +133,13 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
         el('ul', { class: 'kh-mini' }, ...STAT_IDS.map((s) => el('li', {}, statIcon(s), el('span', { text: STAT_NAMES[s] }), el('b', { text: String(k.stats[s]) })))));
       foot.replaceChildren(button('More about them', () => desk.go('knights', id)).node);
     } else if (panel?.kind === 'plot') {
-      const { id } = panel, { land } = game.house, { owner, why } = land.plots[id], ground = GROUND_WORDS[groundOf(id)], lives = familyOn(game, id), hand = handOn(game, id), site = owner === 'you' ? siteOn(game.grounds, id) : null, looking = owner === 'you' && !lives && !hand && !site ? game.families.here.filter((s) => !homeOf(game, s.id) && suits(s.id, id)) : [], now = JSON.stringify([id, land.plots[id], nextPlot(land), lives, hand, site, looking, turnOf(game.house)]);
+      const { id } = panel, { land } = game.house, { owner, why } = land.plots[id], ground = GROUND_WORDS[groundOf(id)], lives = familyOn(game, id), hand = handOn(game, id), site = owner === 'you' ? siteOn(game.grounds, id) : null, raw = owner === 'you' && isRaw(game, id) ? CLAIM_WORDS.raw.plot(rawUntil(game, id)) : '', looking = owner === 'you' && !raw && !lives && !hand && !site ? game.families.here.filter((s) => !homeOf(game, s.id) && suits(s.id, id)) : [], now = JSON.stringify([id, land.plots[id], nextPlot(land), lives, hand, site, looking, turnOf(game.house)]);
       if (now === drawn) return;
       drawn = now; heading.textContent = PLOT_NAMES[id];
-      const whose = owner === 'wild' ? [LAND_WORDS.wild, ...(nextPlot(land) === id ? [LAND_WORDS.next] : [])] : owner === 'you' ? [why ? WHY_WORDS[why] : '', hand ? BRINGS_WORDS.hand.dues : lives && lives !== 'hobb' ? ESTATE_WORDS.each(moodOf(game, lives).word === 'furious' ? 0 : DUES.rate[game.estate.dues]) : ''] : [LAND_WORDS.theirs(HOUSES[owner].name)];
+      const whose = owner === 'wild' ? [LAND_WORDS.wild, ...(nextPlot(land) === id ? [LAND_WORDS.next] : [])] : owner === 'you' ? [why ? WHY_WORDS[why] : '', hand ? BRINGS_WORDS.hand.dues : raw ? raw : lives && lives !== 'hobb' ? ESTATE_WORDS.each(moodOf(game, lives).word === 'furious' ? 0 : DUES.rate[game.estate.dues]) : ''] : [LAND_WORDS.theirs(HOUSES[owner].name)];
       const who = owner !== 'you' ? [] : site ? [el('h3', { text: SITE_TEXT[site].name }), el('p', { text: site === 'field' ? GROUNDS_WORDS.taken : GROUNDS_WORDS.racing })] : lives ? [el('h3', { text: 'Who lives here' }), el('p', { text: FAMILY_WORDS.up(FAMILIES[lives].name) })]
         : hand ? [el('h3', { text: BRINGS_WORDS.hand.plot }), el('p', { text: hand.since === null ? BRINGS_WORDS.hand.promised(hand.name) : hand.title })]
-        : [el('p', { text: FAMILY_WORDS.empty }), el('h3', { text: FAMILY_WORDS.suits }), ...(looking.length ? [el('ul', {}, ...looking.map((s) => el('li', { text: hasEarned(game, s) ? FAMILY_WORDS.asksNow(FAMILIES[s.id]) : FAMILY_WORDS.asksLater(FAMILIES[s.id]) })))] : [el('p', { class: 'kn-soft', text: FAMILY_WORDS.noOne })]), ...(looking.length && isLastField(game, id) ? [el('p', {}, toned('bad', `${GROUNDS_WORDS.last}.`))] : [])];
+        : raw ? [el('p', { text: FAMILY_WORDS.empty })] : [el('p', { text: FAMILY_WORDS.empty }), el('h3', { text: FAMILY_WORDS.suits }), ...(looking.length ? [el('ul', {}, ...looking.map((s) => el('li', { text: hasEarned(game, s) ? FAMILY_WORDS.asksNow(FAMILIES[s.id]) : FAMILY_WORDS.asksLater(FAMILIES[s.id]) })))] : [el('p', { class: 'kn-soft', text: FAMILY_WORDS.noOne })]), ...(looking.length && isLastField(game, id) ? [el('p', {}, toned('bad', `${GROUNDS_WORDS.last}.`))] : [])];
       body.replaceChildren(el('p', {}, toned('good', ground.name)), el('p', { text: ground.about }), ...who, ...whose.filter(Boolean).map((text) => el('p', { class: 'kn-soft', text })));
       foot.replaceChildren(...(site ? [button(GROUNDS_WORDS.title, () => desk.go('grounds')).node] : lives ? [button('Meet them', () => show({ kind: 'family', id: lives })).node] : hand?.since ? [button('Meet them', () => show({ kind: 'old', id: hand.id })).node] : looking.filter((s) => hasEarned(game, s)).slice(0, 2).map((s) => button(FAMILY_WORDS.give(FAMILIES[s.id]), () => { desk.set(settle(desk.game(), s.id, id)); show({ kind: 'family', id: s.id }); }).node)));
     } else if (panel?.kind === 'family') {

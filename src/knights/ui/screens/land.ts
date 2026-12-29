@@ -1,9 +1,10 @@
 // src/knights/ui/screens/land.ts — your land: what families pay, what there is to eat, and how everybody feels about it.
 // The rules are src/knights/game/estate.ts and moods.ts. Changing the dues takes two taps, because it can only be done once a season.
 import { el } from '../../../ui/dom';
+import { CLAIM_WORDS } from '../../claims';
 import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
-import { atRisk, buyGrain, halfBread, hardYear, whyNotHalf, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { againstYou, atRisk, halfBread, hardYear, whyNotHalf, buyGrain, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
 import { weekFor } from '../../house';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
@@ -34,7 +35,7 @@ function doing(game: Game, id: FamilyId): string {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), people = el('section'), status = el('span');
+  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), status = el('span');
   let sure: DuesId | null = null, asked: { id: FamilyId; much: Asked } | null = null;
 
   function drawDues(game: Game): void {
@@ -94,12 +95,19 @@ export function open(desk: Desk<Game>): OpenScreen {
     }), ...oldHands(game).map((o) => el('li', { class: 'kn-card', attrs: { 'aria-label': o.title } }, el('div', { class: 'kh-who' }, face(o.figure, o.from ?? game.house.colours, 48), el('div', {}, el('h3', { text: o.title }), el('p', { class: 'kn-soft', text: `${FAMILY_WORDS.lives(o.plot)}.` }))), ...whatTheyTeach(game, o)))));
   }
 
+  /** The way to the claims, and whatever is going on there. */
+  function drawClaims(game: Game): void {
+    const a = againstYou(game);
+    claims.hidden = !claimsOpen(game);
+    claims.replaceChildren(el('h2', { text: CLAIM_WORDS.land }), a ? el('p', {}, toned('bad', theirClaim(a))) : el('p', { class: 'kn-soft', text: CLAIM_WORDS.landPitch }), el('div', { class: 'kh-row' }, button(CLAIM_WORDS.see, () => desk.go('claims')).node));
+  }
+
   function draw(): void {
     const game = desk.game();
     status.replaceChildren(crowns(game.house.crowns));
-    drawDues(game); drawGrain(game); drawPeople(game);
+    drawDues(game); drawGrain(game); drawClaims(game); drawPeople(game);
   }
   draw();
-  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, people)] });
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, claims, people)] });
   return { node, changed: draw };
 }

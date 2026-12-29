@@ -18,7 +18,8 @@ export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, se
 export { atRisk, buyGrain, halfBread, hardYear, whyNotHalf, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
 export { moodOf, moodWord, type Mood, type MoodReason } from './moods';
 export { ageOfSoul, goneFrom, grewUpAs, nextToAsk, pageIdOf, soulId, soulsOf, whereIs, type Living } from './souls';
-export { familyOn, freePlots, hasEarned, homeOf, minds, plotsFor, settle, settlerIn, suits, wantsLand, wouldTake } from './families';
+export { againstYou, cameOf, claimable, claimChance, claimIsDue, claimOffers, claimOn, claimsOpen, defence, giveUp, howItEnded, payOff, reasonFor, theirClaim, waryBy, waryNow, whyNotClaim, wouldGet, type Chance } from './claims';
+export { familyOn, freePlots, hasEarned, homeOf, isRaw, minds, plotsFor, rawUntil, settle, settlerIn, suits, wantsLand, wouldCome, wouldTake } from './families';
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
 export * from './game';
 export { buildSite, canHold, groundsPrice, halfFor, isLastField, moveField, openGrazing, siteReady, sitesToBuild, stillNeeds, whyNotBuild, whyNotMoveSite } from './grounds';

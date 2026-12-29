@@ -1,7 +1,7 @@
 # Land and villagers
 
 The land round the village, who holds it, and the people who live on it. All seven pieces of the first version are
-built, and so are [children who grow up](#children-who-grow-up) and [hard winters](#hard-winters). Every number and name is Draft.
+built, and so are claims, [children who grow up](#children-who-grow-up) and [hard winters](#hard-winters). Every number and name is Draft.
 
 | Piece | Issue | State |
 |---|---|---|
@@ -12,6 +12,7 @@ built, and so are [children who grow up](#children-who-grow-up) and [hard winter
 | 5. Families at court | #186 | Built |
 | 6. What they bring | #187 | Built |
 | 7. Balance | #188 | Measured and tuned. One target is missed: see [Done when](#the-rest-of-the-first-version) |
+| 8. Claims on land | #189 | Built: see [Claims](#claims) |
 
 ## The map
 
@@ -44,7 +45,7 @@ Damp Meadow and Crooked Wood. The others are wild until a quest wins them, in th
   one is scrub. Tap either for its name, its ground and whose it is.
 - You can hold twelve. Land won after that is paid in crowns: 72.
 - A plot pays nothing by itself. A family living on it pays [dues](#dues-food-and-moods).
-- Each rival house has five plots round its own village, kept as a number. Nothing uses them yet.
+- Each rival house has five plots round its own village, kept as a number. [Claims](#claims) move them.
 
 **What to call**
 
@@ -57,7 +58,7 @@ Damp Meadow and Crooked Wood. The others are wild until a quest wins them, in th
 | Change what stands on a cleared plot | `plotDecor(id, lived)` in the same file |
 | Add to what tapping a plot shows | the `plot` part of `fill()` in `src/knights/ui/screens/village.ts` |
 
-- **`movePlot` is the only thing that changes an owner.** Quests use it now. Anything later that moves land uses it
+- **`movePlot` is the only thing that changes an owner.** Quests and [claims](#claims) use it. Anything later that moves land uses it
   too, and adds its reason to `LandWhy` in `types.ts` and `WHY_WORDS` in `words.ts`.
 - It gives back `ok: false` and the same house if the plot wasn't theirs to lose. Say what happened in your own words:
   it only writes in the diary when land comes to you.
@@ -262,6 +263,40 @@ while they are grumbling or furious. The trouble goes on however they feel. All 
 | Say that somebody did something | `did` in `src/knights/game/brings.ts`. With `pop` it goes up over their roof |
 | Know what each is doing in played games | `npx vite-node tests/knights/bringsBots.ts` |
 
+## Claims
+
+Between seasons you can claim a plot from another house, and they can claim one of yours. One joust settles it, champion against champion.
+The page is behind Your land, and opens in season three. The numbers are `CLAIMS` in `src/knights/claims/tuning.ts`.
+
+| | Yours on theirs | Theirs on yours |
+|---|---|---|
+| **When** | Week 1, once a season | A herald comes in week 1, and the joust is in week 3 |
+| **Costs** | 50 crowns | Nothing to ride. 120 crowns to send them away |
+| **Win** | The plot, and 4 renown. A family on it comes too, Grumbling | You keep it, and 4 renown |
+| **Lose** | 6 renown | The plot. Whoever lives there goes back to the barn |
+| **If nobody rides** | Nothing happens | They take it. If everybody you have is hurt or away, they go home |
+
+- **You need a reason.** A family that left you lives there, or you had one and a half times their points last season. Failing those, a
+  house has sometimes moved a hedge: that is a lie, and it is theirs. Coming after you for land you took is theirs too.
+- **Nobody is claimed below three plots,** and nobody ever claims the three you started with, or a plot your [showground](hosting.md#the-showground) stands on. They go for the last plot you won.
+- **New land brings nothing for two seasons:** no dues, no grain, and nobody new can move in. A family that came with it eats from its own store until then.
+- **Every plot you take makes all seven houses wary for four seasons.** They ride half a point better at everything for each, rounded up, and two at most.
+  They are also likelier to claim yours: 12% a season, and 12% more for each plot, up to 60%. Whoever you took it from is the likeliest.
+- **The lord remembers it for good** (`landTaken`), and the Rivals page says so. Land you lose to them is remembered on your side too (`landLost`).
+- **It isn't on the calendar and gives no points.** It is an offer like any other, with `Offer.claim` on it, so the entry page, the joust and
+  the prize-giving are the ordinary ones. `finish` hands it to `claimRidden`.
+
+| To | Use |
+|---|---|
+| Know what you could claim, and why not | `claimable(game)`, or `whyNotClaim(game, house)` |
+| Know about a claim on your land | `againstYou(game)`, and `claimIsDue(game)` in the week it is ridden |
+| Know whether a plot is still new | `isRaw(game, plot)`, and `rawUntil` for the season it starts paying |
+| Know who is wary, and how much | `waryNow(game)`. The plots you took lately are `game.claims.took` |
+| Bring a family with a plot | `comeWith(game, id, plot)` in `src/knights/game/families.ts` |
+| Measure it again | `npx vite-node tests/knights/claimBots.ts` |
+
+[What it does over ten seasons](balance.md#claims-on-land).
+
 ## Saves
 
 A save keeps its own copy of the ground. `onThisLand` swaps in today's as a house opens, so new lanes and woods need no
@@ -295,5 +330,4 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-Being built: claims on land (#189), houses that fall (#191), raids and uprisings (#192), and losing your own house (#193). Children and hard
-winters (#190) are above.
+Being built, one at a time: houses that fall (#191), raids and uprisings (#192), and losing your own house (#193).

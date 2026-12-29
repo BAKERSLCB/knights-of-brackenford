@@ -10,7 +10,7 @@ import { WEIGHTS } from '../memory';
 import { diceFor } from '../quests/dice';
 import { offerOf, type Run } from '../village';
 import { beesHelp, fedByRooks, hasMutton, helps, oldHands } from './brings';
-import { homeOf, turnAway } from './families';
+import { homeOf, onRaw, turnAway } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
@@ -23,11 +23,13 @@ type Done = { ok: true; game: Game } | { ok: false; message: string };
 const set = (game: Game, change: Partial<EstateState>): Game => ({ ...game, estate: { ...game.estate, ...change } });
 const news = (game: Game, text: string): Game => ({ ...game, house: note(game.house, { what: 'news', text }) });
 const everybody = (game: Game): FamilyId[] => game.families.here.map((s) => s.id);
+/** Everybody but whoever came with land you have just won. They keep themselves to themselves, and their own grain. */
+const ofYours = (game: Game): FamilyId[] => everybody(game).filter((id) => !onRaw(game, id));
 
 // ── Dues ───────────────────────────────────────────────────────────────────
 
 /** Whoever pays: every family with a plot but Hobb, and nobody who is furious. */
-export const payers = (game: Game): FamilyId[] => everybody(game).filter((id) => id !== 'hobb' && homeOf(game, id) && moodOf(game, id).word !== 'furious');
+export const payers = (game: Game): FamilyId[] => ofYours(game).filter((id) => id !== 'hobb' && homeOf(game, id) && moodOf(game, id).word !== 'furious');
 /** Crowns a week at this rate, as everybody feels today. */
 export const duesAt = (game: Game, dues: DuesId = game.estate.dues): number => payers(game).length * DUES.rate[dues];
 
@@ -48,7 +50,7 @@ export const runPays = ({ village }: Pick<Game, 'village'>, { uid, visits }: Run
 /** Who runs what in town this week. The keenest go where the money is, and Hobb always goes to a field. */
 function runsFor(game: Game): Run[] {
   if (!isOpen(game, 'court')) return [];
-  const keen = everybody(game).map((id) => ({ id, ...WORK[moodOf(game, id).word] })).filter((f) => f.places).sort((a, b) => b.visits - a.visits);
+  const keen = ofYours(game).map((id) => ({ id, ...WORK[moodOf(game, id).word] })).filter((f) => f.places).sort((a, b) => b.visits - a.visits);
   const open = game.village.buildings.filter((b) => TOWN.runs.includes(b.id)).sort((a, b) => (offerOf(game.village, b.uid).gives.coins ?? 0) - (offerOf(game.village, a.uid).gives.coins ?? 0) || a.uid - b.uid);
   const out: Run[] = [], take = (f: (typeof keen)[number], at: number): void => { const [b] = open.splice(at, 1); if (b) out.push({ uid: b.uid, by: f.id, visits: f.visits }); };
   const hobb = keen.find((f) => f.id === 'hobb'), field = open.findIndex((b) => b.id === 'field');
@@ -63,13 +65,13 @@ const staffed = (game: Game): Game => {
 
 // ── The store ──────────────────────────────────────────────────────────────
 
-/** Everybody who has to eat: every family, down to the smallest, your knights, and the pages and the coach. */
-export const mouthsIn = (game: Game): number => everybody(game).reduce((n, id) => n + soulsOf(game, id).length, game.house.knights.length + oldHands(game).length + pageMouths(game));
+/** Everybody who has to eat: every family but those on land you have only just won, down to the smallest, your knights, and the pages and the coach. */
+export const mouthsIn = (game: Game): number => ofYours(game).reduce((n, id) => n + soulsOf(game, id).length, game.house.knights.length + oldHands(game).length + pageMouths(game));
 /** Everybody the winter's grain has to feed, which is fewer if some of them eat something nobody mentions. */
 export const eatingGrain = (game: Game): number => mouthsIn(game) - fedByRooks(game).reduce((n, id) => n + soulsOf(game, id).length, 0);
 /** What the harvest would come to if it came in today, or did, whatever the weather. */
 export function harvestNow(game: Game, weather?: Harvest['weather']): Harvest {
-  const bees = beesHelp(game), hands = everybody(game).map((id) => { const home = homeOf(game, id); return { ...(id === 'tull' && helps(game, id) ? { extra: BRINGS.tull.sacks } : {}), ...(bees.includes(id) ? { bees: BRINGS.crabb.harvest } : {}), mood: moodOf(game, id).word, grown: soulsOf(game, id).filter((s) => !s.kid).length, soil: home !== null && groundOf(home) === 'soil' }; });
+  const bees = beesHelp(game), hands = ofYours(game).map((id) => { const home = homeOf(game, id); return { ...(id === 'tull' && helps(game, id) ? { extra: BRINGS.tull.sacks } : {}), ...(bees.includes(id) ? { bees: BRINGS.crabb.harvest } : {}), mood: moodOf(game, id).word, grown: soulsOf(game, id).filter((s) => !s.kid).length, soil: home !== null && groundOf(home) === 'soil' }; });
   return harvestOf(hands, game.village.buildings.filter((b) => b.id === 'field').length, weather);
 }
 
@@ -96,7 +98,7 @@ function foretold(game: Game): boolean {
 }
 /** Whoever would be the first to go, if they are here. Nobody is, in a village without them. */
 const frailest = (game: Game): { id: SoulId; name: string } | null => {
-  const all = everybody(game).flatMap((id) => soulsOf(game, id)), id = HARD.frail.find((f) => all.some((s) => s.id === f));
+  const all = ofYours(game).flatMap((id) => soulsOf(game, id)), id = HARD.frail.find((f) => all.some((s) => s.id === f));
   return id ? { id, name: all.find((s) => s.id === id)!.soul.name } : null;
 };
 /** What this week of winter is short of, or 0. */
@@ -130,7 +132,7 @@ export function harvestSupper(game: Game): Done {
   const eaten = set(game, { store: game.estate.store - supperTakes(game), supper: game.house.season });
   return { ok: true, game: news(toAll(eaten, 'harvestSupper'), W.supperNews) };
 }
-const toAll = (game: Game, what: 'hungry' | 'wintered' | 'harvestSupper' | 'starved'): Game => (game.families.here.length ? putOnRecord(game, [{ what, by: ours(game), to: ours(game, ...everybody(game)), weight: WEIGHTS[what] }]) : game);
+const toAll = (game: Game, what: 'hungry' | 'wintered' | 'harvestSupper' | 'starved'): Game => (ofYours(game).length ? putOnRecord(game, [{ what, by: ours(game), to: ours(game, ...ofYours(game)), weight: WEIGHTS[what] }]) : game);
 
 // ── Leaving ────────────────────────────────────────────────────────────────
 
