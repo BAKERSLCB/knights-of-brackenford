@@ -4,7 +4,7 @@ import type { HouseId } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, cameOf, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import type { Orders } from '../../chariots';
 import { openChariots, type Speed as RaceSpeed } from '../../chariots/screen';
 import { openContest } from '../../contest/screen';
@@ -250,7 +250,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       prizeGiving();
     };
     const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
-      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? 'claims' : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
+      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
   }
@@ -301,7 +301,7 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
     const earned = earnedText(c), lame = lameText(c);
-    const { house } = game, land = cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
+    const { house } = game, land = seatCameTo(game, c) ?? cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
       ...r.finishes.map((f) => {

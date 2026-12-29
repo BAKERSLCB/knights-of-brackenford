@@ -12,7 +12,7 @@ import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
-import { facing, housePoints, stageDraw } from './stage';
+import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
 import { CHARIOT_TUNING } from '../chariots';
@@ -43,6 +43,7 @@ export function enter(offer: Offer, who: Applicant, knights: readonly Entrant[],
   if (message) return { ok: false, message };
   const { riders, fee } = numbersOf(offer);
   const yours = knights.map((k) => onTheirLegs({ ...k, house: who.house }));
+  if (offer.cup) return { ok: true, fee: 0, competition: { offer, entrants: cupDraw(offer, yours, rivals, who.house), mine: yours.map((k) => k.id), bouts: [], calls: [] } };
   if (offer.stage) return { ok: true, fee: 0, competition: { offer, entrants: stageDraw(offer, yours, rivals, who.house), mine: yours.map((k) => k.id), bouts: [], calls: [] } };
   const others = fieldFor(offer, rivals, riders - yours.length, who.house);
   return { ok: true, fee: fee * yours.length, competition: { offer, entrants: drawFor(offer, yours, others), mine: yours.map((k) => k.id), bouts: [], calls: [] } };
@@ -314,7 +315,7 @@ function sharedCart(c: Competition, won: boolean): Pick<CompetitionResult, 'shar
 }
 
 function pairTally(c: Competition): Tally {
-  const record: Tally['record'] = {}, xp: Tally['xp'] = {}, hurts: Tally['hurts'] = [], jousting = sportIn(c) === 'joust';
+  const record: Tally['record'] = {}, xp: Tally['xp'] = {}, hurts: Tally['hurts'] = [], jousting = sportIn(c) === 'joust', { padded } = rowOf(c);
   for (const id of c.mine) {
     const rode = c.bouts.filter((b) => b.left === id || b.right === id), won = rode.filter((b) => b.winner === id);
     const unhorsings = won.filter((b) => b.fallen).length;
@@ -322,7 +323,7 @@ function pairTally(c: Competition): Tally {
     xp[id] = rode.length * T.xp.ridden + won.length * T.xp.won + unhorsings * T.xp.unhorsing;
     let weeks = 0;
     c.bouts.forEach((b, i) => {
-      if (b.fallen !== id) return;
+      if (padded || b.fallen !== id) return;
       const dice = branch(c.offer.seed, `fall ${i}`);
       if (chance(dice, T.hurt.chance * legsHurt(find(c, id).legs))) weeks = Math.max(weeks, dice.int(...T.hurt.weeks));
     });

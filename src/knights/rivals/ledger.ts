@@ -127,6 +127,8 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
     let after = before;
     for (const b of jousts) after = meet(after, c, b.winner !== id, b.fallen !== null && b.fallen !== id, b.fallen === id);
     for (const { blow, yours, knight } of crashes) after = overTheSide(after, c, blow, yours, knight);
+    // Nobody that young takes it to heart before breakfast, but you have seen them ride.
+    if (offer.cup) after = { ...after, heat: before.heat, owed: before.owed, scouted: true };
     const say = (lines: readonly string[]): string => rng.pick(lines).replace(/{rival}/g, name);
     if (end) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };

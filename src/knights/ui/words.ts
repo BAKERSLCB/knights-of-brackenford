@@ -27,8 +27,8 @@ export function shapeOf(offer: Offer): string {
 }
 /** Who may enter, or null for anybody. */
 export function whoFor(offer: Offer): string | null {
-  const { orders, noBetterThan, renown } = numbersOf(offer);
-  const all = [...(orders ? [`${list(orders.map((o) => `${o}s`))} only`] : []), ...(noBetterThan === undefined ? [] : [`Riders rated ${noBetterThan} or less`]), ...(renown ? [`Houses with ${renown} renown`] : [])];
+  const { orders, noBetterThan, renown, under } = numbersOf(offer);
+  const all = [...(orders ? [`${list(orders.map((o) => `${o}s`))} only`] : []), ...(noBetterThan === undefined ? [] : [`Riders rated ${noBetterThan} or less`]), ...(under === undefined ? [] : [`Riders under ${under}`]), ...(renown ? [`Houses with ${renown} renown`] : [])];
   return all.length ? `${all.join('. ')}.` : null;
 }
 export function howMany(offer: Offer, [few, most]: readonly [number, number] = numbersOf(offer).enter): string {

@@ -91,7 +91,8 @@ describe('claiming land', () => {
   it('is never forgotten by the lord who lost', () => {
     const facts = (g: Game): string[] => involving(g.memory, { house: HOUSE }, { house: YOURS }).map((f) => f.what);
     expect(facts(won)).toContain('landTaken'); expect(neighbourAt(won.neighbours, HOUSE)!.feeling).toBeLessThan(neighbourAt(ready.neighbours, HOUSE)!.feeling);
-    const old = later(won, 60);
+    // As long as that lord is still there: a house that falls gets a new one, who starts afresh.
+    let old = won; for (let i = 0; i < 60; i++) old = nextWeek({ ...old, falls: { ...old.falls, at: {}, woes: [] } });
     expect(facts(old)).toContain('landTaken'); expect(fortunesOf(old, { house: HOUSE }).sore).toBe('Not forgotten: you took the Long Rows from the house of ' + rivalName(old) + ', in one joust. Season 3, week 1.');
     expect(fortunesOf(old, { house: rivalsOf(old)[0]!.house }).sore).toBeNull();
   });

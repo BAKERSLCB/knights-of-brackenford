@@ -81,6 +81,14 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
 }
 
+/** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
+export function cupDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
+  const { riders } = numbersOf(offer), sent = rivals.flatMap((h) => h.riders.filter((r) => r.age < T.cup.under && !r.today && r.legs !== 'spent').sort((a, b) => a.age - b.age || (a.id < b.id ? -1 : 1)).slice(0, 1));
+  const theirs = branch(offer.seed, 'cup').shuffle(sent).slice(0, riders - yours.length).map(turnsUp);
+  while (theirs.length < riders - yours.length) theirs.push(wanderer(offer, theirs.length, house));
+  return drawFor(offer, yours, theirs);
+}
+
 /** Three wins take it, and one defeat ends it. */
 export const isKnockout = (o: Offer): boolean => { const { shape, teams } = numbersOf(o); return shape === 'knockout' || teams === true; };
 /** What finishing here is worth to a house. */
@@ -116,6 +124,10 @@ export interface Tour {
   copied?: readonly CompetitionId[];
   /** What it was held on. */
   copiedGround?: GroundId;
+  /** The week you chose for yours. Otherwise it is drawn. */
+  week?: number;
+  /** Whoever has your stage this season, if you have lost it. */
+  stead?: HouseId;
 }
 
 /** One stage as offers, in the order they are held. `place` is what the host's own place is like: firm, and nothing odd, unless it says. */
@@ -127,8 +139,10 @@ export function stageOffers(seed: number, season: number, week: number, host: Ho
   }));
 }
 
+/** The weeks your own stage could be. */
+export const yourWeeks: readonly number[] = T.weeks.slice(T.yoursAfter);
 /** A whole season, all known on its first day but Lord Oddwick's secret. The hosts come in a new order every year. */
-export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround }: Tour): Offer[] {
+export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround, week: chosen, stead }: Tour): Offer[] {
   const dice = branch(seed, `tour ${season}`), styleOf = new Map(rivals.map((r) => [r.house, r.style]));
   const liked = (host: HouseId): { events: CompetitionId[]; secret: number } => {
     const style = styleOf.get(host), own = branch(seed, `events ${season} ${host}`), like = style ? (season === 1 && LIKES_FIRST[style]) || LIKES[style] : USUAL, picks = like === 'last' ? copied : like, deck = own.shuffle(ODD);
@@ -145,8 +159,8 @@ export function tourCalendar(seed: number, season: number, { yours, rivals, copi
     }
     return [...out, ...stageOffers(seed, 1, grand, null, T.grandEvents)];
   }
-  const hosts = dice.shuffle(rivals.map((r) => r.house)), at = dice.int(T.yoursAfter, hosts.length);
-  const order = [...hosts.slice(0, at), yours, ...hosts.slice(at)];
+  const hosts = dice.shuffle(rivals.map((r) => r.house)), drawn = dice.int(T.yoursAfter, hosts.length), at = chosen !== undefined && yourWeeks.includes(chosen) ? T.weeks.indexOf(chosen) : drawn;
+  const order = [...hosts.slice(0, at), stead ?? yours, ...hosts.slice(at)];
   const stages = T.weeks.flatMap((week, i) => { const { events, secret } = liked(order[i]!); return stageOffers(seed, season, week, order[i]!, [...events, 'lists'], secret, place(order[i]!)); });
   return withTwists([...stages, ...stageOffers(seed, season, T.grand, null, T.grandEvents)], seed, season);
 }

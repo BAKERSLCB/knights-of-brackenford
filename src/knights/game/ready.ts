@@ -72,7 +72,7 @@ export function choicesFor(game: Game, offer: Offer, ids: readonly string[], ask
     if (slot === 'lance') {
       const now = on.lance ?? OLD_SET.lance.kind;
       return GEAR.lance.filter((kind) => !bag || kind !== now).map((kind) => ({ slot, lance: kind, kind, step: a.lances, name: pieceName(slot, { kind, step: a.lances }), about: aboutOf(slot, kind), why: null, chosen: bag ? packed !== null && (packed.lance ?? OLD_SET.lance.kind) === kind : kind === now,
-        notes: ARMOURY_TUNING.lance[kind] ? [{ text: `${ARMOURY_TUNING.lance[kind]} crowns for each one broken` }] : [] }));
+        notes: ARMOURY_TUNING.lance[kind] && !offer.cup ? [{ text: `${ARMOURY_TUNING.lance[kind]} crowns for each one broken` }] : [] }));
     }
     const mine = a.things.filter((t) => t.slot === slot && !(bag && t.id === on[slot])).map((t): Choice => {
       const has = holder.get(t.id), taken = has !== undefined && has !== rider;

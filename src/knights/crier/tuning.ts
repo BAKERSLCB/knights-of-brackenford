@@ -6,6 +6,7 @@ export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
   horse: 100,
   // A house changing hands happens once or twice in a career.
   fell: 95,
+  scandal: 90,
   // A win also gets `prize` below, so the Grand Tourney beats everything and a goose does not.
   win: 60, houseWin: 60,
   // Falling off is funnier than nearly winning.

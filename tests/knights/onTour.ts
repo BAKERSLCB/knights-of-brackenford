@@ -1,6 +1,7 @@
 // For tests that need to be at a stage of the tour: off with the wagon, everybody who can go, everything on it that this stage asks for, and whatever is on the road dealt with.
-import { kitFor, nextUp, setOff, sitOut, stageNow, type Game } from '../../src/knights/game';
-import { atHome } from '../../src/knights/house';
+import { kitFor, nextUp, openGrazing, setOff, sitOut, stageNow, type Game } from '../../src/knights/game';
+import { atHome, turnOf } from '../../src/knights/house';
+import type { SiteId } from '../../src/knights/grounds';
 import { packFor } from '../../src/knights/stages';
 import { getThere } from './roadBots';
 import { seasonCalendar, type CargoId, type CompetitionId, type Offer } from '../../src/knights/tourney';
@@ -17,6 +18,9 @@ export function readyFor(game: Game, competition: CompetitionId): Game {
   while (nextUp(g)!.competition !== competition) g = sitOut(g);
   return g;
 }
+
+/** With a field, lists and whatever else, up already. */
+export const withSites = (game: Game, ...more: SiteId[]): Game => ({ ...game, grounds: { ...game.grounds, built: { ...game.grounds.built, ...Object.fromEntries((['field', 'lists', ...more] as const).map((id) => [id, turnOf(game.house)])) }, at: { field: openGrazing(game)[0]!, ...game.grounds.at } } });
 
 /** A house saved halfway through a season from before there was a tour, which finishes it as it was. */
 export const oldSeason = (game: Game): Game => ({ ...game, competitions: { ...game.competitions, calendar: seasonCalendar(game.house.seed, game.house.season) } });

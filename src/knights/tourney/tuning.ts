@@ -35,6 +35,10 @@ export interface CompetitionNumbers {
   orders?: readonly Order[];
   /** Only riders rated this or lower. */
   noBetterThan?: number;
+  /** Only riders younger than this. */
+  under?: number;
+  /** Everybody lands on something soft, so a fall hurts nobody. */
+  padded?: true;
 }
 
 const prize = (place: number, what: string, crowns: number, renown: number): Prize => ({ place, for: what, crowns, renown });
@@ -94,6 +98,10 @@ export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<Compe
   hats: { riders: 8, prizes: ranked('Took the most hats', 'Took plenty of hats', 'Took some hats', 'Took a hat or two', 'Took somebody’s hat', 'Took fright') },
 };
 
+/** The Squeaky Boots Cup as it is held on the morning of a stage: four riders, and anybody young enough however good they are. */
+const { noBetterThan: _any, ...boots } = COMPETITION_NUMBERS.novices;
+export const CUP_NUMBERS: CompetitionNumbers = { ...boots, riders: 4, enter: [1, 1], level: 40, fee: 0, under: 20, padded: true, prizes: [prize(1, 'Won it', 0, 3)] };
+
 /** The tour: which weeks have a stage, what is on, and what it is worth. */
 export const TOUR = {
   /** Weeks with a stage, in a full season, and the last of them, which belongs to nobody. Every other week is at home. */
@@ -119,9 +127,14 @@ export const TOUR = {
   reins: 25,
   /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
   lame: 0.12,
+  /** The morning cup: for riders younger than this, and what share of a joust's tiredness it costs. There is none in the first season. */
+  cup: { under: 20, tires: 1 / 3 },
   /** How much better somebody with a grudge is at everything against whoever it is with, and worse against everybody else. */
   spite: 3,
 } as const;
+
+/** What a host's own thumb on the scales weighs. See tilt.ts. `wet` is how much easier to hit it makes whoever sets off from the wrong end. */
+export const TILT_NUMBERS = { wet: 0.06 } as const;
 
 /** What the ground does to a joust (ground.ts). A horse on the right ground should be worth 2 to 4 wins in a hundred, and never more than 6. */
 export const GROUND_NUMBERS = {

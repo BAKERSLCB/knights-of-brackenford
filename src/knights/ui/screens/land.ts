@@ -13,6 +13,8 @@ import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { moodOfThem, type Asked } from '../moods';
 import { button, screen, toned } from '../parts';
+import { SEAT_WORDS } from '../../seat';
+import { houseNamed } from '../houseNames';
 import { TROUBLE_CSS, unrestCard } from '../trouble';
 import { familyLook } from '../villagers';
 import { plural } from '../words';
@@ -38,7 +40,7 @@ function doing(game: Game, id: FamilyId): string {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), unrest = el('div'), status = el('span');
+  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), unrest = el('div'), seat = el('section', { class: 'kn-card' }), status = el('span');
   let sure: DuesId | null = null, asked: { id: FamilyId; much: Asked } | null = null;
 
   function drawDues(game: Game): void {
@@ -105,13 +107,21 @@ export function open(desk: Desk<Game>): OpenScreen {
     claims.replaceChildren(el('h2', { text: CLAIM_WORDS.land }), a ? el('p', {}, toned('bad', theirClaim(game, a))) : el('p', { class: 'kn-soft', text: CLAIM_WORDS.landPitch }), el('div', { class: 'kh-row' }, button(CLAIM_WORDS.see, () => desk.go('claims')).node));
   }
 
+  /** How safely you are standing, and the way to the page about it. */
+  function drawSeat(game: Game): void {
+    const { away, step } = game.seat, { name, about } = SEAT_WORDS.step[step];
+    seat.replaceChildren(el('h2', { text: SEAT_WORDS.land.title }), el('p', {}, away ? toned('bad', SEAT_WORDS.away.says(houseNamed(away.house))) : toned(step === 'steady' ? 'good' : step === 'shaky' ? 'bad' : 'mixed', `${name}. ${about}`)), el('div', { class: 'kh-row' }, button(away ? SEAT_WORDS.land.barn : SEAT_WORDS.land.see, () => desk.go('seat')).node));
+  }
+
   function draw(): void {
     const game = desk.game();
     status.replaceChildren(crowns(game.house.crowns));
-    drawDues(game); drawGrain(game); drawClaims(game); drawPeople(game);
+    drawDues(game); drawGrain(game); drawClaims(game); drawPeople(game); drawSeat(game);
+    // Somebody else is collecting the dues.
+    if (game.house.turnedOut) for (const part of [dues, grain, claims]) part.hidden = true; else { dues.hidden = false; grain.hidden = false; }
     unrest.replaceChildren(...unrestCard(desk)); unrest.hidden = !unrest.childElementCount;
   }
   draw();
-  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, dues, grain, claims, people)] });
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, ...(desk.game().house.turnedOut ? [seat] : []), dues, grain, claims, ...(desk.game().house.turnedOut ? [] : [seat]), people)] });
   return { node, changed: draw };
 }

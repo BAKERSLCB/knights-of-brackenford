@@ -133,7 +133,11 @@ export function ridePass(m: JoustMatch, calls: PassCalls = {}): JoustMatch {
     mattered.push({ side, effect: worth.effect });
     return worth.rule.points;
   };
-  const strike = (side: Side): Strike => ({ side, call: called[side], odds: hits[side].odds, roll: lance[side], outcome: outcomes[side], points: points(side) });
+  const scored = { left: points('left'), right: points('right') };
+  // Somebody has had a word with the judge.
+  const favours = SIDES.flatMap((side) => rulesOf(on[side], 'level').slice(0, 1).map((l) => ({ side, ...l })));
+  if (scored.left === scored.right && favours.length === 1) { const [{ side, effect, rule }] = favours as [(typeof favours)[number]]; scored[side] += rule.points; mattered.push({ side, effect }); }
+  const strike = (side: Side): Strike => ({ side, call: called[side], odds: hits[side].odds, roll: lance[side], outcome: outcomes[side], points: scored[side] });
   const strikes = { left: strike('left'), right: strike('right') }, gap = strikes.left.points - strikes.right.points;
   const edge: Side | null = gap > 0 ? 'left' : gap < 0 ? 'right' : null;
   const fallen: Side | null = outcomes.left === 'unhorse' ? 'right' : outcomes.right === 'unhorse' ? 'left' : null;

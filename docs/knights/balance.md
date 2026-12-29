@@ -685,6 +685,53 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
 - **Winning every claim** there is still brings 18% of first places in season ten.
 
+## Losing your own house
+
+[Losing your own house](land.md#losing-your-own-house), 29 December 2026. 96 houses for ten seasons, played five ways. The first two act on the warning: once they are stretched and owe wages, they let the
+dearest knight go. "Ignores it" is the same sensible house, carrying on. "Careless" hires anybody and ignores court, the liege, the land and the rooms. "Cruel" takes heavy dues and feeds nobody.
+
+| | Sensible | Four knights | Sensible, ignores it | Careless | Cruel | Target |
+|---|---|---|---|---|---|---|
+| Houses that lost the keep | **0** | **0** | 3 | 12 | 30 | none that are sensible |
+| Soonest it was lost | | | season 8 | season 7 | season 5 | not before 4 |
+| Seasons begun on the last warning | 1% | 0% | 1% | 3% | 6% | |
+| Jousts for the keep, and won | | | 5, 1 | 20, 4 | 60, 20 | |
+
+- **Bad luck alone can't do it.** At first any two things made a bad season, and 3 sensible houses in 96 lost the keep, one of them only by coming last, being raided and losing land. Now one of the
+  two has to be wages owed or an uprising.
+- **The three that ignored the warning had owed wages for years,** up to 17 weeks of a season. Letting the dearest knights go saved all of them.
+- **Coming last is not enough by itself.** A house of four knights came last in more than half of its seasons and kept its keep.
+- **A house that is badly run stays badly run in the barn,** which is why few of them win it back. The holder's champion gets worse each season, and the keep is given back after three.
+
+## Hosting properly
+
+[Your own stage](hosting.md), 30 December 2026, with everything above in: the showground, the camp, claims, raids, falling houses, pages and losing the keep. 96 houses
+for ten seasons, played four ways. `away` never hosts and never builds a showground, `penny` only ever puts up the smallest prize, and `anyhow` picks a show
+without looking.
+
+| | Never hosts | Sensible | Smallest prize | Anything | Target |
+|---|---|---|---|---|---|
+| Titles in season ten | 25% | 36% | 29% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 17% | 25% | 25% | 19% | |
+| First places in season ten | 20% | 23% | 22% | 21% | 15% to 20% |
+| Weeks owing wages | 0.2% | 0.3% | 0.0% | 0.3% | up to 2% |
+| Rides on Tired legs in season ten | 38% | 29% | 29% | 32% | 20% to 35% |
+| Crowns at the end of season ten | 2,470 | 2,937 | 2,726 | 2,449 | |
+| Rooms in the keep | 2.3 | 2.4 | 2.4 | 2.1 | at least 1 |
+
+About 4 points of titles in one season is noise. A sensible house holds 6.9 shows in ten seasons: 53% good, 42% ordinary and 5% bad, against a target of 50, 40 and 10. Half of
+them make 210 crowns or more after everything.
+
+**Before this,** hosting was a mistake: with 64 houses, never hosting won 27% of titles in season ten and hosting 14%. The showground cost more than it brought back. Now every
+piece costs about a third less, more people come, there is room for half as many again, and supper is lighter. Only numbers in `tuning.ts` files changed.
+
+**Still off,** for the last pass over the whole season ([#287](https://github.com/ch-leon/knights-of-brackenford/issues/287)):
+
+- **First places are over their range,** and titles are at the top of theirs.
+- **The smallest prize does as well as choosing** over seasons eight to ten. It should do worse. Picking anything does do worse.
+- **Most houses hold the same two events.** The Hat Shoot suits nearly every house best by season six, because archery is one stat and everybody's archer is good by then. With
+  somewhere to hold everything, eight houses choose between three pairs. The aim is four.
+
 ## Chariots on the tour
 
 [Chariots](chariots.md#on-the-tour), 30 December 2026. 48 sensible houses for ten seasons. They took the place of castle and melee stages, which a careful house did well in:

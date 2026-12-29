@@ -49,6 +49,20 @@ export function openBoard(seed: number, known: readonly Known[] = [], week = 1):
   return fill(makeRng(seed), week, [], BOARD.opening, known);
 }
 
+/** The same board with this many of its strangers a class better, the plainest first. Nobody turns into a second star. */
+export function better(board: HiringBoard, many: number, known: readonly Known[] = []): HiringBoard {
+  const rng = makeRng(board.dice), candidates = [...board.candidates];
+  const plainest = candidates.map((_, i) => i).sort((a, b) => TIERS.indexOf(candidates[a]!.recruit.tier) - TIERS.indexOf(candidates[b]!.recruit.tier));
+  for (const i of plainest.slice(0, many)) {
+    const was = candidates[i]!, tier = TIERS[TIERS.indexOf(was.recruit.tier) + 1], here = candidates.filter((c) => c !== was).map((c) => c.recruit);
+    if (!tier || (tier === 'star' && here.some((r) => r.tier === 'star'))) continue;
+    let recruit = makeUnlike(rng, here, alike, { tier });
+    while (sharesName(recruit, known)) recruit = makeUnlike(rng, here, alike, { tier });
+    candidates[i] = { ...was, recruit };
+  }
+  return { ...board, candidates, dice: rng.state() };
+}
+
 /** A week later. Anyone taken off the board since is replaced along with those who moved on. */
 export function nextWeek(board: HiringBoard, known: readonly Known[] = []): HiringBoard {
   const staying = board.candidates.filter((c) => c.weeksLeft > 1 && !sharesName(c.recruit, known)).map((c) => ({ ...c, weeksLeft: c.weeksLeft - 1 }));

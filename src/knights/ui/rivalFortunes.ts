@@ -28,8 +28,8 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
   const all = rivalsOf(game), h = all.find((o) => o.house === house)!, books = game.houses.books[house]!, now = turnOf(game.house), began = now - game.house.week + 1;
   // The Crier has news of the last week of a season on the first morning of the next, so that counts as this one's.
   const news = game.houses.moves.filter((m) => m.turn >= began - 1 && m.what !== 'plan' && m.what !== 'strongest' && (m.house === house || (m.from === house && (m.what === 'sold' || m.what === 'free'))));
-  // Land is never forgotten, unless the house has a new lord since. One line is enough, however often it has happened.
-  const taken = involving(game.memory, { house }, { house: game.house.colours }).filter((f) => f.what === 'landTaken' && f.turn > (fallOf(game, house)?.turn ?? 0)).pop();
+  // Land is never forgotten, and nor is being cheated, unless the house has a new lord since. One line is enough, however often it has happened.
+  const never = involving(game.memory, { house }, { house: game.house.colours }).filter((f) => f.turn > (fallOf(game, house)?.turn ?? 0)), taken = never.filter((f) => f.what === 'landTaken').pop() ?? never.filter((f) => f.what === 'scandal').pop();
   return {
     sore: taken ? `Not forgotten: ${lowerFirst(tell(game.memory, taken, usIn(game)))}` : null,
     got: gotText(books.gear.got.filter((g) => g.turn >= began - 1).slice(-SHOWN), 'New in their armoury'),

@@ -13,12 +13,13 @@ import { hintText as hintTextOf } from '../../src/knights/game/camp';
 import { ridePass, SLOTS, tellOf } from '../../src/match/joust';
 import type { HouseId } from '../../src/art/knights';
 import { currentJoust, currentMelee, numbersOf, TENT_TUNING, type CargoId, type Stop } from '../../src/knights/tourney';
+import { withSites } from './onTour';
 import { getThere } from './roadBots';
 
 const YOURS = 'lastlight-teal', ALL: readonly CargoId[] = ['joust', 'armour', 'bows', 'feast'];
 const must = (done: { ok: true; game: Game } | { ok: false; message: string }): Game => { if (!done.ok) throw new Error(done.message); return done.game; };
 const everybody = (g: Game): string[] => atHome(g.house).map((k) => k.id);
-const stageWhere = (seed: number, season: number, ok: (s: Stop, g: Game) => boolean): Game => { let g = newGame({ seed, name: 'Brackenford', colours: YOURS }); while (g.house.season < season || !stageNow(g) || !ok(stageNow(g)!, g)) g = nextWeek(g); return g; };
+const stageWhere = (seed: number, season: number, ok: (s: Stop, g: Game) => boolean): Game => { let g = withSites(newGame({ seed, name: 'Brackenford', colours: YOURS })); while (g.house.season < season || !stageNow(g) || !ok(stageNow(g)!, g)) g = nextWeek(g); return g; };
 const go = (g: Game, cargo = ALL): Game => getThere(must(setOff(g, 'wagon', cargo, everybody(g))));
 const onTime = (g: Game): Game => ({ ...g, stages: { ...g.stages, trip: { ...g.stages.trip!, road: { what: 'quiet', done: { way: 'on', good: true } } } } });
 const lords = (s: Stop, g: Game): string | undefined => rivalsOf(g).find((h) => h.house === s.host)?.style;

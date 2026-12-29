@@ -6,6 +6,7 @@ import type { Rng } from '../../utils/rng';
 import { branch } from '../people/roll';
 import { COMPETITIONS } from './content';
 import { onTheirLegs, type Legs } from './legs';
+import { tilted } from './tilt';
 import { numbersOf } from './offer';
 import { dealStyles, type StyleId } from '../rivals/styles';
 import { rating, suitability } from './sports';
@@ -50,8 +51,8 @@ export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ 
 export const liftBy = (season: number): number => Math.min(T.rivals.lift.most, Math.round(T.rivals.lift.each * Math.max(0, season - 1)));
 /** A rider this many points better at everything, ceiling and all. */
 export function lifted<R extends Pick<Rival, 'stats' | 'ceilings' | 'overall' | 'order'>>(r: R, points: number): R {
-  if (points <= 0) return r;
-  const up = (s: Stats): Stats => Object.fromEntries(STAT_IDS.map((id) => [id, Math.min(99, s[id] + points)])) as unknown as Stats, stats = up(r.stats);
+  if (!points) return r;
+  const up = (s: Stats): Stats => Object.fromEntries(STAT_IDS.map((id) => [id, Math.max(1, Math.min(99, s[id] + points))])) as unknown as Stats, stats = up(r.stats);
   return { ...r, stats, ceilings: up(r.ceilings), overall: overallAs(stats, r.order) };
 }
 
@@ -189,5 +190,7 @@ export function drawFor(offer: Offer, mine: readonly Entrant[], others: readonly
   if (shape === 'bridge') return [...yours, ...[...others].sort((a, b) => suitability(numbers, a) - suitability(numbers, b))];
   if (shape !== 'knockout') return [...yours, ...others];
   const rest = branch(offer.seed, 'draw').shuffle(others), apart = riders === 8 ? [0, 4, 2, 6] : [0, 2];
+  // A host with a hat of their own: the worst of them comes out second, to meet whoever came out first.
+  if (yours.length && tilted(offer, 'draw')) { const worst = rest.reduce((a, b) => (suitability(numbers, b) < suitability(numbers, a) ? b : a)); rest.splice(rest.indexOf(worst), 1); rest.unshift(worst); }
   return Array.from({ length: riders }, (_, i) => { const at = apart.indexOf(i); return at >= 0 && at < yours.length ? yours[at]! : rest.shift()!; });
 }
