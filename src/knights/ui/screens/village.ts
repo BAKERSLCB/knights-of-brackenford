@@ -1,6 +1,6 @@
 // src/knights/ui/screens/village.ts — the village: where the game is played from. Building, who is about, what
 // is on this week, and Next week. The shell keeps it under every other screen, so it is not in game/screens.ts.
-import { building, GROUP_NAMES, GROUPS, HOUSES, PLOTS, STAT_IDS, STAT_NAMES, TOWN, type BuildingId } from '../../../art/knights';
+import { building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, TOWN, type BuildingId } from '../../../art/knights';
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
@@ -26,6 +26,7 @@ import { townPicture } from '../town';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
 import { familyLook } from '../villagers';
+import { houseNamed } from '../houseNames';
 
 const PACES = [{ id: '0', label: 'Pause' }, { id: '1', label: '1×' }, { id: '3', label: '3×' }] as const;
 const TICK_MS = 1000 / VILLAGE.ticksPerSecond;
@@ -137,7 +138,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       const { id } = panel, { land } = game.house, { owner, why } = land.plots[id], ground = GROUND_WORDS[groundOf(id)], lives = familyOn(game, id), hand = handOn(game, id), site = owner === 'you' ? siteOn(game.grounds, id) : null, raw = owner === 'you' && isRaw(game, id) ? CLAIM_WORDS.raw.plot(rawUntil(game, id)) : '', looking = owner === 'you' && !raw && !lives && !hand && !site ? game.families.here.filter((s) => !homeOf(game, s.id) && suits(s.id, id)) : [], now = JSON.stringify([id, land.plots[id], nextPlot(land), game.trouble.ruins[id], lives, hand, site, looking, turnOf(game.house)]);
       if (now === drawn) return;
       drawn = now; heading.textContent = PLOT_NAMES[id];
-      const whose = owner === 'wild' ? [LAND_WORDS.wild, ...(nextPlot(land) === id ? [LAND_WORDS.next] : [])] : owner === 'you' ? [why ? WHY_WORDS[why] : '', hand ? BRINGS_WORDS.hand.dues : raw ? raw : lives && lives !== 'hobb' ? ESTATE_WORDS.each(moodOf(game, lives).word === 'furious' ? 0 : DUES.rate[game.estate.dues]) : ''] : [LAND_WORDS.theirs(HOUSES[owner].name)];
+      const whose = owner === 'wild' ? [LAND_WORDS.wild, ...(nextPlot(land) === id ? [LAND_WORDS.next] : [])] : owner === 'you' ? [why ? WHY_WORDS[why] : '', hand ? BRINGS_WORDS.hand.dues : raw ? raw : lives && lives !== 'hobb' ? ESTATE_WORDS.each(moodOf(game, lives).word === 'furious' ? 0 : DUES.rate[game.estate.dues]) : ''] : [LAND_WORDS.theirs(houseNamed(owner))];
       const who = owner !== 'you' ? [] : site ? [el('h3', { text: SITE_TEXT[site].name }), el('p', { text: site === 'field' ? GROUNDS_WORDS.taken : GROUNDS_WORDS.racing })] : lives ? [el('h3', { text: 'Who lives here' }), el('p', { text: FAMILY_WORDS.up(FAMILIES[lives].name) })]
         : hand ? [el('h3', { text: BRINGS_WORDS.hand.plot }), el('p', { text: hand.since === null ? BRINGS_WORDS.hand.promised(hand.name) : hand.title })]
         : raw ? [el('p', { text: FAMILY_WORDS.empty })] : [el('p', { text: FAMILY_WORDS.empty }), el('h3', { text: FAMILY_WORDS.suits }), ...(looking.length ? [el('ul', {}, ...looking.map((s) => el('li', { text: hasEarned(game, s) ? FAMILY_WORDS.asksNow(FAMILIES[s.id]) : FAMILY_WORDS.asksLater(FAMILIES[s.id]) })))] : [el('p', { class: 'kn-soft', text: FAMILY_WORDS.noOne })]), ...(looking.length && isLastField(game, id) ? [el('p', {}, toned('bad', `${GROUNDS_WORDS.last}.`))] : [])];

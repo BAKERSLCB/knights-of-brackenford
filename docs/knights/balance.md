@@ -488,6 +488,38 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
 - **Nothing settles a feud** until grudge jousts come back, so they only grow.
 
+## After pages
+
+[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
+the best anybody will sell it and takes in nobody.
+
+| | Raises its own, before | Raises its own, with pages | Buys stars |
+|---|---|---|---|
+| First places over ten seasons | 16% | 18% | 9% |
+| First places in season ten | 25% | 28% | 9% |
+| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
+| Weeks owing wages | 5.7% | 2.6% | |
+
+- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
+- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
+- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
+- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
@@ -509,22 +541,19 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
-## After pages
+## On all sorts of ground
 
-[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
-the best anybody will sell it and takes in nobody.
+[The ground](season.md#the-ground), 29 December 2026. 96 sensible houses for ten seasons, before it and with it. They pick a horse for the ground, and so do the rivals. No number was changed to fit it in.
 
-| | Raises its own, before | Raises its own, with pages | Buys stars |
+| | Before | With it | Target |
 |---|---|---|---|
-| First places over ten seasons | 16% | 18% | 9% |
-| First places in season ten | 25% | 28% | 9% |
-| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
-| Weeks owing wages | 5.7% | 2.6% | |
+| Season titles in season ten | 27% | 26% | About 30% |
+| First places in season ten | 20% | 21% | 15% to 20% |
+| Usual place in season ten | 3.3 | 3.6 | |
+| Weeks owing wages | 1.6% | 1.2% | Few |
 
-- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
-- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
-- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
-- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+All of it is within the noise of 96 houses.
+
 ## After raids and uprisings
 
 [Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
@@ -565,21 +594,21 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **By season ten nearly everybody has all their land** from quests. A claim gets you some of it sooner, in seasons three to seven, or gets a family back.
 - **If claims turn out not to be worth it,** `harder` and `hardest` in `src/knights/claims/tuning.ts` are the numbers to lower. There is plenty of room under the limit.
 
-## After hard winters
+## Houses that fall
 
-[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+[Houses that fall](land.md#houses-that-fall), 29 December 2026, before raids. 48 houses for ten seasons, played three ways: no claims, a claim with a fair chance, and every claim it can.
 
-| | Sensible | Takes families in, then never feeds them |
-|---|---|---|
-| Houses | 12 | 10 |
-| Had a year when the harvest failed | 9 | 8 |
-| People who starved, for each house | **0** | 1.0 |
-| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+| | Never claims | Sensible | Claims all it can | Target |
+|---|---|---|---|---|
+| Houses that fell in ten seasons | 1.5 | 1.6 | 1.5 | 1 or 2 |
+| Careers with none, one, two, more | 0, 25, 23, 0 | 0, 21, 27, 0 | 0, 22, 26, 0 | |
+| Falls you pushed, of all of them | 0 of 71 | 22 of 75 | 30 of 74 | |
+| Falls without every step shown first | 0 | 0 | 0 | 0 |
+| First places in season ten | 19% | 17% | 20% | under 45% |
 
-48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
-
-- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
-- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+- **About half of all careers see the first fall as season four ends,** the soonest there can be. The second is mostly in seasons eight and nine.
+- **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
+- **Winning every claim** there is still brings 18% of first places in season ten.
 
 ## Still out of line
 

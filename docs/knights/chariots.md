@@ -1,0 +1,125 @@
+# The chariot race
+
+Four chariots, three laps, and nothing you can do about it once it starts. Everything here is a **draft** except what
+[the plan](tour-steps/chariots.md) marks as decided. The numbers were found by bots.
+
+- Rules: `src/knights/chariots/`. Every number is in `tuning.ts` and every word in `words.ts` and `telling.ts`.
+- Tests: `tests/knights/chariots.test.ts`. The bots that check the balance are in `chariotBots.ts` beside it.
+
+## What you choose
+
+Seven things, all before the start: who **drives**, who stands **behind** them, the **cart**, two **horses** (they needn't
+match), one **part** bolted on, one **weapon**, and the crew's **orders**.
+
+| | What it is good for | What it costs |
+|---|---|---|
+| Light cart | Turning. It gets to the inside first and misses the wall | It breaks early, and gets thrown about |
+| Racer | Fastest down the straight | It is wide in the corners |
+| War cart | The most to break, and it wins shoves | Slow, and it won't turn |
+| Fast horses | Gaining places on the straight | Spent by the last lap if they're pushed |
+| Steady horses | The same on lap three as on lap one | No burst |
+| Heavy horses | Shoving, and soft ground | Slow |
+| Ram | Much worse for whoever you hit | Weight |
+| Spiked hubs | Bites whoever touches you, and whoever you squeeze | Weight |
+| High sides | A pole hardly ever lands on your crew | Weight. No help against an axe or a net |
+| Wide axle | Few corners hurt you | It gives a ram something to hit |
+| Pole | Knocks people out of their carts | No good against sides or a shield |
+| Axe | Takes the cart apart | It lands less often |
+| Net | Costs somebody a lot of ground | One throw |
+| Big shield | Stops poles, most axes and some of a ramming | It never hits back |
+| Take the inside | The shortest way, if nobody else wants it | Tires the horses, and the wall is there |
+| Hunt them | Catches whoever cuts inside | Hits air if they swing wide |
+| Save the horses | Fresh horses for the last lap and a half | You start at the back |
+
+Better things are better at what they're good at. Their weakness stays. Friends drive better, Rivals hit harder, and two who
+are Not Speaking are bad at both. Crews follow their orders most of the time.
+
+## How a race goes
+
+Twelve beats, a straight and a turn six times over. `raceBeat` plays one, and `runRace` plays them all.
+
+1. **On a straight** the horses decide who gains. Then whoever stands behind swings at whoever is close.
+2. **At a turn** everybody cuts inside, goes wide or rams, all at once. Only one crew fits on the inside.
+3. **A cart with nothing left** breaks up, and stays in that lane for the rest of the race.
+4. **A knight who is knocked out** is gone. The driver carries on alone, with nobody to fight for them.
+5. **One race in three** has a cow in a lane on the second lap. Never a final.
+
+It ends after twelve beats, or when one cart is left. Whoever is still going beats whoever isn't.
+
+**Every moment says which choice did it,** and whose. Where that isn't plain, the rules ask what the same dice would have
+done without that choice. `creditedTo` in `telling.ts` turns it into the words for your own list.
+
+**The same seed and the same chariots always give the same race.** Each beat has its own dice and always throws the same
+number of them, so a different cart never changes anybody else's luck.
+
+## A day of it
+
+Eight houses, one chariot each: two heats of four, then the first two of each in a final. `runMeeting` does all of it.
+
+- **Between a heat and the final** a cart gets back half of what it lost, or all of it with a smith. Horses get half back.
+- **A crew that qualified in pieces** keeps its place in the standings but doesn't start the final. Four go through all
+  the same, so about one final in five has fewer than four carts at the start.
+
+## The ground
+
+An optional field on a race. Left out, it is firm. How often each pair wins on it, where a fair share is 25%:
+
+| Ground | Fast | Steady | Heavy |
+|---|---|---|---|
+| Firm | 22% | 23% | 25% |
+| Fast | 24% | 23% | 23% |
+| Soft | 19% | 23% | 28% |
+| Mud | 19% | 22% | 28% |
+
+Mud also makes every corner more dangerous.
+
+## What each house brings
+
+Their usual, with one thing changed each time but never their orders. `turnout` in `houses.ts` says what.
+
+| House | Usually |
+|---|---|
+| Lady Marrowfat | War cart, heavy horses, high sides, shield. Takes the inside |
+| Lord Grubb | Whatever you brought last time |
+| Lady Catchpole | Racer, steady horses, wide axle, shield. Saves the horses |
+| Lord Lull | Light cart, fast horses, spiked hubs, net. Saves the horses |
+| Lady Strake | Racer, fast horses, wide axle, pole. Takes the inside |
+| Lord Oddwick | Something different every time |
+| Lady Blunt | War cart, heavy horses, ram, axe. Hunts |
+
+## What the bots measured
+
+All 432 chariots that can be built from Plain things and a matching pair, with equal knights in every cart. The best 20 are
+raced again on new seeds, because the top of 432 is partly luck.
+
+| Question | Target | Measured |
+|---|---|---|
+| How often does the best one win? | 36% at most | 33% |
+| Does any one part win on its own? | Each averages 21% to 28% | 22.6% to 25.3% |
+| Does building for the three in front of you help? | 4 points at least | 36.4%, against 30.7% for the best all-round one |
+| Is there more than one good idea? | Two of the best ten share no cart and no orders | Yes: light carts that take the inside, and war carts that hunt |
+| What are the steps worth? | All Master beats all Plain by 4 to 8 | Plain 23.4%, Fine 27.2%, Master 30.9% |
+| Does every house get a turn? | None wins twice as often as another | Lady Blunt wins 18% of days, Lady Marrowfat 11% |
+| How often is somebody wrecked? | | 74% of races |
+| How often is somebody knocked out? | | About one every two races |
+| Who should drive? | | A Squire with a Berserker behind wins 40%. Swap them and it is 11% |
+
+To run it again, about half a minute a part:
+
+```sh
+CHARIOT_SURVEY=400 CHARIOT_PART=builds npx vite-node tests/knights/chariotBots.ts
+```
+
+The parts are `builds`, `field`, `steps`, `crews` and `days`. Run all five after any change to `tuning.ts`.
+
+**Each part and shield costs a lot and does a lot, on purpose.** When they were cheap and mild, one chariot was right against
+everybody and nobody needed to look at who they were racing.
+
+## For the next pieces
+
+- **Owning them** (#281): each thing in a `Build` can carry an `id`, which the race hands back untouched. What a race cost a
+  crew is on its cart afterwards: `hull` of `full`, `out`, `horse`, `nets` and `alone`. The race decides nothing about money.
+- **The screen** (#280) takes a finished race and only plays it.
+- **The tour** (#282): `drawHeats`, `runMeeting` and `standings`. How good a knight is at each job is `asDriver` and `asBehind`.
+
+**Not here yet:** the race on screen, chariots on the calendar, and what a race leaves behind.
