@@ -2,7 +2,7 @@
 
 **Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
 one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
-This is step 1 of six. What is left for later is [at the end](#not-here-yet).
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). What is left for later is [at the end](#not-here-yet).
 
 - Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
 - What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
@@ -58,7 +58,7 @@ Double at the Grand Tourney. The best house at a stage gets 12 renown. After the
 
 | Choice | What it means |
 |---|---|
-| Take the wagon | Eight spaces, and the whole lot would fill twelve |
+| Take the wagon | Eight spaces, and the whole lot would fill twelve. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
 | Send one jouster | The joust only. Ten points at most, and no camp |
 | Stay at home | Nothing but the points is lost, as often as you like |
 
@@ -80,7 +80,7 @@ and it tires them instead of resting them.
 
 ## Rival houses
 
-Six knights each, not three. Every season everybody in them gets 0.7 points better at everything, up to 6 in all, on top of what the young learn.
+Six knights each, not three. Every season everybody in them gets 0.5 points better at everything, up to 4 in all, on top of what the young learn.
 See [the seven houses](houses.md).
 
 ## Saves
@@ -91,22 +91,21 @@ stages may have a few borrowed ones.
 
 ## What the bots found
 
-32 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#on-tour)):
+48 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#on-the-road)):
 
 | | Target | Came to |
 |---|---|---|
-| Season titles in season ten | About 30% | 31% |
-| First places in season ten | 15% to 20% | 19% |
-| Weeks owing wages | Few | 2.3% |
+| Season titles in season ten | About 30% | 27% |
+| First places in season ten | 15% to 20% | 17% |
+| Weeks owing wages | Few | 1.7% |
 
-It wins no titles in the first two seasons and about one in twelve in the next three.
+It wins no titles in the first two seasons and about one in fifteen in the next three.
 
 ## Not here yet
 
 These come in the later steps, and are off the calendar until then:
 
-- **The road** (step 2): Hold the Bridge, the Ogre's Toll Bridge and the Masked Stranger.
 - **A Matter of Honour.** Feuds still grow, but nothing settles one for now.
 - **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
-- **Everything else about travelling:** distance, the camp, grounds that differ, and the morning cup.
+- **Everything else about travelling:** the camp, grounds that differ, and the morning cup.

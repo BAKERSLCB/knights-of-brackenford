@@ -168,6 +168,12 @@ export const GAME_CSS = `
 .kh .kh-crate { display: grid; place-items: center; border: 2px solid #4a2f18; border-radius: 3px; background: #b98a52; } .kh .kh-space { border: 2px dashed #7d5a35; border-radius: 3px; }
 .kh .kh-wheels { display: flex; justify-content: space-between; padding: 0 14%; margin-top: -8px; } .kh .kh-wheels i { width: 34px; height: 34px; border: 5px solid #8a5a2b; border-radius: 50%; background: radial-gradient(circle, #8a5a2b 0 5px, transparent 5.5px), linear-gradient(90deg, transparent 43%, #6b4a2a 43% 57%, transparent 57%), linear-gradient(transparent 43%, #6b4a2a 43% 57%, transparent 57%), #241811; }
 
+/* The road: the picture, what you can do about it, and exactly what each of those does */
+.kh .kh-road { display: grid; grid-template-columns: minmax(0, 304px) minmax(0, 1fr); gap: 14px; align-items: start; } .kh .kh-road-view { display: grid; gap: 8px; position: sticky; top: 0; } .kh .kh-road-view canvas { display: block; width: 100%; aspect-ratio: 256 / 160; image-rendering: pixelated; border: 3px solid #f4ead2; border-radius: 4px; }
+.kh .kh-road-ways { display: grid; gap: 8px; } .kh .kh-road-way { align-items: flex-start; gap: 2px; padding: 8px 12px; text-align: left; } .kh .kh-road-way small { display: block; } .kh .kh-road-way[aria-pressed="true"] :is(small, [data-tone]) { color: inherit; }
+.kh .kh-road-pick { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--kn-gold); border-radius: 8px; } .kh .kh-road-end { display: grid; gap: 8px; } .kh .kh-home-watch { display: grid; gap: 4px; } .kh .kh-home-was { margin-bottom: 12px; }
+@media (max-width: 640px) { .kh .kh-road { grid-template-columns: minmax(0, 1fr); } .kh .kh-road-view { position: static; } }
+
 /* A competition */
 .kh .kh-board { display: flex; gap: 14px; overflow: auto hidden; align-items: flex-start; } .kh .kh-board > section { flex: 1 0 196px; max-width: 290px; display: grid; gap: 8px; }
 .kh .kh-bout { padding: 4px 8px; border: 1px solid var(--kn-line); border-radius: 8px; background: var(--kn-panel); } .kh .kh-bout.is-next { border: 2px solid var(--kn-gold); }

@@ -3,6 +3,7 @@
 import type { HouseId } from '../../art/knights';
 import { hasRoom } from '../keep';
 import { knightIn, whereabouts } from '../house';
+import { ROAD_WORDS } from '../road';
 import { STAGE_WORDS as SAY, STAGES, stageTable, tableOf, type StageResult, type TableRow } from '../stages';
 import { againToday, isPassing, numbersOf, stopsOn, TOUR, type CargoId, type Competition, type Legs, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { rivalsOf } from './houses';
@@ -35,16 +36,20 @@ export function asOfToday(game: Pick<Game, 'competitions' | 'stages'>, houses: r
 }
 
 /** Busy, but only with this same stage, so they can still go in for something else. */
-export const isAtStage = ({ house }: Pick<Game, 'house'>, offer: Offer, id: string): boolean => { const at = whereabouts(house, id); return !!offer.stage && at.at === 'busy' && at.errand.id === offer.stage.id; };
+export const isAtStage = ({ house }: Pick<Game, 'house'>, offer: Offer, id: string): boolean => { const at = whereabouts(house, id); return at.at === 'busy' && at.errand.id === (offer.stage?.id ?? offer.road); };
+/** Why somebody who isn't there can't be in this, or null. */
+export const whyNotBehind = ({ stages: { trip } }: Pick<Game, 'stages'>, offer: Offer, id: string): string | null => ((offer.stage || offer.road) && trip?.party && !trip.party.includes(id) ? ROAD_WORDS.no.behind : null);
 /** What has to be on the wagon for this. */
 export const kitFor = (offer: Offer): CargoId | null => STAGES.needs[numbersOf(offer).sport ?? 'joust'] ?? null;
 
 /** Why nobody of yours can enter this event of a stage today, or null. */
 export function whyNotStage(game: Pick<Game, 'stages'>, offer: Offer): string | null {
-  const { trip } = game.stages, kit = kitFor(offer);
+  const { trip } = game.stages, kit = kitFor(offer), pending = !!trip?.road && !trip.road.done;
+  if (offer.road) return trip?.stage !== offer.road || !pending ? ROAD_WORDS.no.arrived : kit && !trip.cargo.includes(kit) ? ROAD_WORDS.no.kit : null;
   if (!offer.stage) return null;
   if (trip?.stage !== offer.stage.id) return SAY.no.road;
   if (trip.how === 'home') return SAY.no.away;
+  if (pending) return ROAD_WORDS.no.stuck;
   if (trip.how === 'alone') return kit === 'joust' ? null : SAY.no.alone;
   return trip.how === 'wagon' && kit && !trip.cargo.includes(kit) ? SAY.no.left[kit] ?? SAY.no.away : null;
 }
@@ -52,7 +57,12 @@ export function whyNotStage(game: Pick<Game, 'stages'>, offer: Offer): string | 
 export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house' | 'keep'>, offer: Offer, id: string): string | null => (offer.stage && doneToday(game, id) >= TOUR.most + (hasRoom(game.keep, 'costumes') ? 1 : 0) ? SAY.no.twice(knightIn(game.house, id)?.name ?? '') : null);
 
 /** What the wagon means for an event, to go on the competition. Nothing, at your own place. */
-export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): { camp?: readonly CargoId[] } => (offer.stage && game.stages.trip && game.stages.trip.how !== 'host' ? { camp: game.stages.trip.cargo } : {});
+export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): { camp?: readonly CargoId[] } => {
+  const { trip } = game.stages;
+  if (!trip || trip.how === 'host' || !(offer.stage || offer.road)) return {};
+  // Everybody on a bridge is on it until they fall off it, so nobody's horse goes lame between two jousts.
+  return { camp: offer.road && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo };
+};
 
 /** The eight houses, yours first. */
 export const eightHouses = (game: Pick<Game, 'house' | 'houses'>): HouseId[] => [game.house.colours, ...rivalsOf(game).map((h) => h.house)];

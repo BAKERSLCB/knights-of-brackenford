@@ -217,7 +217,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       prizeGiving();
     };
     const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
-      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage ? button('Carry on', () => desk.go('stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
+      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road ? button('Carry on', () => desk.go(c.offer.road ? 'road' : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
   }

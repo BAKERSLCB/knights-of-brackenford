@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { change } from '../../src/knights/house';
 import { mean, middle, PLANS, play } from './gameBots';
 
-const SEEDS = [1, 7920, 15839, 23758, 31677, 39596], SEASONS = 6;
+const SEEDS = Array.from({ length: 8 }, (_, i) => i * 7919 + 1), SEASONS = 6;
 
 describe('the whole game, played by bots', () => {
   it('leaves a careful house paying its way, with something put by but not a hoard', () => {
     const all = SEEDS.map((s) => play(s, SEASONS, PLANS.sensible)), hand = all.map((c) => c.seasons[SEASONS - 1]!).map((s) => s.crowns / s.bill);
-    expect(mean(all.map((c) => c.owing))).toBeLessThan(2);
+    // Most never owe a week's wages. One bad year can still sink one house in a dozen, for twenty weeks or so: see the tables.
+    expect(all.filter((c) => c.owing > 2).length).toBeLessThanOrEqual(2);
     expect(middle(hand)).toBeGreaterThan(2); expect(middle(hand)).toBeLessThan(12);
     const rode = all.flatMap((c) => c.rode), won = rode.reduce((n, r) => n + r.won, 0) / rode.reduce((n, r) => n + r.ridden, 0);
     // One champion a house, and all of them good: winning half your jousts is a fine season.

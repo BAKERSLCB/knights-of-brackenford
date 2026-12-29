@@ -488,6 +488,27 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
 - **Nothing settles a feud** until grudge jousts come back, so they only grow.
 
+## On the road
+
+[The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
+the road does. They let the bridge and the ogre go unless they have a fair chance.
+
+| | Before | With the road, nothing changed | As it is now | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 31% | 8% | **27%** | About 30% |
+| First places in season ten | 19% | 12% | **17%** | 15% to 20% |
+| Usual place in season ten | 2.9 | 5.3 | 3.2 | |
+| Rides on Tired legs in season ten | 20% | 33% | 31% | |
+| Weeks owing wages | 2.3% | 0.0% | 1.7% | Few |
+
+The first column is 32 houses and the second is 12, so read the second as "far too hard" and no closer.
+
+- **What was wrong first was the bots' party,** which the game suggests to you as well. It took the fewest people an event allows, so walls were stormed three
+  against five. Now it takes full sides, and castles went from 10% of firsts back to 22%.
+- **Then two numbers.** A day's road tires 4 and a long one 8 (they were 5 and 10), and rivals get 0.5 better a season, up to 4 (it was 0.7, up to 6).
+- **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
+- **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

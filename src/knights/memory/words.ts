@@ -47,6 +47,9 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   // A family who went, and another who lives here. With an `about`, they were turned away before they had lived on your land.
   friendGone: ({ by, to, other, about }) => `${by} ${about ? `turned ${other ?? 'somebody'} away` : `let ${other ?? 'somebody'} go`}, and ${to} liked them.`,
   foeGone: ({ by, to, other, about }) => `${by} ${about ? `turned ${other ?? 'somebody'} away` : `let ${other ?? 'somebody'} go`}, and ${to} never could stand them.`,
+  // What went on at home while everybody was at a stage.
+  minded: ({ to }) => `Somebody was there when ${to} fell out with next door.`,
+  unminded: ({ by, to }) => `${by} were at a tourney when ${to} needed you.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;

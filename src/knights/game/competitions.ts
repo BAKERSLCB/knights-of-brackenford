@@ -2,7 +2,7 @@
 // week, entering, riding one, and being paid once. The rules of each are in src/knights/tourney/.
 import { inTemper, type Figure, type HouseId } from '../../art/knights';
 import type { Call, JoustMatch, Kit } from '../../match/joust';
-import { applyResult, atHome, knightIn, send, spend, whereabouts, type HouseKnight, type HouseState } from '../house';
+import { applyResult, atHome, knightIn, send, spend, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
 import { hasRoom, homeEarly } from '../keep';
 import { enterUnder, feeUnder, fewestUnder, outlookUnder, prizesUnder, refusalUnder, resultUnder, seatsUnder } from '../liege';
 import { STAGES } from '../stages';
@@ -24,7 +24,8 @@ import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
 import { rememberResult } from './memory';
 import { eventOver } from './stages';
-import { asOfToday, campFor, isAtStage, legsToday, nextUp, whyNotStage, whyNotTwice } from './tour';
+import { roadOffer, roadRidden } from './road';
+import { asOfToday, campFor, isAtStage, legsToday, nextUp, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
 import { isOpen } from './opening';
 import { remember } from './rivals';
 import { afterStranger, strangerFigure } from './stranger';
@@ -83,7 +84,8 @@ function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] 
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
 const noPlace = (game: Game, offer: Offer, ids: readonly string[]): string | null => (offer.competition === 'grand' && !offer.stage ? uninvited(raceIn(game), ids, atHome(game.house).map((k) => k.id)) : null);
 
-export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id);
+/** Anything on the calendar, or the joust in the middle of the road. */
+export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game)].find((o) => o?.id === id) ?? undefined;
 /** What is on this week, the main event first. */
 export const onThisWeek = (game: Game): Offer[] => game.competitions.calendar.filter((o) => o.week === game.house.week);
 export const finishedIn = (game: Game, offerId: string): Finished | undefined => game.competitions.finished.find((f) => f.id === offerId);
@@ -108,7 +110,11 @@ export function whyNot(game: Game, offer: Offer, id: string): string | null {
   if (!k) return 'Not one of yours';
   const at = whereabouts(house, id), twice = whyNotTwice(game, offer, id);
   if (twice) return twice;
+  const behind = whyNotBehind(game, offer, id);
+  if (behind) return behind;
   if (at.at === 'hurt') return `Hurt for ${at.weeks === 1 ? 'this week' : `${at.weeks} weeks`}`;
+  // Somebody hurt at the stage, or on the way to it, is still there, and sits out the rest.
+  if (at.at === 'busy' && isAtStage(game, offer, id) && (house.hurt[id] ?? 0) > turnOf(house)) return 'Hurt today';
   if (at.at === 'busy' && !isAtStage(game, offer, id)) return `Busy: ${at.errand.title}`;
   const { orders, noBetterThan } = numbersOf(offer);
   const unplaced = noPlace(game, offer, [id]);
@@ -142,7 +148,7 @@ export function enterCompetition(game: Game, offerId: string, ids: readonly stri
   const entry = enterUnder(game.liege, offer, applicant(game), geared(game, offer, ids.map((id) => entrantOf(game, knightIn(house, id)!, offer)), asked), comers(game, offer, ids));
   if (!entry.ok) return entry;
   // Whoever has done something else at this stage has gone already.
-  const off = ids.filter((id) => !isAtStage(game, offer, id)), sent = off.length ? send(house, off, { kind: 'competition', id: offer.stage?.id ?? offer.id, title }) : { ok: true as const, house };
+  const off = ids.filter((id) => !isAtStage(game, offer, id)), sent = off.length ? send(house, off, { kind: 'competition', id: offer.stage?.id ?? offer.road ?? offer.id, title }) : { ok: true as const, house };
   if (!sent.ok) return sent;
   const paid = spend(sent.house, entry.fee, `Entry: ${title}`);
   if (!paid.ok) return paid;
@@ -228,7 +234,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: eventOver(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
 }
 
 export { isOver, nextJoust };

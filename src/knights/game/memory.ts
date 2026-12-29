@@ -76,7 +76,9 @@ export function rememberResult(before: Game, { offer, entrants, mine }: Pick<Com
 /** The house before these knights set off, because who has a place in the Grand Tourney depends on who was there to take it. */
 function beforeThey(went: readonly string[], game: Game): Game {
   const without = <T>(from: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(from).filter(([id]) => !went.includes(id)));
-  return { ...game, house: { ...game.house, busy: without(game.house.busy), hurt: without(game.house.hurt) } };
+  // At a stage of the tour, whoever was brought and only watched could have gone too, and so could whoever was left minding the land.
+  const { trip } = game.stages, watched = Object.keys(game.house.busy).filter((id) => trip && game.house.busy[id]!.id === trip.stage), { party: _, ...open } = trip ?? {};
+  return { ...game, stages: { ...game.stages, trip: trip && (open as typeof trip) }, house: { ...game.house, busy: Object.fromEntries(Object.entries(without(game.house.busy)).filter(([id]) => !watched.includes(id))), hurt: without(game.house.hurt) } };
 }
 
 /**
@@ -95,7 +97,7 @@ const leftOut: WeekStep<Game> = {
     const could = atHome(then.house).filter(({ id }) => (went?.includes(id) || (!rode.has(id) && !heavy(g.legs, id).legs)) && whyNot(then, offer, id) === null);
     // On rested legs, or whoever has just ridden would look worse for it.
     const rested = { ...then, legs: { tiredness: {} } }, best = could.sort((a, b) => ratedFor(rested, offer, b) - ratedFor(rested, offer, a)).slice(0, LOYALTY.goodEnough).map((k) => k.id);
-    const sat = best.filter((id) => !went?.includes(id) && atHome(g.house).some((k) => k.id === id));
+    const sat = best.filter((id) => !went?.includes(id) && atHome(then.house).some((k) => k.id === id));
     return sat.length ? putOnRecord(g, [{ what: 'leftOut', by: ours(g), to: ours(g, ...sat), ...(went ? { other: ours(g, ...went) } : {}), about: offer.competition, weight: main.leftOut }]) : g;
   }, game),
 };

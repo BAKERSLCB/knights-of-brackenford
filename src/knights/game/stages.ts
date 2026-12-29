@@ -8,6 +8,7 @@ import { housePoints, numbersOf, placings, rideWithout, tireFrom, type CargoId, 
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { isOpen } from './opening';
 import { ridersNow } from './competitions';
+import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
 import type { System } from './system';
 import type { Game } from './systems';
 
@@ -29,19 +30,20 @@ export function whyNotGo(game: Game, how: Trip['how'], cargo: readonly CargoId[]
   if (over > 0) return SAY.no.space(over);
   return cargo.includes('feast') && game.house.crowns < T.feast.crowns ? SAY.no.poor(T.feast.crowns) : null;
 }
-/** Off you go, or not. There is one wagon, and it goes once. */
-export function setOff(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): Done {
-  const why = whyNotGo(game, how, cargo), stop = stageNow(game);
+/** Off you go, or not. There is one wagon, and it goes once. Without a `party`, it is whoever is best for what is on. */
+export function setOff(game: Game, how: Trip['how'], cargo: readonly CargoId[] = [], party?: readonly string[]): Done {
+  const stop = stageNow(game), travels = how === 'wagon' || how === 'alone', going = party ?? (stop && travels ? bestParty(game, stop, how, cargo) : []), why = whyNotGo(game, how, cargo) ?? whyNotParty(game, how, going);
   if (why || !stop) return no(why ?? SAY.no.stage);
   const paid = how === 'wagon' && cargo.includes('feast') ? spend(game.house, T.feast.crowns, SAY.feast) : { ok: true as const, house: game.house };
   if (!paid.ok) return paid;
   // A jouster alone has the jousting kit on, and nothing else.
-  return { ok: true, game: { ...game, house: paid.house, stages: { ...game.stages, trip: { stage: stop.id, how, cargo: how === 'wagon' ? [...new Set(cargo)] : how === 'alone' ? ['joust'] : [] } } } };
+  const off: Game = { ...game, house: paid.house, stages: { ...game.stages, trip: { stage: stop.id, how, cargo: how === 'wagon' ? [...new Set(cargo)] : how === 'alone' ? ['joust'] : [] } } };
+  return travels ? takeTheRoad(off, stop, placeName(game, stop), going) : { ok: true, game: off };
 }
 
 /** Set off, and get as far as the first thing you could be in: a jouster on their own waits for the joust, and nobody waits for a house that stayed at home. */
-export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): Done {
-  const off = setOff(game, how, cargo);
+export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId[] = [], party?: readonly string[]): Done {
+  const off = setOff(game, how, cargo, party);
   if (!off.ok) return off;
   if (how === 'home') return { ok: true, game: holdTheRest(off.game) };
   let g = off.game;
@@ -73,7 +75,7 @@ function settleUp(game: Game, id: string): Game {
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
-  const after = { ...game, house: h };
+  const after = backHome({ ...game, house: h });
   return result.host ? after : endOfSeason(after);
 }
 
@@ -116,9 +118,10 @@ export const stages: System<Game, 'stages'> = {
     // An unpaid house doesn't train at all, hard or otherwise.
     { id: 'drill', when: 'training', run: (game) => (game.house.owed ? game : { ...game, house: drilling(game).reduce((h, id) => giveXp(h, id, T.drill.xp, SAY.drill, 'drill'), game.house) }) },
     // After the competitions' own step, which finishes anything you walked out of.
-    { id: 'stages', when: 'competitions', run: holdTheRest },
+    { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); return holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : game); } },
   ],
   screens: [{ id: 'stage', label: 'The tour', place: 'inside', load: () => import('../ui/screens/stage'),
-    notice: (game) => { const stop = stageNow(game); return stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } }],
-  morning: (game) => ({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
+    notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
+  { id: 'road', label: 'The road', place: 'inside', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
+  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
 };

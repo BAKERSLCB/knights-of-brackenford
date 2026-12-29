@@ -186,7 +186,7 @@ whole list is in [competitions.md](competitions.md).
 
 **Decided** (28 and 29 December 2026, in place of the knockout every fourth week): a season is **a tour of stages, each held by one house,
 with a week at home before every one**. That makes it 18 weeks. You travel with a wagon, hold one stage yourself, and may skip any of them. The rules
-and draft numbers are in [season.md](season.md).
+and draft numbers are in [season.md](season.md), and what happens on the way there is in [road.md](road.md).
 
 **Draft: what makes them different.** Each competition is a row of data that mixes these, so
 adding one is cheap.
@@ -273,3 +273,4 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-27 | Extend the [Bram study](https://github.com/ch-leon/knights-of-brackenford/issues/258) to the full roster and generated recruits [#259](https://github.com/ch-leon/knights-of-brackenford/issues/259). The visual injury lasts for the bout. Permanent injuries and treatment remain open. | Leon |
 | 2026-12-28 | A season is a tour of stages, each held by a house, with a week at home before every one. Skip whenever you like. Replaces the knockout every fourth week | Leon |
 | 2026-12-29 | Eighteen weeks, with a stage at all eight houses, yours included. Built in steps, and played before the next one starts ([season.md](season.md)) | Leon |
+| 2026-12-29 | On with the second step, the road: distances, things to meet on the way, and who minds the land ([road.md](road.md)) | Leon |

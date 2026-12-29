@@ -24,6 +24,8 @@ export const LINES = {
   ready: 'You choose what they wear now. I only choose what they complain about.',
   odd: 'No horses, no lances, and somehow we still need the bandages.',
   stage: 'Eight spaces on that wagon, and everybody has packed for nine.',
+  road: 'We were making good time. I should have known.',
+  minding: 'Everybody wants to go. Somebody has to stay and count the hens.',
   bigDay: 'Eight riders, one cup. Wear something clean.',
   hurt: 'Bed rest. Try not to look jealous.',
   quests: 'People with problems. They have heard we are cheap.',

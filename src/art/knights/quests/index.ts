@@ -104,11 +104,14 @@ class MovingStage extends Stage {
   }
 }
 
-export function postcardFilm({ scene, ending, house, who }: Postcard): ReturnType<MovingStage['film']> {
+/** Something that moves: a still, and a way to draw any moment of it. */
+export type Film = ReturnType<MovingStage['film']>;
+export function filmOf(paint: (s: Stage) => void): Film {
   const s = new MovingStage();
-  SCENES[scene].paint(s, { who, house, c: livery(house), ending });
+  paint(s);
   return s.film();
 }
+export const postcardFilm = ({ scene, ending, house, who }: Postcard): Film => filmOf((s) => SCENES[scene].paint(s, { who, house, c: livery(house), ending }));
 
 /** The picture in words. `party` is a list of names, such as "Torra and Bram". */
 export const postcardAlt = (scene: SceneId, ending: Ending, party: string): string => SCENES[scene].says[ending].split('{party}').join(party);
