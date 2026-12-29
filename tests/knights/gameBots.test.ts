@@ -17,6 +17,8 @@ describe('the whole game, played by bots', () => {
     expect(won).toBeGreaterThan(0.35); expect(won).toBeLessThan(0.65);
     // The armoury is for using: they buy, they make things better, and they dress for whoever is coming.
     for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.5); }
+    // No two events are the best for everybody.
+    expect(new Set(all.flatMap((c) => c.game.hosting.held.map((h) => [...(h.events ?? [])].sort().join()))).size).toBeGreaterThanOrEqual(4);
     // Six seasons are half as many weeks again as they were before the tour, and GitHub's machine is half as fast as most.
   }, 120_000);
 
@@ -27,10 +29,10 @@ describe('the whole game, played by bots', () => {
     expect(empty!.homes).toBe(1);
   }, 60_000);
 
-  it('has a field, lists and somewhere for two events by the second stage it could hold', () => {
-    // Season two is the first with a stage of yours that you can plan.
-    const all = SEEDS.map((s) => play(s, 2, PLANS.sensible).game);
-    for (const g of all) expect(['field', 'lists', 'butts', 'ring'].filter((id) => !(id in g.grounds.built)), `seed ${g.house.seed}`).toEqual([]);
+  it('can send invitations by the second stage it could hold, and has somewhere for two proper events by the third', () => {
+    // Season two is the first with a stage of yours that you can plan. A field and lists are enough for the odd contests.
+    const after = (seasons: number, sites: readonly string[]): void => { for (const g of SEEDS.map((s) => play(s, seasons, PLANS.sensible).game)) expect(sites.filter((id) => !(id in g.grounds.built)), `seed ${g.house.seed}`).toEqual([]); };
+    after(2, ['field', 'lists']); after(3, ['field', 'lists', 'butts', 'ring']);
     expect(play(1, 2, PLANS.private).game.grounds.built).toEqual({});
   }, 60_000);
 
