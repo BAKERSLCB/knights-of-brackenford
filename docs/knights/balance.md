@@ -529,20 +529,20 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 
 ### Something underhand
 
-[Cheating in the dark](camp.md#something-underhand), 29 December 2026. 48 houses for ten seasons.
+[Cheating in the dark](camp.md#something-underhand), 29 December 2026. 96 houses for ten seasons that do it when it is worth it, and 48 that do it every evening.
 
 | | When it is worth it | Something every time | Target |
 |---|---|---|---|
-| Season titles in season ten | 23% | 21% | no better than playing fair |
+| Season titles in season ten | 26% | 21% | no better than playing fair |
 | First places in season ten | 19% | 17% | 15% to 20% |
 | Points a season | 94 | 96 | |
-| Weeks owing wages | 0.5% | 2.7% | 0% to 2% |
-| Crowns in season ten | 2,543 | 2,404 | |
+| Weeks owing wages | 0.3% | 2.7% | 0% to 2% |
+| Crowns in season ten | 2,420 | 2,404 | |
 | Average loyalty in season ten | 80 | 68 | |
 
-- **It doesn't pay to live by it.** The two are level on titles, and a house that does it every evening is poorer and less liked by its own.
-- **What an evening is spent on now:** dining 58%, watching a rival 11%, your own table 11%, your own people 6%, the horses 6%, the deal tent 5%, and something underhand 3%.
-  Dining was 74% when there were four things to do. It is still more than half, because everybody can do it and it nearly always helps.
+- **It doesn't pay to live by it.** A house that does it every evening wins no more, owes wages more often, and is less liked by its own.
+- **What an evening is spent on now:** dining 51%, watching a rival 12%, your own table 11%, something underhand 9%, your own people 7%, the horses 6% and the deal tent 5%.
+  Dining was 74% when there were four things to do. It is still about half, because everybody can do it and it nearly always helps.
 
 ## On the road
 

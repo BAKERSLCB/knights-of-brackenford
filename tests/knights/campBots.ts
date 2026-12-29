@@ -36,7 +36,7 @@ export function lowIdeas(game: G.Game): Idea[] {
   const table = G.seasonTable(game), at = table.findIndex((r) => r.house === game.house.colours), near = new Map(table.map((r, i) => [r.house, i < at ? 1 / (at - i) : i === at + 1 ? 0.8 : 0.2])), feel = (h: string): number => game.neighbours.neighbours.find((n) => n.house === h)?.feeling ?? 0;
   return G.tricksNow(game).flatMap((trick) => {
     const who = [...G.inCamp(game)].map((k) => ({ k, o: G.oddsFor(game, trick, k) })).sort((a, b) => b.o.works - b.o.caught - (a.o.works - a.o.caught) || (enjoysIt(b.k) ? 1 : 0) - (enjoysIt(a.k) ? 1 : 0))[0];
-    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2.3 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.3) })) : [];
+    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.3) })) : [];
   }).sort((a, b) => b.worth - a.worth);
 }
 /** What each deal is worth to a house that looks at its squad and its purse: somebody better than the fourth best it has, or crowns for somebody it can spare. */
