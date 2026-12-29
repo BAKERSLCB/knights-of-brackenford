@@ -17,7 +17,7 @@ import { personOf } from './folk';
 import { Cast, outdoors, Sprites, type Actor } from './villageCast';
 import { Critters, type Critter } from './villageCritters';
 import { CROSSROADS, FEAR, Habits } from './villageHabits';
-import { Homes, type Home } from './villageHomes';
+import { Homes, type GroundsPlot, type Home } from './villageHomes';
 import { workSize } from '../../art/knights/village/work';
 import { drawWork, workAt, type Work } from './villageWork';
 import { drawFalling, Dusk } from './villageYear';
@@ -220,7 +220,7 @@ export class VillageStage {
   setRuins(ruins: Ruins): void { this.ruins = ruins; this.arranged = null; }
   private ruins: Ruins = {};
   /** Who lives on the plots, or null for nobody and no barn. */
-  setHomes(list: readonly Home[] | null): void { this.homeList = list; if (this.homes.set(list, this.season)) this.arranged = null; }
+  setHomes(list: readonly Home[] | null, grounds?: readonly GroundsPlot[]): void { this.homeList = list; if (this.homes.set(list, this.season, grounds)) this.arranged = null; }
   private homeList: readonly Home[] | null = null;
   /** How much of the day has gone, 0 to 1. Dusk falls near the end of it, sooner in winter. */
   setTime(part: number): void { this.part = part; }

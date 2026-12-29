@@ -10,11 +10,12 @@ import { reduce } from '../../labs/art/chibi/scale';
 import { toCanvas } from '../../labs/knights/canvas';
 import { frameAt, standing } from '../../labs/knights/villageCast';
 import { roam } from '../../labs/knights/villageCritters';
-import type { Home } from '../../labs/knights/villageHomes';
+import type { GroundsPlot, Home } from '../../labs/knights/villageHomes';
 import type { Guest } from '../../labs/knights/villageStage';
 import { findPath, WalkGrid } from '../../world/path';
 import { FAMILIES, FAMILY_IDS, isFamilyId, type FamilyId, type Soul } from '../families';
 import { atTheGate, homeOf, oldHands, soreNow, waitingAtCourt, type Game, type OldHand } from '../game';
+import { isBuilt, isReady, SITE_IDS } from '../grounds';
 import { timeOfYear, turnOf } from '../house';
 import { groundOf } from '../land';
 import { planOf } from '../village';
@@ -60,6 +61,12 @@ export const OLD = 'old:';
 export function homesIn(game: Game): Home[] {
   const old = oldHands(game).map(({ id, plot, since }): Home => ({ plot, family: `${OLD}${id}`, look: { shape: 0, door: 0x7a3b3b, yard: 'drill' }, building: since === turnOf(game.house) }));
   return [...old, ...game.families.here.flatMap(({ id, settled }) => { const plot = homeOf(game, id); return plot ? [{ plot, family: id, look: FAMILIES[id].home, building: id !== 'hobb' && settled === turnOf(game.house) }] : []; })];
+}
+
+/** What of your showground stands where. Everything but the track is on the field. */
+export function groundsIn({ grounds, house }: Game): GroundsPlot[] {
+  const { at } = grounds, turn = turnOf(house), up = SITE_IDS.filter((id) => id !== 'track' && isBuilt(grounds, id) && !(id === 'castle' && grounds.fallen)).map((site) => ({ site, building: !isReady(grounds, site, turn) }));
+  return [...(at.field ? [{ plot: at.field, sites: up, house: house.colours }] : []), ...(at.track ? [{ plot: at.track, sites: [{ site: 'track' as const, building: !isReady(grounds, 'track', turn) }], house: house.colours }] : [])];
 }
 
 /** Most families in the lane at once, on the day everybody marches. The rest are at the back, out of sight, saying the same thing. */

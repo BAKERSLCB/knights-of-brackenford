@@ -14,6 +14,34 @@ and something to look at. Tap the keep in the village, then **Host a tourney**. 
 - The picture: `src/art/knights/village/showground.ts`.
 - Tests: `tests/knights/hosting.test.ts`. The survey below: `HOSTING_SURVEY=60 npx vite-node tests/knights/hostingBots.ts`.
 
+## The showground
+
+Somewhere to hold it, built a piece at a time from the second season. For now you can build ahead: nothing is refused for want of a site until
+[the next piece](tour-steps/hosting.md#3-planning-the-show). Every number is a **draft**.
+
+| Site | Crowns | For | Half price with |
+|---|---|---|---|
+| Camping field | 40 | Seven houses to sleep on. Takes a grazing plot of yours with nobody on it | |
+| Lists | 120 | The joust | A tiltyard |
+| Melee ring | 80 | The melee | A sparring ring |
+| Butts | 60 | The popinjay and the hat shoot | Archery butts |
+| Mock castle | 160 | The castle. 30 crowns to put it back up after each storming | |
+| Track | 180 | Chariots. Takes a second grazing plot. Not offered until chariots can be played | |
+| Stands, then bigger stands | 150, then 300 | A bigger crowd | |
+| Stables and kitchens | 140 | Happier guests | |
+
+- **Each takes a week,** as many at once as you can pay for, and costs nothing to keep.
+- **No family or old knight can be given a plot with a field or track on it.** One already living there keeps it, and the page says who. Giving away
+  the only plot a field could go on says so first, at court and in the village.
+- **The field can be moved** for nothing to another empty grazing plot, except in the week of your own stage. If you lose the plot the field goes
+  with it, and everything else waits in the barn for the next one.
+- **You see it** on the plot in the village. Tap it for the page.
+- **A house from before this,** once hosting is open to it, has lists, whatever its last two events are held on, and a field if a grazing plot is empty.
+
+Rules, prices and words: `src/knights/grounds/`. In the game: `src/knights/game/grounds.ts`. Screen: `src/knights/ui/screens/grounds.ts`. Drawings:
+`src/art/knights/village/grounds.ts`. **To ask about it:** `canHold(game, event)`, `stillNeeds(game)` and `whyNotBuild(game, site)`; `plotsTaken(game.grounds)` for the
+land it is on. What an event is held on is `SITE_FOR` in `content.ts`. Tests: `tests/knights/grounds.test.ts`.
+
 **Why:** late seasons leave a house with money and nothing to do with it. A big prize costs far more than the gate
 brings in, and pays in renown.
 

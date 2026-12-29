@@ -27,7 +27,8 @@ import { costOf, PURSES, type Plan as Show, type PurseId } from '../../src/knigh
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
 import { dressed, kindsWorn, shop } from './armouryBots';
-import { isFamilyId } from '../../src/knights/families';
+import { FAMILY_WORDS, isFamilyId } from '../../src/knights/families';
+import type { SiteId } from '../../src/knights/grounds';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
 import { getThere } from './roadBots';
@@ -283,7 +284,16 @@ function grow(game: Game, plan: Plan): Game {
   return game;
 }
 
-function buy(game: Game, plan: Plan): Game {
+/** What a house that holds its own stage wants built, in order. It comes before the rest of the town, because the day comes round whether there is a town or not. */
+const SHOWGROUND: readonly SiteId[] = ['field', 'lists', 'butts', 'ring'];
+const wanted = (game: Game, plan: Plan): SiteId | undefined => (plan.hosts === 'never' || !G.isOpen(game, 'hosting') ? undefined : SHOWGROUND.find((s) => !game.grounds.built[s] && !(s === 'field' && !G.openGrazing(game).length)));
+function groundwork(game: Game, plan: Plan): Game {
+  const id = wanted(game, plan), done = id && spare(game.house, plan.keep) >= G.groundsPrice(game, id) && G.buildSite(game, id);
+  return done && done.ok ? groundwork(done.game, plan) : game;
+}
+function buy(start: Game, plan: Plan): Game {
+  const game = groundwork(start, plan);
+  if (wanted(game, plan)) return game;
   const up = game.village.buildings, id = plan.builds ? NEXT.find((b) => !up.some((o) => o.id === b)) : undefined;
   if (id) {
     if (spare(game.house, plan.keep) < TRADES[id].cost) return game;
@@ -324,7 +334,8 @@ function holdCourt(game: Game, plan: Plan): Game {
   return G.atCourt(game).reduce((g, v) => {
     if (!G.waitingAtCourt(g).includes(v) || (isFamilyId(v.who) && plan.land !== 'welcomes' && !(plan.land === 'neglects' && ARRIVING.includes(v.matter)))) return g;
     // A family is worth more than what it costs to talk them round, unless this is a house that means its heavy dues.
-    const value = (a: G.Answer): number => worthSaying(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
+    const keeps = (a: G.Answer): number => (plan.hosts !== 'never' && G.openGrazing(g).some((p) => G.isLastField(g, p) && a.say === FAMILY_WORDS.plot(p)) ? -200 : 0);
+    const value = (a: G.Answer): number => worthSaying(a) + keeps(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
     const can = G.sceneAt(g, v).answers.map((a, i) => ({ a, i })).filter(({ a }) => G.cantSay(g, a, v.who) === null && (!a.promise || swears(g, plan, v.who, a.promise)) && (!a.crowns || a.crowns > 0 || spare(g.house, plan.keep) + a.crowns >= 0)).sort((x, y) => value(y.a) - value(x.a))[0];
     return can ? did(g, G.answerAtCourt(g, v, can.i)) : g;
   }, game);
@@ -341,7 +352,8 @@ function tend(game: Game, plan: Plan): Game {
   return store >= needs + G.mouthsIn(game) ? did(game, G.harvestSupper(game)) : game;
 }
 
-function chores(game: Game, plan: Plan): Game {
+function chores(start: Game, plan: Plan): Game {
+  let game = groundwork(start, plan);
   const decree = G.mustAnswer(game) ? G.decreeNow(game) : null;
   if (decree) game = did(game, G.answerLiege(game, plan.liege === 'choosy' ? (WORTH_IT.includes(decree.id) ? 'obey' : 'ignore') : plan.liege));
   for (const { id } of game.lodgers.gate) {
