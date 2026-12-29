@@ -7,6 +7,7 @@ import { drawHat, losesHat, type Mood } from './heads';
 import { livery, type HouseId } from './palette';
 import { COMES_OFF, drawHeadgear } from './people/head';
 import { UNDER } from './people/under';
+import { drawPlume } from './plume';
 import { figureOf, type Figure, type Look, type Someone } from './roster';
 
 /** (x, y) is the middle of the head it came off, which it turns about. */
@@ -17,12 +18,12 @@ const EMPTY: Mood = { blink: false, shout: false, sway: 0 };
 const comesOff = ({ face, head, keepsHat }: Look): boolean => !keepsHat && (face ? COMES_OFF.has(face.headgear) : losesHat(head));
 
 const bare = new WeakMap<Figure, Figure>();
-/** The same person with nothing on their head. The very same figure back if theirs doesn't come off. */
+/** The same person with nothing on their head, a plume included. The very same figure back if theirs doesn't come off. */
 export function bareheaded(who: Someone): Figure {
   const figure = figureOf(who), { look } = figure;
   if (!comesOff(look)) return figure;
   let without = bare.get(figure);
-  if (!without) { without = { ...figure, look: { ...look, face: look.face ? { ...look.face, headgear: 'none' } : UNDER[look.head] } }; bare.set(figure, without); }
+  if (!without) { const { plume: _, ...rest } = look; without = { ...figure, look: { ...rest, face: look.face ? { ...look.face, headgear: 'none' } : UNDER[look.head] } }; bare.set(figure, without); }
   return without;
 }
 
@@ -36,6 +37,7 @@ export function helmetFrame(who: Someone, house: HouseId, step: number, mirror =
   b.at(0, 0, (-360 * step) / HELMET_STEPS, () => {
     if (!look.face) drawHat(b, look.head, c, EMPTY);
     else drawHeadgear(b, look.face, look.metal, c, EMPTY);
+    if (look.plume) drawPlume(b, 0);
   });
   return mirror ? mirrored(b.out) : b.out;
 }

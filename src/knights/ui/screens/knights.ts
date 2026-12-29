@@ -2,13 +2,14 @@
 import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, giveRaise, ifCaptain, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, giveRaise, ifCaptain, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
 import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
 import { weeksUntil } from '../../tourney';
 import { argument, knownAs, learns, OATHS, sulking } from '../../people';
 import { crowns, face } from '../faces';
+import { STAGE_WORDS } from '../../stages';
 import { contractText } from './contract';
 import { signed } from '../marks';
 import { button, screen, toned } from '../parts';
@@ -175,6 +176,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       ...traitList(k.traits),
       ...tie(k, house.knights),
       el('p', { text: r.ridden ? `Won ${r.won} of ${plural(r.ridden, 'joust')} and put ${r.unhorsings} on the ground.` : 'Has not ridden for you yet.' }),
+      ...(hasPlume(game, k.id) ? [el('p', {}, toned('good', STAGE_WORDS.plume.wears))] : []),
       ...(felt ? [el('p', { class: 'kh-felt' }, toned('bad', felt))] : []),
       el('div', { class: 'kh-row kh-go' }, el('span', {}, 'Wage ', crowns(k.wage), ' a week'), ...(isUnderpaid(k) ? [toned('bad', `Worth ${askingWage(k)} now, and minds it as each season ends`)] : []), ...(learns(k.age) ? [el('span', { text: `${Math.max(0, TRAINING.perPoint - k.xp)} experience to the next point` })] : []), go.node),
     );

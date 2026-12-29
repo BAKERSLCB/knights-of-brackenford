@@ -10,6 +10,7 @@ import { isOpen } from './opening';
 import { ridersNow } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
+import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
 
@@ -67,8 +68,9 @@ export function eventOver(game: Game, c: Competition): Game {
   if (!stage) return game;
   const places = placings(c), first = c.entrants.find((e) => e.id === places.find((p) => p.place === 1)!.id)!;
   const stages = withEvent(game.stages, { id: stage.id, week, host: stage.host, of: stage.of }, { id: c.offer.id, competition: c.offer.competition, points: housePoints(c, places), house: first.house, ...(numbersOf(c.offer).asHouse ? {} : { name: first.name }) });
-  const now = { ...game, stages }, result = stages.results.find((r) => r.id === stage.id)!;
-  return result.done && stages !== game.stages ? settleUp(now, result.id) : now;
+  if (stages === game.stages) return game;
+  const now = countJousts({ ...game, stages }, c), result = stages.results.find((r) => r.id === stage.id)!;
+  return result.done ? settleUp(now, result.id) : now;
 }
 
 /** The day is over: the best house is named, the wagon is unpacked, and after the Grand Tourney so is the season. */
@@ -80,7 +82,7 @@ function settleUp(game: Game, id: string): Game {
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
   const after = meetRaid(backHome({ ...game, house: h }));
-  return result.host ? after : endOfSeason(after);
+  return result.host ? after : giveThePlume(endOfSeason(after));
 }
 
 function endOfSeason(game: Game): Game {
@@ -127,5 +129,5 @@ export const stages: System<Game, 'stages'> = {
   screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
     notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
   { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
-  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
+  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {} }), trip: null, missed: [], drill: [] } }),
 };
