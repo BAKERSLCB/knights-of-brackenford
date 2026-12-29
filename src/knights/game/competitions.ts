@@ -27,6 +27,8 @@ import { settleHorses } from './horses';
 import { comeFor, withSeekers } from './grudges';
 import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
+import { lostStage } from '../hosting';
+import { standsIn } from './shows';
 import { rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
@@ -55,6 +57,8 @@ export interface CompetitionsState {
   finished: readonly Finished[];
   /** How the rivals have won, all career, by rider: what their signature moves are earned from. */
   rivalWays?: Readonly<Record<string, Ways>>;
+  /** What was held at your own place last time, for whoever copies you, even if that was some seasons ago. */
+  last?: Pick<Tour, 'copied' | 'copiedGround'>;
   /** Every stage this season opens with a morning cup. Missing in a season from before there were any. */
   cups?: true;
 }
@@ -65,11 +69,15 @@ export const sportFor = (id: CompetitionId): SportId => COMPETITION_NUMBERS[id].
 /** Whether there is a screen to play it on. The rest stay off the calendar until there is. */
 export const playable = (id: CompetitionId): boolean => ON_SCREEN.includes(sportFor(id));
 
+type Held = Pick<Tour, 'copied' | 'copiedGround'>;
+type Moved = Partial<Pick<Tour, 'week' | 'stead'>>;
 /** The season's tour. `last` is what you held at your own place last time, and on what, for whoever copies you. */
-const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Pick<Tour, 'copied' | 'copiedGround'> = {}): CompetitionsState =>
-  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last }), running: null, ridden: [], finished: [], ...(house.season > 1 ? { cups: true as const } : {}) });
+const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Held = {}, yours: Moved = {}): CompetitionsState =>
+  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last, ...yours }), ...(last.copied ? { last } : {}), running: null, ridden: [], finished: [], ...(house.season > 1 ? { cups: true as const } : {}) });
 /** What was held at your own place on this calendar, besides the joust. */
-const heldAtYours = ({ house, competitions }: Game): Pick<Tour, 'copied' | 'copiedGround'> => { const all = competitions.calendar.filter((o) => o.stage?.host === house.colours), held = all.filter((o) => o.competition !== 'lists').map((o) => o.competition); return held.length ? { copied: held, copiedGround: groundOf(all[0]!) } : {}; };
+const heldAtYours = ({ house, competitions }: Game): Held => { const all = competitions.calendar.filter((o) => o.stage?.host === house.colours), held = all.filter((o) => o.competition !== 'lists').map((o) => o.competition); return held.length ? { copied: held, copiedGround: groundOf(all[0]!) } : competitions.last ?? {}; };
+/** This season again, with your stage in another week or somebody else's hands. Nothing else about it changes but whose week is whose. */
+export const drawAgain = (game: Game, yours: Moved): readonly Offer[] => freshSeason(game.house, rivalsOf(game), game.competitions.last, yours).calendar;
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>): Game => ({ ...game, house, competitions: { ...game.competitions, ...change } });
@@ -300,7 +308,7 @@ export const competitions: System<Game, 'competitions'> = {
   check: checkCompetitions,
   // Walk out halfway through and your knights finish it without you.
   steps: [{ id: 'competitions', when: 'competitions', run: (game) => (game.competitions.running ? finish(carryOn(game, rideOut(running(game)))).game : game) }],
-  morning: (game) => (game.competitions.season === game.house.season ? with_(game, game.house, { ridden: [] }) : with_(game, game.house, { ...freshSeason(game.house, rivalsOf(game), heldAtYours(game)), ...(game.competitions.rivalWays ? { rivalWays: game.competitions.rivalWays } : {}) })),
+  morning: (game) => (game.competitions.season === game.house.season ? with_(game, game.house, { ridden: [] }) : with_(game, game.house, { ...freshSeason(game.house, rivalsOf(game), heldAtYours(game), lostStage(game.hosting.held, game.house.season) ? { stead: standsIn(game) } : {}), ...(game.competitions.rivalWays ? { rivalWays: game.competitions.rivalWays } : {}) })),
   screens: [
     { id: 'calendar', label: 'Calendar', when: (game) => isOpen(game, 'calendar'), hello: 'calendar', load: () => import('../ui/screens/calendar') },
     { id: 'entry', label: 'Enter', load: () => import('../ui/screens/entry') },

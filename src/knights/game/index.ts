@@ -27,7 +27,8 @@ export { familyOn, freePlots, hasEarned, homeOf, isRaw, minds, plotsFor, rawUnti
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
 export * from './game';
 export { buildSite, canHold, groundsPrice, halfFor, isLastField, moveField, openGrazing, siteReady, sitesToBuild, stillNeeds, whyNotBuild, whyNotMoveSite } from './grounds';
-export { afterSupper, atYours, eventsToHold, heldHere, holdTourney, onTheDay, plainEvents, sendInvitations, settlePlain, whyNoTourney, whyNotHold, yourEvents } from './hosting';
+export { lastTime, standsIn, wentWell } from './shows';
+export { chooseWeek, goesElsewhere, mayChoose, nowhereYet, whoMinds, afterSupper, atYours, eventsToHold, heldHere, holdTourney, onTheDay, plainEvents, sendInvitations, settlePlain, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { campOpen, camps, certainOf, certainPieces, habitSeen, hadText, ordersSeen, toWatch, watchedKit, youWatched, type Watchable, eveningRows, housesFor, eveningStory, expectedBy, scoutText, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
 export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, strikeDeal, whyNotDeal, type Deal, type DealsTonight, type ToBuy, type ToSell, type ToTempt } from './deals';

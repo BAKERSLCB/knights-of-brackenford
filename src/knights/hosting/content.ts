@@ -87,7 +87,7 @@ export const VERDICTS = ['Several people asked where the tourney was.', 'It happ
 
 export const WORDS = {
   no: {
-    tour: 'You have no stage this season.', done: 'Your stage has been and gone.', two: 'Choose two things to go before the joust.',
+    tour: 'You have no stage this season.', lost: 'Two bad shows running, so {place} has your stage this season. It is yours again next year.', nowhere: 'There was nowhere to hold it, so {place} has your stage this season. It is yours again next year.', done: 'Your stage has been and gone.', two: 'Choose two things to go before the joust.',
     unknown: 'Nobody has heard of your house yet. Come back with {n} renown.',
     again: 'Once a season is plenty. Ask the lawn.',
     late: 'Too late in the season. Everybody is saving themselves for the Grand Tourney.',
@@ -96,6 +96,19 @@ export const WORDS = {
     sites: 'Your showground needs {what} by then.', site: 'You have nowhere to hold that.', kitchens: 'A proper supper needs stables and kitchens.', sacks: 'You are {n} sacks short for the supper.',
     famous: 'A purse that size needs a tourney people have heard of.',
   },
+  /** What a show leads to, before and after. */
+  after: {
+    good: 'Four stars or more is a good show. Next season you choose your week, two better strangers come looking for work, one more family may ask to stay, and every house likes you a little more.',
+    bad: 'One star is a bad show: 10 renown and a quarter of the gate lost, and two houses like you less.', again: 'It would be two running, and somebody else would have your stage next season.',
+    wentWell: 'A good show. Next season you choose your week, better strangers will come looking for work, and every house likes you a little more.',
+    wentBadly: '{who} like you less for it, a quarter of the gate went back, and so did 10 renown.', once: 'One more like that and somebody else has your stage for a season.', twice: 'That is two running. Somebody else has your stage next season.',
+    good_: 'A good show. All seven houses went home happy.', bad_: 'A bad show. {who} have said so.', moved: 'There was nowhere to hold your stage, so {place} has it this season.', back: 'Your invitations, handed back',
+  },
+  week: {
+    title: 'Choose your week', intro: 'Last season’s show was a good one, so you may choose. Everybody else fits in round you.', take: 'Take week {n}', leave: 'Any week will do', drawn: 'It is down for week {n}.',
+    after: 'After {place}.', last: 'The last before the Grand Tourney, and nobody wants to go home: a quarter more people come.',
+  },
+  late: 'It is the last stage before the Grand Tourney, so a quarter more people come.',
   paid: 'Holding {title}', gate: '{title}: {n} came through the gate', stall: '{title}: pies', damage: '{title}: the refreshments tent',
   /** The page. */
   needs: 'Needs {what}, {n} crowns', building: 'Needs {what}, and it won’t be up in time', home: 'Your knights sleep at home and ride on fresh legs. Everybody else has had a week on the road.',

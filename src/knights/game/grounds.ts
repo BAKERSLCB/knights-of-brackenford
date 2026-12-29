@@ -28,7 +28,7 @@ export const siteReady = (game: Pick<Game, 'grounds' | 'house'>, id: SiteId, on 
 /** Whether you have what this event is held on. */
 export const canHold = (game: Pick<Game, 'grounds' | 'house'>, event: CompetitionId, on = turnOf(game.house)): boolean => siteNeeded(game.grounds, event, on) === null;
 /** The least there has to be before anybody can come, less what there is. */
-export const stillNeeds = (game: Pick<Game, 'grounds' | 'house'>, on = turnOf(game.house)): SiteId[] => (['field', 'lists'] as const).filter((id) => !isReady(game.grounds, id, on));
+export const stillNeeds = (game: Pick<Game, 'grounds' | 'house'>, on = turnOf(game.house)): SiteId[] => (['field', 'lists'] as const).filter((id) => game.house.turnedOut || !isReady(game.grounds, id, on));
 /** What it costs you today. */
 export const groundsPrice = (game: Game, id: SiteId): number => sitePrice(game.grounds, id, has(game));
 /** What makes it half price, and whether the town has that. */

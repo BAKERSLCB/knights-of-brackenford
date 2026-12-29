@@ -7,11 +7,13 @@ import { AFFAIR_IDS, FAMILIES, FAMILIES_TUNING as T, FAMILY_IDS, FAMILY_WORDS, i
 import { knightIn, note, dayOf, seasonAt, seasonsSince, timeOfYear, turnOf } from '../house';
 import { groundOf, LAND, plotsOf, type PlotId } from '../land';
 import { plotsTaken } from '../grounds';
+import { HOSTING } from '../hosting';
 import { WEIGHTS } from '../memory';
 import { lordOf, seatOf } from '../neighbours';
 import { diceFor } from '../quests/dice';
 import { ours, putOnRecord } from './memory';
 import { isOpen } from './opening';
+import { wentWell } from './shows';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -55,10 +57,12 @@ const inTrouble = (game: Game): FamilyId | null => {
   return id && diceFor(house.seed, house.season, 'families:winter').next() < T.hardWinter ? id : null;
 };
 
+/** How many may come this season: one more than usual, if your last stage was a good one. */
+const comeBy = (game: Game): number => T.aSeason + (wentWell(game) ? HOSTING.after.families : 0);
 /** Whoever might come and ask for work this morning, or nobody. */
 export function comesForWork(game: Game): FamilyId | null {
   const { house, families: { here, gone } } = game, turn = turnOf(house), first = here.length < 2 && !gone.length;
-  if (!isOpen(game, 'court') || house.turnedOut || house.week < T.from || askedThisSeason(game) + (inTrouble(game) ? 1 : 0) >= T.aSeason) return null;
+  if (!isOpen(game, 'court') || house.turnedOut || house.week < T.from || askedThisSeason(game) + (inTrouble(game) ? 1 : 0) >= comeBy(game)) return null;
   if (!first && diceFor(house.seed, turn, 'families:comes').next() >= T.comes) return null;
   const free = freePlots(game), lives = (id: FamilyId | null): boolean => id !== null && !!settlerIn(game, id);
   const pool = FAMILY_IDS.filter((id) => canCome(game, id) && !FAMILIES[id].winter).map((id) => {
@@ -71,7 +75,7 @@ export function comesForWork(game: Game): FamilyId | null {
 }
 /** Whoever turns up in the snow this morning, or nobody. */
 export const comesForShelter = (game: Game): FamilyId | null =>
-  (isOpen(game, 'court') && !game.house.turnedOut && T.snow.includes(timeOfYear(game.house)) && askedThisSeason(game) < T.aSeason ? inTrouble(game) : null);
+  (isOpen(game, 'court') && !game.house.turnedOut && T.snow.includes(timeOfYear(game.house)) && askedThisSeason(game) < comeBy(game) ? inTrouble(game) : null);
 
 // ── What you tell them ─────────────────────────────────────────────────────
 

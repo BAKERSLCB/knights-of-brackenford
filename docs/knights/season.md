@@ -201,4 +201,3 @@ These come in [the later steps](tour-steps/README.md), and are off the calendar 
 - **A Matter of Honour.** [A grudge](#grudges-that-travel) is what settles a feud now.
 - **The other old jousts:** the full Squeaky Boots Cup with eight riders, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
-- **Losing your stage.** Invitations need [a showground](hosting.md#the-showground), but a stage nobody planned is still held at your place without one.

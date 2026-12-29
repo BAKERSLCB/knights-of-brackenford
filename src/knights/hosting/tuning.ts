@@ -79,8 +79,23 @@ export const HOSTING = {
     fame: 0.2,
     /** With a guest wing to put people up in, on the tour. */
     wing: 1.3,
+    /** At the last stage before the Grand Tourney, when nobody wants to go home. */
+    late: 1.25,
     /** The day itself: this much either way. */
     weather: 0.1,
+  },
+  /** What a stage of the tour leads to, by its stars. */
+  after: {
+    /** This many or more is a good show: your choice of week next season, better strangers at the gate, and perhaps one more family. This many or fewer is a bad one. Two bad ones running and somebody else has your stage for a season. */
+    good: 4, bad: 1,
+    /** What a bad one costs in renown, and the share of the gate handed back. */
+    renown: 10, refund: 0.25,
+    /** How much better every house thinks of you after a good one. */
+    warmer: 1,
+    /** And how much worse this many of them do after a bad one, the least fond first. */
+    cooler: -1, houses: 2,
+    /** Strangers on the first board of the next season who are a class better, and how many more families may come that season. */
+    strangers: 2, families: 1,
   },
   /** One renown for this many heads. */
   headsPerRenown: 25,

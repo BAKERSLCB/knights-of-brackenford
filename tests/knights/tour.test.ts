@@ -100,7 +100,7 @@ describe('a stage', () => {
 });
 
 describe('setting off', () => {
-  const g = skipTo(start(), 2, 2), rich: Game = { ...g, house: { ...g.house, crowns: 500, renown: 50 } }, kits = (game: Game): string[] => stageNow(game)!.events.map((o) => o.competition);
+  const g = skipTo(start(), 2, 2), rich: Game = withSites({ ...g, house: { ...g.house, crowns: 500, renown: 50 } }), kits = (game: Game): string[] => stageNow(game)!.events.map((o) => o.competition);
   it('has room for eight and not for everything', () => {
     expect(spaceFor(CARGO_IDS)).toBeGreaterThan(STAGES.wagon); expect(whyNotGo(rich, 'wagon', CARGO_IDS)).toMatch(/\d/); expect(setOff(rich, 'wagon', CARGO_IDS).ok).toBe(false);
     for (const c of CARGO_IDS) expect(CARGO[c].name.length).toBeGreaterThan(2);
