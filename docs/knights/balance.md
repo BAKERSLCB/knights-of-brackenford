@@ -504,6 +504,22 @@ the best anybody will sell it and takes in nobody.
 - **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
 - **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
 - **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on

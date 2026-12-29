@@ -54,6 +54,8 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // For everybody it knew, and for whoever was promised it.
   horseGiven: { points: -3, who: 'to' },
   horseSold: { points: -8, who: 'to' },
+  // Their own bread, for people they had never met.
+  halfBread: { points: -4, who: 'to' },
   // Next to somebody they can't stand.
   noRematch: { points: -2, who: 'to' },
   worseGear: { points: -2, who: 'to' },

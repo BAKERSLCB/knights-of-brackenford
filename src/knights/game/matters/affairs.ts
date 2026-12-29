@@ -5,6 +5,7 @@ import { affair, AFFAIR_IDS, chapter, FAMILIES, FAMILIES_TUNING, FAMILY_WORDS as
 import { knightIn, timeOfYear, turnOf, wageBill, atHome } from '../../house';
 import { diceFor } from '../../quests/dice';
 import { askedBack, comeBack, homeOf, minds, settleAffair, settlerIn, turnAway, wouldTake } from '../families';
+import { speaksOfGone } from '../souls';
 import type { Game } from '../systems';
 import { ignored, pickHome, the, type Answer, type Caller, type Mark, type Matter } from './matter';
 
@@ -16,8 +17,11 @@ const withKin = (game: Game, id: FamilyId): string[] => { const { kin } = FAMILI
 
 // ── When ───────────────────────────────────────────────────────────────────
 
+/** Nobody comes about somebody who has gone to live in the keep, or has died. */
+const spoken = (game: Game, id: AffairId, c: Chapter | null): Chapter | null => (c && !affair(id).between.some((f) => speaksOfGone(game, f, JSON.stringify(c))) ? c : null);
 /** The chapter that could come up now, or null: it is over, or it isn't time, or somebody in it isn't here. */
-function due(game: Game, id: AffairId): Chapter | null {
+const due = (game: Game, id: AffairId): Chapter | null => spoken(game, id, dueNext(game, id));
+function dueNext(game: Game, id: AffairId): Chapter | null {
   const { between, knight, weeks } = affair(id), told = game.families.told?.[id], turn = turnOf(game.house);
   if (!between.every((f) => settlerIn(game, f)) || (told && told.next === null)) return null;
   if (told) return turn >= told.turn + T.later + diceFor(game.house.seed, told.turn, `affair:${id}`).int(0, T.spread) ? chapter(id, told.next) ?? null : null;
@@ -57,7 +61,7 @@ const matterFor = (id: AffairId): Matter => ({
     return c && about.length ? [{ who: c.by, about, pull: game.families.told?.[id] ? T.pull.later : between.length > 1 ? T.pull.quarrel : T.pull.wish }] : [];
   },
   // One of them may have gone since this morning.
-  stands: (game, { about }) => about.length === 1 && affair(id).between.every((f) => settlerIn(game, f)) && game.families.told?.[id]?.next !== null && !!chapter(id, game.families.told?.[id]?.next ?? null),
+  stands: (game, { about }) => about.length === 1 && affair(id).between.every((f) => settlerIn(game, f)) && game.families.told?.[id]?.next !== null && !!spoken(game, id, chapter(id, game.families.told?.[id]?.next ?? null) ?? null),
   scene(game, { about: [about] }) {
     const c = chapter(id, game.families.told?.[id]?.next ?? null)!, { name } = the(game, about), who = withKin(game, c.by);
     return {
