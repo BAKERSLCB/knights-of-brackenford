@@ -8,6 +8,8 @@ import { atLooseEnds } from '../../src/knights/game/brings';
 import { add, longTogether } from '../../src/knights/armoury';
 import { COURT, mainWeeks, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
 import { affair, AFFAIR_IDS, FAMILY_IDS } from '../../src/knights/families';
+import { makeChild } from '../../src/knights/pages';
+import { makeRng } from '../../src/utils/rng';
 import { atHome, knightIn, movePlot, turnOf, whereabouts } from '../../src/knights/house';
 import { involving, record, why, type Party } from '../../src/knights/memory';
 import { COMPETITIONS } from '../../src/knights/tourney';
@@ -45,6 +47,10 @@ const fedUp = (g: Game): Game => { const to: Party = { house: YOURS, people: ['t
 /** Everybody has come and stayed: the Tulls are gone, and the Coles miss them. */
 const withEverybody = (g: Game): Game => { const now = turnOf(g.house); return { ...g, families: { here: FAMILY_IDS.filter((id) => id !== 'tull').map((id) => ({ id, since: 1, plot: id === 'hobb' ? 'hobb' as const : null })), gone: [{ id: 'tull', since: 1, left: Math.max(1, now - 20), to: 'emerald', why: 'noPlot' }] } }; };
 const withTulls = (g: Game): Game => ({ ...withEverybody(g), families: { here: [...withEverybody(g).families.here, { id: 'tull', since: 1, plot: null }], gone: [] } });
+/** Somebody small has come to ask. */
+const withChild = (g: Game): Game => ({ ...g, pages: { ...g.pages, asking: makeChild(makeRng(5), g.house.knights) } });
+/** Cael has one season left. */
+const lastOne = (g: Game): Game => ({ ...g, ageing: { ...g.ageing, notices: { cael: turnOf(g.house) + 9 } } });
 const must = (done: ReturnType<typeof answerAtCourt>): Game => { if (!done.ok) throw new Error(done.message); return done.game; };
 const kinds = (g: Game, id: string): string[] => involving(g.memory, { person: id }).filter((f) => ['granted', 'refused', 'unanswered'].includes(f.what)).map((f) => f.what);
 
@@ -113,7 +119,7 @@ describe('every matter', () => {
     leftAtHome: ['cael', ['torra']], quarrel: ['cael', ['pip']], thanks: ['cael', ['pip']], lastSeason: ['cael', ['pip']], contract: ['cael', []], turnip: ['hobb', ['pip']], snoring: ['maud', ['torra']], bellRope: ['agnes', ['cael']],
     portrait: ['quill', ['cael', 'torra']], wedding: ['joan', ['pip']], gooseBed: ['cael', ['torra']],
     sameHorse: ['cael', ['torra']], smithsTime: ['wat', ['cael', 'torra']],
-    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], demands: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askHand: ['hobb', []], exile: ['exile', []], landClaim: ['perkin', []],
+    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], demands: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askPage: ['page', []], askCoach: ['cael', []], askHand: ['hobb', []], exile: ['exile', []], landClaim: ['perkin', []],
     ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, [affair(id).first.by, [affair(id).knight ?? 'pip']]])),
   };
   it('has a name for "why?", and no two things share one id', () => {
@@ -123,7 +129,7 @@ describe('every matter', () => {
   /** Somebody lost their house six weeks ago. */
   const fallen = (g: Game): Game => { const now = topple(g, rivalsOf(g)[0]!.house); return { ...now, falls: { ...now.falls, fell: now.falls.fell.map((f) => ({ ...f, turn: turnOf(g.house) - 6 })) } }; };
   /** Two broken things, a horse somebody loves and one on its last legs: whatever the matter needs to be about. */
-  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, exile: fallen, askPlot: withFamily, askLeave: (g) => fedUp(withFamily(g)), demands: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), landClaim: (g) => ({ ...g, house: movePlot(g.house, { from: 'wild', to: 'you', why: 'quest' }).house, claims: { mine: null, took: [], theirs: { house: g.houses.houses[0]!.house, why: 'back', plot: 'rows', heard: turnOf(g.house), rides: turnOf(g.house) + 2, ended: null } } }), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
+  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, exile: fallen, askPlot: withFamily, askPage: withChild, askCoach: lastOne, askLeave: (g) => fedUp(withFamily(g)), demands: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), landClaim: (g) => ({ ...g, house: movePlot(g.house, { from: 'wild', to: 'you', why: 'quest' }).house, claims: { mine: null, took: [], theirs: { house: g.houses.houses[0]!.house, why: 'back', plot: 'rows', heard: turnOf(g.house), rides: turnOf(g.house) + 2, ended: null } } }), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
   for (const m of MATTERS) {
     const [who, others] = about[m.id] ?? ['cael', []];
     it(`${m.id}: two or three answers, each with a cost or somebody to remember it, and one an empty purse can give`, () => {
