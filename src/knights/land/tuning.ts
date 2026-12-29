@@ -11,5 +11,5 @@ export const LAND = {
   /** Crowns paid for land won when there is none left here to have. The upgrade for old saves pays the same, so change it only for new land. */
   full: 72,
   /** Seasons land brings nothing after it was taken from somebody else, and the ways of winning it that count as that. */
-  raw: 2, taken: ['claim'],
+  raw: 2, taken: ['claim', 'fall'],
 } as const satisfies { start: readonly PlotId[]; order: readonly PlotId[]; rivals: number; full: number; raw: number; taken: readonly LandWhy[] };

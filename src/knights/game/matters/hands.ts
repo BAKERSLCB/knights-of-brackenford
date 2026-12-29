@@ -50,7 +50,7 @@ export const askHand: Matter = {
   scene(game) {
     const o = game.brings.loose!, plot = spare(game)!, sore = wouldMind(game, o.id);
     return {
-      says: `There\u2019s an old rider in my barley. ${o.name}. ${rodeFor(o)}, and nobody will sign them now. Says they\u2019d teach your lot, for a roof. Hasn\u2019t blinked yet.`,
+      says: `There\u2019s an old rider in my barley. ${o.name}. ${rodeFor(game, o)}, and nobody will sign them now. Says they\u2019d teach your lot, for a roof. Hasn\u2019t blinked yet.`,
       answers: [
         { ...give(plot), more: [...offer(game, plot), ...(sore.length ? [W.sore(sore)] : [])].join('. '), also: (g) => takeInRival(g, plot), then: `${o.name} looks the place over, finds four things wrong with it, and starts on the first.` },
         { say: 'Not here. We\u2019ve been hit by them enough.', more: 'They ride on, and nobody asks again', also: sendOnRival, then: `${o.name} nods, and rides off very upright. Hobb says it was the best-kept horse he ever saw in barley.` },

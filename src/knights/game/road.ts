@@ -1,6 +1,6 @@
 // src/knights/game/road.ts — the road to a stage in the house game: who goes, what they meet, what it does, and who minds the land. What
 // can happen, and every number, is in src/knights/road/. A joust on the road is a competition like any other, and comes back through `roadRidden`.
-import { HOUSES, type HouseId } from '../../art/knights';
+import { type HouseId } from '../../art/knights';
 import { FAMILIES, type FamilyId } from '../families';
 import { atHome, change, hurt, knightIn, note, send, spend, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
@@ -16,6 +16,7 @@ import { sitOut } from './stages';
 import { kitFor, stageNow, tourOf } from './tour';
 import { raidToday } from './troubled';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
@@ -136,7 +137,7 @@ export function roadRidden(game: Game, c: Competition): Game {
 }
 
 const fill = (game: Game, says: string, { who, house, thing, family }: { who?: string | null | undefined; house?: HouseId | undefined; thing?: CargoId | undefined; family?: FamilyId | undefined }): string => {
-  const text = says.split('{who}').join((who && knightIn(game.house, who)?.name) || 'Somebody').split('{house}').join(house ? HOUSES[house].name : 'They').split('{thing}').join(thing ? thingName(thing) : 'nothing much').split('{family}').join(family ? FAMILIES[family].name : 'They');
+  const text = says.split('{who}').join((who && knightIn(game.house, who)?.name) || 'Somebody').split('{house}').join(house ? houseName(game, house) : 'They').split('{thing}').join(thing ? thingName(thing) : 'nothing much').split('{family}').join(family ? FAMILIES[family].name : 'They');
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 /** The river found nothing it liked. */

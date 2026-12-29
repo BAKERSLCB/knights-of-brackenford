@@ -3,3 +3,5 @@ export { FEELING_NAMES, LETTER_IDS, LETTERS, NEIGHBOUR_IDS, NEIGHBOURS, type Let
 export * from './neighbours';
 export { FEELING_LIMITS, FEELINGS, LETTERS_TUNING } from './tuning';
 export * from './types';
+export { HEIR_IDS, HEIRS, type HeirId } from './heirs';
+export { heirTo, houseName, lordAt, LORD_IDS, lordOf, seatOf, type Lord, type LordId } from './lords';

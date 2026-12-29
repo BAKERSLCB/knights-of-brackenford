@@ -1,7 +1,7 @@
 // src/knights/game/raids.ts — raiders on your land: when they come, who stands against them, and what is left. They come in a stage's
 // week, instead of whatever else would have gone on at home, and the week before is for doing something about it. Nobody dies.
 // The numbers and words are src/knights/trouble/, and the page is src/knights/ui/screens/raid.ts.
-import { HOUSES } from '../../art/knights';
+import { houseThen } from './falls';
 import { FAMILIES, FAMILY_WORDS } from '../families';
 import { HARVEST } from '../estate';
 import { atHome, change, hurt, note, overallOf, spend, turnOf, weekFor, type HouseKnight } from '../house';
@@ -149,7 +149,7 @@ export function raidStory(game: Game, { plot, by, turn, done }: Raid): string[] 
   if (done.how === 'pay') return [W.pay.then(-done.crowns)];
   if (done.how === 'hide') return [W.hid];
   const who = done.who === undefined ? null : game.memory.names[done.who] ?? game.house.knights.find((k) => k.id === done.who)?.name ?? null;
-  if (done.good) return [W.won[turn % W.won.length]!, ...(who ? [W.wonBy(who)] : []), ...(by ? [W.hush(HOUSES[by].name, T.won.hush)] : [])];
+  if (done.good) return [W.won[turn % W.won.length]!, ...(who ? [W.wonBy(who)] : []), ...(by ? [W.hush(houseThen(game, by, turn), T.won.hush)] : [])];
   return [W.lost(who), LOOT[done.loot ?? lootAt(game, plot)].gone, ...(done.hurt && who ? [W.hurt(who)] : []), ...(done.sacks ? [W.sacks(-done.sacks)] : [])];
 }
 /** A new year: what was burnt has grown back. */
