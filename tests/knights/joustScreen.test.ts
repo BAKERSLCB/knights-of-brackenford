@@ -88,6 +88,23 @@ describe('what traits show', () => {
   });
 });
 
+describe('a spy', () => {
+  const spied = (seed: number): JoustMatch => startJoust({ seed, left: jouster('torra'), right: { ...jouster('bram'), effects: [{ id: 'tent-spy', name: 'Spied on', when: { pass: 'first' }, line: '', rules: [{ kind: 'tell', honest: 1 }] }] } });
+  const WILL: Record<Call, string> = { high: 'will aim high', brace: 'will set the shield', spur: 'will spur on' };
+  it('says the first call outright and is right, with tells in words or without, then says no more', () => {
+    for (let seed = 1; seed <= 12; seed++) for (const words of [false, true]) {
+      const s = show({ joust: spied(seed), scout: 'the cook', words }); run(1300);
+      const told = said(s); call(s, 'high');
+      expect(told).toBe(`The cook says Bram ${WILL[s.joust().passes[0]!.calls.right]}.`);
+      if (s.joust().verdict) { s.close(); continue; }
+      run(9000); press(s, 'Next pass'); run(1300);
+      expect(said(s)).not.toContain('The cook'); expect(node(s).querySelector('.jl-prompt')!.textContent).not.toContain('The cook');
+      s.close();
+    }
+  });
+  it('is not mentioned when nobody went', () => { const s = show(); run(1300); expect(said(s)).toBe('Watch Bram: the lance, the seat, the horse.'); });
+});
+
 describe('a signature move', () => {
   const armed = (seed = 3): JoustMatch => startJoust({ seed, left: { ...jouster('torra'), effects: moveEffects('long-goodbye') }, right: jouster('bram') });
   const button = (s: JoustScreen) => node(s).querySelector('.jl-move')! as StubNode & { hidden: boolean };

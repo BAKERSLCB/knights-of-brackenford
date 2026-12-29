@@ -17,7 +17,7 @@ import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { competitionPostcard } from '../../postcard';
-import { currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, kitOn, nextTie, numbersOf, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
+import { currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, kitOn, nextTie, numbersOf, scoutOf, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -165,7 +165,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!m || !next) { show(); return; }
     let bluffed = false;
     playing = openJoust(node, {
-      joust: m, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(),
+      joust: m, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
       tools: { start: [back()] },
       onCall: (choice, before, move) => {
         const sign = tellOf(before, 'right'), bout = call(withAsk(choice, move));

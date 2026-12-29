@@ -7,6 +7,7 @@
 import type { Effect, Jouster, Kit } from '../../match/joust';
 import type { Pairing } from './shapes';
 import { TENT_TUNING as T } from './tuning';
+import { twistOf } from './twists';
 import type { Competition, Spare, TentJob, Wear } from './types';
 
 export const TENT_JOBS = ['mend', 'rest', 'calm', 'spy', 'swap'] as const satisfies readonly TentJob[];
@@ -44,16 +45,24 @@ export function wearOf(c: Competition, id: string, swap = false): Wear {
 export const squiresJob = ({ cracks, spurs }: Wear, noSmith = false): 'mend' | 'rest' | null => (cracks > 0 && !noSmith ? 'mend' : spurs > 0 ? 'rest' : null);
 
 /** Why there is no point in this job, or null if there is one. */
-export function pointless(job: TentJob, { cracks, spurs }: Wear, bag: Spare | null = null, noSmith = false): string | null {
+export function pointless(job: TentJob, { cracks, spurs }: Wear, bag: Spare | null = null, noSmith = false, blind = false): string | null {
   if (job === 'mend' && noSmith) return 'The smith stayed at home';
   if (job === 'mend' && cracks <= 0) return 'Not a scratch on it';
   if (job === 'rest' && spurs <= 0) return 'Already fresh';
+  if (job === 'spy' && blind) return 'Nobody can see a thing in this';
   if (job === 'swap' && !bag) return 'Nothing else was packed';
   return null;
 }
 
 /** Away from home without the smith, which only ever happens to yours. */
 export const smithless = (c: Pick<Competition, 'camp' | 'mine'>, id: string): true | undefined => (c.camp && !c.camp.includes('smith') && c.mine.includes(id) ? true : undefined);
+
+/** A day when what you can see of a rider means nothing, such as fog, so there is nothing to spy on. */
+export const blindDay = (c: Pick<Competition, 'offer'>): boolean => twistOf(c.offer)?.effect.rules.some((r) => r.kind === 'guess') ?? false;
+/** Who does the spying for this knight. Pip can't watch the rival practise while riding. */
+export const spyFor = ({ id }: { id: string }): string => (id === 'pip' ? 'the cook' : 'Pip');
+/** Who was sent to spy before the joust being ridden now, and so knows the rival's first call. Null if nobody was. */
+export const scoutOf = (c: Pick<Competition, 'tent' | 'offer'>): string | null => (c.tent?.job === 'spy' && !blindDay(c) ? spyFor({ id: c.tent.knight }) : null);
 
 /** After the job. */
 export const putRight = ({ cracks, spurs }: Wear, job: TentJob | null): Wear => ({ cracks: job === 'mend' ? 0 : cracks, spurs: job === 'rest' ? 0 : spurs });
@@ -65,10 +74,11 @@ const CALMED: Effect = {
 const RESTED: Effect = {
   id: 'tent-rest', name: 'Rested horse', uses: T.rest.uses, when: { calls: ['spur'] }, line: '{name}\'s horse has had a nap and a bucket of oats.', rules: [{ kind: 'turn', lance: 'own', from: 'glance', to: 'shatter' }],
 };
-const SPIED_ON: Effect = {
-  id: 'tent-spy', name: 'Spied on', when: { pass: 'first' }, line: 'Pip knew what {name} was up to.', rules: [{ kind: 'tell', honest: T.spy.honest }],
-};
-export const lasting = (id: string): boolean => ![CALMED, RESTED, SPIED_ON].some((e) => e.id === id);
+const SPIED_ON = 'tent-spy';
+const spiedOn = (spy: string): Effect => ({
+  id: SPIED_ON, name: 'Spied on', when: { pass: 'first' }, line: `${spy.charAt(0).toUpperCase()}${spy.slice(1)} knew what {name} was up to.`, rules: [{ kind: 'tell', honest: T.spy.honest }],
+});
+export const lasting = (id: string): boolean => ![CALMED.id, RESTED.id, SPIED_ON].includes(id);
 
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
@@ -78,7 +88,7 @@ export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>,
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);
   // First, so that it beats anything else the rival has that changes their tell.
-  if (asked?.job === 'spy' && !mine) effects.unshift(SPIED_ON);
+  if (asked?.job === 'spy' && !mine) effects.unshift(spiedOn(spyFor({ id: asked.knight })));
   const start = { ...rider.start, ...(cracks ? { cracks } : {}), ...(spurs ? { spurs } : {}) };
   return { ...rider, ...(effects.length ? { effects } : {}), ...(Object.keys(start).length ? { start } : {}) };
 }

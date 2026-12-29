@@ -63,6 +63,8 @@ const screen = openJoust(document.body, {
 - **Tells in words.** `words: true` prints the tell too, and `screen.words(on)` changes it live. Pass
   `tellsInWords(choice, textSize)`: the player's own choice, or on for Large and Larger text. A
   screen reader always hears the words, whatever is printed.
+- **A spy.** Pass `scout`, from `scoutOf(competition)`, and the first pass opens with the rival's call in plain words,
+  whatever `words` is. From the second pass the player is back to watching.
 - **Camera.** Isometric, unless `view` says `side`.
 - **Contact.** At 2.700 s each successful lance meets the other rider's shield or, without one,
   their chest. The two cameras read the actual hands and guards from the dressed contact drawings.
