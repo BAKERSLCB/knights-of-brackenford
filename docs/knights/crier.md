@@ -15,6 +15,7 @@ same event.
 | Story | Score |
 |---|---|
 | One of your horses died | 100, and it is the only story from that event |
+| A rival house [fell](land.md#houses-that-fall) | 95 |
 | Your knight, or your house, won | 60, plus up to 25 for the size of the prize |
 | Your knight fell off | 58 |
 | A quest failed | 56 |

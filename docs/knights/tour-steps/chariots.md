@@ -68,13 +68,15 @@ Two horses go, so nobody can ride either of them that day. Rival houses buy, bre
 
 ## The houses
 
+The rules as built, with every measured number, are in [the chariot race](../chariots.md). Two houses changed there so that each one wins often enough: Lord Lull has the hubs, and Lady Strake the wide axle.
+
 | House | Usually brings, changing one part each time |
 |---|---|
 | Lady Marrowfat | War cart, heavies, high sides, shield. Takes the inside |
 | Lord Grubb | Whatever you brought last time |
 | Lady Catchpole | Racer, steady horses, wide axle, shield. Starts slow |
-| Lord Lull | Light cart, fast horses, high sides, net. Starts slow, then goes hard |
-| Lady Strake | Racer, fast horses, spiked hubs, pole. Takes the inside |
+| Lord Lull | Light cart, fast horses, spiked hubs, net. Starts slow, then goes hard |
+| Lady Strake | Racer, fast horses, wide axle, pole. Takes the inside |
 | Lord Oddwick | Something different every time, and you can't find out what |
 | Lady Blunt | War cart, heavies, ram, axe. Hunts |
 

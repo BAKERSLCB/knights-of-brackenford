@@ -1,6 +1,6 @@
 // src/knights/game/ageing.ts — birthdays in the house game, yours and the rivals' alike: every season makes everybody a
 // year older, and those who have had enough say so a whole season before they go. What a year does to somebody is in src/knights/people/ageing.ts.
-import { HOUSES, STAT_IDS, STAT_NAMES } from '../../art/knights';
+import { STAT_IDS, STAT_NAMES } from '../../art/knights';
 import { knightIn, note, overallOf, retire, endOf, type HouseKnight, type Line, type Moment } from '../house';
 import { newSeason } from '../houses';
 import { AGEING, birthday, hasHadEnough, yearsOf } from '../people';
@@ -11,6 +11,7 @@ import { atLooseEnds } from './brings';
 import { farewell } from './houses';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 export interface AgeingState {
   /** Everybody who has said they will retire, by id, and the turn that ends their last season. */
@@ -67,7 +68,7 @@ function newYear(game: Game, { turn }: Moment): Game {
   let left = game;
   // Whoever you met most speaks first, because only one of them will come asking for a cottage.
   for (const { gone, came } of [...swaps].sort((a, b) => recordOf(game.rivals, b.gone.id).met - recordOf(game.rivals, a.gone.id).met)) {
-    const { name } = HOUSES[gone.house];
+    const name = houseName(game, gone.house);
     if (met(gone)) lines.push({ what: 'news', text: came ? SAY.swapped(gone.title, name, came.title, came.age) : SAY.retired(gone.title, name) });
     if (met(gone)) left = atLooseEnds(left, gone);
     const done = farewell(left, [gone]);
@@ -77,7 +78,7 @@ function newYear(game: Game, { turn }: Moment): Game {
   const was = new Map(before.map((r) => [r.id, r.overall]));
   for (const r of houses.houses.flatMap((h) => h.riders)) {
     // Somebody who has only just come has had no birthday here.
-    if (was.has(r.id) && asks(r.id, r.age, was.get(r.id)!, r.overall) && met(r)) lines.push({ what: 'news', text: SAY.rivalNotice(r.title, HOUSES[r.house].name) });
+    if (was.has(r.id) && asks(r.id, r.age, was.get(r.id)!, r.overall) && met(r)) lines.push({ what: 'news', text: SAY.rivalNotice(r.title, houseName(game, r.house)) });
   }
   return { ...left, house: note({ ...game.house, knights }, ...lines), houses, ageing: { notices, best } };
 }

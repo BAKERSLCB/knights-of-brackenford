@@ -4,6 +4,7 @@
 // #joustlab?left=torra&right=r1z-solid-Archer&seed=12 (a hired knight), &view=side for the side-on camera
 // and &field=pigfair for the field of any competition. &words=1 prints the rival's
 // tells as well as showing them, and &move=long-goodbye lends your rider a signature move.
+// &ground=mud (or fast, soft or sun) lays that ground, and with &gear= as well it does to the horses what it does in the game.
 import { isKnightId } from '../../../art/knights';
 import { knownFor, openJoust, VIEWS, type Phase, type Speed, type ViewId } from '../../../knights/joust';
 import { COMPETITION_IDS, COMPETITIONS } from '../../../knights/tourney/content';
@@ -84,7 +85,7 @@ export function bootJoustLab(): JoustLab {
   document.head.append(style);
   const film = filmTools(() => labLink('Art lab', KNIGHTS_LAB_HASH, 'Go to the art lab'));
   const screen = openJoust(document.body, {
-    joust: matchFor(bout), figures: looks(bout), occasion: occasion(bout), field, view, speed, audio: houseAudio(), words,
+    joust: matchFor(bout), figures: looks(bout), occasion: occasion(bout), field, under: bout.ground, view, speed, audio: houseAudio(), words,
     onCall: (left, joust, move) => ridePass(joust, { left: withAsk(left, move) }),
     onSpeed: (to) => { speed = to; share(); },
     endings: [{ label: 'New seed', act: () => rebook({ ...bout, seed: nextSeed(bout.seed) }) }, { label: 'Rematch', act: () => rebook(bout) }],
@@ -95,7 +96,7 @@ export function bootJoustLab(): JoustLab {
   // A capture script can seek synchronously without loading a second copy of the game.
   Object.assign(screen.root, { film: film.controls });
   function rebook(to: Bout): void {
-    if (screen.load(matchFor(to), looks(to), occasion(to), field)) { bout = to; share(); }
+    if (screen.load(matchFor(to), looks(to), occasion(to), field, to.ground)) { bout = to; share(); }
   }
 
   const onKey = (e: KeyboardEvent): void => {

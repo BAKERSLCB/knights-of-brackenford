@@ -8,7 +8,7 @@ import {
 } from '../feast';
 import { please } from '../liege';
 import { LODGER_TEXT, type LodgerId } from '../lodgers';
-import { feelingOf, NEIGHBOURS, warm, type NeighbourId } from '../neighbours';
+import { feelingOf, lordOf, warm, type LordId } from '../neighbours';
 import { diceFor } from '../quests/dice';
 import { feastCost } from './brings';
 import { isOpen } from './opening';
@@ -115,7 +115,7 @@ export function ringBell(game: Game): Done {
 /** In full, for the top of a card: "Lord Fabian Lull". */
 export function fullName(guest: Guest): string {
   const [kind, who] = guest.id.split(':');
-  return kind === 'lord' ? NEIGHBOURS[who as NeighbourId].name : kind === 'lodger' ? LODGER_TEXT[who as LodgerId].name : guest.name[0]!.toUpperCase() + guest.name.slice(1);
+  return kind === 'lord' ? lordOf(who as LordId).name : kind === 'lodger' ? LODGER_TEXT[who as LodgerId].name : guest.name[0]!.toUpperCase() + guest.name.slice(1);
 }
 
 export const feast: System<Game, 'feast'> = {
