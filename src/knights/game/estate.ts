@@ -14,6 +14,7 @@ import { homeOf, turnAway } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
+import { pageMouths } from './pages';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -61,8 +62,8 @@ const staffed = (game: Game): Game => {
 
 // ── The store ──────────────────────────────────────────────────────────────
 
-/** Everybody who has to eat: every family, down to the smallest, and your knights. */
-export const mouthsIn = (game: Game): number => everybody(game).reduce((n, id) => n + FAMILIES[id].souls.length, game.house.knights.length + oldHands(game).length);
+/** Everybody who has to eat: every family, down to the smallest, your knights, and the pages and the coach. */
+export const mouthsIn = (game: Game): number => everybody(game).reduce((n, id) => n + FAMILIES[id].souls.length, game.house.knights.length + oldHands(game).length + pageMouths(game));
 /** Everybody the winter's grain has to feed, which is fewer if some of them eat something nobody mentions. */
 export const eatingGrain = (game: Game): number => mouthsIn(game) - fedByRooks(game).reduce((n, id) => n + FAMILIES[id].souls.length, 0);
 /** What the harvest would come to if it came in today, or did, whatever the weather. */

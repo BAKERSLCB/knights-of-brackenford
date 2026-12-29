@@ -26,7 +26,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 | Restless | 20 | Trains a quarter slower. Wants 25% more to sign again |
 | Leaving | 0 | Trains a quarter slower, and won't sign again |
 
-- **They start at** 60 for your first four, 50 for anybody hired, and 55 for everybody in a house saved before this.
+- **They start at** 60 for your first four, 50 for anybody hired, 70 for anybody who was a [page](pages.md) here, and 55 for everybody in a house saved before this.
 - **The week somebody turns Restless or Leaving,** the week's news says so.
 - **Signing again and walking out** are in [contracts.md](contracts.md).
 
@@ -77,7 +77,7 @@ One thing each, from the day they join. Traits, class and age lean on which (`LE
 | A name | They go by a name they earned here |
 | Good company | They ride at a competition, or go on a quest, with a friend |
 | The captaincy | They are your [captain](captain.md) as a week ends |
-| A pupil | Not given to anybody yet. Turn on `ready` when pages (#148) are in |
+| A pupil | Somebody they taught as a [page](pages.md) rides for you, and is rated 50 or better |
 
 When they get it, the news says so, and they want something else. They want something new while there is anything new, and never something they have already.
 

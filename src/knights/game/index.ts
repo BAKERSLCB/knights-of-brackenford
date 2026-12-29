@@ -13,6 +13,7 @@ export { ifCaptain, ifSold, ifTheyWent, makeCaptain, rippleText, type Ripple } f
 export { retiring, saidSo } from './ageing';
 export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid, lengthsOf, signAgain, termsFor, whyNoTalk, wouldHave, type ContractsState, type FreeKnight, type Terms } from './contracts';
 export { askDuty } from './duties';
+export { asCoach, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageMouths, pageOf, pupilsOf, raisedHere, ridesAfter, sendHome, stayAsCoach, takeInPage, teacherIn, teachersFree, turnAwayPage, whyNotCoach } from './pages';
 export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, seatsNow, spreadCost, tableNow, whyNoFeast, whyNotRing, type Invited, type Table } from './feast';
 export { buyGrain, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
 export { moodOf, moodWord, type Mood, type MoodReason } from './moods';

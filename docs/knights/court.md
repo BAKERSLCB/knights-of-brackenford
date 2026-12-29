@@ -26,6 +26,7 @@ It opens in week 8, and the keep's rooms wait until week 15 to make space for it
 Over 40 bot houses of each kind and four seasons, a sensible house has nobody at court in 32% of weeks, one person in 19%, two in 26% and three in 23%.
 Houses that never hire, or keep six, are 34% to 35% empty. Before families it was 31%, 23%, 29% and 17%. The spec asks for 25% to 40% empty.
 To make room, `quiet` went from 8% to 18% of mornings, and `silly` from 80% to 70%.
+Pages come to ask too, so it went to 22% when they did.
 
 ## Answers
 
@@ -58,6 +59,8 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `horseOffer` | A neighbour wants to buy a horse that knows them |
 | `oldHorse` | A horse that knows them is in its last season |
 | `turnip`, `snoring`, `bellRope` | One of your knights has annoyed the village: pay, make them put it right, or stand by them |
+| `askPage` | A child would like to be a [page](pages.md). Whoever it is waits in `game.pages.asking`, and comes as `page` |
+| `askCoach` | One of yours in their last season would like to stay as [coach](pages.md#the-coach) |
 | `askCottage` | One of yours in their last season would like a [cottage](land.md#what-they-bring) to stop at |
 | `askHand` | A rival whose house has retired them is in Hobb's barley, and would teach for a roof |
 | `askWork` | A [family](land.md#families) has come up the road and wants work until the season ends |

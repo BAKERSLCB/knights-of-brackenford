@@ -1,12 +1,12 @@
 // src/knights/keep/keep.ts — the keep's rooms: putting one in, pulling one down, and the rule each one changes.
 //
 // Most rooms do their work in keepSteps(), at the end of the week. Three are asked while the week goes on:
-// homeEarly() and disguised by whoever runs the competitions, and hosted() by whoever keeps the calendar.
+// homeEarly() and disguised by whoever runs the competitions, and hosted() by whoever keeps the calendar. The pages' loft is
+// asked about by whoever counts the pages' beds (src/knights/game/pages.ts).
 import { branch } from '../people/roll';
-import { makeRecruit } from '../people';
 import { STAT_LIMITS } from '../people/tuning';
 import { STAT_IDS } from '../../art/knights/roster';
-import { change, giveXp, HOUSE, hire, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
+import { change, giveXp, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
 import { COMPETITION_NUMBERS, COMPETITIONS, type CompetitionId, type Offer } from '../tourney';
 import { KEEP_WORDS as WORDS, ROOM_IDS, ROOMS, type RoomId } from './content';
 import { KEEP, ROOM_COSTS } from './tuning';
@@ -119,17 +119,6 @@ function read(keep: Keep, house: HouseState): HouseState {
   return note({ ...house, knights }, ...readers.map((k) => ({ what: 'news' as const, knightId: k.id, text: WORDS.chapter(k.name) })));
 }
 
-function takeIn(keep: Keep, house: HouseState): HouseState {
-  if (!hasRoom(keep, 'pages')) return house;
-  if (house.knights.length >= HOUSE.most) return note(house, { what: 'news', text: WORDS.noBed });
-  const dice = branch(house.seed, `page ${house.season}`);
-  let page = makeRecruit(dice.int(0, 0x7fffffff), { tier: 'prospect' });
-  while (house.knights.some((k) => k.id === page.id || k.name === page.name)) page = makeRecruit(dice.int(0, 0x7fffffff), { tier: 'prospect' });
-  const joined = hire(house, { ...page, fee: 0 });
-  // Nobody moves in with a house that owes wages.
-  return joined.ok ? note(joined.house, { what: 'news', knightId: page.id, text: WORDS.page(page.title) }) : note(house, { what: 'news', text: joined.message });
-}
-
 /** The keep's share of the week. `rode` is every competition the house finished this week. */
 export function keepSteps<G extends HasKeep>(rode: (game: G) => readonly Rode[]): WeekStep<G>[] {
   return [
@@ -139,7 +128,7 @@ export function keepSteps<G extends HasKeep>(rode: (game: G) => readonly Rode[])
     { id: 'keep-rooms', when: 'season', run: (game: G, at: Moment): G => {
       const week = rode(game), { keep } = game;
       const next = shelve({ ...game, house: soak(keep, press(keep, supper(keep, game.house, week), week)) }, week);
-      return at.lastOfSeason ? { ...next, house: takeIn(keep, read(keep, next.house)) } : next;
+      return at.lastOfSeason ? { ...next, house: read(keep, next.house) } : next;
     } },
   ];
 }

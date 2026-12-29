@@ -46,7 +46,7 @@ In six bot houses, after six seasons, between six and eight of twelve knights lo
 ## Joining it up
 
 - **Another way to leave:** write its fact with `putOnRecord(gameWithoutThem, [fact], gameWithThem)`, as `sendAway()` does. The rest follows.
-- **Teaching:** `taughtBy(knights, pupil, teacher, turn)`. Pages (#148) should use it.
+- **Teaching:** `taughtBy(knights, pupil, teacher, turn)`. [Pages](pages.md) use it on the day they can ride.
 - **Reading it:** `captainOf()`, `heroOf()` and `admirersOf()`. Don't read `hero` off the knight, because they may be Not Speaking.
 - **An answer at court that sends somebody away:** set `leaves`.
 

@@ -509,10 +509,28 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
+## After pages
+
+[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
+the best anybody will sell it and takes in nobody.
+
+| | Raises its own, before | Raises its own, with pages | Buys stars |
+|---|---|---|---|
+| First places over ten seasons | 16% | 18% | 9% |
+| First places in season ten | 25% | 28% | 9% |
+| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
+| Weeks owing wages | 5.7% | 2.6% | |
+
+- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
+- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
+- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
+- **It is probably wages.** A star asks for far more than a good knight, and the tour wants enough riders for a full side at every stop.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
 
+- **Buying stars wins half as often as raising your own.** [After pages](#after-pages) says what has been ruled out.
 - **A house that never hires is still the richest,** though it now saves 9 weeks of wages, the limit. It enters 26 competitions a season, against 39 for up to twelve knights, and costs half as much. Tired legs have narrowed it.
 - **Weak houses pay for the harder seasons.** They owe wages a little more often ([the table](#half-a-point-harder-each-season)). Nothing past
   season ten has been measured with the live rule.
