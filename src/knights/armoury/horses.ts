@@ -72,13 +72,15 @@ export interface HorseNews {
   weeks?: number;
   /** Everybody a dead horse knew. */
   knew?: readonly string[];
+  /** It was pulling a cart, and `rider` was driving. */
+  pulling?: true;
   /** Why sending a horse who died was a risk, if it was. */
   risked?: 'tired' | 'old' | 'both';
 }
 interface Happened { armoury: Armoury; news: readonly HorseNews[] }
 
 /** Out of the stable for good. Whoever last had it is free to be given another. */
-function gone(a: Armoury, t: HorseThing, turn: number, died: boolean): Armoury {
+export function loseHorse(a: Armoury, t: HorseThing, turn: number, died: boolean): Armoury {
   const { name, coat } = t.horse, wearing: Record<string, Wearing> = {};
   for (const [id, on] of Object.entries(a.wearing)) {
     const { horse, spare, ...rest } = on, left: Wearing = { ...rest, ...(horse && horse !== t.id ? { horse } : {}), ...(spare && spare.id !== t.id ? { spare } : {}) };
@@ -87,10 +89,10 @@ function gone(a: Armoury, t: HorseThing, turn: number, died: boolean): Armoury {
   return { ...a, wearing, things: a.things.filter((o) => o.id !== t.id), field: [...(a.field ?? []), { id: t.id, name, coat, turn, ...(died ? { died } : {}) }] };
 }
 /** Out to grass before its time, because you said so. */
-export function toGrass(a: Armoury, id: string, turn: number): Armoury { const t = a.things.find((o) => o.id === id); return isHorse(t) ? gone(a, t, turn, false) : a; }
+export function toGrass(a: Armoury, id: string, turn: number): Armoury { const t = a.things.find((o) => o.id === id); return isHorse(t) ? loseHorse(a, t, turn, false) : a; }
 /** This one is that knight's, up to and including the turn `until`. */
-export const promiseHorse = (a: Armoury, id: string, to: string, until: number): Armoury => { const t = a.things.find((o) => o.id === id); return isHorse(t) ? put(a, t, {}, { promised: { to, until } }) : a; };
-const put = (a: Armoury, t: HorseThing, change: Partial<Thing>, horse: Partial<HorseSelf> = {}): Armoury => ({ ...a, things: a.things.map((o) => (o.id === t.id ? { ...o, ...change, horse: { ...t.horse, ...horse } } : o)) });
+export const promiseHorse = (a: Armoury, id: string, to: string, until: number): Armoury => { const t = a.things.find((o) => o.id === id); return isHorse(t) ? putHorse(a, t, {}, { promised: { to, until } }) : a; };
+export const putHorse = (a: Armoury, t: HorseThing, change: Partial<Thing>, horse: Partial<HorseSelf> = {}): Armoury => ({ ...a, things: a.things.map((o) => (o.id === t.id ? { ...o, ...change, horse: { ...t.horse, ...horse } } : o)) });
 
 const LOUD: readonly string[] = ['quarterday', 'lists', 'grand'];
 
@@ -117,14 +119,14 @@ export function horsesAfter(start: Armoury, c: Competition, { turn, short, at, m
       const { horse } = t, about = { horse: horse.name, coat: horse.coat, rider, at }, tired = horseLegs(t) === 'tired' || horseLegs(t) === 'spent', old = inLastSeason(horse, { turn, short });
       if (dice.some((d) => d.dies < (tired ? T.dies.tired : T.dies.rested) * (old ? T.lastSeason : 1))) {
         const knew = Object.keys(horse.together ?? {}).filter((o) => knowsRider(t, o));
-        a = gone(a, t, turn, true);
+        a = loseHorse(a, t, turn, true);
         news.push({ ...about, what: 'died', knew, ...(tired || old ? { risked: tired && old ? 'both' : tired ? 'tired' : 'old' } : {}) });
         continue;
       }
       const habit = habitOf(horse), lame = dice.some((d) => d.lame < T.lame * (habit === 'careful' ? T.careful : 1));
       const together = { ...horse.together, [id]: (horse.together?.[id] ?? 0) + 1 }, now = { ...horse, together, tired: tireBy(horse.tired, tiringOf('joust') * shareOf(c.offer) + (habit === 'drums' && LOUD.includes(c.offer.competition) ? T.drums : 0)) };
       // It misses this many whole weeks, starting with the next.
-      a = put(a, t, lame ? { away: { why: 'lame', until: turn + 1 + T.lameWeeks } } : {}, now);
+      a = putHorse(a, t, lame ? { away: { why: 'lame', until: turn + 1 + T.lameWeeks } } : {}, now);
       if (lame) news.push({ ...about, what: 'lame', weeks: T.lameWeeks });
       if (knowsRider({ horse: now }, id) && !knowsRider(t, id)) news.push({ ...about, what: 'knows' });
     }
@@ -139,9 +141,9 @@ export function horsesWeek(start: Armoury, { turn, short, lastOfSeason }: Day & 
   for (const t of start.things) {
     if (!isHorse(t)) continue;
     const { horse } = t, about = { horse: horse.name, coat: horse.coat };
-    if (lastOfSeason && inLastSeason(horse, { turn, short })) { a = gone(a, t, turn, false); news.push({ ...about, what: 'retired' }); continue; }
+    if (lastOfSeason && inLastSeason(horse, { turn, short })) { a = loseHorse(a, t, turn, false); news.push({ ...about, what: 'retired' }); continue; }
     if (lastOfSeason && inLastSeason(horse, { turn: turn + 1, short })) news.push({ ...about, what: 'old' });
-    if (horse.tired && t.used !== turn) a = put(a, t, {}, { tired: habitOf(horse) === 'sleeper' ? Math.max(0, horse.tired - T.sleeperRest) : restedBy(horse.tired) });
+    if (horse.tired && t.used !== turn) a = putHorse(a, t, {}, { tired: habitOf(horse) === 'sleeper' ? Math.max(0, horse.tired - T.sleeperRest) : restedBy(horse.tired) });
   }
   return { armoury: a, news };
 }

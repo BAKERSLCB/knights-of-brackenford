@@ -87,6 +87,9 @@ export type Wearing = { readonly [S in 'horse' | 'armour' | 'shield' | 'saddle' 
 /** The one spare thing: which of the house's, or which lances. With neither, it is the old set's. */
 export interface Packed { slot: Slot; id?: string; lance?: KindOf<'lance'> }
 
+/** What one chariot takes: things by id. A horse left as null is one of the village's. Nobody lends a cart. */
+export interface Crew { cart: string; horses: readonly [string | null, string | null]; part?: string; /** A pole, an axe, a net or a big shield, for the knight behind. `OLD_SHIELD` is the one everybody has. Without one their hands are empty. */ held?: string }
+
 /** What a rival rode in the last time anybody of yours was there to see it. */
 export interface Seen { turn: number; at: string; kit: Kit }
 
@@ -102,6 +105,8 @@ export interface Armoury {
   field?: readonly FieldHorse[];
   /** The rivals' gear, by rider, as it was last seen. */
   seen?: Readonly<Record<string, Seen>>;
+  /** What the chariot last went out with, which is what it goes out with again unless somebody says otherwise. */
+  crew?: Crew;
   /** For the next thing's id. */
   next: number;
   /** The dealer's last visit that you looked at, by the turn he came, and the horses he has left. */
@@ -110,7 +115,7 @@ export interface Armoury {
 
 /** One line of what an event cost. */
 export interface Cost {
-  what: 'lances' | 'cracked' | 'split' | 'saddle' | 'dented' | 'treasure';
+  what: 'lances' | 'cracked' | 'split' | 'saddle' | 'dented' | 'treasure' | 'cart' | 'part' | 'held';
   /** The rider it happened to. */
   rider: string;
   /** What it happened to, by name: "Fine curved shield", "Oak lances". */
@@ -120,8 +125,10 @@ export interface Cost {
   crowns: number;
   /** Paid there and then, as lances are. The rest is for the smith. */
   paid?: true;
-  /** For a split shield: whether that was the end of it. */
+  /** For a split shield, or a wrecked cart and what was bolted to it: whether that was the end of it. */
   lost?: true;
+  /** For those last two, when it can be mended but comes back a step worse. */
+  dropped?: true;
 }
 /** What an event cost, worked out once as it finishes and kept with its result. */
 export type Bill = readonly Cost[];
