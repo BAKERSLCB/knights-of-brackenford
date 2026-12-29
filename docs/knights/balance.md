@@ -528,6 +528,26 @@ The first column is 32 houses and the second is 12, so read the second as "far t
   worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
 - **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
 
+### The deal tent
+
+[Deals](deals.md), 29 December 2026, with claims on land in the game. 96 houses for ten seasons in the first two columns and 24 in the last two, which were measured before claims.
+
+| | Never deals | Deals when it is worth it | Trades every time | Tempts every time | Target |
+|---|---|---|---|---|---|
+| Season titles in season ten | 17% | 16% | 17% | 21% | 25% to 35% |
+| First places in season ten | 18% | 18% | | | 15% to 20% |
+| Points a season | 93 | 92 | 90 | | |
+| Rides on Tired legs in season ten | 34% | 35% | | | 20% to 35% |
+| Weeks owing wages | 2.3% | 0.2% | | 10.1% | 0% to 2% |
+| Crowns in season ten | 2,287 | 2,409 | 2,503 | 1,874 | |
+| Average loyalty in season ten | 77 | 80 | | 49 | |
+
+- **Nobody gets rich in the tent.** A house that trades at every chance ends with about as much as one that never does.
+- **It pays the wages.** Selling one spare knight is what a poor house does instead of owing, and that is where the difference in weeks owing comes from.
+- **Going after other people's riders costs you your own.** A house that does it every time ends with loyalty at 49, and owes wages one week in ten.
+- **A deal is struck on 5% of evenings.** The bots only sell somebody outside their best seven, or when they can't pay. Selling out of the best five made them worse.
+- **Titles are below the target in both columns.** They were 27% before land could be claimed. That is for the balance of the whole season, and not for the tent.
+
 ## Claims on land
 
 [Claims](land.md#claims), 29 December 2026. 64 houses for ten seasons. "Never claims" is a sensible house that leaves everybody's land alone. "Sensible" claims when it has a
