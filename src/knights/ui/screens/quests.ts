@@ -212,10 +212,10 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   /** What they brought home for the armoury this time, if it is still there. */
   const foundOn = (game: Game, n: Homecoming): Thing | undefined => (n.success ? n.reward.flatMap((r) => (r.kind === 'gear' ? theFind(game.armoury, r.gear.find) ?? [] : [])).find((t) => t.found?.by === n.party[0]?.id && turnOf(game.house) - t.found!.turn <= 1) : undefined);
   function returned(game: Game, n: Homecoming): HTMLElement[] {
-    const names = nameList(n.party.map((k) => k.name)), still = n.party.filter((k) => whereabouts(game.house, k.id).at === 'hurt');
+    const names = nameList(n.party.map((k) => k.name)), still = n.party.flatMap(({ id, name }) => { const w = whereabouts(game.house, id); return w.at === 'hurt' ? [{ name, weeks: w.weeks }] : []; });
     return [heading(n.questId), el('div', { class: 'qs-tale' }, postcard(game, n.questId, n.success ? 'won' : 'lost', n.party), el('div', {},
       el('h2', { text: n.success ? `${names} did it` : `${names} came home hurt` }), el('p', { text: n.story }),
-      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r, r.kind === 'gear' && !foundOn(game, n) ? alreadyHas(game, r.gear) : null)))) : [el('li', {}, toned('bad', still.length ? hurtWords(still.map((k) => ({ name: k.name, weeks: afterBaths(game.keep, k.hurtWeeks ?? n.hurtWeeks) }))) : 'Hurt, and mended since')), el('li', { text: 'Nothing to show for it' })])),
+      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r, r.kind === 'gear' && !foundOn(game, n) ? alreadyHas(game, r.gear) : null)))) : [el('li', {}, toned('bad', still.length ? hurtWords(still) : 'Hurt, and mended since')), el('li', { text: 'Nothing to show for it' })])),
       ...(n.more ? [el('p', { class: 'qs-more', text: 'You haven\'t heard the last of this.' })] : [])))];
   }
 

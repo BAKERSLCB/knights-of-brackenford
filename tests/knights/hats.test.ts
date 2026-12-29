@@ -64,6 +64,15 @@ describe('winning it back', () => {
     expect(hatsAfter(lost, offer(2), 0, cael, ann, true, houseOf)).toMatchObject({ rack: { taken: [] }, news: [{ kind: 'home', owner: 'torra' }] });
     expect(hatsAfter(lost, offer(2), 0, cael, ann, false, houseOf).rack).toBe(lost);
   });
+  it('says what goes back as well as what comes home, when each is in the other house’s hat', () => {
+    const both = [...won.taken, { owner: cael.id, by: bob.id, hat: cael.hat! }];
+    for (const taken of [both, [...both].reverse()]) {
+      const rack: HatRack = { taken, dared: null };
+      expect(hatsBefore(rack, newLedger(), offer(2), 0, torra, bob, houseOf)).toMatchObject({ kind: 'yours', win: cael.hat, lose: ann.hat });
+      expect(hatsAfter(rack, offer(2), 0, torra, bob, false, houseOf).news).toMatchObject([{ kind: 'returned', hat: ann.hat }]);
+      expect(hatsAfter(rack, offer(2), 0, torra, bob, true, houseOf).news).toMatchObject([{ kind: 'home', hat: cael.hat }]);
+    }
+  });
   it('forgets the hats of a knight who has left', () => {
     expect(onlyFor(won, ['torra'])).toBe(won); expect(onlyFor(won, ['cael']).taken).toEqual([]); expect(onlyFor(lost, ['cael']).taken).toEqual([]);
   });
