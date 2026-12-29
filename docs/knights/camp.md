@@ -21,6 +21,7 @@ Nobody who was late, sent one jouster or stayed at home. It is gone once the fir
 |---|---|---|
 | Dine with the host | They like you more (+1), and you hear one thing about tomorrow | 25%: whoever you took is 8 more tired |
 | Lay your own table | Needs supper on the wagon. One house likes you a lot more (+2) | The same, for one of theirs as well |
+| Watch a rival practise | You pick a house and whom it is sending to one of the events. A jouster: everything they will wear, how their house rides, and tells that are true 33 times in 100 more often against yours. A side: how it will line up for the melee or the castle | 10%: they saw you, and one thing you are shown is wrong |
 | Sit with your own | Two who aren't speaking make it up 60% of the time. Or somebody under twenty has 4 more Piety until the stage is over | 10%: the quarrel starts its weeks again |
 | See to the horses | Every horse there rests by 15, and none of yours goes lame between two jousts | |
 | An early night | Nothing | |
@@ -28,6 +29,9 @@ Nobody who was late, sent one jouster or stayed at home. It is gone once the fir
 - **The page says all of it first,** both ways. `doesText()` writes that from the same numbers the rules use, so a new row can't forget to.
 - **What you hear is true.** It is the host's secret event if there is one, or one thing the best jouster of another house will really bring. Getting
   ready then shows that piece as certain, and the squire dresses your rider for it.
+- **If they saw you, nobody says so until the event is over.** The odds use what you were shown, so they are wrong too. Then this week's page tells you which thing was for
+  your benefit. What was seen is `hint` on the evening, and ends with the stage: `putRightKit()`, `ordersSeen()` and `hadText()` in `src/knights/game/camp.ts` read it.
+- **Nobody can be watched for a secret event,** or for one where there is nothing to see. A new event with sides or carts joins in through `toWatch()` and `ordersSeen()`.
 - **Lady Marrowfat lays you a place.** Do anything else at her stage and she likes you less (−2).
 - **At your own stage** dining is "Who sits beside you?", and you choose the house.
 - **At the Grand Tourney** there is no host, so nobody to dine with.

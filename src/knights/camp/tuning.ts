@@ -14,6 +14,8 @@ export const CAMP = {
   sore: { chance: 0.25, tires: 8 },
   /** Two who aren't speaking: the chance they make it up, and the chance it gets worse. */
   quarrel: { mends: 0.6, worse: 0.1 },
+  /** The chance that whoever you are watching has seen you. What it is worth in a joust is `watched` in TENT_TUNING, src/knights/tourney/tuning.ts. */
+  seen: 0.1,
   /** Anybody younger than this can be nervous. Somebody sitting with them is worth this much Piety for the day. */
   nervous: { under: 20, piety: 4 },
   /** What an evening's care takes off a horse. A week in the stable takes 25. */

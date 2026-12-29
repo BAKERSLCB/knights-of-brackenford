@@ -14,10 +14,11 @@ import type { Figure } from '../roster';
 
 export { LOOP };
 /** What your lot are doing: nothing yet, or one of the things there is to do. */
-export const CAMP_SCENE_IDS = ['now', 'dine', 'table', 'own', 'horses', 'early'] as const;
+export const CAMP_SCENE_IDS = ['now', 'dine', 'table', 'watch', 'own', 'horses', 'early'] as const;
 export type CampSceneId = (typeof CAMP_SCENE_IDS)[number];
-export interface CampCast { who: readonly Figure[]; house: HouseId; /** The other seven, the host first. */ others: readonly HouseId[]; /** Whoever is at your fire, or whose table it is. */ them?: HouseId | undefined }
+export interface CampCast { who: readonly Figure[]; house: HouseId; /** The other seven, the host first. */ others: readonly HouseId[]; /** Whoever is at your fire, or whose table it is. */ them?: HouseId | undefined; /** Whoever is being watched. */ foe?: Figure }
 
+const LEAF: Ramp = [0x14301f, 0x1f4a2a, 0x2f6a35, 0x4a8a42, 0x74ad56];
 const FIRE: Ramp = [0xd8432b, 0xf07a2c, 0xffb03a, 0xffdc6a, 0xfffbd8];
 const turn = (ms: number, n = 1): number => ((ms * n) / LOOP) % 1;
 const wave = (ms: number, n = 1, off = 0): number => Math.sin((turn(ms, n) + off) * Math.PI * 2);
@@ -38,9 +39,9 @@ function board(b: Brush, x: number, y: number, c: Livery): void {
 }
 /** Where the tents go, the host's first, and how big. The near ones are at the sides, so that your lot have the middle. */
 const PITCHES: readonly (readonly [number, number, number])[] = [[128, 100, 1.06], [84, 98, 0.8], [172, 98, 0.8], [46, 104, 0.92], [212, 104, 0.92], [14, 114, 1.08], [244, 114, 1.08]];
-const POSES: Readonly<Record<CampSceneId, readonly PoseId[]>> = { now: ['stand', 'point', 'stand', 'stand'], dine: ['cheer', 'sit', 'stand', 'sit'], table: ['cheer', 'stand', 'sit', 'cheer'], own: ['sit', 'sit', 'sit', 'stand'], horses: ['bow', 'stand', 'stand', 'bow'], early: [] };
+const POSES: Readonly<Record<CampSceneId, readonly PoseId[]>> = { now: ['stand', 'point', 'stand', 'stand'], dine: ['cheer', 'sit', 'stand', 'sit'], table: ['cheer', 'stand', 'sit', 'cheer'], watch: ['bow', 'point', 'bow', 'bow'], own: ['sit', 'sit', 'sit', 'stand'], horses: ['bow', 'stand', 'stand', 'bow'], early: [] };
 
-function paint(s: Stage, scene: CampSceneId, { who, house, others, them }: CampCast): void {
+function paint(s: Stage, scene: CampSceneId, { who, house, others, them, foe }: CampCast): void {
   const yours = livery(house), guest = them && them !== house ? livery(them) : null, fire = { x: 162, y: 138 };
   country(s, 'dusk', 4); tree(s, 240, 98, false, 0.7); tree(s, 20, 98, true, 0.7);
   for (let y = 108; y < 160; y++) for (let x = 0; x < 256; x++) if ((x * 7 + y * 13) % 37 !== 0) s.out.set(x, y, y > 150 ? 0x47505a : 0x5a6250);
@@ -51,7 +52,8 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them }: CampC
   if (scene === 'horses') { horse(s, 214, 150, 'bay', 0, true); horse(s, 92, 146, 'grey', 0); }
   const supper = scene === 'dine' || scene === 'table';
   if (supper) s.shadow(212, 154, 38);
-  if (scene !== 'early') enter(s, { who, house, c: yours, ending: 'away' }, [[116, 154], [84, 150], [60, 156], [184, 157]].map(([x, y], i) => ({ x: x!, y: y!, pose: POSES[scene][i]!, bare: true })));
+  if (scene === 'watch' && foe && them) enter(s, { who: [foe], house: them, c: livery(them), ending: 'away' }, [{ x: 206, y: 150, pose: 'swing', flip: true }]);
+  if (scene !== 'early') enter(s, { who, house, c: yours, ending: 'away' }, [[116, 154], [84, 150], [60, 156], scene === 'watch' ? [34, 152] : [184, 157]].map(([x, y], i) => ({ x: x!, y: y!, pose: POSES[scene][i]!, bare: true })));
   s.action((ms) => {
     const { b } = s, low = scene === 'early' ? 0.5 : 1;
     for (const a of [-1, 1]) b.limb(WOOD, [fire.x - 9 * a, fire.y + 1], [fire.x + 8 * a, fire.y - 3], 2.4); b.stamp();
@@ -64,6 +66,8 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them }: CampC
     if (guest && supper) s.put(222, 150, true, (k) => { folk(k, { gown: guest.cloth[2], hat: 'plumed', hatColour: guest.cloth[1], face: 'happy', arms: turn(ms, 2) < 0.5 ? 'up' : 'out' }); k.ball(GOLD, HAND.up[0], HAND.up[1] - 3, 3, 3.4); k.stamp(); });
     if (supper) board(b, 212, 154, scene === 'dine' && guest ? guest : yours);
     if (supper) for (const [x, y, o] of [[176, 78, 0], [204, 66, 0.5]] as const) note(s, x + wave(ms, 1, o) * 3, y + wave(ms, 2, o) * 3);
+    // The hedge, which has just sneezed.
+    if (scene === 'watch') { const a = turn(ms) > 0.5 && turn(ms) < 0.62 ? 2 : 0; for (let x = 18; x < 150; x += 12) { b.ball(LEAF, x, 153 - a + (x % 5), 9, 8); b.stamp(); } if (a) for (const dx of [-6, 0, 7]) s.oval(LEAF[3], 118 + dx, 134 - Math.abs(dx), 1, 1, 1); }
     if (scene === 'own') heart(s, 100, 84 + wave(ms) * 3);
     if (scene === 'early') for (let i = 0; i < 3; i++) { const t = (turn(ms) + i / 3) % 1, x = 44 + t * 14, y = 104 - t * 30, z = 3 + t * 3; b.line(CREAM[3], x, y, x + z, y, x, y + z, x + z, y + z); b.stamp(null); }
   });
@@ -71,6 +75,6 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them }: CampC
 export const campFilm = (scene: CampSceneId, cast: CampCast): Film => filmOf((s) => paint(s, scene, cast));
 const SAYS: Readonly<Record<CampSceneId, string>> = {
   now: '{party} by a fire at night, with eight houses’ tents all round it.', dine: '{party} at a long table by the fire, being told something.', table: '{party} giving somebody else supper by the fire.',
-  own: '{party} sitting quietly round a fire.', horses: '{party} seeing to the horses by firelight.', early: 'Eight houses’ tents in the dark, with the fire burning low. Somebody is snoring.',
+  watch: '{party} behind a hedge, watching somebody from another house practise by firelight.', own: '{party} sitting quietly round a fire.', horses: '{party} seeing to the horses by firelight.', early: 'Eight houses’ tents in the dark, with the fire burning low. Somebody is snoring.',
 };
 export const campAlt = (scene: CampSceneId, party: string): string => SAYS[scene].split('{party}').join(party);

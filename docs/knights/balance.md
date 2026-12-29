@@ -524,6 +524,8 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 
 - **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
 - **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
+- **Watching a rival is worth 6 jousts in 100** against the rider you watched (27% won, was 21%, in 134,400 jousts against the best rider there). Knowing what they wear is
+  worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
 - **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
 
 ## Still out of line

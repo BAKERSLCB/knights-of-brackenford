@@ -3,7 +3,7 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
 import { atHome, whereabouts } from '../../house';
 import { NEIGHBOURS } from '../../neighbours';
@@ -106,7 +106,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
     // Whoever left something at home has locals standing in for it.
     const kit = kitFor(next), left = kit && kit !== 'joust' ? camps(game).filter((c) => !c.yours && !c.host && stop.host && !c.cargo.includes(kit)).map((c) => HOUSES[c.house].name) : [];
-    const notes = [...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
+    const notes = [hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
       body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
@@ -119,13 +119,13 @@ export function open(desk: Desk<Game>): OpenScreen {
   function after(game: Game, stop: Stop): void {
     const result = game.stages.results.find((r) => r.id === stop.id)!, table = tableAt(game, result), at = table.findIndex((r) => r.house === game.house.colours), { points } = table[at]!, place = placeName(game, stop), best = HOUSES[table[0]!.house].name;
     const takings = game.hosting.booked?.week === stop.week && stop.host === game.house.colours, past = game.stages.past[game.stages.past.length - 1], ended = !stop.host && past?.season === game.house.season ? past.table : null, champion = ended?.[0];
-    const watched = game.stages.trip?.home, found = watched?.done;
+    const watched = game.stages.trip?.home, found = watched?.done, had = hadText(game);
     const said = at === 0 ? SAY.won(place, points) : game.stages.trip?.how === 'home' ? SAY.missed(place, best) : SAY.took(place, best, ordinal(at + 1), points);
     node.replaceChildren(screen({
       title: place, status: purse(),
       body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
         ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : [])),
-      ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
+      ...(had ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('p', { text: had }))] : []), ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
       el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game)))],
       right: [takings ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
     }));

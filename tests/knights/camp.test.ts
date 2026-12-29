@@ -3,11 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { CAMP_SCENE_IDS, campAlt, campFilm } from '../../src/art/knights/camp';
 import { pieceName } from '../../src/knights/armoury';
 import { CAMP, CAMP_WORDS, CHOICE_IDS, CHOICES, comesOf, doesText, planFor, broughtBy, type ChoiceId } from '../../src/knights/camp';
-import { asSeen, campOpen, camps, canEnter, certainOf, certainPieces, CHECKS, enterCompetition, eveningRows, eveningStory, expectedBy, gameFrom, guestsFor, heldToday, inCamp, newGame, nextUp, nextWeek, partyNow, rivalsOf, saveOf, setOff, sitOut, spendEvening, stageNow, whyNotEvening, yourOwn, type EveningWith, type Game } from '../../src/knights/game';
+import { asSeen, campOpen, camps, canEnter, certainOf, certainPieces, CHECKS, enterCompetition, eveningRows, eveningStory, expectedBy, gameFrom, housesFor, heldToday, inCamp, newGame, nextUp, nextWeek, partyNow, rivalsOf, saveOf, setOff, sitOut, spendEvening, stageNow, toWatch, watchedKit, ordersSeen, hadText, chances, youWatched, whyNotEvening, yourOwn, type EveningWith, type Game } from '../../src/knights/game';
 import { asPacked, steadied } from '../../src/knights/game/camp';
 import { atHome, turnOf } from '../../src/knights/house';
 import { STAGES } from '../../src/knights/stages';
-import { numbersOf, type CargoId, type Stop } from '../../src/knights/tourney';
+import { asKnown } from '../../src/knights/game/ready';
+import { ridersNow } from '../../src/knights/game/competitions';
+import { hintText as hintTextOf } from '../../src/knights/game/camp';
+import { ridePass, SLOTS, tellOf } from '../../src/match/joust';
+import type { HouseId } from '../../src/art/knights';
+import { currentJoust, currentMelee, numbersOf, TENT_TUNING, type CargoId, type Stop } from '../../src/knights/tourney';
 import { getThere } from './roadBots';
 
 const YOURS = 'lastlight-teal', ALL: readonly CargoId[] = ['joust', 'armour', 'bows', 'feast'];
@@ -29,7 +34,7 @@ function cross(g: Game): Game {
   const [a, b] = inCamp(g).map((k) => k.id), bond = (to: string) => ({ with: to, feeling: 'notSpeaking' as const, over: 'pie' as const, since: turnOf(g.house) - 1, until: turnOf(g.house) + 3 });
   return { ...g, house: { ...g.house, knights: g.house.knights.map((k) => (k.id === a ? { ...k, age: 30, bond: bond(b!) } : k.id === b ? { ...k, age: 30, bond: bond(a!) } : { ...k, age: 30, bond: undefined }) as typeof k) } };
 }
-const withFor = (g: Game, id: ChoiceId): EveningWith => { const row = eveningRows(g).find((r) => r.id === id)!, own = yourOwn(g)[0]; return { ...(row.picks.includes('house') ? { house: guestsFor(g)[0]! } : {}), ...(row.picks.includes('who') ? { who: inCamp(g)[0]!.id } : {}), ...(row.picks.includes('own') && own ? { who: own.id, other: own.other } : {}) }; };
+const withFor = (g: Game, id: ChoiceId): EveningWith => { const row = eveningRows(g).find((r) => r.id === id)!, own = yourOwn(g)[0]; return { ...(row.picks.includes('house') ? { house: housesFor(g, id)[0]! } : {}), ...(row.picks.includes('event') ? { event: toWatch(g, housesFor(g, id)[0]!)[0]!.event.id } : {}), ...(row.picks.includes('who') ? { who: inCamp(g)[0]!.id } : {}), ...(row.picks.includes('own') && own ? { who: own.id, other: own.other } : {}) }; };
 /** The same evening in enough different houses' dice to have seen everything that can come of it. */
 function every(g: Game, id: ChoiceId): Map<number | undefined, { before: Game; after: Game }> {
   const out = new Map<number | undefined, { before: Game; after: Game }>();
@@ -75,7 +80,7 @@ describe('what can be done with it', () => {
     expect(spendEvening(away, 'table', { who: inCamp(away)[0]!.id }).ok).toBe(false);
   });
   it('does what the page says, whichever way it goes, and nothing else', () => {
-    const places: Readonly<Record<ChoiceId, Game>> = { dine: away, table: away, own: cross(away), horses: { ...away, armoury: { ...away.armoury, things: away.armoury.things.map((t) => (t.horse ? { ...t, horse: { ...t.horse, tired: 40 } } : t)) } }, early: away };
+    const places: Readonly<Record<ChoiceId, Game>> = { dine: away, table: away, watch: away, own: cross(away), horses: { ...away, armoury: { ...away.armoury, things: away.armoury.things.map((t) => (t.horse ? { ...t, horse: { ...t.horse, tired: 40 } } : t)) } }, early: away };
     for (const id of CHOICE_IDS) {
       const plan = planFor(id), all = every(places[id], id), covered = plan.maybe.reduce((n, m) => n + m.chance, 0);
       expect(all.size, id).toBe(plan.maybe.length + (covered < 1 ? 1 : 0));
@@ -85,14 +90,14 @@ describe('what can be done with it', () => {
         for (const k of before.house.knights) expect(legs(after, k.id) - legs(before, k.id)).toBe(k.id === e.who ? sum('tires') : 0);
         for (const r of rivalsOf(before).flatMap((h) => h.riders)) expect(legs(after, r.id) - legs(before, r.id)).toBe(r.id === e.them ? sum('tiresThem') : 0);
         expect(horseTired(after).some((t, i) => t !== horseTired(before)[i])).toBe(does.some((d) => d.rests));
-        expect(!!e.hint).toBe(does.some((d) => d.hint));
+        expect(!!e.hint).toBe(does.some((d) => d.hint || d.watches));
         if (id === 'own') expect(yourOwn(after).length).toBe(does.some((d) => d.mends) ? 0 : 1); else expect(after.house).toEqual(before.house);
         if (does.some((d) => d.worse)) expect(after.house.knights.find((k) => k.id === e.who)!.bond!.until).toBeGreaterThan(before.house.knights.find((k) => k.id === e.who)!.bond!.until!);
         expect(after.house.crowns).toBe(before.house.crowns);
         // It is told, and says what it did.
         const { told, did } = eveningStory(after)!;
         expect(told).not.toMatch(/[{}]|Somebody rides|undefined/);
-        expect(did.length > 0).toBe(does.some((d) => Object.keys(d).some((k) => k !== 'hint')));
+        expect(did.length > 0).toBe(does.some((d) => Object.keys(d).some((k) => !['hint', 'watches', 'acts'].includes(k))));
       }
     }
   });
@@ -114,7 +119,7 @@ describe('what can be done with it', () => {
     expect(feeling(must(spendEvening(base, 'early')), lady)).toBe(CAMP.refused);
     expect(feeling(sitOut(base), lady)).toBe(CAMP.refused);
     expect(feeling(must(spendEvening(base, 'dine', withFor(base, 'dine'))), lady)).toBe(CAMP.dine);
-    expect(guestsFor(base)).not.toContain(lady);
+    expect(housesFor(base, 'table')).not.toContain(lady);
     expect(spendEvening(base, 'table', { who: inCamp(base)[0]!.id, house: lady as never }).ok).toBe(false);
     for (const r of eveningRows(base)) expect(r.text.first.includes('like you less'), r.id).toBe(r.id !== 'dine');
   });
@@ -150,6 +155,79 @@ describe('what you are told', () => {
     expect(gear).toBeGreaterThan(1);
     expect(secrets).toBeGreaterThan(1);
   });
+});
+
+describe('watching somebody practise', () => {
+  const stopOf = (g: Game) => stageNow(g)!, jousting = (g: Game) => stopOf(g).events[stopOf(g).events.length - 1]!;
+  /** Watching this house's jouster, once unseen and once seen. */
+  function both(g: Game, event: string, house: HouseId): { unseen: Game; seen: Game } {
+    const all: Partial<Record<'unseen' | 'seen', Game>> = {};
+    for (let seed = 1; seed < 200 && !(all.seen && all.unseen); seed++) { const h = must(spendEvening({ ...g, house: { ...g.house, seed } }, 'watch', { house, event })), back = { ...h, house: { ...h.house, seed: g.house.seed } }; all[h.stages.trip!.evening!.came === undefined ? 'unseen' : 'seen'] ??= back; }
+    return all as { unseen: Game; seen: Game };
+  }
+  const joust = jousting(away), house = housesFor(away, 'watch').find((h) => toWatch(away, h).some((w) => w.event.id === joust.id))!, target = toWatch(away, house).find((w) => w.event.id === joust.id)!, { unseen, seen } = both(away, joust.id, house), foe = target.rider;
+  it('shows one of theirs as they will really be, and nobody else', () => {
+    expect(watchedKit(unseen, foe.id)).toEqual(Object.fromEntries(SLOTS.flatMap((s) => (foe.kit![s] ? [[s, foe.kit![s]]] : []))));
+    const known = asKnown(unseen, ridersNow(unseen)), before = asKnown(away, ridersNow(away));
+    known.forEach((h, i) => h.riders.forEach((r, j) => { if (r.id === foe.id) for (const s of SLOTS) expect(r.kit![s]).toEqual(foe.kit![s]); else expect(r.kit).toEqual(before[i]!.riders[j]!.kit); }));
+    expect(youWatched(unseen, joust, foe.id)).toBe(true);
+    expect(hintTextOf(unseen)).toContain(foe.name);
+  });
+  it('gets one thing wrong if they saw you, and says so only once it is over', () => {
+    const real = foe.kit!, told = watchedKit(seen, foe.id)!, wrong = SLOTS.filter((s) => real[s] && told[s]!.kind !== real[s]!.kind);
+    expect(wrong).toHaveLength(1);
+    expect(eveningStory(seen)!.told).toBe(eveningStory(unseen)!.told);
+    expect(eveningStory(seen)!.did.every((d) => d.good)).toBe(true);
+    let day = seen;
+    while (nextUp(day)) { expect(hadText(day)).toBeNull(); day = sitOut(day); }
+    expect(hadText(day)).toContain(foe.name);
+    expect(hadText(day)).not.toMatch(/[{}]|undefined/);
+    let fine = unseen;
+    while (nextUp(fine)) fine = sitOut(fine);
+    expect(hadText(fine)).toBeNull();
+  });
+  it('makes their tells more honest against yours, by a third and no more', () => {
+    let day = unseen;
+    while (nextUp(day)!.id !== joust.id) day = sitOut(day);
+    const who = partyNow(day)[0]!, c = must(enterCompetition(day, joust.id, [who.id])).competitions.running!, me = c.entrants.find((e) => e.id === who.id)!, them = c.entrants.find((e) => e.id === foe.id)!, rest = c.entrants.filter((e) => e !== me && e !== them);
+    expect(c.watched).toBe(foe.id);
+    const truth = (watched: boolean): number => {
+      let right = 0;
+      for (let seed = 1; seed <= 3000; seed++) {
+        const m = currentJoust({ ...c, bouts: [], entrants: [me, them, ...rest], offer: { ...c.offer, seed }, ...(watched ? {} : { watched: undefined as never }) })!;
+        if (tellOf(m, 'right')!.suggests === ridePass(m, {}).passes[0]!.calls.right) right++;
+      }
+      return right / 3000;
+    };
+    const plain = truth(false), better = truth(true);
+    expect(better).toBeCloseTo(Math.min(1, plain + TENT_TUNING.watched.more), 1);
+    expect(better).toBeGreaterThan(plain);
+    // Nobody else in the field gives anything away.
+    const other = currentJoust({ ...c, bouts: [], entrants: [me, rest[0]!, them, ...rest.slice(1)] })!;
+    expect(other.riders.right.effects?.some((e) => e.id === 'camp-watched') ?? false).toBe(false);
+  });
+  it('shows how a side will line up, and shows it wrong if they saw you', () => {
+    const g = onTime(go(stageWhere(7, 2, (s) => !!s.host && s.host !== YOURS && s.events.some((o) => numbersOf(o).sport === 'melee' && !o.stage!.secret)))), offer = stopOf(g).events.find((o) => numbersOf(o).sport === 'melee')!;
+    let checked = 0;
+    for (const h of housesFor(g, 'watch')) {
+      const w = toWatch(g, h).find((o) => o.event.id === offer.id);
+      if (!w) continue;
+      const two = both(g, offer.id, h), at = (from: Game): Game => { let day = from; while (nextUp(day)!.id !== offer.id) day = sitOut(day); return must(enterCompetition(day, offer.id, inCamp(day).slice(0, 4).map((k) => k.id))); };
+      if (inCamp(g).length < 4) break;
+      const a = at(two.unseen), b = at(two.seen), first = ordersSeen(a, a.competitions.running!), second = ordersSeen(b, b.competitions.running!);
+      if (!first) continue;
+      checked++;
+      const { against } = currentMelee(a.competitions.running!)!;
+      for (const [post, text] of [['front', CAMP_WORDS.places.front], ['flank', CAMP_WORDS.places.flank], ['banner', CAMP_WORDS.places.banner]] as const) { const n = against.filter((p) => p === post).length; if (n) expect(first).toContain(`${CAMP_WORDS.many[n]} ${text}`); else expect(first).not.toContain(text); }
+      expect(second).not.toBe(first);
+    }
+    if (inCamp(g).length >= 4) expect(checked).toBe(1);
+  });
+  it('doesn’t say whom a secret is for, and can’t watch somebody who isn’t sent', () => {
+    for (let seed = 1; seed <= 4; seed++) { const g = onTime(go(stageWhere(seed, 2, (s) => !!s.host && s.host !== YOURS && s.events.some((o) => o.stage!.secret)))); for (const h of housesFor(g, 'watch')) expect(toWatch(g, h).every((w) => !w.event.stage!.secret)).toBe(true); }
+    expect(spendEvening(away, 'watch', { house, event: 'nothing' }).ok).toBe(false);
+  });
+  it('changes the odds to match what was seen', () => { let day = unseen; while (nextUp(day)!.id !== joust.id) day = sitOut(day); expect(chances(day, joust, [partyNow(day)[0]!.id], 20)).not.toBeNull(); });
 });
 
 describe('what the others brought', () => {

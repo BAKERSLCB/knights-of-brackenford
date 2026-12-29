@@ -21,7 +21,7 @@ export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost,
 export * from './game';
 export { eventsToHold, holdTourney, sendInvitations, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
-export { campOpen, camps, certainOf, certainPieces, eveningRows, guestsFor, eveningStory, expectedBy, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
+export { campOpen, camps, certainOf, certainPieces, habitSeen, hadText, ordersSeen, toWatch, watchedKit, youWatched, type Watchable, eveningRows, housesFor, eveningStory, expectedBy, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
 export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';

@@ -43,6 +43,8 @@ export function whatOf(d: Does, { house = SAY.does.them, horses, safe }: Names =
   if (d.mends) out.push(does.mends);
   if (d.worse) out.push(does.worse(BONDS.weeks.notSpeaking));
   if (d.piety) out.push(does.piety(d.piety));
+  if (d.watches) out.push(does.watches);
+  if (d.acts) out.push(does.acts);
   if (d.rests && horses) out.push(does.rests(horses));
   if (d.sound && !safe) out.push(does.sound);
   return out.join(' ');
@@ -52,7 +54,7 @@ export interface PlanText { /** What happens whatever comes of it. */ first: str
 /** All of it, before you choose. */
 export function doesText({ always, maybe }: Plan, names: Names = {}): PlanText {
   const { does } = SAY, rest = 1 - maybe.reduce((n, m) => n + m.chance, 0), first = whatOf(always, names);
-  return { first: first || (maybe.length ? '' : does.nothing), maybe: [...maybe.map((m) => ({ good: !(m.does.tires || m.does.worse), text: `${does.chance(share(m.chance))} ${lower(whatOf(m.does, names))}` })), ...(!first && maybe.length ? [{ good: true, text: does.else(share(rest)) }] : [])] };
+  return { first: first || (maybe.length ? '' : does.nothing), maybe: [...maybe.map((m) => ({ good: !(m.does.tires || m.does.worse || m.does.acts), text: `${does.chance(share(m.chance))} ${lower(whatOf(m.does, names))}` })), ...(!first && maybe.length ? [{ good: true, text: does.else(share(rest)) }] : [])] };
 }
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 

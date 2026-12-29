@@ -57,11 +57,11 @@ export function whyNotStage(game: Pick<Game, 'stages'>, offer: Offer): string | 
 export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house' | 'keep'>, offer: Offer, id: string): string | null => (offer.stage && doneToday(game, id) >= TOUR.most + (hasRoom(game.keep, 'costumes') ? 1 : 0) ? SAY.no.twice(knightIn(game.house, id)?.name ?? '') : null);
 
 /** What the wagon means for an event, to go on the competition. Nothing, at your own place. */
-export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): { camp?: readonly CargoId[] } => {
-  const { trip } = game.stages;
-  if (!trip || trip.how === 'host' || !(offer.stage || offer.road)) return {};
+export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): Pick<Competition, 'camp' | 'watched'> => {
+  const { trip } = game.stages, hint = trip?.evening?.hint, seen = hint?.what === 'watched' && hint.event === offer.id ? { watched: hint.rider } : {};
+  if (!trip || trip.how === 'host' || !(offer.stage || offer.road)) return seen;
   // Everybody on a bridge is on it until they fall off it, so nobody's horse goes lame between two jousts. Nor does one that somebody saw to last night.
-  return { camp: (offer.road || trip.evening?.did === 'horses') && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo };
+  return { camp: (offer.road || trip.evening?.did === 'horses') && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo, ...seen };
 };
 
 /** The eight houses, yours first. */

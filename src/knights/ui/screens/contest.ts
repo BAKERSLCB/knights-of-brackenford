@@ -4,7 +4,7 @@ import { HOUSES } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, doJob, finish, isOver, leaveThemToIt, nextJoust, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { openContest } from '../../contest/screen';
 import { knightIn, weeksHurt } from '../../house';
 import { billTotal, costText, DEATH, dueNow, horseText, WHY, type Bill, type HorseNews } from '../../armoury';
@@ -42,6 +42,8 @@ export interface Floor {
   competition(): Competition;
   /** Anyone in it, with all it takes to draw them. */
   rider(id: string): Rider;
+  /** How the others will line up, if you watched them last night. */
+  orders?: string | undefined;
   /** Make your call and save it. Null if it could not be saved: then nothing has happened, so ask again. */
   call(call: string): LiveBout | null;
   /** The speed button remembers its setting from one contest to the next. */
@@ -74,18 +76,18 @@ const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, 
     endings: [{ label: 'Carry on', act: after }],
   });
 };
-const melee: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after }) => {
+const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openMelee(host, {
-    muster: currentMelee(c)!, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'melee' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
 };
-const castle: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after }) => {
+const castle: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openSiege(host, {
-    storm: currentStorm(c)!, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'castle' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -135,7 +137,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const opener = OPENERS[sportFor(c.offer.competition)];
     if (!opener) throw new Error(`No screen for ${c.offer.competition}`);
     node.replaceChildren();
-    playing = opener({ host: node, competition: running, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
+    playing = opener({ host: node, competition: running, orders: ordersSeen(desk.game(), c) ?? undefined, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
   }
 
   /** Between jousts there is time for one job. The first of the day has no tent, so it goes straight to the lists. */

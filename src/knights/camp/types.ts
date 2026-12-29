@@ -1,6 +1,6 @@
 // src/knights/camp/types.ts — the shapes an evening in camp works in. Plain data, so a save can hold it.
 import type { HouseId } from '../../art/knights/palette';
-import type { Slot } from '../../match/joust';
+import type { Piece, Slot } from '../../match/joust';
 import type { CompetitionId } from '../tourney';
 import type { ChoiceId } from './content';
 
@@ -20,6 +20,10 @@ export interface Does {
   piety?: number;
   /** What it takes off every horse that came. */
   rests?: number;
+  /** You see what one rival will bring, and they give more away. Or how their side will line up. */
+  watches?: true;
+  /** They saw you, and one thing you were shown is wrong. Nobody says so until it is over. */
+  acts?: true;
   /** No horse of yours goes lame between two jousts tomorrow. */
   sound?: true;
 }
@@ -28,8 +32,8 @@ export interface Maybe { chance: number; does: Does; says: string }
 /** `always` happens, and then at most one of `maybe`. */
 export interface Plan { always: Does; maybe: readonly Maybe[]; /** How it went if none of `maybe` did. */ says: string }
 
-/** Whom you have to choose: one of yours, a house, or two who aren't speaking or one who is nervous. */
-export type Picks = 'who' | 'house' | 'own';
+/** What you have to choose: one of yours, a house, two who aren't speaking or one who is nervous, or whom a house is sending to one of the events. */
+export type Picks = 'who' | 'house' | 'own' | 'event';
 export interface Choice {
   label: string; pitch: string;
   /** In the order they are asked. */
@@ -46,7 +50,9 @@ export type Hint =
   /** What one rival is really bringing to the joust, in one place. */
   | { what: 'gear'; rider: string; slot: Slot }
   /** Who a house is sending to the joust. */
-  | { what: 'champion'; rider: string };
+  | { what: 'champion'; rider: string }
+  /** Everything about whoever a house is sending to this event, or about their side. `lie` is the one thing put on for your benefit. */
+  | { what: 'watched'; rider: string; event: string; /** It is a fight on foot, so what you saw is how their side lines up. */ side?: true; lie?: { slot: Slot; piece: Piece } | 'orders' };
 
 /** What you did with it. Saved before you see how it went. */
 export interface Evening {

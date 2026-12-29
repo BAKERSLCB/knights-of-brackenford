@@ -51,7 +51,7 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
 export function dressed(game: Game, ids: readonly string[], foes: readonly string[], bold = false): G.Asked {
   const { armoury: a } = game, turn = turnOf(game.house), taken = new Set<string>(), out: Record<string, Wearing> = {};
   const homes = game.houses.houses, known = foes.flatMap((id): Kit[] => {
-    const seen = a.seen?.[id]?.kit, home = homes.find((h) => h.riders.some((r) => r.id === id));
+    const seen = G.watchedKit(game, id) ?? a.seen?.[id]?.kit, home = homes.find((h) => h.riders.some((r) => r.id === id));
     return seen ? [seen] : home ? [usualKit(home.riders.find((r) => r.id === id)!.mount.coat, home.style)] : [];
   }).slice(0, 3);
   // Only strangers: whatever they had on, or whatever the squire would say.
