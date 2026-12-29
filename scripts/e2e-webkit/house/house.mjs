@@ -60,6 +60,9 @@ export async function runHouse(browser) {
     await context.addInitScript(likeAPhone, { safe, text });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    // Playwright only says that a step timed out, so a dead page looks like a slow one.
+    let crashed = '';
+    page.on('crash', () => { crashed = ' (the browser\'s page crashed)'; });
     page.setDefaultTimeout(15000);
     // A second tap within 400ms in the same place is taken for a double tap and ignored (src/knights/ui/oneTap.ts).
     const tap = async (name) => { await page.waitForTimeout(450); await page.getByRole('button', { name, exact: true }).first().tap(); };
@@ -140,7 +143,7 @@ export async function runHouse(browser) {
     } catch (error) {
       failed++;
       await page.screenshot({ path: join(dir, 'failure.png') }).catch(() => {});
-      log(`FAIL ${tag}: ${error.stack}`);
+      log(`FAIL ${tag}${crashed}: ${error.stack}`);
     } finally {
       await context.close();
     }
