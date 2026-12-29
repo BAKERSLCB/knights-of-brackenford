@@ -88,6 +88,17 @@ export function tilledTile(season: Season = 'summer'): PixelBuffer {
   return buf;
 }
 
+/** A field the morning after a fire: black furrows, white ash, and a few that haven't gone out. */
+export function scorchedTile(season: Season = 'summer'): PixelBuffer {
+  const buf = tilledTile(season), char = [0x1f1a22, 0x2a232b, 0x362d33, 0x2a232b];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+    if (!buf.data[(y * 64 + x) * 4 + 3]) continue;
+    const ridge = (Math.floor(y - (x - 32) / 2) & 7) >> 1, n = noise2(x >> 1, y, 467);
+    buf.set(x, y, n < 0.06 ? 0xd9652f : n < 0.2 ? 0x6f6870 : n > 0.93 ? 0x54412f : char[ridge]!);
+  }
+  return buf;
+}
+
 export const CROP_UP = 10;
 /** The same tile once somebody farms it: young barley, tall barley, gold barley with some of it cut and tied, then snow on the furrows. It stands `CROP_UP` above the ground. */
 export function cropTile(season: Season, variant = 0): PixelBuffer {
