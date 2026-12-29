@@ -27,6 +27,8 @@ export interface CompetitionNumbers {
   asHouse?: true;
   /** Every house against every house, in a knockout: each fight is a whole one of these. */
   teams?: true;
+  /** Every house's chariot at once: two heats and a final. A driver and a knight behind from each. */
+  races?: true;
   /** Never on more than once in a season: somebody has to build it. */
   yearly?: true;
   /** Only these classes. */
@@ -69,6 +71,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   popinjay: { shape: 'contest', sport: 'popinjay', riders: 6, enter: [1, 1], level: 48, fee: 5, prizes: [prize(1, 'Brought the parrot down', 170, 10), prize(2, 'Took the most feathers after that', 75, 5), prize(3, 'Took a few feathers', 30, 2)] },
   // Four against four on foot. The house is paid once here too.
   melee: { shape: 'contest', sport: 'melee', asHouse: true, riders: 8, enter: [4, 4], level: 53, fee: 5, prizes: [prize(1, 'Won the field', 320, 20), prize(2, 'Lost the field, kept the mud', 40, 3)] },
+  // A crew of two, and everything they could bolt on. The house is paid once.
+  chariots: { shape: 'contest', sport: 'chariots', asHouse: true, races: true, riders: 16, enter: [2, 2], level: 50, fee: 5, prizes: [prize(1, 'First over the line', 300, 18), prize(2, 'Second over the line', 150, 9)] },
   // Five against five, over a wall. A set piece: the biggest team, the biggest side prize, and only once a season.
   castle: { shape: 'contest', sport: 'castle', asHouse: true, yearly: true, riders: 10, enter: [5, 5], level: 52, fee: 5, prizes: [prize(1, 'Took the castle', 420, 28), prize(2, 'Left it standing', 50, 4)] },
 };
@@ -83,6 +87,7 @@ export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<Compe
   melee: { teams: true, riders: 32, enter: [2, 4], prizes: [prize(1, 'Won the field', 320, 16), prize(2, 'Lost the final', 200, 9), prize(4, 'Reached the semi-finals', 120, 4), prize(8, 'Lost the field, kept the mud', 60, 1)] },
   castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 340, 18), prize(2, 'Lost the final', 210, 10), prize(4, 'Reached the semi-finals', 130, 4), prize(8, 'Left it standing', 60, 1)] },
   popinjay: { riders: 8, prizes: ranked('Brought the parrot down', 'Took the most feathers after that', 'Took a good few feathers', 'Took a few feathers', 'Took a feather', 'Frightened the parrot') },
+  chariots: { prizes: ranked('First over the line', 'Second over the line', 'Third in the final', 'Got as far as the final', 'Third in the heat', 'Brought most of it home') },
   pies: { riders: 8, prizes: ranked('Ate the lot', 'Came second, slowly', 'Came third, greenly', 'Asked for custard', 'Left the crust', 'Left the pie') },
   dragons: { riders: 8, prizes: ranked('First over the line', 'Second over the line', 'Third over the line', 'Fourth, still on board', 'Finished', 'Walked back') },
   poetry: { riders: 8, prizes: ranked('Brought the tent down', 'Got an encore', 'Was warmly clapped', 'Was politely clapped', 'Was heard out', 'Met the vegetables') },

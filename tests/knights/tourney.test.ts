@@ -5,13 +5,13 @@ import { CONTEST_IDS, CONTEST_NUMBERS, contestOver, MOVES } from '../../src/knig
 import { branch } from '../../src/knights/people/roll';
 import { CALLS, simulateJoust } from '../../src/match/joust';
 import {
-  barred, COMPETITION_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, enter, fieldFor, isOver, makeCall, makeMove, nextJoust, numbersOf, prizeFor, rating, refusal, rideNext, rideOut,
+  barred, ANYWHERE_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, enter, fieldFor, isOver, makeCall, makeMove, nextJoust, numbersOf, prizeFor, rating, refusal, rideNext, rideOut,
   rivalHouses, seasonCalendar, settle, SHAPES, skipToMine, sportOf, suitability, TOURNEY_TUNING, type CompetitionId, type Offer,
 } from '../../src/knights/tourney';
 import { flat, offerOf, open, RICH, seeds, team } from './tourneyBots';
 
 /** The ones with lances, and the ones that share the odd contests' rules. Archery and the melee have their own tests. */
-const JOUSTS = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].sport), ODD = COMPETITION_IDS.filter((id) => (CONTEST_IDS as readonly string[]).includes(COMPETITION_NUMBERS[id].sport ?? 'joust'));
+const JOUSTS = ANYWHERE_IDS.filter((id) => !COMPETITION_NUMBERS[id].sport), ODD = ANYWHERE_IDS.filter((id) => (CONTEST_IDS as readonly string[]).includes(COMPETITION_NUMBERS[id].sport ?? 'joust'));
 const inSave = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 describe('the season calendar', () => {
@@ -49,7 +49,7 @@ describe('how hard they are', () => {
   const level = (competition: CompetitionId, season: number, hosted?: Offer['hosted']): number => numbersOf({ competition, season, ...(hosted ? { hosted } : {}) }).level;
 
   it('goes up half a point a season, and stops nine points up', () => {
-    for (const id of COMPETITION_IDS.filter((c) => c !== 'novices')) {
+    for (const id of ANYWHERE_IDS.filter((c) => c !== 'novices')) {
       const { level: base } = COMPETITION_NUMBERS[id];
       expect([1, 2, 3, 10, 19, 20, 60].map((season) => level(id, season) - base), id).toEqual([0, 0.5, 1, 4.5, 9, 9, 9]);
     }
@@ -72,7 +72,7 @@ describe('how hard they are', () => {
   });
 
   it('still fills every competition with riders who are allowed in, twenty seasons on', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(6)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(6)) {
       const n = COMPETITION_NUMBERS[id], entry = enter({ ...offerOf(id, seed), season: 20 }, RICH, team(id), rivalHouses(seed, 20, RICH.house));
       if (!entry.ok) throw new Error(entry.message);
       expect(entry.competition.entrants).toHaveLength(n.riders);
@@ -116,7 +116,7 @@ describe('the entry desk', () => {
   });
 
   it('fills every competition, for every allowed number of knights, with riders who are allowed in', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(12)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(12)) {
       const n = COMPETITION_NUMBERS[id];
       for (let size = n.enter[0]; size <= n.enter[1]; size++) {
         const c = open(id, seed, team(id, size));
@@ -138,7 +138,7 @@ describe('the entry desk', () => {
 
 describe('riding a competition', () => {
   it('runs the right number of jousts and finds a winner, whatever the shape', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(15)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(15)) {
       const n = COMPETITION_NUMBERS[id], c = rideOut(open(id, seed)), r = settle(c);
       const all = { knockout: n.riders - 1, duel: 1, house: n.riders / 2, table: (n.riders * (n.riders - 1)) / 2, bridge: n.riders - 1, contest: 0 }[n.shape];
       if (n.shape === 'bridge') { expect(c.bouts.length).toBeLessThanOrEqual(all); expect(c.bouts.slice(0, -1).every((b) => b.winner === 'k0')).toBe(true); }
@@ -199,7 +199,7 @@ describe('riding a competition', () => {
 
 describe('the sports', () => {
   it('fit their shapes: bouts of two everywhere, and everybody at once in a contest', () => {
-    for (const id of COMPETITION_IDS) {
+    for (const id of ANYWHERE_IDS) {
       const n = COMPETITION_NUMBERS[id];
       expect(sportOf(n).kind, id).toBe(n.shape === 'contest' ? 'field' : 'pair');
     }
@@ -258,7 +258,7 @@ describe('the odd contests on the calendar', () => {
 
 describe('the prize-giving', () => {
   it('pays each knight for where they finished, but a house only once', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(20)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(20)) {
       const n = COMPETITION_NUMBERS[id], r = settle(rideOut(open(id, seed, team(id, n.enter[1], 40)))), paid = r.finishes.map((f) => prizeFor(offerOf(id), f.place)?.crowns ?? 0);
       expect(r.crowns).toBe(n.asHouse ? paid[0] : paid.reduce((a, b) => a + b, 0));
       expect(r.id).toBe(offerOf(id, seed).id);
@@ -266,7 +266,7 @@ describe('the prize-giving', () => {
   });
 
   it('never pays a worse place more', () => {
-    for (const id of COMPETITION_IDS) {
+    for (const id of ANYWHERE_IDS) {
       const { prizes } = COMPETITION_NUMBERS[id];
       prizes.forEach((p, i) => { const up = prizes[i - 1]; if (up) { expect(p.place).toBeGreaterThan(up.place); expect(p.crowns).toBeLessThanOrEqual(up.crowns); expect(p.renown).toBeLessThan(up.renown); } });
     }
@@ -290,7 +290,7 @@ describe('the prize-giving', () => {
 
 describe('the words', () => {
   it('has a title and a pitch for every competition', () => {
-    expect(new Set(Object.values(COMPETITIONS).map((c) => c.title)).size).toBe(COMPETITION_IDS.length);
+    expect(new Set(Object.values(COMPETITIONS).map((c) => c.title)).size).toBe(ANYWHERE_IDS.length);
     for (const { title, pitch } of Object.values(COMPETITIONS)) { expect(title.length).toBeLessThanOrEqual(28); expect(pitch.length).toBeGreaterThan(30); expect(pitch.length).toBeLessThanOrEqual(110); }
   });
 });
