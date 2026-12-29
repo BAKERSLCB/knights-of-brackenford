@@ -12,6 +12,8 @@ import { camped } from './onward';
 import { letFollow, ours, putOnRecord } from './memory';
 import { isOpen } from './opening';
 import { givePromise, refusesPromise } from './promises';
+import { lordOf } from '../neighbours';
+import { lastExile } from './falls';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -42,7 +44,9 @@ export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) 
 /** Everybody you could see today. Whoever can wait is told you are away, and comes back. */
 export const seenToday = (game: Game): Visit[] => (camped(game) ? atCourt(game) : waitingAtCourt(game));
 export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : { knight: knightIn(game.house, who)! });
-const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? VILLAGERS[v.who].name : isFamilyId(v.who) ? FAMILIES[v.who].head : knightIn(game.house, v.who)!.name);
+/** Somebody from the village, by name. Whoever has lost their house goes by their own. */
+export const villagerAt = (game: Game, id: VillagerId): { name: string; role: string } => { const f = id === 'exile' ? lastExile(game) : null; return f ? { name: lordOf(f.who).name, role: VILLAGERS.exile.role } : VILLAGERS[id]; };
+const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? villagerAt(game, v.who).name : isFamilyId(v.who) ? FAMILIES[v.who].head : knightIn(game.house, v.who)!.name);
 export const sceneAt = (game: Game, v: Visit): Scene => matterOf(v.matter)!.scene(game, v);
 
 /** The people for a new morning. Whoever was put off last week still has their place. */

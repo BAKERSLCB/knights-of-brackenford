@@ -1,7 +1,6 @@
 // src/knights/ui/screens/road.ts — something on the road to a stage: what it is, what you can do about it, exactly what each of those does,
 // and then how it went. A joust in the way goes through the ordinary entry page and comes back here.
 import { LOOP, roadAlt, roadFilm, type Mood } from '../../../art/knights/road';
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ONWARD_WORDS as ONWARD } from '../../stages';
 import { asSeen, aWeekEarly, campOpen, canEnter, legsIn, onTheRoad, partyNow, placeName, rideOn, roadFight, roadOffer, roadStory, roadTo, strangerCase, strangerFigure, takeWay, wayChance, whyNotWay, type Desk, type Game, type OpenScreen, type WayWith } from '../../game';
@@ -15,6 +14,7 @@ import { showFilm, type Shown } from '../showPostcard';
 import { cargoIcon } from '../wagon';
 import { LEGS_WORDS, list, percent } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 const TIRED: readonly string[] = ['tired', 'spent'];
 
@@ -52,7 +52,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function choosing(game: Game, title: string, pitch: string): void {
-    const { trip } = game.stages, { what, house } = trip!.road!, them = house ? HOUSES[house].name : undefined;
+    const { trip } = game.stages, { what, house } = trip!.road!, them = house ? houseNamed(house) : undefined;
     const rows = waysOut(what).map((way) => {
       const why = whyNotWay(game, way), told = wayText(way, trip!.cargo, them, way.luck);
       return el('button', { class: 'kn-btn kn-plain kh-road-way', attrs: { type: 'button', 'aria-pressed': String(chosen === way), ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (why) return; chosen = way; const [only, ...more] = partyNow(desk.game()); by = way.takes && only && !more.length ? { who: only.id } : {}; show(); node.querySelector('.kh-road-pick')?.scrollIntoView({ block: 'nearest' }); } },
@@ -90,7 +90,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const game = desk.game(), story = roadStory(game);
     if (!story || !roadTo(game)) { shown?.stop(); node.replaceChildren(screen({ title: SAY.title.quiet, body: [el('p', { text: SAY.no.none })], right: [button('Home', () => desk.home(), { kind: 'main' }).node] })); return; }
     const { title, pitch, told, did } = story, { house } = game.stages.trip!.road!;
-    if (!onTheRoad(game)) over(game, title, pitch, told, did ? whatText(did, house ? HOUSES[house].name : undefined) : '');
+    if (!onTheRoad(game)) over(game, title, pitch, told, did ? whatText(did, house ? houseNamed(house) : undefined) : '');
     else if (roadFight(game)) fighting(game, title, pitch); else choosing(game, title, pitch);
   }
   show();

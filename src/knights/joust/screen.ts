@@ -8,6 +8,7 @@ import { HOUSES, type Figure, type HouseId } from '../../art/knights';
 import { allowedCalls, askable, CALL_INFO, callEdge, CALLS, effectsOn, fullCallOf, habitsOf, isSplit, other, passInfo, SIDES, tellOf, withAsk, type Call, type Habits, type Jouster, type JoustMatch, type Side } from '../../match/joust';
 import { moveOf } from '../people/moves';
 import type { CompetitionId } from '../tourney/content';
+import type { Underfoot } from '../tourney/ground';
 import { el } from '../../ui/dom';
 import { css } from './backdrop';
 import { salutes } from './salute';
@@ -55,10 +56,14 @@ export interface JoustScreenOptions {
   joust: JoustMatch;
   /** What each rider and their horse look like: a named knight, a hired one or a rival will all do. */
   figures: Readonly<Record<Side, Figure>>;
+  /** What each house is called, if any of them has changed its name. */
+  called?(house: HouseId): string;
   /** Small print under the pass, such as "Semi-final". */
   occasion?: string;
   /** The competition it is part of, which decides the field. The ordinary tiltyard unless told otherwise. */
   field?: CompetitionId;
+  /** What the ground is like today, for its colours. Firm unless told otherwise. */
+  under?: Underfoot | undefined;
   /** The player has made a call, and asked for `move` with it if they are spending one. Ride the pass, save it, and return the joust. Only then does it play. Null if it could not be saved: the call is asked for again. */
   onCall(call: Call, joust: JoustMatch, move?: string): JoustMatch | null;
   /** What can be done once it is decided. The last one is the main button. */
@@ -84,7 +89,7 @@ export interface JoustScreen {
   joust(): JoustMatch;
   phase(): Phase;
   /** Bring on another joust. False if the curtain is already moving, and nothing changes. */
-  load(joust: JoustMatch, figures: Readonly<Record<Side, Figure>>, occasion?: string, field?: CompetitionId): boolean;
+  load(joust: JoustMatch, figures: Readonly<Record<Side, Figure>>, occasion?: string, field?: CompetitionId, under?: Underfoot): boolean;
   /** Change camera where the film stands. */
   look(view: ViewId): void;
   /** Print tells in words, or leave them to be seen. */
@@ -121,7 +126,7 @@ const rideable = (m: JoustMatch): JoustMatch => { if (m.verdict) throw new Error
 
 export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let match = rideable(o.joust), before = match, { figures, occasion = '', field } = o, speed: Speed = o.speed ?? 1;
+  let match = rideable(o.joust), before = match, { figures, occasion = '', field, under, called = (house: HouseId): string => HOUSES[house].name } = o, speed: Speed = o.speed ?? 1;
   let phase: Phase = 'call', wordy = o.words ?? false, scout = o.scout ?? null, replaying = false, paused = false, wantsSize = true, last = performance.now(), raf = 0, closed = false, said = '';
   /** What anybody's gear did in the pass being shown. */
   let geared: readonly GearPop[] = [];
@@ -129,7 +134,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   let spending: string | undefined;
 
   // ── Scoreboard ───────────────────────────────────────────────────────────
-  const plates = { left: plate('left'), right: plate('right') }, badge = el('b', { class: 'jl-badge' }), sub = el('span', { class: 'jl-sub' });
+  const plates = { left: plate('left', called), right: plate('right', called) }, badge = el('b', { class: 'jl-badge' }), sub = el('span', { class: 'jl-sub' });
   const speedButton = tap('1×', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!; o.onSpeed?.(speed); sync(); });
   const top = el('header', { class: 'jl-top' }, ...(o.tools?.start ?? []), plates.left.node, el('div', { class: 'jl-mid' }, badge, sub), plates.right.node, speedButton, ...(o.tools?.end ?? []));
   /** What bent the rules this pass, each under the rider it belongs to. */
@@ -165,7 +170,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     reactingTo = winner;
     const rider = (side: Side): Figure => withReaction(figures[side], !winner ? undefined : winner === side ? 'victory' : 'defeat');
     const cast = { left: rider('left'), right: rider('right') };
-    scene.dress(match, cast, field);
+    scene.dress(match, cast, field, under);
     for (const side of SIDES) { plates[side].dress(match, cast[side]); root.style.setProperty(`--${side}-cloth`, css(HOUSES[match.riders[side].house as HouseId].cloth)); }
   }
   /** A shield in two pieces isn't coming back for the next pass. */
@@ -237,7 +242,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   function line(full: boolean): string {
     const pass = match.passes[match.passes.length - 1];
     if (phase === 'call' || !pass || !scene.film) {
-      if (match.passes.length === 0 && !still && scene.time < INTRO) return `${name('left')} of ${HOUSES[match.riders.left.house as HouseId].name} against ${name('right')}.`;
+      if (match.passes.length === 0 && !still && scene.time < INTRO) return `${name('left')} of ${called(match.riders.left.house as HouseId)} against ${name('right')}.`;
       const tip = tipOff();
       if (tip) return tip;
       return full ? tellOf(match, 'right')!.line : `Watch ${name('right')}: the lance, the seat, the horse.`;
@@ -355,10 +360,10 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   raf = requestAnimationFrame(loop);
   return {
     root, joust: () => match, phase: () => phase,
-    load(joust, looks, now = occasion, at = field) {
+    load(joust, looks, now = occasion, at = field, on) {
       if (scene.cutting) return false;
       rideable(joust);
-      scene.cut(() => { match = before = joust; scout = null; figures = looks; occasion = now; field = at; dress(); wait(); });
+      scene.cut(() => { match = before = joust; scout = null; figures = looks; occasion = now; field = at; under = on; dress(); wait(); });
       return true;
     },
     look(view) {

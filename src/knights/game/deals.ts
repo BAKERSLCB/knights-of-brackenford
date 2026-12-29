@@ -1,13 +1,12 @@
 // src/knights/game/deals.ts — the deal tent in the house game: who would buy one of yours tonight, who is for sale, who is listening, and
 // what happens when hands are shaken. Who and how much is src/knights/deals/. It is one of the things to do with an evening (camp.ts).
-import { HOUSES } from '../../art/knights';
 import type { Length } from '../contracts';
 import { DEAL_WORDS as SAY, DEALS, forSale, haggled, listening, offerFor, type Deal, type ForSale, type Haggled, type Offer, type Offered, type Struck, type Tempted, type Tent } from '../deals';
 import { HOUSES_TUNING, takeOut } from '../houses';
 import { dayOf, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
-import { feelingOf, warm } from '../neighbours';
+import { feelingOf, warm, houseName } from '../neighbours';
 import { AGEING, trait, weeklyWage, type Recruit } from '../people';
 import { branch } from '../people/roll';
 import type { Rival } from '../tourney';
@@ -84,7 +83,7 @@ export function strikeDeal(game: Game, deal: Deal, sure = false): Done {
   if (sell && (what === 'sell' || what === 'more')) {
     const how: Haggled | undefined = what === 'more' && !sure ? haggled(roll) : undefined, crowns = how === 'more' ? sell.more : sell.crowns, struck: Struck = { what, id, name: sell.knight.name, house: sell.house, crowns, went: how !== 'walked', ...(how ? { how } : {}) };
     if (!struck.went) return { ok: true, game, deal: struck };
-    const sold = sellKnight(game, id, sell.house, crowns, SAY.diary.sold(sell.knight.name, HOUSES[sell.house].name));
+    const sold = sellKnight(game, id, sell.house, crowns, SAY.diary.sold(sell.knight.name, houseName(game, sell.house)));
     return sold.ok ? { ...sold, deal: struck } : sold;
   }
   const theirs = what === 'buy' ? buy.find((b) => b.id === id)! : tempt!, { rider, house, crowns } = theirs, went = what === 'buy' || sure || roll < DEALS.tempt.works, came = went ? takeOver(game, theirs, what === 'buy') : game;
@@ -102,8 +101,8 @@ export const ifDealt = (game: Game, deal: Deal): Ripple[] => { const done = stri
 export const ridesFromNext = ({ stages: { trip } }: Pick<Game, 'stages'>, id: string): boolean => trip?.evening?.deal?.went === true && trip.evening.deal.id === id;
 
 /** How it went, in words, once it is done. */
-export function dealStory({ what, name, house, crowns, went, how }: Struck): { told: string; did: { good: boolean; text: string }[] } {
-  const lord = HOUSES[house].name, { did } = SAY, says = what === 'tempt' ? (went ? 'came' : 'stayed') : how ?? (what === 'buy' ? 'buy' : 'sell'), minds = what === 'tempt' ? [{ good: false, text: did.minds(lord) }] : [];
+export function dealStory(game: Pick<Game, 'neighbours'>, { what, name, house, crowns, went, how }: Struck): { told: string; did: { good: boolean; text: string }[] } {
+  const lord = houseName(game, house), { did } = SAY, says = what === 'tempt' ? (went ? 'came' : 'stayed') : how ?? (what === 'buy' ? 'buy' : 'sell'), minds = what === 'tempt' ? [{ good: false, text: did.minds(lord) }] : [];
   const told = SAY.told[says].split('{house}').join(lord).split('{name}').join(name);
   if (!went) return { told, did: [{ good: true, text: did.nothing }, ...minds] };
   return { told, did: [...(what === 'sell' || what === 'more' ? [{ good: true, text: did.paid(crowns) }, { good: true, text: did.gone(name, lord) }] : [{ good: true, text: did.came(name) }, { good: true, text: did.cost(crowns) }]), ...minds] };

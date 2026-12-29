@@ -1,6 +1,6 @@
 // src/knights/ui/ready.ts — getting ready: what each rider takes to an event, with what the others are expected to bring beside it.
 // What can be chosen and why not is worked out in src/knights/game/ready.ts. This shows it and says what was tapped.
-import { dressed as livery, figureFrame, gearArt, HOUSES, type Figure, type HouseId } from '../../art/knights';
+import { dressed as livery, figureFrame, gearArt, type Figure, type HouseId } from '../../art/knights';
 import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { kitWords } from '../armoury';
@@ -12,10 +12,12 @@ import { gotText } from '../houses';
 import { toCanvas } from '../joust/canvas';
 import { isPassing, textOf, type Offer } from '../tourney';
 import { face } from './faces';
+import { eventGround } from './ground';
 import { mark } from './marks';
 import { button, iconButton, screen, toned } from './parts';
 import { READY_CSS } from './readyStyle';
 import { plural } from './words';
+import { houseNamed } from './houseNames';
 
 export interface ReadyOpts {
   desk: Desk<Game>;
@@ -91,7 +93,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
     if (tip?.id === r.id) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(tip.kit)}.` }), toned('good', `${BRINGS_WORDS.finchOf(r.name)}.`), ...(tip.habit ? [el('small', { text: tip.habit })] : [])));
     const watched = watchedKit(game, r.id);
     if (watched) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(watched)}.` }), toned('good', `${CAMP_WORDS.watched}.`), el('small', { text: habitSeen(game, r.id) })));
-    const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${HOUSES[r.house].name} since`) : null;
+    const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
     return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...certainPieces(game, r.id).map((piece) => toned('good', CAMP_WORDS.sure(piece))), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
   const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
@@ -105,7 +107,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   show();
   return screen({
     title: `Ready for ${lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
-    body: [el('style', { text: READY_CSS }), el('div', { class: 'kh-getting-ready' }, main, them)],
+    body: [el('style', { text: READY_CSS }), ...eventGround(game, offer), el('div', { class: 'kh-getting-ready' }, main, them)],
     left: [squire.node, ...shop, el('div', {}, risks, said)], right: [button('Ride', onRide, { kind: 'main' }).node],
   });
 }

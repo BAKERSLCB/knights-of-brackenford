@@ -152,10 +152,10 @@ export function sendFor(game: Game, ids: readonly string[], title: string): Done
 
 // ── What there is to do ────────────────────────────────────────────────────
 
-/** The two quests in the host's country, as if they were on the board. */
+/** The two quests in the host's country, as if they were on the board. They are about the old lord or lady, so there are none once the house has changed hands. */
 export function farOffers(game: Pick<Game, 'stages' | 'competitions' | 'house' | 'neighbours' | 'quests'>): QuestOffer[] {
   const stop = tentsBy(game), lord = stop?.host ? game.neighbours.neighbours.find((n) => n.house === stop.host)?.who : undefined, { week } = game.quests;
-  return lord ? COUNTRY[lord].map((questId) => ({ id: `${questId}-${week}`, questId, since: week, lastWeek: week })) : [];
+  return lord && lord in COUNTRY ? COUNTRY[lord as keyof typeof COUNTRY].map((questId) => ({ id: `${questId}-${week}`, questId, since: week, lastWeek: week })) : [];
 }
 export type Doing = { what: 'rest' } | { what: 'drill' } | { what: 'quest'; id: string } | { what: 'scout'; event: string };
 /** What somebody in tents is doing with the week. */

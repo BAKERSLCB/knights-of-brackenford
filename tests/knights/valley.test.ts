@@ -1,7 +1,7 @@
 // The seven rival houses' own weeks: they stay solvent, rise and fall, deal the way whoever runs them would, take in knights who used to
 // be yours, and are written about.
 import { describe, expect, it } from 'vitest';
-import { answerPost, CHECKS, gameFrom, houseOfRider, joinRivals, latest, newGame, nextWeek, raceIn, rivalBook, rivalsOf, saveOf, sendAway, strangerCase, type Game } from '../../src/knights/game';
+import { answerPost, CHECKS, gameFrom, houseOfRider, joinRivals, latest, newGame, nextWeek, raceIn, rivalBook, rivalsOf, saveOf, sendAway, strangerCase, toldOf, type Game } from '../../src/knights/game';
 import { comingsAndGoings, HOUSES_TUNING as T, MANNERS, MOVE_KINDS, newPlans, planFor, squadOf, standings, takeIn, tellMove, weekOfHouses, whoWants, worthOf, type HousesState, type HousesWeek, type Move } from '../../src/knights/houses';
 import { knightIn, turnOf } from '../../src/knights/house';
 import { LETTER_IDS, letterOf } from '../../src/knights/neighbours';
@@ -167,11 +167,12 @@ describe('an older save', () => {
 describe('how it is told', () => {
   const g = start(), [one, two] = rivalsOf(g), who = { id: one!.riders[0]!.id, title: one!.riders[0]!.title }, other = { id: two!.riders[0]!.id, title: two!.riders[0]!.title };
   const move = (what: Move['what'], more: Partial<Move> = {}): Move => ({ turn: 9, what, house: one!.house, from: two!.house, who, crowns: 200, plan: 'build', ...more });
-  const print = (moves: Move[], met = ''): string[] => comingsAndGoings(moves, rivalsOf(g), 9, 1, (id) => id === met);
+  const told = toldOf(g);
+  const print = (moves: Move[], met = ''): string[] => comingsAndGoings(moves, rivalsOf(g), 9, 1, (id) => id === met, told);
 
   it('has words for everything, with nothing left to fill in', () => {
     for (const what of MOVE_KINDS) for (const style of STYLE_IDS) for (let seed = 0; seed < 8; seed++) for (const plan of ['build', 'glory', 'sell', 'again'] as const) {
-      const line = tellMove(move(what, { plan }), style, seed); expect(line).not.toMatch(/[{}]|undefined/); expect(line).toMatch(/[.]$/);
+      const line = tellMove(move(what, { plan }), style, seed, told(one!.house, 9)); expect(line).not.toMatch(/[{}]|undefined/); expect(line).toMatch(/[.]$/);
     }
   });
   it('prints two at most, never two about one person, and those you know first', () => {

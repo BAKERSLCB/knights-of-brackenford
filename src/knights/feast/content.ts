@@ -4,7 +4,7 @@
 // call them "they". Each list is used in turn, a season at a time, so nothing is heard twice running.
 import type { Feeling } from '../bonds';
 import type { LodgerId } from '../lodgers';
-import type { NeighbourId } from '../neighbours';
+import type { LordId } from '../neighbours';
 import type { Order } from '../people';
 
 /** How somebody behaves at a table. It is what everybody else likes or can't stand. */
@@ -44,7 +44,7 @@ export const PEACE_TRAITS: readonly string[] = ['sunny', 'mother-hen', 'team-pla
 export interface GuestText extends Taste { happy: readonly string[]; cross: readonly string[]; peace?: true }
 
 /** Who they are is in src/knights/neighbours/content.ts. Their one strong opinion is the clue to all of this. */
-export const LORDS: Readonly<Record<NeighbourId, GuestText>> = {
+export const LORDS: Readonly<Record<LordId, GuestText>> = {
   soup: { manner: 'hungry', likes: 'hungry', dislikes: 'quiet', peace: true,
     happy: ['Lady Ottoline watched {other} finish three bowls, and had to be lent a handkerchief.', 'Lady Ottoline and {other} have agreed on the correct depth of a spoon.'],
     cross: ['{other} said nothing at all about the soup. Lady Ottoline heard every word of it.', 'Lady Ottoline asked {other} for an opinion on leeks and got a small nod. She has gone home to lie down.'] },
@@ -66,10 +66,33 @@ export const LORDS: Readonly<Record<NeighbourId, GuestText>> = {
   blunt: { manner: 'loud', likes: 'loud', dislikes: 'proper',
     happy: ['Lady Euphemia and {other} told each other the truth all evening. The plates will be replaced.', '{other} said the wine was horrible, out loud. Lady Euphemia stood up and clapped.'],
     cross: ['{other} said everything was lovely. Lady Euphemia called for a doctor.', 'Lady Euphemia asked {other} if the gravy was lumpy. {other} said it had character. She left before pudding.'] },
+  // Whoever has taken a house over since.
+  crust: { manner: 'hungry', likes: 'hungry', dislikes: 'odd', peace: true,
+    happy: ['{other} asked for more bread before anybody had sat down. Sir Percival has moved {other} to the top of a list.', 'Sir Percival and {other} tapped every loaf on the table and listened. They agree about the third one.'],
+    cross: ['{other} built a small castle out of rolls. Sir Percival had to be helped outside.', '{other} fed the crust to something under the table. Sir Percival heard it land.'] },
+  stile: { manner: 'loud', likes: 'loud', dislikes: 'quiet',
+    happy: ['Dame Agatha and {other} talked across three other people all night. Two of them have made friends.', '{other} came in through the window. Dame Agatha says that is exactly the spirit.'],
+    cross: ['{other} said nothing until pudding. Dame Agatha has never met so much wall.', 'Dame Agatha knocked on the table in front of {other}, to see if there was a way in. There wasn\'t.'] },
+  goats: { manner: 'odd', likes: 'odd', dislikes: 'proper',
+    happy: ['{other} asked what the goats are called. Lord Osric had to be stopped at two hundred.', 'Lord Osric brought a goat. {other} saved it a chair, and poured it a small one.'],
+    cross: ['{other} asked for the goat to be put outside. Lord Osric went with it.', '{other} brushed the goat hair off a sleeve, one at a time, looking at him.'] },
+  dawn: { manner: 'proper', likes: 'proper', dislikes: 'loud',
+    happy: ['Lady Hesper and {other} had both said their goodbyes by eight. She says it was a wild night.', '{other} said "early start" and stood up. Lady Hesper nearly proposed.'],
+    cross: ['{other} started a song at ten past nine. Lady Hesper didn\'t know there was a ten past nine.', '{other} woke Lady Hesper up to tell her she was missing it. She says she missed nothing.'] },
+  dice: { manner: 'loud', likes: 'odd', dislikes: 'proper',
+    happy: ['Lord Jocelyn bet {other} that the candle would go out first. It is still going. They both are.', '{other} won Lord Jocelyn\'s boots on a bread roll. He says he never liked standing up.'],
+    cross: ['{other} asked Lord Jocelyn if he could afford it. He has heard of the word.', '{other} kept count of what he had lost, out loud, to be helpful.'] },
+  rock: { manner: 'quiet', likes: 'proper', dislikes: 'odd',
+    happy: ['{other} passed the salt, and it was the right distance away. Dame Sybil noticed, and said so.', 'Dame Sybil and {other} worked out how many peas there were. It took until the cheese, and was worth it.'],
+    cross: ['{other} said the wine tasted of Tuesday. Dame Sybil asked for that to be explained. It couldn\'t be.', '{other} asked Dame Sybil when she was born, looked at the ceiling and said "ah". She has gone home.'] },
+  lovely: { manner: 'quiet', likes: 'quiet', dislikes: 'loud', peace: true,
+    happy: ['{other} smiled at Lord Ambrose. He smiled back. This went on for four hours.', 'Lord Ambrose said it was lovely, and {other} said it was too. They have agreed to write.'],
+    cross: ['{other} said the soup was cold. Lord Ambrose clapped, until he had finished being upset.', '{other} asked what he really thought. Nobody has ever left a table so politely, or so fast.'] },
 };
 /** What they are called in the middle of a sentence. */
-export const LORD_SHORT: Readonly<Record<NeighbourId, string>> = {
+export const LORD_SHORT: Readonly<Record<LordId, string>> = {
   soup: 'Lady Ottoline', hedge: 'Lord Hubert', cows: 'Lady Prudence', noon: 'Lord Fabian', bills: 'Lady Wilhelmina', moon: 'Lord Barnaby', blunt: 'Lady Euphemia',
+  crust: 'Sir Percival', stile: 'Dame Agatha', goats: 'Lord Osric', dawn: 'Lady Hesper', dice: 'Lord Jocelyn', rock: 'Dame Sybil', lovely: 'Lord Ambrose',
 };
 
 export const LODGER_GUESTS: Readonly<Record<LodgerId, GuestText>> = {

@@ -37,7 +37,7 @@ One page. Tap something to do, then whoever does it. Nothing happens until the w
 
 - **Rest**, and odd jobs for the locals, which is what everybody does unless they are told otherwise.
 - **Train hard**, as at home. The odd jobs still get done.
-- **A quest nearby.** Two in each lord or lady's country, and nobody at home ever hears of them. They take a week for one to three knights, and pay 50 crowns and 7 renown. The
+- **A quest nearby.** Two in each lord or lady's country, and nobody at home ever hears of them. There are none once that house has [changed hands](houses.md#who-runs-it). They take a week for one to three knights, and pay 50 crowns and 7 renown. The
   host thinks 1 better or worse of you for how it went. Whoever fails is hurt, and is back in camp for the stage, but can't ride.
 - **Watch the locals.** One knight, all week, with no rest and no odd jobs. You learn who the host is sending to one event and everything about them, as when [watching a rival](camp.md), and still have your evening.
   One time in ten they are seen, and one thing they were shown is wrong.

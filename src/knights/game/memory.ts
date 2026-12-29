@@ -1,12 +1,13 @@
 // src/knights/game/memory.ts — what the house game writes in the long memory: main events, wages, exhaustion, promises, wishes
 // granted, and knights who go. Writing a fact is also the only thing that moves a knight's loyalty, so every change has a reason.
 // The record itself, and how to ask it things, is src/knights/memory/. What each fact does to loyalty is src/knights/loyalty/.
+import { houseThen } from './falls';
 import { isHouseId, type HouseId } from '../../art/knights';
 import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
 import { atHome, bonded, change, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
-import { MAIN_EVENTS, newMemory, record, tell, WEIGHTS, type Fact, type Party } from '../memory';
+import { MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
 import { FAMILIES, FAMILY_IDS } from '../families';
 import { EARNED_NAMES } from '../people';
@@ -49,10 +50,13 @@ export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], we
   return { ...game, house: note({ ...house, knights }, ...lines), memory: record(game.memory, turn, [...first, ...then], [...FAMILY_NAMES, ...rivalsOf(game).flatMap((h) => h.riders), ...were.house.knights]) };
 }
 
+/** Whose house it is, and what every house was called when, for telling anything in the long memory. */
+export const usIn = (game: Pick<Game, 'house' | 'falls' | 'neighbours'>): Us => ({ ...game.house, called: (house, turn) => houseThen(game, house, turn) });
+
 export interface Reason { text: string; points: number; /** It was about what they wanted most, so it counted twice. */ double: boolean }
 /** Why this knight is as loyal as they are, whatever moved it most first. */
 export const whyLoyal = (game: Game, k: HouseKnight): Reason[] => because(game.memory, k.id, k.loyalty, game.house.colours)
-  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, game.house, k.id), points, double }));
+  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, usIn(game), k.id), points, double }));
 
 /** What this matters as a main event, or undefined if it isn't one. One held at your own place never is. */
 const mainEvent = (o: Offer): (typeof MAIN_EVENTS)[Offer['competition']] => (o.hosted ? undefined : MAIN_EVENTS[o.competition]);

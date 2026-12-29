@@ -1,7 +1,7 @@
 // src/knights/game/contracts.ts — contracts in the house game: talking about a new one, signing it, and what happens when
 // nobody does. The numbers and the sums are src/knights/contracts/. A contract is kept on the knight, and what is saved
 // here is only whoever has walked out and is still looking for a house.
-import { HOUSES, isHouseId } from '../../art/knights';
+import { isHouseId } from '../../art/knights';
 import {
   askFor, canTalk, CONTRACT_WORDS, CONTRACTS, lastSeasonOf, talksFrom, lengthsFor, newContract, releaseFor, signingFee, type Ask, type Contract, type Length,
 } from '../contracts';
@@ -17,6 +17,7 @@ import { ours, putOnRecord } from './memory';
 import { givePromise, promiseWorth, refusesPromise } from './promises';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 /** Somebody who used to be yours, whole, so that they are the same person wherever they turn up. */
 export interface FreeKnight { knight: HouseKnight; /** The turn they left. */ since: number }
@@ -90,16 +91,16 @@ function meets(game: Game, turn: number): Game {
     if (roll >= odds) continue;
     const keen = rivalsOf(game).filter(({ riders }) => riders.reduce((n, r) => n + r.overall, 0) / riders.length < overallOf(k)), { house } = keen[Math.floor(pick * keen.length)]!;
     const contract: Contract = { ...k.contract, until: endOf(game.house, game.house.season), met: house };
-    return { ...game, house: note(withContract(game.house, k.id, contract), { what: 'news', knightId: k.id, text: CONTRACT_WORDS.met(k.name, HOUSES[house].name, k.contract.release!) }) };
+    return { ...game, house: note(withContract(game.house, k.id, contract), { what: 'news', knightId: k.id, text: CONTRACT_WORDS.met(k.name, houseName(game, house), k.contract.release!) }) };
   }
   return game;
 }
 
 /** They go: to whoever paid for them, or off to look for a house. */
 function goes(game: Game, k: HouseKnight, turn: number): Game {
-  const { met, release } = k.contract, to = met && isHouseId(met) ? met : undefined, text = to ? CONTRACT_WORDS.bought(k.title, HOUSES[to].name) : CONTRACT_WORDS.walked(k.title);
+  const { met, release } = k.contract, to = met && isHouseId(met) ? met : undefined, text = to ? CONTRACT_WORDS.bought(k.title, houseName(game, to)) : CONTRACT_WORDS.walked(k.title);
   let next: Game = { ...game, house: walkOut(game.house, k.id, text) };
-  if (to && release) next = { ...next, house: change(next.house, { crowns: release }, `${HOUSES[to].name} paid for ${k.name}`) };
+  if (to && release) next = { ...next, house: change(next.house, { crowns: release }, `${houseName(game, to)} paid for ${k.name}`) };
   next = putOnRecord(next, [{ what: 'ranOut', by: ours(game), to: ours(game, k.id), ...(to ? { other: { house: to, people: [] } } : {}), weight: WEIGHTS.ranOut }], game);
   const there = to ? joinRivals(next, k, to, release) : null;
   return there ? there.game : { ...next, contracts: { free: [...next.contracts.free, { knight: k, since: turn }] } };
@@ -154,7 +155,7 @@ function looks(game: Game, turn: number): Game {
     if (!last && diceFor(g.house.seed, turn, `looking:${f.knight.id}`).next() >= CONTRACTS.finds) return g;
     const there = joinRivals(g, f.knight);
     if (!there && !last) return g;
-    const next = there ? { ...there.game, house: note(there.game.house, { what: 'news', text: CONTRACT_WORDS.joined(f.knight.title, HOUSES[there.house].name) }) } : g;
+    const next = there ? { ...there.game, house: note(there.game.house, { what: 'news', text: CONTRACT_WORDS.joined(f.knight.title, houseName(game, there.house)) }) } : g;
     return { ...next, contracts: { free: next.contracts.free.filter((o) => o.knight.id !== f.knight.id) } };
   }, game);
 }

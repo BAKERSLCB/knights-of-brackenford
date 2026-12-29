@@ -1,11 +1,11 @@
 // src/knights/game/underhand.ts — doing something underhand the night before a stage, in the house game: what can be done and to whom, what
 // comes of it, and what is done to you. The odds and the words are in src/knights/camp/underhand.ts. It is one of the things to do with an
 // evening (camp.ts). Being caught is a fact in the long memory, and "watched this season" is only ever read from there.
-import { HOUSES, type HouseId } from '../../art/knights';
+import { type HouseId } from '../../art/knights';
 import { comesOfTrick, enjoysIt, TRICK_IDS, TRICK_WORDS as SAY, trickOdds, UNDERHAND as T, type Came, type DoneToYou, type Odds, type Trick, type TrickId } from '../camp/underhand';
 import { change, dayOf, note, seasonAt, turnOf, type HouseKnight } from '../house';
 import { WEIGHTS, type Fact } from '../memory';
-import { warm } from '../neighbours';
+import { warm, houseName } from '../neighbours';
 import { branch } from '../people/roll';
 import { numbersOf, suitability, type Entrant, type Offer, type RivalHouse } from '../tourney';
 import { ratedFor, whoComes } from './competitions';
@@ -14,6 +14,7 @@ import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
 import { kitFor, seasonTable, stageNow } from './tour';
 import type { Game } from './systems';
+import { houseThen } from './falls';
 
 const thisSeason = ({ house, memory }: Pick<Game, 'house' | 'memory'>, what: Fact['what'], by: HouseId | null): boolean => memory.facts.some((f) => f.what === what && (by === null || f.by.house === by) && seasonAt({ ...dayOf(house), turn: f.turn }) === house.season);
 /** You have been caught at something this season, so everybody is looking. */
@@ -54,7 +55,7 @@ export function doTrick(game: Game, what: TrickId, house: HouseId | undefined, w
   if (came === 'caught') {
     const { cost } = T;
     for (const { house: h } of g.neighbours.neighbours) g = { ...g, neighbours: warm(g.neighbours, h, h === mark.house ? cost.them : cost.others) };
-    g = { ...g, house: change(note(g.house, { what: 'news', text: SAY.crier.yours(g.house.name, HOUSES[mark.house].name) }), { renown: Math.max(-g.house.renown, cost.renown) }, SAY[what].label) };
+    g = { ...g, house: change(note(g.house, { what: 'news', text: SAY.crier.yours(g.house.name, houseName(game, mark.house)) }), { renown: Math.max(-g.house.renown, cost.renown) }, SAY[what].label) };
     facts.push({ what: 'caught', by: ours(game, k.id), to: theirs, weight: WEIGHTS.caught });
   }
   // Nobody knows about the ones that work but you.
@@ -75,7 +76,7 @@ export function inTheNight(game: Game, horses: boolean): { game: Game; toYou?: D
   const rolled: Came = comesOfTrick(dice.next(), T.tricks[what]), came: Came = what === 'girth' && horses ? 'caught' : rolled;
   if (came === 'nothing') return { game };
   const them = { house: who.house, people: [] }, seen = came === 'caught';
-  const told = seen ? { ...game, house: note(game.house, { what: 'news', text: SAY.crier.theirs(HOUSES[who.house].name, game.house.name) }) } : game;
+  const told = seen ? { ...game, house: note(game.house, { what: 'news', text: SAY.crier.theirs(houseName(game, who.house), game.house.name) }) } : game;
   return { toYou: { what, rider: k.id, came, by: who.house }, game: putOnRecord(told, [{ what: 'tricked', by: them, to: ours(game, k.id), weight: WEIGHTS.tricked, ...(seen ? {} : { knows: [them] }) }]) };
 }
 export interface NightNews { good: boolean; text: string }
@@ -83,7 +84,7 @@ export interface NightNews { good: boolean; text: string }
 export function nightNews(game: Game): NightNews | null {
   const e = game.stages.trip?.evening, t = e?.toYou;
   if (!t || t.came === 'nothing' || (t.what !== 'girth' && t.what !== 'bows')) return null;
-  const k = game.house.knights.find((o) => o.id === t.rider), text = SAY.toYou[t.what][t.came].split('{rider}').join(k?.name ?? 'Somebody').split('{house}').join(HOUSES[t.by].name);
+  const k = game.house.knights.find((o) => o.id === t.rider), text = SAY.toYou[t.what][t.came].split('{rider}').join(k?.name ?? 'Somebody').split('{house}').join(houseName(game, t.by));
   return { good: t.came === 'caught', text: [text, t.came === 'works' ? SAY.toYou.nobody : t.what === 'girth' && e?.did === 'horses' ? SAY.toYou.horses : ''].filter(Boolean).join(' ') };
 }
 
@@ -107,5 +108,5 @@ export function afterDark(game: Game, offer: Offer, houses: readonly RivalHouse[
 }
 
 /** Being caught, yours or theirs, for the Crier's column about the week just gone. */
-export const scandals = ({ house, memory }: Pick<Game, 'house' | 'memory'>, turn: number): string[] => memory.facts.filter((f) => f.turn === turn && ((f.what === 'caught' && f.by.house === house.colours) || (f.what === 'tricked' && !f.knows)))
-  .map((f) => (f.what === 'caught' ? SAY.crier.yours(house.name, HOUSES[f.to.house].name) : SAY.crier.theirs(HOUSES[f.by.house].name, house.name)));
+export const scandals = (game: Pick<Game, 'house' | 'memory' | 'falls' | 'neighbours'>, turn: number): string[] => game.memory.facts.filter((f) => f.turn === turn && ((f.what === 'caught' && f.by.house === game.house.colours) || (f.what === 'tricked' && !f.knows)))
+  .map((f) => (f.what === 'caught' ? SAY.crier.yours(game.house.name, houseThen(game, f.to.house, f.turn)) : SAY.crier.theirs(houseThen(game, f.by.house, f.turn), game.house.name)));
