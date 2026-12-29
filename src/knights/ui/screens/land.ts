@@ -6,6 +6,7 @@ import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../e
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
 import { againstYou, atRisk, halfBread, hardYear, whyNotHalf, buyGrain, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
 import { weekFor } from '../../house';
+import { MOVES } from '../../loyalty';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
@@ -72,7 +73,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (can < 1) buy.block(W.poor(l.price, game.house.crowns));
     const supper = button(W.supper, () => { const done = harvestSupper(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.supperNews); } else desk.say(done.message); }, { note: W.supperMore(supperTakes(game)) });
     supper.block(whyNoSupper(game));
-    const half = button(W.half, () => { const done = halfBread(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.halfNews); } else desk.say(done.message); }, { note: W.halfMore });
+    const half = button(W.half, () => { const done = halfBread(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.halfNews); } else desk.say(done.message); }, { note: W.halfMore(-MOVES.halfBread!.points) });
     const from = harvest?.season === season ? harvest : null;
     grain.replaceChildren(el('h2', { text: 'Grain' }),
       el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),

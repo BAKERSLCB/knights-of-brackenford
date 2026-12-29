@@ -58,7 +58,7 @@ export const ESTATE_WORDS = {
   risk: (name: string): string => `${name} is starving, and will die as this week ends. Buy enough grain for the week, or put the house on half bread.`,
   riskNotice: (name: string): string => `${name} is starving`,
   half: 'Half bread for the house',
-  halfMore: 'Your knights share what they have until spring. Nobody dies, and every knight minds',
+  halfMore: (points: number): string => `Your knights share what they have until spring. Nobody dies, and every knight loses ${points} loyalty`,
   halfNews: 'The house is on half bread until spring, and the other half goes down the lane. Nobody will starve. Your knights are being very brave about it, out loud.',
   halfOn: 'The house is on half bread until spring, so nobody will starve.',
   halfDone: 'The house is on half bread already', halfNo: 'Only in a winter after the harvest has failed',

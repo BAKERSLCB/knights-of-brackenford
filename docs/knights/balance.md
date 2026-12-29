@@ -543,6 +543,22 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **By season ten nearly everybody has all their land** from quests. A claim gets you some of it sooner, in seasons three to seven, or gets a family back.
 - **If claims turn out not to be worth it,** `harder` and `hardest` in `src/knights/claims/tuning.ts` are the numbers to lower. There is plenty of room under the limit.
 
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
