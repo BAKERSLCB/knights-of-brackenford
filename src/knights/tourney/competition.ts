@@ -12,7 +12,7 @@ import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
-import { housePoints, stageDraw } from './stage';
+import { facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
 import { knockout, RUNNING, type Pairing } from './shapes';
@@ -96,7 +96,8 @@ const seedFor = (c: Competition, bout: string): number => branch(c.offer.seed, b
 function replay(c: Competition, p: Pairing | null): unknown {
   const sport = sportOf(rowOf(c)), tie = nextTie(c);
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
-  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), [...teamOf(c, tie.left), ...teamOf(c, tie.right)]) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), [find(c, p.left), find(c, p.right)], c) : sport.start(seedFor(c, 'contest'), c.entrants);
+  const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
+  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right))) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants);
   return c.calls.reduce((m, call) => sport.play(m, call), start);
 }
 

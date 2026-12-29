@@ -18,7 +18,7 @@ to spend on. Each one changes a rule, and only four fit, so two houses play diff
 | Library | 350 | At a season's end, any stat at its limit can grow 3 further |
 | Dressing-up room | 225 | Any knight can enter any competition, whatever their class or rating |
 | Printing room | 225 | Lose, and you still get the winner's renown |
-| Pages' loft | 200 | A beginner moves in each season for no fee, if there is a bed |
+| Pages' loft | 200 | Two more beds for [pages](pages.md), and a child asks for one three times a season |
 
 - **Each room costs more than the last:** 1 times its price, then 2.5, 4, 5.5 and so on, counting every room ever built.
 - **Every price was halved when the armoury arrived.** Horses and gear come out of the same purse, and at the old prices a sensible house built

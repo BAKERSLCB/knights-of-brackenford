@@ -44,6 +44,7 @@ export const LINES = {
   claims: 'We want their field, they want ours. Whoever falls off is wrong.',
   liege: 'His lordship has had an idea. Sit down before you read it.',
   rooms: 'Four empty rooms. I kept them empty on purpose. It took years.',
+  pages: 'Children, my lord. They want to know everything. I have told them where the door is.',
   banner: "Paint's cheap. It's the laughing you pay for.",
   lodger: 'There\u2019s something at the gate. It says it was invited. It wasn\u2019t.',
   feast: 'Eight chairs. Sit the wrong two together and I\u2019ll need the big mop.',

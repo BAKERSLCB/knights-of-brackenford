@@ -5,7 +5,7 @@ import { emptyRoomArt, ROOM_ART, roomArt } from '../../src/art/knights/village/r
 import {
   buildRoom, CHECKS, enterCompetition, finish, gameFrom, leaveThemToIt, isOver, newGame, nextWeek, onThisWeek, pullDownRoom, saveOf, whyNot, whyNotEnter, type Game,
 } from '../../src/knights/game';
-import { endWeek, HOUSE, hurt, knightIn, turnOf, wageBill, weeksIn, whereabouts, type HouseState } from '../../src/knights/house';
+import { endWeek, hurt, knightIn, turnOf, wageBill, weeksIn, whereabouts, type HouseState } from '../../src/knights/house';
 import { checkKeep, homeEarly, KEEP, keepSteps, newKeep, ROOM_COSTS, ROOM_IDS, roomCost, ROOMS, whyNotRoom, type HasKeep, type Rode, type RoomId } from '../../src/knights/keep';
 import { COMPETITION_NUMBERS, type Offer } from '../../src/knights/tourney';
 import { middle, playHouse, STYLES } from './houseBots';
@@ -145,15 +145,7 @@ describe('what each room changes', () => {
     expect(after(1)).toBe(0); expect(after(2)).toBe(prizes[0]!.renown - prizes[1]!.renown); expect(after(8)).toBe(prizes[0]!.renown);
   });
 
-  it('pages: a beginner each season, for nothing, while there is a bed', () => {
-    let g: HasKeep = lastDay(withRooms(start(), 'pages'));
-    const purse = g.house.crowns, wages = g.house.knights.reduce((n, k) => n + k.wage, 0);
-    g = week({ ...start(), ...g });
-    expect(g.house.knights).toHaveLength(5); expect(g.house.crowns).toBe(purse - wages);
-    for (let i = 0; i < 12; i++) g = week({ ...start(), ...g, house: { ...g.house, week: weeksIn(g.house) } });
-    expect(g.house.knights).toHaveLength(HOUSE.most); expect(new Set(g.house.knights.map((k) => k.name)).size).toBe(HOUSE.most);
-    expect(JSON.stringify(g.house.lastWeek!.lines)).toMatch(/no bed/);
-  });
+  // The pages' loft is in pages.test.ts: it is two more beds.
 });
 
 describe('the keep in the game', () => {

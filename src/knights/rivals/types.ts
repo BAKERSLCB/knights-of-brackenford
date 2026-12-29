@@ -26,6 +26,23 @@ export interface RivalRecord {
   last: { season: number; week: number; won?: boolean; fell?: boolean };
 }
 
+/** Somebody beaten badly at a stage of the tour, and whoever did it. See grudges.ts. */
+export interface Grudge {
+  /** Who is sore about it, and who about: one of them is yours, and the other is a rival. */
+  by: string;
+  on: string;
+  /** The rival's house. It has one of these at a time. */
+  house: HouseId;
+  /** It is your knight who is sore. */
+  mine?: true;
+  /** On the grass in the first pass, or a long way behind on points. */
+  why: 'grass' | 'points';
+  /** The stage it began at. */
+  from: string;
+  /** Stages left to meet at before everybody forgets. */
+  left: number;
+}
+
 /** The house's memory. Save it with the house. */
 export interface RivalLedger {
   season: number;
@@ -33,16 +50,20 @@ export interface RivalLedger {
   rivals: Readonly<Record<string, RivalRecord>>;
   /** This season's competitions already written down, so none counts twice. */
   noted: readonly string[];
+  /** Who is looking for whom on the tour. Missing in a save from before anybody was. */
+  grudges?: readonly Grudge[];
+  /** How many of those have begun this season. */
+  sworn?: number;
 }
 
 /** Something worth telling the player after a competition. */
 export interface RivalNews {
-  /** The last two are about the Masked Stranger, whose `rivalId` is `stranger`. */
-  kind: 'grew' | 'settled' | 'clue' | 'unmasked';
+  /** `sworn` is a grudge that comes along to the next stage. The last two are about the Masked Stranger, whose `rivalId` is `stranger`. */
+  kind: 'grew' | 'settled' | 'sworn' | 'clue' | 'unmasked';
   rivalId: string;
   /** The feud's new level or, if it was settled, the level it had reached. */
   feud: FeudLevel;
   line: string;
-  /** Extra renown for settling it, on top of the prize. */
+  /** Extra renown for settling it, on top of the prize. None if they were the one who did. */
   renown: number;
 }
