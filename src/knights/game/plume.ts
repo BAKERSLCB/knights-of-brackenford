@@ -1,12 +1,12 @@
 // src/knights/game/plume.ts — the best jouster of the season in the house game: counting, giving out the gold plume, and who has it.
 // The sums are in src/knights/stages/plume.ts. stages.ts calls the first two; everything else only asks.
-import { HOUSES } from '../../art/knights';
 import { change, knightIn, note } from '../house';
 import { WEIGHTS } from '../memory';
 import { jousterTable, STAGE_WORDS, STAGES, withJousts, type JousterRow } from '../stages';
 import type { Competition } from '../tourney';
 import { ours, putOnRecord } from './memory';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 const SAY = STAGE_WORDS.plume;
 const points = (n: number): string => (n === 1 ? '1 point' : `${n} points`);
@@ -27,7 +27,7 @@ export function giveThePlume(game: Game): Game {
   const [best] = bestJousters(game), { plume: _, ...stages } = game.stages, { house } = game;
   if (!best) return { ...game, stages };
   const { id, name, points: n } = best, now: Game = { ...game, stages: { ...stages, plume: { season: house.season, id, name, house: best.house, points: n } } };
-  if (!knightIn(house, id)) return { ...now, house: note(house, { what: 'news', text: SAY.lost(name, HOUSES[best.house].name, points(n)) }) };
+  if (!knightIn(house, id)) return { ...now, house: note(house, { what: 'news', text: SAY.lost(name, houseName(game, best.house), points(n)) }) };
   const told = change(note(house, { what: 'news', knightId: id, text: SAY.won(name, points(n)) }), { renown: STAGES.plume.renown }, SAY.prize);
   return putOnRecord({ ...now, house: told }, [{ what: 'plume', by: ours(game, id), to: ours(game), weight: WEIGHTS.plume }]);
 }

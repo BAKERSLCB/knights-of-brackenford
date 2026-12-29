@@ -39,7 +39,7 @@ export interface Suspect {
   house: HouseId | null;
 }
 /** What the mystery is worked out from: the house's own seed, and the rivals it meets. */
-export interface Scene { seed: number; rivals: readonly RivalHouse[] }
+export interface Scene { seed: number; rivals: readonly RivalHouse[]; /** What a house is called today, if any has changed its name. */ called?(house: HouseId): string }
 
 const THE_BAKER: Suspect = { id: 'baker', kind: 'baker', title: BAKER, early: true, build: 'heavy', order: null, house: null };
 
@@ -68,12 +68,12 @@ export function culprit(s: StrangerState, scene: Scene): Suspect {
 
 /** What each clue is about, in the order they turn up: the ones that prove least come first. */
 const ASKED = ['build', 'early', 'order', 'house'] as const;
-function clue(x: Suspect, n: number): string {
+function clue(x: Suspect, n: number, { called = (house) => HOUSES[house].name }: Pick<Scene, 'called'>): string {
   switch (ASKED[n]) {
     case 'build': return CLUES.build(x.build);
     case 'early': return CLUES.early(x.early);
     case 'order': return CLUES.order(x.order);
-    case 'house': return x.house ? CLUES.house(HOUSES[x.house].name) : x.kind === 'old' ? CLUES.yours : CLUES.apron;
+    case 'house': return x.house ? CLUES.house(called(x.house)) : x.kind === 'old' ? CLUES.yours : CLUES.apron;
     default: return COLD[(n - ASKED.length) % COLD.length]!;
   }
 }
@@ -94,14 +94,14 @@ export function caseNotes(s: StrangerState, scene: Scene, meeting = false): Case
   const fits = (x: Suspect): boolean => asked.every((q) => x[q] === who[q]) && (!asked.includes('house') || x.kind === who.kind);
   const caught = (x: Suspect): boolean => x.id !== who.id && s.unmasked.some((u) => u.who === x.id);
   const all = suspects(s, scene), left = all.filter((x) => fits(x) && !caught(x));
-  return { meeting: seen, clues: Array.from({ length: seen }, (_, n) => clue(who, n)), suspects: left, ruledOut: all.length - left.length };
+  return { meeting: seen, clues: Array.from({ length: seen }, (_, n) => clue(who, n, scene)), suspects: left, ruledOut: all.length - left.length };
 }
 
 export interface Met { state: StrangerState; kind: 'clue' | 'unmasked'; line: string }
 /** After the joust: another clue for the pile or, if `won`, a face. Call it once for each finished meeting. */
 export function meetStranger(s: StrangerState, scene: Scene, { won, by, season, week }: { won: boolean; by: string; season: number; week: number }): Met {
   const who = culprit(s, scene);
-  if (!won) return { state: { ...s, who: who.id, met: s.met + 1 }, kind: 'clue', line: clue(who, s.met) };
+  if (!won) return { state: { ...s, who: who.id, met: s.met + 1 }, kind: 'clue', line: clue(who, s.met, scene) };
   const line = branch(scene.seed, `reveal ${s.unmasked.length}`).pick<string>(REVEALS[who.kind]).replace(/{who}/g, who.title).replace(/{name}/g, by);
   return { state: { ...s, who: null, met: 0, unmasked: [...s.unmasked, { who: who.id, title: who.title, by, season, week }] }, kind: 'unmasked', line };
 }

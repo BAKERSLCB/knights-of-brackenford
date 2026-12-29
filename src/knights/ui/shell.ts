@@ -3,6 +3,7 @@
 import { el } from '../../ui/dom';
 import { setBackLayer } from '../../ui/back';
 import { ROTATE_ON_CLASS } from '../../ui/orientation';
+import { showNamesOf } from './houseNames';
 import { hear, LINES, nextWeek, saveOf, SCREENS, type Desk, type Game, type LineId, type OpenScreen } from '../game';
 import { makeRecruit } from '../people';
 import { startAutosave, type OpenHouse } from '../save';
@@ -26,6 +27,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   const out = button('Close without saving', () => close()).node;
   /** Opening a page or starting a week is staying: the way out without saving goes, until they ask to leave again. */
   const stay = (): void => { leaving = false; out.remove(); };
+  showNamesOf(first);
   const autosave = startAutosave(saved, () => saveOf(game), (problem) => {
     console.error('House not saved:', problem.reason, problem.detail ?? '');
     const again = problem.reason === 'changed' || problem.reason === 'closed';
@@ -46,8 +48,8 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   const hush = (): void => steward.classList.remove('is-on');
   const desk: Desk<Game> = {
     game: () => game,
-    set(next) { if (next === game) return; game = next; autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed(); },
-    keep(next) { game = next; },
+    set(next) { if (next === game) return; game = next; showNamesOf(game); autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed(); },
+    keep(next) { game = next; showNamesOf(game); },
     saveNow() { return autosave.now().ok; },
     go(id, about) {
       stay();
