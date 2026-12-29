@@ -1,0 +1,33 @@
+// src/knights/stages/onward.ts — the words for going straight on from one stage to the next, and for the week in tents between them.
+export const ONWARD_WORDS = {
+  title: 'A week in tents',
+  no: { none: 'There is nowhere to go straight on to', home: 'They aren’t here to go on', nobody: 'Choose somebody to go on' },
+  supper: 'Supper in tents', never: 'home again',
+  empty: (weeks: number, families: boolean) => `Nobody has been at home for ${weeks} weeks. The hens are running the kitchen, and there was a vote.${families ? ' Every family on your land thinks a little less of you.' : ''}`,
+  /** On the page once a stage is over. */
+  ask: 'Home, or straight on?', askPitch: (place: string) => `${place} is in two weeks. You could go straight there, and put the tents up by the wall.`,
+  look: 'Straight on?', change: 'Change who goes on', going: (who: string, place: string) => `Going straight on to ${place}: ${who}.`,
+  /** Choosing who. */
+  who: (place: string) => `Straight on to ${place}?`, tap: 'Tap whoever is going on. Everybody else goes home.', all: 'Everybody goes home', go: 'Go straight on',
+  on: 'Goes on', off: 'Goes home', count: (on: number, off: number) => `${on} ${on === 1 ? 'goes' : 'go'} on, ${off} ${off === 1 ? 'goes' : 'go'} home.`,
+  card: { rest: 'Rest', road: 'The road', meets: 'On the way', wagon: 'The wagon', supper: 'Supper', land: 'The land', waits: 'At home', hurt: 'Hurt' },
+  sums: {
+    rest: (home: number, tents: number) => `A week in a tent takes ${tents} off how tired they are. A week at home takes ${home}.`,
+    road: (legs: string) => `None to do next week: you are there. ${legs}`,
+    meets: 'Whatever is on the road, you meet it at the start of this week and not the next.',
+    wagon: (what: string) => `What you have is what you have: ${what}.`, empty: 'There is nothing left on it.', cannot: (what: string) => `Nobody could enter ${what}.`,
+    supper: (n: number) => `${n} crowns.`, supperEach: (n: number) => `${n} crowns a head.`,
+    nobody: 'Nobody will be at home at all.', twice: 'It wants minding both weeks.',
+    waits: 'The court, hiring and the rooms wait until you are back. Nobody new is seen until their last day.',
+    healer: 'Your healer sees that they mend as fast as at home.', slower: 'With no healer on the wagon, anybody hurt takes a week longer.',
+  },
+  legs: (home: string, tents: string) => `At the stage: ${tents} from a tent, ${home} from home`, same: (word: string) => `At the stage: ${word} either way`,
+  /** The week itself. */
+  by: (place: string) => `You are in tents by the wall. ${place} is next week, and you are already there.`, whatNow: 'What does everybody do?', whatPitch: 'Resting in a tent is worth a little less than at home. Training hard is the same anywhere, and tires them.',
+  resting: 'Resting', drill: 'Training hard', bed: 'In bed', minding: 'At home',
+  /** What is locked while they are away. */
+  shut: { short: 'You are away', why: (what: string) => `${what}: it waits until you are home.` },
+  /** On the road there. */
+  arrive: 'Put the tents up', late: 'You lose a day, and everybody is a little more tired.', onTheWay: (place: string) => `On the way to a field near ${place}`,
+  after: { quiet: 'Nothing happened on the road here.' },
+} as const;

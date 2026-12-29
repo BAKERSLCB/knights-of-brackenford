@@ -15,6 +15,8 @@ export const tourOf = (game: Pick<Game, 'competitions'>): Stop[] => stopsOn(game
 export const onTour = (game: Pick<Game, 'competitions'>): boolean => game.competitions.calendar.some((o) => o.stage);
 /** This week's stage, or null in a week at home. */
 export const stageNow = (game: Pick<Game, 'competitions' | 'house'>): Stop | null => tourOf(game).find((s) => s.week === game.house.week) ?? null;
+/** The stage this trip is for: this week's, or next week's for whoever is camped beside it already. */
+export const roadTo = (game: Pick<Game, 'competitions' | 'stages'>): Stop | null => tourOf(game).find((s) => s.id === game.stages.trip?.stage) ?? null;
 /** Yours, this season. */
 export const yourStage = (game: Pick<Game, 'competitions' | 'house'>): Stop | null => tourOf(game).find((s) => s.host === game.house.colours) ?? null;
 
