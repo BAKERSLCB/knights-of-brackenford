@@ -10,7 +10,8 @@ Pig Fair: "Pip says it was a tactical lie-down."
 
 ## How it picks
 
-It reads the week's diary and lists what happened: jousts won, lost or fallen off in, odd contests, quests, comings and goings,
+It reads the week's diary and lists what happened: jousts won, lost or fallen off in, a knockout that a lame horse ended,
+archery, the melee and other odd contests, quests, comings and goings,
 wages, raises and people out of the infirmary. It picks one by dice that lean towards the bigger things, then a line for it.
 Training and mustard are for when nothing else happened, or when everything there is to say about it has been said lately.
 

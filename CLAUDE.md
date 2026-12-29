@@ -52,6 +52,7 @@ several usually work at once.
 | `src/knights/land/` | The plots round the village and who holds them. Moving one is `movePlot` in `src/knights/house/holdings.ts` |
 | `src/knights/estate/` | Dues, the harvest, the winter store and work in town: numbers, words and sums. The weekly rules are `src/knights/game/estate.ts` |
 | `src/knights/families/` | The families on your land: who each is, in `content.ts`, and their words and numbers. Who comes and who gets a plot is `src/knights/game/families.ts` |
+| `src/knights/grounds/` | Your showground: what there is to build for your own stage, what each part allows and which plots it takes. Buying and moving it is `src/knights/game/grounds.ts` |
 | `src/knights/village/` | Village rules: land, buildings, what knights do there |
 | `src/knights/quests/` | Quests |
 | `src/knights/people/` | Knights for hire: names, looks, traits, the hiring board |

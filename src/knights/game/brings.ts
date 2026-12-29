@@ -17,7 +17,7 @@ import { WEIGHTS } from '../memory';
 import { learns } from '../people';
 import { diceFor } from '../quests/dice';
 import { isPassing, tireBy, type Rival } from '../tourney';
-import { familyOn, freePlots, homeOf, settlerIn } from './families';
+import { familyOn, freePlots, homeOf, onRaw, rawUntil, settlerIn } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
@@ -75,6 +75,7 @@ export const livesHere = (game: Game, id: FamilyId): boolean => isOpen(game, 'co
 export function whyNoHelp(game: Game, id: FamilyId): string | null {
   if (!homeOf(game, id)) return W.noHome;
   if (!livesHere(game, id)) return W.building;
+  if (onRaw(game, id)) return W.raw(rawUntil(game, homeOf(game, id)!));
   return ['furious', 'grumbling'].includes(moodOf(game, id).word) ? W.unhappy : null;
 }
 /** Whether this family does what it does for you today. Ask it before anything a family brings. */
@@ -108,7 +109,7 @@ export const inTheCrowd = (game: Game): FamilyId[] => game.families.here.map((s)
 /** What the families beside them get from Widow Crabb's bees. */
 export const beesHelp = (game: Game): readonly FamilyId[] => (helps(game, 'crabb') ? nextTo(game, 'crabb') : []);
 /** Families who eat no grain in winter, because nobody asks. */
-export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook')] : []);
+export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook').filter((id) => !onRaw(game, id))] : []);
 /** Whether there is wool for grain, and mutton for a supper. */
 export const hasMutton = (game: Game): boolean => helps(game, 'sallow');
 
@@ -233,7 +234,7 @@ function weekOver(start: Game, turn: number, last: boolean): Game {
   }
   game = nuisances(broughtIn(foaling(game, turn, last), last), turn, last);
   const cael = FAMILIES.reed.kin!;
-  if (last && livesHere(game, 'reed') && knightIn(game.house, cael)) {
+  if (last && livesHere(game, 'reed') && !onRaw(game, 'reed') && knightIn(game.house, cael)) {
     const what = helps(game, 'reed') ? 'wellKept' : 'badlyKept';
     game = did(putOnRecord(game, [{ what, by: ours(game, 'reed'), to: ours(game, cael), weight: WEIGHTS[what] }]), 'reed', what === 'wellKept' ? W.reedGood : W.reedBad, what === 'wellKept' ? { pop: 'Cael is pleased' } : {});
   }
