@@ -36,11 +36,12 @@ export function dealIdeas(game: G.Game): Idea[] {
   const add = (deal: G.Deal, worth: number): void => { if (!G.whyNotDeal(game, deal)) out.push({ id: 'deal', with: { deal }, worth: worth + 0.06 * G.ifDealt(game, deal).reduce((n, r) => n + Math.min(0, r.points), 0) }); };
   for (const b of [...buy, ...(tempt ? [tempt] : [])]) {
     const better = b.rider.overall - fourth - Math.max(0, b.rider.age - 33), left = (house.crowns - b.crowns) / (bill + b.wage), what = tempt === b ? 'tempt' : 'buy', broken = G.takesPlaceOf(game, b.rider).length;
-    if (better >= 3 && left >= 6 && !broken) add({ what, id: b.id }, what === 'buy' ? Math.min(3, 1 + better * 0.15) : Math.min(1.9, better * 0.12));
+    if (better >= 5 && left >= 8 && !broken) add({ what, id: b.id }, what === 'buy' ? Math.min(3, 1 + better * 0.15) : Math.min(1.9, better * 0.12));
   }
   if (sell && !G.brokenBySale(game, sell.id)) {
-    const mine = overallOf(sell.knight), spare = rated.length > 5 && mine < (rated[4] ?? 0), fading = (sell.knight.age ?? 0) >= 33 && rated.length > 4;
-    if (spare || fading || (weeks < 3 && rated.length > 4)) add({ what: weeks < 3 ? 'sell' : 'more', id: sell.id }, weeks < 3 ? 2.6 : 1.9);
+    // Only somebody who wouldn't be picked. A good knight is worth more in the saddle than anybody pays.
+    const spare = rated.length > 5 && overallOf(sell.knight) < (rated[4] ?? 0), broke = weeks < 1.5 && rated.length > 4;
+    if (spare || broke) add({ what: broke ? 'sell' : 'more', id: sell.id }, broke ? 2.6 : 1.7);
   }
   return out.sort((a, b) => b.worth - a.worth);
 }
