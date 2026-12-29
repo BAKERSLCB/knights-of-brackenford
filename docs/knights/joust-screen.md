@@ -48,6 +48,8 @@ const screen = openJoust(document.body, {
   goes with the next call, as the third thing `onCall` is given. Pass it on: a pass ridden without it is refused.
 - **Resuming.** Open it with the saved joust. The pass, score and tell are the same as before. A
   joust that is already decided has nothing to ride, so the screen refuses it: show the result instead.
+- **The ground.** Pass `under` with `field` to colour it: `underfoot(offer, final)` says what it is. In the lab, `#joustlab?gear=heavy.plate.tower.oak.low~fast.light.small.long.high&ground=mud`
+  (or `fast`, or `soft`) also does to the horses what it does in the game. `&ground=sun` is only the look.
 - **Salutes.** The player’s [preparation](recruits.md#how-they-salute) appears below
   the scoreboard for the first 1.1 seconds or until a call is made. The rival gives only
   the existing tell. At the final verdict both riders react below their gear and trait

@@ -2,7 +2,7 @@
 // In a week at home: where the tour goes next, and who trains hard.
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stablingFor, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { FAMILY_WORDS } from '../../families';
 import { atHome, turnOf, whereabouts } from '../../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
@@ -12,6 +12,7 @@ import { plumePostcard } from '../../postcard';
 import { numbersOf, textOf, type CargoId, type Stop } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
+import { groundNote } from '../ground';
 import { button, picker, screen, toned } from '../parts';
 import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
 import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
@@ -56,7 +57,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
+        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
@@ -78,7 +79,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     });
     function draw(): void {
       for (const c of cards) { const on = party.includes(c.id); if (c.can) c.card.setAttribute('aria-pressed', String(on)); c.goes.textContent = c.can ? (on ? people.goes : people.stays) : c.why; }
-      go.block(whyNotParty(game, how, party)); count.textContent = people.count(party.length, free.size - party.length);
+      go.block(whyNotParty(game, how, party)); const bill = stablingFor(game, stop, only ? [] : cargo, party); count.textContent = `${people.count(party.length, free.size - party.length)}${bill ? ` ${SAY.page.stabling(bill)}` : ''}`;
       if (raid) {
         const plot = FAMILY_WORDS.on(raid.plot), hides = raid.plan === 'hide';
         watch.replaceChildren(el('b', { text: RAID_WORDS.today(plot) }), ...(hides ? [el('p', { text: RAID_WORDS.hide.chosen }), toned('bad', ifHid())] : [el('p', { text: RAID_WORDS.staying }), scales(sidesFor(game, raid, party)), toned('good', ifWon()), toned('bad', ifLost(lootAt(game, raid.plot)))]), button(RAID_WORDS.choose, () => desk.go('raid')).node);
@@ -112,7 +113,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road;
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
-      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
         el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game)))],
       left: running ? [] : [button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));
@@ -140,7 +141,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   // ── A week at home ───────────────────────────────────────────────────────
   function atHomeThisWeek(game: Game): void {
     const { house } = game, next = tourOf(game).find((s) => s.week > house.week);
-    const pitch = next ? [el('p', { text: SAY.week.next(next.week - house.week, placeName(game, next)) }), el('p', { class: 'kn-soft', text: `${list([...next.events.map((o) => (o.stage!.secret ? SAY.week.secret : textOf(o).title))])}.` })] : [el('p', { text: SAY.week.none })];
+    const pitch = next ? [el('p', { text: SAY.week.next(next.week - house.week, placeName(game, next)) }), el('p', { class: 'kn-soft', text: `${list([...next.events.map((o) => (o.stage!.secret ? SAY.week.secret : textOf(o).title))])}.` }), ...groundNote(game, next)] : [el('p', { text: SAY.week.none })];
     const cards = house.knights.map((k) => {
       const why = whyNotDrill(game, k.id), on = drilling(game).includes(k.id), legs = legsIn(game, k.id), word = LEGS_WORDS[legs];
       return el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(on), ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) save(drillThem(desk.game(), k.id, !on)); } },
