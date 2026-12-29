@@ -3,6 +3,7 @@
 import { mix, noise2, PixelBuffer, shade } from '../../pixel';
 import { HOUSE_IDS, livery, type Livery } from '../palette';
 import { decorArt } from './decor';
+import { siteArt, type GroundSite } from './grounds';
 import { villagerArt, type Looks } from './villagers';
 
 export const SHOWGROUND = { w: 176, h: 100 } as const;
@@ -12,6 +13,8 @@ export interface Showground {
   extra: string;
   /** Whoever stands in front of everybody, in their own clothes. */
   front?: readonly Looks[];
+  /** What of a showground there is (grounds.ts). Leave it out for all that a tourney used to have: tents and lists. */
+  sites?: readonly GroundSite[];
 }
 
 const { w: W, h: H } = SHOWGROUND, HORIZON = 34, WOOD = 0x8a5a34, CREAM = 0xf0e2c0, GOLD = 0xf2bb3c, DARK = 0x4a2f22;
@@ -56,7 +59,7 @@ const EXTRAS: Readonly<Record<string, (b: PixelBuffer, c: Livery) => void>> = {
   },
 };
 
-export function showgroundArt(c: Livery, { heads, extra, front = [] }: Showground): PixelBuffer {
+export function showgroundArt(c: Livery, { heads, extra, front = [], sites = ['field', 'lists'] }: Showground): PixelBuffer {
   const b = new PixelBuffer(W, H);
   for (let y = 0; y < HORIZON; y++) b.fillRect(0, y, W, 1, mix(0x7ec3e6, 0xd8eef2, Math.floor((y / HORIZON) * 6) / 6));
   for (const [x, y, n] of [[14, 8, 16], [96, 5, 22], [150, 14, 14]] as const) { b.fillRect(x, y, n, 3, 0xffffff); b.fillRect(x + 3, y - 2, n - 8, 2, 0xffffff); }
@@ -64,13 +67,23 @@ export function showgroundArt(c: Livery, { heads, extra, front = [] }: Showgroun
   for (let y = HORIZON; y < H; y++) for (let x = 0; x < W; x++) b.set(x, y, noise2(x, y, 7) > 0.88 ? 0x86c45a : (Math.floor(y / 6) % 2 ? 0x6fae4c : 0x76b551));
 
   const stand = (id: 'tent' | 'tentCream' | 'oak', x: number, y: number, n = 0): void => { const d = decorArt(id, c, n); b.blit(d.buf, x - d.x, y - d.y); };
-  stand('oak', 4, 42); stand('oak', 172, 40, 1); stand('tent', 28, 50); stand('tentCream', 112, 47);
+  stand('oak', 4, 42); stand('oak', 172, 40, 1); 
+  // Whatever has been built, back to front. The stands are along the far side, and take the place of the bunting.
+  const has = (id: GroundSite): boolean => sites.includes(id), put = (id: 'castle' | 'butts' | 'ring', x: number, y: number): void => { if (has(id)) { const a = siteArt(id, c); b.blit(a.buf, x - (a.buf.w >> 1), y - a.buf.h); } };
+  put('castle', 134, 56); if (!has('stands')) put('butts', 74, 52);
+  if (has('field')) { stand('tent', 28, 50); if (!has('castle')) stand('tentCream', 112, 47); }
   // Bunting, pole to pole.
-  for (const x of [50, 92]) { b.fillRect(x, 14, 1, 38, WOOD); b.fillRect(x + 1, 14, 8, 5, c.cloth[2]); b.fillRect(x + 1, 16, 8, 1, c.trim[2]); }
-  for (let x = 0; x < 42; x++) { const y = 22 + Math.round(Math.sin((x / 41) * Math.PI) * 5); b.set(50 + x, y, CREAM); if (x % 6 < 3 && x > 1) b.fillRect(50 + x, y + 1, 1, 3 - (x % 6 === 1 ? 0 : 1), x % 12 < 6 ? c.cloth[2] : c.trim[2]); }
+  if (has('stands') || has('grandstand')) {
+    const rows = has('grandstand') ? 5 : 3, top = 50 - rows * 4;
+    for (let r = 0; r < rows; r++) { b.fillRect(44, top + r * 4, 56, 4, r % 2 ? shade(WOOD, 0.85) : WOOD); for (let i = 0; i < 9; i++) if (heads && noise2(i, r, 311) < 0.8) { b.fillRect(46 + i * 6, top + r * 4 - 2, 3, 3, SKIN[(i + r) % 4]!); b.fillRect(46 + i * 6, top + r * 4 - 3, 3, 1, HAIR[(i * 3 + r) % 5]!); } }
+    if (has('grandstand')) for (let i = 0; i < 8; i++) b.fillRect(42 + i * 7.5, top - 11, 8, 6, i % 2 ? CREAM : c.cloth[2]);
+  } else for (const x of [50, 92]) { b.fillRect(x, 14, 1, 38, WOOD); b.fillRect(x + 1, 14, 8, 5, c.cloth[2]); b.fillRect(x + 1, 16, 8, 1, c.trim[2]); }
+  if (!has('stands') && !has('grandstand')) for (let x = 0; x < 42; x++) { const y = 22 + Math.round(Math.sin((x / 41) * Math.PI) * 5); b.set(50 + x, y, CREAM); if (x % 6 < 3 && x > 1) b.fillRect(50 + x, y + 1, 1, 3 - (x % 6 === 1 ? 0 : 1), x % 12 < 6 ? c.cloth[2] : c.trim[2]); }
   // The lists.
+  if (has('lists')) {
   b.fillRect(12, 55, 108, 9, 0xc9a56b); b.fillRect(12, 55, 108, 1, 0xb08d55);
   b.fillRect(20, 56, 92, 4, WOOD); for (let i = 0; i < 12; i++) b.fillRect(20 + i * 8, 56, 4, 4, i % 2 ? c.cloth[2] : CREAM);
+  }
   EXTRAS[extra]?.(b, c);
 
   // The crowd fills from the front and the middle, like any crowd that thinks it might be fed.

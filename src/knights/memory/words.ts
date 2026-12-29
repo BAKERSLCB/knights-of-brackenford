@@ -50,6 +50,11 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   // What went on at home while everybody was at a stage.
   minded: ({ to }) => `Somebody was there when ${to} fell out with next door.`,
   unminded: ({ by, to }) => `${by} were at a tourney when ${to} needed you.`,
+  // Land that changed hands over one joust. The first is what another lord has against you, and the second is what you have against them.
+  landTaken: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
+  landLost: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
+  newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
+  plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;

@@ -28,6 +28,7 @@ export const LOYALTY = {
 export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by' | 'to'; about?: string; each?: true; given?: true }>>> = {
   won: { points: 5, who: 'by', about: 'grand' },
   lost: { points: 5, who: 'by', about: 'grand' },
+  plume: { points: 5, who: 'by' },
   leftOut: { points: -6, who: 'to' },
   unpaid: { points: -5, who: 'to' },
   spent: { points: -5, who: 'to' },

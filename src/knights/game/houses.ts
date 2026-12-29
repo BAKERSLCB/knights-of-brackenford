@@ -95,7 +95,7 @@ export function prizesWon(game: Game, competitions: readonly Competition[]): Gam
 
 const theirWeek = (game: Game, at: { turn: number; short: number; season: number; week: number; lastOfSeason: boolean }): Game => {
   const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1).map((c) => c.recruit);
-  const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, known: [...house.knights, ...house.waiting].map((k) => k.name) });
+  const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, plume: game.stages.plume?.id ?? null, known: [...house.knights, ...house.waiting].map((k) => k.name) });
   const after = farewell(settledIn(game, { ...game, houses: state }), gone).game;
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;
 };
