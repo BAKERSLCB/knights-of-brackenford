@@ -5,12 +5,12 @@ import type { Call, JoustMatch, Kit } from '../../match/joust';
 import { applyResult, atHome, knightIn, send, spend, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
 import { hasRoom, homeEarly } from '../keep';
 import { enterUnder, feeUnder, fewestUnder, outlookUnder, prizesUnder, refusalUnder, resultUnder, seatsUnder } from '../liege';
-import { STAGES } from '../stages';
-import { addWays, makeRecruit, type Ways } from '../people';
+import { STAGE_WORDS, STAGES } from '../stages';
+import { addWays, AGEING, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
 import {
-  COMPETITION_NUMBERS, chooseJob, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lifted, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
+  COMPETITION_NUMBERS, chooseJob, cupDraw, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lifted, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob, type Tour,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
@@ -32,8 +32,10 @@ import { standsIn } from './shows';
 import { rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
+import { cupWon } from './cup';
 import { claimOffers, claimRidden, waryBy } from './claims';
-import { asOfToday, campFor, isAtStage, legsToday, nextUp, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
+import { seatOffer, seatRidden, softerBy } from './seat';
+import { asOfToday, campFor, cupAt, isAtStage, legsToday, nextUp, tourOf, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
 import { isOpen } from './opening';
 import { remember } from './rivals';
 import { afterStranger, strangerFigure } from './stranger';
@@ -57,6 +59,8 @@ export interface CompetitionsState {
   rivalWays?: Readonly<Record<string, Ways>>;
   /** What was held at your own place last time, for whoever copies you, even if that was some seasons ago. */
   last?: Pick<Tour, 'copied' | 'copiedGround'>;
+  /** Every stage this season opens with a morning cup. Missing in a season from before there were any. */
+  cups?: true;
 }
 
 /** Sports with a screen to play them on. All but the joust need an opener in src/knights/ui/screens/contest.ts. */
@@ -69,7 +73,7 @@ type Held = Pick<Tour, 'copied' | 'copiedGround'>;
 type Moved = Partial<Pick<Tour, 'week' | 'stead'>>;
 /** The season's tour. `last` is what you held at your own place last time, and on what, for whoever copies you. */
 const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Held = {}, yours: Moved = {}): CompetitionsState =>
-  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last, ...yours }), ...(last.copied ? { last } : {}), running: null, ridden: [], finished: [] });
+  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last, ...yours }), ...(last.copied ? { last } : {}), running: null, ridden: [], finished: [], ...(house.season > 1 ? { cups: true as const } : {}) });
 /** What was held at your own place on this calendar, besides the joust. */
 const heldAtYours = ({ house, competitions }: Game): Held => { const all = competitions.calendar.filter((o) => o.stage?.host === house.colours), held = all.filter((o) => o.competition !== 'lists').map((o) => o.competition); return held.length ? { copied: held, copiedGround: groundOf(all[0]!) } : competitions.last ?? {}; };
 /** This season again, with your stage in another week or somebody else's hands. Nothing else about it changes but whose week is whose. */
@@ -93,14 +97,14 @@ export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsO
 
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
 function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] {
-  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, ridersNow(game)), game.rivals, game.house.season));
+  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : ridersNow(game)), game.rivals, game.house.season));
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
 const noPlace = (game: Game, offer: Offer, ids: readonly string[]): string | null => (offer.competition === 'grand' && !offer.stage ? uninvited(raceIn(game), ids, atHome(game.house).map((k) => k.id)) : null);
 
-/** Anything on the calendar, the joust in the middle of the road, or one for a plot of land. */
-export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game), ...claimOffers(game)].find((o) => o?.id === id) ?? undefined;
+/** Anything on the calendar, the joust in the middle of the road, one for a plot of land, or a morning cup. */
+export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game), seatOffer(game), ...claimOffers(game), ...(id.endsWith('-cup') ? tourOf(game).map((s) => cupAt(game, s)) : [])].find((o) => o?.id === id) ?? undefined;
 /** What is on this week, the main event first. */
 export const onThisWeek = (game: Game): Offer[] => game.competitions.calendar.filter((o) => o.week === game.house.week);
 export const finishedIn = (game: Game, offerId: string): Finished | undefined => game.competitions.finished.find((f) => f.id === offerId);
@@ -132,7 +136,8 @@ export function whyNot(game: Game, offer: Offer, id: string): string | null {
   // Somebody hurt at the stage, or on the way to it, is still there, and sits out the rest.
   if (at.at === 'busy' && isAtStage(game, offer, id) && (house.hurt[id] ?? 0) > turnOf(house)) return 'Hurt today';
   if (at.at === 'busy' && !isAtStage(game, offer, id)) return `Busy: ${at.errand.title}`;
-  const { orders, noBetterThan } = numbersOf(offer);
+  const { orders, noBetterThan, under } = numbersOf(offer);
+  if (under !== undefined && (k.age ?? AGEING.unknown) >= under) return STAGE_WORDS.cup.old;
   const unplaced = noPlace(game, offer, [id]);
   if (unplaced) return unplaced;
   if (!orders && noBetterThan === undefined) return null;
@@ -165,7 +170,7 @@ export function enterCompetition(before: Game, offerId: string, ids: readonly st
   const entry = enterUnder(game.liege, offer, applicant(game), geared(game, offer, ids.map((id) => entrantOf(game, knightIn(house, id)!, offer)), asked), comers(game, offer, ids));
   if (!entry.ok) return entry;
   // Whoever has done something else at this stage has gone already.
-  const off = ids.filter((id) => !isAtStage(game, offer, id)), sent = off.length ? send(house, off, { kind: 'competition', id: offer.stage?.id ?? offer.road ?? offer.id, title }) : { ok: true as const, house };
+  const off = ids.filter((id) => !isAtStage(game, offer, id)), sent = off.length ? send(house, off, { kind: 'competition', id: offer.stage?.id ?? offer.road ?? offer.cup ?? offer.id, title }) : { ok: true as const, house };
   if (!sent.ok) return sent;
   const paid = spend(sent.house, entry.fee, `Entry: ${title}`);
   if (!paid.ok) return paid;
@@ -179,8 +184,9 @@ export const unfit = (game: Game, ids: readonly string[]): HouseKnight[] => call
 
 /** Everybody there who isn't yours. At a stage that is one entry from each of the other houses. */
 function strangersAt(game: Game, offer: Offer, rivals: readonly RivalHouse[], ids: readonly string[], places: number): Entrant[] {
-  if (!offer.stage) return fieldFor(offer, rivals, places, game.house.colours);
+  if (!offer.stage && !offer.cup) return fieldFor(offer, rivals, places, game.house.colours);
   const yours = ids.flatMap((id) => knightIn(game.house, id) ?? []).map((k) => entrantOf(game, k, offer));
+  if (offer.cup) return cupDraw(offer, yours, rivals, game.house.colours).filter((e) => !ids.includes(e.id)).slice(0, places);
   return stageDraw(offer, yours, rivals, game.house.colours).filter((e) => rivals.some((r) => r.house === e.house));
 }
 
@@ -254,7 +260,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? claimRidden : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
 }
 
 export { isOver, nextJoust };

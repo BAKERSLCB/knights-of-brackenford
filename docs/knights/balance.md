@@ -685,6 +685,24 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
 - **Winning every claim** there is still brings 18% of first places in season ten.
 
+## Losing your own house
+
+[Losing your own house](land.md#losing-your-own-house), 29 December 2026. 96 houses for ten seasons, played five ways. The first two act on the warning: once they are stretched and owe wages, they let the
+dearest knight go. "Ignores it" is the same sensible house, carrying on. "Careless" hires anybody and ignores court, the liege, the land and the rooms. "Cruel" takes heavy dues and feeds nobody.
+
+| | Sensible | Four knights | Sensible, ignores it | Careless | Cruel | Target |
+|---|---|---|---|---|---|---|
+| Houses that lost the keep | **0** | **0** | 3 | 12 | 30 | none that are sensible |
+| Soonest it was lost | | | season 8 | season 7 | season 5 | not before 4 |
+| Seasons begun on the last warning | 1% | 0% | 1% | 3% | 6% | |
+| Jousts for the keep, and won | | | 5, 1 | 20, 4 | 60, 20 | |
+
+- **Bad luck alone can't do it.** At first any two things made a bad season, and 3 sensible houses in 96 lost the keep, one of them only by coming last, being raided and losing land. Now one of the
+  two has to be wages owed or an uprising.
+- **The three that ignored the warning had owed wages for years,** up to 17 weeks of a season. Letting the dearest knights go saved all of them.
+- **Coming last is not enough by itself.** A house of four knights came last in more than half of its seasons and kept its keep.
+- **A house that is badly run stays badly run in the barn,** which is why few of them win it back. The holder's champion gets worse each season, and the keep is given back after three.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

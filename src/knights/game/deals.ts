@@ -3,7 +3,7 @@
 import type { Length } from '../contracts';
 import { DEAL_WORDS as SAY, DEALS, forSale, haggled, listening, offerFor, type Deal, type ForSale, type Haggled, type Offer, type Offered, type Struck, type Tempted, type Tent } from '../deals';
 import { HOUSES_TUNING, takeOut } from '../houses';
-import { dayOf, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
+import { bedsIn, dayOf, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { feelingOf, warm, houseName } from '../neighbours';
@@ -15,6 +15,7 @@ import { inCamp } from './camp';
 import { between, type Ripple } from './captain';
 import { farewell, rivalsOf, staying } from './houses';
 import { ours, putOnRecord, sellKnight } from './memory';
+import { isKnown } from './cup';
 import { hasPlume } from './plume';
 import { brokenBySale, takesPlaceOf, tookPlace } from './promises';
 import { stageNow } from './tour';
@@ -29,7 +30,7 @@ export const dealsOpen = ({ house }: Pick<Game, 'house'>): boolean => turnOf(hou
 
 function tentOf(game: Game): Tent {
   return {
-    seed: game.house.seed, when: stageNow(game)?.id ?? '', season: game.house.season, houses: game.houses, stays: staying(game), plumed: (id) => hasPlume(game, id),
+    seed: game.house.seed, when: stageNow(game)?.id ?? '', season: game.house.season, houses: game.houses, stays: staying(game), plumed: (id) => hasPlume(game, id), known: (id) => isKnown(game, id),
     feels: (house) => { const n = game.neighbours.neighbours.find((o) => o.house === house); return n ? feelingOf(n) : 'civil'; },
   };
 }
@@ -62,7 +63,7 @@ export function whyNotDeal(game: Game, { what, id }: Deal): string | null {
   if (what === 'sell' || what === 'more') return sell?.id === id ? null : SAY.no.gone;
   const theirs = what === 'buy' ? buy.find((b) => b.id === id) : tempt?.id === id ? tempt : undefined;
   if (!theirs) return SAY.no.gone;
-  return house.owed > 0 ? SAY.no.owing : house.knights.length >= HOUSE.most ? SAY.no.full : house.crowns < theirs.crowns ? SAY.no.poor(theirs.crowns) : null;
+  return house.owed > 0 ? SAY.no.owing : house.knights.length >= bedsIn(house) ? SAY.no.full : house.crowns < theirs.crowns ? SAY.no.poor(theirs.crowns) : null;
 }
 
 /** One of theirs is yours: the same person, with everything they did for you if they have been here before. */

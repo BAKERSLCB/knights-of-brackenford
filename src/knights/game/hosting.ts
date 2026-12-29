@@ -7,7 +7,8 @@ import { change, note, spend, turnOf } from '../house';
 import { checkHosting, costOf, gradeOf, lostStage, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
 import { SITE_TEXT, type SiteId } from '../grounds';
 import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, yourWeeks, type Competition, type CompetitionId } from '../tourney';
-import { feastCost, playedIt, showRenown } from './brings';
+import { SEAT_WORDS } from '../seat';
+import { playedIt, showRenown, feastCost } from './brings';
 import { larder } from './estate';
 import { canHold, siteReady, stillNeeds } from './grounds';
 import { hasRoom } from '../keep';
@@ -54,7 +55,7 @@ function noStage(game: Game): string {
 }
 
 /** The week it could be in, if last season's show was good enough for you to choose. Only on the season's first morning, before anybody has been invited to anything. */
-export const mayChoose = (game: Game): readonly number[] => { const { house, hosting } = game; return house.week === 1 && wentWell(game) && yourStage(game) && !hosting.booked && hosting.chose !== house.season ? yourWeeks : []; };
+export const mayChoose = (game: Game): readonly number[] => { const { house, hosting } = game; return house.week === 1 && !house.turnedOut && wentWell(game) && yourStage(game) && !hosting.booked && hosting.chose !== house.season ? yourWeeks : []; };
 /** Have it in this week, or say that you don't mind. */
 export function chooseWeek(game: Game, week: number | null): Game {
   if (week !== null && !mayChoose(game).includes(week)) return game;
@@ -73,7 +74,7 @@ export function goesElsewhere(game: Game): Game {
   };
 }
 /** Whether your stage has nowhere to go, for a warning in the last two weeks that anything can be done about it. */
-export const nowhereYet = (game: Game): boolean => { const stop = yourStage(game), { week } = game.house; return !!stop && isOpen(game, 'hosting') && stop.week > week && stop.week <= week + 2 && stillNeeds(game, theDay(game)).length > 0; };
+export const nowhereYet = (game: Game): boolean => { const stop = yourStage(game), { week } = game.house; return !!stop && !game.house.turnedOut && isOpen(game, 'hosting') && stop.week > week && stop.week <= week + 2 && stillNeeds(game, theDay(game)).length > 0; };
 
 /** The houses who feel it, and how much: all of them after a good show, and the least fond after a bad one. */
 export function whoMinds(game: Game, stars: number, seats?: number): { houses: HouseId[]; by: number } {
@@ -84,6 +85,7 @@ export function whoMinds(game: Game, stars: number, seats?: number): { houses: H
 /** Why there can't be one now, whatever you chose, or null. */
 export function whyNoTourney(game: Game): string | null {
   const { house, hosting } = game;
+  if (house.turnedOut) return SEAT_WORDS.no.keep;
   if (onTour(game)) {
     // Every house has one, whoever has heard of it. The word has to go out before the day does.
     const stop = yourStage(game);

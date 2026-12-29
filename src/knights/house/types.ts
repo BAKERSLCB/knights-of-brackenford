@@ -111,6 +111,8 @@ export interface HouseState {
   busy: Readonly<Record<string, Errand & { freeFrom: number }>>;
   /** Wages not paid yet. While there are any, nobody trains and nobody new will join. */
   owed: number;
+  /** Another house has your keep and your land, and you are in a barn. See src/knights/seat/. */
+  turnedOut?: true;
   /** Experience each knight has had from the village's yards this week. It comes out of their week's training, so nobody is trained twice. */
   taught?: Readonly<Record<string, number>>;
   /** Who holds the land round the village. Only `movePlot` changes it. */
