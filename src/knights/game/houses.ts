@@ -13,6 +13,7 @@ import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, t
 import type { System } from './system';
 import { scandals } from './underhand';
 import type { Game } from './systems';
+import { camped } from './onward';
 
 type Known = Pick<Game, 'houses'>;
 
@@ -97,7 +98,7 @@ export function prizesWon(game: Game, competitions: readonly Competition[]): Gam
 }
 
 const theirWeek = (game: Game, at: { turn: number; short: number; season: number; week: number; lastOfSeason: boolean }): Game => {
-  const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1).map((c) => c.recruit), next = game.competitions.calendar.find((o) => o.stage && o.week === at.week + 1);
+  const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1 && !camped(game)).map((c) => c.recruit), next = game.competitions.calendar.find((o) => o.stage && o.week === at.week + 1);
   const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, ...(next?.ground && next.stage!.quirk !== 'untold' ? { ground: next.ground } : {}), leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, plume: game.stages.plume?.id ?? null, known: [...house.knights, ...house.waiting].map((k) => k.name) });
   const after = farewell(settledIn(game, { ...game, houses: state }), gone).game;
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;

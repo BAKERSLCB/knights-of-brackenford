@@ -18,7 +18,7 @@ export const ONWARD_WORDS = {
     wagon: (what: string) => `What you have is what you have: ${what}.`, empty: 'There is nothing left on it.', cannot: (what: string) => `Nobody could enter ${what}.`,
     supper: (n: number, jobs: number) => `Supper costs ${n} crowns. The locals pay ${jobs} for odd jobs, less for each of you with something better to do. Nobody in a tent earns anything in your own village.`, supperEach: (n: number, jobs: number) => `Supper costs ${n} crowns a head. The locals pay ${jobs} for odd jobs.`,
     raid: 'Raiders are coming while you would be away, and only whoever is at home can see them off.', nobody: 'Nobody will be at home at all.', twice: 'There will be something else to mind the week after.',
-    waits: 'Hiring and the rooms wait until you are back. Whoever comes to court is told you are away, and only finds you on their last day.',
+    waits: 'Hiring and the rooms wait until you are back, and so does whoever is looking for work. Whoever comes to court is told you are away, and only finds you on their last day.',
     healer: 'Your healer sees that they mend as fast as at home.', slower: 'With no healer on the wagon, anybody hurt takes a week longer.',
   },
   legs: (home: string, tents: string) => `At the stage: ${tents} from a tent, ${home} from home`, same: (word: string) => `At the stage: ${word} either way`,

@@ -48,7 +48,8 @@ export const hiring: System<Game, 'hiring'> = {
   id: 'hiring',
   fresh: (house) => openBoard(Math.floor(diceFor(house.seed, turnOf(house), 'hiring').next() * 4294967296), known(house), turnOf(house)),
   check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.week) && Number.isFinite(v.dice), 'no week or dice'], [Array.isArray(v.candidates) && v.candidates.every(isCandidate), 'somebody on the board is missing something']) : 'not an object'),
-  morning: (game) => ({ ...game, hiring: boardNextWeek(game.hiring, known(game.house)) }),
+  // With the house away, whoever came looking for work waits by the gate for another week.
+  morning: (game) => ({ ...game, hiring: boardNextWeek(camped(game) ? { ...game.hiring, candidates: game.hiring.candidates.map((c) => ({ ...c, weeksLeft: c.weeksLeft + 1 })) } : game.hiring, known(game.house)) }),
   steps: [promisesStep, oathsStep],
   // The barracks can be pulled down, so Your knights has a button to it as well.
   screens: [{ id: 'hiring', label: 'Hire a knight', at: 'barracks', when: (game) => isOpen(game, 'hiring') && !camped(game), hello: 'hiring',

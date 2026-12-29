@@ -183,6 +183,12 @@ describe('sending home for more', () => {
 });
 
 describe('while they are away', () => {
+  it('keeps whoever is looking for work waiting at the gate until you are back', () => {
+    const last = { ...there, hiring: { ...there.hiring, candidates: there.hiring.candidates.map((c) => ({ ...c, weeksLeft: 1 })) } }, next = nextWeek(last);
+    expect(last.hiring.candidates.length).toBeGreaterThan(0);
+    expect(next.hiring.candidates.map((c) => c.recruit.id)).toEqual(expect.arrayContaining(last.hiring.candidates.map((c) => c.recruit.id)));
+    expect(next.hiring.candidates.filter((c) => last.hiring.candidates.some((o) => o.recruit.id === c.recruit.id)).every((c) => c.weeksLeft === 1)).toBe(true);
+  });
   it('keeps the court, hiring and the rooms shut, and lets nobody go for good without being seen', () => {
     const menu = menuNow(inTheField).flatMap((g) => g.places);
     for (const s of ['hiring', 'keep']) expect(menu.find((p) => p.screen === s)!.shut?.why).toMatch(/until you are home/);

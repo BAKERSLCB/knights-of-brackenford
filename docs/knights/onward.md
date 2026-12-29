@@ -25,7 +25,7 @@ weeks that isn't yours. The Grand Tourney counts. You choose who goes on, and ca
 | Hurt knights | Mend as usual | The same with a healer on the wagon. Without one, a week longer |
 | The land | Something may need minding in the stage's week | In both weeks, by whoever is at home |
 | Court | As usual | Whoever comes is told you are away, and finds you on their last day. Nobody silly comes |
-| Hiring and the rooms | As usual | Wait until you are back |
+| Hiring and the rooms | As usual | Wait until you are back, and so does whoever came looking for work |
 
 - **You can do it again,** stage after stage. A house with nobody in it for four weeks running notices, and every family on your land thinks less of you.
 - **Left standing on the road** when the week ends, they come home, and can set off again as usual.
