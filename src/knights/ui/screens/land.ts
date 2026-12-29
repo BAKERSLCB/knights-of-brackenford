@@ -4,13 +4,15 @@ import { el } from '../../../ui/dom';
 import { CLAIM_WORDS } from '../../claims';
 import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
-import { againstYou, buyGrain, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { againstYou, buyGrain, cantPay, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, isRaw, larder, moodOf, oldHands, payers, runName, runPays, setDues, strikeLeft, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
 import { weekFor } from '../../house';
+import { RAID_WORDS, UNREST_WORDS } from '../../trouble';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { moodOfThem, type Asked } from '../moods';
 import { button, screen, toned } from '../parts';
+import { TROUBLE_CSS, unrestCard } from '../trouble';
 import { familyLook } from '../villagers';
 import { plural } from '../words';
 
@@ -35,11 +37,11 @@ function doing(game: Game, id: FamilyId): string {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), status = el('span');
+  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), unrest = el('div'), status = el('span');
   let sure: DuesId | null = null, asked: { id: FamilyId; much: Asked } | null = null;
 
   function drawDues(game: Game): void {
-    const { dues: now } = game.estate, blocked = whyNotDues(game), n = payers(game).length, sulk = game.families.here.filter((s) => s.id !== 'hobb' && homeOf(game, s.id)).length - n, empty = freePlots(game).length;
+    const { dues: now } = game.estate, blocked = whyNotDues(game), n = payers(game).length, others = game.families.here.map((s) => s.id).filter((id) => { const home = homeOf(game, id); return id !== 'hobb' && home && !isRaw(game, home); }), hit = others.filter((id) => cantPay(game, id) === 'ruined').length, sulk = strikeLeft(game) ? 0 : others.length - hit - n, empty = freePlots(game).length;
     const choices = DUES_IDS.map((id) => {
       const { name, about } = W.dues[id], on = id === now, check = sure === id;
       const b = button(check ? `Sure? ${name}` : name, () => {
@@ -53,7 +55,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       b.node.querySelector('small')!.before(el('span', {}, ...(n ? [crowns(duesAt(game, id)), ` a week, ${W.rate(DUES.rate[id])}`] : [crowns(DUES.rate[id]), ' a week from each plot'])));
       return b.node;
     });
-    dues.replaceChildren(el('h2', { text: 'Dues' }), el('p', {}, ...(n ? [`${W.paying(n)} `] : sulk ? [] : [`${W.nobodyPays} `]), ...(sulk ? [toned('bad', W.sulking(sulk)), ' '] : []), W.once), el('div', { class: 'kh-dues', attrs: { role: 'group', 'aria-label': 'Dues' } }, ...choices),
+    dues.replaceChildren(el('h2', { text: 'Dues' }), el('p', {}, ...(n ? [`${W.paying(n)} `] : sulk ? [] : [`${W.nobodyPays} `]), ...(sulk ? [toned('bad', W.sulking(sulk)), ' '] : []), ...(strikeLeft(game) ? [toned('bad', UNREST_WORDS.strike(strikeLeft(game))), ' '] : hit ? [toned('bad', RAID_WORDS.excused(hit)), ' '] : []), W.once), el('div', { class: 'kh-dues', attrs: { role: 'group', 'aria-label': 'Dues' } }, ...choices),
       el('p', { class: 'kn-soft', text: `${empty ? `${W.empty(empty)} ` : ''}${W.hobbFree}` }));
   }
 
@@ -100,8 +102,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     const game = desk.game();
     status.replaceChildren(crowns(game.house.crowns));
     drawDues(game); drawGrain(game); drawClaims(game); drawPeople(game);
+    unrest.replaceChildren(...unrestCard(desk)); unrest.hidden = !unrest.childElementCount;
   }
   draw();
-  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, claims, people)] });
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, dues, grain, claims, people)] });
   return { node, changed: draw };
 }

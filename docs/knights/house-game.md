@@ -123,6 +123,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 | Grain | There isn't enough for this week of winter, and you could buy it |
 | Your invitations | Your own stage is next week, they haven't gone out, and you could afford the smallest purse |
 | The gate | A lodger is about to give up |
+| Your people | They are at the gate today, and nobody has been out to them |
 
 - **Only what can't wait.** Somebody at court with another week to wait stays on the village's notice and is not on the card. Nor
   is anything you are free to ignore, such as the quest board, the horse dealer, building or hard training.
