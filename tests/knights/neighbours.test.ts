@@ -53,7 +53,7 @@ describe('the letters', () => {
   it('only uses words it will be given, and fits on a phone', () => {
     for (const id of LETTER_IDS) {
       const l = letterOf(id), words = [l.text, ...l.answers.flatMap((a) => [a.say, a.then])], used = words.flatMap((w) => [...w.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!));
-      const given = l.on === 'gloat' || l.on === 'sulk' ? ['knight', 'rider', 'title'] : l.offer ? ['knight', 'price'] : [];
+      const given = l.on === 'gloat' || l.on === 'sulk' || l.on === 'wreck' ? ['knight', 'rider', 'title'] : l.offer ? ['knight', 'price'] : [];
       expect(used.filter((u) => !given.includes(u)), id).toEqual([]);
       expect(l.text.length, id).toBeLessThanOrEqual(300);
       for (const a of l.answers) { expect(a.say.length, id).toBeLessThanOrEqual(60); expect(a.then.length, id).toBeLessThanOrEqual(120); }
@@ -113,7 +113,7 @@ describe('when a letter comes', () => {
           seen.add(p.letter);
           if (l.after) expect(typeof g.neighbours.past[l.after as LetterId]?.answer).toBe('number');
           if (l.on === 'feud' || l.on === 'friend') expect(feelingOf(seat(g, l.from))).toBe(l.on);
-          expect(['gloat', 'sulk']).not.toContain(l.on);
+          expect(['gloat', 'sulk', 'wreck']).not.toContain(l.on);
           const last = was.neighbours.past[p.letter];
           if (last) expect(p.turn - last.turn).toBeGreaterThanOrEqual(T.rest[l.on]);
         }
@@ -126,7 +126,7 @@ describe('when a letter comes', () => {
       }
     }
     // Whoever takes a house over writes only once they have it: falls.test.ts.
-    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !lordOf(letterOf(id).from).of && !['gloat', 'sulk'].includes(letterOf(id).on));
+    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !lordOf(letterOf(id).from).of && !['gloat', 'sulk', 'wreck'].includes(letterOf(id).on));
     expect(missing.filter((id) => letterOf(id).on === 'quiet')).toEqual([]);
     expect([...seen].some((id) => letterOf(id).on === 'feud')).toBe(true);
     expect([...seen].some((id) => letterOf(id).on === 'friend')).toBe(true);
@@ -138,7 +138,7 @@ describe('when a letter comes', () => {
       for (const seed of seeds(60)) {
         const g = start(seed), to = g.neighbours.neighbours.find((n) => n.house !== g.neighbours.post[0]!.house)!, after = week(pretendMet(g, to.house, youWon));
         expect(after.neighbours.met).toEqual([]);
-        const p = after.neighbours.post.find((x) => ['gloat', 'sulk'].includes(letterOf(x.letter).on));
+        const p = after.neighbours.post.find((x) => ['gloat', 'sulk', 'wreck'].includes(letterOf(x.letter).on));
         if (!p) continue;
         came++;
         expect(p.house).toBe(to.house);

@@ -1,6 +1,6 @@
 // src/knights/tourney/index.ts — the competitions: many types, one set of rules, jousts and otherwise. No drawing, no saving,
 // not in the main game yet.
-export { seasonCalendar } from './calendar';
+export { ANYWHERE_IDS, seasonCalendar } from './calendar';
 export * from './circuit';
 export * from './competition';
 export { COMPETITION_IDS, COMPETITIONS, SHAPE_NAMES, type CompetitionId, type CompetitionText } from './content';
@@ -9,6 +9,7 @@ export { GROUND_IDS, GROUNDS, groundOf, groundOn, placeNotes, QUIRKS, suitsGroun
 export * from './legs';
 export { numbersOf, textOf } from './offer';
 export type { Pairing } from './shapes';
+export { blowsIn, crewIn, lastCart, nextRace, ranAgain, type Blow, type NextRace } from './races';
 export * from './stage';
 export { rating, SPORT_IDS, sportOf, SPORTS, suitability, type FieldResult, type FieldSport, type PairResult, type PairSport, type Sport, type SportId } from './sports';
 export { bagOf, isFinal, kitOn, pointless, putRight, scoutOf, spyFor, squiresJob, TENT_JOBS, wearOf } from './tent';

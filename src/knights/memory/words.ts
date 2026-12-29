@@ -71,6 +71,9 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   cameAlong: ({ by, to }) => `${to} went with ${by} to the barn, when the keep was lost.`,
   newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
+  // From a chariot. Both crews remember it, whichever was yours.
+  thrown: ({ by, to }) => `${by} knocked ${to} out of a moving cart.`,
+  wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
   noRematch: ({ by, to, other }) => `${by} never gave ${to} another go at ${other ?? 'somebody'}.`,
   cups: ({ by }) => `${by} won two morning cups in a season.`,
   scandal: ({ by, to }) => `${by} tilted your own stage, and ${to} was there to be tilted against.`,

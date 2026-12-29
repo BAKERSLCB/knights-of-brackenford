@@ -16,6 +16,7 @@ const PICTURES: Readonly<Record<CargoId, string>> = {
   horse: '.......b.b../......bbbbb./.....dbbkbb./....dbbbbbbb/....dbbbb.bb/...dbbbb..../bbbbbbbb..../bbbbbbbb..../b.b...b.b.../d.d...d.d...',
   feast: '....w..w..../.....ww...../..pppppppp../.pwppppppwp./yyyyyyyyyyyy/ybybybybybyb/.yyyyyyyyyy./.gggggggggg./..gggggggg../............',
   goods: '...nn..rr.../..nnnnrrrr../..pppprrrr../.bbbbbbbbbb./.bdbdbdbdbb./.bbbbbbbbbb./.bbdbdbdbdb./.bbbbbbbbbb./..bbbbbbbb../............',
+  chariot: 'rr........../rrr........./rrrr....rr../rrrrrrrrrr../ryyryyryyr../rrrrrrrrrrbb/..bbbbb...bb/.bb.b.bb..../.bbbkbbb..../..bbbbb.....',
 };
 export function cargoIcon(id: CargoId): HTMLCanvasElement {
   const c = el('canvas', { class: 'kh-cargo', attrs: { width: '12', height: '10', 'aria-hidden': 'true' } }), ctx = c.getContext('2d')!;

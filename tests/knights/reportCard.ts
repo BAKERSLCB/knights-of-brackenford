@@ -9,7 +9,7 @@ import { KNIGHTS, STAT_IDS } from '../../src/art/knights/roster';
 import { makeRecruit, ORDERS, overallAs, weeklyWage, type Order, type Stats, type Tier } from '../../src/knights/people';
 import { branch } from '../../src/knights/people/roll';
 import {
-  COMPETITION_IDS, COMPETITION_NUMBERS, enter, outlook, rideOut, rivalHouses, seasonCalendar, settle, TOURNEY_TUNING,
+  ANYWHERE_IDS, COMPETITION_NUMBERS, enter, outlook, rideOut, rivalHouses, seasonCalendar, settle, TOURNEY_TUNING,
   type Competition, type CompetitionId, type Entrant, type Offer, type RivalHouse,
 } from '../../src/knights/tourney';
 import { VILLAGE } from '../../src/knights/village';
@@ -61,7 +61,7 @@ export function markClasses(shares: Partial<Record<Order, readonly number[]>>): 
 }
 
 /** Each class in each competition it may enter, sending as few as it can, with nobody making the calls. */
-export function classCard(knights: number, tries = 20, competitions: readonly CompetitionId[] = COMPETITION_IDS): ClassCard {
+export function classCard(knights: number, tries = 20, competitions: readonly CompetitionId[] = ANYWHERE_IDS): ClassCard {
   return Object.fromEntries(competitions.map((competition) => [competition, markClasses(Object.fromEntries(ORDERS.map((order) => {
     const shares: number[] = [];
     for (let i = 1; i <= knights; i++) {
@@ -92,7 +92,7 @@ export function usesArchery(competition: CompetitionId): boolean {
 }
 
 /** The most knights any competition asks for. */
-const MOST = Math.max(...COMPETITION_IDS.map((id) => COMPETITION_NUMBERS[id].enter[0]));
+const MOST = Math.max(...ANYWHERE_IDS.map((id) => COMPETITION_NUMBERS[id].enter[0]));
 export interface Pick { offered: number; best: number }
 /**
  * For knights of one tier and any class: of the weeks each competition was on and they had a choice, how often
@@ -183,18 +183,18 @@ if (asked) {
   console.log(`WHO WINS WHAT: first places for ${asked} hired knights of each class. * is good at it: wins at least ${pct(GOOD - 1)} more often than the average class there, beyond luck.\n`);
   line('', ORDERS);
   const card = classCard(asked);
-  for (const id of COMPETITION_IDS) line(id, ORDERS.map((o) => { const m = card[id][o]; return m ? `${pct(m.win)}${m.good ? ' *' : '  '}` : '-  '; }));
+  for (const id of ANYWHERE_IDS) line(id, ORDERS.map((o) => { const m = card[id][o]; return m ? `${pct(m.win)}${m.good ? ' *' : '  '}` : '-  '; }));
   console.log('\nAgainst the average class, over everything they may enter:');
-  line('', ORDERS.map((o) => `${pct(mean(COMPETITION_IDS.flatMap((id) => card[id][o]?.against ?? [])))}  `));
+  line('', ORDERS.map((o) => `${pct(mean(ANYWHERE_IDS.flatMap((id) => card[id][o]?.against ?? [])))}  `));
   const lost = homeless(card);
   console.log(`\nClasses with nothing they are good at: ${lost.join(', ') || 'none'}`);
-  console.log(`Competitions where Archery counts: ${COMPETITION_IDS.filter(usesArchery).join(', ') || 'none'}`);
+  console.log(`Competitions where Archery counts: ${ANYWHERE_IDS.filter(usesArchery).join(', ') || 'none'}`);
   lap('classes');
 
   console.log('\n\nWORTH THE WEEK? How often each was the best thing on, of the weeks it was on and there was a choice.\n');
   const tiers = ['prospect', 'solid', 'star'] as const, by = tiers.map((t) => picks(Math.ceil(asked / 2), t));
   line('', tiers);
-  for (const id of COMPETITION_IDS) line(id, by.map((b) => (b[id] ? pct(b[id].best / b[id].offered) : '-')));
+  for (const id of ANYWHERE_IDS) line(id, by.map((b) => (b[id] ? pct(b[id].best / b[id].offered) : '-')));
   lap('picks');
 
   const houses = Array.from({ length: Math.ceil(asked / 5) }, (_, i) => career(i * 7919 + 1));

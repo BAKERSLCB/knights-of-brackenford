@@ -3,6 +3,7 @@
 import { noise2, PixelBuffer } from '../../pixel';
 import { dye } from '../../../labs/art/chibi/ink';
 import { FALL_SIZE, fallFrame } from '../fall';
+import { CART_SIZE, cartArt, CREW_SIZE, crewFrame, horseSize, looseWheel, LOOSE_SIZE, pullingFrame, WRECK_SIZE, wheelArt, wreckArt, type CartLook, type CrewSpec, type HorseLook } from '../chariots';
 import { bareheaded, HELMET_SIZE, helmetFrame } from '../helmet';
 import { CREAM, GOLD, livery, SKIN, TAN, WOOD, type HouseId, type Ramp } from '../palette';
 import { drawPig } from './pig';
@@ -19,15 +20,20 @@ export type Landing = (typeof LANDINGS)[number];
 /** Somebody, and whose colours they are in. */
 export interface Player extends Figure { house: HouseId; /** Keeps their helmet on whatever happens: nobody is to see who it is. */ masked?: boolean }
 
+/** One chariot with both of them in it. The one behind is mid-swing if they have anything to swing. */
+export interface Chariot { house: HouseId; driver: Player; behind: Player; look: CartLook; horses: readonly [far: HorseLook, near: HorseLook]; holds: CrewSpec['holds'] }
+
 export type Picture =
   | { what: 'fall'; rider: Player; faller: Player; into: Landing }
+  /** Two chariots, a moment too close together. `out` left theirs, which is in bits if it was a wreck. */
+  | { what: 'cart'; chariot: Chariot; out: Player; wreck: CartLook | null }
   /** Your own in front, best first. `above` took the top step, if it wasn't one of them. */
   | { what: 'podium'; winners: readonly Player[]; above?: Player; on?: Landing };
 
 /** The most of your knights there is room for beside a cup. */
 export const ON_PODIUM = 4;
 
-const TURF: Ramp = [0x2f4a35, 0x4c7040, 0x6f9347, 0x9dba5b, 0xd9e08a], MUD: Ramp = [0x33221f, 0x503529, 0x6f4c36, 0x8f6848, 0xb89066];
+const TURF: Ramp = [0x2f4a35, 0x4c7040, 0x6f9347, 0x9dba5b, 0xd9e08a], TRACK: Ramp = [0x5c4030, 0x8a6446, 0xb28a5f, 0xc9a574, 0xe0c594], MUD: Ramp = [0x33221f, 0x503529, 0x6f4c36, 0x8f6848, 0xb89066];
 const SKY = [0x5fa8d8, 0x86c1e4, 0xb4dbee, 0xe6f1ec] as const;
 const SMOCKS = [0x7d5a48, 0x5d6b7a, 0x8a7a4a, 0x6b4a6a, 0x4f7a68] as const, HAIR = [0x3b2a26, 0x65493a, 0xc0803a, 0xe6c07a, 0x8a8494] as const;
 
@@ -120,6 +126,33 @@ function fall(s: Stage, { rider, faller, into }: Extract<Picture, { what: 'fall'
   if (hatless !== faller) s.out.blit(helmetFrame(faller, faller.house, 3, true), 236 - HELMET_SIZE.x, 24 - HELMET_SIZE.y);
 }
 
+/** Two chariots side by side, a moment after they stopped being. */
+function overTheSide(s: Stage, { chariot, out, wreck }: Extract<Picture, { what: 'cart' }>): void {
+  const { house, driver, behind, look, horses: [far, close], holds } = chariot, X = 62, Y = 108;
+  crowd(s, house, out.house, true);
+  s.ground(TRACK, () => 92, 94);
+  for (const y of [108, 120, 133, 147]) for (let x = 0; x < CARD.w; x++) if (noise2(x >> 2, y, 101) < 0.7) s.out.set(x, y + Math.round(x * 0.1), TRACK[1]);
+  if (wreck) {
+    s.shadow(202, 138, 34);
+    s.out.blit(wreckArt(wreck, 1), 202 - WRECK_SIZE.x, 137 - WRECK_SIZE.y);
+    s.shadow(238, 112, 8);
+    s.out.blit(looseWheel(1, 0.8), 238 - LOOSE_SIZE.x, 110 - LOOSE_SIZE.y);
+  } else s.shadow(206, 146, 20);
+  // Everything in a chariot, from the back: far horse, far wheel, the two of them between the boards, near wheel, near horse.
+  const put = (from: PixelBuffer, x: number, y: number, size: { x: number; y: number }): void => { s.out.blit(from, X + x - size.x, Y + y - size.y); }, { back, front } = cartArt(look, 0), size = horseSize('toward');
+  s.shadow(X, Y + 4, 30); s.shadow(X + 40, Y + 22, 30);
+  put(pullingFrame(far, 'toward', 'lanceCharge', 2), 48, 16, size);
+  put(wheelArt(look, 0, 0, 1), 0, 0, CART_SIZE); put(back, 0, 0, CART_SIZE);
+  put(crewFrame(driver, house, { act: 'crack', frame: 2, holds: null }), 7, -7, CREW_SIZE);
+  put(crewFrame(behind, house, holds ? { act: 'swing', frame: 3, holds } : { act: 'cheer', frame: 1, holds: null }), -10, -8, CREW_SIZE);
+  put(front, 0, 0, CART_SIZE); put(wheelArt(look, 0, 1, 2), 0, 0, CART_SIZE);
+  put(pullingFrame(close, 'toward', 'lanceCharge', 5), 32, 24, size);
+  splinters(s, 150, 74, [WOOD[3], CREAM[2], livery(out.house).cloth[2], WOOD[4], WOOD[2]]);
+  const bare = bareheaded(out);
+  s.out.blit(flipped(fallFrame(bare, out.house, 2)), 196 - (FALL_SIZE.w - 1 - FALL_SIZE.x), 64 - FALL_SIZE.y);
+  if (bare !== out) s.out.blit(helmetFrame(out, out.house, 3, true), 232 - HELMET_SIZE.x, 40 - HELMET_SIZE.y);
+}
+
 function cup({ b }: Stage, x: number, y: number): void {
   b.poly(GOLD, (px) => (px < x ? 3 : 1), x - 7, y - 4, x + 7, y - 4, x + 9, y, x - 9, y); b.stamp();
   b.limb(GOLD, [x, y - 5], [x, y - 12], 2); b.stamp();
@@ -163,6 +196,6 @@ function podium(s: Stage, { winners, above, on = 'grass' }: Extract<Picture, { w
 /** Paint one. It takes a few hundredths of a second. */
 export function momentArt(p: Picture): PixelBuffer {
   const s = new Stage();
-  if (p.what === 'fall') fall(s, p); else podium(s, p);
+  if (p.what === 'fall') fall(s, p); else if (p.what === 'cart') overTheSide(s, p); else podium(s, p);
   return s.out;
 }

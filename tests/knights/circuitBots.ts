@@ -2,7 +2,7 @@
 // Used by circuit.test.ts; for the table, run:
 //   RACE_SURVEY=150 npx vite-node tests/knights/circuitBots.ts
 import {
-  COMPETITION_IDS, COMPETITION_NUMBERS, enter, fieldFor, finishWeek, invite, newCircuit, outlook, raceTable, rating, refusal, rideOut, rivalHouses, seasonCalendar, uninvited,
+  ANYWHERE_IDS, COMPETITION_NUMBERS, enter, fieldFor, finishWeek, invite, newCircuit, outlook, raceTable, rating, refusal, rideOut, rivalHouses, seasonCalendar, uninvited,
   type Circuit, type Competition, type CompetitionId, type Entrant, type Offer, type RaceRow, type RivalHouse,
 } from '../../src/knights/tourney';
 import { flat, RICH } from './tourneyBots';
@@ -12,7 +12,7 @@ export type Habit = 'all' | 'some' | 'none';
 export interface Race { circuit: Circuit; table: RaceRow[]; rivals: RivalHouse[]; grand: Offer; knights: Entrant[] }
 
 /** Eleven weeks for four knights of the same quality, taking turns. Without `from`, only what the house game can show: the jousts. */
-export function race(seed: number, level: number, habit: Habit, from: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].sport)): Race {
+export function race(seed: number, level: number, habit: Habit, from: readonly CompetitionId[] = ANYWHERE_IDS.filter((id) => !COMPETITION_NUMBERS[id].sport)): Race {
   const rivals = rivalHouses(seed, 1, RICH.house), year = seasonCalendar(seed, 1, from), renown = 20;
   const knights = [0, 1, 2, 3].map((i) => flat(`k${i}`, level));
   let circuit = newCircuit(1), turn = 0;

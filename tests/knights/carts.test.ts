@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { add, afterRace, ARMOURY_TUNING as T, buildOf, checkArmoury, costText, crewFor, dressFor, EMPTY, FOR_RACES, goodsFor, harness, HORSE_TUNING, horseLegs, horseText, inLastSeason, isHorse, KIND_TEXT, OLD_SHIELD, pullNotes, thingIn, whyNotCrew, whyNotUse, type Armoury, type Crew, type Thing } from '../../src/knights/armoury';
 import { runMeeting, turnout, USUAL, type Cart, type Entrant, type Fighter } from '../../src/knights/chariots';
 import { buyThing, CHECKS, crewWarnings, enterCompetition, gameFrom, improveThing, isOut, mendThing, newGame, nextWeek, onThisWeek, rivalChariot, rivalRaced, rivalsOf, saveOf, sellThing, sentRacing, setsFor, settleChariot, usualCrew, whyNoChariot, type Desk, type Game } from '../../src/knights/game';
-import { turnOf } from '../../src/knights/house';
+import { knightIn, turnOf } from '../../src/knights/house';
 import { COMPETITION_NUMBERS, type Offer } from '../../src/knights/tourney';
 import { open } from '../../src/knights/ui/screens/armoury';
 import { StubNode, stubDocument } from '../ui/stubDom';
@@ -145,7 +145,7 @@ describe('owning one', () => {
   it('can’t sell or mend anything while it is out, and can’t ride its horses either', () => {
     let g = yes(buyThing(start(), 'cart', 'racer')); const cart = newest(g), crew = usualCrew(g)!, sent = sentRacing(g, offer(g), crew, crewed(g), 'inside'); if (!sent.ok) throw new Error(sent.message);
     expect(crew.horses.every(Boolean)).toBe(true); g = sent.game;
-    const out: Game = { ...g, competitions: { ...g.competitions, running: { offer: offer(g), entrants: [], mine: [], bouts: [], calls: [], chariot: sent.build } } };
+    const out: Game = { ...g, competitions: { ...g.competitions, running: { offer: offer(g), entrants: [{ id: 'pip', name: 'Pip', house: g.house.colours, order: 'Squire', stats: knightIn(g.house, 'pip')!.stats, chariot: { build: sent.build } }], mine: ['pip'], bouts: [], calls: [] } } };
     expect(isOut(out, cart)).toBe(true); expect(isOut(out, crew.horses[0]!)).toBe(true); expect(no(sellThing(out, cart))).toBe('Out at an event');
     for (const horse of crew.horses) expect(setsFor(g, ['pip'], { pip: { horse: horse! } })['pip']?.horse).toBeUndefined();
     expect(sentRacing(g, offer(g), crew, crewed(g), 'inside')).toMatchObject({ ok: false }); expect(whyNoChariot(g)).toBe('Already been out this week');

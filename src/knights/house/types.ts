@@ -148,6 +148,8 @@ export interface CompetitionResult {
   /** Which competition it was and where your knights came, for the names they earn. */
   competition?: CompetitionId;
   finishes?: readonly { knightId: string; place: number }[];
+  /** Two who shared a chariot, and what came of it. */
+  shared?: { ids: readonly string[]; how: 'won' | 'crashed' };
 }
 
 /** A change to the house, or a plain reason why not. */

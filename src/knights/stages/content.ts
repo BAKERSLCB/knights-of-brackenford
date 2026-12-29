@@ -10,10 +10,11 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
   horse: { name: 'A spare horse', does: 'Stands about looking spare.', without: 'If a horse goes lame after a joust, that is the end of your joust.' },
   feast: { name: 'Supper for everybody', does: 'You lay the table for all eight houses. Good for your name, bad for your purse.', without: 'You eat at somebody else’s table.' },
   goods: { name: 'Things to sell', does: 'Turnips, eggs, and a very ugly rug. Somebody will want them.', without: 'No market money.' },
+  chariot: { name: 'The chariot', does: 'In pieces, with the horses walking behind. Somebody has numbered the pieces.', without: 'Nobody can enter the chariots.' },
 };
 
 /** An event in one word, for a line that adds up several. */
-export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats' };
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots' };
 
 export const STAGE_WORDS = {
   nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',
@@ -21,7 +22,7 @@ export const STAGE_WORDS = {
   no: {
     late: 'The wagon has gone', stage: 'There is no stage this week', space: (n: number) => `That is ${n} too many for one wagon`, home: 'You own this one. Nobody needs a wagon to cross a lawn',
     away: 'You stayed at home', road: 'Choose how you are going first', order: 'Something else is on first', alone: 'Only the joust: nothing else would fit on the horse', twice: (name: string) => `${name} has done enough for one day`,
-    left: { joust: 'The jousting kit is at home', armour: 'The armour is at home', bows: 'The bows are at home' } as Readonly<Partial<Record<CargoId, string>>>,
+    left: { joust: 'The jousting kit is at home', armour: 'The armour is at home', bows: 'The bows are at home', chariot: 'The chariot is at home' } as Readonly<Partial<Record<CargoId, string>>>,
     poor: (n: number) => `Supper for eight houses costs ${n} crowns`, drill: 'There is a stage this week', busy: 'They are not at home this week',
   },
   feast: 'Supper for eight houses, on the road', feastWent: 'People are still talking about supper',
@@ -70,7 +71,7 @@ export const STAGE_WORDS = {
     lame: (name: string, round: string, rival: string) => `${name} won the ${round}, and then the horse went lame. There was no other to ride, so ${rival} went through without a joust. A spare horse on the wagon stops this happening.`,
   },
   page: {
-    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', home: 'Home',
+    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', noCart: 'There’s a chariot race here.', home: 'Home',
     pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
     double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
     twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',

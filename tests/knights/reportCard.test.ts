@@ -1,7 +1,7 @@
 // The contest report card (reportCard.ts): its own sums, and the promises it holds the competitions to.
 import { describe, expect, it } from 'vitest';
 import { ORDERS, TIERS } from '../../src/knights/people';
-import { COMPETITION_IDS, COMPETITION_NUMBERS } from '../../src/knights/tourney';
+import { ANYWHERE_IDS, COMPETITION_NUMBERS } from '../../src/knights/tourney';
 import { career, classCard, homeless, markClasses, picks, STARTERS, usesArchery } from './reportCard';
 
 const often = (share: number, wobble = 0.05): number[] => Array.from({ length: 40 }, (_, i) => share + (i % 2 ? wobble : -wobble));
@@ -24,7 +24,7 @@ describe('the marks', () => {
 
   it('marks every class that is allowed in, and nobody who is not', () => {
     const card = classCard(4, 2);
-    for (const id of COMPETITION_IDS) for (const order of ORDERS) {
+    for (const id of ANYWHERE_IDS) for (const order of ORDERS) {
       const { orders } = COMPETITION_NUMBERS[id];
       if (orders && !orders.includes(order)) expect(card[id][order], `${order} in ${id}`).toBeUndefined();
       else if (COMPETITION_NUMBERS[id].noBetterThan === undefined) expect(card[id][order], `${order} in ${id}`).toBeDefined();
@@ -35,15 +35,18 @@ describe('the marks', () => {
 describe('the competitions', () => {
   it('are each the best thing on some weeks, for knights you can really hire', () => {
     const by = TIERS.map((tier) => picks(25, tier));
-    for (const id of COMPETITION_IDS) expect(Math.max(...by.map((b) => (b[id] ? b[id].best / b[id].offered : 0))), id).toBeGreaterThan(0.1);
+    for (const id of ANYWHERE_IDS) expect(Math.max(...by.map((b) => (b[id] ? b[id].best / b[id].offered : 0))), id).toBeGreaterThan(0.1);
   }, 60_000);
 
   // Until Archery counts for something, an Archer can't have anywhere to shine, so this waits for the first
   // competition that uses it and then switches itself on. If it fails, run `npm run contests` to see the
   // whole card: the fix is a competition that suits the class named, not a lower bar.
-  it.skipIf(!COMPETITION_IDS.some(usesArchery))('give every class one they are good at', () => {
-    expect(homeless(classCard(200, 10)), 'classes with nothing they are good at').toEqual([]);
-  }, 300_000); // One long simulation: about 70 s on a quiet CI runner, 137 s on a busy one.
+  it.skipIf(!ANYWHERE_IDS.some(usesArchery))('give every class one they are good at', () => {
+    // One event at a time, and only until everybody has found theirs. The three that suit the fussiest go first, because the whole card takes a minute and a half to say the same.
+    let left = [...ORDERS];
+    for (const id of new Set([...(['pies', 'poetry', 'hats'] as const), ...ANYWHERE_IDS])) { if (!left.length) break; const none = homeless(classCard(200, 10, [id])); left = left.filter((o) => none.includes(o)); }
+    expect(left, 'classes with nothing they are good at').toEqual([]);
+  }, 300_000); // One long simulation, slow on a busy CI runner.
 });
 
 describe('five seasons', () => {

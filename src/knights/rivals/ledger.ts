@@ -5,7 +5,7 @@
 // A Matter of Honour is with somebody who has beaten you.
 import type { HouseId } from '../../art/knights/palette';
 import { branch } from '../people/roll';
-import { isOver, type Bout, type Competition, type RivalHouse } from '../tourney';
+import { blowsIn, isOver, type Blow, type Bout, type Competition, type RivalHouse } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
 import { grewLines, lostLines, settledLines, swornLines } from './content';
@@ -91,6 +91,20 @@ function meet(r: RivalRecord, c: Competition, won: boolean, fell: boolean, theyF
   };
 }
 
+/** Somebody went over the side of a chariot, and it wasn't an accident. It stings the same whichever of you it was, but only yours is owed. */
+function overTheSide(r: RivalRecord, { offer: { season, week } }: Competition, { what }: Blow, yours: boolean, knight: string): RivalRecord {
+  return { ...r, heat: Math.min(T.most, r.heat + T.cart[what]), owed: r.owed || yours, cart: { season, week, what, yours, knight } };
+}
+/** Every time one of yours and one of theirs met at speed: the rival to remember it by, and your knight. */
+function cartsOf(c: Competition): { id: string; blow: Blow; yours: boolean; knight: string }[] {
+  return blowsIn(c).flatMap((blow) => {
+    const { on, by } = blow, first = on.people[0]!;
+    if (!by || by.who === first) return [];
+    const yours = c.mine.includes(first.id), knight = yours ? first : by.who, them = yours ? by.who : first;
+    return c.mine.includes(knight.id) && !c.mine.includes(them.id) ? [{ id: them.id, blow, yours, knight: knight.name }] : [];
+  });
+}
+
 export interface Noted { ledger: RivalLedger; news: RivalNews[]; /** Extra renown for the house, on top of the prizes. */ renown: number }
 
 /**
@@ -103,21 +117,23 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
   if (offer.season < now.season || now.noted.includes(offer.id)) return { ledger, news: [], renown: 0 };
   const rivals = { ...now.rivals }, news: RivalNews[] = [];
   const over = settledAt(now, c), sworn = swornAt(now, c, over.map((o) => o.grudge));
-  const met = offer.competition === 'stranger' ? [] : c.entrants.filter((e) => !c.mine.includes(e.id) && !isPassing(e));
+  const carts = cartsOf(c), met = offer.competition === 'stranger' ? [] : c.entrants.filter((e) => !c.mine.includes(e.id) && !isPassing(e));
   for (const { id, name } of met) {
     const jousts = c.bouts.filter((b: Bout) => (b.left === id && c.mine.includes(b.right)) || (b.right === id && c.mine.includes(b.left)));
     const end = over.find((o) => rivalIn(o.grudge) === id);
-    if (!jousts.length && !end) continue;
+    const crashes = carts.filter((x) => x.id === id);
+    if (!jousts.length && !crashes.length && !end) continue;
     const before = recordOf(now, id), was = levelAt(before.heat), rng = branch(offer.seed, `news ${id}`);
     let after = before;
     for (const b of jousts) after = meet(after, c, b.winner !== id, b.fallen !== null && b.fallen !== id, b.fallen === id);
+    for (const { blow, yours, knight } of crashes) after = overTheSide(after, c, blow, yours, knight);
     // Nobody that young takes it to heart before breakfast, but you have seen them ride.
     if (offer.cup) after = { ...after, heat: before.heat, owed: before.owed, scouted: true };
     const say = (lines: readonly string[]): string => rng.pick(lines).replace(/{rival}/g, name);
     if (end) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(end.won ? settledLines[Math.max(1, was) as FeudLevel] : lostLines), renown: end.won ? overPays(was) : 0 });
-    } else if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]!.winner !== id) {
+    } else if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]?.winner !== id) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(settledLines[was]), renown: T.settling[was] });
     } else if (levelAt(after.heat) > was) {

@@ -1,7 +1,7 @@
 // Whether each competition is worth entering, from bots riding them over and over. Apart from
 // tourney.test.ts because it is the slow part, and test files run side by side.
 import { describe, expect, it } from 'vitest';
-import { COMPETITION_IDS, outlook, rideOut, settle } from '../../src/knights/tourney';
+import { ANYWHERE_IDS, outlook, rideOut, settle } from '../../src/knights/tourney';
 import { favourites, LEVELS, offerOf, open, seeds, survey, worth } from './tourneyBots';
 
 describe('the balance', () => {
@@ -21,7 +21,7 @@ describe('the balance', () => {
   it('makes every competition the best choice for somebody, and none of them for everybody', () => {
     // Enough seasons that something best nine times in ten isn't best every time by luck.
     const by = LEVELS.map((level) => favourites(40, level));
-    for (const id of COMPETITION_IDS) {
+    for (const id of ANYWHERE_IDS) {
       const share = by.map((b) => b[id]).filter((s) => s !== undefined).map((s) => s.best / s.offered);
       expect(Math.max(...share), id).toBeGreaterThan(0.1);
     }

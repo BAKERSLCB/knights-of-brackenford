@@ -29,8 +29,9 @@ Three events in one day, the joust always last. Every house sends one entry to e
 | Host | Holds, besides the joust |
 |---|---|
 | Lady Marrowfat, Lord Lull | Archery and the melee |
-| Lady Catchpole, Lady Blunt | The castle and the melee |
-| Lady Strake | Archery and the castle |
+| Lady Catchpole | The castle and the melee |
+| Lady Blunt | [The chariots](chariots.md#on-the-tour) and the melee. In a first season, the castle and the melee |
+| Lady Strake | The chariots and archery. In a first season, archery and the castle |
 | Lord Grubb | Whatever you held last time |
 | Lord Oddwick | An odd contest, and another that is a secret until you are there |
 | You | Your choice of two ([hosting](hosting.md)) |
@@ -38,6 +39,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 
 - **The joust** is a knockout for eight champions, so three jousts win it.
 - **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
+- **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
@@ -81,7 +83,7 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 
 | Finished | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
 |---|---|---|---|---|---|---|---|---|
-| Archery and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
+| Archery, the chariots and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
 | The joust, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
@@ -105,7 +107,7 @@ the grass.** Whoever has the most after the Grand Tourney wears a gold plume all
 
 Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.
 
-- **Badly** is on the grass in the first pass, or beaten by five points or more. Only a joust at a stage counts.
+- **Badly** is on the grass in the first pass, or beaten by five points or more. So is being knocked out of a chariot, or being in one that somebody wrecked. Only what happens at a stage counts.
 - **At the next stage** the two of them end up in the same event: the rival's house enters them in whatever your knight enters, even if
   somebody else would be better. The page says so before anybody packs, on the card, on each knight's button and on the Rivals page.
 - **Whoever is sore** is 3 better at everything against the other, and 3 worse against everybody else. Archery and the odd contests have
@@ -151,7 +153,7 @@ and 7.8% (192 houses). Both are inside the noise.
 
 | Choice | What it means |
 |---|---|
-| Take the wagon | Eight spaces, and the whole lot would fill twelve. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
+| Take the wagon | Eight spaces, and the whole lot would fill fifteen. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
 | Send one jouster | The joust only. Ten points at most, and no camp |
 | Stay at home | Nothing but the points is lost, as often as you like |
 
@@ -159,6 +161,7 @@ and 7.8% (192 houses). Both are inside the noise.
 |---|---|---|
 | The jousting kit | 2 | No joust |
 | Armour for the melee and the castle | 2 | Neither of them |
+| Your chariot | 3 | No chariot race. It's a big thing to put on a wagon |
 | The bows | 1 | No archery, and no hat shoot |
 | The smith and anvil | 2 | Nothing is mended between jousts |
 | The healer | 1 | Hurts last a week longer |

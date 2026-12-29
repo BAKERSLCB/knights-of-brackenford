@@ -2,7 +2,7 @@
 // whether any is always best. Used by tourneyBalance.test.ts; for the tables, run:
 //   TOURNEY_SURVEY=400 npx vite-node tests/knights/tourneyBots.ts
 import {
-  COMPETITION_IDS, COMPETITION_NUMBERS, enter, outlook, rivalHouses, seasonCalendar,
+  ANYWHERE_IDS, COMPETITION_NUMBERS, enter, outlook, rivalHouses, seasonCalendar,
   type Competition, type CompetitionId, type Entrant, type Offer, type Outlook, type RivalHouse,
 } from '../../src/knights/tourney';
 
@@ -44,7 +44,7 @@ export function value(offer: Offer, level: number, seed: number, tries: number, 
 
 export type Survey = Record<CompetitionId, (Outlook | null)[]>;
 export function survey(worlds: number, tries = 20): Survey {
-  return Object.fromEntries(COMPETITION_IDS.map((competition) => [competition, LEVELS.map((level) => {
+  return Object.fromEntries(ANYWHERE_IDS.map((competition) => [competition, LEVELS.map((level) => {
     const seen = Array.from({ length: worlds }, (_, i) => value({ id: 'x', competition, season: 1, week: 1, seed: i * 7919 + 1 }, level, i + 1, tries)).filter((o): o is Outlook => o !== null);
     if (!seen.length) return null;
     const mean = (what: keyof Outlook): number => seen.reduce((n, o) => n + o[what], 0) / seen.length;
@@ -75,5 +75,5 @@ if (asked) {
   for (const [id, row] of Object.entries(survey(asked))) console.log(id.padEnd(12) + row.map((o) => pad(o ? `${Math.round(o.win * 100)}% ${Math.round(o.crowns)} ${o.renown.toFixed(1)}` : '-')).join(''));
   console.log('\nbest in its week, per knight, of the times it was offered');
   const cols = LEVELS.map((l) => favourites(Math.ceil(asked / 4), l));
-  for (const id of COMPETITION_IDS) console.log(id.padEnd(12) + cols.map((c) => pad(c[id] ? `${Math.round((100 * c[id].best) / c[id].offered)}% of ${c[id].offered}` : '-')).join(''));
+  for (const id of ANYWHERE_IDS) console.log(id.padEnd(12) + cols.map((c) => pad(c[id] ? `${Math.round((100 * c[id].best) / c[id].offered)}% of ${c[id].offered}` : '-')).join(''));
 }

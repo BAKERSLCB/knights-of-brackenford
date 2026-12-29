@@ -9,6 +9,7 @@ const ONTO: Readonly<Record<Landing, string>> = { grass: 'the grass', mud: 'the 
 /** What each picture shows, for anyone who can't see it. */
 export const ALT = {
   fall: (rider: string, faller: string, into: Landing): string => `${rider} gallops past as ${faller} leaves the horse backwards, on the way to ${ONTO[into]}.`,
+  cart: (who: string, out: string, wreck: boolean): string => `${who} hurtles past in a chariot as ${out} ${wreck ? 'flies up out of the bits of another' : 'leaves another one backwards'}.`,
   first: (names: string): string => `${names} cheering beside an enormous gold cup, in front of a full crowd.`,
   second: (name: string, winner: string): string => `${name} on the second step, watching ${winner} jump up and down on the first.`,
   quest: postcardAlt,
