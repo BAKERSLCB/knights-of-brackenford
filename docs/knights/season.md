@@ -31,7 +31,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 | Lady Marrowfat, Lord Lull | Archery and the melee |
 | Lady Catchpole | The castle and the melee |
 | Lady Blunt | [The chariots](chariots.md#on-the-tour) and the melee. In a first season, the castle and the melee |
-| Lady Strake | The chariots and the castle. In a first season, archery and the castle |
+| Lady Strake | The chariots and archery. In a first season, archery and the castle |
 | Lord Grubb | Whatever you held last time |
 | Lord Oddwick | An odd contest, and another that is a secret until you are there |
 | You | Your choice of two ([hosting](hosting.md)) |
