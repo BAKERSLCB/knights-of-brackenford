@@ -592,7 +592,8 @@ straight on whenever it looks worth it. A house does that 1.8 times a season, ab
 - **What it cost at first, and doesn't now:** nobody in tents practised or earned what they would have in the village, and the best people looking for work left while you were
   away. They practise now, the locals pay for odd jobs, and whoever is looking for work waits.
 - **It still costs a little skill.** You take people on a week or two later, and over ten seasons that adds up. 48 houses that chose won 25% of their tenth titles, and 48 that
-  always went home won 31%. With so few houses those two are too close to call, and both are inside the target of 25% to 35%.
+  always went home won 31%. With so few houses those two are too close to call, and both are inside the target of 25% to 35%. Everything is balanced together
+  in [#287](https://github.com/ch-leon/knights-of-brackenford/issues/287).
 - **The bots go home before the Grand Tourney.** Going straight on to it costs 2 to 3 points, because it wants the best of the whole house, and rested.
 
 ## On the road
