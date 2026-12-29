@@ -2,6 +2,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import type { Kit } from '../../match/joust';
 import type { Armoury, ThingSlot } from '../armoury';
+import type { Build } from '../chariots/types';
 import type { RivalHouse } from '../tourney/field';
 
 /** What a house is trying to do this season. */
@@ -19,6 +20,8 @@ export interface HouseGear {
   got: readonly Got[];
   /** By your knight's id. Only what this house's own riders were there to see. */
   saw: Readonly<Record<string, Seen>>;
+  /** Your chariot, the last time this house raced against it. */
+  track?: Build;
 }
 
 /** A house's own books. */

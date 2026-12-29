@@ -8,8 +8,10 @@ export const RIVALS_TUNING = {
   most: 20,
   /** The share of the heat that lasts into a new season. */
   keeps: 0.5,
-  /** Extra renown for settling a feud, by the level it had reached. A Matter of Honour pays 14 on its own. */
+  /** Extra renown for settling a feud, by the level it had reached. A Matter of Honour pays 14 on its own, and a grudge on the tour counts as level 1 at least. */
   settling: [0, 4, 8, 14] as const,
+  /** On the tour: beaten by this many points is badly, how many can begin in a season, and how many stages there are to meet at before it is forgotten. */
+  grudge: { points: 5, season: 3, stages: 2 },
   /** Who the Masked Stranger is: the chance of the baker, then of an old knight of yours if you have any. Otherwise it is a rival. */
   stranger: { baker: 0.1, old: 0.35 },
   /** Jousts against a house, all three of its riders together, before you hear a rumour of how they ride, and before you are told plainly. */

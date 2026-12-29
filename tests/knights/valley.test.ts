@@ -22,8 +22,8 @@ const at = (more: Partial<HousesWeek> = {}): HousesWeek => ({ seed: 11, ...SHORT
 const rich = (s: HousesState, purse: number): HousesState => ({ ...s, books: Object.fromEntries(Object.entries(s.books).map(([h, b]) => [h, { ...b!, purse }])) });
 
 describe('ten seasons in the valley', () => {
-  // Eight, because the longest reign of four swings by a season either way with the dice.
-  const all = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 7919 + 1).map((seed) => live(seed, 10, (g) => {
+  // Twenty, because the longest reign of eight still swings by half a season with the dice: over 256 it is 4.7.
+  const all = Array.from({ length: 20 }, (_, i) => i).map((i) => i * 7919 + 1).map((seed) => live(seed, 10, (g) => {
     const everybody = riders(g);
     expect(new Set(everybody.map((r) => r.id)).size).toBe(everybody.length);
     if (g.house.week === 5) expect(CHECKS['houses']!(json(g.houses))).toBeNull();

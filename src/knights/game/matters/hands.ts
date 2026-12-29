@@ -26,9 +26,9 @@ export const askCottage: Matter = {
     if (!isOpen(game, 'court') || !spare(game)) return [];
     // Not on the morning they say they are stopping: that is a conversation of its own.
     const told = new Set(saidSo(game).map((k) => k.id));
-    return game.house.knights.filter((k) => retiring(game, k.id) && !told.has(k.id) && k.loyalty.now >= LOYALTY.from.content && !lastCame(game, 'askCottage', k.id)).slice(0, 1).map((k) => ({ who: k.id, pull: 2 }));
+    return game.house.knights.filter((k) => retiring(game, k.id) && !told.has(k.id) && game.pages.staying?.id !== k.id && k.loyalty.now >= LOYALTY.from.content && !lastCame(game, 'askCottage', k.id)).slice(0, 1).map((k) => ({ who: k.id, pull: 2 }));
   },
-  stands: (game, { who }) => spare(game) !== undefined && !!knightIn(game.house, who) && !game.brings.old.some((o) => o.id === who),
+  stands: (game, { who }) => spare(game) !== undefined && !!knightIn(game.house, who) && !game.brings.old.some((o) => o.id === who) && game.pages.staying?.id !== who,
   scene(game, { who }) {
     const k = the(game, who), plot = spare(game)!;
     return {

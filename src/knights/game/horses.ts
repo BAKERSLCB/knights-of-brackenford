@@ -15,12 +15,15 @@ const asLine = (n: HorseNews, offer?: string): Line => ({ what: n.what === 'died
 /** The event is over: tire the horses, and write down whatever else happened to them. Call it once, as the event is put away. */
 export function settleHorses(game: Game, c: Competition): { game: Game; horses: readonly HorseNews[] } {
   const { armoury, news } = horsesAfter(game.armoury, c, { ...dayOf(game.house), at: textOf(c.offer).title });
-  const told = { ...game, armoury, house: note(game.house, ...news.map((n) => asLine(n, c.offer.id))) };
-  return { horses: news, game: putOnRecord(told, news.filter((n) => n.what === 'died').map(({ horse, rider, knew = [], risked }) => {
+  return { horses: news, game: tellHorses({ ...game, armoury }, news, c.offer.id) };
+}
+/** Write down what happened to the horses at this event, and tell whoever knew one that died. */
+export function tellHorses(game: Game, news: readonly HorseNews[], offer: string): Game {
+  return putOnRecord({ ...game, house: note(game.house, ...news.map((n) => asLine(n, offer))) }, news.filter((n) => n.what === 'died').map(({ horse, rider, knew = [], risked }) => {
     const what = risked ? 'horseRisked' : 'horseDied';
     // With nobody who knew it, it is the house's loss and nobody's in particular.
     return { what, by: ours(game, rider!.id), to: ours(game, ...knew.filter((id) => knightIn(game.house, id))), about: horse, weight: WEIGHTS[what] };
-  })) };
+  }));
 }
 
 /** Horses of a rival house that died against one of yours: they remember who was at the other end of the lists. `news` is what `horsesAfter` said about that house. */

@@ -29,6 +29,7 @@ export function checkArmoury(v: unknown): string | null {
   if (new Set(finds).size < finds.length) return 'there are two of something there is only one of';
   if (v.field !== undefined && !(Array.isArray(v.field) && v.field.every(isAtGrass))) return 'something in the field makes no sense';
   if (v.seen !== undefined && !(isRecord(v.seen) && Object.values(v.seen).every(isSeen))) return 'what the rivals wore makes no sense';
+  if (v.crew !== undefined && !(isRecord(v.crew) && typeof v.crew.cart === 'string' && Array.isArray(v.crew.horses) && v.crew.horses.length === 2 && v.crew.horses.every((h) => h === null || typeof h === 'string'))) return 'nobody knows what the chariot goes out with';
   if (v.fletching !== undefined && !count(v.fletching)) return 'the fletcher has lost count';
   if (v.dealt !== undefined && !(isRecord(v.dealt) && count(v.dealt.visit) && Array.isArray(v.dealt.horses) && v.dealt.horses.every((o) => isRecord(o) && typeof o.id === 'string' && count(o.crowns) && KINDS.horse.includes(o.kind as string) && isHorse(o.horse)))) return 'the horse dealer makes no sense';
   return isStep(v.lances) && count(v.next) && isRecord(v.wearing) && Object.values(v.wearing).every(isRecord) ? null : 'nobody knows who was wearing what';
