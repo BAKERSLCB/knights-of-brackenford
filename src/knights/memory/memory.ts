@@ -4,6 +4,8 @@ import { HOUSES, type HouseId } from '../../art/knights/palette';
 import { MATTER_NAMES, type MatterId } from '../court/words';
 import { seasonAt, weekAt, type Years } from '../house/time';
 import type { AmbitionId } from '../loyalty/types';
+import type { PlotId } from '../land/types';
+import { PLOT_NAMES } from '../land/words';
 import { AMBITIONS } from '../loyalty/words';
 import { promiseIn } from '../promises/types';
 import { PROMISE_TEXT } from '../promises/words';
@@ -63,6 +65,7 @@ function titleOf({ what, about = '' }: Fact): string {
   if (promise) return PROMISE_TEXT[promise].about;
   // Whoever it reached them through, or the horse's name.
   if (what === 'felt' || what === 'horseDied' || what === 'horseRisked' || what === 'rivalHorse' || what === 'horseGiven' || what === 'horseSold') return about;
+  if (what === 'landTaken' || what === 'landLost') return PLOT_NAMES[about as PlotId] ?? '';
   // A quest's title can be a whole sentence, so it goes in quotes.
   const quest = about.startsWith('quest:') ? QUESTS[about.slice(6) as QuestId] : undefined;
   return quest ? `\u201c${quest.title}\u201d` : COMPETITIONS[about as CompetitionId]?.title ?? MATTER_NAMES[about as MatterId] ?? '';
