@@ -1,6 +1,6 @@
 // The quest page as it is drawn: the weeks it says a party is hurt for are the weeks they are really away, and nobody Spent goes without a warning.
 import { beforeEach, expect, it, vi } from 'vitest';
-import { homeThisWeek, newGame, nextWeek, sendParty, type Desk, type Game } from '../../src/knights/game';
+import { buildRoom, homeThisWeek, newGame, nextWeek, pullDownRoom, sendParty, type Desk, type Game } from '../../src/knights/game';
 import { whereabouts } from '../../src/knights/house';
 import { TOURNEY_TUNING } from '../../src/knights/tourney';
 import { open } from '../../src/knights/ui/screens/quests';
@@ -34,6 +34,14 @@ it.each([['nobody special', {}, false], ['Glass Jaws', GLASS, false], ['one of e
   const g = lost(traits, baths), [torra, aldous] = [away(g, 'torra'), away(g, 'aldous')], words = (n: number): string => `${n} week${n === 1 ? '' : 's'}`;
   expect(torra).toBeGreaterThan(0);
   expect(page(g)).toContain(torra === aldous ? `Hurt for ${words(torra)}` : `Hurt: Torra for ${words(torra)}, Aldous for ${words(aldous)}`);
+});
+
+it.each([['built', false], ['pulled down', true]] as const)('agrees with the infirmary when the baths are %s after they come home', (_, baths) => {
+  const home = lost(GLASS, baths), done = baths ? pullDownRoom(home, 'baths') : buildRoom({ ...home, house: { ...home.house, crowns: 5000 } }, 'baths');
+  if (!done.ok) throw new Error(done.message);
+  const left = away(done.game, 'torra');
+  expect(left).toBeGreaterThan(0); expect(away(done.game, 'aldous')).toBe(left);
+  expect(page(done.game)).toContain(`Hurt for ${left} week${left === 1 ? '' : 's'}`);
 });
 
 it('says that sending a Spent knight costs loyalty, and says nothing about anybody else', () => {

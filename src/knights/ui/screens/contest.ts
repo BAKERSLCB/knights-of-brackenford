@@ -178,11 +178,12 @@ export function open(desk: Desk<Game>): OpenScreen {
   /** Ride, once anything about hats has been said. */
   function toLists(): void { const page = hatPage(desk, ride); if (page) node.replaceChildren(page); else ride(); }
   function ride(): void {
-    // Ride is still there underneath, and a key can press it again.
     if (playing) return;
     const c = running(), m = currentJoust(c), next = nextJoust(c);
     if (!m || !next) { show(); return; }
     let bluffed = false;
+    // The joust only covers this page. Left there, a key could still press its buttons.
+    node.replaceChildren();
     playing = openJoust(node, {
       joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, under: underfoot(c.offer, isFinal(c)), speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
       tools: { start: [back()] },
