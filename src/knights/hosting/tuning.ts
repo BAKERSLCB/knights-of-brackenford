@@ -1,5 +1,6 @@
 // src/knights/hosting/tuning.ts — every number in holding a tourney of your own, and what moving it does.
 // It is meant to cost a rich house money and pay it in renown. tests/knights/hostingBots.ts prints what each choice comes to.
+import type { GroundId } from '../tourney/ground';
 import type { ExtraId, GateId, PurseId } from './content';
 
 export interface Purse {
@@ -61,6 +62,9 @@ export const EXTRAS: Readonly<Record<ExtraId, Extra>> = {
   dragon: { cost: 180, draw: 1.8, stars: 1, spend: 0, renown: 6, mishap: 0.35, bad: { refund: 0.5, renown: 6 } },
 };
 
+/** What it costs to have your ground another way than it comes. Nobody pays for deep mud. */
+export const GROUND_COSTS: Readonly<Partial<Record<GroundId, number>>> = { firm: 0, soft: 20, fast: 20 };
+
 export const HOSTING = {
   /** Renown the house needs before anybody would come. */
   renown: 20,
@@ -82,7 +86,11 @@ export const HOSTING = {
   headsPerRenown: 25,
   /** Extra renown when one of theirs takes your purse home, as a share of what yours would have had for winning it. */
   generous: 0.6,
-  stars: { most: 5 },
+  stars: { most: 5, /** For somewhere to put the horses, and somewhere to cook. */ kitchens: 1, supper: 1, /** Lost when this share of the crowd or more is turned away. */ away: 1, awayFrom: 0.25 },
+  /** How many can stand and watch: on the grass, with stands, and with the bigger ones. */
+  seats: { grass: 200, stands: 400, grandstand: 800 },
+  /** A proper supper for everybody. It needs the kitchens, and the sacks come out of the winter's grain. */
+  supper: { crowns: 40, sacks: 14 },
   /** How the purse is shared, best place first, by how many places are paid. In a knockout two riders share third. On a bridge the holder has the share, and whoever knocks them off it has the rest. */
   shares: { knockout: [0.5, 0.25, 0.125], bridge: [1, 0.7, 0.45, 0.25, 0.1], other: [0.55, 0.3, 0.15] } as Readonly<Record<'knockout' | 'bridge' | 'other', readonly number[]>>,
   /** Past tourneys kept to look back on. */

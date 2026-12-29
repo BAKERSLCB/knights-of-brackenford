@@ -2,6 +2,7 @@
 import { addRoom, checkKeep, hosted, keepSteps, newKeep, pullDown, type Rode, type RoomId } from '../keep';
 import { ONWARD_WORDS } from '../stages';
 import { camped } from './onward';
+import { settlePlain } from './hosting';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
 import type { System } from './system';
@@ -31,7 +32,8 @@ export const keep: System<Game, 'keep'> = {
   fresh: newKeep,
   check: checkKeep,
   steps: keepSteps<Game>(rodeThisWeek),
-  morning: invited,
+  // By now a new season has its calendar, so your own stage can be put down for what there is to hold it on.
+  morning: (game) => settlePlain(invited(game)),
   screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms') && !camped(game), hello: 'rooms',
     notice: (game) => (isOpen(game, 'rooms') && !camped(game) && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
 };

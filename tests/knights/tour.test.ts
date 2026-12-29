@@ -11,7 +11,7 @@ import { CARGO, checkStages, newStages, packFor, spaceFor, STAGES, tableOf, tota
 import { CARGO_IDS, COMPETITION_NUMBERS, housePoints, HOST_EVENTS, numbersOf, placings, pointsAt, rideWithout, stopsOn, TOUR, tourCalendar, type Competition, type Offer } from '../../src/knights/tourney';
 import { readFileSync } from 'node:fs';
 import { aheadText, earnedText, lameText } from '../../src/knights/ui/tourTable';
-import { goThere, oldSeason, readyFor } from './onTour';
+import { goThere, oldSeason, readyFor, withSites } from './onTour';
 
 const YOURS = 'lastlight-teal';
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: YOURS });
@@ -162,7 +162,7 @@ describe('the season', () => {
 });
 
 describe('your own stage', () => {
-  const g0 = skipTo(start(), 2, 1), g: Game = { ...g0, house: { ...g0.house, crowns: 3000, renown: 60 } };
+  const g0 = skipTo(start(), 2, 1), g = withSites({ ...g0, house: { ...g0.house, crowns: 3000, renown: 60 } }, 'ring', 'butts', 'castle');
   it('is held whether you plan it or not, and can be planned once', () => {
     expect(whyNoTourney(start())).not.toBeNull(); expect(whyNoTourney(g)).toBeNull(); expect(yourEvents(g)).toHaveLength(2);
     expect(whyNotHold(g, { ...PLAN, events: ['castle', 'castle'] })).not.toBeNull(); expect(whyNotHold(g, { ...PLAN, events: ['castle'] })).not.toBeNull(); expect(whyNotHold(g, { ...PLAN, event: 'quarterday' })).not.toBeNull();

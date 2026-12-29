@@ -16,14 +16,14 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { currentJoust, groundOf, numbersOf, rating, suitability, TOUR, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
+import { currentJoust, groundOf, numbersOf, rating, suitability, TOUR, COMPETITION_NUMBERS, type CargoId, type Competition, type Legs, type Offer, type CompetitionId } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
 import type { LodgerId } from '../../src/knights/lodgers';
 import type { RoomId } from '../../src/knights/keep';
 import { SPREAD_IDS, SPREADS } from '../../src/knights/feast';
-import { costOf, PURSES, type Plan as Show, type PurseId } from '../../src/knights/hosting';
+import { EXTRAS, forecast, GATES, HOSTING, PURSES, type ExtraId, type GateId, type Plan as Show, type PurseId } from '../../src/knights/hosting';
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
 import { dressed, kindsWorn, shop } from './armouryBots';
@@ -331,6 +331,8 @@ function grow(game: Game, plan: Plan): Game {
 
 /** What a house that holds its own stage wants built, in order. It comes before the rest of the town, because the day comes round whether there is a town or not. */
 const SHOWGROUND: readonly SiteId[] = ['field', 'lists', 'butts', 'ring'];
+/** And what a house with everything else it wanted puts up after that. */
+const EXTRA_SITES: readonly SiteId[] = ['kitchens', 'stands', 'castle', 'grandstand'];
 const wanted = (game: Game, plan: Plan): SiteId | undefined => (plan.hosts === 'never' || !G.isOpen(game, 'hosting') ? undefined : SHOWGROUND.find((s) => !game.grounds.built[s] && !(s === 'field' && !G.openGrazing(game).length)));
 function groundwork(game: Game, plan: Plan): Game {
   const id = wanted(game, plan), done = id && spare(game.house, plan.keep) >= G.groundsPrice(game, id) && G.buildSite(game, id);
@@ -350,12 +352,29 @@ function buy(start: Game, plan: Plan): Game {
   return done && done.ok && spare(done.game.house, plan.keep) >= 0 ? done.game : game;
 }
 
+/** What goes before the joust: whatever their own knights would do best at, against the best of everybody else. A house has its fancies too. */
+export function bestEvents(game: Game): CompetitionId[] {
+  const fancy = makeRng(game.house.seed + game.house.season), rivals = G.rivalsOf(game), best = (e: CompetitionId, all: readonly Parameters<typeof suitability>[1][]): number => Math.max(0, ...all.map((k) => suitability(COMPETITION_NUMBERS[e], k)));
+  const worth = new Map(G.heldHere(game).map((e) => [e, best(e, game.house.knights) - rivals.reduce((n, h) => n + best(e, h.riders), 0) / rivals.length + fancy.next() * 6]));
+  return [...worth.keys()].sort((a, b) => worth.get(b)! - worth.get(a)!).slice(0, 2);
+}
+/** What a day would be worth to them, in crowns: a point of renown is six, and a star is fifty. A quarter of the prize is won back. */
+function bestShow(game: Game, plan: Plan): Show | undefined {
+  const tour = G.onTour(game), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[], events = tour ? bestEvents(game) : undefined, purses = ids<PurseId>(PURSES), fed = tour && !!G.atYours(game, { event: 'lists', purse: 'handshake', gate: 'fair', extra: 'none' }).kitchens && G.afterSupper(game).left >= 0, grain = HOSTING.supper.sacks * G.larder(game).price;
+  // The ground for whichever horses they have, heavy ones first.
+  const horses = game.armoury.things.filter((t) => t.slot === 'horse').map((t) => t.kind as string), ground = !tour || plan.hosts === 'cheap' ? {} : horses.includes('heavy') ? { ground: 'soft' as const } : horses.includes('fast') ? { ground: 'fast' as const } : {};
+  const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...ground, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
+  const worth = (s: Show): number => { const f = forecast(G.atYours(game, s), game.house.renown, game.hosting.fame); return f.takings - f.cost + PURSES[s.purse].crowns / 4 + 6 * f.renown + 50 * f.stars - 100 * f.mishap - (s.supper === undefined ? 0 : grain); };
+  return all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost).map((s) => ({ s, w: worth(s) })).sort((a, b) => b.w - a.w)[0]?.s;
+}
+
 /** Once the town is built: a tourney of their own, then a feast. */
 function entertain(game: Game, plan: Plan): Game {
   if (NEXT.some((b) => !game.village.buildings.some((o) => o.id === b))) return game;
   if (plan.hosts !== 'never' && G.isOpen(game, 'hosting') && !G.whyNoTourney(game)) {
-    const show = (purse: Show['purse']): Show => ({ ...(G.onTour(game) ? { event: 'lists', events: ['popinjay', 'melee'] } : { event: 'pies' }), purse, gate: 'fair', extra: 'pies' }), best = (Object.keys(PURSES) as PurseId[]).sort((a, b) => PURSES[b].crowns - PURSES[a].crowns);
-    const one = (plan.hosts === 'cheap' ? best.slice(-1) : best).map(show).find((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= costOf(s));
+    const next = EXTRA_SITES.find((s) => !game.grounds.built[s]), done = next && spare(game.house, plan.keep) >= 3 * G.groundsPrice(game, next) && G.buildSite(game, next);
+    if (done && done.ok) game = done.game;
+    const one = bestShow(game, plan);
     if (one) game = did(game, G.sendInvitations(game, one));
   }
   if (!plan.feasts || !G.isOpen(game, 'feast') || G.whyNoFeast(game)) return game;

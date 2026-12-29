@@ -1,6 +1,6 @@
 // What holding a tourney comes to, for houses of every size of name. Used by hosting.test.ts; for the table, run:
 //   HOSTING_SURVEY=60 npx vite-node tests/knights/hostingBots.ts
-import { countUp, EXTRAS, GATES, offerFor, PURSES, type Champion, type ExtraId, type GateId, type Plan, type PurseId } from '../../src/knights/hosting';
+import { countUp, EXTRAS, GATES, HOSTING, offerFor, PURSES, type Champion, type ExtraId, type GateId, type Plan, type PurseId } from '../../src/knights/hosting';
 import { enter, placings, rideOut, rivalHouses, settle, type Entrant } from '../../src/knights/tourney';
 
 export interface Outcome { /** Crowns after everything, with what your own knights won. */ net: number; renown: number; crowd: number; win: number; stars: number }
@@ -24,10 +24,11 @@ export function survey(plan: Plan, { renown, fame, quality, season = 3 }: { reno
 
 if (process.env.HOSTING_SURVEY) {
   const times = Number(process.env.HOSTING_SURVEY), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[];
-  for (const who of [{ renown: 40, fame: 0, quality: 45 }, { renown: 150, fame: 1, quality: 52 }, { renown: 350, fame: 3, quality: 60 }, { renown: 600, fame: 5, quality: 70 }]) {
-    console.log(`\nRenown ${who.renown}, name ${who.fame}, a best knight of quality ${who.quality}: crowns, renown, stars`);
+  const { grass, stands, grandstand } = HOSTING.seats, supper = HOSTING.supper.crowns;
+  for (const { place, ...who } of [{ renown: 40, fame: 0, quality: 45, place: { seats: grass } }, { renown: 150, fame: 1, quality: 52, place: { seats: grass } }, { renown: 350, fame: 3, quality: 60, place: { seats: stands, kitchens: true, supper } }, { renown: 600, fame: 5, quality: 70, place: { seats: grandstand, kitchens: true, supper } }] as const) {
+    console.log(`\nRenown ${who.renown}, name ${who.fame}, a best knight of quality ${who.quality}, room for ${place.seats}${'supper' in place ? ', and a proper supper' : ''}: crowns, renown, stars`);
     for (const purse of ids<PurseId>(PURSES).filter((p) => PURSES[p].fame <= who.fame)) for (const gate of ids<GateId>(GATES)) {
-      const cell = (extra: ExtraId): string => { const o = survey({ event: 'quarterday', purse, gate, extra }, who, times); return `${extra} ${Math.round(o.net)}, ${Math.round(o.renown)}, ${o.stars.toFixed(1)}`.padEnd(26); };
+      const cell = (extra: ExtraId): string => { const o = survey({ event: 'quarterday', purse, gate, extra, ...place }, who, times); return `${extra} ${Math.round(o.net)}, ${Math.round(o.renown)}, ${o.stars.toFixed(1)}`.padEnd(26); };
       console.log(`${purse.padEnd(10)}${gate.padEnd(7)}${ids<ExtraId>(EXTRAS).map(cell).join('')}`);
     }
   }
