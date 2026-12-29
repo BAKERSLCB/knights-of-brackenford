@@ -22,9 +22,9 @@ export function namedKnight(id: KnightId, on: Day): HouseKnight {
   };
 }
 
-export function hiredKnight(r: Recruit, on: Day, seasons: Length = CONTRACTS.usual): HouseKnight {
+export function hiredKnight(r: Recruit, on: Day, seasons: Length = CONTRACTS.usual, how: 'hired' | 'raised' = 'hired'): HouseKnight {
   const { id, name, title, order, look, mount, stats, ceilings, traits, wage, age, byname, background } = r;
-  return { id, name, title, order, look, mount, stats, ceilings, traits, wage, ...fresh, joined: on.turn, age, byname, background, contract: newContract(on, seasons), loyalty: newLoyalty(r, 'hired', r.seed, on.turn) };
+  return { id, name, title, order, look, mount, stats, ceilings, traits, wage, ...fresh, joined: on.turn, age, byname, background, contract: newContract(on, seasons), loyalty: newLoyalty(r, how, r.seed, on.turn) };
 }
 
 /** Everybody with an age. The first saves only had one for some of them. */
@@ -39,15 +39,15 @@ export const overallOf = (k: Pick<HouseKnight, 'stats' | 'order'>): number => ov
 export const askingWage = (k: Pick<HouseKnight, 'stats' | 'order' | 'traits'>): number => weeklyWage(overallOf(k), k.traits);
 
 /** Add points to one stat, up to its ceiling. Says how many went in. */
-export function raiseStat(k: HouseKnight, stat: StatId, points: number): { knight: HouseKnight; points: number } {
+export function raiseStat<K extends Pick<HouseKnight, 'stats' | 'ceilings'>>(k: K, stat: StatId, points: number): { knight: K; points: number } {
   const got = Math.max(0, Math.min(points, k.ceilings[stat] - k.stats[stat]));
   return { knight: got ? { ...k, stats: { ...k.stats, [stat]: k.stats[stat] + got } } : k, points: got };
 }
 
 /** Turn experience into points. Each goes to a stat with room left, and the ones their class needs come up more. */
-export function learn(k: HouseKnight, xp: number, dice: Rng): { knight: HouseKnight; gained: Partial<Record<StatId, number>> } {
+export function learn<K extends Pick<HouseKnight, 'stats' | 'ceilings' | 'order' | 'xp'>>(k: K, xp: number, dice: Rng): { knight: K; gained: Partial<Record<StatId, number>> } {
   const gained: Partial<Record<StatId, number>> = {}, weight = CLASSES[k.order].weight;
-  let knight: HouseKnight = { ...k, xp: k.xp + Math.max(0, xp) };
+  let knight: K = { ...k, xp: k.xp + Math.max(0, xp) };
   while (knight.xp >= TRAINING.perPoint) {
     const room = STAT_IDS.filter((s) => knight.stats[s] < knight.ceilings[s]);
     // Nothing left to teach them.

@@ -58,7 +58,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   pages: {
     name: 'Pages’ loft',
-    rule: 'At each season’s end a beginner moves in for no fee, if there is a bed. They do want wages.',
+    rule: 'Two more beds for pages, and somebody always comes to ask for one.',
     about: 'Straw, a ladder, and somebody’s mother waving from the road.',
   },
 };
@@ -73,8 +73,6 @@ export const KEEP_WORDS = {
   cup: (title: string): string => `A new cup on the shelf: ${title}`,
   press: (title: string): string => `${title}, as your own paper remembers it`,
   chapter: (name: string): string => `${name} finished a book and has started thinking there may be more to learn.`,
-  page: (title: string): string => `${title} moved into the pages’ loft, with one bag and a great many questions.`,
-  noBed: 'A page came to the door, saw there was no bed, and went home.',
   no: {
     full: 'All four rooms are taken. Pull one down first.',
     twice: 'You have one of those already.',

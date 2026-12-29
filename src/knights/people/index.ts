@@ -4,7 +4,7 @@ export { birthday, hasHadEnough, learns, reachOf, yearsOf, type Years } from './
 export { better, boardAt, nextWeek, openBoard, type Candidate, type HiringBoard, type Known } from './board';
 export { EARNED_NAMES, earnedBy, knownAs, type Deed, type Deeds, type EarnedName, type EarnedNameId } from './earned';
 export {
-  alike, confusable, hiringFee, keyStats, makeHousehold, makeRecruit, makeUnlike, overallAs, weeklyWage, type Recruit, type RecruitOptions, type Stats,
+  alike, confusable, hiringFee, keyStats, makeHousehold, makeRecruit, makeUnlike, overallAs, suitsThem, weeklyWage, type Recruit, type RecruitOptions, type Stats,
 } from './recruit';
 export { JOUST_TRAITS, joustEffects, SPRING_WEEKS } from './joustTraits';
 export { addWays, moveEarned, moveEffects, moveOf, SIGNATURE_MOVES, WAYS, wayWon, type SignatureMove, type SignatureMoveId, type Way, type Ways } from './moves';
