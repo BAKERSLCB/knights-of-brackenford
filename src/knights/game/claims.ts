@@ -6,6 +6,7 @@ import { HOUSES, isHouseId, type HouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { CLAIMS as T, CLAIM_WORDS as W, ENDINGS, REASON_IDS, type Against, type ClaimsState, type Ending, type ReasonId } from '../claims';
 import { FAMILIES, FAMILY_WORDS } from '../families';
+import { plotsTaken } from '../grounds';
 import { change, dayOf, movePlot, note, seasonAt, seasonsSince, spend, turnOf, whereabouts } from '../house';
 import { payPrizes } from '../houses';
 import { LAND, nextPlot, plotsHeld, plotsOf, type PlotId } from '../land';
@@ -134,10 +135,10 @@ export function claimRidden(game: Game, c: Competition): Game {
 
 // ── Claiming yours ─────────────────────────────────────────────────────────
 
-/** The plot of yours anybody would go for: the last you won. Nobody claims what you started with. */
-const wanted = ({ house: { land } }: Game): PlotId | null => {
-  const yours = plotsOf(land, 'you');
-  return yours.length <= T.least ? null : yours.filter((p) => !(LAND.start as readonly PlotId[]).includes(p)).sort((a, b) => (land.plots[b].since ?? 0) - (land.plots[a].since ?? 0))[0] ?? null;
+/** The plot of yours anybody would go for: the last you won. Nobody claims what you started with, or what your showground stands on. */
+const wanted = ({ house: { land }, grounds }: Game): PlotId | null => {
+  const yours = plotsOf(land, 'you'), kept: readonly PlotId[] = [...LAND.start, ...plotsTaken(grounds)];
+  return yours.length <= T.least ? null : yours.filter((p) => !kept.includes(p)).sort((a, b) => (land.plots[b].since ?? 0) - (land.plots[a].since ?? 0))[0] ?? null;
 };
 /** How likely a claim on your land is this season. */
 export const claimChance = (game: Game): number => (claimsOpen(game) && wanted(game) ? Math.min(T.atMost, T.theirs + T.eachTaken * counted(game).length) : 0);

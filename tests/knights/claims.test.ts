@@ -52,6 +52,12 @@ describe('claiming land', () => {
     expect(whyNotClaim(poor, HOUSE)).toBe(CLAIM_WORDS.no.least(3));
     for (const g of [won, result(ready, HOUSE, false)]) { expect(claimable(g).every((c) => c.says === CLAIM_WORDS.no.done)).toBe(true); expect(claimOffers(g)).toEqual([]); }
   });
+  it('leaves alone whatever your showground stands on, and nothing can be built on land that is still new', () => {
+    const g = give(ready, 3), asked = (x: Game): PlotId | null => { for (let seed = 1; seed < 200; seed++) { const now = againstYou(nextWeek({ ...x, house: { ...x.house, seed, week: 18, season: 2 } })); if (now) return now.plot; } return null; };
+    const at = asked(g)!; expect(at).not.toBeNull();
+    expect(asked({ ...g, grounds: { ...g.grounds, at: { field: at } } })).not.toBe(at);
+    expect(freePlots(won)).not.toContain('rows');
+  });
   it('says at the prize-giving who has the land, and what it did to your renown', () => {
     const offer = claimOn(ready, HOUSE)!, c = (won_: boolean): Competition => ({ offer, mine: [ME], bouts: [{ winner: won_ ? ME : 'x' }] } as unknown as Competition);
     expect(cameOf(won, c(true))).toEqual({ won: true, says: CLAIM_WORDS.mine.won(HOUSES[HOUSE].name, 'the Long Rows'), renown: 0 });
