@@ -4,7 +4,7 @@ import type { Coat, Figure } from '../../art/knights';
 import { GEAR, SLOTS, type KindOf, type Kit, type Slot, type Step } from '../../match/joust';
 import { ARMOURY_TUNING, horseLegs, horseNotes, isHorse, kitOf, knowsRider, lentCoat, nameOf, OLD_SET, pieceName, ready, TASTES, textOf, thingIn, usualKit, whyNotUse, type FindId, type Thing, type Wearing } from '../armoury';
 import { dayOf, knightIn, turnOf } from '../house';
-import { NEIGHBOURS } from '../neighbours';
+import { lordAt } from '../neighbours';
 import type { Offer, RivalHouse } from '../tourney';
 import { inTheirGear, packsSpares, setsFor, type Asked } from './armoury';
 import { asSeen } from './hats';
@@ -157,7 +157,7 @@ export function lastSeen(game: Game, rider: string): LastSeen | null {
   const seen = game.armoury.seen?.[rider];
   if (seen) return { from: 'seen', kit: seen.kit, at: seen.at, ago: turnOf(game.house) - seen.turn };
   const home = game.houses.houses.find((h) => h.riders.some((r) => r.id === rider));
-  return home?.style && TASTES[home.style] ? { from: 'taste', kit: usualKit(home.riders.find((r) => r.id === rider)!.mount.coat, home.style), lord: NEIGHBOURS[home.style].name } : null;
+  return home?.style && TASTES[home.style] ? { from: 'taste', kit: usualKit(home.riders.find((r) => r.id === rider)!.mount.coat, home.style), lord: lordAt(game, home.house)!.name } : null;
 }
 /** The rival houses in what you would expect of them, for everything you're shown before you go. What they really bring is only known on the day, unless you have been `told`. */
 export const asKnown = (game: Game, houses: readonly RivalHouse[], told?: string): RivalHouse[] =>

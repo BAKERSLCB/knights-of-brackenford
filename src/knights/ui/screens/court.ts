@@ -2,20 +2,21 @@
 // with this morning's people, and from the village's notice with everybody still waiting.
 import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { answerAtCourt, asSeen, atCourt, cantSay, personAt, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
-import { COURT_WORDS, VILLAGERS } from '../../court';
+import { answerAtCourt, asSeen, atCourt, cantSay, personAt, villagerAt, lastExile, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
+import { COURT_WORDS } from '../../court';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
 import { COURT_CSS } from '../courtStyle';
 import { face } from '../faces';
 import { button, screen } from '../parts';
+import { lordLook } from '../lordFaces';
 import { familyLook, VILLAGER_LOOKS } from '../villagers';
 
 const FACE = 128;
 /** Somebody's portrait, name and what they do. */
 function who(game: Game, v: Visit): HTMLElement {
   const p = personAt(game, v), colours: HouseId = game.house.colours;
-  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'child' in p ? [p.child, p.child.name, `Aged ${p.child.age}, from the village`] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [VILLAGER_LOOKS[p.villager], VILLAGERS[p.villager].name, VILLAGERS[p.villager].role] as const;
+  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'child' in p ? [p.child, p.child.name, `Aged ${p.child.age}, from the village`] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [p.villager === 'exile' ? lordLook(lastExile(game)!.who) : VILLAGER_LOOKS[p.villager], villagerAt(game, p.villager).name, villagerAt(game, p.villager).role] as const;
   return el('div', { class: 'kn-ct-who' }, face(figure, colours, FACE), el('h2', { text: name }), el('small', { text: role }));
 }
 

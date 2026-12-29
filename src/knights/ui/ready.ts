@@ -1,6 +1,6 @@
 // src/knights/ui/ready.ts — getting ready: what each rider takes to an event, with what the others are expected to bring beside it.
 // What can be chosen and why not is worked out in src/knights/game/ready.ts. This shows it and says what was tapped.
-import { dressed as livery, figureFrame, gearArt, HOUSES, type Figure, type HouseId } from '../../art/knights';
+import { dressed as livery, figureFrame, gearArt, type Figure, type HouseId } from '../../art/knights';
 import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { kitWords } from '../armoury';
@@ -15,6 +15,7 @@ import { mark } from './marks';
 import { button, iconButton, screen, toned } from './parts';
 import { READY_CSS } from './readyStyle';
 import { plural } from './words';
+import { houseNamed } from './houseNames';
 
 export interface ReadyOpts {
   desk: Desk<Game>;
@@ -88,7 +89,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   function expected(r: Rider): HTMLElement {
     const tip = tipFor(game, offer);
     if (tip?.id === r.id) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(tip.kit)}.` }), toned('good', `${BRINGS_WORDS.finchOf(r.name)}.`), ...(tip.habit ? [el('small', { text: tip.habit })] : [])));
-    const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${HOUSES[r.house].name} since`) : null;
+    const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
     return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
   const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...others.map(expected)));

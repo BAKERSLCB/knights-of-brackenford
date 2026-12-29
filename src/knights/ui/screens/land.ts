@@ -95,7 +95,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   function drawClaims(game: Game): void {
     const a = againstYou(game);
     claims.hidden = !claimsOpen(game);
-    claims.replaceChildren(el('h2', { text: CLAIM_WORDS.land }), a ? el('p', {}, toned('bad', theirClaim(a))) : el('p', { class: 'kn-soft', text: CLAIM_WORDS.landPitch }), el('div', { class: 'kh-row' }, button(CLAIM_WORDS.see, () => desk.go('claims')).node));
+    claims.replaceChildren(el('h2', { text: CLAIM_WORDS.land }), a ? el('p', {}, toned('bad', theirClaim(game, a))) : el('p', { class: 'kn-soft', text: CLAIM_WORDS.landPitch }), el('div', { class: 'kh-row' }, button(CLAIM_WORDS.see, () => desk.go('claims')).node));
   }
 
   function draw(): void {

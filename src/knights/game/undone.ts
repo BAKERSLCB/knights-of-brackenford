@@ -1,13 +1,12 @@
 // src/knights/game/undone.ts — what is lost if the week ends now. Next week asks about these first (src/knights/ui/undone.ts).
 // Only what can't be done next week, and only what the player can still do something about: a warning that turns up every
 // week is one nobody reads. What can wait stays on the village's notice.
-import { HOUSES } from '../../art/knights/palette';
 import { atHome, turnOf, weeksIn } from '../house';
 import { eatenIn } from '../estate';
 import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
-import { letterOf, LETTERS_TUNING, NEIGHBOURS } from '../neighbours';
+import { letterOf, LETTERS_TUNING, lordOf } from '../neighbours';
 import { textOf } from '../tourney';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
@@ -25,6 +24,7 @@ import { placeName } from './stages';
 import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
 import { atTheGate } from './uprising';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 export interface Undone { /** What is waiting, in a few words. */ what: string; /** What happens to it if the week ends. */ cost: string; /** The screen that sees to it, and what that screen is told. */ screen: string; about?: string }
 
@@ -49,7 +49,7 @@ const W = {
 function competing(game: Game): Undone[] {
   const { competitions: { running, ridden }, stages: { trip } } = game, stop = stageNow(game), land = defence(game);
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
-  if (land && canEnter(game, land)) return [{ what: W.land(HOUSES[land.claim!.house].name), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
+  if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));
@@ -81,7 +81,7 @@ function post(game: Game): Undone[] {
   const stale = game.neighbours.post.filter((p) => p.turn + LETTERS_TUNING.open <= turnOf(game.house) + 1), road = mail(game);
   return [
     ...(mustAnswer(game) ? [{ what: W.liege, cost: W.no, screen: 'liege' }] : []),
-    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => NEIGHBOURS[letterOf(p.letter).from].name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
+    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => lordOf(letterOf(p.letter).from).name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
     ...(road.length ? [{ what: W.road(names(road.flatMap(({ trip }) => trip.party.map((p) => p.name)))), cost: W.carryOn, screen: 'quests', about: `out-${road[0]!.trip.offer.id}` }] : []),
   ];
 }

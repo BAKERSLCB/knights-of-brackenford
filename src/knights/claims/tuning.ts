@@ -1,4 +1,4 @@
-// src/knights/claims/tuning.ts — the numbers for claiming land. All drafts, for the bots and Leon to correct.
+// src/knights/claims/tuning.ts — the numbers for claiming land. All drafts, for the bots to correct.
 export const CLAIMS = {
   /** The first season anybody claims anything. */
   from: 3,

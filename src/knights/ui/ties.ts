@@ -1,12 +1,13 @@
 // src/knights/ui/ties.ts — a knockout between houses, drawn as a column for each round: used while you are in one, and when it is over.
-import { HOUSES, type HouseId } from '../../art/knights';
+import { type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { laterToday, nextTie, type Competition } from '../tourney';
 import { dressed } from './faces';
+import { houseNamed } from './houseNames';
 
 function side(c: Competition, house: HouseId, winner?: HouseId, score?: number): HTMLElement {
   const mine = c.mine.length > 0 && c.entrants.find((e) => e.id === c.mine[0])!.house === house;
-  return dressed(el('p', { class: `kh-side kh-flag${mine ? ' is-mine' : ''}${winner === undefined ? '' : winner === house ? ' is-through' : ' is-out'}` }, el('span', {}, HOUSES[house].name, ...(mine ? [el('small', { text: ' yours' })] : [])),
+  return dressed(el('p', { class: `kh-side kh-flag${mine ? ' is-mine' : ''}${winner === undefined ? '' : winner === house ? ' is-through' : ' is-out'}` }, el('span', {}, houseNamed(house), ...(mine ? [el('small', { text: ' yours' })] : [])),
     ...(score === undefined ? [] : [el('b', { text: `${score} standing` })]), ...(winner === undefined ? [] : [el('span', { class: 'kn-spoken', text: winner === house ? 'won' : 'lost' })])), house);
 }
 

@@ -1,5 +1,4 @@
 // src/knights/ui/screens/calendar.ts — the season on one sheet: what is on this week, big enough to tap, and everything after it.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { canEnter, feeFor, finishedIn, latest, onThisWeek, onTour, placeName, prizesFor, metAnybody, stageNow, tableAt, titles, tourOf, type Desk, type Game, type OpenScreen } from '../../game';
 import { weeksIn } from '../../house';
@@ -11,6 +10,7 @@ import { jousters, seasonHouses } from '../tourTable';
 import { twistNote } from '../twist';
 import { howItWent, isBig, list, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 export function offerCard(desk: Desk<Game>, offer: Offer): HTMLElement {
   const game = desk.game(), { title, pitch } = textOf(offer), fee = feeFor(game, offer), prizes = prizesFor(game, offer);
@@ -39,7 +39,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const best = stop && game.stages.results.find((r) => r.id === stop.id && r.done);
     return el('li', { class: `kh-week${now ? ' is-now' : ''}${big ? ' is-big' : ''}${week < house.week ? ' is-gone' : ''}`, attrs: now ? { 'aria-current': 'date' } : {} },
       el('h3', { text: now ? `Week ${week}, now` : `Week ${week}` }),
-      ...(stop ? [el('p', {}, el('b', { text: placeName(game, stop) }), el('small', { text: best ? tableAt(game, best)[0]!.house === house.colours ? 'You were the best house' : `Best house: ${HOUSES[tableAt(game, best)[0]!.house].name}` : whatsOn(game, stop) }))] : tour && !on.length ? [el('small', { text: 'At home' })] : []),
+      ...(stop ? [el('p', {}, el('b', { text: placeName(game, stop) }), el('small', { text: best ? tableAt(game, best)[0]!.house === house.colours ? 'You were the best house' : `Best house: ${houseNamed(tableAt(game, best)[0]!.house)}` : whatsOn(game, stop) }))] : tour && !on.length ? [el('small', { text: 'At home' })] : []),
       ...on.map((o) => { const f = finishedIn(game, o.id), twist = twistOf(o); return el('p', {}, textOf(o).title, ...(f ? [el('small', { text: ` ${howItWent(game, f)}` })] : twist ? [el('small', { text: ` ${twist.title}` })] : [])); }));
   });
   const node = screen({

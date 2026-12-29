@@ -4,11 +4,12 @@ import { isKnightId, KNIGHTS, type Face, type Figure } from '../../art/knights';
 import { note, type HouseState } from '../house';
 import { caseNotes, culprit, meetStranger, newMystery, whoLeft, type CaseNotes, type FightingTalk, type OldKnight, type RivalNews, type Scene, type StrangerState, type Suspect } from '../rivals';
 import { isOver, isStranger, type Competition } from '../tourney';
+import { houseName } from '../neighbours';
 import { rivalsOf } from './houses';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
-const scene = (game: Game): Scene => ({ seed: game.house.seed, rivals: rivalsOf(game) });
+const scene = (game: Game): Scene => ({ seed: game.house.seed, rivals: rivalsOf(game), called: (house) => houseName(game, house) });
 const roll = (house: HouseState): OldKnight[] => house.knights.map(({ id, name, title, order, look }) => ({ id, name, title, order, build: look.build }));
 
 /** Close a finished meeting: the clue or the reveal goes in the week's diary. Any other competition changes nothing. `house` is `game`'s own, as paid so far. */

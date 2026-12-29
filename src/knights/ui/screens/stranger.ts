@@ -1,11 +1,11 @@
 // src/knights/ui/screens/stranger.ts — the case of the Masked Stranger: your notebook on the left, and
 // everybody it could still be on the right. `about` is where Back goes, as "screen" or "screen:about".
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { strangerCase, suspectFigure, type Desk, type Game, type OpenScreen } from '../../game';
 import type { Suspect } from '../../rivals';
 import { face } from '../faces';
 import { button, screen } from '../parts';
+import { houseNamed } from '../houseNames';
 
 export const CASE_CSS = `
 .kn .cs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; align-items: start; }
@@ -29,7 +29,7 @@ function picture(game: Game, s: Suspect): HTMLElement {
 }
 /** What you would remember about them, in one line. */
 export const whoTheyAre = ({ kind, order, house }: Suspect): string =>
-  kind === 'baker' ? 'Almost certainly not' : kind === 'old' ? `${order}. Used to live here` : `${order}, ${HOUSES[house!].name}`;
+  kind === 'baker' ? 'Almost certainly not' : kind === 'old' ? `${order}. Used to live here` : `${order}, ${houseNamed(house!)}`;
 
 /** The line over the suspects. */
 export function headline(clues: number, left: number, ruledOut: number): string {
