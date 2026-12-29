@@ -133,8 +133,8 @@ function overTheSide(s: Stage, { chariot, out, wreck }: Extract<Picture, { what:
   s.ground(TRACK, () => 92, 94);
   for (const y of [108, 120, 133, 147]) for (let x = 0; x < CARD.w; x++) if (noise2(x >> 2, y, 101) < 0.7) s.out.set(x, y + Math.round(x * 0.1), TRACK[1]);
   if (wreck) {
-    s.shadow(204, 146, 34);
-    s.out.blit(wreckArt(wreck, 1), 204 - WRECK_SIZE.x, 146 - WRECK_SIZE.y);
+    s.shadow(202, 138, 34);
+    s.out.blit(wreckArt(wreck, 1), 202 - WRECK_SIZE.x, 137 - WRECK_SIZE.y);
     s.shadow(238, 112, 8);
     s.out.blit(looseWheel(1, 0.8), 238 - LOOSE_SIZE.x, 110 - LOOSE_SIZE.y);
   } else s.shadow(206, 146, 20);
@@ -149,8 +149,8 @@ function overTheSide(s: Stage, { chariot, out, wreck }: Extract<Picture, { what:
   put(pullingFrame(close, 'toward', 'lanceCharge', 5), 32, 24, size);
   splinters(s, 150, 74, [WOOD[3], CREAM[2], livery(out.house).cloth[2], WOOD[4], WOOD[2]]);
   const bare = bareheaded(out);
-  s.out.blit(flipped(fallFrame(bare, out.house, 2)), 206 - (FALL_SIZE.w - 1 - FALL_SIZE.x), 58 - FALL_SIZE.y);
-  if (bare !== out) s.out.blit(helmetFrame(out, out.house, 3, true), 238 - HELMET_SIZE.x, 22 - HELMET_SIZE.y);
+  s.out.blit(flipped(fallFrame(bare, out.house, 2)), 196 - (FALL_SIZE.w - 1 - FALL_SIZE.x), 64 - FALL_SIZE.y);
+  if (bare !== out) s.out.blit(helmetFrame(out, out.house, 3, true), 232 - HELMET_SIZE.x, 40 - HELMET_SIZE.y);
 }
 
 function cup({ b }: Stage, x: number, y: number): void {
