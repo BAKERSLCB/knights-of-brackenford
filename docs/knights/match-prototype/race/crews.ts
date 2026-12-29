@@ -1,0 +1,5 @@
+import { any, cart, dice, flat, HOUSES, order, play, start, turnout, type Build } from './rules'; import { bondOf, SQUAD } from '../squad';
+const N = 3000, field = (i: number, b: Build) => { const D = dice(i * 7919 + 13); return HOUSES.map((h) => [D(), h] as const).sort((a, z) => a[0] - z[0]).slice(0, 3).map(([, h]) => [h, turnout(D, h, b)] as const); };
+const rate = (mk: (i: number, b: Build) => ReturnType<typeof cart>, b0?: Build) => { let w = 0, out = 0; for (let i = 0; i < N; i++) { const b = b0 ?? any(dice(i * 3 + 1)), r = play(start(i * 104729 + 7, [mk(i, b), ...field(i, b).map(([h, x]) => cart(flat(54), flat(54), x, h))])); if (order(r)[0] === 0) w++; if (r.all[0]!.out !== undefined) out++; } return `${(100 * w / N).toFixed(0)}`; };
+const rows: string[] = []; for (const d of SQUAD) for (const h of SQUAD) if (d !== h) rows.push(`${rate((_, b) => cart(d.stats, h.stats, b, undefined, bondOf(d.id, h.id))).padStart(2)} ${d.name} + ${h.name} ${bondOf(d.id, h.id) ?? ''}`); console.log(rows.sort().reverse().join('\n'));
+for (const d of [-10, -5, 0, 5, 10, 20]) console.log('crew', d, rate((_, b) => cart(flat(54 + d), flat(54 + d), b)));
