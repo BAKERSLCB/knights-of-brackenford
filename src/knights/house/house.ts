@@ -2,7 +2,7 @@
 // function takes a house and gives back a new one. Every change leaves a line in the diary saying why.
 import type { HouseId } from '../../art/knights/palette';
 import type { KnightId, StatId } from '../../art/knights/roster';
-import { afterCompetition, forget, type Changed } from '../bonds';
+import { afterCompetition, afterRace, forget, type Changed } from '../bonds';
 import type { Contract, Length } from '../contracts';
 import { addWays, knownAs, learns, moveEarned, moveOf, type Deed, type EarnedNameId, type Recruit, type Ways } from '../people';
 import { hurtWeeksFor, renownHabit, sulkingHabit } from '../people/habits';
@@ -228,6 +228,7 @@ export function applyResult(h: HouseState, r: CompetitionResult, title: string =
   }
   for (const { knightId, weeks } of r.hurts) next = hurt(next, knightId, weeks, title);
   next = bonded(next, afterCompetition(next.knights, r.record, turnOf(next), diceFor(next.seed, turnOf(next), `bonds:${r.id}`)));
+  if (r.shared) next = bonded(next, afterRace(next.knights, r.shared.ids, r.shared.how, turnOf(next), diceFor(next.seed, turnOf(next), `shared a chariot:${r.id}`)));
   return countWays(next, r.ways ?? {});
 }
 

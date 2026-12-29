@@ -15,8 +15,10 @@ import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
+import { CHARIOT_TUNING } from '../chariots';
+import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
 import { knockout, RUNNING, type Pairing } from './shapes';
-import { sportOf, type FieldResult, type PairSport, type SportId, type SPORTS } from './sports';
+import { sportOf, type FieldResult, type PairSport, type RaceDay, type SportId, type SPORTS } from './sports';
 import { bagOf, blindDay, pointless, smithless, squiresJob, wearOf } from './tent';
 import { PLACE_NUMBERS, TOUR, TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Bout, Competition, CompetitionResult, Entrant, JoustRecord, Offer, Prize, Spare, Standing, TentJob, Tie, Wear } from './types';
@@ -95,7 +97,8 @@ const live = (c: Competition, match: unknown): LiveBout => ({ sport: sportIn(c),
 const seedFor = (c: Competition, bout: string): number => branch(c.offer.seed, bout).int(0, 0x7fffffff);
 /** Played again from its dice and the calls so far. */
 function replay(c: Competition, p: Pairing | null): unknown {
-  const sport = sportOf(rowOf(c)), tie = nextTie(c);
+  const sport = sportOf(rowOf(c)), tie = nextTie(c), race = nextRace(c);
+  if (rowOf(c).races) { if (!race) throw new Error('Everybody has raced'); return c.calls.reduce((m, call) => sport.play(m, call), sport.start(race.seed, [], c)); }
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
   const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
   const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right))) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants);
@@ -104,7 +107,7 @@ function replay(c: Competition, p: Pairing | null): unknown {
 
 /** The bout you make the calls in, as it stands. In a `contest` it is still there once it is over, to be looked at, but not in a knockout between houses. */
 export function currentBout(c: Competition): LiveBout | null {
-  if (rowOf(c).teams) return nextTie(c)?.yours ? live(c, replay(c, null)) : null;
+  if (rowOf(c).teams || rowOf(c).races) return (nextTie(c) ?? nextRace(c))?.yours ? live(c, replay(c, null)) : null;
   if (!shapeOf(c)) return live(c, replay(c, null));
   const next = nextJoust(c);
   return next?.yours ? live(c, replay(c, next)) : null;
@@ -137,10 +140,12 @@ export function currentStorm(c: Competition): Storm | null {
   return bout?.sport === 'castle' ? bout.match : null;
 }
 
-export const isOver = (c: Competition): boolean => (rowOf(c).teams ? nextTie(c) === null : shapeOf(c) ? nextJoust(c) === null : sportOf(rowOf(c)).result(replay(c, null)) !== null);
+export const isOver = (c: Competition): boolean => (rowOf(c).teams ? nextTie(c) === null : rowOf(c).races ? nextRace(c) === null : shapeOf(c) ? nextJoust(c) === null : sportOf(rowOf(c)).result(replay(c, null)) !== null);
 
 /** The competition with this match played as far as it has got. A finished bout of two is written down, and its calls and the tent before it forgotten. */
 function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
+  const race = nextRace(c), ran = race && (match as RaceDay).race;
+  if (race && ran) return { ...c, races: [...(c.races ?? []), ranFrom(race.label, ran)], calls: [] };
   const tie = nextTie(c), fought = tie && (sportOf(rowOf(c)).result(match) as FieldResult | null);
   if (tie && fought) {
     const first = teamOf(c, tie.left)[0]!.id, won = fought.places.find((x) => x.id === first)!.place === 1;
@@ -235,20 +240,20 @@ function playOn(c: Competition, p: Pairing | null): Competition {
 /** Let the next bout, or the rest of the one you are in, be ridden without you. In a `contest`, as far as your knight's next turn. */
 export function rideNext(c: Competition): Competition {
   if (isOver(c)) return c;
-  if (rowOf(c).teams) return playOn(c, null);
+  if (rowOf(c).teams || rowOf(c).races) return playOn(c, null);
   if (shapeOf(c)) return playOn(c, nextJoust(c));
   return kept(c, null, sportOf(rowOf(c)).play(replay(c, null)));
 }
 /** Ride everyone else's bouts until it is your turn, or it is over. */
 export function skipToMine(c: Competition): Competition {
   let at = c;
-  const next = (): { yours: boolean } | null => nextJoust(at) ?? nextTie(at);
+  const next = (): { yours: boolean } | null => nextJoust(at) ?? nextTie(at) ?? nextRace(at);
   for (let n = next(); n && !n.yours; n = next()) at = rideNext(at);
   return at;
 }
 /** Ride all of it without you. */
 export function rideOut(c: Competition): Competition {
-  if (!shapeOf(c) && !rowOf(c).teams) return playOn(c, null);
+  if (!shapeOf(c) && !rowOf(c).teams && !rowOf(c).races) return playOn(c, null);
   let at = c;
   while (!isOver(at)) at = rideNext(at);
   return at;
@@ -263,6 +268,7 @@ export function placings(c: Competition): readonly Standing[] {
   if (!isOver(c)) throw new Error('This competition is still going');
   const sport = sportOf(rowOf(c));
   if (rowOf(c).teams) return tiePlaces(c);
+  if (rowOf(c).races) return racePlaces(c);
   return sport.kind === 'field' ? sport.result(replay(c, null))!.places : shapeOf(c)!.places(drawOf(c), c.bouts);
 }
 
@@ -290,6 +296,22 @@ function fieldTally(c: Competition, { places, did, hurt }: FieldResult): Tally {
     if (Array.from({ length: mishaps }, () => chance(branch(c.offer.seed, `mishap ${mishap++}`), hurt * legsHurt(find(c, id).legs))).some(Boolean)) hurts.push({ knightId: id, weeks: 1 });
   }
   return { places, record, xp, hurts };
+}
+
+/** A day of chariots. Going over the side can hurt, whoever's fault it was, and nobody has ever died of it. */
+function raceTally(c: Competition): Tally {
+  const tally = fieldTally(c, raceTold(c)), { chance: odds, weeks } = CHARIOT_TUNING.hurt, worst = new Map<string, number>();
+  blowsIn(c).forEach(({ what, on }, i) => on.people.forEach(({ id }, seat) => {
+    const dice = branch(c.offer.seed, `over the side ${i} ${seat}`), hurt = chance(dice, odds[what] * legsHurt(find(c, id).legs)), long = dice.int(...weeks);
+    if (hurt && c.mine.includes(id)) worst.set(id, Math.max(worst.get(id) ?? 0, long));
+  }));
+  return { ...tally, hurts: [...worst].map(([knightId, w]) => ({ knightId, weeks: w })) };
+}
+
+/** What sharing a chariot came to. Winning makes up for anything that fell off on the way. */
+function sharedCart(c: Competition, won: boolean): Pick<CompetitionResult, 'shared'> {
+  const crashed = blowsIn(c).some(({ what, on }) => what === 'wrecked' && on.people.length > 1 && on.people.every((e) => c.mine.includes(e.id)));
+  return won || crashed ? { shared: { ids: c.mine, how: won ? 'won' : 'crashed' } } : {};
 }
 
 function pairTally(c: Competition): Tally {
@@ -322,13 +344,13 @@ function waysIn(c: Competition): Record<string, Ways> {
 /** The prize-giving. The same competition always gives the same result, so the house can check `id` and apply it once. */
 export function settle(c: Competition): CompetitionResult {
   if (!isOver(c)) throw new Error('This competition is still going');
-  const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : sport.result(replay(c, null))!) : pairTally(c);
+  const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = rowOf(c).races ? raceTally(c) : sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : sport.result(replay(c, null))!) : pairTally(c);
   const finishes = places.filter((s) => c.mine.includes(s.id)).sort((a, b) => a.place - b.place)
     .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? 'Went home early' }));
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
-  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes };
+  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes, ...(rowOf(c).races ? sharedCart(c, finishes[0]?.place === 1) : {}) };
 }
 
 export interface Outlook {
@@ -344,7 +366,7 @@ export interface Outlook {
 }
 /** An honest guess before you enter: the same riders, over and over, with other dice than the real ones. */
 export function outlook(competition: Competition, tries = 200): Outlook {
-  const { offer, mine } = competition, { tent: _none, ties: _ties, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house;
+  const { offer, mine } = competition, { tent: _none, ties: _ties, races: _races, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house;
   for (let i = 0; i < tries; i++) {
     const over = rideOut({ ...fresh, offer: { ...offer, seed: branch(offer.seed, `outlook ${i}`).int(0, 0x7fffffff) } }), r = settle(over);
     if (offer.stage) sum.points += housePoints(over, placings(over))[house] ?? 0;

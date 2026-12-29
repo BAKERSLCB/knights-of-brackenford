@@ -47,6 +47,8 @@ export const CHARIOT_TUNING = {
   bond: { friends: { drive: 4, hit: 0 }, rivals: { drive: 0, hit: 6 }, notSpeaking: { drive: -9, hit: -9 } } satisfies Record<Feeling, { drive: number; hit: number }>,
   /** Points off a driver on their own, each time they are hit. */
   sore: 5,
+  /** The chance of being hurt on the way out of a cart, by how they left it, and for how many weeks. On fresh legs: tired ones are hurt more. Together, about one race day in six. */
+  hurt: { chance: { thrown: 0.25, wrecked: 0.08 }, weeks: [1, 3] as const },
 
   cart: { light: { hull: 9.6, pace: 2.2, bend: 20.7 }, racer: { hull: 10.1, pace: 5.7, bend: 0.2, mass: 10.6 }, war: { hull: 14.3, pace: 0, bend: -5, mass: 17.2 } } as Record<CartKind, Knobs>,
   horse: { fast: { pace: 6.8, drain: 1.32 }, steady: { pace: -3.3, drain: 0.63, mass: 2.4 }, heavy: { pace: -4.2, drain: 1.05, mass: 12.4 } } as Record<HorseKind, Knobs>,

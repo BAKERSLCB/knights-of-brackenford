@@ -10,10 +10,13 @@ import { addWays, AGEING, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
 import {
-  COMPETITION_NUMBERS, chooseJob, cupDraw, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lifted, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
+  COMPETITION_NUMBERS, chooseJob, crewIn, crewOf, cupDraw, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lastCart, lifted, makeCall, nextJoust, nextRace, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob, type Tour,
 } from '../tourney';
-import type { Bill, HorseNews } from '../armoury';
+import type { Bill, Crew, HorseNews } from '../armoury';
+import { feelingBetween } from '../bonds';
+import { asBehind, asDriver } from '../chariots';
+import type { Build, Entrant as Crewed, Orders } from '../chariots/types';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
 import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
 import { DEAL_WORDS } from '../deals';
@@ -21,7 +24,8 @@ import { asPacked, steadied, toBed } from './camp';
 import { ridesFromNext } from './deals';
 import { afterDark } from './underhand';
 import { asKnown } from './ready';
-import { afterThem, rivalsGeared } from './rivalGear';
+import { sentRacing, settleChariot, chariotOf, whyNoChariot, type Aboard } from './chariots';
+import { afterThem, rivalChariot, rivalsGeared, rivalUsual } from './rivalGear';
 import { asSeen, settleHats } from './hats';
 import { settleHorses } from './horses';
 import { comeFor, withSeekers } from './grudges';
@@ -29,7 +33,7 @@ import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
 import { lostStage } from '../hosting';
 import { standsIn } from './shows';
-import { rememberResult } from './memory';
+import { rememberCrashes, rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
 import { cupWon } from './cup';
@@ -64,10 +68,10 @@ export interface CompetitionsState {
 }
 
 /** Sports with a screen to play them on. All but the joust need an opener in src/knights/ui/screens/contest.ts. */
-const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'pies', 'dragons', 'poetry', 'hats'];
+const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'chariots', 'pies', 'dragons', 'poetry', 'hats'];
 export const sportFor = (id: CompetitionId): SportId => COMPETITION_NUMBERS[id].sport ?? 'joust';
 /** Whether there is a screen to play it on. The rest stay off the calendar until there is. */
-export const playable = (id: CompetitionId): boolean => ON_SCREEN.includes(sportFor(id));
+export const playable = (id: CompetitionId): boolean => id in COMPETITION_NUMBERS && ON_SCREEN.includes(sportFor(id));
 
 type Held = Pick<Tour, 'copied' | 'copiedGround'>;
 type Moved = Partial<Pick<Tour, 'week' | 'stead'>>;
@@ -95,9 +99,12 @@ export const ridersNow = (game: Game): RivalHouse[] => harder(waryBy(game), asPa
 /** The race to the Grand Tourney as it stands, best first. It moves on as each week ends. */
 export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsOf(game), game.house.colours, game.house.knights);
 
+/** The same houses at one event: for a race, each with whatever chariot it can turn up in. */
+export const rivalsAt = (game: Game, offer: Offer, /** Other dice, for a guess at what they'll bring. */ guess = 0): RivalHouse[] => { const all = ridersNow(game); return numbersOf(offer).races ? all.map((h) => ({ ...h, chariot: rivalChariot(game, h, crewOf(offer, h, game.house.colours).map((e) => e.id), guess ? { ...offer, seed: offer.seed + guess } : offer) })) : all; };
+
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
-function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] {
-  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : ridersNow(game)), game.rivals, game.house.season));
+function comers(game: Game, offer: Offer, ids: readonly string[], guess = 0): RivalHouse[] {
+  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : rivalsAt(game, offer, guess)), game.rivals, game.house.season));
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
@@ -117,7 +124,7 @@ export const seatsFor = (game: Game, offer: Offer): readonly [fewest: number, mo
 
 /** Whether anybody at home could enter it, which is what a red dot means. */
 export function canEnter(game: Game, offer: Offer): boolean {
-  if (game.competitions.running || finishedIn(game, offer.id) || whyNotStage(game, offer) || (offer.stage && nextUp(game)?.id !== offer.id)) return false;
+  if (game.competitions.running || finishedIn(game, offer.id) || whyNotStage(game, offer) || (numbersOf(offer).races && whyNoChariot(game)) || (offer.stage && nextUp(game)?.id !== offer.id)) return false;
   const free = game.house.knights.filter((k) => whyNot(game, offer, k.id) === null);
   const { renown = 0 } = numbersOf(offer), fewest = fewestUnder(game.liege, offer);
   return fewest !== null && free.length >= fewest && game.house.renown >= renown && game.house.crowns >= feeFor(game, offer) * fewest;
@@ -154,28 +161,46 @@ export function whyNotEnter(game: Game, offer: Offer, ids: readonly string[]): s
   if (finishedIn(game, offer.id)) return 'That one is over';
   const shut = whyNotStage(game, offer) ?? (offer.stage && nextUp(game)?.id !== offer.id ? 'Something else is on first' : null);
   if (shut) return shut;
+  const cart = numbersOf(offer).races ? whyNoChariot(game) : null;
+  if (cart) return cart;
   const knights = ids.map((id) => knightIn(house, id));
   for (const id of ids) { const why = whyNot(game, offer, id); if (why) return why; }
   return noPlace(game, offer, ids) ?? refusalUnder(game.liege, offer, applicant(game), knights.map((k) => entrantOf(game, k!, offer)));
 }
 
+/** What goes into a race besides the two knights: what they take, and what they are told. The first of the two has the reins. */
+export interface Racing { crew: Crew; orders: Orders }
+const aboard = ([driver, behind]: readonly string[]): Aboard => ({ driver: driver!, behind: behind! });
+/** Your knights as they will turn up: in their gear, or two of them in a chariot. */
+function mounted(game: Game, offer: Offer, ids: readonly string[], asked?: Asked, build?: Build): Entrant[] {
+  const knights = ids.flatMap((id) => knightIn(game.house, id) ?? []), all = geared(game, offer, knights.map((k) => entrantOf(game, k, offer)), asked);
+  if (!build || knights.length < 2) return all;
+  const bond = feelingBetween(knights[0]!, knights[1]!);
+  return all.map((e, i) => (i ? e : { ...e, chariot: { build, ...(bond ? { bond } : {}) } }));
+}
+
 /** Pay the fee, send them off and take the field. `asked` is what each of them was told to wear, for whoever was told. */
-export function enterCompetition(before: Game, offerId: string, ids: readonly string[], asked?: Asked): Done {
+export function enterCompetition(before: Game, offerId: string, ids: readonly string[], asked?: Asked, racing?: Racing): Done {
   const game = toBed(before);
   const offer = offerIn(game, offerId);
   if (!offer) return { ok: false, message: 'That one is not on the calendar' };
   const message = whyNotEnter(game, offer, ids);
   if (message) return { ok: false, message };
-  const { house } = game, { title } = textOf(offer);
-  const entry = enterUnder(game.liege, offer, applicant(game), geared(game, offer, ids.map((id) => entrantOf(game, knightIn(house, id)!, offer)), asked), comers(game, offer, ids));
+  const { title } = textOf(offer);
+  if (numbersOf(offer).races && !racing) return { ok: false, message: 'They need a chariot' };
+  const pulled = racing ? sentRacing(game, offer, racing.crew, aboard(ids), racing.orders) : null;
+  if (pulled && !pulled.ok) return pulled;
+  const entry = enterUnder(game.liege, offer, applicant(game), mounted(game, offer, ids, asked, pulled?.build), comers(game, offer, ids));
   if (!entry.ok) return entry;
+  // Somebody may mind who has which horse, so this is the house after that.
+  const at = pulled?.game ?? game, { house } = at;
   // Whoever has done something else at this stage has gone already.
   const off = ids.filter((id) => !isAtStage(game, offer, id)), sent = off.length ? send(house, off, { kind: 'competition', id: offer.stage?.id ?? offer.road ?? offer.cup ?? offer.id, title }) : { ok: true as const, house };
   if (!sent.ok) return sent;
   const paid = spend(sent.house, entry.fee, `Entry: ${title}`);
   if (!paid.ok) return paid;
   // Somebody at home may mind what they ride out in, so the house is whatever that leaves.
-  const out = ignoredHer(sentOut({ ...game, house: paid.house }, offer, ids, asked), unfit(game, ids));
+  const out = ignoredHer(sentOut({ ...at, house: paid.house }, offer, ids, asked), unfit(game, ids));
   return { ok: true, game: with_(out, out.house, { running: { ...entry.competition, ...campFor(game, offer) } }) };
 }
 
@@ -211,10 +236,30 @@ export function tipFor(game: Game, offer: Offer): Tip | null {
 }
 
 /** The odds for these knights, or null if they can't enter. The rivals are in what you would expect of them, not what they will bring. */
-export function chances(game: Game, offer: Offer, ids: readonly string[], tries = 100, asked?: Asked): Outlook | null {
-  const { house } = game, knights = ids.map((id) => knightIn(house, id)).filter((k) => k !== undefined);
-  const entry = enterUnder(game.liege, offer, applicant(game), geared(game, offer, knights.map((k) => entrantOf(game, k, offer)), asked), asKnown(game, comers(game, offer, ids), tipFor(game, offer)?.id));
-  return entry.ok ? outlookUnder(game.liege, { ...entry.competition, ...campFor(game, offer) }, tries) : null;
+export function chances(game: Game, offer: Offer, ids: readonly string[], tries = 100, asked?: Asked, racing?: Racing): Outlook | null {
+  const c = tryOut(game, offer, ids, asked, racing);
+  return c && outlookUnder(game.liege, c, tries);
+}
+/** The day as it would be if these went, with what you would expect of the rivals. */
+function tryOut(game: Game, offer: Offer, ids: readonly string[], asked?: Asked, racing?: Racing): Competition | null {
+  const entry = enterUnder(game.liege, offer, applicant(game), mounted(game, offer, ids, asked, racing && chariotOf(game, racing.crew, racing.orders)), asKnown(game, comers(game, offer, ids, 1), tipFor(game, offer)?.id));
+  return entry.ok ? { ...entry.competition, ...campFor(game, offer) } : null;
+}
+/** Another house in a race: who is in the chariot, and what they usually turn up in, if anybody can say. */
+export interface RaceRival { house: HouseId; crew: readonly [Rider, Rider]; usual: Build | null }
+/** Who else would be in your heat. */
+export function heatFor(game: Game, offer: Offer, ids: readonly string[], racing: Racing): { label: string; rivals: readonly RaceRival[]; you: Crewed } | null {
+  const c = tryOut(game, offer, ids, undefined, racing), at = c && skipToMine(c), next = at && nextRace(at), styles = new Map(rivalsOf(game).map((h) => [h.house, h]));
+  if (!at || !next?.yours) return null;
+  const [driver, behind] = crewIn(at, game.house.colours);
+  return { label: next.label, you: { id: game.house.colours, driver, behind, ...driver.chariot! }, rivals: next.houses.filter((h) => h !== game.house.colours).map((house) => ({ house, crew: crewIn(at, house).map((e) => riderAs(game, offer, e, false)) as unknown as readonly [Rider, Rider], usual: rivalUsual(game, styles.get(house)!) })) };
+}
+/** How good each of yours is at the two jobs today, on the legs they have. */
+export const racesAs = (game: Game, offer: Offer, k: HouseKnight): { drives: number; stands: number } => { const e = onTheirLegs(entrantOf(game, k, offer)); return { drives: Math.round(asDriver(e)), stands: Math.round(asBehind(e)) }; };
+/** The best two of these for a chariot, whoever should have the reins first. Two who aren't speaking had better not. */
+export function bestCrew(game: Game, offer: Offer, from: readonly HouseKnight[]): readonly [string, string] | null {
+  const all = from.map((k) => ({ k, ...racesAs(game, offer, k) })), pairs = all.flatMap((a) => all.flatMap((b) => { const bond = feelingBetween(a.k, b.k); return a === b ? [] : [{ ids: [a.k.id, b.k.id] as const, good: a.drives + b.stands + (bond === 'friends' ? 4 : bond === 'notSpeaking' ? -10 : 0) }]; }));
+  return pairs.sort((a, b) => b.good - a.good)[0]?.ids ?? null;
 }
 
 const running = (game: Game): Competition => {
@@ -250,6 +295,14 @@ const homeResult = ({ competition: _, ...rest }: CompetitionResult): Omit<Compet
 /** With a healer in the camp, whoever was only a bit hurt is not hurt at all. */
 const patchedUp = (c: Competition, r: CompetitionResult): CompetitionResult => (c.camp?.includes('healer') ? { ...r, hurts: r.hurts.map((h) => ({ ...h, weeks: h.weeks - STAGES.healer })).filter((h) => h.weeks > 0) } : r);
 
+/** What a day of chariots did to yours. */
+function afterRacing(was: ReturnType<typeof settleHorses>, bill: Bill, c: Competition, { finishes }: CompetitionResult): { game: Game; horses: readonly HorseNews[]; bill: Bill } {
+  const last = lastCart(c, was.game.house.colours);
+  if (!last) return { ...was, bill };
+  const after = settleChariot(was.game, c.offer, last, finishes[0]?.place === 1);
+  return { game: after.game, horses: [...was.horses, ...after.horses], bill: [...bill, ...after.bill] };
+}
+
 /** Prize-giving: the house is paid, the rivals remember it, and the competition is put away: all or none. A settled feud's extra renown is in `news`, not `result`. */
 export function finish(game: Game): { game: Game; result: CompetitionResult; news: readonly RivalNews[]; bill: Bill; horses: readonly HorseNews[] } {
   const c = running(game), result = patchedUp(c, resultUnder(game.liege, settle(c))), { id, week, crowns, renown, hurts, finishes } = result, { ridden, finished } = game.competitions;
@@ -258,9 +311,9 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   const rivalWays = { ...game.competitions.rivalWays };
   for (const [who, ways] of Object.entries(result.ways)) if (!c.mine.includes(who)) rivalWays[who] = addWays(rivalWays[who] ?? {}, ways);
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
-  const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
+  const { game: mended, bill: broke } = settleGear({ ...game, house }, c, result), { game: home, horses, bill } = afterRacing(settleHorses(mended, c), broke, c, result);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberCrashes(rememberResult(afterThem(over, c), c, result), c), c) };
 }
 
 export { isOver, nextJoust };

@@ -23,6 +23,7 @@ export const COMPETITIONS = {
   hats: { title: 'The Hat Shoot', pitch: 'Shoot the hats off the scarecrows. If one of them says "ow", that was the verger.' },
   popinjay: { title: 'The Popinjay', pitch: 'Six archers, one wooden parrot on a very tall pole. Last feather wins. The parrot has done nothing.' },
   melee: { title: 'The Great Muddy Melee', pitch: 'Four of yours, four of theirs, two banners and one field. Mud is provided. Laundry is not.' },
+  chariots: { title: 'The Chariot Race', pitch: 'Eight chariots, three laps, and a wall that has never once moved out of the way. The cow is not part of it.' },
   castle: { title: 'The Wooden Castle', pitch: 'Five of yours, one castle, and five of theirs inside with the vegetables. Be home by the supper bell.' },
 } as const satisfies Record<string, CompetitionText>;
 

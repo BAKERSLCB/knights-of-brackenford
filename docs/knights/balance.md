@@ -732,6 +732,37 @@ piece costs about a third less, more people come, there is room for half as many
 - **Most houses hold the same two events.** The Hat Shoot suits nearly every house best by season six, because archery is one stat and everybody's archer is good by then. With
   somewhere to hold everything, eight houses choose between three pairs. The aim is four.
 
+## Chariots on the tour
+
+[Chariots](chariots.md#on-the-tour), 30 December 2026. 48 sensible houses for ten seasons. They took the place of castle and melee stages, which a careful house did well in:
+about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `lift`, how much better the rivals get each season, went down from 0.5.
+
+| Season ten | No chariots, 0.5 | Chariots, 0.5 | 0.3 | **0.2** | 0.1 | Target |
+|---|---|---|---|---|---|---|
+| Season titles | 25% | 6% | 13% | **19%** | 21% | About 30% |
+| First places | 21% | 13% | 15% | **19%** | 17% | 15 to 20% |
+| Place in the season | 3.5 | 5.3 | 4.7 | **4.0** | 3.9 | |
+| Weeks owing wages, all ten seasons | 0.8% | 5.4% | 1.5% | **0.9%** | 2.8% | 2% at most |
+
+- **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
+- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- **With [what a race leaves behind](chariots.md#what-it-leaves-behind)** (hurts, grudges and quarrels), the same 48 houses won 15% of titles and 16% of first places in season
+  ten, came 4.4 on average, and owed wages in 2.5% of weeks. That is a little worse each time, and all of it within luck.
+- **Where the points go.** 32 careful houses, seasons three to eight, 373 race days:
+
+  | | Careful house | A rival | Rivals who won |
+  |---|---|---|---|
+  | Reached the final (an even share is 50%) | 44% | 49% | |
+  | Won the day (an even share is 12.5%) | 8% | 13% | |
+  | Out of their heat before the end | 32% | 24% | |
+  | Points | 3.0 | 3.7 | 10 |
+  | How good the driver is, and the knight behind | 59, 61 | 62, 64 | 66, 68 |
+  | Steps their things had been made better, in all | 2.7 | 3.8 | 3.9 |
+  | Nothing bolted on | 76% | 14% | 12% |
+
+  So winners have better knights for the job, an axle, and a pole or a big shield. The careful bots mostly race with nothing bolted on, which a person needn't.
+- The bots buy a cart in the third season. Sooner, and they can't finish their showground.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

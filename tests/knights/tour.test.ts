@@ -85,6 +85,7 @@ describe('a stage', () => {
     expect(saved(now)).toEqual(now); expect(nextWeek(now).stages).toMatchObject({ trip: null, missed: [], results: now.stages.results });
   });
   it('lets a knight do two things in a day and not three, the second of them Tired', () => {
+    const g = [7, 8, 9, 10, 11, 12].map((seed) => skipTo(start(seed), 2, 2)).filter((x) => !stageNow(x)!.events.some((o) => o.competition === 'chariots')).map(goThere)[0]!, stop = stageNow(g)!;
     const [a, b, c] = stop.events as [Offer, Offer, Offer], many = (o: Offer): string[] => ['torra', ...g.house.knights.map((k) => k.id).filter((id) => id !== 'torra')].slice(0, numbersOf(o).enter[0]);
     const g1 = { ...g, house: { ...g.house, hurt: {}, busy: {} } }, once = ride(g1, a, many(a));
     expect(doneToday(once, 'torra')).toBe(1); if (whyNot(once, b, 'torra') !== null) return;

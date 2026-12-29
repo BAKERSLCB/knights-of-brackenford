@@ -82,7 +82,8 @@ describe('a week', () => {
     expect(seen).toBeGreaterThan(0);
   });
   it('has a house with no money sell somebody at a fair, and never spend what it hasn\'t got', () => {
-    const [h] = [...s.houses].sort((a, b) => squadOf(b) - squadOf(a)), poor = { ...rich(s, 900), books: { ...rich(s, 900).books, [h!.house]: { ...s.books[h!.house]!, purse: 0, plan: 'sell' as const } } };
+    // The biggest house: one with hardly anybody left has nobody to spare.
+    const [h] = [...s.houses].sort((a, b) => b.riders.length - a.riders.length || squadOf(b) - squadOf(a)), poor = { ...rich(s, 900), books: { ...rich(s, 900).books, [h!.house]: { ...s.books[h!.house]!, purse: 0, plan: 'sell' as const } } };
     const sold = Array.from({ length: 12 }, (_, i) => weekOfHouses(poor, at({ turn: 200 + i })).state.moves.some((m) => m.turn === 200 + i && m.what === 'sold' && m.from === h!.house)).filter(Boolean).length;
     expect(sold).toBeGreaterThan(6);
   });

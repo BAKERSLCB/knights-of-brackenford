@@ -5,7 +5,7 @@ import type { CargoId } from '../../src/knights/tourney';
 
 export interface Choice { way: Way; who?: string; thing?: CargoId; worth: number }
 /** What losing each thing is worth, in crowns. */
-const DEAR: Readonly<Record<CargoId, number>> = { joust: 400, armour: 90, bows: 60, smith: 35, healer: 40, horse: 45, feast: 45, goods: 55 };
+const DEAR: Readonly<Record<CargoId, number>> = { joust: 400, armour: 90, bows: 60, smith: 35, healer: 40, horse: 45, feast: 45, goods: 55, chariot: 200 };
 const worth = (w: What, people: number, cheapest: number): number => (w.crowns ?? 0) + 6 * (w.renown ?? 0) + 8 * (w.feeling ?? 0) - 1.5 * (w.tires ?? 0) * people - 1.5 * (w.tiresOne ?? 0) - 90 * (w.hurts ?? 0) - (w.late ? 70 : 0) - (w.loses === 'chosen' ? cheapest : w.loses === 'any' ? 50 : w.loses ? DEAR[w.loses] : 0);
 
 /** Everything that can be done now, best first. */

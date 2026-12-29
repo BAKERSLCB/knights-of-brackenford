@@ -2,7 +2,7 @@
 //
 // The ground, the stands and the rail are whole pictures stacked in the page, so all that is painted each frame is what moves. The camera
 // is that stack being moved about, which costs a phone almost nothing.
-import { bareheaded, CLIPS, fallFrame, FALL_SIZE, figureFrame, livery, SIZES, type Coat, type Figure, type State } from '../../../art/knights';
+import { bareheaded, CLIPS, fallFrame, FALL_SIZE, figureFrame, livery, SIZES, type Figure, type State } from '../../../art/knights';
 import {
   CART_SIZE, cartArt, cartKey, CREW_ACTS, CREW_SIZE, crewFrame, facing, horseSize, horseView, LOOSE_SIZE, looseWheel, pullingFrame, railOf, SPINS, SWING_HOLD, WRECK_SIZE, wheelArt, wreckArt,
   type CartLook, type CrewSpec, type HorseLook,
@@ -12,15 +12,10 @@ import { el } from '../../../ui/dom';
 import { FrameCache } from '../../joust/canvas';
 import { Particles } from '../../joust/particles';
 import { flashAt, shakeAt, type Shake } from '../../ui/motion';
-import type { Build, HorseKind } from '../types';
 import { holdOf, LINED_UP, orderAt, placeAt, slowOf, type Film, type Seen } from './film';
-import { PERCHES, paintGround, sheet, type Colours } from './ground';
+import { PERCHES, paintGround, sheet } from './ground';
 import { beyond, depth, H, near, onGround, spot, W, type Spot } from './oval';
-
-/** Everything about one chariot that is only for looking at. */
-export interface Rig extends Colours { name: string; driver: Figure; behind: Figure; build: Build }
-/** Which coats go with which kind of horse, for one that hasn't a name. */
-const COATS: Readonly<Record<HorseKind, readonly Coat[]>> = { fast: ['white', 'grey', 'chestnut'], steady: ['dun', 'palomino', 'roan'], heavy: ['black', 'bay'] };
+import { coatsOf, lookOf, type Rig } from './rig';
 
 type Ctx = CanvasRenderingContext2D;
 type Item = readonly [at: number, draw: () => void];
@@ -56,8 +51,8 @@ export class ChariotScene {
   /** A new race, or the same one from the top. */
   load(film: Film, rigs: readonly Rig[]): void {
     this.film = film; this.rigs = rigs;
-    this.looks = rigs.map(({ house, pattern, badge, build }) => ({ house, badge, ...(pattern ? { pattern } : {}), cart: { kind: build.cart.kind, step: build.cart.step ?? 0 }, part: build.part ? { kind: build.part.kind, step: build.part.step ?? 0 } : null }));
-    this.horses = rigs.map(({ house, pattern, badge, build }, i) => build.horses.map((h, n): HorseLook => ({ house, badge, ...(pattern ? { pattern } : {}), coat: COATS[h.kind][(i + (h.kind === build.horses[0].kind ? 0 : n)) % COATS[h.kind].length]!, step: h.step ?? 0 })) as [HorseLook, HorseLook]);
+    this.looks = rigs.map(lookOf);
+    this.horses = rigs.map(coatsOf);
     const key = rigs.map((r) => `${r.house}.${r.pattern}.${r.badge}`).join() + film.race.ground;
     if (key !== this.painted) { this.painted = key; this.ground = paintGround(rigs, film.race.ground === 'mud' || film.race.ground === 'soft'); }
     this.marks = sheet(() => {}); const { base, crowd, rail } = this.ground; crowd[1].classList.add('is-off'); crowd[0].classList.remove('is-off');

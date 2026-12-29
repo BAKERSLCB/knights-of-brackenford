@@ -8,6 +8,7 @@ import { turnOf, type HouseKnight } from '../../house';
 import { DECREES } from '../../liege';
 import { isStranger, numbersOf, shareOf, textOf, type Offer } from '../../tourney';
 import { crowns, face } from '../faces';
+import { openCrew } from '../crew';
 import { grudgeNote } from '../grudges';
 import { mark } from '../marks';
 import { isCalm } from '../motion';
@@ -46,6 +47,7 @@ function houseList(riders: readonly Rider[], watched: (r: Rider) => boolean): HT
 export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const start = desk.game(), offer = offerIn(start, about);
   if (!offer || finishedIn(start, offer.id)) throw new Error(`Nothing to enter called ${about}`);
+  if (numbersOf(offer).races) return openCrew(desk, offer);
   const { house } = start, { title, pitch } = textOf(offer), seats = seatsFor(start, offer), [, most] = seats, fee = feeFor(start, offer), decree = decreeNow(start);
   const { shape, sport = 'joust', teams = false } = numbersOf(offer), onHorse = sport === 'joust';
   const dresses = wantsGear(offer) && armouryOpen(start), root = el('div', { class: 'kh-fill' });
