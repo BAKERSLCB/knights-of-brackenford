@@ -1,9 +1,7 @@
 // src/knights/game/undone.ts — what is lost if the week ends now. Next week asks about these first (src/knights/ui/undone.ts).
 // Only what can't be done next week, and only what the player can still do something about: a warning that turns up every
 // week is one nobody reads. What can wait stays on the village's notice.
-import { FAMILIES, isFamilyId } from '../families';
-import { VILLAGERS } from '../court';
-import { atHome, knightIn, turnOf, weeksIn } from '../house';
+import { atHome, turnOf, weeksIn } from '../house';
 import { eatenIn } from '../estate';
 import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
@@ -15,7 +13,7 @@ import { seatOffer } from './seat';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
-import { villagerAt, waitingAtCourt } from './court';
+import { nameAt, waitingAtCourt } from './court';
 import { eatingGrain, larder } from './estate';
 import { whyNoTourney } from './hosting';
 import { mustAnswer } from './liege';
@@ -72,7 +70,7 @@ function competing(game: Game): Undone[] {
 
 function people(game: Game): Undone[] {
   const { house } = game, turn = turnOf(house), word = aboutToBreak(game), oath = house.knights.filter((k) => oathOn(game, k)?.now === 'atRisk');
-  const court = waitingAtCourt(game).filter((v) => v.until <= turn).map(({ who }) => (isFamilyId(who) ? FAMILIES[who].head : knightIn(house, who)?.name ?? villagerAt(game, who as keyof typeof VILLAGERS).name));
+  const court = waitingAtCourt(game).filter((v) => v.until <= turn).map((v) => nameAt(game, v));
   const unsigned = house.week === weeksIn(house) ? contractsEnding(game).filter((k) => !whyNoTalk(game, k)) : [];
   return [
     ...(word.length ? [{ what: W.word(names(word.map((k) => k.name))), cost: W.breaks, screen: 'knights', about: word[0]!.id }] : []),

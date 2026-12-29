@@ -19,6 +19,8 @@ export function temperOf(ledger: RivalLedger, offer: Pick<Offer, 'competition' |
   const weeks = (offer.season - last.season) * TOURNEY_TUNING.season.weeks + offer.week - last.week;
   // Whoever is ahead, you can't look smug in a bandage.
   if (last.fell && weeks <= T.bruisedFor) return 'bruised';
+  // Whoever has come here looking for one of yours has not come to look smug about it.
+  if (now.grudges?.some((g) => g.by === rival.id)) return 'furious';
   if (r.settled && !r.heat) return null;
   if (won * 2 < met) return 'smug';
   if (feudOf(now, rival.id) >= T.furiousFrom) return 'furious';

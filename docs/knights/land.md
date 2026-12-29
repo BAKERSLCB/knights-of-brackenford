@@ -377,7 +377,7 @@ the keep. Any other season clears your name, back to steady.
 - **Three bad seasons running, and you lose the keep.** So there are two whole seasons of warnings: stretched, then shaky. The diary, the page and, once you are
   shaky, the village all say so. It can't happen before the end of season four, or within three seasons of getting the keep back.
 - **The house that likes you least moves in.** The rent, the village's takings, the dues and the harvest go to them.
-- **You leave with your three most loyal knights,** at least 200 crowns, no debts, and the family that is fondest of you, if any is Settled or better. The other knights look for a house.
+- **You leave with your three most loyal knights,** at least 200 crowns, no debts, and the family that is fondest of you, if any is Settled or better. The other knights look for a house. Pages and the coach come too, but no new child asks for a bed.
 - **Everything you left waits:** land, buildings, families, cottages, rooms and the showground. None of it can be changed, and nobody can claim, raid or rise up on it.
 - **From the barn you can still** ride, travel, hire up to six knights, go on quests, and answer letters and the court. There are no claims, feasts, building or shows of your own.
 - **One joust wins it back.** Once a season, from week nine of the season after, your champion rides against theirs. Their champion is 4 points worse at everything for every
