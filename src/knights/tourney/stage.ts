@@ -40,7 +40,7 @@ function sends(offer: Offer, { house, riders }: RivalHouse, places: number, your
 /** Their best pair for a chariot, whoever holds the reins first. The best jouster stays out of it here as well. */
 export function crewOf(offer: Offer, { house, style, riders, chariot }: RivalHouse, yours: HouseId, from = 0): Entrant[] {
   const able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand).map((r) => ({ r, e: turnsUp(r) })), dice = branch(offer.seed, `sends ${house}`);
-  const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), free = able.filter((x) => x !== best).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.whim, stands: asBehind(x.e) + dice.next() * T.whim }));
+  const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), free = able.filter((x) => x !== best).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.reins, stands: asBehind(x.e) + dice.next() * T.reins }));
   const pairs = free.flatMap((a) => free.flatMap((b) => (a === b ? [] : [{ crew: [a.e, b.e], good: a.drives + b.stands }]))).sort((a, b) => b.good - a.good);
   const crew = [...(pairs[0]?.crew ?? free.map((x) => x.e))]; while (crew.length < 2) crew.push(wanderer(offer, from + crew.length, yours, house, T.lent));
   return inChariot(crew, chariot ?? turnout(offer.seed, style));

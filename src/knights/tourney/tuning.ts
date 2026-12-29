@@ -115,6 +115,8 @@ export const TOUR = {
   lent: 40, local: 42,
   /** How far, in rating points, a rival house's choice of champion wanders. */
   whim: 5,
+  /** The same, for each place in a chariot. High, because most lords think anybody can drive: it is what gives a house that chooses its crew with care a chance. */
+  reins: 25,
   /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
   lame: 0.12,
   /** How much better somebody with a grudge is at everything against whoever it is with, and worse against everybody else. */
