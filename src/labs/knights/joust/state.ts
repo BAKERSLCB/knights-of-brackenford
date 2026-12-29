@@ -5,12 +5,17 @@ import { DEFAULT_VIEW, SPEEDS, VIEWS, type Speed, type ViewId } from '../../../k
 import { awayColours, GEAR, SLOTS, startJoust, type Kit, type Jouster, type JoustMatch } from '../../../match/joust';
 import { NAMED_TRAITS } from '../../../knights/house';
 import { JOUST_TRAITS, joustEffects, moveEffects, moveOf, trait } from '../../../knights/people';
+import { groundEffects, type Underfoot } from '../../../knights/tourney/ground';
 import { makeRng } from '../../../utils/rng';
 import { personOf, type Person } from '../folk';
 import { JOUST_LAB_HASH } from '../route';
 
+/** What the lab can put underfoot: any ground but firm, or a low sun over it, which here is only a colour. */
+type Lies = Underfoot;
+const LIES: readonly Lies[] = ['fast', 'soft', 'mud', 'sun'];
+
 /** Riders are ids that personOf() knows: a named knight's, or a hired one's. */
-export interface Bout { left: string; right: string; seed: number; /** A signature move for the rider on the left, to try one out. */ move?: string; /** Gear for both, thing by thing, such as `heavy.plate2.tower.oak1.low~fast.light.small.long.high`. A number is its step. */ gear?: string }
+export interface Bout { left: string; right: string; seed: number; /** A signature move for the rider on the left, to try one out. */ move?: string; /** Gear for both, thing by thing, such as `heavy.plate2.tower.oak1.low~fast.light.small.long.high`. A number is its step. */ gear?: string; /** What it is ridden on. Only a rider with gear has a horse for it to matter to. */ ground?: Lies }
 
 const nextKnight = (id: string): string => (isKnightId(id) ? KNIGHT_IDS[(KNIGHT_IDS.indexOf(id) + 1) % KNIGHT_IDS.length]! : 'bram');
 
@@ -22,9 +27,9 @@ export function boutFromHash(hash: string, freshSeed: number): Opening {
   const q = new URLSearchParams(hash.split('?')[1] ?? ''), seed = q.get('seed') ?? '';
   const left = personOf(q.get('left'))?.id ?? 'torra', right = personOf(q.get('right'))?.id ?? 'bram';
   const move = moveOf(q.get('move') ?? undefined)?.id;
-  const gear = q.get('gear') ?? '';
+  const gear = q.get('gear') ?? '', ground = LIES.find((g) => g === q.get('ground'));
   return {
-    bout: { ...(kitsFrom(gear) ? { gear } : {}), ...(move ? { move } : {}), left, right: right === left ? nextKnight(left) : right, seed: /^\d{1,9}$/.test(seed) ? Number(seed) : freshSeed },
+    bout: { ...(ground ? { ground } : {}), ...(kitsFrom(gear) ? { gear } : {}), ...(move ? { move } : {}), left, right: right === left ? nextKnight(left) : right, seed: /^\d{1,9}$/.test(seed) ? Number(seed) : freshSeed },
     speed: SPEEDS.find((s) => String(s) === q.get('speed')) ?? 1,
     view: VIEWS.find((v) => v === q.get('view')) ?? DEFAULT_VIEW,
     field: COMPETITION_IDS.find((c) => c === q.get('field')) ?? 'quarterday',
@@ -33,7 +38,7 @@ export function boutFromHash(hash: string, freshSeed: number): Opening {
 }
 
 /** The usual view, speed and field are left out, which keeps the address short. */
-export const hashFor = (b: Bout, speed: Speed, view: ViewId = DEFAULT_VIEW, field: CompetitionId = 'quarterday', words = false): string => `${JOUST_LAB_HASH}?left=${b.left}&right=${b.right}&seed=${b.seed}${b.move ? `&move=${b.move}` : ''}${b.gear ? `&gear=${b.gear}` : ''}${speed === 1 ? '' : `&speed=${speed}`}${view === DEFAULT_VIEW ? '' : `&view=${view}`}${field === 'quarterday' ? '' : `&field=${field}`}${words ? '&words=1' : ''}`;
+export const hashFor = (b: Bout, speed: Speed, view: ViewId = DEFAULT_VIEW, field: CompetitionId = 'quarterday', words = false): string => `${JOUST_LAB_HASH}?left=${b.left}&right=${b.right}&seed=${b.seed}${b.move ? `&move=${b.move}` : ''}${b.gear ? `&gear=${b.gear}` : ''}${b.ground ? `&ground=${b.ground}` : ''}${speed === 1 ? '' : `&speed=${speed}`}${view === DEFAULT_VIEW ? '' : `&view=${view}`}${field === 'quarterday' ? '' : `&field=${field}`}${words ? '&words=1' : ''}`;
 
 /** Swap a rider in. Picking the knight on the other side trades places: nobody rides against themselves. */
 export function seat(b: Bout, side: 'left' | 'right', id: string): Bout {
@@ -67,6 +72,10 @@ export function kitsFrom(gear: string | undefined): Record<'left' | 'right', Kit
 export function matchFor(b: Bout): JoustMatch {
   const left = personOf(b.left)!, right = personOf(b.right)!;
   const yours = riding(left, left.house);
-  const kits = kitsFrom(b.gear), on = (side: 'left' | 'right', j: Jouster): Jouster => (kits ? { ...j, kit: kits[side] } : j);
+  const kits = kitsFrom(b.gear), on = (side: 'left' | 'right', j: Jouster): Jouster => {
+    if (!kits) return j;
+    const kit = kits[side], effects = [...(j.effects ?? []), ...groundEffects(b.ground && b.ground !== 'sun' ? { ground: b.ground } : {}, { kit })];
+    return { ...j, kit, ...(effects.length ? { effects } : {}) };
+  };
   return startJoust({ seed: b.seed, left: on('left', b.move ? { ...yours, effects: [...(yours.effects ?? []), ...moveEffects(b.move)] } : yours), right: on('right', riding(right, awayColours(right.house, left.house))) });
 }

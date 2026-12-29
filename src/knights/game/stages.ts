@@ -3,7 +3,7 @@
 import { ordinal } from '../../utils/ordinal';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
 import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
-import { housePoints, numbersOf, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
+import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { isOpen } from './opening';
 import { ridersNow } from './competitions';
@@ -35,14 +35,20 @@ export function whyNotGo(game: Game, how: Trip['how'], cargo: readonly CargoId[]
   if (over > 0) return SAY.no.space(over);
   return cargo.includes('feast') && game.house.crowns < T.feast.crowns ? SAY.no.poor(T.feast.crowns) : null;
 }
+/** What the host charges to stable your horses: one for everybody who goes, and the spare. If you can't pay all of it, they take what there is. */
+export const stablingFor = ({ house }: Pick<Game, 'house'>, stop: Stop, cargo: readonly CargoId[], party: readonly string[]): number =>
+  (stop.events[0]?.stage?.quirk === 'stabling' && stop.host !== house.colours ? Math.min(Math.max(0, house.crowns), PLACE_NUMBERS.stabling * (party.length + (cargo.includes('horse') ? 1 : 0))) : 0);
+/** Whether you are at this week's stage, and so can see for yourself what the ground is like. */
+export const isThere = (game: Pick<Game, 'stages'>, { id }: Pick<Stop, 'id'>): boolean => game.stages.results.some((r) => r.id === id) || (game.stages.trip?.stage === id && game.stages.trip.how !== 'home' && !onTheRoad(game));
 /** Off you go, or not. There is one wagon, and it goes once. Without a `party`, it is whoever is best for what is on. */
 export function setOff(game: Game, how: Trip['how'], cargo: readonly CargoId[] = [], party?: readonly string[]): Done {
   const stop = stageNow(game), travels = how === 'wagon' || how === 'alone', going = party ?? (stop && travels ? bestParty(game, stop, how, cargo) : []), why = whyNotGo(game, how, cargo) ?? whyNotParty(game, how, going);
   if (why || !stop) return no(why ?? SAY.no.stage);
   const paid = how === 'wagon' && cargo.includes('feast') ? spend(game.house, T.feast.crowns, SAY.feast) : { ok: true as const, house: game.house };
   if (!paid.ok) return paid;
+  const stabling = travels ? stablingFor(paid, stop, how === 'wagon' ? cargo : [], going) : 0;
   // A jouster alone has the jousting kit on, and nothing else.
-  const off: Game = { ...game, house: paid.house, stages: { ...game.stages, trip: { stage: stop.id, how, cargo: how === 'wagon' ? [...new Set(cargo)] : how === 'alone' ? ['joust'] : [] } } };
+  const off: Game = { ...game, house: stabling ? change(paid.house, { crowns: -stabling }, SAY.stabling) : paid.house, stages: { ...game.stages, trip: { stage: stop.id, how, cargo: how === 'wagon' ? [...new Set(cargo)] : how === 'alone' ? ['joust'] : [] } } };
   return travels ? takeTheRoad(off, stop, placeName(game, stop), going) : { ok: true, game: off };
 }
 

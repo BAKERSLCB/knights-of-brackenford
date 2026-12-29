@@ -21,6 +21,8 @@ export type Rule =
   | { kind: 'edge'; won?: number; lost?: number }
   /** Each spur tires their horse this many times over: 0 for never, 2 for twice as fast. */
   | { kind: 'tire'; times: number }
+  /** Taken off the rival's chance to land, as a horse's `dodge` is in kitTuning.ts. Below nought makes them easier to hit. */
+  | { kind: 'dodge'; by: number }
   /** The share of a rival's lead in each stat that still counts against them. */
   | { kind: 'gap'; share: number }
   /** How often their tell is true, whatever their nerve. */

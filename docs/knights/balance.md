@@ -509,6 +509,19 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
+## On all sorts of ground
+
+[The ground](season.md#the-ground), 29 December 2026. 96 sensible houses for ten seasons, before it and with it. They pick a horse for the ground, and so do the rivals. No number was changed to fit it in.
+
+| | Before | With it | Target |
+|---|---|---|---|
+| Season titles in season ten | 27% | 26% | About 30% |
+| First places in season ten | 20% | 21% | 15% to 20% |
+| Usual place in season ten | 3.3 | 3.6 | |
+| Weeks owing wages | 1.6% | 1.2% | Few |
+
+All of it is within the noise of 96 houses.
+
 ## After raids and uprisings
 
 [Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.

@@ -5,6 +5,7 @@ import { pmod } from '../../art/grounds/iso3d';
 import type { Side } from '../../match/joust';
 import { fieldOf, type Dressing, type Field, type Landing, type Mood } from './fields';
 import { LAWN, put, TILT, type Ctx, type Piece } from './fields/kit';
+import { churn, landingIn, LOOKS, tinted } from './fields/underfoot';
 import type { Cast } from './view';
 
 /** How far each lane sits from the barrier, toward the viewer. In the film's units, like everything along the lane. */
@@ -21,7 +22,9 @@ interface Scenery { floor: Piece[]; far: Piece[]; near: Piece[] }
 
 export class IsoYard {
   private field: Field = fieldOf('quarterday');
-  private laid: Field | null = null;
+  private laid = '';
+  private under: Cast['under'];
+  private fall: Landing = this.field.landing;
   private dressing!: Dressing;
   private surround!: HTMLCanvasElement;
   private ground!: HTMLCanvasElement;
@@ -31,13 +34,19 @@ export class IsoYard {
   private readonly sections = new Map<number, readonly HTMLCanvasElement[]>();
   get daylight(): boolean { return !this.field.side.night; }
 
-  get landing(): Landing { return this.field.landing; }
+  get landing(): Landing { return this.fall; }
+  /** What the hooves throw up, if it isn't ordinary dust. */
+  get dust(): readonly string[] | undefined { return this.under && LOOKS[this.under].dust; }
 
-  dress({ houses, figures, field }: Cast): void {
-    const key = `${field}/${houses.left}/${houses.right}/${figures.left.look.emblem}/${figures.right.look.emblem}/${figures.left.look.pattern}/${figures.right.look.pattern}`;
+  dress({ houses, figures, field, under }: Cast): void {
+    const key = `${field}/${under ?? ''}/${houses.left}/${houses.right}/${figures.left.look.emblem}/${figures.right.look.emblem}/${figures.left.look.pattern}/${figures.right.look.pattern}`;
     if (key === this.worn) return;
-    this.worn = key; this.field = fieldOf(field); this.kept.clear();
-    if (this.laid !== this.field) { this.surround = this.field.surround(); this.ground = this.field.ground(); this.laid = this.field; }
+    this.worn = key; this.field = fieldOf(field); this.under = under; this.fall = landingIn(this.field.landing, under); this.kept.clear();
+    if (this.laid !== `${field}/${under ?? ''}`) {
+      const surround = this.field.surround(), ground = this.field.ground();
+      this.surround = under ? tinted(surround, under) : surround; this.ground = under ? tinted(ground, under) : ground; this.laid = `${field}/${under ?? ''}`;
+      if (under) churn(this.ground.getContext('2d')!, LAWN.x, LAWN.y, under);
+    }
     this.dressing = { houses: { left: dressed(houses.left, figures.left.look.pattern), right: dressed(houses.right, figures.right.look.pattern) }, emblems: { left: figures.left.look.emblem, right: figures.right.look.emblem } };
     const { art, v } = this.field.tilt(this.dressing);
     this.tilting = put(art, -TILT, v);

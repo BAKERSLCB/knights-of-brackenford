@@ -11,6 +11,8 @@ export interface Rider {
   condition: Condition;
   /** Multiplies the call's edge when they have it, and when it is against them. 1 each unless an effect says so. */
   edge?: { won: number; lost: number };
+  /** Harder to hit by this much, or easier if it is below nought, for some reason that isn't their things. */
+  dodge?: number;
   /** What their things do in this condition, for whoever asks about the same rider many times over. Worked out here otherwise. */
   brought?: ReturnType<typeof knobsOn>;
 }
@@ -32,7 +34,7 @@ export function attack(me: Rider, them: Rider, pressure: boolean): Attack {
   const edge = beat > 0 ? (me.edge?.won ?? 1) * (them.edge?.lost ?? 1) : beat < 0 ? -(me.edge?.lost ?? 1) * (them.edge?.won ?? 1) : 0;
   const land = clamp(
     T.aim.base + (a.melee - 50) * T.aim.melee - (d.speed - 50) * T.aim.rivalSpeed + mine.aim + edge * T.aim.edge
-      + (pressure ? (a.nerve - 50) * T.aim.nerve + sum(own, 'nerve') : 0) + sum(own, 'aim') - sum(facingMe, 'dodge') - hurt * G.hurt.aim,
+      + (pressure ? (a.nerve - 50) * T.aim.nerve + sum(own, 'nerve') : 0) + sum(own, 'aim') - sum(facingMe, 'dodge') - (them.dodge ?? 0) - hurt * G.hurt.aim,
     T.aim.min, T.aim.max);
   // Coming out tired is a steady horse's trouble too, even though no amount of spurring is.
   const tire = times(own, 'tire'), early = spursIn(me.who.kit, me.condition) - me.condition.spurs;
