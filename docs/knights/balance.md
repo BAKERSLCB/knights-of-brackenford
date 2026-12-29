@@ -703,6 +703,35 @@ dearest knight go. "Ignores it" is the same sensible house, carrying on. "Carele
 - **Coming last is not enough by itself.** A house of four knights came last in more than half of its seasons and kept its keep.
 - **A house that is badly run stays badly run in the barn,** which is why few of them win it back. The holder's champion gets worse each season, and the keep is given back after three.
 
+## Hosting properly
+
+[Your own stage](hosting.md), 30 December 2026, with everything above in: the showground, the camp, claims, raids, falling houses, pages and losing the keep. 96 houses
+for ten seasons, played four ways. `away` never hosts and never builds a showground, `penny` only ever puts up the smallest prize, and `anyhow` picks a show
+without looking.
+
+| | Never hosts | Sensible | Smallest prize | Anything | Target |
+|---|---|---|---|---|---|
+| Titles in season ten | 25% | 36% | 29% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 17% | 25% | 25% | 19% | |
+| First places in season ten | 20% | 23% | 22% | 21% | 15% to 20% |
+| Weeks owing wages | 0.2% | 0.3% | 0.0% | 0.3% | up to 2% |
+| Rides on Tired legs in season ten | 38% | 29% | 29% | 32% | 20% to 35% |
+| Crowns at the end of season ten | 2,470 | 2,937 | 2,726 | 2,449 | |
+| Rooms in the keep | 2.3 | 2.4 | 2.4 | 2.1 | at least 1 |
+
+About 4 points of titles in one season is noise. A sensible house holds 6.9 shows in ten seasons: 53% good, 42% ordinary and 5% bad, against a target of 50, 40 and 10. Half of
+them make 210 crowns or more after everything.
+
+**Before this,** hosting was a mistake: with 64 houses, never hosting won 27% of titles in season ten and hosting 14%. The showground cost more than it brought back. Now every
+piece costs about a third less, more people come, there is room for half as many again, and supper is lighter. Only numbers in `tuning.ts` files changed.
+
+**Still off,** for the last pass over the whole season ([#287](https://github.com/ch-leon/knights-of-brackenford/issues/287)):
+
+- **First places are over their range,** and titles are at the top of theirs.
+- **The smallest prize does as well as choosing** over seasons eight to ten. It should do worse. Picking anything does do worse.
+- **Most houses hold the same two events.** The Hat Shoot suits nearly every house best by season six, because archery is one stat and everybody's archer is good by then. With
+  somewhere to hold everything, eight houses choose between three pairs. The aim is four.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

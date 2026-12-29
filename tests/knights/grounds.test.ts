@@ -40,7 +40,7 @@ describe('building one', () => {
     }
   });
   it('says what stops it', () => {
-    expect(whyNotBuild({ ...base, house: { ...base.house, crowns: 100 } }, 'lists')).toBe(GROUNDS_WORDS.no.poor(20));
+    expect(whyNotBuild({ ...base, house: { ...base.house, crowns: SITES.lists.crowns - 20 } }, 'lists')).toBe(GROUNDS_WORDS.no.poor(20));
     expect(whyNotBuild(base, 'grandstand')).toBe('Needs the stands first');
     // Nobody races yet, so there is no track to buy.
     expect(sitesToBuild()).not.toContain('track'); expect(whyNotBuild(base, 'track')).toBe(GROUNDS_WORDS.no.chariots);

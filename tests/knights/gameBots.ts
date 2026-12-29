@@ -72,7 +72,7 @@ export interface Plan {
   /** What the liege is told. */
   liege: 'obey' | 'ignore' | 'choosy';
   /** A tourney of their own each season: the best they can afford, or a cheap one that pays for itself. */
-  hosts: 'best' | 'cheap' | 'never';
+  hosts: 'best' | 'cheap' | 'anyhow' | 'never';
   /** Helping their own at it: not at all, as far as is good manners, or as far as it goes. */
   tilts: 'none' | 'manners' | 'all';
   /** A feast each season: the best food they can afford, and guests seated with care. */
@@ -147,10 +147,11 @@ export const PLANS = {
   /** Keeps nothing back. */
   spender: { ...SENSIBLE, keep: 0.5, dare: 16 },
   /** Holds a small tourney every season, for the money. */
-  penny: { ...SENSIBLE, hosts: 'cheap' },
+  penny: { ...SENSIBLE, hosts: 'cheap' }, anyhow: { ...SENSIBLE, hosts: 'anyhow' },
   /** The same, with their own stage all fair, or tilted as far as it goes whenever nobody is watching. */
   fair: { ...SENSIBLE, tilts: 'none' }, crooked: { ...SENSIBLE, tilts: 'all' },
   /** Never has anybody round. */
+  away: { ...SENSIBLE, hosts: 'never' },
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
   /** The three ways to run a house that Release 1 has to keep about level. Raises its own: beginners, kept for good. */
   raise: { ...SENSIBLE, camp: 'keeps', hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
@@ -334,9 +335,9 @@ function grow(game: Game, plan: Plan): Game {
 }
 
 /** What a house that holds its own stage wants built, in order. It comes before the rest of the town, because the day comes round whether there is a town or not. */
-const SHOWGROUND: readonly SiteId[] = ['field', 'lists', 'butts', 'ring', 'kitchens'];
+const SHOWGROUND: readonly SiteId[] = ['field', 'lists', 'butts'];
 /** And what a house with everything else it wanted puts up after that. */
-const EXTRA_SITES: readonly SiteId[] = ['stands', 'castle', 'grandstand'];
+const EXTRA_SITES: readonly SiteId[] = ['kitchens', 'ring', 'stands', 'castle', 'grandstand'];
 const wanted = (game: Game, plan: Plan): SiteId | undefined => (plan.hosts === 'never' || !G.isOpen(game, 'hosting') ? undefined : SHOWGROUND.find((s) => !game.grounds.built[s] && !(s === 'field' && !G.openGrazing(game).length)));
 function groundwork(game: Game, plan: Plan): Game {
   const id = wanted(game, plan), done = id && spare(game.house, plan.keep) >= G.groundsPrice(game, id) && G.buildSite(game, id);
@@ -363,30 +364,31 @@ export function bestEvents(game: Game): CompetitionId[] {
   return [...worth.keys()].sort((a, b) => worth.get(b)! - worth.get(a)!).slice(0, 2);
 }
 /** What a good show is worth to them besides, and what a bad one costs. */
-const AFTER = { good: 100, ordinary: 0, bad: -80 } as const;
+const AFTER = { good: 150, ordinary: 0, bad: -80 } as const;
 /** What a day would be worth to them, in crowns: a point of renown is six, and a star is fifty. A quarter of the prize is won back. */
 function bestShow(game: Game, plan: Plan): Show | undefined {
-  const tour = G.onTour(game), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[], events = tour ? bestEvents(game) : undefined, purses = ids<PurseId>(PURSES), fed = tour && !!G.atYours(game, { event: 'lists', purse: 'handshake', gate: 'fair', extra: 'none' }).kitchens && G.afterSupper(game).left >= 0, grain = HOSTING.supper.sacks * G.larder(game).price;
+  const tour = G.onTour(game), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[], events = tour ? (plan.hosts === 'anyhow' ? makeRng(game.house.seed + game.house.season).shuffle(G.heldHere(game)).slice(0, 2) : bestEvents(game)) : undefined, purses = ids<PurseId>(PURSES), fed = tour && !!G.atYours(game, { event: 'lists', purse: 'handshake', gate: 'fair', extra: 'none' }).kitchens && G.afterSupper(game).left >= 0, grain = HOSTING.supper.sacks * G.larder(game).price;
   // The ground for whichever horses they have, heavy ones first.
   const horses = game.armoury.things.filter((t) => t.slot === 'horse').map((t) => t.kind as string), ground = !tour || plan.hosts === 'cheap' ? {} : horses.includes('heavy') ? { ground: 'soft' as const } : horses.includes('fast') ? { ground: 'fast' as const } : {};
   const tilts = !tour || plan.tilts === 'none' || watched(game.hosting.held) ? {} : { tilts: plan.tilts === 'all' ? TILT_IDS : ['draw' as const] };
   const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...ground, ...tilts, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
+  if (plan.hosts === 'anyhow') { const dice = makeRng(game.house.seed * 31 + game.house.season), can = all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost); return can[Math.floor(dice.next() * can.length)]; }
   const worth = (s: Show): number => { const f = forecast(G.atYours(game, s), game.house.renown, game.hosting.fame); return f.takings - f.cost + PURSES[s.purse].crowns / 4 + 6 * f.renown + 50 * f.stars - 100 * f.mishap + (AFTER[gradeOf({ ...G.atYours(game, s), stars: f.stars })]) - (s.supper === undefined ? 0 : grain); };
-  return all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost).map((s) => ({ s, w: worth(s) })).sort((a, b) => b.w - a.w)[0]?.s;
+  return all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost).map((s) => ({ s, w: worth(s) })).filter(({ w }) => plan.hosts === 'cheap' || w > 0).sort((a, b) => b.w - a.w)[0]?.s;
 }
 
 /** Once the town is built: a tourney of their own, then a feast. */
 function entertain(game: Game, plan: Plan): Game {
-  if (NEXT.some((b) => !game.village.buildings.some((o) => o.id === b))) return game;
+  const town = !NEXT.some((b) => !game.village.buildings.some((o) => o.id === b));
   if (plan.hosts !== 'never' && G.isOpen(game, 'hosting') && !G.whyNoTourney(game)) {
-    const next = EXTRA_SITES.find((s) => !game.grounds.built[s]), done = next && spare(game.house, plan.keep) >= 3 * G.groundsPrice(game, next) && G.buildSite(game, next);
+    const next = EXTRA_SITES.find((s) => !game.grounds.built[s]), done = next && (next === 'kitchens' || town) && spare(game.house, plan.keep) >= (next === 'kitchens' ? 1 : 3) * G.groundsPrice(game, next) && G.buildSite(game, next);
     if (done && done.ok) game = done.game;
     // A proper supper wants sacks, and in spring there may not be enough left to put on a plate.
     const lack = HOSTING.supper.sacks - game.estate.store, stocked = lack > 0 ? G.buyGrain(game, lack) : null, fed = stocked?.ok ? stocked.game : game, feast = bestShow(fed, plan), one = feast?.supper === undefined ? bestShow(game, plan) : feast;
     if (one?.supper !== undefined) game = fed;
     if (one) game = did(game, G.sendInvitations(game, one));
   }
-  if (!plan.feasts || !G.isOpen(game, 'feast') || G.whyNoFeast(game)) return game;
+  if (!town || !plan.feasts || !G.isOpen(game, 'feast') || G.whyNoFeast(game)) return game;
   const food = [...SPREAD_IDS].reverse().find((f) => spare(game.house, plan.keep) >= SPREADS[f].cost);
   return food ? did(game, G.ringBell(careful(game, food, makeRng(game.house.seed + turnOf(game.house)), 120))) : game;
 }

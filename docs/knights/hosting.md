@@ -22,14 +22,14 @@ day. Pies, poetry and the dragons only need a barn. Every number is a **draft**.
 
 | Site | Crowns | For | Half price with |
 |---|---|---|---|
-| Camping field | 40 | Seven houses to sleep on. Takes a grazing plot of yours with nobody on it | |
-| Lists | 120 | The joust | A tiltyard |
-| Melee ring | 80 | The melee | A sparring ring |
-| Butts | 60 | The popinjay and the hat shoot | Archery butts |
-| Mock castle | 160 | The castle. 30 crowns to put it back up after each storming | |
+| Camping field | 30 | Seven houses to sleep on. Takes a grazing plot of yours with nobody on it | |
+| Lists | 80 | The joust | A tiltyard |
+| Melee ring | 60 | The melee | A sparring ring |
+| Butts | 40 | The popinjay and the hat shoot | Archery butts |
+| Mock castle | 120 | The castle. 30 crowns to put it back up after each storming | |
 | Track | 180 | Chariots. Takes a second grazing plot. Not offered until chariots can be played | |
-| Stands, then bigger stands | 150, then 300 | Room for 400, then 800. On the grass there is room for 200 | |
-| Stables and kitchens | 140 | One more star, and a proper supper | |
+| Stands, then bigger stands | 120, then 240 | Room for 600, then 1,200. On the grass there is room for 300 | |
+| Stables and kitchens | 100 | One more star, and a proper supper | |
 
 - **Each takes a week,** as many at once as you can pay for, and costs nothing to keep.
 - **No family or old knight can be given a plot with a field or track on it.** One already living there keeps it, and the page says who. Giving away
@@ -43,8 +43,8 @@ Rules, prices and words: `src/knights/grounds/`. In the game: `src/knights/game/
 `src/art/knights/village/grounds.ts`. **To ask about it:** `canHold(game, event)`, `stillNeeds(game)` and `whyNotBuild(game, site)`; `plotsTaken(game.grounds)` for the
 land it is on. What an event is held on is `SITE_FOR` in `content.ts`. Tests: `tests/knights/grounds.test.ts`.
 
-**Why:** late seasons leave a house with money and nothing to do with it. A big prize costs far more than the gate
-brings in, and pays in renown.
+**Why:** late seasons leave a house with money and nothing to do with it. The biggest prizes cost far more than the
+gate brings in, and pay in renown.
 
 ## How it goes
 
@@ -65,7 +65,7 @@ brings in, and pays in renown.
 | Getting in | Free (most people, one more star), 1 crown, or 2 crowns (fewer people, one less star) |
 | To look at | Nothing, pie stall, minstrels, a judging bear or a real dragon. The chance of it going wrong is shown first |
 
-On tour there is also **supper**: bread and cheese for nothing, or a proper supper for 40 crowns (a third less with the Mossops) and 14 sacks out of the
+On tour there is also **supper**: bread and cheese for nothing, or a proper supper for 30 crowns (a third less with the Mossops) and 6 sacks out of the
 winter's grain. It needs the kitchens. The page says what it leaves for the winter, and asks again if families would go short.
 
 - **Every star is listed** before you send anything: the prize (1 to 4), getting in, something to look at, one for the kitchens and one for a proper supper,
@@ -131,15 +131,16 @@ Sixty of each, with the house's best knight riding in it. Crowns after everythin
 
 | House | 100 crowns, 1 to get in, pies | 300, 1 to get in, minstrels | 700, 1 to get in, nothing | 1,500, 1 to get in, nothing | 1,500, free, dragon |
 |---|---|---|---|---|---|
-| New: 40 renown, name 0, room for 200 | −47, 5, 1.0 | −257, 15, 2.8 | not yet | not yet | not yet |
-| Settled: 150 renown, name 1, room for 200 | +2, 6, 1.0 | −198, 18, 2.8 | −485, 21, 3.0 | not yet | not yet |
-| Known: 350 renown, name 3, room for 400, a proper supper | +85, 10, 2.8 | −85, 24, 4.8 | −340, 28, 5.0 | −1,035, 40, 5.0 | −1,592, 42, 5.0 |
-| Famous: 600 renown, name 5, room for 800, a proper supper | +225, 14, 2.8 | +79, 30, 4.8 | −110, 36, 5.0 | −669, 52, 5.0 | −1,442, 61, 5.0 |
+| New: 40 renown, name 0, room for 300 | +6, −5, 1.0 | −82, 16, 2.8 | not yet | not yet | not yet |
+| Settled: 150 renown, name 1, room for 300 | +65, −4, 1.0 | −13, 18, 2.8 | −337, 21, 2.6 | not yet | not yet |
+| Known: 350 renown, name 3, room for 600, a proper supper | +250, 9, 2.8 | +270, 25, 4.8 | −37, 28, 5.0 | −802, 37, 5.0 | −1,582, 38, 5.0 |
+| Famous: 600 renown, name 5, room for 1,200, a proper supper | +436, 12, 2.8 | +579, 31, 4.8 | +400, 36, 5.0 | −101, 51, 5.0 | −1,432, 53, 5.0 |
 
-- **The big ones use it up.** They cost a rich house up to about 1,600 crowns a season.
-- **A small one makes a famous house money,** at most about 225 crowns a season, but earns few stars, so the name falls
-  if you keep doing it.
-- **Nobody has to hold one,** so a house that only wants to save still gets rich.
+- **A new house about breaks even,** and a known one makes 250 or so, so the first pieces of the showground come back in two or three seasons.
+- **The cheapest show is a bad one** until there are kitchens. It makes a few crowns, and loses renown and next season's goodwill.
+- **The biggest ones still use money up,** by as much as about 1,600 crowns.
+- **A famous house with everything built can make up to about 750 a season.** Getting there costs 790 crowns in building, and years of good shows.
+- **Nobody has to hold one.** What never hosting costs is in [the balance notes](balance.md#hosting-properly).
 
 ## Adding to it
 
@@ -154,6 +155,6 @@ Sixty of each, with the house's best knight riding in it. Crowns after everythin
 ## Open, for Leon
 
 - Is the second season the right time for it? It takes week 13 in the game's one new thing a week.
-- Should a famous house be able to make money from a small tourney, or should every one cost something?
+- A famous house with everything built makes money from its stage, up to about 750 crowns a season. Is that too kind?
 - Is one knight of your own the right limit? With three, a famous house made about 500 crowns a time.
 - Should winning your own tourney count towards the Grand Tourney after all?
