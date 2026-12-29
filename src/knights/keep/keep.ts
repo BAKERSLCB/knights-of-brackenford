@@ -9,6 +9,7 @@ import { STAT_IDS } from '../../art/knights/roster';
 import { change, giveXp, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
 import { COMPETITION_NUMBERS, COMPETITIONS, type CompetitionId, type Offer } from '../tourney';
 import { KEEP_WORDS as WORDS, ROOM_IDS, ROOMS, type RoomId } from './content';
+import { SEAT_WORDS } from '../seat/words';
 import { KEEP, ROOM_COSTS } from './tuning';
 import type { HasKeep, Keep, Rode } from './types';
 
@@ -22,6 +23,7 @@ export const roomCost = (keep: Keep, id: RoomId): number => Math.round(ROOM_COST
 
 /** Why this room can't go in, in a few words, or null if it can. */
 export function whyNotRoom({ house, keep }: HasKeep, id: RoomId): string | null {
+  if (house.turnedOut) return SEAT_WORDS.no.keep;
   if (hasRoom(keep, id)) return WORDS.no.twice;
   if (keep.rooms.length >= KEEP.spaces) return WORDS.no.full;
   const short = roomCost(keep, id) - house.crowns;

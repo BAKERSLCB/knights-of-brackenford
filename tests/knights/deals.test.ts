@@ -53,7 +53,7 @@ describe('what there is in the tent', () => {
   });
   it('sells only whom that house would sell anyway, and never the best Lady Marrowfat has', () => {
     for (const g of games) for (const h of rivalsOf(g)) {
-      const tent = { seed: 1, when: '', season: g.house.season, houses: g.houses, stays: new Set<string>(), feels: () => 'civil', plumed: () => false } as Tent, all = wouldSell(tent, h);
+      const tent = { seed: 1, when: '', season: g.house.season, houses: g.houses, stays: new Set<string>(), feels: () => 'civil', plumed: () => false, known: () => false } as Tent, all = wouldSell(tent, h);
       expect(all.every((r) => h.riders.includes(r))).toBe(true);
       if (h.style === 'soup' && h.riders.length > HOUSES_TUNING.riders.least && purse(g, h.house) > 1000) expect(all).not.toContain([...h.riders].sort((a, b) => b.overall - a.overall)[0]);
     }

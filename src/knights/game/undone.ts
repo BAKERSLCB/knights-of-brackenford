@@ -7,7 +7,9 @@ import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
 import { letterOf, LETTERS_TUNING, lordOf } from '../neighbours';
+import { SEAT_WORDS } from '../seat';
 import { textOf } from '../tourney';
+import { seatOffer } from './seat';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
@@ -52,7 +54,9 @@ function competing(game: Game): Undone[] {
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
   if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
-    if (onTheRoad(game)) return [{ what: W.onRoad(placeName(game, roadTo(game)!)), cost: W.turnsBack, screen: 'road' }];
+    const seat = seatOffer(game), keep: Undone[] = game.house.week === weeksIn(game.house) && seat && canEnter(game, seat) ? [{ what: SEAT_WORDS.undone.what, cost: SEAT_WORDS.undone.cost, screen: 'seat' }] : [];
+    if (onTheRoad(game)) return [...keep, { what: W.onRoad(placeName(game, roadTo(game)!)), cost: W.turnsBack, screen: 'road' }];
+    if (keep.length) return keep;
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));
     return offer ? [{ what: W.offer(textOf(offer).title), cost: W.goAhead(1), screen: 'entry', about: offer.id }] : [];

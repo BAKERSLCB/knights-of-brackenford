@@ -11,7 +11,7 @@ Looking is free. The evening is gone once hands are shaken, or somebody walks of
 | Buy | Up to two riders, from two houses that would sell anyway | What they are worth × what that lord asks × what they think of you |
 | Tempt | One rider who is unhappy where they are | Half what they are worth, and only if they come: 35% |
 
-- **What somebody is worth** is `worthOf()` in `src/knights/houses/week.ts`, the same as when two rivals trade. Whoever wears the gold plume costs a fifth more.
+- **What somebody is worth** is `worthOf()` in `src/knights/houses/week.ts`, the same as when two rivals trade. Whoever wears the gold plume costs a fifth more, and whoever has won two [morning cups](season.md#the-morning-cup) this season a tenth more.
 - **What a house thinks of you** changes what it asks: a fifth less from a friend, a third more in a feud. Nobody in a feud with you will buy from you.
 - **Who would sell anyway:** a house in trouble with money, one selling up or starting again, one with a rider too many, and Lady Strake with anybody over 27. Never the best rider Lady Marrowfat has.
 - **Unhappy** is paid under 85% of what they'd ask today, or sixth best or worse in a full house. Somebody who comes for the money is paid what they'd ask.

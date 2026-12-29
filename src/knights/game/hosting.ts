@@ -4,6 +4,7 @@
 import { change, note, spend } from '../house';
 import { checkHosting, costOf, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
 import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, type Competition, type CompetitionId } from '../tourney';
+import { SEAT_WORDS } from '../seat';
 import { playedIt, showRenown } from './brings';
 import { hasRoom } from '../keep';
 import { onTour, yourStage } from './tour';
@@ -24,6 +25,7 @@ export const yourEvents = (game: Game): CompetitionId[] => yourStage(game)?.even
 /** Why there can't be one now, whatever you chose, or null. */
 export function whyNoTourney(game: Game): string | null {
   const { house, hosting } = game;
+  if (house.turnedOut) return SEAT_WORDS.no.keep;
   if (onTour(game)) {
     // Every house has one, whoever has heard of it. The word has to go out before the day does.
     const stop = yourStage(game);

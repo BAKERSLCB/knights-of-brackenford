@@ -29,7 +29,7 @@ const nameOf = houseName;
 const on = FAMILY_WORDS.on;
 
 /** Whether houses claim land from each other yet. */
-export const claimsOpen = ({ house }: Pick<Game, 'house'>): boolean => house.season >= T.from;
+export const claimsOpen = ({ house }: Pick<Game, 'house'>): boolean => house.season >= T.from && !house.turnedOut;
 
 // ── How wary they are ──────────────────────────────────────────────────────
 

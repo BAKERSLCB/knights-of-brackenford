@@ -40,5 +40,5 @@ export function dayAfter(before: Game, stage: string): Game {
 /** They were fit to be in something today, and were in nothing. */
 function couldHave(game: Game, id: string, stage: string): boolean {
   const { house } = game, at = whereabouts(house, id);
-  return (house.hurt[id] ?? 0) <= turnOf(house) && (at.at === 'home' || (at.at === 'busy' && at.errand.id === stage)) && !heavy(game.legs, id).legs && !heldToday(game).some((c) => c.mine.includes(id));
+  return (house.hurt[id] ?? 0) <= turnOf(house) && (at.at === 'home' || (at.at === 'busy' && at.errand.id === stage)) && !heavy(game.legs, id).legs && !heldToday(game).some((c) => c.offer.stage && c.mine.includes(id));
 }

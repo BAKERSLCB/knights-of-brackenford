@@ -13,6 +13,7 @@ import { familyOn, freePlots } from './families';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
 import type { System } from './system';
+import { SEAT_WORDS } from '../seat';
 import type { Game } from './systems';
 import { stageNow, yourStage } from './tour';
 
@@ -54,6 +55,7 @@ function noPlot(game: Game): string {
 export function whyNotBuild(game: Game, id: SiteId, plot?: PlotId): string | null {
   const { grounds } = game, { after } = SITES[id], price = groundsPrice(game, id);
   if (!isOpen(game, 'hosting')) return W.no.early;
+  if (game.house.turnedOut) return SEAT_WORDS.no.keep;
   if (!sitesToBuild().includes(id)) return W.no.chariots;
   if (isBuilt(grounds, id) && !(id === 'castle' && grounds.fallen)) return siteReady(game, id) ? W.no.built : W.no.going;
   if (after && !isBuilt(grounds, after)) return W.no.after(lower(after));
