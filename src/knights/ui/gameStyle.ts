@@ -41,6 +41,14 @@ export const GAME_CSS = `
 .kh .kh-mini li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; }
 .kh .kh-placing { position: absolute; left: var(--kn-side-l); right: var(--kn-side-r); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; max-width: 660px; display: flex; align-items: center; gap: 8px; } .kh .kh-placing > div { flex: 1; min-width: 0; }
 
+/* What is still undone, before the week ends. The rows scroll and the two buttons stay put. */
+.kh .kh-undone { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: calc(8px + env(safe-area-inset-top, 0px)) var(--kn-side-r) calc(8px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)) var(--kn-side-l); background: rgb(20 26 44 / .6); }
+.kh .kh-undone[hidden] { display: none; }
+.kh .kh-undone > .kn-card { width: min(520px, 100%); max-height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; } .kh .kh-undone > .kn-card:focus { outline: none; }
+.kh .kh-undone-list { display: grid; grid-auto-rows: max-content; gap: 6px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; } .kh .kh-undone-list .kn-btn { justify-content: start; text-align: left; }
+.kh .kh-undone-list.nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.kh .kh-undone-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
 /* Words that come and go */
 .kh .kh-say { position: absolute; z-index: 5; top: calc(60px + env(safe-area-inset-top, 0px)); left: 50%; max-width: min(420px, 60%); padding: 8px 14px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-ink); pointer-events: none; }
 .kh .kh-steward { position: absolute; z-index: 4; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, 62%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
