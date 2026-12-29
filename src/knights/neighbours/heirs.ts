@@ -106,9 +106,9 @@ export const HEIR_LETTERS = {
     ] },
   // ── Lord Jocelyn Punt, who believes in luck ──────────────────────────────
   'dice-quiet': { from: 'dice', on: 'quiet',
-    text: 'I won the house. I shan\'t say how, but it was double six. The last lady kept every receipt since the flood and I have bet the lot on a snail. Shall I put you down for something? He looks keen.',
+    text: 'I won the house. I shan\'t say how, but it was double six. The last lady kept every receipt since the flood and I have bet the lot on a snail. He looks keen. Could you spare him some lettuce?',
     answers: [
-      { say: 'Five crowns on the snail.', then: 'He came in second, out of one. Nobody can explain it.', feeling: 2, crowns: -5 },
+      { say: 'Five crowns, for lettuce.', then: 'The snail ate it all and came in second, out of one. Nobody can explain it.', feeling: 2, crowns: -5 },
       { say: 'How keen?', then: 'He has written about the snail\'s eyes for two pages.', feeling: 1 },
       { say: 'We don\'t bet.', then: 'He says you do. You get up, don\'t you?', feeling: -1 },
     ] },
@@ -116,7 +116,7 @@ export const HEIR_LETTERS = {
     text: '{rider} beat {knight}! I had bet against {rider}, so it has cost me a barn. I have never been so proud, or so cold. Tell {knight} it was very nearly worth it.',
     answers: [
       { say: 'Have some hay. You\'ll need it.', then: 'He has bet the hay.', feeling: 1 },
-      { say: 'We bet on {rider} too.', then: 'He laughed until the barn\'s new owner asked him to leave.', feeling: 2 },
+      { say: 'You must be very cold.', then: 'He laughed until the barn\'s new owner asked him to leave.', feeling: 2 },
       { say: 'It serves you right.', then: 'He says that is what the barn\'s new owner said.', feeling: -1 },
     ] },
   'dice-sulk': { from: 'dice', on: 'sulk',
