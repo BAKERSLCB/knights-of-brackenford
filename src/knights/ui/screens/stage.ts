@@ -1,6 +1,5 @@
 // src/knights/ui/screens/stage.ts — this week of the tour. In a stage's week: how you are going, what is on next, and how it ended.
 // In a week at home: where the tour goes next, and who trains hard.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
 import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stablingFor, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
@@ -19,6 +18,7 @@ import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
 import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
 import { packer } from '../wagon';
 import { LEGS_WORDS, list, percent, plural } from '../words';
+import { houseNamed } from '../houseNames';
 
 const TIRED: readonly string[] = ['tired', 'spent'];
 const HOW = ['wagon', 'alone', 'home'] as const;
@@ -121,7 +121,7 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   // ── All over ─────────────────────────────────────────────────────────────
   function after(game: Game, stop: Stop): void {
-    const result = game.stages.results.find((r) => r.id === stop.id)!, table = tableAt(game, result), at = table.findIndex((r) => r.house === game.house.colours), { points } = table[at]!, place = placeName(game, stop), best = HOUSES[table[0]!.house].name;
+    const result = game.stages.results.find((r) => r.id === stop.id)!, table = tableAt(game, result), at = table.findIndex((r) => r.house === game.house.colours), { points } = table[at]!, place = placeName(game, stop), best = houseNamed(table[0]!.house);
     const takings = game.hosting.booked?.week === stop.week && stop.host === game.house.colours, past = game.stages.past[game.stages.past.length - 1], ended = !stop.host && past?.season === game.house.season ? past.table : null, champion = ended?.[0];
     const plume = !stop.host && game.stages.plume?.season === game.house.season ? game.stages.plume : null;
     const watched = game.stages.trip?.home, found = watched?.done, { raid } = game.trouble, raided = raid?.done && raid.done.how !== 'pay' && raid.turn === turnOf(game.house) ? raid : null;
@@ -129,8 +129,8 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: place, status: purse(),
       body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
-        ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : []),
-        ...(plume ? [el('p', { text: plume.house === game.house.colours ? SAY.plume.won(plume.name, plural(plume.points, 'point')) : SAY.plume.lost(plume.name, HOUSES[plume.house].name, plural(plume.points, 'point')) })] : [])),
+        ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(houseNamed(champion.house), champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : []),
+        ...(plume ? [el('p', { text: plume.house === game.house.colours ? SAY.plume.won(plume.name, plural(plume.points, 'point')) : SAY.plume.lost(plume.name, houseNamed(plume.house), plural(plume.points, 'point')) })] : [])),
       ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
       ...(raided ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(RAID_WORDS.title)}` }), ...raidTold(game, raided), el('div', { class: 'kh-row' }, button(RAID_WORDS.over, () => desk.go('raid')).node))] : []),
       el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game), jousters(game)))],

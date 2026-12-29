@@ -2,8 +2,8 @@
 import type { HouseId } from '../../art/knights/palette';
 import type { PlotId } from '../land/types';
 
-/** Why anybody would claim land. Nobody listens without one. `back` is only ever theirs: you took it from them first. */
-export const REASON_IDS = ['family', 'beaten', 'hedge', 'back'] as const;
+/** Why anybody would claim land. Nobody listens without one. `back` is only ever theirs: you took it from them first. `weak` is only ever yours: they are shaky. */
+export const REASON_IDS = ['family', 'beaten', 'weak', 'hedge', 'back'] as const;
 export type ReasonId = (typeof REASON_IDS)[number];
 
 /** Your claim this season, once it has been ridden. */

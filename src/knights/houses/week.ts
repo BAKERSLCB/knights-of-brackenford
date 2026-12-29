@@ -258,6 +258,18 @@ export function whoWants(s: HousesState, r: Rival): HouseId | null {
   return rows.sort((a, b) => b.score - a.score)[0]?.house ?? null;
 }
 
+/** A house changes hands: everybody but `stays` looks for work, and whoever `asks` you is left to you. The new lord starts with this much, and starts again. `gone` is everybody no house has now. */
+export function scatter(s: HousesState, house: HouseId, { stays, asks, purse }: { stays: string; asks: string | null; purse: number }, turn: number, season: number): { state: HousesState; gone: readonly Rival[] } {
+  const v = new Valley(s, turn, season);
+  for (const r of [...v.at(house).riders].sort((a, b) => b.overall - a.overall)) {
+    if (r.id === asks) { v.drop(r); delete v.until[r.id]; v.gone.push(r); } else if (r.id !== stays) findWork(v, r);
+  }
+  // Whoever stays signs for one more season at least.
+  v.until[stays] = Math.max(v.until[stays] ?? 0, season + 1);
+  v.books[house] = { ...v.books[house]!, purse, plan: 'again', won: 0, lastWon: 0 };
+  return { state: v.after(s), gone: v.gone };
+}
+
 /** They ride for this house now, for no fee. If it has no bed left, whoever it would miss least goes. */
 export function takeIn(s: HousesState, r: Rival, house: HouseId, turn: number, season: number, stays: ReadonlySet<string>, crowns = 0): { state: HousesState; gone: readonly Rival[] } {
   const v = new Valley(s, turn, season);

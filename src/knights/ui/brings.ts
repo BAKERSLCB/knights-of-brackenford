@@ -40,5 +40,5 @@ function drill(game: Game, set: (game: Game) => void): HTMLElement {
 /** An old knight in a cottage. */
 export function whatTheyTeach(game: Game, o: OldHand): HTMLElement[] {
   const pupil = lessonsNow(game).find((l) => l.hand.id === o.id)?.pupil;
-  return [el('p', { class: 'kn-soft', text: `${rodeFor(o)}. ${W.hand.dues}` }), el('h3', { text: W.does }), el('p', {}, toned('good', W.hand.does)), el('p', { text: pupil ? W.hand.teaching(pupil.name) : W.hand.nobody }), ...lately(game, o.id)];
+  return [el('p', { class: 'kn-soft', text: `${rodeFor(game, o)}. ${W.hand.dues}` }), el('h3', { text: W.does }), el('p', {}, toned('good', W.hand.does)), el('p', { text: pupil ? W.hand.teaching(pupil.name) : W.hand.nobody }), ...lately(game, o.id)];
 }
