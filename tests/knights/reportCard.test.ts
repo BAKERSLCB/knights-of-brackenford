@@ -42,8 +42,11 @@ describe('the competitions', () => {
   // competition that uses it and then switches itself on. If it fails, run `npm run contests` to see the
   // whole card: the fix is a competition that suits the class named, not a lower bar.
   it.skipIf(!ANYWHERE_IDS.some(usesArchery))('give every class one they are good at', () => {
-    expect(homeless(classCard(200, 10)), 'classes with nothing they are good at').toEqual([]);
-  }, 300_000); // One long simulation: about 70 s on a quiet CI runner, 137 s on a busy one.
+    // One event at a time, and only until everybody has found theirs. The three that suit the fussiest go first, because the whole card takes a minute and a half to say the same.
+    let left = [...ORDERS];
+    for (const id of new Set([...(['pies', 'poetry', 'hats'] as const), ...ANYWHERE_IDS])) { if (!left.length) break; const none = homeless(classCard(200, 10, [id])); left = left.filter((o) => none.includes(o)); }
+    expect(left, 'classes with nothing they are good at').toEqual([]);
+  }, 300_000); // One long simulation, slow on a busy CI runner.
 });
 
 describe('five seasons', () => {
