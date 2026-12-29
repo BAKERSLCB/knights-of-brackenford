@@ -8,7 +8,8 @@ import { branch } from '../people/roll';
 import { blowsIn, isOver, type Blow, type Bout, type Competition, type RivalHouse } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
-import { grewLines, settledLines } from './content';
+import { grewLines, lostLines, settledLines, swornLines } from './content';
+import { grudgeBetween, rivalIn, settledAt, swornAt } from './grudges';
 import { RIVALS_TUNING as T } from './tuning';
 import type { FeudLevel, RivalLedger, RivalNews, RivalRecord } from './types';
 
@@ -23,7 +24,8 @@ export function asOf(ledger: RivalLedger, season: number): RivalLedger {
   const turned = season - ledger.season;
   if (turned <= 0) return ledger;
   const rivals = Object.fromEntries(Object.entries(ledger.rivals).map(([id, r]) => [id, { ...r, metNow: 0, wonNow: 0, heat: Math.floor(r.heat * T.keeps ** turned) }]));
-  return { season, rivals, noted: [] };
+  // Nobody forgets over the winter.
+  return { season, rivals, noted: [], ...(ledger.grudges?.length ? { grudges: ledger.grudges } : {}) };
 }
 
 export const recordOf = (ledger: RivalLedger, rivalId: string): RivalRecord => ledger.rivals[rivalId] ?? NEVER_MET;
@@ -61,6 +63,10 @@ export function retireRival(ledger: RivalLedger, id: string, from: HouseId): Riv
 export function settlingPays(ledger: RivalLedger, rivalId: string): number {
   return recordOf(ledger, rivalId).owed ? T.settling[feudOf(ledger, rivalId)] : 0;
 }
+
+/** What beating them would pay if this is the meeting one of them has been waiting for since an earlier stage, or null if it isn't. */
+export const grudgePays = (ledger: RivalLedger, stage: string, yours: string, rivalId: string): number | null => (grudgeBetween(ledger, stage, yours, rivalId) ? overPays(feudOf(ledger, rivalId)) : null);
+const overPays = (feud: FeudLevel): number => T.settling[Math.max(1, feud) as FeudLevel];
 
 /** Who your Matter of Honour is with: the worst feud with somebody who has beaten you, or null if there is none. */
 export function grudgeWith(ledger: RivalLedger): string | null {
@@ -110,17 +116,22 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
   const { offer } = c, now = asOf(ledger, offer.season);
   if (offer.season < now.season || now.noted.includes(offer.id)) return { ledger, news: [], renown: 0 };
   const rivals = { ...now.rivals }, news: RivalNews[] = [];
+  const over = settledAt(now, c), sworn = swornAt(now, c, over.map((o) => o.grudge));
   const carts = cartsOf(c), met = offer.competition === 'stranger' ? [] : c.entrants.filter((e) => !c.mine.includes(e.id) && !isPassing(e));
   for (const { id, name } of met) {
     const jousts = c.bouts.filter((b: Bout) => (b.left === id && c.mine.includes(b.right)) || (b.right === id && c.mine.includes(b.left)));
+    const end = over.find((o) => rivalIn(o.grudge) === id);
     const crashes = carts.filter((x) => x.id === id);
-    if (!jousts.length && !crashes.length) continue;
+    if (!jousts.length && !crashes.length && !end) continue;
     const before = recordOf(now, id), was = levelAt(before.heat), rng = branch(offer.seed, `news ${id}`);
     let after = before;
     for (const b of jousts) after = meet(after, c, b.winner !== id, b.fallen !== null && b.fallen !== id, b.fallen === id);
     for (const { blow, yours, knight } of crashes) after = overTheSide(after, c, blow, yours, knight);
     const say = (lines: readonly string[]): string => rng.pick(lines).replace(/{rival}/g, name);
-    if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]?.winner !== id) {
+    if (end) {
+      after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
+      news.push({ kind: 'settled', rivalId: id, feud: was, line: say(end.won ? settledLines[Math.max(1, was) as FeudLevel] : lostLines), renown: end.won ? overPays(was) : 0 });
+    } else if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]?.winner !== id) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(settledLines[was]), renown: T.settling[was] });
     } else if (levelAt(after.heat) > was) {
@@ -128,6 +139,9 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
       news.push({ kind: 'grew', rivalId: id, feud, line: say(grewLines[feud]), renown: 0 });
     }
     rivals[id] = after;
+    const g = sworn.find((o) => rivalIn(o) === id);
+    if (g) news.push({ kind: 'sworn', rivalId: id, feud: levelAt(after.heat), line: say(swornLines[g.mine ? 'yours' : 'theirs']).replace(/{knight}/g, c.entrants.find((e) => c.mine.includes(e.id) && (e.id === g.by || e.id === g.on))!.name), renown: 0 });
   }
-  return { ledger: { ...now, rivals, noted: [...now.noted, offer.id] }, news, renown: news.reduce((n, x) => n + x.renown, 0) };
+  const grudges = [...(now.grudges ?? []).filter((g) => !over.some((o) => o.grudge === g)), ...sworn], begun = (now.sworn ?? 0) + sworn.length, { grudges: _g, sworn: _s, ...rest } = now;
+  return { ledger: { ...rest, rivals, noted: [...now.noted, offer.id], ...(grudges.length ? { grudges } : {}), ...(begun ? { sworn: begun } : {}) }, news, renown: news.reduce((n, x) => n + x.renown, 0) };
 }

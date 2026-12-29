@@ -9,6 +9,7 @@ import { isOpen } from './opening';
 import { rivalsAt } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
+import { dayAfter } from './grudges';
 import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -87,7 +88,7 @@ function settleUp(game: Game, id: string): Game {
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
-  const after = meetRaid(backHome({ ...game, house: h }));
+  const after = meetRaid(backHome(dayAfter({ ...game, house: h }, id)));
   return result.host ? after : giveThePlume(endOfSeason(after));
 }
 

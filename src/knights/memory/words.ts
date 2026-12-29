@@ -64,6 +64,7 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   // From a chariot. Both crews remember it, whichever was yours.
   thrown: ({ by, to }) => `${by} knocked ${to} out of a moving cart.`,
   wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
+  noRematch: ({ by, to, other }) => `${by} never gave ${to} another go at ${other ?? 'somebody'}.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;
