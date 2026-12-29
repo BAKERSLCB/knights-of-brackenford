@@ -151,10 +151,30 @@ nothing and saves nothing. `aftermath` is for lines under the result, such as wh
 **Speed:** 60 frames a second in Chrome on a desktop machine at 844×390, and 52 with the processor slowed four times. It hasn't been timed on
 a real phone.
 
-## For the next pieces
+## On the tour
 
-- **Owning them** is [built](armoury.md#carts). Each thing in a `Build` can carry an `id`, which the race hands back untouched. What a
-  race cost a crew is on its cart afterwards: `hull` of `full`, `out`, `horse`, `nets` and `alone`. The race decides nothing about money.
-- **The tour** (#282): `drawHeats`, `runMeeting` and `standings`. How good a knight is at each job is `asDriver` and `asBehind`.
+Lady Strake and Lady Blunt hold it, from the second season on. Eight houses, two heats and a final, and the same
+[points](season.md#points) as archery. The house is paid once, however many of its crew come home.
 
-**Not here yet:** chariots on the calendar, and what a race leaves behind besides the bill.
+- **You need a cart.** Nobody lends one, so without one the event is shut, and the setting-off page says so before you leave. Everything else has
+  something old to fall back on.
+- **The wagon** takes the chariot as three spaces.
+- **One page chooses it all** (`src/knights/ui/crew.ts`): both seats, the cart, both horses, the part, the weapon and the orders. It opens on last time's
+  chariot and the best two for the job. Six bars, the odds and the three others in your heat change as you do.
+- **What they'll bring** is what each house is known for, or what they had when you last met. They may have changed it since.
+- **Between the heat and the final** you can give new orders. Nothing else. What the chariot is was settled when it was entered.
+- **Good jousters aren't good drivers.** Speed and piety drive, strength, melee and defence stand behind, and two who are friends beat two who aren't speaking.
+- **It tires both of them** as much as a joust.
+- **Afterwards** the smith sends [a bill](armoury.md#carts), and every house you met has seen what you brought.
+
+| | Where |
+|---|---|
+| The day: heats, final, places | `src/knights/tourney/races.ts` |
+| The sport, which is one call: your orders | `sports.ts` beside it |
+| Entering, odds, who's in your heat | `enterCompetition(..., racing)`, `chances`, `heatFor` and `bestCrew` in `src/knights/game/competitions.ts` |
+| Between races, and the prize-giving | `src/knights/ui/screens/contest.ts` and `src/knights/ui/chariots.ts` |
+
+What was chosen is kept on the driver's entry (`Entrant.chariot`), and a race is played again from its seed. So the save holds no film, and
+closing the game anywhere comes back to the same day. Tests: `chariotTour.test.ts` and `chariotDay.test.ts`.
+
+**Not here yet:** hurts, feuds, letters and postcards from a race. All it leaves behind for now is the bill, the tired legs and the prize.

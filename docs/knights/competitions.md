@@ -16,7 +16,7 @@ and mix are drafts. Nothing here is connected to the main game. The four odd one
 ## How a season works
 
 **Since 29 December 2026 a season is a tour of the eight houses: see [season.md](season.md).** It holds the joust, the melee, the castle,
-archery and the four odd ones. The bridge, the ogre and the Masked Stranger are met [on the road](road.md) there. Everything else on this page is off the calendar until the side shows are built, but the rules
+archery, [the chariot race](chariots.md) and the four odd ones. The bridge, the ogre and the Masked Stranger are met [on the road](road.md) there. Everything else on this page is off the calendar until the side shows are built, but the rules
 still work, and a house saved in the middle of an old season finishes it as it was:
 
 Twelve weeks, all announced on the first day. Weeks 4 and 8 have a Quarter-Day Tourney and week 12 has the Grand Tourney. An ordinary

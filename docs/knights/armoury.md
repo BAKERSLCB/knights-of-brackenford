@@ -2,7 +2,7 @@
 
 What the whole thing is meant to be, and at the end what is built. Rules: `src/knights/armoury/`, numbers in `tuning.ts` there, words in
 `content.ts`. In the house game: `src/knights/game/armoury.ts`. What gear does in a joust: `src/match/joust/kit.ts`, numbers in `kitTuning.ts`.
-**Built:** all eight pieces, and [carts](#carts), which go on sale with the first chariot race. Swords, spears and maces wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).
+**Built:** all eight pieces, and [carts](#carts), for [the chariot race](chariots.md). Swords, spears and maces wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).
 
 Your house owns horses, armour, shields, weapons, saddles and carts, and every event draws on them. You buy them, upgrade them, break them and mend them.
 
@@ -223,7 +223,7 @@ This test is rough. It counts good gear as extra skill in every event, and doesn
 - **Wear and deaths are worked out once,** as the competition finishes, from what happened in it and its own dice.
 - **Rivals’ things** go in `houses.books`, beside the purse.
 - **Loyalty** moves only through new facts in the long memory, as everything else does.
-- **Chariots and foot fights** read the same things. Until there are races to enter, the shop doesn’t sell carts, parts, poles, axes or nets.
+- **Chariots and foot fights** read the same things.
 
 ## It’s done when
 
@@ -320,7 +320,7 @@ places stay at 43% over a career, and 51% goes to 48% in season ten, which is wi
 ### Carts
 
 What a house needs for [the chariot race](chariots.md). The rules are `src/knights/armoury/crew.ts`, your house's side is `src/knights/game/chariots.ts`,
-and the rivals' is `src/knights/houses/track.ts`. **None of it is on sale, to you or to them, until `racesOn()`:** the calendar has `chariots` and there is a screen for it.
+and the rivals' is `src/knights/houses/track.ts`. It is on sale, to you and to them, because the calendar has `chariots` and there is a screen for it (`racesOn()`).
 
 - **What a crew takes** is a `Crew`: a cart, two horses, and if you like a part, and a pole, axe, net or big shield for the knight behind. Everything by id.
   A horse left as `null` is the village's steady one, and there is always an old big shield. **Nobody lends a cart.**
@@ -334,13 +334,13 @@ and the rivals' is `src/knights/houses/track.ts`. **None of it is on sale, to yo
   if it's in its last season, and never both of them. The dice are the event's, so a reload changes nothing. A village horse always gets up.
 - **How often:** with everybody even, a chariot is wrecked on 40% of race days and needs the smith on another 50%. A Plain cart with a part costs about 55 crowns a day to race.
 
-**For whoever puts races on the calendar (#282):**
+**What the event calls:**
 
 | When | Call |
 |---|---|
 | The entry page | `whyNoChariot`, `usualCrew`, `crewChoices(game, place)`, and `chariotOf(game, crew, orders)` for the bars |
 | Before they go | `crewWarnings(game, crew, aboard)`: every Tired or old horse, and whoever minds who has which. Always show it |
-| They enter | `sentRacing(...)` gives back the game and a `build`. Keep it as the competition's `chariot`, or its things could be sold while they're out |
+| They enter | `sentRacing(...)` gives back the game and a `build`. It's kept on the driver's entry, or its things could be sold while they're out |
 | It's over | `settleChariot(game, offer, last, won)` for the bill and the horses, once, where `finish` calls `settleGear` and `settleHorses` |
 | The rivals | `rivalChariot(game, house, crew, offer)` for what each turns up in, and `rivalRaced(game, house, last, offer, yours)` afterwards |
 
