@@ -27,6 +27,13 @@ describe('the whole game, played by bots', () => {
     expect(empty!.homes).toBe(1);
   }, 60_000);
 
+  it('has a field, lists and somewhere for two events by the second stage it could hold', () => {
+    // Season two is the first with a stage of yours that you can plan.
+    const all = SEEDS.map((s) => play(s, 2, PLANS.sensible).game);
+    for (const g of all) expect(['field', 'lists', 'butts', 'ring'].filter((id) => !(id in g.grounds.built)), `seed ${g.house.seed}`).toEqual([]);
+    expect(play(1, 2, PLANS.private).game.grounds.built).toEqual({});
+  }, 60_000);
+
   it('never buys anything for a house that never opens the Armoury', () => {
     const c = play(1, 2, PLANS.unarmed);
     expect(c.game.armoury.things.every((t) => !t.step && (t.find || (t.slot === 'horse' && !t.paid)))).toBe(true);

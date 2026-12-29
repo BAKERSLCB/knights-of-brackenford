@@ -17,6 +17,7 @@ export {
 } from './seasons';
 export { buildingArt, litColours } from './buildings';
 export * from './homes';
+export * from './grounds';
 export * from './lodgers';
 export * from './villagers';
 export type { LotArt, Moving } from './parts';

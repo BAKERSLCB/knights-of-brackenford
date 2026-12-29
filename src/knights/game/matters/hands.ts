@@ -1,12 +1,14 @@
 // src/knights/game/matters/hands.ts — old knights who would like a cottage: yours, once they have said they are stopping, and a
 // rival whose house has done with them. What they do once they have one is in src/knights/game/brings.ts.
 import { BRINGS_WORDS, FAMILY_WORDS } from '../../families';
+import { GROUNDS_WORDS } from '../../grounds';
 import { knightIn } from '../../house';
 import { groundOf, type PlotId } from '../../land';
 import { LOYALTY } from '../../loyalty';
 import { retiring, saidSo } from '../ageing';
 import { keepFor, rodeFor, sendOnRival, takeInRival, wouldMind } from '../brings';
 import { freePlots } from '../families';
+import { isLastField } from '../grounds';
 import { isOpen } from '../opening';
 import type { Game } from '../systems';
 import { lastCame, no, PRICES, the, wages, yes, type Answer, type Matter } from './matter';
@@ -14,6 +16,8 @@ import { lastCame, no, PRICES, the, wages, yes, type Answer, type Matter } from 
 const { hand: W } = BRINGS_WORDS;
 /** The plot nobody else would miss most: the last one won. */
 const spare = (game: Game): PlotId | undefined => { const free = freePlots(game); return free[free.length - 1]; };
+/** What there is to say about giving it, besides what they will do with it. */
+const offer = (game: Game, plot: PlotId): string[] => [W.offer(FAMILY_WORDS.ground(groundOf(plot))), ...(isLastField(game, plot) ? [GROUNDS_WORDS.last] : [])];
 const give = (plot: PlotId): Pick<Answer, 'say'> => ({ say: FAMILY_WORDS.plot(plot) });
 
 export const askCottage: Matter = {
@@ -30,7 +34,7 @@ export const askCottage: Matter = {
     return {
       says: 'When I stop, I\u2019ve nowhere to stop at. A cottage would do. I could shout at the new ones over the fence, which is most of teaching.',
       answers: [
-        { ...give(plot), more: W.offer(FAMILY_WORDS.ground(groundOf(plot))), marks: [yes(who)], also: (g) => keepFor(g, the(g, who), plot), then: `${k.name} walks out to look at it, and is still standing there at supper.` },
+        { ...give(plot), more: offer(game, plot).join('. '), marks: [yes(who)], also: (g) => keepFor(g, the(g, who), plot), then: `${k.name} walks out to look at it, and is still standing there at supper.` },
         { say: 'Take this, and find somewhere by the sea.', crowns: -wages(k, PRICES.farewell), marks: [yes(who)], then: `${k.name} has never seen the sea, and suspects it.` },
         { say: 'The land is for people who farm it.', marks: [no(who)], then: `${k.name} says that\u2019s fair, in the voice people use for things that aren\u2019t.` },
       ],
@@ -48,7 +52,7 @@ export const askHand: Matter = {
     return {
       says: `There\u2019s an old rider in my barley. ${o.name}. ${rodeFor(o)}, and nobody will sign them now. Says they\u2019d teach your lot, for a roof. Hasn\u2019t blinked yet.`,
       answers: [
-        { ...give(plot), more: [W.offer(FAMILY_WORDS.ground(groundOf(plot))), ...(sore.length ? [W.sore(sore)] : [])].join('. '), also: (g) => takeInRival(g, plot), then: `${o.name} looks the place over, finds four things wrong with it, and starts on the first.` },
+        { ...give(plot), more: [...offer(game, plot), ...(sore.length ? [W.sore(sore)] : [])].join('. '), also: (g) => takeInRival(g, plot), then: `${o.name} looks the place over, finds four things wrong with it, and starts on the first.` },
         { say: 'Not here. We\u2019ve been hit by them enough.', more: 'They ride on, and nobody asks again', also: sendOnRival, then: `${o.name} nods, and rides off very upright. Hobb says it was the best-kept horse he ever saw in barley.` },
       ],
       never: { warning: `${o.name} will ride on.`, then: `${o.name} waited by the barley all week, and then didn\u2019t.`, also: sendOnRival },

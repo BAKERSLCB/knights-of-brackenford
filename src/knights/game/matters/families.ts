@@ -2,8 +2,10 @@
 // have worked a season. What each says for itself is in src/knights/families/content.ts.
 import { FAMILIES, FAMILIES_TUNING, DOES, FAMILY_WORDS as W, isFamilyId, type Family, type FamilyId, type GoneWhy } from '../../families';
 import { knightIn } from '../../house';
+import { GROUNDS_WORDS } from '../../grounds';
 import { groundOf, type PlotId } from '../../land';
 import { askToWait, comesForShelter, comesForWork, homeOf, minds, plotsFor, settle, settlerIn, takeOnFamily, turnAway, wantsLand, wouldTake } from '../families';
+import { isLastField } from '../grounds';
 import type { Game } from '../systems';
 import { no, yes, type Answer, type Mark, type Matter, type Scene } from './matter';
 
@@ -20,7 +22,7 @@ const never = (game: Game, id: FamilyId): Scene['never'] => {
   const f = FAMILIES[id], { marks, also } = goes(game, id, 'unheard');
   return { warning: [W.never(f, wouldTake(game, id)?.lord ?? null), ...mind(game, id).map((m) => `${m}.`)].join(' '), then: `${W.up(f.name)} waited all week for an answer.`, ...(marks ? { marks } : {}), also: also! };
 };
-const give = (game: Game, id: FamilyId, plot: PlotId): Answer => ({ say: W.plot(plot), more: `${W.plotMore(plot, groundOf(plot))}. ${DOES[id]}`, ...kin(game, FAMILIES[id], yes), also: (g) => settle(g, id, plot), then: W.moved(FAMILIES[id], plot) });
+const give = (game: Game, id: FamilyId, plot: PlotId): Answer => ({ say: W.plot(plot), more: `${W.plotMore(plot, groundOf(plot))}. ${DOES[id]}${isLastField(game, plot) ? `. ${GROUNDS_WORDS.last}` : ''}`, ...kin(game, FAMILIES[id], yes), also: (g) => settle(g, id, plot), then: W.moved(FAMILIES[id], plot) });
 
 export const askWork: Matter = {
   id: 'askWork', silly: true, again: 1,

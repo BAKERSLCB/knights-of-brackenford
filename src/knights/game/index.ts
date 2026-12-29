@@ -20,6 +20,7 @@ export { moodOf, moodWord, type Mood, type MoodReason } from './moods';
 export { familyOn, freePlots, hasEarned, homeOf, minds, plotsFor, settle, settlerIn, suits, wantsLand, wouldTake } from './families';
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
 export * from './game';
+export { buildSite, canHold, groundsPrice, halfFor, isLastField, moveField, openGrazing, siteReady, sitesToBuild, stillNeeds, whyNotBuild, whyNotMoveSite } from './grounds';
 export { eventsToHold, holdTourney, sendInvitations, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { bestJousters, hasPlume } from './plume';
