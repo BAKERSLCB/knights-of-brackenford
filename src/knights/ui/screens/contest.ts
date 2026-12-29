@@ -23,6 +23,7 @@ import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
 import { talkCard } from '../rivalTalk';
 import { tieBoard } from '../ties';
+import { aheadText, earnedText, lameText } from '../tourTable';
 import { button, change, iconButton, screen, toned } from '../parts';
 import { houseAudio, wordyTells } from '../settings';
 import { tentScreen } from '../tent';
@@ -178,6 +179,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     desk.tell('tell');
   }
 
+  /** What the next one is for, on the tour. */
+  const ahead = (c: Competition): HTMLElement[] => { const text = aheadText(c); return text ? [el('p', { class: 'kh-ahead', text })] : []; };
+
   function show(): void {
     if (!isOver(running())) desk.set(toMine(desk.game()));
     const c = running();
@@ -188,7 +192,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const next = nextJoust(c)!, them = rider(c, next.right), tent = tentIn(desk.game()) !== null, talk = talkCard(desk.game());
     node.replaceChildren(screen({
       title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: next.label })],
-      body: [...hatNews(), ...(talk ? [talk] : []), board(c)],
+      body: [...hatNews(), ...ahead(c), ...(talk ? [talk] : []), board(c)],
       left: [button('Let them ride without me', () => { const old = desk.game(); desk.set(leaveThemToIt(old)); hats.push(...hatStory(old, desk.game())); show(); }).node],
       right: [button(tent ? 'To the tent' : 'Ride', getReady, { kind: 'main', note: `${tent ? 'before' : 'against'} ${them.name}` }).node],
     }));
@@ -197,7 +201,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   /** Before one of your house's fights: who is left, and who is next. */
   function between(c: Competition, tie: NextTie): void {
     node.replaceChildren(screen({
-      title: textOf(c.offer).title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: tie.label })], body: [...hatNews(), tieBoard(c)],
+      title: textOf(c.offer).title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
       right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${HOUSES[tie.right].name}` }).node],
     }));
@@ -252,15 +256,17 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
+    const earned = earnedText(c), lame = lameText(c);
     const { house } = game, best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
       ...r.finishes.map((f) => {
         const k = knightIn(house, f.knightId)!, rode = r.record[k.id]!, hurt = afterBaths(game.keep, weeksHurt(house.diary.lines, [k.id]));
         return el('div', { class: 'kh-who' }, face(withReaction(asSeen(game, k), f.place === 1 ? 'victory' : 'defeat'), house.colours, 72), el('div', {}, el('h2', { text: team ? k.name : `${k.name}: ${f.for}` }),
-          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden, 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
+          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
           el('p', {}, ...(r.xp[k.id] && learns(k.age) ? [change(r.xp[k.id]!, 'experience')] : [])), ...(hurt ? [toned('bad', `Hurt for ${plural(hurt, 'week')}`)] : [])));
       }),
+      ...(lame ? [toned('bad', lame)] : []), ...(earned ? [el('p', { class: 'kh-earned', text: earned })] : []),
       // What the rivals make of it, or what the Stranger gave away.
       ...talk.map((n) => el('p', {}, el('span', { text: n.line }), ...(n.renown ? [document.createTextNode(' '), change(n.renown, 'renown')] : []))),
       el('p', { class: 'kn-big kh-winnings' }, ...winnings(r.crowns, r.renown)));

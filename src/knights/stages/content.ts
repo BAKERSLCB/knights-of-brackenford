@@ -1,5 +1,5 @@
 // src/knights/stages/content.ts — every word about the tour: the wagon, the road and the table. The numbers are in tuning.ts.
-import type { CargoId } from '../tourney';
+import type { CargoId, CompetitionId } from '../tourney';
 
 export const CARGO: Readonly<Record<CargoId, { name: string; does: string; without: string }>> = {
   joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
@@ -11,6 +11,9 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
   feast: { name: 'Supper for everybody', does: 'You lay the table for all eight houses. Good for your name, bad for your purse.', without: 'You eat at somebody else’s table.' },
   goods: { name: 'Things to sell', does: 'Turnips, eggs, and a very ugly rug. Somebody will want them.', without: 'No market money.' },
 };
+
+/** An event in one word, for a line that adds up several. */
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats' };
 
 export const STAGE_WORDS = {
   nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',
@@ -37,6 +40,15 @@ export const STAGE_WORDS = {
     fell: (won: string, lost: string) => `${won} put ${lost} on the grass in the final.`,
     walkover: (won: string, lost: string) => `${won} won the final by turning up. ${lost} had no horse left.`,
     ranked: (won: string, second: string) => `${won} won it, and ${second} came second.`, won: (who: string) => `${who} won it.`,
+  },
+  /** Where the points came from. `points` is what going out now is worth, and `all` is what winning the lot is. */
+  score: {
+    ahead: (won: number, points: string, all: string) => (won === 0 ? `Win three in a row to take it, and ${all}. Lose this one and you go home with ${points}.` : won === 1 ? `One down, two to go. Lose this one and you go home with ${points}. Win both for ${all}.` : `This is the final. Win it for ${all}. Lose it and you go home with ${points}.`),
+    how: { won: 'won it', final: 'lost the final', semi: 'out in the semi-final', first: 'out in the quarter-final' }, yours: (how: string) => `You: ${how}.`, away: 'You weren’t in this one.',
+    earned: (points: string, all: string) => `${points} for your house. Winning all three was worth ${all}.`, earnedAll: (points: string) => `${points} for your house, and nobody could have had more.`, ranked: (points: string) => `${points} for your house.`,
+    only: 'The joust is the only event at this one, for all eight houses. There is something new at the next.', onlyWas: 'The joust was the only event, so everybody’s points came from that.',
+    from: 'Everybody could enter the same events. This is what each house took from them.',
+    lame: (name: string, round: string, rival: string) => `${name} won the ${round}, and then the horse went lame. There was no other to ride, so ${rival} went through without a joust. A spare horse on the wagon stops this happening.`,
   },
   page: {
     how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', home: 'Home',

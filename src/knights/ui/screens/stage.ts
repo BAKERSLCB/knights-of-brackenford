@@ -10,7 +10,7 @@ import { textOf, type CargoId, type Stop } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { button, picker, screen, toned } from '../parts';
-import { eventRow, houseTable, seasonHouses } from '../tourTable';
+import { eventRow, seasonHouses, stageHouses } from '../tourTable';
 import { packer } from '../wagon';
 import { LEGS_WORDS, list } from '../words';
 
@@ -43,7 +43,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), back, status: purse(),
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
+        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
@@ -61,7 +61,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), back, status: purse(),
       body: [el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
-        el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? houseTable(game.house.colours, tableAt(game, result)) : seasonHouses(game)))],
+        el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game)))],
       left: running ? [] : [button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));
   }
@@ -73,9 +73,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     const said = at === 0 ? SAY.won(place, points) : game.stages.trip?.how === 'home' ? SAY.missed(place, best) : SAY.took(place, best, ordinal(at + 1), points);
     node.replaceChildren(screen({
       title: place, back, status: purse(),
-      body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }),
+      body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
         ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : [])),
-      el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), houseTable(game.house.colours, table)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game)))],
+      el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game)))],
       right: [takings ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
     }));
   }
