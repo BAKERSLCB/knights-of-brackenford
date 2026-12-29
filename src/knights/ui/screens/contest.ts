@@ -21,7 +21,7 @@ import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
 import { CREW_CSS } from '../crewStyle';
 import { competitionPostcard } from '../../postcard';
-import { crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
+import { blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -274,7 +274,12 @@ export function open(desk: Desk<Game>): OpenScreen {
       el('p', {}, `${plural(total, 'crown')} in all.${total > paid ? ` ${paid ? `${total - paid} of that is` : 'All of that is'} for the smith.` : ''}`))];
   }
 
-  /** What one of yours did in the melee, or at the castle. */
+  /** Who put them out of a chariot, and who they put out of one. */
+  function crashes(c: Competition, id: string): string {
+    const all = blowsIn(c), named = (e: Entrant): string => e.name, felled = all.filter((b) => b.by?.who.id === id).map((b) => `${b.what === 'wrecked' ? 'Wrecked' : 'Knocked out'} ${named(b.on.people[0]!)}`), by = all.filter((b) => b.on.people.some((e) => e.id === id)).map((b) => (b.by ? `${named(b.by.who)} ${b.what === 'wrecked' ? 'wrecked them' : 'knocked them out'}` : 'The cart came to bits by itself'));
+    return [...felled, ...by].map((text) => ` ${text}.`).join('');
+  }
+  /** What one of yours did in the melee, at the castle, or in a race. */
   function fought(c: Competition, id: string): string | null {
     if (c.ties) {
       const all = c.ties.flatMap((t) => (t.did?.[id] ? [{ t, d: t.did[id] }] : [])), house = c.entrants.find((e) => e.id === id)!.house, sum = (of: 'floored' | 'tended'): number => all.reduce((n, { d }) => n + d[of], 0), up = all[all.length - 1]?.d.up;
@@ -284,7 +289,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       const mine = c.races.flatMap((r) => { const at = r.carts.findIndex((x) => x.house === c.entrants.find((e) => e.id === id)!.house); return at < 0 ? [] : [{ r, cart: r.carts[at]!, place: r.places.indexOf(at) + 1 }]; }), last = mine[mine.length - 1];
       if (!last) return null;
       const drove = crewIn(c, last.cart.house)[0].id === id;
-      return `${drove ? 'Drove' : 'Stood behind'}. ${mine.map(({ r, place }) => `${ORDINAL[place]} in the ${r.label.toLowerCase()}`).join(', ')}${last.cart.out !== null ? ', and walked home' : !drove && last.cart.alone ? ', and left early' : ''}.`;
+      return `${drove ? 'Drove' : 'Stood behind'}. ${mine.map(({ r, place }) => `${ORDINAL[place]} in the ${r.label.toLowerCase()}`).join(', ')}${last.cart.out !== null ? ', and walked home' : !drove && last.cart.alone ? ', and left early' : ''}.${crashes(c, id)}`;
     }
     const stormer = currentStorm(c)?.siege?.men.find((k) => k.who.id === id);
     if (stormer?.camp === 'storm') return `${JOB_INFO[stormer.job].name}. Put ${plural(stormer.floored, 'rival')} out of it${stormer.tended ? `, got ${plural(stormer.tended, 'friend')} back up` : ''}, and ended ${stormer.wind > 0 ? 'on their feet' : 'sat on the grass'}.`;

@@ -12,7 +12,7 @@ import { BRINGS_WORDS } from '../families';
 import { knightIn, type HouseKnight } from '../house';
 import { toCanvas } from '../joust/canvas';
 import { groundOf, textOf, type Offer } from '../tourney';
-import { crewFaces, lordOf, ordersPicker, rigOf, stillOf } from './chariots';
+import { cartsBetween, crewFaces, lordOf, ordersPicker, rigOf, stillOf } from './chariots';
 import { CREW_CSS } from './crewStyle';
 import { crowns, face } from './faces';
 import { mark } from './marks';
@@ -112,7 +112,7 @@ export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
     const at = desk.game(), going = ids(), who = going.map((id) => knightIn(house, id)!), fee = feeFor(at, offer);
     enter.block(going.length < 2 ? 'It takes two' : whyNotEnter(at, offer, going)); bars();
     them.replaceChildren(el('h2', { text: heat ? `${heat.label}: you and these three` : 'Who else is going?' }), el('ul', {}, ...(heat?.rivals ?? []).map(({ house: h, crew: c, usual }) => el('li', {}, crewFaces(c, h, 40), el('div', {}, el('b', { text: lordOf(at, h) }), el('small', { text: `${c[0].name} drives, with ${c[1].name} behind` }),
-      el('span', { text: usual ? `Usually brings: ${buildLine(usual)}` : 'Nobody knows what they’ll bring. Neither do they.' }), )))), el('p', { class: 'kn-soft', text: 'The first two of each heat race in the final.' }));
+      ...(cartsBetween(at, c).map((text) => toned('mixed', text))), el('span', { text: usual ? `Usually brings: ${buildLine(usual)}` : 'Nobody knows what they’ll bring. Neither do they.' }), )))), el('p', { class: 'kn-soft', text: 'The first two of each heat race in the final.' }));
     const heavy = (['spent', 'tired'] as const).flatMap((legs) => { const names = who.filter((k) => legsIn(at, k.id) === legs).map((k) => k.name); return names.length ? [toned('bad', legsText(names, legs))] : []; });
     const next = (['spent', 'tired'] as const).flatMap((legs) => { const names = who.filter((k) => legsAfter(at, k.id, 'chariots') === legs && legsIn(at, k.id) !== legs).map((k) => k.name); return names.length ? [el('p', { class: 'kn-soft', text: `This will leave ${names.join(' and ')} ${LEGS_WORDS[legs].toLowerCase()}.` })] : []; });
     warned.replaceChildren(...heavy, ...(going.length === 2 ? crewWarnings(at, crew, { driver: going[0]!, behind: going[1]! }).map((n) => toned('bad', n.text)) : []), ...unfit(at, going).map((k) => toned('bad', BRINGS_WORDS.quinceWarns(k.name))),

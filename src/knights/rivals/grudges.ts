@@ -35,17 +35,23 @@ function settledIn(c: Competition, g: Grudge): boolean | null {
 export const settledAt = (ledger: RivalLedger, c: Competition): { grudge: Grudge; won: boolean }[] =>
   (c.offer.stage ? grudgesAt(ledger, c.offer.stage.id) : []).flatMap((grudge) => { const won = settledIn(c, grudge); return won === null ? [] : [{ grudge, won }]; });
 
+/** Knocked out of a chariot, or in one when somebody wrecked it, is as bad as it gets. A race is full of it, so only one is taken home: what was done to yours, if anything was. */
+function worstCrash(c: Competition): { why: 'cart'; winner: string; loser: string }[] {
+  const all = blowsIn(c).flatMap(({ on, by }) => { const loser = on.people[0]!.id; return by && c.mine.includes(by.who.id) !== c.mine.includes(loser) ? [{ why: 'cart' as const, winner: by.who.id, loser }] : []; });
+  const one = all.find((b) => c.mine.includes(b.loser)) ?? all[all.length - 1];
+  return one ? [one] : [];
+}
+
 /** Whoever goes home from this with a new one: one at a time for each house, and only so many in a season. `over` met today, and that is the end of it. */
 export function swornAt({ grudges = [], sworn = 0 }: Pick<RivalLedger, 'grudges' | 'sworn'>, c: Competition, over: readonly Grudge[]): Grudge[] {
   const { stage } = c.offer, fresh: Grudge[] = [];
   if (!stage || numbersOf(c.offer).teams) return fresh;
   const beaten = [...c.bouts.flatMap((b) => { const why = badly(b); return why ? [{ why, winner: b.winner, loser: b.winner === b.left ? b.right : b.left }] : []; }),
-    // Knocked out of a chariot, or in one when somebody wrecked it, is as bad as it gets.
-    ...blowsIn(c).flatMap(({ on, by }) => (by && by.house !== on.house ? [{ why: 'cart' as const, winner: by.who.id, loser: on.people[0]!.id }] : []))];
+    ...worstCrash(c)];
   for (const { why, winner, loser } of beaten) {
     const mine = c.mine.includes(winner) !== c.mine.includes(loser) ? (c.mine.includes(winner) ? winner : loser) : null;
     const them = mine && c.entrants.find((e) => e.id === (mine === winner ? loser : winner));
-    if ( !them || isPassing(them) || over.some((g) => rivalIn(g) === them.id) || [...grudges, ...fresh].some((g) => g.house === them.house) || sworn + fresh.length >= T.grudge.season) continue;
+    if (!them || isPassing(them) || over.some((g) => rivalIn(g) === them.id) || [...grudges, ...fresh].some((g) => g.house === them.house) || sworn + fresh.length >= T.grudge.season) continue;
     fresh.push({ by: loser, on: winner, house: them.house, ...(loser === mine ? { mine: true as const } : {}), why, from: stage.id, left: T.grudge.stages });
   }
   return fresh;

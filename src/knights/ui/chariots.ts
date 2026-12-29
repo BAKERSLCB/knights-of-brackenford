@@ -7,6 +7,7 @@ import { ORDERS_GIVEN, ORDERS_TEXT, WEAPON_TEXT, type Build, type Ground, type O
 import { chariotStill, type Rig } from '../chariots/screen';
 import { drawnAs, riderIn, type Game, type Rider } from '../game';
 import { lordAt } from '../neighbours';
+import { cartLine, recordOf, type RivalRecord } from '../rivals';
 import { crewIn, nextRace, type Competition, type RaceDone } from '../tourney';
 import { dressed, face } from './faces';
 import { houseNamed } from './houseNames';
@@ -41,6 +42,12 @@ export function toldOf(game: Game, r: RaceDone): readonly [string, string] {
   const name = (at: number): string => lordOf(game, r.carts[r.places[at]!]!.house), wrecks = r.carts.filter((x) => x.out !== null), who = wrecks.map((x) => lordOf(game, x.house)), thrown = r.carts.filter((x) => x.alone && x.out === null).map((x) => lordOf(game, x.house));
   const lost = wrecks.length > 2 ? `${wrecks.length} of the four are firewood` : wrecks.length ? `${who.join(' and ')} went home on foot, carrying a wheel` : thrown.length ? `${thrown[0]} finished one knight short, and hasn’t gone back to look` : 'Nobody was wrecked, and the crowd has asked for its money back';
   return [`${r.label}: ${name(0)} won it, and ${name(1)} came second.`, `${lost}.`];
+}
+
+/** What anybody in this crew remembers about the last time one of you left a chariot, the latest only. */
+export function cartsBetween(game: Game, crew: readonly Rider[]): string[] {
+  const all = crew.map(({ id }) => recordOf(game.rivals, id)).filter((r) => r.cart), when = (r: RivalRecord): number => r.cart!.season * 100 + r.cart!.week;
+  return all.sort((a, b) => when(b) - when(a)).slice(0, 1).map((r) => cartLine(r, game.house.season));
 }
 
 /** What to tell them. `about` says what the chosen one does. */
