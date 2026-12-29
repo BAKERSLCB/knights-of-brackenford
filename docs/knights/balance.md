@@ -486,7 +486,7 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **The castle is the easiest to win and the joust the hardest.** Nothing has been done about either yet.
 - **Rivals get 0.7 better a season, up to 6.** `lift` in `src/knights/tourney/tuning.ts` is the one number to move if titles come too easily.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
-- **Nothing settles a feud** until grudge jousts come back, so they only grow.
+- **Feuds ended nowhere** when this was measured. [Grudges](season.md#grudges-that-travel) settle them now.
 
 ## On the road
 
