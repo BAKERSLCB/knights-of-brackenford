@@ -24,6 +24,13 @@ export function rideForIt(g: Game): Game {
   }
   return g;
 }
+/** What the warning asks of a house that owes wages: let the dearest knight go, down to four. `SEAT_HEEDS=1` plays it. */
+export function heed(g: Game): Game {
+  if (g.seat.step === 'steady' || !g.seat.owing || g.house.owed <= 0 || g.house.turnedOut) return g;
+  const home = atHome(g.house); if (g.house.knights.length <= 4 || !home.length) return g;
+  const done = G.sendAway(g, [...home].sort((a, b) => b.wage - a.wage)[0]!.id);
+  return done.ok ? done.game : g;
+}
 export function career(seed: number, seasons: number, way: Way): Stood {
   const out: Stood = { on: { steady: 0, stretched: 0, shaky: 0, out: 0 }, why: Object.fromEntries(SLIP_IDS.map((s) => [s, 0])) as Record<SlipId, number>, lost: [], won: 0, given: 0, rode: 0, crowns: 0, knights: 0, trail: [`seed ${seed}:`] };
   let last: Game | null = null;
@@ -32,8 +39,8 @@ export function career(seed: number, seasons: number, way: Way): Stood {
       if (last && last.house.season !== g.house.season) { const slips = G.slipsNow(last); if (!last.house.turnedOut) { for (const s of slips) out.why[s]++; if (!out.lost.length) out.trail.push(slips.map((x) => (x === 'owed' ? `owed${last!.seat.owing}` : x)).join('+') || '-'); } }
       if (last && !last.house.turnedOut && g.house.turnedOut) out.lost.push(last.house.season);
       if (g.house.week === 1) out.on[g.house.turnedOut ? 'out' : g.seat.step]++;
-      const next = rideForIt(g);
-      if (next !== g) { out.rode++; if (!next.house.turnedOut) out.won++; }
+      const next = rideForIt(process.env['SEAT_HEEDS'] ? heed(g) : g);
+      if (g.house.turnedOut && next !== g) { out.rode++; if (!next.house.turnedOut) out.won++; }
       if (last?.house.turnedOut && !g.house.turnedOut) out.given++;
       last = next;
       return next;

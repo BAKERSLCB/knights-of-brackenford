@@ -390,7 +390,7 @@ the keep. Any other season clears your name, back to steady.
 | Know how safe they are | `game.seat.step`, and `slipsNow(game)` for what has gone wrong this season |
 | Add something that needs the keep or the land | Say no while `turnedOut` is set. `SEAT_WORDS.no` has the words |
 | Know how many knights there is room for | `bedsIn(house)`, never `HOUSE.most` |
-| Measure it again | `npx vite-node tests/knights/seatBots.ts` |
+| Measure it again | `npx vite-node tests/knights/seatBots.ts`, and `SEAT_HEEDS=1` for houses that act on the warnings |
 
 [How often it happens](balance.md#losing-your-own-house).
 

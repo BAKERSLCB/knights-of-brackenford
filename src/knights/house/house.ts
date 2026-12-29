@@ -168,10 +168,10 @@ export function welcome(h: HouseState, r: Recruit): HouseState {
   return note({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
 }
 
-/** Send a knight on their way, which is how a house that has grown too fast gets its wages down. They must be at home. */
 /** How many knights there is room for. */
 export const bedsIn = (h: Pick<HouseState, 'turnedOut'>): number => (h.turnedOut ? HOUSE.barn : HOUSE.most);
 
+/** Send a knight on their way, which is how a house that has grown too fast gets its wages down. They must be at home. */
 export function letGo(h: HouseState, id: string): Outcome {
   const why = excuse(h, id), k = knightIn(h, id);
   if (why || !k) return no(why ?? WORDS.no.stranger);

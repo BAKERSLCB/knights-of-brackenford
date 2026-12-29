@@ -13,7 +13,7 @@ export const SEAT_WORDS = {
   slip: { owed: 'you owed wages for weeks', last: 'you came last of the eight', land: 'you lost land to a claim', raided: 'raiders got what they came for', risen: 'your own people came to the gate' } satisfies Record<SlipId, string>,
   /** The list on the page: whether each has happened this season. */
   check: {
-    owed: (weeks: number, most: number): string => `Owing wages for ${most} weeks or more. ${weeks ? `${times(weeks, 'week')} so far` : 'None so far'}.`,
+    owed: (weeks: number, most: number): string => `Owing wages for ${most} weeks or more. ${weeks ? `${times(weeks, 'week')} so far. Fewer knights means less to pay` : 'None so far'}.`,
     last: (place: string): string => `Coming last of the eight. You are ${place}.`, land: 'Losing land to a claim.', raided: 'Raiders getting what they came for.', risen: 'Your own people coming to the gate.',
   },
   rule: (bad: number): string => `A bad season has ${bad} of these in it, and one of them is wages or your own people. The rest can be bad luck. Any other season clears your name.`,
