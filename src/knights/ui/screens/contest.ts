@@ -1,6 +1,5 @@
 // src/knights/ui/screens/contest.ts — the competition you are in: where it has got to, your jousts, and the
 // prize-giving. It works everything out from the saved competition, so closing the game anywhere picks up here.
-import { HOUSES } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
@@ -30,6 +29,7 @@ import { tentScreen } from '../tent';
 import { winnings } from '../winnings';
 import { ORDINAL, plural } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 /** Kept from one joust to the next. */
 let speed: Speed = 1;
@@ -203,7 +203,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: textOf(c.offer).title, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
-      right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${HOUSES[tie.right].name}` }).node],
+      right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${houseNamed(tie.right)}` }).node],
     }));
   }
 

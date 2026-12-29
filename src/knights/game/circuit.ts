@@ -1,6 +1,5 @@
 // src/knights/game/circuit.ts — the race to the Grand Tourney in the house game. As each week ends, the
 // competitions nobody here entered are ridden without you, and the whole week goes on the table.
-import { HOUSES } from '../../art/knights/palette';
 import { note, type HouseState, type Line } from '../house';
 import { ordinal } from '../../utils/ordinal';
 import { finishWeek, invite, newCircuit, placings, pointsShort, TOURNEY_TUNING, type Circuit, type Competition } from '../tourney';
@@ -12,6 +11,7 @@ import { prizesWon } from './houses';
 import { afterThem } from './rivalGear';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 const { circuit: T, season: { weeks } } = TOURNEY_TUNING;
 
@@ -39,7 +39,7 @@ function standingNews(before: Game, after: Game): Line[] {
 function champion(c: Competition): Line[] {
   if (c.offer.competition !== 'grand') return [];
   const { id } = placings(c).find((p) => p.place === 1)!, e = c.entrants.find((o) => o.id === id)!;
-  return [news(`${e.name} of ${HOUSES[e.house].name} won the Grand Tourney. You heard the cheering from here.`)];
+  return [news(`${e.name} of ${houseName(game, e.house)} won the Grand Tourney. You heard the cheering from here.`)];
 }
 
 function addUp(game: Game): Game {

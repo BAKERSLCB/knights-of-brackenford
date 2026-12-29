@@ -3,7 +3,7 @@
 //
 // Some of it happens here as a week ends. The rest is asked for where it is used: `helps(game, 'pike')` at the smith's, and so on.
 // Either way it goes through `helps`, so a family in the barn, or one that is Grumbling, brings nothing at all.
-import { HOUSES, type Figure, type HouseId } from '../../art/knights';
+import { type Figure, type HouseId } from '../../art/knights';
 import { isHouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { add, COAT_KIND, isHorse, ready, rollHorse, roomFor, type HorseSelf } from '../armoury';
@@ -24,6 +24,7 @@ import { isOpen } from './opening';
 import { yardOf } from './smith';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 /** Somebody too old to ride, with a cottage of their own. */
 export interface OldHand {
@@ -292,4 +293,4 @@ export const brings: System<Game, 'brings'> = {
 };
 /** Whose name to put over something they did. */
 export const whoDid = (game: Game, who: string): string => (isFamilyId(who) ? FAMILY_WORDS.up(FAMILIES[who].name) : game.brings.old.find((o) => o.id === who)?.name ?? '');
-export const rodeFor = ({ from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(HOUSES[from].name) : W.hand.retired);
+export const rodeFor = ({ from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(houseName(game, from)) : W.hand.retired);

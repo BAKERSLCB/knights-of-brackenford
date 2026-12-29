@@ -2,7 +2,7 @@
 // your champion rides against theirs for it. They can do the same to you, and say so two weeks before. The joust is a competition like
 // any other, and comes back through `claimRidden`. The numbers and words are src/knights/claims/, and who owns what is only ever
 // changed by `movePlot`.
-import { HOUSES, isHouseId, type HouseId } from '../../art/knights/palette';
+import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { CLAIMS as T, CLAIM_WORDS as W, ENDINGS, REASON_IDS, type Against, type ClaimsState, type Ending, type ReasonId } from '../claims';
 import { FAMILIES, FAMILY_WORDS } from '../families';
@@ -19,11 +19,12 @@ import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const set = (game: Game, by: Partial<ClaimsState>): Game => ({ ...game, claims: { ...game.claims, ...by } });
 const news = (game: Game, text: string): Game => ({ ...game, house: note(game.house, { what: 'news', text }) });
-const nameOf = (house: HouseId): string => HOUSES[house].name;
+const nameOf = (house: HouseId): string => houseName(game, house);
 const on = FAMILY_WORDS.on;
 
 /** Whether houses claim land from each other yet. */

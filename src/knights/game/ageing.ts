@@ -11,6 +11,7 @@ import { atLooseEnds } from './brings';
 import { farewell } from './houses';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 export interface AgeingState {
   /** Everybody who has said they will retire, by id, and the turn that ends their last season. */
@@ -77,7 +78,7 @@ function newYear(game: Game, { turn }: Moment): Game {
   const was = new Map(before.map((r) => [r.id, r.overall]));
   for (const r of houses.houses.flatMap((h) => h.riders)) {
     // Somebody who has only just come has had no birthday here.
-    if (was.has(r.id) && asks(r.id, r.age, was.get(r.id)!, r.overall) && met(r)) lines.push({ what: 'news', text: SAY.rivalNotice(r.title, HOUSES[r.house].name) });
+    if (was.has(r.id) && asks(r.id, r.age, was.get(r.id)!, r.overall) && met(r)) lines.push({ what: 'news', text: SAY.rivalNotice(r.title, houseName(game, r.house)) });
   }
   return { ...left, house: note({ ...game.house, knights }, ...lines), houses, ageing: { notices, best } };
 }

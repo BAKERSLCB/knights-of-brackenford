@@ -1,6 +1,5 @@
 // src/knights/ui/rivalFortunes.ts — how each rival house is doing, on the Rivals page: who runs it, whether its riders are better or
 // worse than the others', what it is after, and who has come and gone this season.
-import { HOUSES } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import type { Game, HousePage } from '../game';
@@ -12,6 +11,7 @@ import { NEIGHBOURS } from '../neighbours';
 import type { Rival } from '../tourney';
 import { toned } from './parts';
 import type { RivalPart } from './rivalParts';
+import { houseNamed } from './houseNames';
 
 /** Moves shown for a house: the latest this many, this season's only. */
 const SHOWN = 3;
@@ -41,7 +41,7 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
 /** What there is to say about one rider: that they used to be yours, or that they may be on the move soon. */
 export function riderNote(game: Game, { id, yours, house }: Pick<Rival, 'id' | 'yours' | 'house'>): string | null {
   if (yours) return `Used to ride for you: ${yours.record.won} wins from ${yours.record.ridden} jousts.`;
-  return game.houses.until[id] === game.house.season ? `Their contract with ${HOUSES[house].name} is up this season.` : null;
+  return game.houses.until[id] === game.house.season ? `Their contract with ${houseNamed(house)} is up this season.` : null;
 }
 
 export const fortunes: RivalPart = {

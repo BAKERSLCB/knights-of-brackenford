@@ -1,7 +1,6 @@
 // src/knights/game/undone.ts — what is lost if the week ends now. Next week asks about these first (src/knights/ui/undone.ts).
 // Only what can't be done next week, and only what the player can still do something about: a warning that turns up every
 // week is one nobody reads. What can wait stays on the village's notice.
-import { HOUSES } from '../../art/knights/palette';
 import { FAMILIES, isFamilyId } from '../families';
 import { VILLAGERS } from '../court';
 import { atHome, knightIn, turnOf, weeksIn } from '../house';
@@ -26,6 +25,7 @@ import { onTheRoad } from './road';
 import { placeName } from './stages';
 import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 export interface Undone { /** What is waiting, in a few words. */ what: string; /** What happens to it if the week ends. */ cost: string; /** The screen that sees to it, and what that screen is told. */ screen: string; about?: string }
 
@@ -49,7 +49,7 @@ const W = {
 function competing(game: Game): Undone[] {
   const { competitions: { running, ridden }, stages: { trip } } = game, stop = stageNow(game), land = defence(game);
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
-  if (land && canEnter(game, land)) return [{ what: W.land(HOUSES[land.claim!.house].name), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
+  if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));

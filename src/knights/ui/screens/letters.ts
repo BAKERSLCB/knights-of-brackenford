@@ -12,6 +12,7 @@ import { LETTERS_CSS } from '../lettersStyle';
 import { signed, type Tone } from '../marks';
 import { button, screen, toned } from '../parts';
 import { ensureHouseStyles } from '../style';
+import { houseNamed } from '../houseNames';
 
 /** An answer just given, kept on the table until you leave or the week turns. */
 interface Reply { said: string; then: string; was: Feeling; now: Feeling; turn: number }
@@ -77,7 +78,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     list.replaceChildren(...rows.map(other), ...neighbours.neighbours.map(row));
     list.scrollTop = at;
     page.replaceChildren(
-      el('header', {}, el('h2', { text: who.name }), el('small', { text: `${HOUSES[n.house].name}. ${who.opinion}` })),
+      el('header', {}, el('h2', { text: who.name }), el('small', { text: `${houseNamed(n.house)}. ${who.opinion}` })),
       ...(post ? letter(post) : r?.turn === turnOf(house) ? answered(r) : [el('p', { class: 'kn-soft', text: 'Nothing from them just now. They write when they feel like it, and always after a joust that hurt.' })]));
     page.scrollTop = 0;
   }
