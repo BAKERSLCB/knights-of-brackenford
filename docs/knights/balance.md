@@ -488,27 +488,6 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
 - **Nothing settles a feud** until grudge jousts come back, so they only grow.
 
-## On the road
-
-[The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
-the road does. They let the bridge and the ogre go unless they have a fair chance.
-
-| | Before | With the road, nothing changed | As it is now | Target |
-|---|---|---|---|---|
-| Season titles in season ten | 31% | 8% | **27%** | About 30% |
-| First places in season ten | 19% | 12% | **17%** | 15% to 20% |
-| Usual place in season ten | 2.9 | 5.3 | 3.2 | |
-| Rides on Tired legs in season ten | 20% | 33% | 31% | |
-| Weeks owing wages | 2.3% | 0.0% | 1.7% | Few |
-
-The first column is 32 houses and the second is 12, so read the second as "far too hard" and no closer.
-
-- **What was wrong first was the bots' party,** which the game suggests to you as well. It took the fewest people an event allows, so walls were stormed three
-  against five. Now it takes full sides, and castles went from 10% of firsts back to 22%.
-- **Then two numbers.** A day's road tires 4 and a long one 8 (they were 5 and 10), and rivals get 0.5 better a season, up to 4 (it was 0.7, up to 6).
-- **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
-- **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
-
 ## In camp
 
 [The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
@@ -547,6 +526,49 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **Going after other people's riders costs you your own.** A house that does it every time ends with loyalty at 49, and owes wages one week in ten.
 - **A deal is struck on 5% of evenings.** The bots only sell somebody outside their best seven, or when they can't pay. Selling out of the best five made them worse.
 - **Titles are below the target in both columns.** They were 27% before land could be claimed. That is for the balance of the whole season, and not for the tent.
+
+## On the road
+
+[The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
+the road does. They let the bridge and the ogre go unless they have a fair chance.
+
+| | Before | With the road, nothing changed | As it is now | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 31% | 8% | **27%** | About 30% |
+| First places in season ten | 19% | 12% | **17%** | 15% to 20% |
+| Usual place in season ten | 2.9 | 5.3 | 3.2 | |
+| Rides on Tired legs in season ten | 20% | 33% | 31% | |
+| Weeks owing wages | 2.3% | 0.0% | 1.7% | Few |
+
+The first column is 32 houses and the second is 12, so read the second as "far too hard" and no closer.
+
+- **What was wrong first was the bots' party,** which the game suggests to you as well. It took the fewest people an event allows, so walls were stormed three
+  against five. Now it takes full sides, and castles went from 10% of firsts back to 22%.
+- **Then two numbers.** A day's road tires 4 and a long one 8 (they were 5 and 10), and rivals get 0.5 better a season, up to 4 (it was 0.7, up to 6).
+- **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
+- **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
+
+## After raids and uprisings
+
+[Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
+
+| | Before | After |
+|---|---|---|
+| Season titles in season ten | 27% | 29% |
+| First places in season ten | 21% | 22% |
+| Rooms built | 2.1 | 2.1 |
+| Weeks owing wages | 1.7% | 2.2% |
+
+These differences are within luck, so nothing else was changed. What each kind of player meets in ten seasons, over 8 houses each:
+
+| Plays | Raids | Seen off | Lost | Hidden from | Uprisings |
+|---|---|---|---|---|---|
+| Sensibly | 6.9 | 5.6 | 1.1 | 0.1 | 0 |
+| Heavy dues, but kind at court | 6.9 | 4.1 | 1.1 | 1.6 | 0 |
+| Ignores their families | 6.9 | 3.6 | 3.3 | 0 | 0.4 |
+| Heavy dues, ignores them and lets them go hungry | 6.9 | 4.4 | 2.5 | 0 | 4.6 |
+
+**No uprising or raid came without its warning** in any of them.
 
 ## Claims on land
 

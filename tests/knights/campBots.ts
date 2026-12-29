@@ -5,8 +5,8 @@ import { thingIn } from '../../src/knights/armoury';
 import { overallOf, wageBill } from '../../src/knights/house';
 import { numbersOf, suitability } from '../../src/knights/tourney';
 
-/** `reads` does whatever is worth most, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one. */
-export type CampPlan = 'reads' | 'early' | 'trades' | 'tempts';
+/** `reads` does whatever is worth most, `keeps` the same but never sells anybody, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one. */
+export type CampPlan = 'reads' | 'keeps' | 'early' | 'trades' | 'tempts';
 type Idea = { id: G.Row['id']; with?: G.EveningWith; worth: number };
 /** What a sore head costs, on whoever can best spare the legs. */
 const SORE = CAMP.sore.chance * CAMP.sore.tires * 0.05;
@@ -53,7 +53,7 @@ function anyDeal(game: G.Game): Idea[] {
 const anyTempt = (game: G.Game): Idea[] => { const { tempt } = G.dealsTonight(game), deal = tempt && { what: 'tempt' as const, id: tempt.id }; return deal && !G.whyNotDeal(game, deal) ? [{ id: 'deal', with: { deal }, worth: 9 }] : []; };
 export function evening(game: G.Game, plan: CampPlan): G.Game {
   if (!G.campOpen(game)) return game;
-  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : undefined) ?? ideas(game)[0]!, done = G.spendEvening(game, best.id, best.with);
+  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : undefined) ?? ideas(game).find((i) => plan !== 'keeps' || i.id !== 'deal' || i.with?.deal?.what === 'buy' || i.with?.deal?.what === 'tempt')!, done = G.spendEvening(game, best.id, best.with);
   if (!done.ok) throw new Error(`${best.id}: ${done.message}`);
   return done.game;
 }
