@@ -23,7 +23,7 @@ export function ideas(game: G.Game): Idea[] {
   // The best rider in the field, if it is close enough for a hedge to settle it.
   const joust = G.stageNow(game)!.events[G.stageNow(game)!.events.length - 1]!, numbers = numbersOf(joust), mine = Math.max(0, ...here.map((k) => G.ratedFor(game, joust, k)));
   const best = G.housesFor(game, 'watch').flatMap((house) => G.toWatch(game, house).filter((w) => w.event.id === joust.id).map(({ rider }) => ({ house, rated: suitability(numbers, rider) }))).sort((a, b) => b.rated - a.rated)[0];
-  if (best) add('watch', Math.abs(best.rated - mine) <= 8 ? 1.9 : 0.9, { house: best.house, event: joust.id });
+  if (best) add('watch', Math.abs(best.rated - mine) <= 8 ? 2.1 : 1, { house: best.house, event: joust.id });
   if (own[0]) add('own', own[0].other ? 2.4 : 0.8, { who: own[0].id, other: own[0].other });
   const { trip } = game.stages, tired = here.reduce((n, k) => n + Math.min(CAMP.horses, thingIn(game.armoury, game.armoury.wearing[k.id]?.horse)?.horse?.tired ?? 0), 0);
   add('horses', tired / 20 + (trip?.cargo.includes('joust') && !trip.cargo.includes('horse') ? 0.8 : 0));
@@ -36,7 +36,7 @@ export function lowIdeas(game: G.Game): Idea[] {
   const table = G.seasonTable(game), at = table.findIndex((r) => r.house === game.house.colours), near = new Map(table.map((r, i) => [r.house, i < at ? 1 / (at - i) : i === at + 1 ? 0.8 : 0.2])), feel = (h: string): number => game.neighbours.neighbours.find((n) => n.house === h)?.feeling ?? 0;
   return G.tricksNow(game).flatMap((trick) => {
     const who = [...G.inCamp(game)].map((k) => ({ k, o: G.oddsFor(game, trick, k) })).sort((a, b) => b.o.works - b.o.caught - (a.o.works - a.o.caught) || (enjoysIt(b.k) ? 1 : 0) - (enjoysIt(a.k) ? 1 : 0))[0];
-    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2.6 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.4) })) : [];
+    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 1.9 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.3) })) : [];
   }).sort((a, b) => b.worth - a.worth);
 }
 /** What each deal is worth to a house that looks at its squad and its purse: somebody better than the fourth best it has, or crowns for somebody it can spare. */
@@ -50,7 +50,7 @@ export function dealIdeas(game: G.Game): Idea[] {
   if (sell && !G.brokenBySale(game, sell.id)) {
     // Only somebody who is hardly ever picked. A good knight is worth more in the saddle than anybody pays, and even a poor one gives the others a rest.
     const spare = rated.length > 7 && overallOf(sell.knight) < (rated[6] ?? 0), broke = weeks < 1.5 && rated.length > 4;
-    if (spare || broke) add({ what: broke ? 'sell' : 'more', id: sell.id }, broke ? 2.6 : 1.7);
+    if (spare || broke) add({ what: broke ? 'sell' : 'more', id: sell.id }, broke ? 2.6 : 1.9);
   }
   return out.sort((a, b) => b.worth - a.worth);
 }
