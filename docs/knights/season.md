@@ -143,7 +143,9 @@ starts in the second season.
 - In the game: `src/knights/game/cup.ts`, where `isKnown(game, id)` says who has won two. Who turns up: `cupDraw` in `stage.ts`. Its row: `CUP_NUMBERS`.
   Numbers: `TOUR.cup`, `STAGES.cup`. Tests: `cup.test.ts`. A season already on the calendar when a save opens has none. The next one does.
 
-@@BOTS@@
+Measured with the cup off and on, over ten seasons: houses run sensibly win 5.5% and 5.1% of titles (96 houses), and houses that raise beginners 8.2%
+and 7.8% (192 houses). Both are inside the noise.
+
 ## Going, or not
 
 | Choice | What it means |
