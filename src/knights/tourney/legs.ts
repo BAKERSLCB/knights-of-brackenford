@@ -30,8 +30,8 @@ export function onTheirLegs<E extends Entrant>(e: E): E {
 /** What a day at this sport takes out of a rider. */
 export const tiringOf = (sport: SportId = 'joust'): number => (T.hard.includes(sport) ? T.ride : T.odd);
 export const tireBy = (tiredness = 0, by: number): number => Math.min(T.most, tiredness + by);
-/** After one week at home. */
-export const restedBy = (tiredness = 0, age = 0): number => Math.max(0, tiredness - (age > T.older.than ? T.older.rest : T.rest));
+/** After one week at home, or somewhere that gives back this much less. */
+export const restedBy = (tiredness = 0, age = 0, less = 0): number => Math.max(0, tiredness - (age > T.older.than ? T.older.rest : T.rest) + (tiredness ? less : 0));
 
 /** Everybody who really rode in a finished competition is more tired for it. Whoever was still in the queue for the bridge is not. */
 export function tireFrom(all: Weariness, c: Competition): Weariness {

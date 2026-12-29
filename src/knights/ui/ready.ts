@@ -4,7 +4,8 @@ import { dressed as livery, figureFrame, gearArt, type Figure, type HouseId } fr
 import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { kitWords } from '../armoury';
-import { asDressed, choicesFor, dressPlaces, getReady, gotSince, horseWarnings, lastSeen, putOn, SCREENS, tipFor, unready, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
+import { CAMP_WORDS } from '../camp';
+import { asDressed, certainPieces, choicesFor, dressPlaces, getReady, gotSince, habitSeen, horseWarnings, lastSeen, putOn, SCREENS, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
@@ -90,10 +91,12 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   function expected(r: Rider): HTMLElement {
     const tip = tipFor(game, offer);
     if (tip?.id === r.id) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(tip.kit)}.` }), toned('good', `${BRINGS_WORDS.finchOf(r.name)}.`), ...(tip.habit ? [el('small', { text: tip.habit })] : [])));
+    const watched = watchedKit(game, r.id);
+    if (watched) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(watched)}.` }), toned('good', `${CAMP_WORDS.watched}.`), el('small', { text: habitSeen(game, r.id) })));
     const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
-    return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
+    return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...certainPieces(game, r.id).map((piece) => toned('good', CAMP_WORDS.sure(piece))), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
-  const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...others.map(expected)));
+  const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
 
   const squire = button('Get them ready', () => {
     // From what they usually wear, not from whatever has been tried on since.

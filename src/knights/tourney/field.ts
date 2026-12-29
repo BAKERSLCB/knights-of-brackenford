@@ -11,7 +11,7 @@ import { numbersOf } from './offer';
 import { dealStyles, type StyleId } from '../rivals/styles';
 import { rating, suitability } from './sports';
 import { TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
-import type { Entrant, Offer } from './types';
+import type { CargoId, Entrant, Offer } from './types';
 import type { HouseKnight } from '../house/types';
 import type { Look } from '../../art/knights/roster';
 import type { Kit } from '../../match/joust';
@@ -44,7 +44,7 @@ export interface Rival extends Omit<Recruit, 'look'> {
   /** What they are riding with this week. */
   kit?: Kit;
 }
-export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ style: StyleId; riders: readonly Rival[] }
+export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ style: StyleId; riders: readonly Rival[]; /** What is on their wagon at this stage, if it matters. They stay out of anything they brought no kit for. See src/knights/camp/. */ brought?: readonly CargoId[] }
 
 /** How much better than they were born everybody in a rival house is by this season. */
 export const liftBy = (season: number): number => Math.min(T.rivals.lift.most, Math.round(T.rivals.lift.each * Math.max(0, season - 1)));

@@ -82,17 +82,22 @@ const SPIED_ON = 'tent-spy';
 const spiedOn = (spy: string): Effect => ({
   id: SPIED_ON, name: 'Spied on', when: { pass: 'first' }, line: `${spy.charAt(0).toUpperCase()}${spy.slice(1)} knew what {name} was up to.`, rules: [{ kind: 'tell', honest: T.spy.honest }],
 });
-export const lasting = (id: string): boolean => ![CALMED.id, RESTED.id, SPIED_ON].includes(id);
+/** What a night behind a hedge is worth. */
+const WATCHED: Effect = { id: 'camp-watched', name: 'Watched', line: '{name} did that last night, too.', rules: [{ kind: 'watched', more: T.watched.more }] };
+export const lasting = (id: string): boolean => ![CALMED.id, RESTED.id, SPIED_ON, WATCHED.id].includes(id);
 
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
   const asked = c.tent && (c.tent.knight === p.left || c.tent.knight === p.right) ? c.tent : null, mine = asked?.knight === rider.id;
-  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear, smithless(c, rider.id)), { cracks, spurs } = putRight(wear, job);
+  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear, smithless(c, rider.id)), { cracks: worn, spurs } = putRight(wear, job);
+  // A loose girth is found the first time they sit on it.
+  const cracks = worn + (c.loosened?.includes(rider.id) && !c.bouts.some((b) => b.left === rider.id || b.right === rider.id) ? 1 : 0);
   const effects = [...(rider.effects ?? [])];
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);
   // First, so that it beats anything else the rival has that changes their tell.
   if (asked?.job === 'spy' && !mine) effects.unshift(spiedOn(spyFor({ id: asked.knight })));
+  if ((c.watched === rider.id || c.scouted === rider.id) && (c.mine.includes(p.left) || c.mine.includes(p.right))) effects.push(WATCHED);
   const start = { ...rider.start, ...(cracks ? { cracks } : {}), ...(spurs ? { spurs } : {}) };
   return { ...rider, ...(effects.length ? { effects } : {}), ...(Object.keys(start).length ? { start } : {}) };
 }

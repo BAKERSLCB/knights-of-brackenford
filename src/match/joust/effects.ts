@@ -29,6 +29,8 @@ export type Rule =
   | { kind: 'gap'; share: number }
   /** How often their tell is true, whatever their nerve. */
   | { kind: 'tell'; honest: number }
+  /** Somebody has watched them practise: how much more often their tell is true, on top of the rest. */
+  | { kind: 'watched'; more: number }
   /** Nobody can see them properly: their tell points anywhere, and says nothing about what they will do. */
   | { kind: 'guess' }
   /**

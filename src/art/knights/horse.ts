@@ -101,7 +101,11 @@ export function seatAt(state: State, frame: number, pawing = false): Seat {
   return { hip, foot, lean: s.pitch * 0.35 };
 }
 
-export interface Barding { colours: Livery; emblem: Emblem; saddle?: SaddleKind; made?: Made }
+export interface Barding {
+  colours: Livery; emblem: Emblem; saddle?: SaddleKind; made?: Made;
+  /** Pulling a chariot: a collar and straps in the house's colours, and the coat left to be seen. */
+  harness?: true;
+}
 
 /**
  * Draw a horse. `barding` dresses it for the lists in the house's colours: caparison, neck cloth,
@@ -141,8 +145,8 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
     b.stamp();
   });
 
-  const cloth = barding?.colours.cloth, trim = barding?.colours.trim, w = s.sway;
-  if (barding && cloth && trim) {
+  const cloth = barding?.colours.cloth, trim = barding?.colours.trim, w = s.sway, draped = !barding?.harness;
+  if (barding && cloth && trim && draped) {
     body(() => {
       // Caparison: hindquarters, then chest, hems scalloped and drifting.
       const fold = (x: number): 0 | 1 | 2 | 3 | 4 => ([3, 2, 2, 1] as const)[((Math.floor(x / 4) % 4) + 4) % 4];
@@ -161,6 +165,13 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
     });
   }
   body(() => {
+    if (barding && cloth && trim && !draped) {
+      // Breeching, girth and back pad, then the collar the whole cart hangs from.
+      b.limb(cloth, [-24, -26], [12, -27], 1.7); b.stamp(); b.line(trim[3], -22, -27, 10, -28); b.stamp(null);
+      b.limb(cloth, [-3, -35], [-1, -17], 2); b.limb(cloth, [-7, -36.5], [3, -36], 2.8); b.stamp();
+      b.limb(cloth, [12, -38], [21, -20], 3.2); b.stamp(); b.line(trim[3], 12, -39, 21, -21); b.stamp(null);
+      return;
+    }
     // Girth and saddle.
     b.poly(LEATHER, (x) => (x < 0 ? 2 : 1), -2, -34, 2.5, -34, 2, -16.5, -1.5, -16.5); b.stamp();
     b.limb(LEATHER, [-9, -37], [6, -36.4], 2.6, 2.4); b.limb(LEATHER, [-10, -37], [-11, -41], 2, 1.6); b.limb(LEATHER, [7, -37], [8, -40.5], 1.8, 1.4);
@@ -172,9 +183,9 @@ export function drawHorse(b: Brush, coat: Coat, state: State, frame: number, bar
 
   // Neck and head carry their own nod on top of the body's pitch.
   body(() => b.at(16, -30, s.nod - s.pitch * 0.35, () => {
-    const neck = cloth ?? hide;
+    const neck = (draped ? cloth : undefined) ?? hide;
     b.limb(neck, [-1, 0], [8, -15], 8.6, 6.2); b.stamp();
-    if (trim && cloth) {
+    if (trim && cloth && draped) {
       b.line(cloth[1], 0, 4, 5, -4, 9, -10); b.line(trim[2], 7, 4, 12, -5, 14, -11); b.stamp(null);
     }
     // Mane down the back of the neck.

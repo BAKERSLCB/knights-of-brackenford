@@ -2,6 +2,7 @@
 export { questDef, rewardFor, type QuestDef } from './catalogue';
 export { isQuest, KIND_NAMES, QUEST_IDS, QUESTS, SOURCE_NAMES, type QuestId, type QuestText } from './content';
 export * from './odds';
+export { COUNTRY, HOST_QUESTS, isFarOff, type HostQuestId } from './hosts';
 export { LETTER, type Letter } from './letters';
 export * from './quests';
 export * from './road';

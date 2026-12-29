@@ -7,3 +7,4 @@ export { BRINGS, BRINGS_WORDS, DOES, TROUBLE } from './brings';
 export { FAMILIES_TUNING } from './tuning';
 export type { FamiliesState, Family, GoneWhy, Leaver, Settler, Soul, Trade } from './types';
 export { FAMILY_WORDS } from './words';
+export { GROWING, GROWING_WORDS, type SoulId, type SoulsState } from './growing';

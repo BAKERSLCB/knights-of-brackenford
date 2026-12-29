@@ -5,6 +5,8 @@ import { HOSTING } from '../hosting';
 import { hire, turnOf, wageBill, type HouseState } from '../house';
 import { better, nextWeek as boardNextWeek, openBoard, type HiringBoard, type Known, type Recruit } from '../people';
 import { diceFor } from '../quests/dice';
+import { ONWARD_WORDS } from '../stages';
+import { camped } from './onward';
 import { isOpen } from './opening';
 import { wentWell } from './shows';
 import { oathsStep } from './oaths';
@@ -21,6 +23,7 @@ const known = (h: HouseState): readonly Known[] => [...h.knights, ...h.waiting];
 export function takeOn(game: Game, recruitId: string, seasons: Length = CONTRACTS.usual): { ok: true; game: Game } | { ok: false; message: string } {
   const c = game.hiring.candidates.find((o) => o.recruit.id === recruitId);
   if (!c) return { ok: false, message: 'They have already moved on.' };
+  if (camped(game)) return { ok: false, message: ONWARD_WORDS.shut.why('Hiring') };
   const done = hire(game.house, { ...c.recruit, fee: feeFor(c.recruit.fee, seasons) }, seasons);
   return done.ok ? { ok: true, game: tookPlace(game, { ...game, house: done.house, hiring: { ...game.hiring, candidates: game.hiring.candidates.filter((o) => o !== c) } }, c.recruit) } : done;
 }
@@ -48,9 +51,13 @@ export const hiring: System<Game, 'hiring'> = {
   fresh: (house) => openBoard(Math.floor(diceFor(house.seed, turnOf(house), 'hiring').next() * 4294967296), known(house), turnOf(house)),
   check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.week) && Number.isFinite(v.dice), 'no week or dice'], [Array.isArray(v.candidates) && v.candidates.every(isCandidate), 'somebody on the board is missing something']) : 'not an object'),
   // A good show brings better strangers to the gate, on the first morning of the season after it.
-  morning: (game) => { const board = boardNextWeek(game.hiring, known(game.house)); return { ...game, hiring: game.house.week === 1 && wentWell(game) ? better(board, HOSTING.after.strangers, known(game.house)) : board }; },
+  // With the house away, whoever came looking for work waits by the gate for another week.
+  morning: (game) => {
+    const waiting = camped(game) ? { ...game.hiring, candidates: game.hiring.candidates.map((c) => ({ ...c, weeksLeft: c.weeksLeft + 1 })) } : game.hiring, board = boardNextWeek(waiting, known(game.house));
+    return { ...game, hiring: game.house.week === 1 && wentWell(game) ? better(board, HOSTING.after.strangers, known(game.house)) : board };
+  },
   steps: [promisesStep, oathsStep],
   // The barracks can be pulled down, so Your knights has a button to it as well.
-  screens: [{ id: 'hiring', label: 'Hire a knight', at: 'barracks', when: (game) => isOpen(game, 'hiring'), hello: 'hiring',
-    notice: (game) => (isOpen(game, 'hiring') && !hasSaid(game, 'hiring') ? 'Knights for hire' : isOpen(game, 'oaths') && !hasSaid(game, 'oaths') ? 'Knights with small print' : null), load: () => import('../ui/screens/hiring') }],
+  screens: [{ id: 'hiring', label: 'Hire a knight', at: 'barracks', when: (game) => isOpen(game, 'hiring') && !camped(game), hello: 'hiring',
+    notice: (game) => (camped(game) ? null : isOpen(game, 'hiring') && !hasSaid(game, 'hiring') ? 'Knights for hire' : isOpen(game, 'oaths') && !hasSaid(game, 'oaths') ? 'Knights with small print' : null), load: () => import('../ui/screens/hiring') }],
 };
