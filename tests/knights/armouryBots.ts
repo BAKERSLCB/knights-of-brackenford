@@ -32,8 +32,8 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
   const did = (done: ReturnType<typeof G.mendThing>): boolean => { if (done.ok) game = done.game; return done.ok; };
   for (const t of game.armoury.things) if (t.mend) did(G.mendThing(game, t.id));
   const spare = (): number => game.house.crowns - keep * wageBill(game.house) - (saving?.(game) ?? 0);
-  // A cart by the second season, when there is somewhere to race it, then something for whoever stands behind, then something to bolt on.
-  if (G.racesOn() && game.house.season > 1) for (const [slot, kind] of RACES) {
+  // A cart from the third season, once there is a field to hold a stage on, then something for whoever stands behind, then something to bolt on.
+  if (G.racesOn() && game.house.season > 2) for (const [slot, kind] of RACES) {
     if (game.armoury.things.some((t) => t.slot === slot)) continue;
     const next = G.buyThing(game, slot, kind), was = game;
     if (next.ok) { game = next.game; if (spare() + (slot === 'cart' ? EARNS : 0) * wageBill(game.house) < 0) game = was; }
