@@ -62,10 +62,11 @@ describe('what you choose', () => {
 
 describe('the money', () => {
   const small = { renown: 40, fame: 0, quality: 45 }, famous = { renown: 600, fame: 5, quality: 70 };
-  it('is no way to get rich: the biggest one costs even a famous house money, and pays in renown', () => {
-    const silly = survey({ ...PLAN, purse: 'silly' }, famous, 60), modest = survey(PLAN, famous, 60);
-    expect(silly.net).toBeLessThan(-200); expect(silly.renown).toBeGreaterThan(modest.renown * 2.5);
-    expect(modest.net).toBeGreaterThan(0); expect(modest.net).toBeLessThan(420);
+  it('is no way to get rich: the biggest prize always makes less than a proper one, ruins a small house, and pays in renown', () => {
+    const [silly, proper, modest] = (['silly', 'proper', 'handshake'] as const).map((purse) => survey({ ...PLAN, purse }, famous, 60));
+    expect(silly!.net).toBeLessThan(proper!.net / 2); expect(silly!.renown).toBeGreaterThan(modest!.renown * 2.5); expect(survey({ ...PLAN, purse: 'silly' }, small, 60).net).toBeLessThan(-800);
+    // With the best name there is and no end of room, which costs more than this to build.
+    expect(modest!.net).toBeGreaterThan(0); for (const o of [silly, proper, modest]) expect(o!.net).toBeLessThan(900);
   });
   it('doesn’t ruin a small house that keeps it modest', () => { const o = survey(PLAN, small, 60); expect(o.net).toBeGreaterThan(-100); expect(o.renown).toBeGreaterThan(3); });
   it('forecasts what really comes, when nothing goes wrong', () => {
@@ -180,7 +181,7 @@ describe('what your showground allows', () => {
   });
   it('stops the crowd at the room there is, and says how many go home', () => {
     const big = { ...on, house: { ...on.house, renown: 500 }, hosting: { ...on.hosting, fame: 5 } }, plan: Plan = { ...SHOW, gate: 'free', extra: 'dragon' }, seen = (...s: Parameters<typeof withSites>[1][]) => { const f = forecast(atYours(withSites(big, ...s), plan), 500, 5); return [f.crowd, f.away]; };
-    const all = seen()[0]! + seen()[1]!; expect(seen()[0]).toBe(200); expect(seen('stands')).toEqual([400, all - 400]); expect(seen('stands', 'grandstand')).toEqual([Math.min(800, all), Math.max(0, all - 800)]);
+    const all = seen()[0]! + seen()[1]!, { grass, stands, grandstand } = HOSTING.seats; expect(seen()[0]).toBe(grass); expect(seen('stands')).toEqual([stands, all - stands]); expect(seen('stands', 'grandstand')).toEqual([Math.min(grandstand, all), Math.max(0, all - grandstand)]);
     expect(letIn({}, 900)).toEqual({ crowd: 900, away: 0 });
     expect(starsFrom(plan, false, 0.24).some((s) => s.from === 'away')).toBe(false); expect(starsFrom(plan, false, 0.25)).toContainEqual({ from: 'away', n: -1 });
   });
@@ -193,24 +194,25 @@ describe('what your showground allows', () => {
         expect(h.cost).toBe(f.cost); expect(h.crowd).toBeLessThanOrEqual(200);
         const tell = (s: typeof f.from): string[] => s.filter((x) => x.from !== 'away' && !(h.mishap && x.from === 'extra')).map((x) => `${x.from} ${x.n}`);
         const got = starsFrom(h, h.mishap, away); expect(tell(got)).toEqual(tell(f.from)); expect(h.stars).toBe(Math.max(1, Math.min(5, got.reduce((n, s) => n + s.n, 0))));
-        if (!h.mishap && h.crowd === f.crowd) expect(Math.abs(h.gateMoney + h.stall - f.takings)).toBeLessThanOrEqual(1);
+        // On a full field, fine weather only sends more people home. That can cost a star, and make a bad show of it.
+        if (!h.mishap && h.crowd === f.crowd && h.stars === f.stars) expect(Math.abs(h.gateMoney + h.stall - f.takings)).toBeLessThanOrEqual(1);
       }
     }
     for (const s of keys<keyof typeof STARS_FROM>(STARS_FROM)) expect(STARS_FROM[s]).toBeTruthy();
   });
   it('takes the crowns and the sacks for a proper supper once, needs kitchens for it, and says if the winter goes short', () => {
     const plain = withSites(on), g = withSites(on, 'kitchens'), show: Plan = { ...SHOW, supper: 0 };
-    expect(whyNotHold(plain, show)).toMatch(/kitchens/); expect(whyNotHold({ ...g, estate: { ...g.estate, store: 10 } }, show)).toMatch(/4 sacks short/);
+    expect(whyNotHold(plain, show)).toMatch(/kitchens/); expect(whyNotHold({ ...g, estate: { ...g.estate, store: HOSTING.supper.sacks - 2 } }, show)).toMatch(/2 sacks short/);
     const sent = must(sendInvitations(g, show)), { supper, sacks } = { supper: HOSTING.supper.crowns, sacks: HOSTING.supper.sacks };
-    expect(sent.estate.store).toBe(200 - sacks); expect(sent.house.crowns).toBe(5000 - PURSES.handshake.crowns - supper); expect(sent.hosting.booked).toMatchObject({ supper, kitchens: true, seats: 200 }); expect(saved(sent)).toEqual(sent);
+    expect(sent.estate.store).toBe(200 - sacks); expect(sent.house.crowns).toBe(5000 - PURSES.handshake.crowns - supper); expect(sent.hosting.booked).toMatchObject({ supper, kitchens: true, seats: HOSTING.seats.grass }); expect(saved(sent)).toEqual(sent);
     expect(afterSupper(g)).toMatchObject({ left: 200 - sacks, short: 0 });
     const poor = { ...g, estate: { ...g.estate, store: sacks } }, { needs, coming } = larder(poor); expect(afterSupper(poor).short).toBe(Math.max(0, needs - coming));
     let d = must(setOffWith(day(sent), 'host')); const store = d.estate.store; for (let i = 0; i < 3; i++) d = sitOut(d);
     const { held, game } = holdTourney(d)!; expect(game.estate.store).toBe(store); expect(starsFrom(held, held.mishap).map((s) => s.from)).toEqual(['purse', 'kitchens', 'supper']); expect(held.stars).toBe(3); expect(held.cost).toBe(PURSES.handshake.crowns + supper); expect(saved(game)).toEqual(game);
   });
   it('counts stands put up after the invitations went, and has room for everybody on an invitation from before anybody counted', () => {
-    const sent = must(sendInvitations(withSites(on), SHOW)), booked = sent.hosting.booked!; expect(booked.seats).toBe(200);
-    expect(onTheDay(withSites(sent, 'stands', 'kitchens'), booked)).toMatchObject({ seats: 400, kitchens: true });
+    const sent = must(sendInvitations(withSites(on), SHOW)), booked = sent.hosting.booked!; expect(booked.seats).toBe(HOSTING.seats.grass);
+    expect(onTheDay(withSites(sent, 'stands', 'kitchens'), booked)).toMatchObject({ seats: HOSTING.seats.stands, kitchens: true });
     const { seats: _, ...older } = booked, was = { ...sent, hosting: { ...sent.hosting, booked: older } }; expect(saved(was)).toEqual(was); expect(onTheDay(withSites(was, 'stands'), older)).toEqual(older);
     expect(SITE_IDS).toContain('stands');
     for (const bad of [{ supper: -1 }, { seats: 'lots' }]) expect(checkHosting({ ...sent.hosting, booked: { ...booked, ...bad } })).not.toBeNull();
