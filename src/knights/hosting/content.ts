@@ -69,7 +69,7 @@ export const SUPPER_TEXT = {
 export type SupperId = keyof typeof SUPPER_TEXT;
 
 /** Where the day's stars come from, for the list. */
-export const STARS_FROM = { purse: 'The prize', gate: 'The price of getting in', extra: 'Something to look at', kitchens: 'Stables and kitchens', supper: 'A proper supper', away: 'Too many turned away' } as const;
+export const STARS_FROM = { purse: 'The prize', gate: 'The price of getting in', extra: 'Something to look at', kitchens: 'Stables and kitchens', supper: 'A proper supper', away: 'Too many turned away', caught: 'Caught tilting it' } as const;
 export type StarFrom = keyof typeof STARS_FROM;
 
 /** Twists a host could be behind, for jousts. What each does is in src/knights/tourney/twists.ts. Nobody can order fog. */
@@ -94,6 +94,7 @@ export const WORDS = {
     poor: 'You are {n} crowns short.',
     event: 'You can’t hold one of those here.',
     sites: 'Your showground needs {what} by then.', site: 'You have nowhere to hold that.', kitchens: 'A proper supper needs stables and kitchens.', sacks: 'You are {n} sacks short for the supper.',
+    watched: 'The herald is coming to watch, so it has to be all fair.',
     famous: 'A purse that size needs a tourney people have heard of.',
   },
   /** What a show leads to, before and after. */
@@ -103,6 +104,16 @@ export const WORDS = {
     wentWell: 'A good show. Next season you choose your week, better strangers will come looking for work, and every house likes you a little more.',
     wentBadly: '{who} like you less for it, a quarter of the gate went back, and so did 10 renown.', once: 'One more like that and somebody else has your stage for a season.', twice: 'That is two running. Somebody else has your stage next season.',
     good_: 'A good show. All seven houses went home happy.', bad_: 'A bad show. {who} have said so.', moved: 'There was nowhere to hold your stage, so {place} has it this season.', back: 'Your invitations, handed back',
+  },
+  /** Helping your own along. */
+  tilt: {
+    title: 'And a little help for your own?', fair: 'All fair', fairly: 'May the best rider win, even if it is one of theirs.',
+    manners: 'A host is expected to help their own a little. Nobody will say anything.',
+    seen: 'There is a {n}% chance that somebody notices. That would cost two stars, 12 renown and the good opinion of all seven houses, and none of them would ever forget it.',
+    watched: 'After what happened last time, the herald is coming to watch. It has to be all fair.',
+    caught: 'Somebody noticed. It was not a close thing.', cost: 'All seven houses like you less for it, and they won’t forget. The herald is coming to watch your next one.',
+    news: 'You were caught tilting {title} your way. All seven houses have written to say so.', away: 'You got away with it.',
+    crier: '{title} was tilted in favour of the host',
   },
   week: {
     title: 'Choose your week', intro: 'Last season’s show was a good one, so you may choose. Everybody else fits in round you.', take: 'Take week {n}', leave: 'Any week will do', drawn: 'It is down for week {n}.',

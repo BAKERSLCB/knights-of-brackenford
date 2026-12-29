@@ -69,6 +69,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `foeGone` | The same, and they couldn't stand them | 3 or 1 |
 | `landTaken` (scar) | You [claimed](land.md#claims) a plot from this house, in `to`, and won it. `about` is the plot | −3 |
 | `landLost` (scar) | They claimed one of yours and won it, or you gave in | −3 |
+| `scandal` (scar) | You were [caught tilting](hosting.md#tilting-it-your-way) your own stage. One for each house, in `to` | −2 |
 | `newLord` | A family came with land you won. You beat the lord they had | −3 |
 | `sold` (scar) | You sold them to a neighbour who wrote | −3 |
 

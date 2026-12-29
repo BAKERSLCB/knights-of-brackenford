@@ -114,6 +114,9 @@ export const TOUR = {
   lame: 0.12,
 } as const;
 
+/** What a host's own thumb on the scales weighs. See tilt.ts. `wet` is how much easier to hit it makes whoever sets off from the wrong end. */
+export const TILT_NUMBERS = { wet: 0.06 } as const;
+
 /** What the ground does to a joust (ground.ts). A horse on the right ground should be worth 2 to 4 wins in a hundred, and never more than 6. */
 export const GROUND_NUMBERS = {
   /** On fast ground: this much harder to hit a fast horse. Raise it and they win more there. */

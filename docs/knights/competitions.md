@@ -277,6 +277,7 @@ the day and the tent between rounds later. The joust never asks where an effect 
 | `edge` | What out-calling the rival, or being out-called, is worth |
 | `tire` | How fast spurring tires the horse |
 | `dodge` | How much harder they are to hit, in the same units as a fast horse |
+| `level` | A pass that would be level is theirs by this many points |
 | `gap` | How much of a better rival's lead counts |
 | `tell` | How often their tell is true |
 | `guess` | Their tell points anywhere, and means nothing |

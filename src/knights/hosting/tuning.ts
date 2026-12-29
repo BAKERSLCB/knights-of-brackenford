@@ -1,6 +1,7 @@
 // src/knights/hosting/tuning.ts — every number in holding a tourney of your own, and what moving it does.
 // It is meant to cost a rich house money and pay it in renown. tests/knights/hostingBots.ts prints what each choice comes to.
 import type { GroundId } from '../tourney/ground';
+import type { TiltId } from '../tourney/tilt';
 import type { ExtraId, GateId, PurseId } from './content';
 
 export interface Purse {
@@ -96,6 +97,15 @@ export const HOSTING = {
     cooler: -1, houses: 2,
     /** Strangers on the first board of the next season who are a class better, and how many more families may come that season. */
     strangers: 2, families: 1,
+  },
+  /** Helping your own along. What each tilt does is in src/knights/tourney/tilt.ts, and tests/knights/tiltBots.ts says what it is worth. */
+  tilt: {
+    /** How far each one goes. They add up. */
+    goes: { draw: 1, wet: 1, word: 2 } as Readonly<Record<TiltId, number>>,
+    /** The chance that somebody notices, by how far it all goes. The last is for that far or further. */
+    seen: [0, 0, 0.25, 0.55],
+    /** What being caught costs: stars, renown, and how much every house thinks of you. */
+    stars: 2, renown: 12, feeling: -1,
   },
   /** One renown for this many heads. */
   headsPerRenown: 25,

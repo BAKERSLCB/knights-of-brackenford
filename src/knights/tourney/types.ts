@@ -7,6 +7,7 @@ import type { Order, Way, Ways } from '../people';
 import type { CompetitionId } from './content';
 import type { GroundId, QuirkId } from './ground';
 import type { Legs } from './legs';
+import type { TiltId } from './tilt';
 import type { TwistId } from './twists';
 
 /** What a wagon can carry. */
@@ -107,7 +108,7 @@ export interface StageTerms {
   /** Whatever is odd about the host's place, all day. See ground.ts. */
   quirk?: QuirkId;
 }
-export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[] }
+export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[]; /** What the host has done to help their own. See tilt.ts. */ tilts?: readonly TiltId[] }
 
 export interface Bout {
   /** "Semi-final", "Third challenger". */

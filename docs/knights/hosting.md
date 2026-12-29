@@ -100,6 +100,31 @@ The rules: `gradeOf` and `lostStage` in `src/knights/hosting/hosting.ts`, number
 `src/knights/game/hosting.ts`, and `lastTime`, `wentWell` and `standsIn` in `shows.ts` beside it. **`yourStage(game)` can be null in any season,** so ask before you use it.
 Tests: `tests/knights/afterTheShow.test.ts`.
 
+## Tilting it your way
+
+A host is expected to help their own a little. One row on the page, for the joust at your own stage, and you may choose more than one:
+
+| Tilt | What it does | How far | Worth |
+|---|---|---|---|
+| All fair | Nothing | 0 | |
+| A kind draw | Your champion meets the worst jouster first | 1 | 1.4 to 3.3 |
+| Their end is wet | Whoever meets your champion is hit 6 times in a hundred more often | 1 | 1.1 to 1.7 |
+| A word with the judge | A pass that would be level goes to yours, by a point | 2 | 1.6 to 2.2 |
+
+"Worth" is in wins of the whole joust out of a hundred, for a house that wins 6 in a hundred of them up to one that wins 21. All three together are worth 4 to 7. Over
+12,000 stages for each: `TILT_DAYS=600 npx vite-node tests/knights/tiltBots.ts`.
+
+- **How far it goes adds up.** 1 is good manners and nobody ever notices. At 2 there is a 25% chance that somebody does, and at 3 or more 55%. The page says so first.
+- **Being noticed is a scandal:** two stars off whatever the day was worth, 12 renown, and all seven houses like you less. Each remembers it for good (`scandal` in
+  [the long memory](memory.md)), the Rivals page says so, and the Crier prints it above nearly everything. If that leaves one star it is a bad show as well.
+- **The herald watches your next show,** whichever season that is, and it has to be all fair.
+- **With none of yours in the joust** nothing is tilted, and there is nothing to notice.
+- **It only touches jousts with one of yours in,** and the odds before you enter count it.
+- **The spec had the wet end as soft ground for everybody's first joust.** Soft ground only troubles fast horses, so that was worth 0.2, and it is its own effect instead.
+
+What each does: `src/knights/tourney/tilt.ts`, kept on the offer as `hosted.tilts`. How far, who notices and what it costs: `HOSTING.tilt`. Whether anybody notices is rolled from the
+offer's seed in `countUp`. Tests: `tests/knights/tilts.test.ts`.
+
 ## Does it use up the money?
 
 Sixty of each, with the house's best knight riding in it. Crowns after everything, own winnings included, then renown, then stars:

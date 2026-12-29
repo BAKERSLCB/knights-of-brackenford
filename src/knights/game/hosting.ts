@@ -4,11 +4,13 @@
 import { warm } from '../neighbours';
 import { HOUSES, type HouseId } from '../../art/knights';
 import { change, note, spend, turnOf } from '../house';
-import { checkHosting, costOf, gradeOf, lostStage, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
+import { checkHosting, costOf, gradeOf, lostStage, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan, watched } from '../hosting';
 import { SITE_TEXT, type SiteId } from '../grounds';
 import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, yourWeeks, type Competition, type CompetitionId } from '../tourney';
 import { feastCost, playedIt, showRenown } from './brings';
 import { larder } from './estate';
+import { ours, putOnRecord } from './memory';
+import { WEIGHTS } from '../memory';
 import { canHold, siteReady, stillNeeds } from './grounds';
 import { hasRoom } from '../keep';
 import { onTour, yourStage } from './tour';
@@ -107,6 +109,7 @@ export function whyNotHold(game: Game, plan: Plan): string | null {
     const sacks = -afterSupper(game).left;
     if (sacks > 0) return fill(WORDS.no.sacks, { n: sacks });
   }
+  if (plan.tilts?.length && (!onTour(game) || watched(game.hosting.held))) return WORDS.no.watched;
   if (PURSES[plan.purse].fame > game.hosting.fame) return WORDS.no.famous;
   return short > 0 ? fill(WORDS.no.poor, { n: short }) : null;
 }
@@ -157,7 +160,8 @@ export function holdTourney(game: Game): { game: Game; held: Held } | null {
   // At a stage it goes ahead with the rest of the day.
   const mine = [...competitions.ridden, ...game.stages.missed].find((c) => c.offer.id === offer.id), c = mine ?? (offer.stage ? null : rideWithout(offer, ridersNow(game), house.colours));
   if (!c) return null;
-  const { title } = textOf(offer), counted = countUp(onTheDay(game, booked), offer, house.renown, hosting.fame, championOf(game, c), finishedIn(game, offer.id)?.crowns ?? 0, showRenown(game)), { champion, crowd, gateMoney, stall, damage, renown } = counted;
+  // With none of yours in it there was nobody to help, and nothing for anybody to notice.
+  const { tilts, ...fair } = onTheDay(game, booked), { title } = textOf(offer), counted = countUp(c.mine.length && tilts ? { ...fair, tilts } : fair, offer, house.renown, hosting.fame, championOf(game, c), finishedIn(game, offer.id)?.crowns ?? 0, showRenown(game)), { champion, crowd, gateMoney, stall, damage, renown } = counted;
   let h = note(house, { what: 'news', text: fill(champion.mine ? WORDS.mine : WORDS.theirs, { name: champion.name }) });
   h = change(h, { crowns: gateMoney, renown }, fill(WORDS.gate, { title, n: crowd }));
   if (stall) h = change(h, { crowns: stall }, fill(WORDS.stall, { title }));
@@ -165,7 +169,10 @@ export function holdTourney(game: Game): { game: Game; held: Held } | null {
   const over = finishedIn(game, offer.id) ? competitions.finished : [...competitions.finished, { id: offer.id, week: offer.week, crowns: 0, renown: 0, hurts: [], finishes: [] }];
   const { houses, by } = whoMinds(game, counted.stars, counted.seats), held: Held = by < 0 ? { ...counted, cooler: houses } : counted;
   if (houses.length) h = note(h, { what: 'news', text: by > 0 ? WORDS.after.good_ : fill(WORDS.after.bad_, { who: houses.map((o) => HOUSES[o].name).join(' and ') }) });
-  return { held, game: playedIt({ ...game, neighbours: houses.reduce((n, o) => warm(n, o, by), game.neighbours), house: h, competitions: { ...competitions, finished: over }, hosting: { ...hosting, fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
+  if (held.caught) h = note(h, { what: 'news', text: fill(WORDS.tilt.news, { title }) }, { what: 'scandal', text: fill(WORDS.tilt.crier, { title }) });
+  const felt = houses.reduce((n, o) => warm(n, o, by), game.neighbours), all = game.neighbours.neighbours.map((n) => n.house);
+  const next = playedIt({ ...game, neighbours: held.caught ? all.reduce((n, o) => warm(n, o, HOSTING.tilt.feeling), felt) : felt, house: h, competitions: { ...competitions, finished: over }, hosting: { ...hosting, fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } });
+  return { held, game: held.caught ? putOnRecord(next, all.map((o) => ({ what: 'scandal', by: ours(game), to: { house: o, people: [] }, weight: WEIGHTS.scandal }))) : next };
 }
 
 export const hosting: System<Game, 'hosting'> = {

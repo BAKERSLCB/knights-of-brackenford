@@ -20,7 +20,7 @@ const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = 
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
-  unpaid: ['house', 'owed'], horse: NOTE, feast: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
+  unpaid: ['house', 'owed'], horse: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -122,6 +122,11 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     fence: { head: 'Knights not paid', under: '{house} owes {owed} crowns. The fence is full of people sitting on it.' },
     purse: { head: 'Moth found in purse', under: 'It had the place nearly to itself. {house} owes its knights {owed} crowns.' },
     steward: { head: 'Steward hides behind door', under: 'The knights of {house} are on the other side of it, asking about {owed} crowns.' },
+  },
+  scandal: {
+    hat: { head: 'Hat was not a fair hat', under: '{note}, the herald has found. {house} says the hat acted alone.' },
+    judge: { head: 'Judge has lovely new roof', under: '{note}. Nobody at {house} could say who paid the roofer.' },
+    puddle: { head: 'Seven houses, one complaint', under: '{note}. All seven have written in, and the Crier has never seen them agree before.' },
   },
   feast: {
     mop: { head: 'Feast held, mop sent for', under: '{note}. The mop has declined to comment.' },
