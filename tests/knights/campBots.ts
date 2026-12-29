@@ -19,7 +19,7 @@ export function ideas(game: G.Game): Idea[] {
   // A friend is worth keeping, and somebody you could make one of is worth more.
   const host = game.neighbours.neighbours.find((n) => n.house === G.stageNow(game)?.host), liking = (feeling = 0): number => Math.min(0.8, Math.max(-0.8, -feeling * 0.2));
   add('early', 0.3);
-  if (who) { add('dine', 1.05 + liking((host ?? cross)?.feeling) - SORE, { who, ...(open.get('dine')?.picks.includes('house') && cross ? { house: cross.house } : {}) }); if (cross) add('table', 1.8 + liking(cross.feeling) - SORE, { who, house: cross.house }); }
+  if (who) { add('dine', 0.85 + liking((host ?? cross)?.feeling) - SORE, { who, ...(open.get('dine')?.picks.includes('house') && cross ? { house: cross.house } : {}) }); if (cross) add('table', 1.8 + liking(cross.feeling) - SORE, { who, house: cross.house }); }
   // The best rider in the field, if it is close enough for a hedge to settle it.
   const joust = G.stageNow(game)!.events[G.stageNow(game)!.events.length - 1]!, numbers = numbersOf(joust), mine = Math.max(0, ...here.map((k) => G.ratedFor(game, joust, k)));
   const best = G.housesFor(game, 'watch').flatMap((house) => G.toWatch(game, house).filter((w) => w.event.id === joust.id).map(({ rider }) => ({ house, rated: suitability(numbers, rider) }))).sort((a, b) => b.rated - a.rated)[0];
