@@ -11,8 +11,8 @@ const { legs: T } = TOURNEY_TUNING;
 export interface LegsState { /** By rider id, for life. */ tiredness: Weariness }
 
 export const legsIn = (game: Pick<Game, 'legs'>, id: string): Legs => legsFor(game.legs.tiredness[id]);
-/** How they would be the day after one of these. */
-export const legsAfter = (game: Pick<Game, 'legs'>, id: string, sport?: SportId): Legs => legsFor(tireBy(game.legs.tiredness[id], tiringOf(sport)));
+/** How they would be the day after one of these, or after a share of one. */
+export const legsAfter = (game: Pick<Game, 'legs'>, id: string, sport?: SportId, share = 1): Legs => legsFor(tireBy(game.legs.tiredness[id], tiringOf(sport) * share));
 
 /** For the entry desk and the draw: the word, if it makes any difference. */
 export function heavy(state: LegsState, id: string): { legs?: Legs } {

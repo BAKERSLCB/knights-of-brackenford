@@ -129,5 +129,5 @@ export const stages: System<Game, 'stages'> = {
   screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
     notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
   { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
-  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {} }), trip: null, missed: [], drill: [] } }),
+  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {}, cups: {} }), trip: null, missed: [], drill: [] } }),
 };

@@ -27,6 +27,8 @@ export const COMPETITIONS = {
 } as const satisfies Record<string, CompetitionText>;
 
 /** What is said of an event when it is part of a stage, where that differs. */
+/** The same boots, before breakfast. */
+export const CUP_PITCH = 'Four riders under twenty, two rounds, and no points for anybody\'s house. Locals make up the numbers, and nobody checks very hard.';
 export const STAGE_PITCH: Partial<Record<string, string>> = {
   grand: 'One champion from every house, one last time. Win this and strangers will name their goats after you.',
   popinjay: 'Eight archers, one wooden parrot on a very tall pole. Last feather wins. The parrot has asked for a transfer.',

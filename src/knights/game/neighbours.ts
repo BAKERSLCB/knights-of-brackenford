@@ -2,6 +2,8 @@
 // competitions as it ends, and write in time for the next one. The rules are in src/knights/neighbours/.
 import { isHouseId } from '../../art/knights';
 import { turnOf } from '../house';
+import { HOUSES_TUNING } from '../houses';
+import { cupTaken } from '../stages';
 import { FEELING_LIMITS, hearResult, LETTER_IDS, NEIGHBOUR_IDS, neighboursStep, startNeighbours, withdrawOffers } from '../neighbours';
 import { goingAnyway } from './contracts';
 import { isOpen, OPENS } from './opening';
@@ -9,7 +11,7 @@ import { postWaiting } from './post';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
-const [LOW, HIGH] = FEELING_LIMITS, WRITE = neighboursStep<Game>(goingAnyway);
+const [LOW, HIGH] = FEELING_LIMITS, WRITE = neighboursStep<Game>(goingAnyway, (game, id) => (cupTaken(game.stages, id) ? HOUSES_TUNING.cups : 1));
 const isNeighbour = (n: unknown): boolean => isRecord(n) && typeof n.house === 'string' && isHouseId(n.house) && (NEIGHBOUR_IDS as readonly unknown[]).includes(n.who)
   && Number.isInteger(n.feeling) && (n.feeling as number) >= LOW && (n.feeling as number) <= HIGH;
 const isPost = (p: unknown): boolean => isRecord(p) && (LETTER_IDS as readonly unknown[]).includes(p.letter) && typeof p.house === 'string' && Number.isInteger(p.turn) && isRecord(p.details);

@@ -24,7 +24,8 @@ export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUES
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
 export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
-export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
+export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';
+export { cupOffer, doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';
 export { answerLiege, decreeNow, mustAnswer } from './liege';
 export { buildRoom, pullDownRoom } from './keep';

@@ -36,6 +36,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 |---|---:|---|
 | Rode in the Grand Tourney, win or lose | +5 | Glory |
 | Won the [gold plume](season.md#the-gold-plume) | +5 | |
+| Won two [morning cups](season.md#the-morning-cup) in a season | +4 | |
 | Left out of the Grand Tourney | −6 | Glory, a name |
 | Left out of a Quarter-Day | −6 | A name |
 | A week of unpaid wages | −5 | Money |

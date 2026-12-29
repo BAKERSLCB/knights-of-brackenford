@@ -3,12 +3,13 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, canEnter, concernThisWeek, cupOffer, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { atHome, whereabouts } from '../../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
 import { packFor, STAGE_WORDS as SAY, type WayThere } from '../../stages';
 import { plumePostcard } from '../../postcard';
 import { numbersOf, textOf, type CargoId, type Stop } from '../../tourney';
+import { cupCard } from '../cup';
 import { crowns, face } from '../faces';
 import { grudgeCards, grudgeNote } from '../grudges';
 import { mark } from '../marks';
@@ -85,7 +86,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: only ? people.titleOne : people.title, back: { name: 'Back', go: again }, status: [el('span', { text: ROAD.far[howFar(game, stop)] }), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${ROAD.legs[howFar(game, stop)]}` }), ...(concern ? [watch] : [])),
+        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${!only && cupOffer(game) ? `${SAY.cup.needs} ` : ''}${ROAD.legs[howFar(game, stop)]}` }), ...(concern ? [watch] : [])),
         el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': people.title } }, ...cards.map((c) => c.card)))],
       left: [count], right: [go.node],
     }));
@@ -106,7 +107,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road;
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
-      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+      body: [...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
         el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game))), ...grudgeCards(game, stop.id)],
       left: running ? [] : [button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));

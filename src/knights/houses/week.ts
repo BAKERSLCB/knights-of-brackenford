@@ -26,6 +26,8 @@ export interface HousesWeek {
   stays: string | null;
   /** Whoever wears the gold plume, if anybody does. */
   plume?: string | null;
+  /** Whoever has made a name at the morning cups this season. */
+  cups?: ReadonlySet<string>;
   /** Names nobody new may have. */
   known: readonly string[];
 }
@@ -35,10 +37,10 @@ const steps = (crowns: number): number => Math.max(5, Math.round(crowns / 5) * 5
 export const inFair = (d: Date): boolean => { const now = timeOfYear(d); return T.fairs.some(([from, to]) => now >= from && now <= to); };
 const lastOfFair = (d: Date): boolean => inFair(d) && !inFair({ ...d, week: d.week + 1 });
 
-/** What somebody with a contract is worth, before anybody haggles: how good they are, how good they could be, their age, the seasons left, and whether they wear the gold plume. */
-export function worthOf(r: Pick<Rival, 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>, seasonsLeft: number, plumed = false): number {
+/** What somebody with a contract is worth, before anybody haggles: how good they are, how good they could be, their age, the seasons left, whether they wear the gold plume, and whether they have won two morning cups this season. */
+export function worthOf(r: Pick<Rival, 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>, seasonsLeft: number, plumed = false, cups = false): number {
   const potential = overallAs(reachOf(r), r.order);
-  return hiringFee({ overall: r.overall, potential, age: r.age, traits: r.traits }) * T.price * T.left[Math.max(1, Math.min(T.left.length, seasonsLeft)) - 1]! * (plumed ? T.plume : 1);
+  return hiringFee({ overall: r.overall, potential, age: r.age, traits: r.traits }) * T.price * T.left[Math.max(1, Math.min(T.left.length, seasonsLeft)) - 1]! * (plumed ? T.plume : 1) * (cups ? T.cups : 1);
 }
 
 /** How much a house would like to have somebody: about their rating, bent by its plan and by whoever runs it. */
@@ -52,7 +54,7 @@ export function fancies(r: Pick<Rival, 'id' | 'stats' | 'ceilings' | 'order' | '
 /** The seven houses in the middle of a week, changed as it goes. Nothing outside this file ever sees one. */
 class Valley {
   houses: RivalHouse[]; books: Record<string, Books>; until: Record<string, number>; moves: Move[] = []; gone: Rival[] = [];
-  constructor(s: HousesState, readonly turn: number, readonly season: number, private readonly plume: string | null = null) { this.houses = [...s.houses]; this.books = { ...s.books } as Record<string, Books>; this.until = { ...s.until }; }
+  constructor(s: HousesState, readonly turn: number, readonly season: number, private readonly plume: string | null = null, private readonly cups: ReadonlySet<string> = new Set()) { this.houses = [...s.houses]; this.books = { ...s.books } as Record<string, Books>; this.until = { ...s.until }; }
   at = (house: HouseId): RivalHouse => this.houses.find((h) => h.house === house)!;
   riders = (): Rival[] => this.houses.flatMap((h) => h.riders);
   pay(house: HouseId, crowns: number): void { const b = this.books[house]!; this.books[house] = { ...b, purse: Math.max(0, b.purse + crowns) }; }
@@ -61,7 +63,7 @@ class Valley {
   add(house: HouseId, r: Rival, until: number): void { const h = this.at(house); this.put(house, [...h.riders, { ...r, house, style: h.style }]); this.until[r.id] = until; }
   tell(what: Move['what'], house: HouseId, more: Omit<Move, 'turn' | 'what' | 'house'> = {}): void { this.moves.push({ turn: this.turn, what, house, ...more }); }
   left = (id: string): number => this.until[id]! - this.season + 1;
-  worth = (r: Rival): number => worthOf(r, this.left(r.id), r.id === this.plume);
+  worth = (r: Rival): number => worthOf(r, this.left(r.id), r.id === this.plume, this.cups.has(r.id));
   wanted(house: HouseId): number { const { least, most } = T.riders; return Math.max(least, Math.min(most, MANNERS[this.at(house).style].wants + PLANS[this.books[house]!.plan].wants)); }
   likes(house: HouseId, r: Rival): number { return fancies(r, this.at(house).style, this.books[house]!.plan); }
   /** Whoever this house would miss least, of those who can go. */
@@ -206,7 +208,7 @@ function contractsEnd(v: Valley, at: HousesWeek, stays: ReadonlySet<string>): vo
 
 /** A whole week for all seven, the poorest served no sooner than the richest: the order is the dice's. */
 export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
-  const v = new Valley(s, at.turn, at.season, at.plume), taken: string[] = [], pool = [...at.leaving], before = standings(s.houses), stays = new Set([...at.retiring, ...(at.stays ? [at.stays] : [])]);
+  const v = new Valley(s, at.turn, at.season, at.plume, at.cups), taken: string[] = [], pool = [...at.leaving], before = standings(s.houses), stays = new Set([...at.retiring, ...(at.stays ? [at.stays] : [])]);
   // Nobody's purse goes below nothing: a house that can't pay everybody pays what it has.
   for (const h of s.houses) v.pay(h.house, (v.books[h.house]!.purse < T.purse.full ? T.purse.income : 0) - billOf(h));
   if (at.turn >= T.starts) {

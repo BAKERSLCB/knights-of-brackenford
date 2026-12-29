@@ -93,6 +93,22 @@ Beat somebody badly at one stage and they come looking for that knight at the ne
 
 About two and a half begin in a season, and nearly two in five of them are settled.
 
+## The morning cup
+
+Every stage but the Grand Tourney opens with the Squeaky Boots Cup: **four riders under twenty, two rounds, and no points for any house.** It
+starts in the second season.
+
+- **You may enter one knight** under twenty who came with you, until the first event starts. It needs the jousting kit, like any joust.
+  One jouster sent alone rides in the joust only. Three other houses each send their youngest under twenty, and locals fill the gaps.
+- **Each joust teaches as much as any other** and tires them a third as much. It is one of the two things they can do that day. Winning pays 3 renown.
+- **Ride it, or send somebody** and hear how it went in two lines on the stage page. Starting the first event is how to say no.
+- **You see the others.** Any rival your knight met is on their house's page from then on with how good they could become. It starts no feud.
+- **Two wins in a season** are news: yours [likes you better for it](loyalty.md), and anybody who has done it costs [a tenth more](houses.md) until the season ends.
+- **It isn't on the calendar.** The offer has `cup` where a stage's event has `stage`, so points, results, the plume and grudges never see it.
+- In the game: `src/knights/game/cup.ts`, where `isKnown(game, id)` says who has won two. Who turns up: `cupDraw` in `stage.ts`. Its row: `CUP_NUMBERS`.
+  Numbers: `TOUR.cup`, `STAGES.cup`. Tests: `cup.test.ts`. A season already on the calendar when a save opens has none. The next one does.
+
+@@BOTS@@
 ## Going, or not
 
 | Choice | What it means |
@@ -145,6 +161,6 @@ It wins no titles in the first two seasons and about one in fifteen in the next 
 These come in [the later steps](tour-steps/README.md), and are off the calendar until then:
 
 - **A Matter of Honour.** [A grudge](#grudges-that-travel) is what settles a feud now.
-- **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
+- **The other old jousts:** the full Squeaky Boots Cup with eight riders, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
-- **Everything else about travelling:** the camp, grounds that differ, and the morning cup.
+- **Everything else about travelling:** the camp, and grounds that differ.

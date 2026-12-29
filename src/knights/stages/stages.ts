@@ -49,7 +49,11 @@ export interface StagesState {
   jousters?: Jousters;
   /** Whoever was the best jouster last time a season ended. They wear it until the next one is given out. */
   plume?: Plume;
+  /** Morning cups won this season, by rider. Missing until somebody has. */
+  cups?: Readonly<Record<string, number>>;
 }
+/** Whether somebody has won enough morning cups this season for everybody to have heard of them. */
+export const cupTaken = ({ cups }: Pick<StagesState, 'cups'>, id: string): boolean => (cups?.[id] ?? 0) >= T.cup.known;
 export const newStages = (season: number): StagesState => ({ season, trip: null, missed: [], results: [], past: [], drill: [] });
 
 export const spaceFor = (cargo: readonly CargoId[]): number => cargo.reduce((n, c) => n + T.spaces[c], 0);
@@ -105,5 +109,6 @@ export function checkStages(v: unknown): string | null {
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';
   if (!(Array.isArray(v.drill) && v.drill.every((id) => typeof id === 'string'))) return 'nobody knows who is training';
+  if (v.cups !== undefined && !(isRecord(v.cups) && Object.values(v.cups).every((n) => Number.isInteger(n)))) return 'nobody knows who won the boots';
   return checkPlume(v.jousters, v.plume);
 }

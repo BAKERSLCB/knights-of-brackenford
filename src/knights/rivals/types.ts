@@ -18,6 +18,8 @@ export interface RivalRecord {
   owed: boolean;
   /** Feuds you have settled with them. */
   settled: number;
+  /** One of yours has ridden against them at a morning cup, so you know how good they might become. */
+  scouted?: true;
   /** They have hung up their lance, and this is the house they did it in. */
   retired?: HouseId;
   /** Jousts against them while they rode for somebody else, by house. They are part of `met` and `won`. */

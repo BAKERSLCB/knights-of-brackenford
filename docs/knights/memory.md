@@ -41,6 +41,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `unpaid` | A week ended with wages owing | −2 |
 | `spent` | You sent them to a competition or on a quest while Spent | −2 |
 | `plume` | They were the [best jouster of the season](season.md#the-gold-plume) | 2 |
+| `cups` | They won two [morning cups](season.md#the-morning-cup) in a season | 1 |
 | `noRematch` | They were badly beaten, [wanted another go](season.md#grudges-that-travel) at whoever is in `other`, and were left out of the whole stage | −1 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |

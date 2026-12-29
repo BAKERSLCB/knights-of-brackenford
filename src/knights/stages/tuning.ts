@@ -26,6 +26,8 @@ export const STAGES = {
    * putting them on the grass. `shown` rows are on the page. Whoever comes first wears the gold plume for a season, and brings `renown` if they are
    * yours. What it does to a price is `plume` in src/knights/houses/tuning.ts.
    */
+  /** Morning cups in one season that make a name for somebody. */
+  cup: { known: 2 },
   plume: { won: 1, grand: 2, fall: 1, shown: 5, renown: 20 },
   /** Seasons whose tables are kept. */
   keeps: 40,

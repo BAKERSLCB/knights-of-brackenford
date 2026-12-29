@@ -55,6 +55,7 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   horseGiven: { points: -3, who: 'to' },
   horseSold: { points: -8, who: 'to' },
   // Next to somebody they can't stand.
+  cups: { points: 4, who: 'by' },
   noRematch: { points: -2, who: 'to' },
   worseGear: { points: -2, who: 'to' },
   // Cael, about his mother. Whoever an old rival used to unhorse, about their new neighbour.

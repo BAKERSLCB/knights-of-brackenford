@@ -25,6 +25,8 @@ export const HOUSES_TUNING = {
   price: 1.2,
   /** And times this for whoever wears the gold plume, as last season's best jouster. */
   plume: 1.2,
+  /** And this for whoever has won two morning cups this season. The neighbours who write to buy one of yours go by it too. */
+  cups: 1.1,
   /** A house only takes on a wage it could carry for this many weeks, prizes or no prizes. */
   carries: 10,
   /** A house that would run dry within this many weeks sells its best while there is a fair. */

@@ -12,7 +12,7 @@ import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
-import { facing, housePoints, stageDraw } from './stage';
+import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
 import { knockout, RUNNING, type Pairing } from './shapes';
@@ -41,6 +41,7 @@ export function enter(offer: Offer, who: Applicant, knights: readonly Entrant[],
   if (message) return { ok: false, message };
   const { riders, fee } = numbersOf(offer);
   const yours = knights.map((k) => onTheirLegs({ ...k, house: who.house }));
+  if (offer.cup) return { ok: true, fee: 0, competition: { offer, entrants: cupDraw(offer, yours, rivals, who.house), mine: yours.map((k) => k.id), bouts: [], calls: [] } };
   if (offer.stage) return { ok: true, fee: 0, competition: { offer, entrants: stageDraw(offer, yours, rivals, who.house), mine: yours.map((k) => k.id), bouts: [], calls: [] } };
   const others = fieldFor(offer, rivals, riders - yours.length, who.house);
   return { ok: true, fee: fee * yours.length, competition: { offer, entrants: drawFor(offer, yours, others), mine: yours.map((k) => k.id), bouts: [], calls: [] } };

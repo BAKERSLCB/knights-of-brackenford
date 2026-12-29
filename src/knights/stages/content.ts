@@ -32,6 +32,15 @@ export const STAGE_WORDS = {
   champion: (points: number) => `The season is yours, with ${points} points. There is a cup, a song, and somebody has already dropped the cup.`,
   season: (winner: string, points: number, yours: string) => `${winner} won the season with ${points} points. Your house was ${yours}.`,
   prize: 'The season’s prize',
+  /** The morning cup. */
+  cup: {
+    who: 'It teaches as much as any joust, tires them a third as much, and is one of the two things they can do today. Winning is worth 3 renown. It is over once the first event starts.',
+    closed: 'It is over once the first event starts.', ride: 'Ride it yourself', send: (name: string) => `Send ${name}`, pick: 'Who goes in for the cup?', aged: (age: number, legs: string) => `Aged ${age}. ${legs}. You hear how it went`,
+    won: (name: string) => `${name} won the boots, and has not stopped squeaking since.`, final: (name: string, rival: string) => `${name} lost the final to ${rival}, by a squeak.`, out: (name: string, rival: string) => `${name} was out in the first round, to ${rival}.`,
+    saw: 'Worth knowing:', could: (name: string, age: number, house: string, could: number) => `${name} of ${house} is ${age}, and could reach ${could}.`, rider: (could: number) => `Seen at a morning cup. Could reach ${could}.`,
+    known: (name: string) => `${name} has won two morning cups this season, and people have started asking what they would cost.`, isKnown: 'Won two morning cups this season, so they cost more.',
+    needs: 'There is a morning cup for one rider under twenty.', old: 'Twenty or over',
+  },
   /** The best jouster of the season, and the gold plume. */
   plume: {
     title: 'The best jouster', how: 'A point for every joust won, two at the Grand Tourney, and one more for putting somebody on the grass. Whoever leads after the Grand Tourney wears a gold plume all next season.',

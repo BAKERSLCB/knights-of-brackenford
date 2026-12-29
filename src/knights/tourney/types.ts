@@ -87,6 +87,8 @@ export interface Offer {
   stage?: StageTerms;
   /** Met on the way to a stage, and this is which. It is on no calendar until it has been ridden. See src/knights/road/. */
   road?: string;
+  /** The morning cup of a stage, and this is which. It is on no calendar and pays no points. See `cupOffer` in src/knights/game/tour.ts. */
+  cup?: string;
 }
 /** Where an event stands in the season's tour. */
 export interface StageTerms {
