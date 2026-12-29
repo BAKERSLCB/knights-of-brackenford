@@ -39,7 +39,7 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
       { name: 'Will Tull', job: 'Farmer. Lost everything to the river', works: 'farm', look: { gown: 0x4f7a4a, hat: 'cap', hatColour: 0x6b4a30, beard: true, hair: 0x7a4a2a, wide: 1.08 }, says: 'Quiet, isn\u2019t it? No water.' },
       { name: 'Elsa Tull', job: 'Farmer, and mother to three', works: 'farm', look: { gown: 0xa8624a, hat: 'wimple', long: true, apron: true }, says: 'The roof\u2019s sound. I keep checking.' },
       { name: 'Tam Tull', grows: { age: 13, name: 'Tam', surname: 'Tull', hair: 'brown' }, job: 'Follows your knights everywhere', works: 'play', look: { gown: 0x5a7aa8, kid: true, hair: 0x7a4a2a }, says: 'I can already do the salute. Watch. No, wait. Watch now.' },
-      { name: 'Bet Tull', grows: { age: 9, name: 'Bet', surname: 'Tull', hair: 'blonde' }, job: 'Knows every duck by name', works: 'play', look: { gown: 0xc98a3a, kid: true, long: true, hair: 0xc98f3f, hat: 'kerchief', hatColour: 0xd85f5a }, says: 'That one\u2019s Sir Quack. He\u2019s very brave. He\u2019s not a real knight, though. He\u2019s a duck.' },
+      { name: 'Bet Tull', grows: { age: 9, name: 'Betony', surname: 'Tull', hair: 'blonde' }, job: 'Knows every duck by name', works: 'play', look: { gown: 0xc98a3a, kid: true, long: true, hair: 0xc98f3f, hat: 'kerchief', hatColour: 0xd85f5a }, says: 'That one\u2019s Sir Quack. He\u2019s very brave. He\u2019s not a real knight, though. He\u2019s a duck.' },
       { name: 'Little Will', grows: { age: 5, name: 'Little Will', surname: 'Tull', hair: 'blonde' }, job: 'Fast', works: 'play', look: { gown: 0x9a5cc9, kid: true, hair: 0xc98f3f }, says: 'I\u2019m a horse!' },
     ],
   },

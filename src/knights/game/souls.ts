@@ -60,7 +60,7 @@ export const goneFrom = (game: Game, family: FamilyId): string[] => FAMILIES[fam
   return at === 'home' ? [] : [at === 'page' ? W.isPage(name) : at === 'rides' ? W.rides(name) : at === 'rode' ? W.rode(name) : W.lost(name, seasonOf(game, game.souls.lost.find((l) => l.id === id)!.turn))];
 });
 /** Whether these words are about somebody in this family who isn't at home to be talked about. */
-export const speaksOfGone = (game: Game, family: FamilyId, text: string): boolean => FAMILIES[family].souls.some(({ name, grows }, n) => whereIs(game, soulId(family, n)) !== 'home' && new RegExp(`\\b${grows?.name ?? name.split(' ')[0]!}\\b`).test(text));
+export const speaksOfGone = (game: Game, family: FamilyId, text: string): boolean => FAMILIES[family].souls.some(({ name, grows }, n) => whereIs(game, soulId(family, n)) !== 'home' && new RegExp(`\\b(${grows?.name ?? name}|${name.split(' ')[0]!})\\b`).test(text));
 
 // ── Asking to be a page ────────────────────────────────────────────────────
 
