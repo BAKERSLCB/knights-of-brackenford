@@ -263,6 +263,72 @@ while they are grumbling or furious. The trouble goes on however they feel. All 
 | Say that somebody did something | `did` in `src/knights/game/brings.ts`. With `pop` it goes up over their roof |
 | Know what each is doing in played games | `npx vite-node tests/knights/bringsBots.ts` |
 
+## Raids
+
+From the second season, seven seasons in ten have one raid. It comes in a week when everybody is at somebody else's stage, never at
+yours and never in the last week. **You are told a full week ahead**, in the news and on the village's notice, with the plot they are after.
+They never pick one that another house has [claimed](#claims), or new land with nothing on it yet.
+A raid takes the place of [the usual trouble at home](road.md#minding-the-land) that week.
+
+| What to do | What happens |
+|---|---|
+| **Stand and fight** | Seen off: 12 crowns that they drop, 3 renown, and every family that came thinks more of you. Not seen off: they get what they came for, you lose 2 renown, and whoever was in front may be hurt for a week |
+| **Hide everything** | Nothing burns. It costs 12 crowns and 2 renown, for certain |
+| **Pay them** | 26 crowns, and 6 more each season. Nobody comes this year. Next year they are certain to, with 4 more |
+
+Both sides are counted in hands, and the page shows everybody's. Even sides are an even chance, and each hand is worth 4.5%.
+
+- **A knight who stays at home** is one hand for every 24 points overall. "Who goes?" counts again as you choose who takes the wagon.
+- **A family** is one hand if they are Content, two if Settled, three if Devoted. **Grumbling and Furious families stay indoors.** The Vanes bring two more.
+- **A watch** is four hands, for this raid only.
+
+What they take goes by the ground, and stays on the map until it is put right or the season ends. The plot pays no dues until then.
+
+| They find | They |
+|---|---|
+| A crop, before the harvest | Burn it. That plot has no harvest this year, even once it is mended |
+| Anything on tilled land, after the harvest | Carry off up to 8 sacks of grain |
+| Grazing | Drive the animals off |
+| Timber | Take the logs |
+
+Putting it right costs 24 crowns, and the family thinks a lot more of you. If a house that doesn't like you sent them, you only find out
+by winning, and it pays 20 crowns for you not to mention it.
+
+## Uprisings
+
+A week when at least half of your families are Grumbling or Furious counts towards an uprising, once there are three or more of them. Any other
+week takes one off. Farmer Hobb never joins in.
+
+| Bad weeks | Step | You hear |
+|---|---|---|
+| 4 | Muttering | In the news, and on Your land |
+| 8 | Meetings in the barn | The same |
+| 12 | Pitchforks | Somebody comes to court and **names the day, four weeks off**. It is on the village's notice from then on |
+
+**Your land** shows the step, how long until the next, and what would help. If fewer than half are unhappy when the day comes, nobody marches. You
+can also stand everybody a barrel, or give them light dues when they come to court.
+
+On the day, the whole crowd is in front of the keep:
+
+| Answer | What happens |
+|---|---|
+| **Give them what they want** | Light dues for the rest of the season, 6 crowns a family, 2 renown lost, and they remember that you listened |
+| **Send somebody out to talk** | It goes by their piety. If it works they go home happier, for 2 renown. If not, a third of the grain goes, and 4 renown |
+| **Keep the gates shut** | Nobody pays dues for four weeks, you lose 5 renown, and nobody forgets it |
+| Nothing | As if the talking had failed |
+
+**Nobody dies in either, and no family leaves because of one.** Wars are not part of this: they still need a design.
+
+| To | Use |
+|---|---|
+| Ask if a raid is coming, or is today | `raidComing(game)`, `raidToday(game)` |
+| Ask what happened to a plot | `ruinOn(game, plot)`. `cantPay(game, id)` says why a family is excused dues |
+| Ask how somebody's season went on their land | `troubleIn(game, season)`: raids lost, and uprisings |
+| Count the sides | `sidesFor(game, raid, party)` |
+| Ask how close they are to marching | `unrestNow(game)` |
+| Change a number or a joke | `src/knights/trouble/` |
+| Know how often it happens | `npx vite-node tests/knights/troubleBots.ts` |
+
 ## Claims
 
 Between seasons you can claim a plot from another house, and they can claim one of yours. One joust settles it, champion against champion.
@@ -315,7 +381,7 @@ place and every field became a plot, and play six weeks beside the same village 
 crowns can't buy, one family they are friends with and one they can't stand. No game shows all of them.
 
 - Families share the one village place at court each week, and go in the long memory as knights do.
-- Nobody rises up in the first version. They only leave, or, in a [hard winter](#hard-winters) with an empty barn, die.
+- Nobody rises up in the first version. They only leave. [Uprisings](#uprisings) came after it, and so did [hard winters](#hard-winters), when somebody can die.
 
 **Done when**
 
@@ -330,4 +396,5 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-Being built, one at a time: houses that fall (#191), raids and uprisings (#192), and losing your own house (#193).
+[Raids](#raids) and [uprisings](#uprisings) (#192), and children and hard winters (#190), are built. Being built, one at a time: houses that
+fall (#191), and losing your own house (#193). Wars, which end by moving plots, still need a design.

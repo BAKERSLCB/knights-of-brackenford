@@ -23,6 +23,7 @@ import { mail } from './quests';
 import { onTheRoad } from './road';
 import { placeName } from './stages';
 import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
+import { atTheGate } from './uprising';
 import type { Game } from './systems';
 
 export interface Undone { /** What is waiting, in a few words. */ what: string; /** What happens to it if the week ends. */ cost: string; /** The screen that sees to it, and what that screen is told. */ screen: string; about?: string }
@@ -42,6 +43,7 @@ const W = {
   liege: 'Your liege wants a yes or a no', no: 'He takes silence for a no.', letter: (who: string) => `A letter from ${who}`, stops: (n: number) => (n === 1 ? 'Stops waiting for your answer, and thinks less of you.' : 'They stop waiting for your answers, and think less of you.'),
   road: (who: string) => `A letter from the road, from ${who}`, carryOn: 'They carry on without your advice.',
   starving: (who: string) => `${who} is starving`, dies: 'They die as the week ends.',
+  people: 'Your people are at the gate', help: 'They help themselves to your barn, and nobody forgets it.',
   grain: 'There isn\u2019t enough grain for this week', hungry: 'Every family goes hungry.', gate: (who: string) => `At the gate: ${who}`, givesUp: 'Gives up and leaves.',
 } as const;
 
@@ -92,6 +94,7 @@ function home(game: Game): Undone[] {
   const risk = atRisk(game);
   return [
     ...(risk ? [{ what: W.starving(risk.name), cost: W.dies, screen: 'land' }] : []),
+    ...(atTheGate(game) ? [{ what: W.people, cost: W.help, screen: 'uprising' }] : []),
     ...(hungry ? [{ what: W.grain, cost: W.hungry, screen: 'land' }] : []),
     ...(invite ? [{ what: W.invite, cost: W.gateMoney, screen: 'hosting' }] : []),
     ...(leaving ? [{ what: W.gate(LODGER_TEXT[leaving.id].short), cost: W.givesUp, screen: 'lodgers' }] : []),

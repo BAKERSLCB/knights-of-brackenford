@@ -14,7 +14,7 @@ import type { GroundsPlot, Home } from '../../labs/knights/villageHomes';
 import type { Guest } from '../../labs/knights/villageStage';
 import { findPath, WalkGrid } from '../../world/path';
 import { FAMILIES, FAMILY_IDS, isFamilyId, type FamilyId, type Soul } from '../families';
-import { homeOf, oldHands, soulsOf, waitingAtCourt, type Game, type OldHand } from '../game';
+import { atTheGate, homeOf, oldHands, soreNow, soulsOf, waitingAtCourt, type Game, type OldHand } from '../game';
 import { isBuilt, isReady, SITE_IDS } from '../grounds';
 import { timeOfYear, turnOf } from '../house';
 import { groundOf } from '../land';
@@ -69,8 +69,10 @@ export function groundsIn({ grounds, house }: Game): GroundsPlot[] {
   return [...(at.field ? [{ plot: at.field, sites: up, house: house.colours }] : []), ...(at.track ? [{ plot: at.track, sites: [{ site: 'track' as const, building: !isReady(grounds, 'track', turn) }], house: house.colours }] : [])];
 }
 
-/** Everybody waiting at court who belongs to a family. */
-const callers = (game: Game): FamilyId[] => waitingAtCourt(game).flatMap(({ who }) => (isFamilyId(who) ? [who] : []));
+/** Most families in the lane at once, on the day everybody marches. The rest are at the back, out of sight, saying the same thing. */
+const CROWD = 5;
+/** Everybody waiting at court who belongs to a family, or everybody with a pitchfork. */
+const callers = (game: Game): FamilyId[] => (atTheGate(game) ? soreNow(game).slice(0, CROWD) : waitingAtCourt(game).flatMap(({ who }) => (isFamilyId(who) ? [who] : [])));
 
 // ── Pictures ───────────────────────────────────────────────────────────────
 
@@ -111,7 +113,7 @@ export class Daily {
 
   /** Catch up with the game. `still` is when nothing on the map moves, so that everybody has to be somewhere already. */
   follow(game: Game, still = false): void {
-    const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game);
+    const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game), march = atTheGate(game) !== null;
     this.homes = new Map(game.families.here.map(({ id }) => [id, homeOf(game, id)]));
     this.old = oldHands(game); this.colours = game.house.colours; this.foal = game.brings.foal?.horse.coat ?? null;
     this.snow = seasonOf(timeOfYear(game.house)) === 'snow';
@@ -139,7 +141,7 @@ export class Daily {
         } else if (part === 'court') {
           const lives = this.homes.has(id);
           if (fresh) Object.assign(w, lives ? this.doorOf(id) : middle(WEST));
-          if (fresh || was !== 'court') { w.inside = false; this.walkTo(w, this.waitingSpot(court.indexOf(id), n), WAIT); w.act = 'idle'; w.left = Infinity; w.goingIn = false; if (fresh && !lives) w.gx -= n * 0.55; if (first || still) this.arrive(w); }
+          if (fresh || was !== 'court') { w.inside = false; this.walkTo(w, this.waitingSpot(court.indexOf(id), n), WAIT); w.act = march ? 'cheer' : 'idle'; w.left = Infinity; w.goingIn = false; if (fresh && !lives) w.gx -= n * 0.55; if (first || still) this.arrive(w); }
         } else if (was !== 'leaving') { w.inside = false; w.goingIn = false; this.walkTo(w, middle(SOUTH), SOUTH); w.left = Infinity; if (still) w.way = []; }
       });
       if (part !== 'home' && !this.trailers.has(id) && !this.homes.has(id)) { const head = this.walkers.find((w) => w.family === id && w.n === 0)!; this.trailers.set(id, [1, 2].map((k) => ({ gx: head.gx - k * 1.1, gy: head.gy, right: true, moving: false }))); }

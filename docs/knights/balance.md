@@ -525,6 +525,28 @@ the best anybody will sell it and takes in nobody.
 - **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
 - **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
 - **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After raids and uprisings
+
+[Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
+
+| | Before | After |
+|---|---|---|
+| Season titles in season ten | 27% | 29% |
+| First places in season ten | 21% | 22% |
+| Rooms built | 2.1 | 2.1 |
+| Weeks owing wages | 1.7% | 2.2% |
+
+These differences are within luck, so nothing else was changed. What each kind of player meets in ten seasons, over 8 houses each:
+
+| Plays | Raids | Seen off | Lost | Hidden from | Uprisings |
+|---|---|---|---|---|---|
+| Sensibly | 6.9 | 5.6 | 1.1 | 0.1 | 0 |
+| Heavy dues, but kind at court | 6.9 | 4.1 | 1.1 | 1.6 | 0 |
+| Ignores their families | 6.9 | 3.6 | 3.3 | 0 | 0.4 |
+| Heavy dues, ignores them and lets them go hungry | 6.9 | 4.4 | 2.5 | 0 | 4.6 |
+
+**No uprising or raid came without its warning** in any of them.
+
 ## Claims on land
 
 [Claims](land.md#claims), 29 December 2026. 64 houses for ten seasons. "Never claims" is a sensible house that leaves everybody's land alone. "Sensible" claims when it has a
