@@ -1,5 +1,4 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
@@ -11,12 +10,14 @@ import { crowns, face } from '../faces';
 import { grudgeNote } from '../grudges';
 import { mark } from '../marks';
 import { isCalm } from '../motion';
+import { eventGround } from '../ground';
 import { button, screen, toned } from '../parts';
 import { readyPage } from '../ready';
 import { MOOD_WORDS } from '../rivalMoods';
 import { twistNote } from '../twist';
 import { howMany, isBig, legsText, LEGS_WORDS, list, percent, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 /** Who to have picked already: the best of those who can go, on the legs they have today. On the first day that is Torra, who is sensible. */
 export function firstPick(game: Game, offer: Offer): string[] {
@@ -33,12 +34,12 @@ const HEAVY = ['spent', 'tired'] as const;
 function other(r: Rider): HTMLElement {
   const temper = r.look.face?.temper;
   return el('li', {}, face(r, r.house, 52), el('div', {}, el('b', { text: r.name }),
-    ...(isStranger(r) ? [] : [el('small', { text: HOUSES[r.house].name })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : [])));
+    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : [])));
 }
 
 /** A house and everybody it is bringing, where they fight as one. */
 function houseList(riders: readonly Rider[]): HTMLElement[] {
-  return [...new Set(riders.map((r) => r.house))].map((house) => { const men = riders.filter((r) => r.house === house); return el('li', {}, face(men[0]!, house, 52), el('div', {}, el('b', { text: HOUSES[house].name }), el('small', { text: list(men.map((r) => r.name)) }))); });
+  return [...new Set(riders.map((r) => r.house))].map((house) => { const men = riders.filter((r) => r.house === house); return el('li', {}, face(men[0]!, house, 52), el('div', {}, el('b', { text: houseNamed(house) }), el('small', { text: list(men.map((r) => r.name)) }))); });
 }
 
 export function open(desk: Desk<Game>, about = ''): OpenScreen {
@@ -108,7 +109,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const node = screen({
     title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.claim ? 'claims' : offer.stage || offer.cup ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
     body: [el('div', { class: 'kh-split' },
-      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
+      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
       el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
     left: [el('div', {}, weary, total)], right: [ride.node],
   });

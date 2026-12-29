@@ -1,6 +1,5 @@
 // src/knights/ui/cup.ts — the morning cup on the stage page: who could go in for it, how it went, and who was seen there. It asks for
 // nothing: starting the first event is the way to say no. The rules are in src/knights/game/cup.ts.
-import { HOUSES } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { asSeen, couldReach, cupOffer, cupRiders, cupToday, isKnown, legsIn, seenAt, tellCup, type Desk, type Game } from '../game';
 import { recordOf } from '../rivals';
@@ -8,6 +7,7 @@ import { learns } from '../people';
 import { STAGE_WORDS } from '../stages';
 import { placings, textOf, type Competition } from '../tourney';
 import { face } from './faces';
+import { houseNamed } from './houseNames';
 import { button } from './parts';
 import type { RivalPart } from './rivalParts';
 import { LEGS_WORDS } from './words';
@@ -17,7 +17,7 @@ const SAY = STAGE_WORDS.cup;
 /** How it went for yours, and whoever they met, in a line each. */
 export function cupStory(game: Game, c: Competition): string[] {
   const id = c.mine[0]!, name = (who: string): string => c.entrants.find((e) => e.id === who)!.name, last = [...c.bouts].reverse().find((b) => b.left === id || b.right === id)!, place = placings(c).find((p) => p.id === id)!.place, saw = seenAt(game, c);
-  return [place === 1 ? SAY.won(name(id)) : (place === 2 ? SAY.final : SAY.out)(name(id), name(last.winner)), ...(saw.length ? [`${SAY.saw} ${saw.map(({ rider, could }) => SAY.could(rider.name, rider.age, HOUSES[rider.house].name, could)).join(' ')}`] : [])];
+  return [place === 1 ? SAY.won(name(id)) : (place === 2 ? SAY.final : SAY.out)(name(id), name(last.winner)), ...(saw.length ? [`${SAY.saw} ${saw.map(({ rider, could }) => SAY.could(rider.name, rider.age, houseNamed(rider.house), could)).join(' ')}`] : [])];
 }
 
 /** The cup's place on the stage page on the day, or nothing. `save` puts the game that comes back away and draws the page again. */

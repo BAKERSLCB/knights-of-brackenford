@@ -8,12 +8,13 @@ import { change, knightIn, letGo, note, overallOf, turnOf, whereabouts, type Hou
 import { branch, chance } from '../people/roll';
 import { isPassing, rivalHouses, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
-import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, NEIGHBOURS, type LetterId, type NeighbourId } from './content';
+import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, type LetterId } from './content';
+import { lordOf, type LordId } from './lords';
 import { FEELING_LIMITS, FEELINGS, LETTERS_TUNING as T } from './tuning';
 import type { Answer, Details, Feeling, HasNeighbours, Letter, Meeting, Neighbour, NeighboursState, Occasion, Post } from './types';
 
 export const letterOf = (id: LetterId): Letter => LETTERS[id];
-export const nameOf = (who: NeighbourId): string => NEIGHBOURS[who].name;
+export const nameOf = (who: LordId): string => lordOf(who).name;
 export const neighbourAt = (s: NeighboursState, house: HouseId): Neighbour | undefined => s.neighbours.find((n) => n.house === house);
 
 /** The word for a feeling: 3 is "friendly". */

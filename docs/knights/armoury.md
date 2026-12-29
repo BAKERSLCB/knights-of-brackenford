@@ -282,7 +282,7 @@ From week 4 (`ARMOURY_TUNING.opens`), the entry desk's gold button is **Get read
 `src/knights/game/ready.ts` and the page is `src/knights/ui/ready.ts`.
 
 - **Everybody starts in what they last wore.** Tap a thing to change it. Whatever can't go is greyed out with the reason: a teammate has it, it's
-  been out this week, it needs mending, or it's away. `choicesFor()` has the list and `notesOn()` has anything to know about a thing first.
+  been out this week, it needs mending, or it's away. A horse says if it suits [the ground](season.md#the-ground) or hates it. `choicesFor()` has the list and `notesOn()` has anything to know about a thing first.
 - **`putOn()` gives back `asked`,** which goes to `enterCompetition` and `chances`. It only has riders somebody changed, so nobody forgets a horse that is lame today.
 - **"Get them ready"** is one tap for every rider, by rule of thumb (`ARMOURY_TUNING.squire`): the better steps, plate, a high saddle, their own
   horse, and a second shield if there is one. Whoever was picked first chooses first. It never looks at who is coming, so a player who does can beat it.
@@ -358,6 +358,7 @@ Each of the seven houses has an armoury of its own in `houses.books[house].gear`
   leave it unable to carry its riders for ten weeks. For a horse it goes down to one week.
 - **What breaks is gone or worse.** The same breakages as yours, on the same dice. Until the smith is paid, that rider has the old one.
 - **Their horses** tire, go lame, grow old and die by your rules. A Tired one stays at home. A house remembers one that died against you.
+- **They look at the ground.** If the next stage's is known, a horse it suits counts for more than what their lady likes, and one it doesn't for as much less (`fancy.ground`).
 - **They learn only from events their own riders were at.** The same set is any with three of its five kinds unchanged. A house after glory has
   the answer the next time, and the others after seeing it twice running. They forget after a season.
 - **Lord Grubb** wears what he last saw you in. **Lord Oddwick** decides again every week.

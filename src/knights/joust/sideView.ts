@@ -10,6 +10,7 @@ import type { Side } from '../../match/joust';
 import { FrameCache } from './canvas';
 import { Backdrop, css, LANE } from './backdrop';
 import { fieldOf } from './fields';
+import { sideIn } from './fields/underfoot';
 import type { Particles } from './particles';
 import { cameraAt, facing, riderAt, waitingCamera, type RiderAt, type Script } from './script';
 import { chargeShot, drawBurst, frameFall, helmetLift, plantedHind, riderKey, wornBy, type Cast, type JoustView, type Moment, type Plate, type Shot, type Worn } from './view';
@@ -22,7 +23,7 @@ export class SideView implements JoustView {
   private readonly yard = new Backdrop();
   private cast!: Cast;
 
-  dress(cast: Cast): void { if (cast !== this.cast) this.frames.clear(); this.cast = cast; this.yard.dress(cast.houses.left, cast.houses.right, fieldOf(cast.field).side); }
+  dress(cast: Cast): void { if (cast !== this.cast) this.frames.clear(); this.cast = cast; this.yard.dress(cast.houses.left, cast.houses.right, sideIn(fieldOf(cast.field).side, cast.under)); }
 
   rider(side: Side, state: State, frame: number, worn: Worn): HTMLCanvasElement {
     return this.frames.get(riderKey(side, state, frame, worn), () => figureFrame(this.cast.figures[side], { house: this.cast.houses[side], state, frame, mode: 'mounted', ...worn }));

@@ -9,7 +9,7 @@ Steps 1 and 2 of six are built: the tour, and [the road](road.md). The other fou
 - In the house game: `src/knights/game/stages.ts` (going, sitting out, settling up) and `tour.ts` (questions only).
 - Screens: `src/knights/ui/screens/stage.ts`, with `wagon.ts`, `tourTable.ts` and `ties.ts` in `src/knights/ui/`.
 - How long a season is: `src/knights/house/time.ts`. **Never divide a turn by a number of weeks. Ask there.**
-- Tests: `tour.test.ts` and `time.test.ts` in `tests/knights/`. `onTour.ts` beside them gets a test to a stage.
+- Tests: `tour.test.ts`, `ground.test.ts` and `time.test.ts` in `tests/knights/`. `onTour.ts` beside them gets a test to a stage.
 
 ## The year
 
@@ -43,6 +43,39 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
   (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
 - **Sit any event out** and it goes ahead with some locals in your place, who score for nobody.
+
+## The ground
+
+Every stage is ridden on something, the same for all eight houses. It is kept on each offer (`Offer.ground`, left out when it is firm), so the odds you are shown count
+it already. The rules and words are in `src/knights/tourney/ground.ts`, and the numbers are `GROUND_NUMBERS` and `PLACE_NUMBERS` in `tuning.ts` there. All of them are **drafts**.
+
+| Ground | What it does to a joust | The right horse wins | The wrong one |
+|---|---|---:|---:|
+| Firm | Nothing | | |
+| Fast | Fast horses are harder to hit. Spurring tires heavy ones twice as much | 52.2 in 100 | 49.9 |
+| Soft | Fast horses are no harder to hit than any other. Heavy ones hit as hard as ever | 51.6 | 48.7 |
+| Deep mud | The same as soft, and spurring tires fast horses twice as much | 51.7 | 48.8 |
+
+Those are Plain sets picked at random, equal knights, 8,000 jousts each: `GROUND_RIDES=8000 npx vite-node tests/knights/groundBots.ts`. The most the ground moves any pairing
+is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never wears it out, whatever it stands in.
+
+| Host | Their place |
+|---|---|
+| Lady Marrowfat, the Grand Tourney | Firm |
+| Lord Grubb | Whatever yours was last time |
+| Lady Catchpole | Deep mud |
+| Lord Lull | Firm. The final joust is ridden into **a low sun,** so nobody can read a tell, and there is nothing to spy on |
+| Lady Strake | Fast. **Stabling is 4 crowns** for each horse you bring, one for each knight and one for the spare. If you can't pay all of it she takes what you have. The other houses pay too |
+| Lord Oddwick | A new one every year, and **he doesn't say** until you are there. His own riders don't know either |
+| Lady Blunt | Fast. **The crowd is rough:** a hurt lasts a week longer, one time in four |
+| You | Firm, until you can [choose it](tour-steps/hosting.md) |
+
+- **Where it is said:** the calendar, the stage before you go, the week at home before it, the entry page, and beside each horse when you get ready (`src/knights/ui/ground.ts`).
+  Every one of them asks `placeNotes()`, which is what keeps Lord Oddwick's to itself. **Never show `offer.ground` without it.**
+- **Only the joust takes any notice.** The melee, the castle and archery ignore the ground and don't mention it. A rough crowd counts for all of them.
+- **Rival houses choose horses for it,** as soon as they know it: [their things](armoury.md#the-rivals-things).
+- **It colours the field** (`src/knights/joust/fields/underfoot.ts`): dust, damp, puddles or a low sun. It is painted once, before anybody rides.
+- **In an old save** there is no ground on this season's calendar, so all of it is firm and every joust goes as it would have. The next season has it.
 
 ## Points
 
@@ -101,7 +134,7 @@ starts in the second season.
 - **You may enter one knight** under twenty who came with you, until the first event starts. It needs the jousting kit, like any joust.
   One jouster sent alone rides in the joust only. Three other houses each send their youngest under twenty, and locals fill the gaps.
 - **Each joust teaches as much as any other** and tires them, and the horse, a third as much. It is one of the two things they can do that day. Winning pays 3 renown.
-- **The lances are cork, and the host's,** and everybody lands on a quilt: nothing to pay for and nobody hurt. With real falls and real lances it cost
+- **The lances are cork, and the host's,** and everybody lands on a quilt: nothing to pay for and nobody hurt. The quilts make any [ground](#the-ground) ride as firm. With real falls and real lances it cost
   a house that raises beginners more training than it gave.
 - **Ride it, or send somebody** and hear how it went in two lines on the stage page. Starting the first event is how to say no.
 - **You see the others.** Any rival your knight met is on their house's page from then on with how good they could become. It starts no feud.
@@ -166,4 +199,4 @@ These come in [the later steps](tour-steps/README.md), and are off the calendar 
 - **The other old jousts:** the full Squeaky Boots Cup with eight riders, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
 - **Needing a showground.** You can [build one](hosting.md#the-showground), but nothing is refused for want of it yet.
-- **Everything else about travelling:** the camp, and grounds that differ.
+- **Everything else about travelling:** the camp.

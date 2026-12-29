@@ -130,6 +130,7 @@ export const GAME_CSS = `
 .kh .kh-pay { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
 .kh .kh-others-title { margin-top: 14px; } .kh .kh-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 8px; } .kh .kh-others li { display: flex; align-items: center; gap: 10px; padding-left: 5px; min-width: 0; } .kh .kh-others li > div { min-width: 0; display: grid; } .kh .kh-mood { font-weight: 600; }
 .kh .kh-notice { display: grid; gap: 6px; } .kh .kh-total { align-self: center; }
+.kh .kh-ground { display: grid; gap: 4px; } .kh .kh-ground p { margin: 0; }
 .kh .kh-twist { display: grid; gap: 2px; padding: 6px 0; border-block: 1px dashed var(--kn-edge); }
 .kh .kh-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .kh .kh-who > div { min-width: 0; display: grid; gap: 3px; }
 /* At the gate, reading down the board never pushes a new candidate off the screen. */

@@ -4,6 +4,7 @@
 // To add yours, write a RivalPart and put it in PARTS. The page works with none of them.
 import type { Desk, Game, HousePage } from '../game';
 import { cups } from './cup';
+import { falls } from './rivalFalls';
 import { fortunes } from './rivalFortunes';
 import { grudges } from './grudges';
 import { hats } from './rivalHats';
@@ -18,7 +19,9 @@ export interface RivalPart {
   /** Something about one rider, under their record. Null for nothing to say. */
   rider?(game: Game, rider: Rival): Node | null;
   /** Something about the whole house, under how it rides. */
-  house?(game: Game, house: HousePage): Node | null;
+  house?(game: Game, house: HousePage, desk: Desk<Game>): Node | null;
+  /** A word or two about the house, in the list of all seven. */
+  brief?(game: Game, house: HousePage): string | null;
   /** A page of its own, picked along the bottom beside Houses. */
   page?: { id: string; label: string; /** Leave it out for a page that is always there. */ when?(game: Game): boolean; draw(desk: Desk<Game>): Node[] };
   /** A button in the bottom right, such as the way to another screen. */
@@ -26,7 +29,7 @@ export interface RivalPart {
 }
 
 /** Hats before moods, so that a bandage goes on the hat they are really wearing. */
-export const PARTS: readonly RivalPart[] = [fortunes, hats, moods, cups, grudges, race, strangers];
+export const PARTS: readonly RivalPart[] = [falls, fortunes, hats, moods, cups, grudges, race, strangers];
 
 export const seenAs = (parts: readonly RivalPart[], game: Game, rider: Rival): Rival => parts.reduce((r, p) => p.look?.(game, r) ?? r, rider);
 /** What every part has to say, leaving out those with nothing. */

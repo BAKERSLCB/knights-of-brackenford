@@ -25,6 +25,7 @@ export const STAGE_WORDS = {
     poor: (n: number) => `Supper for eight houses costs ${n} crowns`, drill: 'There is a stage this week', busy: 'They are not at home this week',
   },
   feast: 'Supper for eight houses, on the road', feastWent: 'People are still talking about supper',
+  stabling: 'Stabling, with a receipt',
   goods: 'Sold off the back of the wagon', best: 'Best house on the day', drill: 'Hard training',
   won: (place: string, points: number) => `${place}: your house was the best there, with ${points} points. The trophy is ugly and it is yours.`,
   took: (place: string, winner: string, yours: string, points: number) => `${place}: ${winner} went home the best house. Yours was ${yours}, with ${points === 1 ? '1 point' : `${points} points`}.`,
@@ -73,6 +74,7 @@ export const STAGE_WORDS = {
     pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
     double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
     twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',
+    stabling: (n: number) => `Stabling for the horses: ${n} crowns.`, ground: 'The ground',
     unbooked: 'Nobody has sent the invitations, so there will be no gate money. They are coming anyway.',
   },
   ways: {
