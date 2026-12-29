@@ -119,6 +119,8 @@ export function atTheTable<K extends Bonded>(knights: readonly K[], { mended, fr
     return { ...next, lines: [...c.lines, ...next.lines] };
   }, nothing(knights));
 }
+/** Two who aren't speaking have been over it all again, and start their weeks from the beginning. */
+export const stillNot = <K extends Bonded>(knights: readonly K[], ids: readonly [string, string], turn: number): readonly K[] => renew(knights, pairsOf(knights.filter((k) => ids.includes(k.id))), 'notSpeaking', turn);
 /** An oath has been broken, and it was about somebody. Nothing new starts if either already has a tie. */
 export function overAnOath<K extends Bonded>(knights: readonly K[], sworn: string, other: string, turn: number, dice: Rng): Changed<K> {
   const a = knights.find((k) => k.id === sworn), b = knights.find((k) => k.id === other);
