@@ -1,17 +1,20 @@
 // src/knights/game/hosting.ts — your own tourney in the house game: sending the invitations, opening the
 // gates, and counting up. The riding is a competition on the calendar like any other, so your knights enter it
 // from there. Its rules are in src/knights/hosting/.
+import { warm } from '../neighbours';
+import { HOUSES, type HouseId } from '../../art/knights';
 import { change, note, spend, turnOf } from '../house';
-import { checkHosting, costOf, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
+import { checkHosting, costOf, gradeOf, lostStage, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
 import { SITE_TEXT, type SiteId } from '../grounds';
-import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, type Competition, type CompetitionId } from '../tourney';
+import { HOST_EVENTS, placings, rideWithout, stageOffers, textOf, yourWeeks, type Competition, type CompetitionId } from '../tourney';
 import { feastCost, playedIt, showRenown } from './brings';
 import { larder } from './estate';
 import { canHold, siteReady, stillNeeds } from './grounds';
 import { hasRoom } from '../keep';
 import { onTour, yourStage } from './tour';
-import { finishedIn, offerIn, playable, riderIn, ridersNow } from './competitions';
+import { drawAgain, finishedIn, offerIn, playable, riderIn, ridersNow } from './competitions';
 import { isOpen } from './opening';
+import { standsIn, wentWell } from './shows';
 import { hasSaid } from './steward';
 import type { System } from './system';
 import type { Game } from './systems';
@@ -31,10 +34,10 @@ export const heldHere = (game: Game): CompetitionId[] => { const on = theDay(gam
 /** What is held if nobody says otherwise: the first two you have somewhere for, or anything that only needs a barn. */
 export const plainEvents = (game: Game): CompetitionId[] => heldHere(game).slice(0, 2);
 /** The plan, with what your place gives it on the day: room, kitchens and beds, and what a supper costs here. */
-export function atYours(game: Game, { supper, seats: _, kitchens: __, room: ___, ...plan }: Plan): Plan {
+export function atYours(game: Game, { supper, seats: _, kitchens: __, room: ___, late: ____, ...plan }: Plan): Plan {
   if (!onTour(game)) return plan;
   const on = theDay(game), up = (id: SiteId): boolean => siteReady(game, id, on), { seats } = HOSTING;
-  return { ...plan, ...(hasRoom(game.keep, 'guests') ? { room: true as const } : {}), ...(up('kitchens') ? { kitchens: true as const } : {}), ...(supper === undefined ? {} : { supper: feastCost(game, HOSTING.supper.crowns) }), seats: up('grandstand') ? seats.grandstand : up('stands') ? seats.stands : seats.grass };
+  return { ...plan, ...(hasRoom(game.keep, 'guests') ? { room: true as const } : {}), ...(up('kitchens') ? { kitchens: true as const } : {}), ...(supper === undefined ? {} : { supper: feastCost(game, HOSTING.supper.crowns) }), ...(yourStage(game)?.week === yourWeeks[yourWeeks.length - 1] ? { late: true as const } : {}), seats: up('grandstand') ? seats.grandstand : up('stands') ? seats.stands : seats.grass };
 }
 /** One that is booked, with whatever has gone up since the invitations went. Anything sent before anybody counted heads has room for them all. */
 export const onTheDay = (game: Game, booked: Booked): Booked => (booked.seats === undefined ? booked : { ...booked, ...atYours(game, booked), ...(booked.supper === undefined ? {} : { supper: booked.supper }) });
@@ -44,13 +47,47 @@ export function afterSupper(game: Game): { left: number; needs: number; coming: 
   return { left, needs, coming, short: Math.max(0, needs - left - coming) };
 }
 
+/** Why you have no stage this season, and who has it. */
+function noStage(game: Game): string {
+  const { hosting: { held }, house } = game;
+  return house.season < 2 ? WORDS.no.tour : fill(lostStage(held, house.season) ? WORDS.no.lost : WORDS.no.nowhere, { place: HOUSES[standsIn(game)].name });
+}
+
+/** The week it could be in, if last season's show was good enough for you to choose. Only on the season's first morning, before anybody has been invited to anything. */
+export const mayChoose = (game: Game): readonly number[] => { const { house, hosting } = game; return house.week === 1 && wentWell(game) && yourStage(game) && !hosting.booked && hosting.chose !== house.season ? yourWeeks : []; };
+/** Have it in this week, or say that you don't mind. */
+export function chooseWeek(game: Game, week: number | null): Game {
+  if (week !== null && !mayChoose(game).includes(week)) return game;
+  const now = { ...game, hosting: { ...game.hosting, chose: game.house.season } };
+  return week === null || week === yourStage(game)!.week ? now : settlePlain({ ...now, competitions: { ...game.competitions, calendar: drawAgain(game, { week }) } });
+}
+
+/** With nowhere to hold it by the end of the week before, your stage goes to somebody who has. Whatever you paid for it comes back. */
+export function goesElsewhere(game: Game): Game {
+  const stop = yourStage(game), { house, hosting, competitions, estate } = game, { booked } = hosting;
+  if (!stop || !isOpen(game, 'hosting') || stop.week !== house.week + 1 || !stillNeeds(game, turnOf(house) + 1).length) return game;
+  const stead = standsIn(game), theirs = drawAgain(game, { week: stop.week, stead }).filter((o) => o.week === stop.week), news = note(house, { what: 'news', text: fill(WORDS.after.moved, { place: HOUSES[stead].name }) });
+  return {
+    ...game, house: booked ? change(news, { crowns: costOf(booked) }, WORDS.after.back) : news, hosting: { ...hosting, booked: null }, ...(booked?.supper === undefined ? {} : { estate: { ...estate, store: estate.store + HOSTING.supper.sacks } }),
+    competitions: { ...competitions, calendar: [...competitions.calendar.filter((o) => o.week < stop.week), ...theirs, ...competitions.calendar.filter((o) => o.week >= stop.week && o.stage?.id !== stop.id)] },
+  };
+}
+/** Whether your stage has nowhere to go, for a warning in the last two weeks that anything can be done about it. */
+export const nowhereYet = (game: Game): boolean => { const stop = yourStage(game), { week } = game.house; return !!stop && isOpen(game, 'hosting') && stop.week > week && stop.week <= week + 2 && stillNeeds(game, theDay(game)).length > 0; };
+
+/** The houses who feel it, and how much: all of them after a good show, and the least fond after a bad one. */
+export function whoMinds(game: Game, stars: number, seats?: number): { houses: HouseId[]; by: number } {
+  const grade = gradeOf({ stars, ...(seats === undefined ? {} : { seats }) }), { warmer, cooler, houses } = HOSTING.after, all = [...game.neighbours.neighbours].sort((a, b) => a.feeling - b.feeling).map((n) => n.house);
+  return grade === 'good' ? { houses: all, by: warmer } : grade === 'bad' ? { houses: all.slice(0, houses), by: cooler } : { houses: [], by: 0 };
+}
+
 /** Why there can't be one now, whatever you chose, or null. */
 export function whyNoTourney(game: Game): string | null {
   const { house, hosting } = game;
   if (onTour(game)) {
     // Every house has one, whoever has heard of it. The word has to go out before the day does.
     const stop = yourStage(game);
-    return !stop ? WORDS.no.tour : hosting.booked || hosting.held.some((h) => h.season === house.season) ? WORDS.no.again : stop.week <= house.week ? WORDS.no.done : null;
+    return !stop ? noStage(game) : hosting.booked || hosting.held.some((h) => h.season === house.season) ? WORDS.no.again : stop.week <= house.week ? WORDS.no.done : null;
   }
   if (house.renown < HOSTING.renown) return fill(WORDS.no.unknown, { n: HOSTING.renown });
   if (hosting.booked || hosting.held.some((h) => h.season === house.season)) return WORDS.no.again;
@@ -120,13 +157,15 @@ export function holdTourney(game: Game): { game: Game; held: Held } | null {
   // At a stage it goes ahead with the rest of the day.
   const mine = [...competitions.ridden, ...game.stages.missed].find((c) => c.offer.id === offer.id), c = mine ?? (offer.stage ? null : rideWithout(offer, ridersNow(game), house.colours));
   if (!c) return null;
-  const { title } = textOf(offer), held = countUp(onTheDay(game, booked), offer, house.renown, hosting.fame, championOf(game, c), finishedIn(game, offer.id)?.crowns ?? 0, showRenown(game)), { champion, crowd, gateMoney, stall, damage, renown } = held;
+  const { title } = textOf(offer), counted = countUp(onTheDay(game, booked), offer, house.renown, hosting.fame, championOf(game, c), finishedIn(game, offer.id)?.crowns ?? 0, showRenown(game)), { champion, crowd, gateMoney, stall, damage, renown } = counted;
   let h = note(house, { what: 'news', text: fill(champion.mine ? WORDS.mine : WORDS.theirs, { name: champion.name }) });
   h = change(h, { crowns: gateMoney, renown }, fill(WORDS.gate, { title, n: crowd }));
   if (stall) h = change(h, { crowns: stall }, fill(WORDS.stall, { title }));
   if (damage) h = change(h, { crowns: -damage }, fill(WORDS.damage, { title }));
   const over = finishedIn(game, offer.id) ? competitions.finished : [...competitions.finished, { id: offer.id, week: offer.week, crowns: 0, renown: 0, hurts: [], finishes: [] }];
-  return { held, game: playedIt({ ...game, house: h, competitions: { ...competitions, finished: over }, hosting: { fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
+  const { houses, by } = whoMinds(game, counted.stars, counted.seats), held: Held = by < 0 ? { ...counted, cooler: houses } : counted;
+  if (houses.length) h = note(h, { what: 'news', text: by > 0 ? WORDS.after.good_ : fill(WORDS.after.bad_, { who: houses.map((o) => HOUSES[o].name).join(' and ') }) });
+  return { held, game: playedIt({ ...game, neighbours: houses.reduce((n, o) => warm(n, o, by), game.neighbours), house: h, competitions: { ...competitions, finished: over }, hosting: { ...hosting, fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
 }
 
 export const hosting: System<Game, 'hosting'> = {
@@ -134,7 +173,7 @@ export const hosting: System<Game, 'hosting'> = {
   fresh: (): Hosting => newHosting(),
   check: checkHosting,
   // After the competitions' own step, which finishes anything you walked out of. It has to happen this week or not at all.
-  steps: [{ id: 'hosting', when: 'competitions', run: (game) => holdTourney(game)?.game ?? game }],
+  steps: [{ id: 'hosting', when: 'competitions', run: (game) => holdTourney(game)?.game ?? game }, { id: 'nowhere', when: 'season', run: goesElsewhere }],
   screens: [{ id: 'hosting', label: 'Host a tourney', at: 'keep', when: (game) => isOpen(game, 'hosting'), hello: 'host',
-    notice: (game) => (isOpen(game, 'hosting') && !hasSaid(game, 'host') && hasSaid(game, 'grounds') && !whyNoTourney(game) ? 'Hold a tourney' : null), load: () => import('../ui/screens/hosting') }],
+    notice: (game) => (mayChoose(game).length ? WORDS.week.title : isOpen(game, 'hosting') && !hasSaid(game, 'host') && hasSaid(game, 'grounds') && !whyNoTourney(game) ? 'Hold a tourney' : null), load: () => import('../ui/screens/hosting') }],
 };

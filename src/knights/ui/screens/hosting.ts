@@ -3,13 +3,14 @@ import { withReaction } from '../../../art/knights/reaction';
 import { livery } from '../../../art/knights/palette';
 import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
-import { afterSupper, atYours, canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
+import { afterSupper, atYours, canEnter, chooseWeek, mayChoose, placeName, tourOf, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
 import {
-  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, GROUND_COSTS, GROUND_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
+  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, gradeOf, GROUND_COSTS, GROUND_TEXT, HOSTING, lostStage, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
   type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type Star, type SupperId, type TwistChoice, type YourGround,
 } from '../../hosting';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
 import { isBuilt, SITE_FOR, SITE_IDS, SITE_TEXT, type SiteId } from '../../grounds';
+import { HOUSES, type HouseId } from '../../../art/knights';
 import { toCanvas } from '../../joust/canvas';
 import { GROUNDS, HOST_EVENTS, textOf, TWISTS, type CompetitionId } from '../../tourney';
 import { crowns, face } from '../faces';
@@ -66,6 +67,22 @@ export function open(desk: Desk<Game>): OpenScreen {
     const held = game.hosting.held.filter((h) => h !== but);
     return held.length ? [el('section', { class: 'ht-past' }, el('h2', { text: 'Before now' }), el('ul', {}, ...[...held].reverse().map((h) => el('li', {}, `Season ${h.season}: ${h.title}. ${plural(h.crowd, 'head')}, ${h.champion.name} won. `, stars(h.stars)))))] : [];
   };
+
+  // ── Your choice of week, after a good show ──────────────────────────────
+  function choosing(weeks: readonly number[]): void {
+    const game = desk.game(), now = yourStage(game)!.week, stops = tourOf(game); let week = now;
+    const about = el('div', { attrs: { role: 'status' } }), pick = picker(WORDS.week.title, weeks.map((w) => ({ id: String(w), label: `Week ${w}` })), (id) => { week = Number(id); draw(); }), done = (to: number | null): void => { desk.set(chooseWeek(desk.game(), to)); desk.saveNow(); show(); };
+    const take = el('div');
+    function draw(): void {
+      pick.show(String(week));
+      // Whoever is before that week once yours is out of the way.
+      const before = stops.filter((s) => s.week !== now && s.host).sort((a, b) => a.week - b.week)[weeks.indexOf(week)];
+      about.replaceChildren(el('p', { text: `${before ? fill(WORDS.week.after, { place: placeName(game, before) }) : ''}${week === now ? ` ${fill(WORDS.week.drawn, { n: now })}` : ''}` }), ...(week === weeks[weeks.length - 1] ? [toned('good', WORDS.week.last)] : []));
+      take.replaceChildren(button(fill(WORDS.week.take, { n: week }), () => done(week), { kind: 'main' }).node);
+    }
+    node.replaceChildren(screen({ title: WORDS.week.title, status: [el('span', { text: `Season ${game.house.season}` })], body: [el('div', { class: 'ht' }, picture(game, 0, 'none'), el('div', { class: 'ht-count' }, el('p', { text: WORDS.week.intro }), pick.node, about))], left: [button(WORDS.week.leave, () => done(null)).node], right: [take] }));
+    draw();
+  }
 
   // ── Planning ─────────────────────────────────────────────────────────────
   function planning(): void {
@@ -131,8 +148,9 @@ export function open(desk: Desk<Game>): OpenScreen {
       const g = desk.game(), there = atYours(g, plan), f = forecast(there, g.house.renown, g.hosting.fame, showRenown(g));
       told = false; ends.replaceChildren(send.node); redraws.forEach((r) => r()); twist.hidden = !canTwist(plan.event);
       view.replaceChildren(picture(g, f.crowd, plan.extra));
-      figures.replaceChildren(sums(['Who comes', `about ${f.crowd}`], ['You pay', crowns(f.cost)], ['They pay you', el('span', {}, 'about ', crowns(f.takings))], ['Renown', `about ${f.renown}`], ['The day out', stars(f.stars)]), listed(f.from),
-        ...(there.seats === undefined ? [] : [f.away ? toned('bad', `${fill(WORDS.room, { n: there.seats })} ${fill(WORDS.away, { n: f.away })}`) : el('small', { text: fill(WORDS.room, { n: there.seats }) })]));
+      figures.replaceChildren(sums(['Who comes', `about ${f.crowd}`], ['You pay', crowns(f.cost)], ['They pay you', el('span', {}, 'about ', crowns(f.takings))], ['Renown', `about ${f.renown < 0 ? '−' : ''}${Math.abs(f.renown)}`], ['The day out', stars(f.stars)]), listed(f.from),
+        ...(there.seats === undefined ? [] : [f.away ? toned('bad', `${fill(WORDS.room, { n: there.seats })} ${fill(WORDS.away, { n: f.away })}`) : el('small', { text: fill(WORDS.room, { n: there.seats }) })]),
+        ...(there.late ? [toned('good', WORDS.late)] : []), ...leadsTo(g, f.stars, there.seats));
       send.block(whyNotHold(g, plan));
     }
     node.replaceChildren(screen({
@@ -141,6 +159,12 @@ export function open(desk: Desk<Game>): OpenScreen {
       left: [button('Your showground', () => desk.go('grounds')).node], right: [ends],
     }));
     draw();
+  }
+
+  /** What this many stars would lead to. */
+  function leadsTo(game: Game, n: number, seats: number | undefined): HTMLElement[] {
+    const grade = gradeOf({ stars: n, ...(seats === undefined ? {} : { seats }) }), { held } = game.hosting, last = held.find((h) => h.season === game.house.season - 1);
+    return seats === undefined ? [] : grade === 'bad' ? [toned('bad', `${WORDS.after.bad}${last && gradeOf(last) === 'bad' ? ` ${WORDS.after.again}` : ''}`)] : grade === 'good' ? [toned('good', WORDS.after.good)] : [el('small', { text: WORDS.after.good })];
   }
 
   // ── Not now ──────────────────────────────────────────────────────────────
@@ -167,6 +191,12 @@ export function open(desk: Desk<Game>): OpenScreen {
     }));
   }
 
+  /** What it led to, and who minds. */
+  function ledTo(game: Game, h: Held): HTMLElement[] {
+    const grade = gradeOf(h), names = (all: readonly HouseId[]): string => list(all.map((o) => HOUSES[o].name));
+    return grade === 'good' ? [toned('good', WORDS.after.wentWell)] : grade === 'bad' ? [toned('bad', `${fill(WORDS.after.wentBadly, { who: names(h.cooler ?? []) })} ${lostStage(game.hosting.held, h.season + 1) ? WORDS.after.twice : WORDS.after.once}`)] : [];
+  }
+
   // ── The count ────────────────────────────────────────────────────────────
   function count(h: Held): void {
     const game = desk.game(), { champion: c } = h, extra = EXTRA_TEXT[h.extra], net = h.gateMoney + h.stall + h.won - h.damage - h.cost, [from, to] = h.fame;
@@ -178,16 +208,17 @@ export function open(desk: Desk<Game>): OpenScreen {
         listed(starsFrom(h, h.mishap, (h.away ?? 0) / (h.crowd + (h.away ?? 0)))),
         sums(['Came through the gate', String(h.crowd)], ...(h.away ? [['Turned away', String(h.away)] as const] : []), ['Gate money', crowns(h.gateMoney)], ...(h.stall ? [['Pies', crowns(h.stall)] as const] : []), ...(h.won ? [['Won by your own knight', crowns(h.won)] as const] : []),
           ...(h.damage ? [['Damage', change(-h.damage, 'crowns')] as const] : []), ['What it cost you', crowns(h.cost)], ['All told', change(net, 'crowns')], ['For holding it', change(h.renown, 'renown')]),
-        to === from ? el('p', { text: `Your tourney: ${FAME[to]!.toLowerCase()}, as before.` }) : toned(to > from ? 'good' : 'bad', `Your tourney is now: ${FAME[to]!.toLowerCase()}. ${to > from ? 'More will come next time.' : 'Fewer will come next time.'}`))), ...past(game, h)],
+        to === from ? el('p', { text: `Your tourney: ${FAME[to]!.toLowerCase()}, as before.` }) : toned(to > from ? 'good' : 'bad', `Your tourney is now: ${FAME[to]!.toLowerCase()}. ${to > from ? 'More will come next time.' : 'Fewer will come next time.'}`), ...ledTo(game, h))), ...past(game, h)],
       right: [button(desk.game().stages.trip?.how === 'host' ? 'Carry on' : 'Home', () => (desk.game().stages.trip?.how === 'host' ? desk.go('stage') : desk.home()), { kind: 'main' }).node],
     }));
   }
 
   function show(): void {
     const booked = desk.game().hosting.booked;
-    // Ridden already, and only waiting to be counted.
-    if (booked && finishedIn(desk.game(), booked.offerId)) { const done = holdTourney(desk.game()); if (done) { desk.set(done.game); desk.saveNow(); count(done.held); return; } }
-    const { hosting, house } = desk.game(), last = hosting.held[hosting.held.length - 1], why = whyNoTourney(desk.game());
+    // Over already, with or without one of yours in it, and only waiting to be counted.
+    if (booked && (finishedIn(desk.game(), booked.offerId) || offerIn(desk.game(), booked.offerId)?.stage)) { const done = holdTourney(desk.game()); if (done) { desk.set(done.game); desk.saveNow(); count(done.held); return; } }
+    const { hosting, house } = desk.game(), last = hosting.held[hosting.held.length - 1], why = whyNoTourney(desk.game()), weeks = mayChoose(desk.game());
+    if (weeks.length) { choosing(weeks); return; }
     if (hosting.booked) waiting();
     else if (last?.season === house.season) count(last);
     else if (why) shut(why);

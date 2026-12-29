@@ -79,6 +79,27 @@ winter's grain. It needs the kitchens. The page says what it leaves for the wint
 - **It doesn't count elsewhere:** no points in the race to the Grand Tourney, no earned names, and no keep rooms. You
   could otherwise buy them all.
 
+## What a show leads to
+
+By its stars, for a stage of the tour. A stage held plainly, with no invitations sent, leads to nothing.
+
+| The show | Stars | What follows |
+|---|---|---|
+| Good | 4 or 5 | Next season you choose your week, two of the first strangers at the gate are a class better, and one more family than usual may ask to stay. Every house likes you a little more |
+| Ordinary | 2 or 3 | Only its name moves |
+| Bad | 1 | 10 renown and a quarter of the gate lost, and the two houses who like you least like you less |
+
+- **Choosing your week** is on the season's first morning only, on the hosting page: any stage week but the first. The last before the Grand Tourney draws a
+  quarter more people, whoever put you there. Everybody else keeps their order.
+- **Two bad shows running** and last season's best house has your stage next season, or the second best if that was you. It is yours again the year after.
+- **With no field or no lists** as the week before your stage ends, it goes the same way, and anything you had paid comes back. Next week warns you in the last two weeks.
+- **When it is elsewhere** you go to it like any other. They hold what they like, on their own ground, so one house has two stages that season.
+- **Whoever copies you** still copies what you last held.
+
+The rules: `gradeOf` and `lostStage` in `src/knights/hosting/hosting.ts`, numbers in `HOSTING.after`. In the game: `mayChoose`, `chooseWeek`, `goesElsewhere` and `nowhereYet` in
+`src/knights/game/hosting.ts`, and `lastTime`, `wentWell` and `standsIn` in `shows.ts` beside it. **`yourStage(game)` can be null in any season,** so ask before you use it.
+Tests: `tests/knights/afterTheShow.test.ts`.
+
 ## Does it use up the money?
 
 Sixty of each, with the house's best knight riding in it. Crowns after everything, own winnings included, then renown, then stars:

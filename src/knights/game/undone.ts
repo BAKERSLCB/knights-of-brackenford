@@ -16,7 +16,7 @@ import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
 import { waitingAtCourt } from './court';
 import { eatingGrain, larder } from './estate';
-import { whyNoTourney } from './hosting';
+import { nowhereYet, whyNoTourney } from './hosting';
 import { mustAnswer } from './liege';
 import { oathOn } from './oaths';
 import { isOpen } from './opening';
@@ -38,6 +38,7 @@ const W = {
   land: (house: string) => `${house} are here for your land`, theirs: (plot: string) => `${plot} goes to them.`,
   events: (n: number, place: string) => `${n === 1 ? '1 event' : `${n} events`} to go at ${place}`, goAhead: (n: number) => `${n === 1 ? 'It goes' : 'They go'} ahead without you.`,
   offer: (title: string) => `${title} is on this week`, invite: 'Your invitations haven\u2019t gone out', gateMoney: 'It is your stage next week, and there would be no gate money.',
+  nowhere: 'There is nowhere to hold your stage', moves: (n: number) => `${n === 1 ? 'It is next week, so it' : 'It'} goes to another house if there is no field and no lists by then.`,
   word: (who: string) => `Your word to ${who}`, oath: (who: string) => `Your oath to ${who}`, breaks: 'It breaks as the week ends.',
   court: (who: string) => `At court: ${who}`, goHome: 'Home without an answer, and that won\u2019t be forgotten.',
   contract: (who: string) => `Nothing signed with ${who}`, walks: (n: number) => `The season is ending, and ${n === 1 ? 'they' : 'some of them'} may walk out.`,
@@ -89,9 +90,10 @@ function post(game: Game): Undone[] {
 function home(game: Game): Undone[] {
   const { house, estate, lodgers: { gate } } = game, l = larder(game), short = eatenIn(eatingGrain(game), house) - estate.store, leaving = gate.find((g) => g.until <= turnOf(house));
   const hungry = l.winter && short > 0 && isOpen(game, 'court') && estate.harvest?.season === house.season && estate.short !== house.season && house.crowns >= short * l.price;
-  const stage = yourStage(game), invite = isOpen(game, 'hosting') && stage?.week === house.week + 1 && !whyNoTourney(game) && house.crowns >= PURSES.handshake.crowns;
+  const stage = yourStage(game), nowhere = nowhereYet(game), invite = !nowhere && isOpen(game, 'hosting') && stage?.week === house.week + 1 && !whyNoTourney(game) && house.crowns >= PURSES.handshake.crowns;
   return [
     ...(hungry ? [{ what: W.grain, cost: W.hungry, screen: 'land' }] : []),
+    ...(nowhere ? [{ what: W.nowhere, cost: W.moves(stage!.week - house.week), screen: 'grounds' }] : []),
     ...(invite ? [{ what: W.invite, cost: W.gateMoney, screen: 'hosting' }] : []),
     ...(leaving ? [{ what: W.gate(LODGER_TEXT[leaving.id].short), cost: W.givesUp, screen: 'lodgers' }] : []),
   ];
