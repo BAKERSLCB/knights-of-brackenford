@@ -2,7 +2,8 @@
 import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { FAMILIES } from '../../families';
 import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
@@ -113,8 +114,8 @@ function following(desk: Desk<Game>, k: HouseKnight, sure: boolean, ask: (sure: 
 
 /** Who taught them, if they were a page here, whom they are teaching and whom they have taught. */
 function schooling(desk: Desk<Game>, k: HouseKnight): HTMLElement[] {
-  const game = desk.game(), was = raisedHere(game, k.id), now = pageOf(game, k.id), done = pupilsOf(game, k.id).map((r) => r.name);
-  return [...(was ? [el('p', { text: PAGE_WORDS.grewUp(was.by?.name ?? null, was.trait ? trait(was.trait).name : null) })] : []), ...(done.length ? [el('p', { text: PAGE_WORDS.taught(list(done)) })] : []),
+  const game = desk.game(), land = grewUpAs(k.id), was = raisedHere(game, k.id), now = pageOf(game, k.id), done = pupilsOf(game, k.id).map((r) => r.name);
+  return [...(land ? [el('p', { text: PAGE_WORDS.fromLand(FAMILIES[land.family].name) })] : []), ...(was ? [el('p', { text: PAGE_WORDS.grewUp(was.by?.name ?? null, was.trait ? trait(was.trait).name : null) })] : []), ...(done.length ? [el('p', { text: PAGE_WORDS.taught(list(done)) })] : []),
     ...(now ? [el('div', { class: 'kh-row' }, el('span', { text: PAGE_WORDS.teaching(now.who.name, now.who.age) }), button('See the pages', () => desk.go('pages')).node)] : [])];
 }
 

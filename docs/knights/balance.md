@@ -504,6 +504,22 @@ the best anybody will sell it and takes in nobody.
 - **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
 - **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
 - **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
@@ -593,6 +609,22 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **About half of all careers see the first fall as season four ends,** the soonest there can be. The second is mostly in seasons eight and nine.
 - **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
 - **Winning every claim** there is still brings 18% of first places in season ten.
+
+## Chariots on the tour
+
+[Chariots](chariots.md#on-the-tour), 30 December 2026. 48 sensible houses for ten seasons. They took the place of castle and melee stages, which a careful house did well in:
+about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `lift`, how much better the rivals get each season, went down from 0.5.
+
+| Season ten | No chariots, 0.5 | Chariots, 0.5 | 0.3 | **0.2** | 0.1 | Target |
+|---|---|---|---|---|---|---|
+| Season titles | 25% | 6% | 13% | **19%** | 21% | About 30% |
+| First places | 21% | 13% | 15% | **19%** | 17% | 15 to 20% |
+| Place in the season | 3.5 | 5.3 | 4.7 | **4.0** | 3.9 | |
+| Weeks owing wages, all ten seasons | 0.8% | 5.4% | 1.5% | **0.9%** | 2.8% | 2% at most |
+
+- **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
+- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- The bots buy a cart in the third season. Sooner, and they can't finish their showground.
 
 ## Still out of line
 
