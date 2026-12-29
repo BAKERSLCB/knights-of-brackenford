@@ -5,7 +5,7 @@ import type { ClaimsState } from '../claims';
 import type { DutiesState, HouseState, Town } from '../house';
 import type { EstateState } from '../estate';
 import type { FallsState } from '../falls';
-import type { FamiliesState } from '../families';
+import type { FamiliesState, SoulsState } from '../families';
 import type { FeastState } from '../feast';
 import type { GroundsState } from '../grounds';
 import type { Keep } from '../keep';
@@ -43,6 +43,7 @@ import { legs, type LegsState } from './legs';
 import { liege } from './liege';
 import { memory } from './memory';
 import { pages } from './pages';
+import { souls } from './souls';
 import { neighbours } from './neighbours';
 import { quests } from './quests';
 import { lodgers, type LodgersState } from './lodgers';
@@ -96,6 +97,8 @@ export interface Game {
   court: CourtState;
   /** Who lives on your land, and who has gone elsewhere. */
   families: FamiliesState;
+  /** Everybody in them, one by one: children growing up, and anybody lost. */
+  souls: SoulsState;
   /** The dues, the grain, and who has said they will leave. */
   estate: EstateState;
   /** What everybody on your land has done for you, and the old knights among them. */
@@ -116,7 +119,7 @@ export interface Game {
 type AnySystem = { [K in Exclude<keyof Game, 'house'>]: System<Game, K> }[Exclude<keyof Game, 'house'>];
 
 /** Steps that share a place in the week run in this order. Mornings run the other way, so the Crier reads what the competitions did before they clear it, and the keep adds to a new season's calendar once there is one. The court's comes after nearly everybody's, so that whoever comes to see you comes about the new week. */
-export const SYSTEMS: readonly AnySystem[] = [memory, court, trouble, village, keep, competitions, stages, hosting, grounds, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, falls, ageing, contracts, pages, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, brings, claims];
+export const SYSTEMS: readonly AnySystem[] = [memory, court, trouble, village, keep, competitions, stages, hosting, grounds, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, falls, ageing, contracts, pages, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, souls, brings, claims];
 
 /** Every screen there is. The house's own come first. */
 export const SCREENS: readonly ScreenDef<Game>[] = [...HOUSE_SCREENS, ...SYSTEMS.flatMap((s) => s.screens ?? [])];

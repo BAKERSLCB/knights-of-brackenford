@@ -366,6 +366,7 @@ function tend(game: Game, plan: Plan): Game {
   const sour = game.families.here.some((s) => ['grumbling', 'furious'].includes(G.moodOf(game, s.id).word)), dues = plan.dues === 'minded' ? (sour ? 'fair' : 'heavy') : plan.dues;
   if (dues !== game.estate.dues) game = did(game, G.setDues(game, dues));
   if (!plan.feeds) return game;
+  if (G.atRisk(game)) game = did(game, G.halfBread(game));
   const { short, price, needs, store } = G.larder(game), sacks = Math.min(short, Math.floor(Math.max(0, spare(game.house, 1)) / price));
   if (sacks && timeOfYear(game.house) >= CHEAP) game = did(game, G.buyGrain(game, sacks));
   return store >= needs + G.mouthsIn(game) ? did(game, G.harvestSupper(game)) : game;

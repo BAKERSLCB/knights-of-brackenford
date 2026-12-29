@@ -14,7 +14,7 @@ import type { GroundsPlot, Home } from '../../labs/knights/villageHomes';
 import type { Guest } from '../../labs/knights/villageStage';
 import { findPath, WalkGrid } from '../../world/path';
 import { FAMILIES, FAMILY_IDS, isFamilyId, type FamilyId, type Soul } from '../families';
-import { atTheGate, homeOf, oldHands, soreNow, waitingAtCourt, type Game, type OldHand } from '../game';
+import { atTheGate, homeOf, oldHands, soreNow, soulsOf, waitingAtCourt, type Game, type OldHand } from '../game';
 import { isBuilt, isReady, SITE_IDS } from '../grounds';
 import { timeOfYear, turnOf } from '../house';
 import { groundOf } from '../land';
@@ -128,11 +128,14 @@ export class Daily {
     for (const id of FAMILY_IDS) {
       const part = parts.get(id);
       if (!part) continue;
-      FAMILIES[id].souls.forEach((soul, n) => {
+      // Whoever has gone to live in the keep, or has died, isn't out in the lanes.
+      const home = soulsOf(game, id);
+      for (let i = this.walkers.length - 1; i >= 0; i--) { const w = this.walkers[i]!; if (w.family === id && !home.some((s) => s.n === w.n)) this.walkers.splice(i, 1); }
+      home.forEach(({ soul, n }) => {
         let w = this.walkers.find((o) => o.family === id && o.n === n);
         const fresh = !w, was = w?.part;
         if (!w) this.walkers.push(w = { family: id, n, soul, part, gx: 0, gy: 0, right: true, inside: false, way: [], gait: 'walk', act: 'idle', left: 0, goingIn: false, did: turn * 7 + n * 3 });
-        w.part = part;
+        w.part = part; w.soul = soul;
         if (part === 'home') {
           if (fresh || morning) { this.wake(w); if (first || still) this.settleIn(w); } else if (was !== 'home') { w.way = []; w.left = 300 * n; }
         } else if (part === 'court') {

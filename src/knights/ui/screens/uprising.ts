@@ -21,7 +21,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (mood === drawn && picture) return picture;
     shown?.stop(); drawn = mood;
     const out = game.trouble.uprising?.done?.who, home = atHome(game.house).sort((a, b) => Number(b.id === out) - Number(a.id === out)), sore = soreNow(game), rest = game.families.here.map((s) => s.id).filter((id) => id !== 'hobb' && !sore.includes(id));
-    shown = showFilm(gateFilm(mood, { who: home.slice(0, 3).map((k) => asSeen(game, k)), people: grown([...sore, ...rest]), house: game.house.colours }), GATE_ALT[mood], LOOP, true);
+    shown = showFilm(gateFilm(mood, { who: home.slice(0, 3).map((k) => asSeen(game, k)), people: grown(game, [...sore, ...rest]), house: game.house.colours }), GATE_ALT[mood], LOOP, true);
     return picture = shown.canvas;
   }
 

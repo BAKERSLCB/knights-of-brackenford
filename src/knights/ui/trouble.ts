@@ -3,8 +3,8 @@
 import type { Figure } from '../../art/knights';
 import type { Looks } from '../../art/knights/village/villagers';
 import { el } from '../../ui/dom';
-import { FAMILIES, type FamilyId } from '../families';
-import { asSeen, barrelCosts, familyOn, raidStory, sidesFor, standBarrel, strikeLeft, unrestNow, whyNoBarrel, type Desk, type Game, type Sides } from '../game';
+import { type FamilyId } from '../families';
+import { soulsOf, asSeen, barrelCosts, familyOn, raidStory, sidesFor, standBarrel, strikeLeft, unrestNow, whyNoBarrel, type Desk, type Game, type Sides } from '../game';
 import { knightIn } from '../house';
 import { LOOT, RAID_WORDS as W, RAIDS, UNREST_WORDS as U, type LootId, type Raid } from '../trouble';
 import { button, toned } from './parts';
@@ -41,10 +41,10 @@ export const raidTold = (game: Game, raid: Raid): HTMLElement[] => raidStory(gam
 export function inPicture(game: Game, raid: Raid | null): { who: Figure[]; people: Looks[]; names: string[] } {
   const all = raid ? sidesFor(game, raid).ours : [], was = raid?.done?.who, knights = [...all.filter((h) => h.kind === 'knight').map((h) => h.id)].sort((a, b) => Number(b === was) - Number(a === was)).slice(0, 3).flatMap((id) => knightIn(game.house, id) ?? []);
   const theirs = raid && familyOn(game, raid.plot), came = all.filter((h) => h.kind === 'family' && h.hands).map((h) => h.id as FamilyId), families = [...new Set([...(theirs ? [theirs] : []), ...came])];
-  return { who: knights.map((k) => asSeen(game, k)), people: grown(families), names: knights.map((k) => k.name) };
+  return { who: knights.map((k) => asSeen(game, k)), people: grown(game, families), names: knights.map((k) => k.name) };
 }
 /** One of each family, and then another of each, until there are enough for a crowd. */
-export const grown = (families: readonly FamilyId[], most = 7): Looks[] => [0, 1, 2].flatMap((n) => families.flatMap((id) => { const soul = FAMILIES[id].souls.filter((s) => !s.look.kid)[n]; return soul ? [soul.look] : []; })).slice(0, most);
+export const grown = (game: Game, families: readonly FamilyId[], most = 7): Looks[] => [0, 1, 2].flatMap((n) => families.flatMap((id) => { const them = soulsOf(game, id).filter((s) => !s.kid)[n]; return them ? [them.soul.look] : []; })).slice(0, most);
 
 /** How close everybody is to marching, what would stop them, and a barrel. Nothing at all while there aren't enough families to mind. */
 export function unrestCard(desk: Desk<Game>): HTMLElement[] {
