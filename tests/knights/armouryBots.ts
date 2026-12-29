@@ -15,6 +15,8 @@ const WORN = SLOTS.filter((s): s is Worn => s !== 'lance');
 const WANTS: readonly [Worn, string][] = [['horse', 'heavy'], ['horse', 'fast'], ['shield', 'curved'], ['armour', 'mail'], ['saddle', 'high'], ['shield', 'small'], ['armour', 'plate'], ['saddle', 'straps'], ['horse', 'steady'], ['shield', 'tower'], ['armour', 'light'], ['saddle', 'low'],
   ['horse', 'heavy'], ['horse', 'fast'], ['armour', 'plate'], ['shield', 'tower'], ['saddle', 'high'], ['shield', 'curved']];
 
+/** Weeks of wages they will go short of what they keep back, for a cart: it can win some of it back. */
+const EARNS = 2;
 const RACES = [['cart', 'racer'], ['weapon', 'pole'], ['part', 'ram']] as const;
 
 export interface Shopper {
@@ -30,6 +32,13 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
   const did = (done: ReturnType<typeof G.mendThing>): boolean => { if (done.ok) game = done.game; return done.ok; };
   for (const t of game.armoury.things) if (t.mend) did(G.mendThing(game, t.id));
   const spare = (): number => game.house.crowns - keep * wageBill(game.house) - (saving?.(game) ?? 0);
+  // A cart by the second season, when there is somewhere to race it, then something for whoever stands behind, then something to bolt on.
+  if (G.racesOn() && game.house.season > 1) for (const [slot, kind] of RACES) {
+    if (game.armoury.things.some((t) => t.slot === slot)) continue;
+    const next = G.buyThing(game, slot, kind), was = game;
+    if (next.ok) { game = next.game; if (spare() + (slot === 'cart' ? EARNS : 0) * wageBill(game.house) < 0) game = was; }
+    break;
+  }
   const stalls = G.atDealer(game) ?? [], has = (slot: Worn, kind: string): number => game.armoury.things.filter((t) => t.slot === slot && t.kind === kind).length;
   const missing = WANTS.filter(([slot, kind], i) => has(slot, kind) <= WANTS.slice(0, i).filter(([s, k]) => s === slot && k === kind).length);
   for (const [slot, kind] of missing) {
@@ -41,13 +50,6 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
     const was = game;
     game = next.game;
     if (spare() < 0) game = was;
-    break;
-  }
-  // A cart by the second season, when there is somewhere to race it, then something for whoever stands behind, then something to bolt on.
-  if (G.racesOn() && game.house.season > 1) for (const [slot, kind] of RACES) {
-    if (game.armoury.things.some((t) => t.slot === slot)) continue;
-    const next = G.buyThing(game, slot, kind), was = game;
-    if (next.ok) { game = next.game; if (spare() < 0) game = was; }
     break;
   }
   const jobs = [...game.armoury.things.map((t) => ({ id: t.id, up: upgradeOf(t) })), { id: 'lances', up: upgradeOf('lances', game.armoury.lances) }].filter((j) => j.up).sort((x, y) => x.up!.step - y.up!.step || x.up!.crowns - y.up!.crowns);
