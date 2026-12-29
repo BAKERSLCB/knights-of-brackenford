@@ -1,8 +1,8 @@
 // src/knights/game/hosting.ts — your own tourney in the house game: sending the invitations, opening the
 // gates, and counting up. The riding is a competition on the calendar like any other, so your knights enter it
 // from there. Its rules are in src/knights/hosting/.
-import { warm } from '../neighbours';
-import { HOUSES, type HouseId } from '../../art/knights';
+import { houseName, warm } from '../neighbours';
+import type { HouseId } from '../../art/knights';
 import { change, note, spend, turnOf } from '../house';
 import { checkHosting, costOf, gradeOf, lostStage, countUp, EVENT_IDS, HOSTING, hostedTerms, newHosting, nextDay, offerFor, PURSES, WORDS, type Booked, type Champion, type EventId, type Held, type Hosting, type Plan } from '../hosting';
 import { SITE_TEXT, type SiteId } from '../grounds';
@@ -50,7 +50,7 @@ export function afterSupper(game: Game): { left: number; needs: number; coming: 
 /** Why you have no stage this season, and who has it. */
 function noStage(game: Game): string {
   const { hosting: { held }, house } = game;
-  return house.season < 2 ? WORDS.no.tour : fill(lostStage(held, house.season) ? WORDS.no.lost : WORDS.no.nowhere, { place: HOUSES[standsIn(game)].name });
+  return house.season < 2 ? WORDS.no.tour : fill(lostStage(held, house.season) ? WORDS.no.lost : WORDS.no.nowhere, { place: houseName(game, standsIn(game)) });
 }
 
 /** The week it could be in, if last season's show was good enough for you to choose. Only on the season's first morning, before anybody has been invited to anything. */
@@ -66,7 +66,7 @@ export function chooseWeek(game: Game, week: number | null): Game {
 export function goesElsewhere(game: Game): Game {
   const stop = yourStage(game), { house, hosting, competitions, estate } = game, { booked } = hosting;
   if (!stop || !isOpen(game, 'hosting') || stop.week !== house.week + 1 || !stillNeeds(game, turnOf(house) + 1).length) return game;
-  const stead = standsIn(game), theirs = drawAgain(game, { week: stop.week, stead }).filter((o) => o.week === stop.week), news = note(house, { what: 'news', text: fill(WORDS.after.moved, { place: HOUSES[stead].name }) });
+  const stead = standsIn(game), theirs = drawAgain(game, { week: stop.week, stead }).filter((o) => o.week === stop.week), news = note(house, { what: 'news', text: fill(WORDS.after.moved, { place: houseName(game, stead) }) });
   return {
     ...game, house: booked ? change(news, { crowns: costOf(booked) }, WORDS.after.back) : news, hosting: { ...hosting, booked: null }, ...(booked?.supper === undefined ? {} : { estate: { ...estate, store: estate.store + HOSTING.supper.sacks } }),
     competitions: { ...competitions, calendar: [...competitions.calendar.filter((o) => o.week < stop.week), ...theirs, ...competitions.calendar.filter((o) => o.week >= stop.week && o.stage?.id !== stop.id)] },
@@ -164,7 +164,7 @@ export function holdTourney(game: Game): { game: Game; held: Held } | null {
   if (damage) h = change(h, { crowns: -damage }, fill(WORDS.damage, { title }));
   const over = finishedIn(game, offer.id) ? competitions.finished : [...competitions.finished, { id: offer.id, week: offer.week, crowns: 0, renown: 0, hurts: [], finishes: [] }];
   const { houses, by } = whoMinds(game, counted.stars, counted.seats), held: Held = by < 0 ? { ...counted, cooler: houses } : counted;
-  if (houses.length) h = note(h, { what: 'news', text: by > 0 ? WORDS.after.good_ : fill(WORDS.after.bad_, { who: houses.map((o) => HOUSES[o].name).join(' and ') }) });
+  if (houses.length) h = note(h, { what: 'news', text: by > 0 ? WORDS.after.good_ : fill(WORDS.after.bad_, { who: houses.map((o) => houseName(game, o)).join(' and ') }) });
   return { held, game: playedIt({ ...game, neighbours: houses.reduce((n, o) => warm(n, o, by), game.neighbours), house: h, competitions: { ...competitions, finished: over }, hosting: { ...hosting, fame: held.fame[1], booked: null, held: [...hosting.held, held].slice(-HOSTING.kept) } }) };
 }
 
