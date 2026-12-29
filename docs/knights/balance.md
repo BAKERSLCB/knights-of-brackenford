@@ -528,6 +528,19 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
+## On all sorts of ground
+
+[The ground](season.md#the-ground), 29 December 2026. 96 sensible houses for ten seasons, before it and with it. They pick a horse for the ground, and so do the rivals. No number was changed to fit it in.
+
+| | Before | With it | Target |
+|---|---|---|---|
+| Season titles in season ten | 27% | 26% | About 30% |
+| First places in season ten | 20% | 21% | 15% to 20% |
+| Usual place in season ten | 3.3 | 3.6 | |
+| Weeks owing wages | 1.6% | 1.2% | Few |
+
+All of it is within the noise of 96 houses.
+
 ## After raids and uprisings
 
 [Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
@@ -567,6 +580,22 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
   a point for each plot and up to four, and was eased.
 - **By season ten nearly everybody has all their land** from quests. A claim gets you some of it sooner, in seasons three to seven, or gets a family back.
 - **If claims turn out not to be worth it,** `harder` and `hardest` in `src/knights/claims/tuning.ts` are the numbers to lower. There is plenty of room under the limit.
+
+## Houses that fall
+
+[Houses that fall](land.md#houses-that-fall), 29 December 2026, before raids. 48 houses for ten seasons, played three ways: no claims, a claim with a fair chance, and every claim it can.
+
+| | Never claims | Sensible | Claims all it can | Target |
+|---|---|---|---|---|
+| Houses that fell in ten seasons | 1.5 | 1.6 | 1.5 | 1 or 2 |
+| Careers with none, one, two, more | 0, 25, 23, 0 | 0, 21, 27, 0 | 0, 22, 26, 0 | |
+| Falls you pushed, of all of them | 0 of 71 | 22 of 75 | 30 of 74 | |
+| Falls without every step shown first | 0 | 0 | 0 | 0 |
+| First places in season ten | 19% | 17% | 20% | under 45% |
+
+- **About half of all careers see the first fall as season four ends,** the soonest there can be. The second is mostly in seasons eight and nine.
+- **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
+- **Winning every claim** there is still brings 18% of first places in season ten.
 
 ## Still out of line
 

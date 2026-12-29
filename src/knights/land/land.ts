@@ -52,6 +52,9 @@ export function transfer(land: LandState, { from, to, why, plot }: LandMove, tur
   return next ? { ok: true, land: give(less, next), plot: next } : { ok: false, why: 'full', land: less };
 }
 
+/** Make a rival's land up to this many plots, round its own village. */
+export const toppedUp = (land: LandState, who: HouseId, to: number): LandState => { const short = to - plotsHeld(land, who); return short > 0 ? { ...land, away: { ...land.away, [who]: (land.away[who] ?? 0) + short } } : land; };
+
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isCount = (v: unknown): boolean => Number.isInteger(v) && (v as number) >= 0;
 /** Whether a saved piece of land is whole. */

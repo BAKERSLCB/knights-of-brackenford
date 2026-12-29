@@ -16,7 +16,7 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { currentJoust, numbersOf, rating, suitability, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
+import { currentJoust, groundOf, numbersOf, rating, suitability, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
@@ -197,7 +197,7 @@ function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: 
     let ids = able.map((k) => k.id);
     while (ids.length > fewest && G.whyNotEnter(game, offer, ids)) ids = ids.slice(0, -1);
     if (ids.length < fewest) return game;
-    const before = game.house, setOut = Object.fromEntries(ids.map((id) => [id, G.legsIn(game, id)])), joust = G.wantsGear(offer), asked = joust && plan.armoury !== 'never' && G.armouryOpen(game) ? dressed(game, ids, G.othersAt(game, offer, ids).map((r) => r.id), plan.armoury === 'bold') : {}, wears = joust ? kindsWorn(game, ids, asked) : {}, went = G.enterCompetition(game, offer.id, ids, asked);
+    const before = game.house, setOut = Object.fromEntries(ids.map((id) => [id, G.legsIn(game, id)])), joust = G.wantsGear(offer), asked = joust && plan.armoury !== 'never' && G.armouryOpen(game) ? dressed(game, ids, G.othersAt(game, offer, ids).map((r) => r.id), plan.armoury === 'bold', groundOf(offer)) : {}, wears = joust ? kindsWorn(game, ids, asked) : {}, went = G.enterCompetition(game, offer.id, ids, asked);
     if (!went.ok) return game;
     for (const [id, now] of Object.entries(wears)) { const was = sets.last[id]; sets.last[id] = now; if (was !== undefined) { sets.of++; if (was !== now) sets.changed++; } }
     const fee = before.crowns - went.game.house.crowns;

@@ -7,6 +7,8 @@
 import type { Effect, Jouster, Kit } from '../../match/joust';
 import type { Pairing } from './shapes';
 import { TENT_TUNING as T } from './tuning';
+import { sunEffects } from './ground';
+import { numbersOf } from './offer';
 import { twistOf } from './twists';
 import type { Competition, Spare, TentJob, Wear } from './types';
 
@@ -57,12 +59,14 @@ export function pointless(job: TentJob, { cracks, spurs }: Wear, bag: Spare | nu
 /** Away from home without the smith, which only ever happens to yours. */
 export const smithless = (c: Pick<Competition, 'camp' | 'mine'>, id: string): true | undefined => (c.camp && !c.camp.includes('smith') && c.mine.includes(id) ? true : undefined);
 
-/** A day when what you can see of a rider means nothing, such as fog, so there is nothing to spy on. */
-export const blindDay = (c: Pick<Competition, 'offer'>): boolean => twistOf(c.offer)?.effect.rules.some((r) => r.kind === 'guess') ?? false;
+/** Whether the joust being ridden now is the last one of a knockout. */
+export const isFinal = ({ offer, bouts }: Pick<Competition, 'offer' | 'bouts'>): boolean => { const { shape, teams, riders } = numbersOf(offer); return shape === 'knockout' && !teams && bouts.length === riders - 2; };
+/** A joust when what you can see of a rider means nothing, such as in fog or a low sun, so there is nothing to spy on. */
+export const blindDay = (c: Pick<Competition, 'offer' | 'bouts'>): boolean => (twistOf(c.offer)?.effect.rules.some((r) => r.kind === 'guess') ?? false) || sunEffects(c.offer, isFinal(c)).length > 0;
 /** Who does the spying for this knight. Pip can't watch the rival practise while riding. */
 export const spyFor = ({ id }: { id: string }): string => (id === 'pip' ? 'the cook' : 'Pip');
 /** Who was sent to spy before the joust being ridden now, and so knows the rival's first call. Null if nobody was. */
-export const scoutOf = (c: Pick<Competition, 'tent' | 'offer'>): string | null => (c.tent?.job === 'spy' && !blindDay(c) ? spyFor({ id: c.tent.knight }) : null);
+export const scoutOf = (c: Pick<Competition, 'tent' | 'offer' | 'bouts'>): string | null => (c.tent?.job === 'spy' && !blindDay(c) ? spyFor({ id: c.tent.knight }) : null);
 
 /** After the job. */
 export const putRight = ({ cracks, spurs }: Wear, job: TentJob | null): Wear => ({ cracks: job === 'mend' ? 0 : cracks, spurs: job === 'rest' ? 0 : spurs });

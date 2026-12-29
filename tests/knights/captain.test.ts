@@ -162,14 +162,17 @@ describe('asking to follow them', () => {
 
 describe('over a long game', () => {
   it('has one captain at most, no hero anybody is Not Speaking to, and a line for every change, and saves', () => {
+    let led = 0;
     for (const seed of [1, 7920]) {
-      const { game } = play(seed, 4, PLANS.stars), { knights } = game.house;
-      expect(knights.filter((k) => k.captain).length).toBe(1); expect(game.memory.facts.some((f) => f.what === 'felt')).toBe(true);
+      // A captain whose contract ran out on the last day leaves nobody in the chair until the house picks again.
+      const { game } = play(seed, 4, PLANS.stars), { knights } = game.house, captains = knights.filter((k) => k.captain).length;
+      expect(captains).toBeLessThanOrEqual(1); led += captains; expect(game.memory.facts.some((f) => f.what === 'felt')).toBe(true);
       for (const k of knights) { addsUp(game, k); const h = heroOf(k, knights); if (h) expect(k.bond?.with === h.id && k.bond.feeling === 'notSpeaking').toBe(false); }
       const { sections } = JSON.parse(JSON.stringify(saveOf(game))) as ReturnType<typeof saveOf>;
       for (const [name, value] of Object.entries(sections)) expect(CHECKS[name]!(value), name).toBeNull();
       expect(gameFrom(sections)!.house.knights).toEqual(knights);
     }
+    expect(led).toBeGreaterThan(0);
   }, 60_000);
   it('refuses rubbish, and two captains', () => {
     const { house } = lead(start(), 'cael'), first = house.knights[0]!;
