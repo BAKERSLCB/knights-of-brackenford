@@ -237,4 +237,6 @@ export const TENT_TUNING = {
   rest: { uses: 1 },
   /** For a rival Pip has watched: how often their tell is true in the first pass. */
   spy: { honest: 1 },
+  /** For a rival you watched the night before: how much more often their tell is true, in every pass against yours. */
+  watched: { more: 1 / 3 },
 } as const;

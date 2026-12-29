@@ -1,5 +1,7 @@
 // src/knights/game/keep.ts — the keep's rooms in the game. competitions.ts asks it who is home early and who is in disguise.
 import { addRoom, checkKeep, hosted, keepSteps, newKeep, pullDown, type Rode, type RoomId } from '../keep';
+import { ONWARD_WORDS } from '../stages';
+import { camped } from './onward';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
 import type { System } from './system';
@@ -21,7 +23,7 @@ function invited(game: Game): Game {
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const settled = (done: Done): Done => (done.ok ? { ok: true, game: invited(done.game) } : done);
-export const buildRoom = (game: Game, id: RoomId): Done => settled(addRoom(game, id));
+export const buildRoom = (game: Game, id: RoomId): Done => (camped(game) ? { ok: false, message: ONWARD_WORDS.shut.why('Rooms') } : settled(addRoom(game, id)));
 export const pullDownRoom = (game: Game, id: RoomId): Done => settled(pullDown(game, id));
 
 export const keep: System<Game, 'keep'> = {
@@ -30,6 +32,6 @@ export const keep: System<Game, 'keep'> = {
   check: checkKeep,
   steps: keepSteps<Game>(rodeThisWeek),
   morning: invited,
-  screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
-    notice: (game) => (isOpen(game, 'rooms') && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
+  screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms') && !camped(game), hello: 'rooms',
+    notice: (game) => (isOpen(game, 'rooms') && !camped(game) && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
 };

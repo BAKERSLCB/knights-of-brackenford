@@ -13,6 +13,7 @@ import { drawFor, turnsUp, wanderer, type Rival, type RivalHouse } from './field
 import { placeOf, type GroundId, type HostPlace } from './ground';
 import { LEGS, onTheirLegs, type Legs } from './legs';
 import { numbersOf } from './offer';
+import { STAGES } from '../stages/tuning';
 import { rating, suitability } from './sports';
 import { TOUR as T, TOURNEY_TUNING } from './tuning';
 import { TWIST_IDS } from './twists';
@@ -61,13 +62,22 @@ export function facing(e: Entrant, them: readonly Entrant[]): Entrant {
   return { ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.max(1, Math.min(99, n + by))])) as unknown as Entrant['stats'] };
 }
 
-/** Everybody at one event of a stage, in the order of the draw. If you stay out, some locals make up the numbers, in colours nobody else has. */
+/** Whether a house has the kit for this with it. One that nobody has asked has everything. */
+const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit = STAGES.needs[numbersOf(offer).sport ?? 'joust']; return !brought || !kit || brought.includes(kit); };
+
+/** Everybody at one event of a stage, in the order of the draw. Some locals make up the numbers for you if you stay out, and for any house without the kit, in colours nobody else has. */
 export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
   const { riders, teams, races } = numbersOf(offer), each = teams || races ? riders / (rivals.length + 1) : 1;
-  const ours = [...yours], colours = yours.length ? house : HOUSE_IDS.find((h) => h !== house && !rivals.some((r) => r.house === h))!;
+  const ours = [...yours], spare = HOUSE_IDS.filter((h) => h !== house && !rivals.some((r) => r.house === h)), colours = yours.length ? house : spare[0]!;
   while (ours.length < each) ours.push(wanderer(offer, ours.length, house, colours, yours.length ? T.lent : T.local));
-  if (races && !ours[0]!.chariot) ours.splice(0, 2, ...inChariot(ours, anyBuild(branch(offer.seed, 'local chariot'))));
-  const theirs = rivals.map((h, i) => (races ? crewOf(offer, h, house, (i + 1) * each, yours) : sends(offer, h, each, house, (i + 1) * each, yours)));
+  const locals = (crew: Entrant[]): Entrant[] => (races ? inChariot(crew, anyBuild(branch(offer.seed, `local chariot${crew === ours ? '' : ` ${crew[0]!.id}`}`))) : crew);
+  if (races && !ours[0]!.chariot) ours.splice(0, 2, ...locals(ours));
+  const absent = rivals.filter((h) => !equipped(offer, h));
+  const theirs = rivals.map((h, i) => {
+    const at = absent.indexOf(h), from = (i + 1) * each;
+    if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
+    return races ? crewOf(offer, h, house, from, yours) : sends(offer, h, each, house, from, yours);
+  });
   return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
 }
 

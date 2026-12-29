@@ -2,10 +2,10 @@
 // granted, and knights who go. Writing a fact is also the only thing that moves a knight's loyalty, so every change has a reason.
 // The record itself, and how to ask it things, is src/knights/memory/. What each fact does to loyalty is src/knights/loyalty/.
 import { houseThen } from './falls';
-import { isHouseId } from '../../art/knights';
+import { isHouseId, type HouseId } from '../../art/knights';
 import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
-import { atHome, bonded, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
+import { atHome, bonded, change, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
 import { involving, MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
@@ -174,6 +174,15 @@ function wentAway(gone: Game, were: Game, id: string, fact: Omit<Fact, 'turn'>):
 export function sendAway(game: Game, id: string): { ok: true; game: Game } | { ok: false; message: string } {
   const gone = letGo(game.house, id);
   return gone.ok ? { ok: true, game: wentAway({ ...game, house: gone.house }, game, id, { what: 'letGo', by: ours(game), to: ours(game, id), weight: WEIGHTS.letGo }) } : gone;
+}
+
+/** Sell a knight to this house, there and then, wherever they are. The deal tent uses this, and so should anybody else who takes a bid. */
+export function sellKnight(game: Game, id: string, to: HouseId, crowns: number, text: string): { ok: true; game: Game } | { ok: false; message: string } {
+  // At a stage they are busy being there, and a sale is the one thing that gets them out of it.
+  const { [id]: _, ...busy } = game.house.busy, k = knightIn(game.house, id), gone = letGo({ ...game.house, busy }, id);
+  if (!gone.ok || !k) return gone.ok ? { ok: false, message: 'They don’t live here any more.' } : gone;
+  const joined = joinRivals({ ...game, house: change(gone.house, { crowns }, text) }, k, to, crowns);
+  return joined ? { ok: true, game: wentAway(joined.game, game, id, { what: 'sold', by: ours(game), to: ours(game, id), other: { house: to, people: [] }, weight: WEIGHTS.sold }) } : { ok: false, message: 'They have nowhere to put them.' };
 }
 
 /** Let a knight go after somebody they looked up to, because they asked to. They stay if they can't leave today. */

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GEAR_IDS, STAT_IDS, STAT_NAMES, type KnightId } from '../../src/art/knights/roster';
 import {
-  AGAIN, atHome, chanceFor, costOfAbsence, endWeek, fitOf, FOLLOWS, isTourneyWeek, nameList, nextPart, nextTourney, nextWeek, partNumber, pitchFor, previewQuest, QUEST_IDS, QUEST_KINDS, QUEST_NUMBERS, QUEST_TUNING,
+  AGAIN, atHome, chanceFor, costOfAbsence, endWeek, fitOf, FOLLOWS, isTourneyWeek, nameList, nextPart, nextTourney, nextWeek, partNumber, pitchFor, previewQuest, isFarOff, QUEST_IDS, QUEST_KINDS, QUEST_NUMBERS, QUEST_TUNING,
   questDef, QUESTS, reasonFor, recallFor, rewardFor, sendQuest, startQuests, storyOf, tellStory, tourneyTakings, whereabouts, type Ending, type News, type QuestId, type QuestKnight, type QuestState,
 } from '../../src/knights/quests';
 import { NAMED_TRAITS } from '../../src/knights/house';
@@ -54,7 +54,7 @@ describe('the quest board', () => {
       }
     }
     // Nobody was sent on anything, so no story got past its first part.
-    expect([...seen].sort()).toEqual(QUEST_IDS.filter((id) => partNumber(id) === 1).sort());
+    expect([...seen].sort()).toEqual(QUEST_IDS.filter((id) => !isFarOff(id) && partNumber(id) === 1).sort());
     expect([...sources].sort()).toEqual(['event', 'liege', 'villager']);
   });
 

@@ -5,5 +5,5 @@ export { gearAfter, kitsNow, lessons, watched } from './gear';
 export { chariotNow, likes, trackAfter } from './track';
 export { HOUSES_TUNING, MANNERS, PLANS } from './tuning';
 export { MOVE_KINDS, type Books, type Got, type HouseGear, type HousesState, type Move, type MoveKind, type PlanId } from './types';
-export { inFair, newPlans, payPrizes, scatter, takeIn, weekOfHouses, whoWants, worthOf, type HousesWeek } from './week';
+export { inFair, newPlans, payPrizes, scatter, takeIn, takeOut, weekOfHouses, whoWants, worthOf, type HousesWeek } from './week';
 export { comingsAndGoings, gotText, PLAN_WORDS, purseWord, tellMove, type Told } from './words';

@@ -28,6 +28,8 @@ export interface MeleeScreenOptions {
   figures: Readonly<Record<string, Figure>>;
   /** Small print before the horn, such as the competition's name. */
   occasion?: string;
+  /** What is known about how the others will line up, if it is more than what was overheard. */
+  orders?: string | undefined;
   /**
    * The player has placed their four, or it is time for the next beat. Play the call, save it, and return the
    * melee. Only then is it shown. Null if it could not be saved: the fight waits, and the call is asked for again.
@@ -189,7 +191,7 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
 
   function line(): string {
     if (unsaved) return 'That could not be saved, so nobody has moved. Try again.';
-    if (phase === 'place') return rumourAt(now).text;
+    if (phase === 'place') return o.orders ?? rumourAt(now).text;
     const from = scene.told ? melee : shown;
     return from.beats[from.beats.length - 1]?.headline ?? 'Here we go.';
   }

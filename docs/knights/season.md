@@ -2,7 +2,7 @@
 
 **Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
 one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
-Steps 1 and 2 of six are built: the tour, and [the road](road.md). The other four are [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). [The evening before a stage](camp.md) and [going straight on](onward.md) are in too. The rest is [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
 
 - Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
 - What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
@@ -184,4 +184,4 @@ These come in [the later steps](tour-steps/README.md), and are off the calendar 
 - **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
 - **Needing a showground.** You can [build one](hosting.md#the-showground), but nothing is refused for want of it yet.
-- **Everything else about travelling:** the camp and the morning cup.
+- **Everything else about travelling:** the morning cup. What there is to do [in camp](camp.md), and [going straight on](onward.md) to the next stage, are in.
