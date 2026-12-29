@@ -8,7 +8,7 @@ import { COMPETITIONS } from './content';
 import { onTheirLegs, type Legs } from './legs';
 import { numbersOf } from './offer';
 import { dealStyles, type StyleId } from '../rivals/styles';
-import { suitability } from './sports';
+import { rating, suitability } from './sports';
 import { TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Entrant, Offer } from './types';
 import type { HouseKnight } from '../house/types';
@@ -158,6 +158,9 @@ export function fieldFor(offer: Offer, houses: readonly RivalHouse[], places: nu
   // Nobody can tell how tired a mask is.
   const rivals: readonly RivalHouse[] = offer.competition === 'stranger' ? houses.map((h) => ({ ...h, riders: h.riders.map(({ legs: _, ...r }) => r) })) : houses;
   const numbers = numbersOf(offer), { level, asHouse } = numbers, rng = branch(offer.seed, 'field');
+  // For a plot of land, the other house sends the best jouster it has, on the legs they have.
+  const { claim } = offer, champion = claim && rivals.find((h) => h.house === claim.house)?.riders.map(turnsUp).reduce((a, b) => (rating(b) > rating(a) ? b : a));
+  if (champion) return [champion].slice(0, places);
   // A grudge is personal: whoever it is with turns up, however good they are.
   const caller = offer.competition === 'grudge' && rivals.flatMap((h) => h.riders).find((r) => r.grudge && !barred(numbers, r));
   if (caller) return [turnsUp(caller)].slice(0, places);
