@@ -486,7 +486,39 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **The castle is the easiest to win and the joust the hardest.** Nothing has been done about either yet.
 - **Rivals get 0.7 better a season, up to 6.** `lift` in `src/knights/tourney/tuning.ts` is the one number to move if titles come too easily.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
-- **Nothing settles a feud** until grudge jousts come back, so they only grow.
+- **Feuds ended nowhere** when this was measured. [Grudges](season.md#grudges-that-travel) settle them now.
+
+## After pages
+
+[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
+the best anybody will sell it and takes in nobody.
+
+| | Raises its own, before | Raises its own, with pages | Buys stars |
+|---|---|---|---|
+| First places over ten seasons | 16% | 18% | 9% |
+| First places in season ten | 25% | 28% | 9% |
+| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
+| Weeks owing wages | 5.7% | 2.6% | |
+
+- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
+- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
+- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
+- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
 
 ## In camp
 
@@ -638,6 +670,7 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 
 Each of these needs a choice, not a correction.
 
+- **Buying stars wins half as often as raising your own.** [After pages](#after-pages) says what has been ruled out.
 - **A house that never hires is still the richest,** though it now saves 9 weeks of wages, the limit. It enters 26 competitions a season, against 39 for up to twelve knights, and costs half as much. Tired legs have narrowed it.
 - **Weak houses pay for the harder seasons.** They owe wages a little more often ([the table](#half-a-point-harder-each-season)). Nothing past
   season ten has been measured with the live rule.

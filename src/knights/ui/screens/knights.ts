@@ -2,12 +2,14 @@
 import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, giveRaise, ifCaptain, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, grewUpAs, giveRaise, ifCaptain, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { FAMILIES } from '../../families';
 import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
 import { weeksUntil } from '../../tourney';
-import { argument, knownAs, learns, OATHS, sulking } from '../../people';
+import { PAGE_WORDS } from '../../pages';
+import { argument, knownAs, learns, OATHS, sulking, trait } from '../../people';
 import { crowns, face } from '../faces';
 import { STAGE_WORDS } from '../../stages';
 import { contractText } from './contract';
@@ -110,6 +112,13 @@ function following(desk: Desk<Game>, k: HouseKnight, sure: boolean, ask: (sure: 
       : el('div', { class: 'kh-row' }, choose.node, ...(sure ? [toned('bad', rippleText(ifCaptain(game, k.id) ?? []))] : [])));
 }
 
+/** Who taught them, if they were a page here, whom they are teaching and whom they have taught. */
+function schooling(desk: Desk<Game>, k: HouseKnight): HTMLElement[] {
+  const game = desk.game(), land = grewUpAs(k.id), was = raisedHere(game, k.id), now = pageOf(game, k.id), done = pupilsOf(game, k.id).map((r) => r.name);
+  return [...(land ? [el('p', { text: PAGE_WORDS.fromLand(FAMILIES[land.family].name) })] : []), ...(was ? [el('p', { text: PAGE_WORDS.grewUp(was.by?.name ?? null, was.trait ? trait(was.trait).name : null) })] : []), ...(done.length ? [el('p', { text: PAGE_WORDS.taught(list(done)) })] : []),
+    ...(now ? [el('div', { class: 'kh-row' }, el('span', { text: PAGE_WORDS.teaching(now.who.name, now.who.age) }), button('See the pages', () => desk.go('pages')).node)] : [])];
+}
+
 /** What you swore to them, how it is going, and the way out of it. */
 function promise(desk: Desk<Game>, k: HouseKnight, draw: () => void): HTMLElement[] {
   const game = desk.game(), o = oathOn(game, k);
@@ -168,6 +177,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       loyaltyOf(game, k, asked, (next) => { asked = next; draw(); card.querySelector<HTMLElement>('.kh-loyal .kn-btn')?.focus({ preventScroll: true }); card.querySelector('.kh-why')?.scrollIntoView({ block: 'nearest' }); }),
       wantOf(k),
       following(desk, k, leading, (next) => { leading = next; sure = false; draw(); card.querySelector<HTMLElement>('.kh-following .kn-btn')?.focus({ preventScroll: true }); }),
+      ...schooling(desk, k),
       legsOf(game, k),
       ...promise(desk, k, draw),
       ...(late ? [] : word),

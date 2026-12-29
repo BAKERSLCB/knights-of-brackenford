@@ -38,9 +38,9 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
     souls: [
       { name: 'Will Tull', job: 'Farmer. Lost everything to the river', works: 'farm', look: { gown: 0x4f7a4a, hat: 'cap', hatColour: 0x6b4a30, beard: true, hair: 0x7a4a2a, wide: 1.08 }, says: 'Quiet, isn\u2019t it? No water.' },
       { name: 'Elsa Tull', job: 'Farmer, and mother to three', works: 'farm', look: { gown: 0xa8624a, hat: 'wimple', long: true, apron: true }, says: 'The roof\u2019s sound. I keep checking.' },
-      { name: 'Tam Tull', job: 'Thirteen. Follows your knights everywhere', works: 'play', look: { gown: 0x5a7aa8, kid: true, hair: 0x7a4a2a }, says: 'I can already do the salute. Watch. No, wait. Watch now.' },
-      { name: 'Bet Tull', job: 'Nine. Knows every duck by name', works: 'play', look: { gown: 0xc98a3a, kid: true, long: true, hair: 0xc98f3f, hat: 'kerchief', hatColour: 0xd85f5a }, says: 'That one\u2019s Sir Quack. He\u2019s very brave. He\u2019s not a real knight, though. He\u2019s a duck.' },
-      { name: 'Little Will', job: 'Five. Fast', works: 'play', look: { gown: 0x9a5cc9, kid: true, hair: 0xc98f3f }, says: 'I\u2019m a horse!' },
+      { name: 'Tam Tull', grows: { age: 13, name: 'Tam', surname: 'Tull', hair: 'brown' }, job: 'Follows your knights everywhere', works: 'play', look: { gown: 0x5a7aa8, kid: true, hair: 0x7a4a2a }, says: 'I can already do the salute. Watch. No, wait. Watch now.' },
+      { name: 'Bet Tull', grows: { age: 9, name: 'Betony', surname: 'Tull', hair: 'blonde' }, job: 'Knows every duck by name', works: 'play', look: { gown: 0xc98a3a, kid: true, long: true, hair: 0xc98f3f, hat: 'kerchief', hatColour: 0xd85f5a }, says: 'That one\u2019s Sir Quack. He\u2019s very brave. He\u2019s not a real knight, though. He\u2019s a duck.' },
+      { name: 'Little Will', grows: { age: 5, name: 'Little Will', surname: 'Tull', hair: 'blonde' }, job: 'Fast', works: 'play', look: { gown: 0x9a5cc9, kid: true, hair: 0xc98f3f }, says: 'I\u2019m a horse!' },
     ],
   },
   harrow: {
@@ -109,7 +109,7 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
     home: { shape: 0, door: 0x5e4a42, yard: 'anvil' },
     souls: [
       { name: 'Marta Pike', job: 'Smith. It was her anvil, not her husband\u2019s', works: 'smith', look: { gown: 0x4a4a5a, hat: 'kerchief', hatColour: 0xb5483c, apron: true, wide: 1.12, skin: 'brown', hair: 0x2a1d2b }, says: 'Bring me the bent ones. All of them. I know you\u2019re hiding some.' },
-      { name: 'Jack Pike', job: 'Eleven. In charge of the bellows', works: 'play', look: { gown: 0x7a6a5a, kid: true, hair: 0x2a1d2b, skin: 'brown' }, says: 'I made a nail! Do you want a nail?' },
+      { name: 'Jack Pike', grows: { age: 11, name: 'Jack', surname: 'Pike', hair: 'black' }, job: 'In charge of the bellows', works: 'play', look: { gown: 0x7a6a5a, kid: true, hair: 0x2a1d2b, skin: 'brown' }, says: 'I made a nail! Do you want a nail?' },
     ],
   },
   sallow: {
@@ -160,8 +160,8 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
       { name: 'Martin Cole', job: 'Ploughman, put out of his house in the snow', works: 'farm', look: { gown: 0x5a5a4a, hat: 'hood', hatColour: 0x4a4038, beard: true, hair: 0x5a3826 }, says: 'It\u2019s warm. That\u2019s all I can think about. It\u2019s warm.' },
       { name: 'Ada Cole', job: 'Hasn\u2019t sat down since the road', works: 'potter', look: { gown: 0x7a5a5a, hat: 'wimple', long: true }, says: 'I\u2019ve mended your curtains. I had to do something.' },
       { name: 'Gran Cole', job: 'Eighty. Walked the whole way', works: 'potter', look: { gown: 0x4a4a6a, hat: 'kerchief', hatColour: 0x3a3a4a, long: true, hair: 0xe0dede, wide: 0.95 }, says: 'I knew your grandfather. You\u2019ve better teeth.' },
-      { name: 'Tibb Cole', job: 'Seven', works: 'play', look: { gown: 0x8a6a4a, kid: true, hat: 'hood', hatColour: 0x8a6a4a }, says: 'I had two suppers.' },
-      { name: 'Isolde Cole', job: 'Four. Named after a queen', works: 'play', look: { gown: 0xa85a6a, kid: true, long: true, hair: 0x5a3826 }, says: 'I am the queen of this chicken.' },
+      { name: 'Tibb Cole', grows: { age: 7, name: 'Tibb', surname: 'Cole', hair: 'brown' }, job: 'Has a tooth in a box', works: 'play', look: { gown: 0x8a6a4a, kid: true, hat: 'hood', hatColour: 0x8a6a4a }, says: 'I had two suppers.' },
+      { name: 'Isolde Cole', grows: { age: 4, name: 'Isolde', surname: 'Cole', hair: 'brown' }, job: 'Named after a queen', works: 'play', look: { gown: 0xa85a6a, kid: true, long: true, hair: 0x5a3826 }, says: 'I am the queen of this chicken.' },
     ],
   },
   larch: {
@@ -179,7 +179,7 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
     souls: [
       { name: 'Oswald Larch', job: 'Woodcutter. Sings bass', works: 'chop', look: { gown: 0x9a4a32, beard: true, hair: 0xb8653a, wide: 1.16, skin: 'tan' }, says: 'Every tree\u2019s got a note in it. You have to hit it to find out.' },
       { name: 'Hild Larch', job: 'Woodcutter. Sings louder', works: 'chop', look: { gown: 0x3f6f4a, hat: 'kerchief', hatColour: 0xd9a441, hair: 0xb8653a, wide: 1.06 }, says: 'We\u2019re up at four. You\u2019ll have heard. Everybody\u2019s heard.' },
-      { name: 'Twig', job: 'Six. Collects twigs', works: 'play', look: { gown: 0x7a8a3a, kid: true, hair: 0xb8653a }, says: 'This is my best stick. This is my second best stick.' },
+      { name: 'Twig', grows: { age: 6, name: 'Twig', surname: 'Larch', hair: 'ginger' }, job: 'Collects twigs', works: 'play', look: { gown: 0x7a8a3a, kid: true, hair: 0xb8653a }, says: 'This is my best stick. This is my second best stick.' },
     ],
   },
   crabb: {
@@ -273,7 +273,7 @@ export const FAMILIES: Readonly<Record<FamilyId, Family>> = {
     souls: [
       { name: 'Lucian Fennimore', job: 'Plays the kings, and the horse\u2019s front', works: 'potter', look: { gown: 0x8a2f5a, hat: 'cap', hatColour: 0xe0a83a, hair: 0x2a1d2b, skin: 'brown' }, says: 'You have a wonderful face for a second villain. It\u2019s a compliment. It has lines.' },
       { name: 'Marguerite Fennimore', job: 'Plays the queens, the ghost and the drum', works: 'potter', look: { gown: 0x3f5fa8, long: true, hair: 0x8a3a2a, hat: 'none' }, says: 'I die in every one. I\u2019m very good at it. Ask the hens.' },
-      { name: 'Pepin', job: 'Ten. The horse\u2019s back', works: 'play', look: { gown: 0xe0a83a, kid: true, hat: 'cap', hatColour: 0x8a2f5a, skin: 'brown' }, says: 'One day I\u2019ll be the front.' },
+      { name: 'Pepin', grows: { age: 10, name: 'Pepin', surname: 'Fennimore', hair: 'brown' }, job: 'The horse\u2019s back', works: 'play', look: { gown: 0xe0a83a, kid: true, hat: 'cap', hatColour: 0x8a2f5a, skin: 'brown' }, says: 'One day I\u2019ll be the front.' },
     ],
   },
   rook: {

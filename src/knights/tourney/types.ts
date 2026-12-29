@@ -35,6 +35,8 @@ export interface Entrant {
   legs?: Legs;
   /** What they ride with. Only the joust reads it, and only when both riders have some. See src/knights/armoury/. */
   kit?: Kit;
+  /** The one rider here they have come for: better against them, and worse against everybody else. See `facing` in stage.ts. */
+  after?: string;
   /** The one other thing they packed, to swap in between two jousts. */
   spare?: Spare;
 }
@@ -130,6 +132,8 @@ export interface Bout {
   toll?: Readonly<Record<string, Toll>>;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
+  /** Whoever fell did it in the first pass. */
+  early?: true;
   /** Whose horse went lame as they rode off. They won this one, and with no other horse they can't ride the next. */
   lame?: string;
 }

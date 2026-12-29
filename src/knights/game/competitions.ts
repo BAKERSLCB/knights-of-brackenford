@@ -24,6 +24,7 @@ import { asKnown } from './ready';
 import { afterThem, rivalsGeared } from './rivalGear';
 import { asSeen, settleHats } from './hats';
 import { settleHorses } from './horses';
+import { comeFor, withSeekers } from './grudges';
 import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
 import { rememberResult } from './memory';
@@ -71,7 +72,7 @@ const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>
 
 const applicant = ({ house: h, keep }: Game): Applicant => ({ house: h.colours, crowns: h.crowns, renown: h.renown, disguised: hasRoom(keep, 'costumes') });
 /** One of yours at this event, on the legs they have, and with better arrows if somebody makes them. */
-const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const { house: h, legs } = game, arrows = betterArrows(game, numbersOf(offer).sport), stats = steadied(game, offer, k); return { id: k.id, name: k.name, house: h.colours, order: k.order, stats: arrows ? { ...stats, archery: Math.min(99, stats.archery + arrows) } : stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs) }; };
+const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const { house: h, legs } = game, arrows = betterArrows(game, numbersOf(offer).sport), stats = steadied(game, offer, k); return { id: k.id, name: k.name, house: h.colours, order: k.order, stats: arrows ? { ...stats, archery: Math.min(99, stats.archery + arrows) } : stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs), ...comeFor(game, offer, k.id) }; };
 /** How good they would be at this one today, on the legs they have. */
 export const ratedFor = (game: Game, offer: Offer, k: HouseKnight): number => suitability(numbersOf(offer), onTheirLegs(entrantOf(game, k, offer)));
 
@@ -84,7 +85,7 @@ export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsO
 
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
 function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] {
-  const rivals = callOut(afterDark(game, offer, ridersNow(game)), game.rivals, game.house.season);
+  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, ridersNow(game)), game.rivals, game.house.season));
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */

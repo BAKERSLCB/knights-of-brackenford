@@ -4,6 +4,7 @@ import { COURT, mainWeeks, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, 
 import { FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
 import { change, knightIn, letGo, note, send, turnOf, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
+import type { Recruit } from '../people';
 import { diceFor } from '../quests/dice';
 import { MATTERS, type Answer, type Mark, type Matter, type Scene, type Upshot } from './matters';
 import { ifTheyWent, rippleText } from './captain';
@@ -24,17 +25,19 @@ export interface CourtState {
   /** The last turn each person came, by their id, and about each thing: "quarrel" for anybody and "quarrel/cael" for one of yours. */
   came: Readonly<Record<string, number>>;
 }
-export type Person = { knight: HouseKnight } | { villager: VillagerId } | { family: FamilyId };
+export type Person = { knight: HouseKnight } | { villager: VillagerId } | { family: FamilyId } | { child: Recruit };
 
 const matterOf = (id: string): Matter | undefined => MATTERS.find((m) => m.id === id);
+/** Whoever has come to ask to be a page. Who they are is in `pages.asking`, because nobody else knows them yet. */
+const CHILD = 'page';
 const isVillager = (id: string): id is VillagerId => Object.keys(VILLAGERS).includes(id);
 /** Anybody who isn't one of your knights. */
-const isOutsider = (id: string): boolean => isVillager(id) || isFamilyId(id);
+const isOutsider = (id: string): boolean => isVillager(id) || isFamilyId(id) || id === CHILD;
 
 // ── Who is there ───────────────────────────────────────────────────────────
 
 /** Whether everybody in it is still in the house. */
-const here = (game: Game, v: Pick<Visit, 'who' | 'about'>): boolean => (isOutsider(v.who) || !!knightIn(game.house, v.who)) && v.about.every((id) => knightIn(game.house, id));
+const here = (game: Game, v: Pick<Visit, 'who' | 'about'>): boolean => (v.who === CHILD ? game.pages.asking !== null : isOutsider(v.who) || !!knightIn(game.house, v.who)) && v.about.every((id) => knightIn(game.house, id));
 /** And whether there is anything left to say about it. */
 const holds = (game: Game, v: Visit): boolean => { const m = matterOf(v.matter); return m !== undefined && here(game, v) && (m.stands?.(game, v) ?? true); };
 /** Everybody still waiting for an answer, first come first. */
@@ -43,10 +46,10 @@ export const waitingAtCourt = (game: Game): Visit[] => game.court.waiting.filter
 export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) => !(camped(game) || mainWeeks(game.house).includes(game.house.week)) || v.until <= turnOf(game.house));
 /** Everybody you could see today. Whoever can wait is told you are away, and comes back. */
 export const seenToday = (game: Game): Visit[] => (camped(game) ? atCourt(game) : waitingAtCourt(game));
-export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : { knight: knightIn(game.house, who)! });
+export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : who === CHILD ? { child: game.pages.asking! } : { knight: knightIn(game.house, who)! });
 /** Somebody from the village, by name. Whoever has lost their house goes by their own. */
 export const villagerAt = (game: Game, id: VillagerId): { name: string; role: string } => { const f = id === 'exile' ? lastExile(game) : null; return f ? { name: lordOf(f.who).name, role: VILLAGERS.exile.role } : VILLAGERS[id]; };
-const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? villagerAt(game, v.who).name : isFamilyId(v.who) ? FAMILIES[v.who].head : knightIn(game.house, v.who)!.name);
+export const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? villagerAt(game, v.who).name : isFamilyId(v.who) ? FAMILIES[v.who].head : v.who === CHILD ? game.pages.asking!.name : knightIn(game.house, v.who)!.name);
 export const sceneAt = (game: Game, v: Visit): Scene => matterOf(v.matter)!.scene(game, v);
 
 /** The people for a new morning. Whoever was put off last week still has their place. */
