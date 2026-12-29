@@ -36,7 +36,7 @@ export const STAGE_WORDS = {
   /** The morning cup. */
   cup: {
     who: 'It teaches as much as any joust and tires them a third as much. The lances are the host’s, and cork, and everybody lands on a quilt, so nothing breaks and nobody is hurt. It is one of the two things they can do today. Winning is worth 3 renown. It is over once the first event starts.',
-    closed: 'It is over once the first event starts.', ride: 'Ride it yourself', send: (name: string) => `Send ${name}`, pick: 'Who goes in for the cup?', aged: (age: number, legs: string) => `Aged ${age}. ${legs}. You hear how it went`,
+    closed: 'It is over once the first event starts.', evening: 'It is held in the morning, so your evening in camp is gone once somebody goes in.', ride: 'Ride it yourself', send: (name: string) => `Send ${name}`, pick: 'Who goes in for the cup?', aged: (age: number, legs: string) => `Aged ${age}. ${legs}. You hear how it went`,
     won: (name: string) => `${name} won the boots, and has not stopped squeaking since.`, final: (name: string, rival: string) => `${name} lost the final to ${rival}, by a squeak.`, out: (name: string, rival: string) => `${name} was out in the first round, to ${rival}.`,
     saw: 'Worth knowing:', could: (name: string, age: number, house: string, could: number) => `${name} of ${house} is ${age}, and could reach ${could}.`, rider: (could: number) => `Seen at a morning cup. Could reach ${could}.`,
     known: (name: string) => `${name} has won two morning cups this season, and people have started asking what they would cost.`, isKnown: 'Won two morning cups this season, so they cost more.',

@@ -47,6 +47,8 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // What reaches them from the captain, or from whoever they look up to (src/knights/captain/).
   felt: { points: 1, who: 'to', given: true },
   heroLeft: { points: -10, who: 'to' },
+  // Sent out in the dark to do something low. Most mind, and two sorts don't (src/knights/camp/underhand.ts).
+  askedLow: { points: 1, who: 'to', given: true },
   stoodDown: { points: -15, who: 'to' },
   // For everybody the horse knew.
   horseDied: { points: -6, who: 'to' },
@@ -54,6 +56,8 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // For everybody it knew, and for whoever was promised it.
   horseGiven: { points: -3, who: 'to' },
   horseSold: { points: -8, who: 'to' },
+  // Their own bread, for people they had never met.
+  halfBread: { points: -4, who: 'to' },
   // Next to somebody they can't stand.
   cups: { points: 4, who: 'by' },
   noRematch: { points: -2, who: 'to' },

@@ -29,6 +29,12 @@ export const STAGES = {
   /** Morning cups in one season that make a name for somebody. */
   cup: { known: 2 },
   plume: { won: 1, grand: 2, fall: 1, shown: 5, renown: 20 },
+  /**
+   * Going straight on, and a week in tents by the next host. It is offered `from` this week of the first season. A tent gives back `less` of a week's
+   * rest than a bed does, supper is `supper` crowns a head, whoever stays in camp all week is paid `jobs` crowns for odd jobs, which is about what the village at home would have paid them, a day lost on the way tires everybody by `late`, and without a healer on the wagon
+   * whoever is hurt takes `slower` weeks more. A host thinks `heard` better or worse of you for how one of their quests went. A house that has stood empty for `empty` weeks in a row notices.
+   */
+  tents: { from: 12, less: 5, supper: 2, jobs: 14, late: 5, slower: 1, empty: 4, heard: 1 },
   /** Seasons whose tables are kept. */
   keeps: 40,
 } as const;

@@ -13,7 +13,9 @@ import { moveRival, recordOf, retireRival, sentHome } from '../rivals';
 import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, type RivalHouse } from '../tourney';
 import { racesOn } from './chariots';
 import type { System } from './system';
+import { scandals } from './underhand';
 import type { Game } from './systems';
+import { camped } from './onward';
 
 type Known = Pick<Game, 'houses'>;
 
@@ -32,7 +34,7 @@ export function lookUp({ houses }: Known): HouseOf {
 export const houseOfRider = (game: Known, id: string): HouseId | null => lookUp(game)(id);
 
 /** Riders who can't be moved: whoever is in their last season, and whoever is under the Masked Stranger's mask. */
-const staying = ({ ageing, stranger }: Game): Set<string> => new Set([...Object.keys(ageing.notices), ...(stranger.who ? [stranger.who] : [])]);
+export const staying = ({ ageing, stranger }: Game): Set<string> => new Set([...Object.keys(ageing.notices), ...(stranger.who ? [stranger.who] : [])]);
 
 /** Somebody no house has any more: feuds end, a hat they had won goes home, and nothing else waits for them. */
 export function farewell(game: Game, gone: readonly Rival[]): { game: Game; back: ReturnType<typeof sentHome>['home'] } {
@@ -98,7 +100,7 @@ export function prizesWon(game: Game, competitions: readonly Competition[]): Gam
 }
 
 const theirWeek = (game: Game, at: { turn: number; short: number; season: number; week: number; lastOfSeason: boolean }): Game => {
-  const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1).map((c) => c.recruit), next = game.competitions.calendar.find((o) => o.stage && o.week === at.week + 1);
+  const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1 && !camped(game)).map((c) => c.recruit), next = game.competitions.calendar.find((o) => o.stage && o.week === at.week + 1);
   const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, races: racesOn(), ...(next?.ground && next.stage!.quirk !== 'untold' ? { ground: next.ground } : {}), leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, plume: game.stages.plume?.id ?? null, cups: new Set(Object.keys(game.stages.cups ?? {}).filter((id) => cupTaken(game.stages, id))), known: [...house.knights, ...house.waiting].map((k) => k.name) });
   const after = farewell(settledIn(game, { ...game, houses: state }), gone).game;
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;
@@ -107,7 +109,7 @@ const theirWeek = (game: Game, at: { turn: number; short: number; season: number
 /** Who runs a house and what it is called, for telling news from that turn. */
 export const toldOf = (game: Pick<Game, 'neighbours' | 'falls'>) => (house: HouseId, turn: number): Told => { const { name, of } = lordOf(lordThen(game, house, turn)); return { lord: name, isNew: of !== undefined, name: (id) => houseThen(game, id, turn) }; };
 /** The Crier's column about the week just gone. */
-export const elsewhere = (game: Game): string[] => comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0, toldOf(game));
+export const elsewhere = (game: Game): string[] => [...scandals(game, turnOf(game.house) - 1), ...comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0, toldOf(game))];
 
 /** They have their birthdays, and hang up their lances, in ageing.ts, which comes after their last week of the season. */
 export const houses: System<Game, 'houses'> = {

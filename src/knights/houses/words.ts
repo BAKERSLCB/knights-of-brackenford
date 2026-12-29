@@ -26,6 +26,7 @@ const LINES: Readonly<Record<Exclude<MoveKind, 'plan' | 'renewed'>, readonly str
   sold: ['{who} leaves {from} for {house}, for {crowns} crowns.', '{house} has bought {who} from {from} for {crowns} crowns.'],
   signed: ['{who} has signed for {house}.', '{house} has a new rider: {who}.'],
   fromYours: ['{who}, who used to ride for you, has signed for {house}.', '{who} rides for {house} now. They took their own mug.'],
+  toYours: ['{who} has left {house}, and rides for you now.', '{who} rides for you now. {house} has asked for the mug back.'],
   volunteer: ['{house} was a rider short, so {who} from the village is having a go.', 'Asked who could ride, {who} put a hand up. {house} says thank you, and good luck.'],
   free: ['{from} didn\'t want {who} for another season. {house} did.', '{who} walked out of {from} with one bag, and into {house} with the same one.'],
   left: ['{who} has left {house} to see the sea.', 'Nobody signed {who} after {house} let them go. There is talk of a cheese shop.'],
@@ -35,7 +36,7 @@ const LINES: Readonly<Record<Exclude<MoveKind, 'plan' | 'renewed'>, readonly str
 const BOARD = 'They waited on your board first.';
 
 /** How much each kind of news is worth printing. Signing somebody again is only for their house's page. */
-const NEWS: Readonly<Record<MoveKind, number>> = { fromYours: 100, strongest: 45, broke: 42, sold: 35, free: 25, plan: 22, left: 12, volunteer: 15, signed: 10, renewed: 0 };
+const NEWS: Readonly<Record<MoveKind, number>> = { fromYours: 100, toYours: 90, strongest: 45, broke: 42, sold: 35, free: 25, plan: 22, left: 12, volunteer: 15, signed: 10, renewed: 0 };
 /** Added when you have ridden against them, and when they had been on your own board. */
 const KNOWN = 20, WAS_YOURS_TO_HIRE = 15;
 export const COLUMN = 2;

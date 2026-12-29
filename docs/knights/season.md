@@ -2,7 +2,7 @@
 
 **Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
 one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
-Steps 1 and 2 of six are built: the tour, and [the road](road.md). The other four are [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). [The evening before a stage](camp.md) and [going straight on](onward.md) are in too. The rest is [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
 
 - Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
 - What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
@@ -137,6 +137,7 @@ starts in the second season.
 - **The lances are cork, and the host's,** and everybody lands on a quilt: nothing to pay for and nobody hurt. The quilts make any [ground](#the-ground) ride as firm. With real falls and real lances it cost
   a house that raises beginners more training than it gave.
 - **Ride it, or send somebody** and hear how it went in two lines on the stage page. Starting the first event is how to say no.
+  It is held in the morning, so [the evening in camp](camp.md) is gone once somebody goes in.
 - **You see the others.** Any rival your knight met is on their house's page from then on with how good they could become. It starts no feud.
 - **Two wins in a season** are news: yours [likes you better for it](loyalty.md), and anybody who has done it costs [a tenth more](houses.md) until the season ends.
 - **It isn't on the calendar.** The offer has `cup` where a stage's event has `stage`, so points, results, the plume and grudges never see it.
@@ -201,4 +202,3 @@ These come in [the later steps](tour-steps/README.md), and are off the calendar 
 - **The other old jousts:** the full Squeaky Boots Cup with eight riders, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
 - **Needing a showground.** You can [build one](hosting.md#the-showground), but nothing is refused for want of it yet.
-- **Everything else about travelling:** the camp.

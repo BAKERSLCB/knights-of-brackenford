@@ -1,6 +1,6 @@
 // The morning cup: who may go in, that it counts for nothing on the tables, what it costs and teaches, and what is seen there.
-import { describe, expect, it } from 'vitest';
-import { bestJousters, canEnter, CHECKS, cupOffer, cupRiders, cupToday, doneToday, enterCompetition, finish, gameFrom, isKnown, isOver, leaveThemToIt, legsIn, newGame, nextUp, nextWeek, offerIn, othersAt, rivalsOf, saveOf, seasonTable, seenAt, setOff, sitOut, stageNow, tellCup, tourOf, undone, whyLoyal, whyNot, type Game } from '../../src/knights/game';
+import { describe, expect, it, vi } from 'vitest';
+import { bestJousters, campOpen, canEnter, CHECKS, cupOffer, cupRiders, cupToday, doneToday, enterCompetition, finish, gameFrom, isKnown, isOver, leaveThemToIt, legsIn, newGame, nextUp, nextWeek, offerIn, othersAt, rivalsOf, saveOf, seasonTable, seenAt, setOff, sitOut, stageNow, tellCup, tourOf, undone, whyLoyal, whyNot, type Game } from '../../src/knights/game';
 import { cupWon } from '../../src/knights/game/cup';
 import { overallOf, turnOf } from '../../src/knights/house';
 import { HOUSES_TUNING, worthOf } from '../../src/knights/houses';
@@ -9,8 +9,11 @@ import { diceFor } from '../../src/knights/quests/dice';
 import { recordOf } from '../../src/knights/rivals';
 import { STAGE_WORDS, STAGES } from '../../src/knights/stages';
 import { isPassing, numbersOf, placings, TOUR, TOURNEY_TUNING, type Competition } from '../../src/knights/tourney';
-import { cupStory } from '../../src/knights/ui/cup';
+import { cupCard, cupStory } from '../../src/knights/ui/cup';
+import { StubNode, stubDocument } from '../ui/stubDom';
 import { goThere } from './onTour';
+
+vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 
 const start = (seed = 5): Game => newGame({ seed, name: 'House Test', colours: 'dragon' });
 const saved = (game: Game): Game => {
@@ -50,6 +53,10 @@ describe('who goes in', () => {
     expect(c.entrants).toHaveLength(4); expect(c.entrants.filter((e) => e.id !== 'pip').map((e) => e.id).sort()).toEqual(others.map((o) => o.id).sort());
     for (const e of c.entrants) if (e.id !== 'pip' && !isPassing(e)) { const h = rivalsOf(g).find((x) => x.house === e.house)!, r = h.riders.find((x) => x.id === e.id)!; expect(r.age).toBe(Math.min(...h.riders.map((x) => x.age))); expect(r.age).toBeLessThan(TOUR.cup.under); }
     expect(saved(done.game)).toEqual(done.game);
+  });
+  it('says that going in uses up the evening in camp, while there is one', () => {
+    const g = second(); if (!campOpen(g)) throw new Error('there should be an evening'); expect(campOpen(tellCup(g, 'pip'))).toBe(false);
+    stubDocument(); const card = cupCard({ game: () => g } as never, () => {})[0] as unknown as { textContent: string }; expect(card.textContent).toContain(STAGE_WORDS.cup.evening);
   });
   it('is nobody once the first event has begun, or for a house that stayed at home or sent one jouster', () => {
     const g = second(); expect(canEnter(g, cupOffer(g)!)).toBe(true);

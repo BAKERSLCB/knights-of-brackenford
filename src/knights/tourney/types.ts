@@ -167,6 +167,12 @@ export interface Competition {
   ties?: readonly Tie[];
   /** What came on the wagon, away from home. Missing when everything is to hand. See stage.ts. */
   camp?: readonly CargoId[];
+  /** A rival somebody of yours watched practising last night, so they give more away. See src/knights/camp/. */
+  watched?: string;
+  /** The same, for whoever one of yours saw practise in the week before it. */
+  scouted?: string;
+  /** Riders whose girth was loosened last night. They start their first joust of the day with one crack in the shield. */
+  loosened?: readonly string[];
   /** Your chariot as it was entered, in a race: what each part of it is, and which of your things. */
   chariot?: Build;
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */

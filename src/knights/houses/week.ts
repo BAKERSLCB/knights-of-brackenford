@@ -260,6 +260,16 @@ export function whoWants(s: HousesState, r: Rival): HouseId | null {
   return rows.sort((a, b) => b.score - a.score)[0]?.house ?? null;
 }
 
+/** One of theirs rides for you now, and this is what you paid the house for them, if you did. Hand back what `farewell` in game/houses.ts wants. */
+export function takeOut(s: HousesState, id: string, turn: number, season: number, crowns = 0): { state: HousesState; rider: Rival } | null {
+  const v = new Valley(s, turn, season), rider = v.riders().find((r) => r.id === id);
+  if (!rider) return null;
+  v.drop(rider); delete v.until[id];
+  if (crowns) v.pay(rider.house, crowns);
+  v.tell('toYours', rider.house, { who: whoIs(rider), ...(crowns ? { crowns } : {}) });
+  return { state: v.after(s), rider };
+}
+
 /** A house changes hands: everybody but `stays` looks for work, and whoever `asks` you is left to you. The new lord starts with this much, and starts again. `gone` is everybody no house has now. */
 export function scatter(s: HousesState, house: HouseId, { stays, asks, purse }: { stays: string; asks: string | null; purse: number }, turn: number, season: number): { state: HousesState; gone: readonly Rival[] } {
   const v = new Valley(s, turn, season);

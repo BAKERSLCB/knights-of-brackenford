@@ -1,7 +1,7 @@
 // src/knights/ui/cup.ts — the morning cup on the stage page: who could go in for it, how it went, and who was seen there. It asks for
 // nothing: starting the first event is the way to say no. The rules are in src/knights/game/cup.ts.
 import { el } from '../../ui/dom';
-import { asSeen, couldReach, cupOffer, cupRiders, cupToday, isKnown, legsIn, seenAt, tellCup, type Desk, type Game } from '../game';
+import { asSeen, campOpen, couldReach, cupOffer, cupRiders, cupToday, isKnown, legsIn, seenAt, tellCup, type Desk, type Game } from '../game';
 import { recordOf } from '../rivals';
 import { learns } from '../people';
 import { STAGE_WORDS } from '../stages';
@@ -28,7 +28,7 @@ export function cupCard(desk: Desk<Game>, save: (game: Game) => void): HTMLEleme
   if (done) return [el('section', { class: 'kn-card kn-paper kh-cup' }, el('h2', { text: title }), ...cupStory(game, done).map((text) => el('p', { text })))];
   const able = cupRiders(game);
   if (!able.length) return [];
-  return [el('section', { class: 'kn-card kn-paper kh-cup' }, el('h2', { text: title }), el('p', { text: `${textOf(offer).pitch} ${SAY.who}` }),
+  return [el('section', { class: 'kn-card kn-paper kh-cup' }, el('h2', { text: title }), el('p', { text: `${textOf(offer).pitch} ${SAY.who}${campOpen(game) ? ` ${SAY.evening}` : ''}` }),
     el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': SAY.pick } }, ...able.map((k) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button' }, onClick: () => save(tellCup(desk.game(), k.id)) },
       face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: SAY.send(k.name) }), el('small', { text: SAY.aged(k.age ?? 0, LEGS_WORDS[legsIn(game, k.id)]) })))),
     button(SAY.ride, () => desk.go('entry', offer.id)).node))];
