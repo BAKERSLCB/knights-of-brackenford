@@ -145,7 +145,7 @@ describe('the Stranger in the house game', () => {
 
 describe('the case page', () => {
   it('takes no room in the village, and goes back where it came from', () => {
-    expect(SCREENS.find((s) => s.id === 'stranger')).toMatchObject({ place: 'inside' });
+    expect(SCREENS.some((s) => s.id === 'stranger')).toBe(true);
     expect(backTo()).toBeNull(); expect(backTo('calendar')).toEqual(['calendar']); expect(backTo('entry:s1-w4-stranger')).toEqual(['entry', 's1-w4-stranger']);
   });
   it('counts everybody once, and has a face for all but a hired knight who left', () => {

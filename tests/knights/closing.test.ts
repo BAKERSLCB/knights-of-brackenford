@@ -52,7 +52,7 @@ async function stuck() {
   await Promise.resolve();
   const before = new Map(kept);
   full = true;
-  await tap('Next week'); await tap('Back to work'); await tap('⚙');
+  await tap('Next week'); await tap('Back to work'); await tap('Settings');
   const trouble = host.querySelector('.kh-trouble')!;
   return { host, left, find, tap, before, trouble };
 }
@@ -107,7 +107,7 @@ describe('closing a house that can’t be saved', () => {
     const { left, find, tap, trouble } = await stuck();
     await tap('Save and close');
     full = false;
-    await tap('‹'); await tap('Next week');
+    await tap('Village'); await tap('Next week');
     expect(trouble.hidden).toBe(true);
     expect(left).not.toHaveBeenCalled();
     expect(await storedNow()).toBe(4);
@@ -122,14 +122,14 @@ describe('closing a house that can’t be saved', () => {
 
   it('keeps the way out while the village runs on by itself, and drops it when they open a page', async () => {
     const { find, tap } = await stuck();
-    await tap('‹');
+    await tap('Village');
     closeTopMost();
     expect(find('Close without saving')).toBeTruthy();
     const saved = vi.mocked(console.error).mock.calls.length;
     // Long enough for the residents to finish something, which changes the game and tries to save it.
     await vi.waitFor(async () => { frames(60); await Promise.resolve(); expect(vi.mocked(console.error).mock.calls.length).toBeGreaterThan(saved); }, 20_000);
     expect(find('Close without saving')).toBeTruthy();
-    await tap('⚙');
+    await tap('Settings');
     expect(find('Close without saving')).toBeUndefined();
     await tap('Save and close');
     expect(find('Close without saving')).toBeTruthy();
@@ -139,7 +139,7 @@ describe('closing a house that can’t be saved', () => {
     const { find, tap, trouble } = await stuck();
     await tap('Save and close');
     expect(find('Close without saving')).toBeTruthy();
-    await tap('‹'); await tap('Next week');
+    await tap('Village'); await tap('Next week');
     expect(trouble.hidden).toBe(false);
     expect(find('Close without saving')).toBeUndefined();
     await tap('Back to work');
@@ -147,7 +147,7 @@ describe('closing a house that can’t be saved', () => {
 
   it('does the same for Back from the village', async () => {
     const { left, tap, trouble } = await stuck();
-    await tap('‹');
+    await tap('Village');
     closeTopMost();
     expect(left).not.toHaveBeenCalled();
     expect(trouble.hidden).toBe(false);
@@ -174,7 +174,7 @@ describe('ending a week with something undone', () => {
 
   it('asks first, and does nothing until you say so', async () => {
     const { host, tap } = await stuck();
-    await tap('\u2039');
+    await tap('Village');
     left = [row];
     await tap('Next week');
     expect(card(host).hidden).toBe(false);
@@ -194,7 +194,7 @@ describe('ending a week with something undone', () => {
 
   it('takes you to whatever it is', async () => {
     const { host, tap, find } = await stuck();
-    await tap('\u2039');
+    await tap('Village');
     left = [row];
     await tap('Next week'); await tap('Nobody has set off');
     expect(card(host).hidden).toBe(true);

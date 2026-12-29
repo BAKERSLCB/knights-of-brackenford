@@ -12,6 +12,6 @@ export const COURT_CSS = `
 .kn .kn-ct-never { align-self: center; text-align: right; }
 .kn-ct .kn-ct-after { display: grid; gap: 6px; }
 @media (orientation: landscape) { .kn .kn-ct-answers .kn-btn { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; } .kn .kn-ct-answers small { flex: none; max-width: 46%; text-align: right; } }
-@media (max-width: 660px) { .kn-ct { grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; } .kn .kn-ct-who .kh-face { width: 88px !important; height: 88px !important; } }
+@container kn-page (max-width: 660px) { .kn-ct { grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; } .kn .kn-ct-who .kh-face { width: 88px !important; height: 88px !important; } }
 @media (orientation: portrait) { .kn-ct { grid-template-columns: minmax(0, 1fr); } }
 `;

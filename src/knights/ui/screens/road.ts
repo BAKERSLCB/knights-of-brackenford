@@ -18,7 +18,7 @@ import { caseButton } from './stranger';
 const TIRED: readonly string[] = ['tired', 'spent'];
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const node = el('div', { class: 'kh-fill' }), back = { name: 'Back to the village', go: (): void => desk.home() };
+  const node = el('div', { class: 'kh-fill' });
   let shown: Shown | null = null, chosen: Way | null = null, by: WayWith = {};
   const save = (next: Game): void => { desk.set(next); desk.saveNow(); chosen = null; by = {}; show(); };
 
@@ -77,14 +77,14 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   function put(game: Game, title: string, left: Node[], right: Node[], low: Node[], main: Node[]): void {
     const scroll = node.querySelector('.kn-body')?.scrollTop ?? 0;
-    node.replaceChildren(screen({ title, back, status: [crowns(game.house.crowns), el('span', { text: SAY.onTheWay(placeName(game, stageNow(game)!)) })],
+    node.replaceChildren(screen({ title, status: [crowns(game.house.crowns), el('span', { text: SAY.onTheWay(placeName(game, stageNow(game)!)) })],
       body: [el('div', { class: 'kh-road' }, el('div', { class: 'kh-road-view' }, ...left), el('div', { class: 'kh-road-ways' }, ...right))], left: low, right: main }));
     node.querySelector('.kn-body')!.scrollTop = scroll;
   }
 
   function show(): void {
     const game = desk.game(), story = roadStory(game);
-    if (!story || !stageNow(game)) { shown?.stop(); node.replaceChildren(screen({ title: SAY.title.quiet, back, body: [el('p', { text: SAY.no.none })], right: [button('Home', () => desk.home(), { kind: 'main' }).node] })); return; }
+    if (!story || !stageNow(game)) { shown?.stop(); node.replaceChildren(screen({ title: SAY.title.quiet, body: [el('p', { text: SAY.no.none })], right: [button('Home', () => desk.home(), { kind: 'main' }).node] })); return; }
     const { title, pitch, told, did } = story, { house } = game.stages.trip!.road!;
     if (!onTheRoad(game)) over(game, title, pitch, told, did ? whatText(did, house ? HOUSES[house].name : undefined) : '');
     else if (roadFight(game)) fighting(game, title, pitch); else choosing(game, title, pitch);

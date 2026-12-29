@@ -78,6 +78,18 @@ export async function runHouse(browser) {
       await page.waitForFunction(() => window.__sounds.every((s) => s.state === 'running'), null, { timeout: 5000 });
       await look('new-house');
       await tap('Move in');
+      // The menu is all there from the first day, and Back closes a list before anything else.
+      await tap('Keep');
+      await page.locator('.kh-place', { hasText: 'Week 8' }).waitFor();
+      assert.equal(await page.locator('.kh-place').count(), 6, `${tag}: every place in the keep has its row`);
+      await look('menu');
+      await page.goBack();
+      await page.locator('.kh-menu').waitFor({ state: 'hidden' });
+      await page.locator('.kh-village:not([inert])').waitFor();
+      await tap('Settings');
+      await page.locator('.kh-over .kn-screen').waitFor();
+      await look('settings');
+      await tap('Village');
       await tap('Build');
       await look('placing');
       await tap('Place');
@@ -91,6 +103,7 @@ export async function runHouse(browser) {
 
       await tap('Ride');
       await page.locator('.jl-calls').waitFor();
+      assert.ok(!await page.locator('.kh-rail').isVisible(), `${tag}: a joust has the whole screen`);
       await look('joust');
       const clear = await page.evaluate(() => {
         const [a, b] = ['.kh-steward.is-on', '.jl-caller'].map((s) => document.querySelector(s).getBoundingClientRect());

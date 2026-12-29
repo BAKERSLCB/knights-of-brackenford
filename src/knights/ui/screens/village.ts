@@ -4,7 +4,7 @@ import { building, GROUP_NAMES, GROUPS, HOUSES, PLOTS, STAT_IDS, STAT_NAMES, TOW
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, hasSaid, homeOf, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
+import { asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
 import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
 import { textOf } from '../../tourney';
@@ -50,7 +50,6 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   // ── The corners ──────────────────────────────────────────────────────────
   const purse = el('span'), week = el('span'), sun = el('i'), speeds = picker('Speed', PACES, (p) => { pace = Number(p); speeds.show(p); });
   speeds.show(String(pace) as '0' | '1');
-  const homes = SCREENS.filter((s) => s.place === 'home').map((def) => ({ def, node: button(def.label, () => desk.go(def.id)).node }));
   const build = button('Build', () => (firstBuild() ? begin('sparringRing', suggestSpot(villageOf(desk.game()), 'sparringRing', RING, openSpots(villageOf(desk.game()), 'sparringRing')) ?? RING) : show(panel?.kind === 'build' ? null : { kind: 'build' })));
   const next = button('Next week', () => {
     // Nobody loses a thing without being told first, and then it is up to them.
@@ -61,7 +60,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   hintScroll(notice);
   const corners = [
     el('div', { class: 'kh-purse' }, purse, week, el('span', { class: 'kh-sun', attrs: { 'aria-hidden': 'true' } }, sun)),
-    el('div', { class: 'kh-corner' }, speeds.node, iconButton('⚙', 'Settings', () => desk.go('settings'))), notice, thumbs(homes.map((h) => h.node), [build.node, next.node], true),
+    el('div', { class: 'kh-corner' }, speeds.node), notice, thumbs([], [build.node, next.node], true),
   ];
 
   // ── The panel ────────────────────────────────────────────────────────────
@@ -233,11 +232,6 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   function changed(): void {
     const game = desk.game(), { house, competitions: { running } } = game, on = ready(game);
     purse.replaceChildren(crowns(house.crowns)); week.textContent = `Week ${house.week} of ${weeksIn(house)}`;
-    for (const { def, node: b } of homes) {
-      const waiting = def.waiting?.(game) ?? false, fresh = !!def.hello && !hasSaid(game, def.hello);
-      b.hidden = def.when?.(game) === false; b.classList.toggle('is-waiting', waiting || fresh);
-      if (waiting) b.setAttribute('aria-label', `${def.label}, something to answer`); else if (fresh) b.setAttribute('aria-label', `${def.label}, new`); else b.removeAttribute('aria-label');
-    }
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
     const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
     const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
@@ -276,5 +270,5 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); if (on) { asking.close(); cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
+  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
 }

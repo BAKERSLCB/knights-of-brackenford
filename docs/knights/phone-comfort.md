@@ -53,7 +53,7 @@ import { button, change, ensureHouseStyles, screen } from '../ui';
 
 ensureHouseStyles();
 const ride = button('Ride', enter, { kind: 'main', note: 'Costs 10 crowns' });
-root.append(screen({ title: 'The Pig Fair Tilt', back: { name: 'Back to the village', go: back }, body: [change(3, 'Strength')], right: [ride.node] }));
+root.append(screen({ title: 'The Pig Fair Tilt', body: [change(3, 'Strength')], right: [ride.node] }));
 ```
 
 - **Text size:** the setting itself is `src/ui/textSize.ts`. The house needs to save the choice and

@@ -122,6 +122,6 @@ export const feast: System<Game, 'feast'> = {
   id: 'feast',
   fresh: newFeast,
   check: checkFeast,
-  screens: [{ id: 'feast', label: 'Hold a feast', place: 'inside', at: 'keep', when: (game) => isOpen(game, 'feast'), hello: 'feast',
+  screens: [{ id: 'feast', label: 'Hold a feast', at: 'keep', when: (game) => isOpen(game, 'feast'), hello: 'feast',
     notice: (game) => (isOpen(game, 'feast') && !hasSaid(game, 'feast') ? 'A table for eight' : null), load: () => import('../ui/screens/feast') }],
 };

@@ -25,5 +25,5 @@ export const neighbours: System<Game, 'neighbours'> = {
   steps: [{ ...WRITE, run: (game, at) => (at.turn + 1 < OPENS.post ? game : WRITE.run({ ...game, neighbours: game.competitions.ridden.reduce(hearResult, game.neighbours) }, at)) }],
   // Somebody may have said they are retiring after the offer was made.
   morning: (game) => ({ ...game, neighbours: withdrawOffers(game.neighbours, goingAnyway(game)) }),
-  screens: [{ id: 'letters', label: 'Post', place: 'home', when: (game) => isOpen(game, 'post'), hello: 'post', waiting: postWaiting, load: () => import('../ui/screens/letters') }],
+  screens: [{ id: 'letters', label: 'Letters', when: (game) => isOpen(game, 'post'), hello: 'post', waiting: postWaiting, load: () => import('../ui/screens/letters') }],
 };

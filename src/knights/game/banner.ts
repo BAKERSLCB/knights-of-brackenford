@@ -52,5 +52,5 @@ export const banner: System<Game, 'banner'> = {
     if (b === null) return null;
     return isRecord(b) ? firstProblem([isPattern(b.pattern), 'no such pattern'], [isBadge(b.badge), 'no such badge'], [typeof b.motto === 'string' && b.motto.length <= MOTTO_MOST, 'no motto']) : 'not a banner';
   },
-  screens: [{ id: 'banner', label: 'Banner', place: 'inside', at: 'keep', load: () => import('../ui/screens/banner') }],
+  screens: [{ id: 'banner', label: 'Banner', at: 'keep', load: () => import('../ui/screens/banner') }],
 };

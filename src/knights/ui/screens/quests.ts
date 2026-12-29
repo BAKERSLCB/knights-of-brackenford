@@ -37,7 +37,8 @@ export const QUESTS_CSS = `
 .kn .qs-tale { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; align-items: start; } .kn .qs-tale > div { display: grid; gap: 8px; }
 .kn .qs-letter { display: grid; gap: 6px; } .kn .qs-letter small { color: var(--kn-soft); }
 .kn .qs-spoils { display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 600; }
-@media (max-width: 700px) { .kn .qs { grid-template-columns: minmax(0, 1fr); height: auto; } .kn .qs-list, .kn .qs-one { overflow: visible; } .kn .qs-tale { grid-template-columns: minmax(0, 1fr); } }
+@container kn-page (max-width: 740px) { .kn .qs-tale { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); } }
+@container kn-page (max-width: 700px) { .kn .qs { grid-template-columns: minmax(0, 1fr); height: auto; } .kn .qs-list, .kn .qs-one { overflow: visible; } .kn .qs-tale { grid-template-columns: minmax(0, 1fr); } }
 `;
 const STYLE_ID = 'kn-quest-styles';
 /** What scrolls: the two columns, or the whole body on a narrow phone, where one is under the other. */
@@ -220,7 +221,6 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   function draw(focus?: string): void {
     const game = desk.game(), all = questList(game), scroll = SCROLLERS.map((s) => node.querySelector(s)?.scrollTop ?? 0);
-    const back = { name: 'Back to the village', go: () => desk.home() };
     const now = all.find((p) => keyOf(p) === chosen) ?? all[0];
     if (now && keyOf(now) !== chosen) { chosen = keyOf(now); party = []; }
     if (!now || now.what === 'offer') { picture?.stop(); picture = undefined; }
@@ -240,7 +240,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       left.push(button(sure ? 'Sure? No prize' : 'Call them home', () => answer(m, 'home'), { kind: 'careful' }).node);
       for (const how of ['safe', 'push'] as const) right.push(button(m.letter[how], () => answer(m, how), { note: `${percent(m.after[how].chance)} for ${inShort(m.after[how].pays)}` }).node);
     }
-    node.replaceChildren(screen({ title: 'Quests', back, status: [crowns(game.house.crowns)], body: [el('div', { class: 'qs' }, list(game, all), one)], left, right }));
+    node.replaceChildren(screen({ title: 'Quests', status: [crowns(game.house.crowns)], body: [el('div', { class: 'qs' }, list(game, all), one)], left, right }));
     unhint.forEach((off) => off());
     unhint = SCROLLERS.map((s, i) => { const box = node.querySelector<HTMLElement>(s)!; box.scrollTop = scroll[i]!; return hintScroll(box); });
     if (focus) node.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });

@@ -14,7 +14,7 @@ export const LIEGE_CSS = `
 .kn .lg-meter { position: relative; height: 14px; margin: 6px 0 4px; border-radius: 7px; overflow: hidden; background: var(--kn-raised); }
 .kn .lg-meter i { position: absolute; inset: 0 auto 0 0; background: var(--kn-gold); } .kn .lg-meter u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--kn-ink); }
 .kn .lg-past { display: grid; gap: 6px; } .kn .lg-past li { display: grid; }
-@media (max-width: 640px) { .kn .lg { grid-template-columns: minmax(0, 1fr); } }
+@container kn-page (max-width: 640px) { .kn .lg { grid-template-columns: minmax(0, 1fr); } }
 `;
 const STYLE_ID = 'kn-liege-styles';
 

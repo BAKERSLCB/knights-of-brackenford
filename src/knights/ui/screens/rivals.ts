@@ -51,7 +51,7 @@ export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: 
   draw();
   const right = said(parts, (p) => p.button?.(desk));
   const node = screen({
-    title: 'Your rivals', back: { name: 'Back to the village', go: () => desk.home() }, body: [houses, other],
+    title: 'Your rivals', body: [houses, other],
     ...(pages.length ? { left: [tabs.node] } : {}), ...(right.length ? { right } : {}),
   });
   return { node, changed: draw };
