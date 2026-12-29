@@ -67,7 +67,7 @@ house or a rider.
 
 Anything else about rivals joins it as a `RivalPart` in `src/knights/ui/rivalParts.ts`, so nobody needs a second page:
 how they look today, a line under a rider or a house, a page of its own beside the houses, or a button to another screen.
-So far: hats won and lost (`rivalHats.ts`), moods (`rivalMoods.ts`), the race to the Grand Tourney (`rivalRace.ts`, opened by
+So far: hats won and lost (`rivalHats.ts`), moods (`rivalMoods.ts`), the race to the Grand Tourney (`rivalRace.ts`, not there on the tour, opened by
 `desk.go('rivals', 'race')`), and a button to the Masked Stranger's case once you have met them (`rivalStranger.ts`).
 
 Everywhere else, `riderIn(game, competition, id)` gives back anyone at a competition ready to draw: in the hat they won,

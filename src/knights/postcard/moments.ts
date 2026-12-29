@@ -8,6 +8,7 @@ import { asSeen, riderIn, type Game, type Homecoming } from '../game';
 import { knightIn, type HouseKnight } from '../house';
 import { nameList, questDef } from '../quests';
 import { textOf, isStranger, type Bout, type Competition, type CompetitionId } from '../tourney';
+import { STAGE_WORDS } from '../stages';
 import { ALT } from './words';
 
 /** Use the same result in the paper and on its shared copy. Ordinary news keeps the usual face. */
@@ -95,6 +96,14 @@ export function competitionMoment(game: Game, c: Competition): Moment | null {
   })();
   if (!seen) return null;
   return { headline: story.headline, under: story.under, art: { kind: 'moment', picture: seen.picture }, alt: seen.alt, occasion: textOf(c.offer).title, season, week, about: story.knightId ?? c.mine[0] ?? null };
+}
+
+/** One of yours with the gold plume, or null. */
+export function plumeMoment(game: Game): Moment | null {
+  const { plume } = game.stages, k = plume && knightIn(game.house, plume.id), { headline, under, alt, occasion } = STAGE_WORDS.plume.card;
+  if (!plume || !k) return null;
+  const { season, week, colours } = game.house;
+  return { headline, under: under(k.name, plume.points === 1 ? '1 point' : `${plume.points} points`), art: { kind: 'moment', picture: podium(undefined, [{ ...asSeen(game, k), house: colours }]).picture }, alt: alt(k.name), occasion, season, week, about: k.id };
 }
 
 /** Somebody home from a quest, however it went. A disaster is the better card. */

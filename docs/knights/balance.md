@@ -524,7 +524,7 @@ the best anybody will sell it and takes in nobody.
 - **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
 - **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
 - **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
-- **It is probably wages.** A star asks for far more than a good knight, and the tour wants enough riders for a full side at every stop.
+- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
 
 ## Still out of line
 

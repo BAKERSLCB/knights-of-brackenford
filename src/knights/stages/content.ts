@@ -32,6 +32,15 @@ export const STAGE_WORDS = {
   champion: (points: number) => `The season is yours, with ${points} points. There is a cup, a song, and somebody has already dropped the cup.`,
   season: (winner: string, points: number, yours: string) => `${winner} won the season with ${points} points. Your house was ${yours}.`,
   prize: 'The season’s prize',
+  /** The best jouster of the season, and the gold plume. */
+  plume: {
+    title: 'The best jouster', how: 'A point for every joust won, two at the Grand Tourney, and one more for putting somebody on the grass. Whoever leads after the Grand Tourney wears a gold plume all next season.',
+    none: 'Nobody has won a joust yet.', yours: 'yours', record: (won: string, falls: number) => `${won}${falls ? `, ${falls} on the grass` : ''}`,
+    prize: 'The gold plume', wears: 'Wears the gold plume for the best jouster of last season.', rates: (place: string, points: string) => `${place} of all the jousters, with ${points}.`,
+    won: (name: string, points: string) => `${name} is the best jouster of the season, with ${points}, and has a gold plume to prove it. It has already been in the soup.`,
+    lost: (name: string, house: string, points: string) => `${name} of ${house} is the best jouster of the season, with ${points}, and has a gold plume to prove it.`,
+    card: { headline: 'The gold plume!', under: (name: string, points: string) => `${name} is the best jouster in the land, with ${points}. Nobody else may wear one until next year.`, alt: (name: string) => `${name} on the top step in a gold plume, in front of a full crowd.`, occasion: 'Best jouster of the season' },
+  },
   // ── The page ──
   best_: (n: number) => (n === 1 ? 'best at one stage' : `best at ${n} stages`), next: 'Next',
   final: {
