@@ -27,7 +27,7 @@ export function cargoIcon(id: CargoId): HTMLCanvasElement {
 export function wagonArt(cargo: readonly CargoId[]): HTMLElement {
   const used = spaceFor(cargo), free = Math.max(0, STAGES.wagon - used);
   return el('div', { class: 'kh-wagon', attrs: { role: 'img', 'aria-label': `${SAY.page.pack(used, STAGES.wagon)}: ${cargo.map((c) => CARGO[c].name).join(', ')}` } },
-    el('div', { class: 'kh-bed' }, ...cargo.map((c) => { const n = el('span', { class: 'kh-crate' }, cargoIcon(c)); n.style.gridColumn = `span ${STAGES.spaces[c]}`; return n; }), ...Array.from({ length: free }, () => el('span', { class: 'kh-space' }))), el('div', { class: 'kh-wheels' }, el('i'), el('i')));
+    el('div', { class: 'kh-load' }, ...cargo.map((c) => { const n = el('span', { class: 'kh-crate' }, cargoIcon(c)); n.style.gridColumn = `span ${STAGES.spaces[c]}`; return n; }), ...Array.from({ length: free }, () => el('span', { class: 'kh-space' }))), el('div', { class: 'kh-wheels' }, el('i'), el('i')));
 }
 
 /** Choosing what goes. `needed` is said about whatever this stage can't be done without. */
