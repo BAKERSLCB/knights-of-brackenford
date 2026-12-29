@@ -28,8 +28,9 @@ export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, s
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
-export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
-export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
+export { camped, canGoOn, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
+export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
+export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, roadTo, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';
 export { answerLiege, decreeNow, mustAnswer } from './liege';
 export { buildRoom, pullDownRoom } from './keep';
@@ -53,5 +54,5 @@ export { postRows, postWaiting, type PostRow } from './post';
 export { openAt, rivalBook, type HousePage, type RiderPage } from './rivalBook';
 export { undone, type Undone } from './undone';
 export { SCREENS, SYSTEMS, type Game } from './systems';
-export { answerAtCourt, atCourt, cantSay, personAt, priceOf, rememberedBy, sceneAt, waitingAtCourt, type CourtState, type Person, type Visit } from './court';
+export { answerAtCourt, atCourt, cantSay, personAt, priceOf, rememberedBy, sceneAt, seenToday, waitingAtCourt, type CourtState, type Person, type Visit } from './court';
 export { MATTERS, type Answer, type Matter } from './matters';

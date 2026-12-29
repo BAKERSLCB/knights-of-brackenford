@@ -2,7 +2,7 @@
 // with this morning's people, and from the village's notice with everybody still waiting.
 import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { answerAtCourt, asSeen, atCourt, cantSay, personAt, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
+import { answerAtCourt, asSeen, atCourt, cantSay, personAt, priceOf, sceneAt, seenToday, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
 import { COURT_WORDS, VILLAGERS } from '../../court';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
@@ -20,7 +20,7 @@ function who(game: Game, v: Visit): HTMLElement {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : waitingAtCourt(desk.game()), holder = el('div', { class: 'kh-fill' });
+  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : seenToday(desk.game()), holder = el('div', { class: 'kh-fill' });
   let at = 0;
 
   const show = (v: Visit | null, talk: HTMLElement[], left: HTMLElement[], right: HTMLElement[]): void => {

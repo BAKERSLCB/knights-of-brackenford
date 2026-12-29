@@ -13,12 +13,12 @@ export const ONWARD_WORDS = {
   card: { rest: 'Rest', road: 'The road', meets: 'On the way', wagon: 'The wagon', supper: 'Supper', land: 'The land', waits: 'At home', hurt: 'Hurt' },
   sums: {
     rest: (home: number, tents: number) => `A week in a tent takes ${tents} off how tired they are. A week at home takes ${home}.`,
-    road: (legs: string) => `None to do next week: you are there. ${legs}`,
-    meets: 'Whatever is on the road, you meet it at the start of this week and not the next.',
+    road: (far: string) => `${far} from home, and you are spared it: you will be there already.`,
+    meets: 'You meet whatever is on the road at the start of next week, and have the rest of it to get over it.',
     wagon: (what: string) => `What you have is what you have: ${what}.`, empty: 'There is nothing left on it.', cannot: (what: string) => `Nobody could enter ${what}.`,
     supper: (n: number) => `${n} crowns.`, supperEach: (n: number) => `${n} crowns a head.`,
-    nobody: 'Nobody will be at home at all.', twice: 'It wants minding both weeks.',
-    waits: 'The court, hiring and the rooms wait until you are back. Nobody new is seen until their last day.',
+    nobody: 'Nobody will be at home at all.', twice: 'There will be something else to mind the week after.',
+    waits: 'Hiring and the rooms wait until you are back. Whoever comes to court is told you are away, and only finds you on their last day.',
     healer: 'Your healer sees that they mend as fast as at home.', slower: 'With no healer on the wagon, anybody hurt takes a week longer.',
   },
   legs: (home: string, tents: string) => `At the stage: ${tents} from a tent, ${home} from home`, same: (word: string) => `At the stage: ${word} either way`,
@@ -28,6 +28,7 @@ export const ONWARD_WORDS = {
   /** What is locked while they are away. */
   shut: { short: 'You are away', why: (what: string) => `${what}: it waits until you are home.` },
   /** On the road there. */
-  arrive: 'Put the tents up', late: 'You lose a day, and everybody is a little more tired.', onTheWay: (place: string) => `On the way to a field near ${place}`,
-  after: { quiet: 'Nothing happened on the road here.' },
+  arrive: 'Put the tents up',
+  /** What the road says about a stage, for whoever won’t be at it until next week. */
+  early: { 'You miss the first event.': 'You lose a day, and everybody is a little more tired.', 'misses this stage and the week after it': 'misses this week and the stage', 'misses this stage and 2 weeks after it': 'misses this week, the stage and the week after it', 'You go straight on to the stage.': 'You go straight on to the field.' },
 } as const;
