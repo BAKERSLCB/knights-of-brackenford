@@ -43,6 +43,14 @@ describe('what they talk about', () => {
     expect(falls.map((o) => o.text)).toContain('Pip says it was a tactical lie-down.');
   });
 
+  it('never says they won it all when a lame horse ended their knockout', () => {
+    const lists = COMPETITIONS.lists.title;
+    expect(topics(many((h) => ride(h, 1, 1, [], lists)))).toEqual(['lame']);
+    expect(topics(many((h) => ride(h, 2, 2, [], lists)))).toEqual(['lame']);
+    expect(topics(many((h) => ride(h, 3, 3, [], lists)))).toEqual(['won']);
+    expect(topics(many((h) => ride(h, 1, 1, [], COMPETITIONS.goose.title)))).toEqual(['won']);
+  });
+
   it('knows which competition it was, and keeps other people\'s jokes out of it', () => {
     const said = new Set(many((h) => ride(h, 2, 2), 200).map((o) => o.id));
     expect(said).toContain('won.pigfair');
@@ -50,7 +58,7 @@ describe('what they talk about', () => {
   });
 
   it('copes with a competition it has never heard of', () => {
-    for (const title of ['The Otter Derby', undefined]) for (const o of many((h) => ride(h, 1, 1, [], title))) {
+    for (const title of ['The Otter Derby', undefined]) for (const o of many((h) => ride(h, 2, 2, [], title))) {
       expect(o.topic).toBe('won');
       expect(o.text).not.toMatch(/[{}]|the Competition|^the /);
     }
