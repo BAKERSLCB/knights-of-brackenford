@@ -22,7 +22,8 @@ const at = (more: Partial<HousesWeek> = {}): HousesWeek => ({ seed: 11, ...SHORT
 const rich = (s: HousesState, purse: number): HousesState => ({ ...s, books: Object.fromEntries(Object.entries(s.books).map(([h, b]) => [h, { ...b!, purse }])) });
 
 describe('ten seasons in the valley', () => {
-  const all = [1, 7920, 15839, 23758].map((seed) => live(seed, 10, (g) => {
+  // Any four of them can have one house on top for years, so there are twelve.
+  const all = Array.from({ length: 12 }, (_, i) => i * 7919 + 1).map((seed) => live(seed, 10, (g) => {
     const everybody = riders(g);
     expect(new Set(everybody.map((r) => r.id)).size).toBe(everybody.length);
     if (g.house.week === 5) expect(CHECKS['houses']!(json(g.houses))).toBeNull();
