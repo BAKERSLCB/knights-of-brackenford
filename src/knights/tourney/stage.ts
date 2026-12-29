@@ -9,6 +9,7 @@ import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
 import type { CompetitionId } from './content';
 import { drawFor, turnsUp, wanderer, type Rival, type RivalHouse } from './field';
+import { placeOf, type GroundId, type HostPlace } from './ground';
 import { LEGS, onTheirLegs, type Legs } from './legs';
 import { numbersOf } from './offer';
 import { rating, suitability } from './sports';
@@ -74,37 +75,40 @@ export interface Tour {
   rivals: readonly { house: HouseId; style: StyleId }[];
   /** What you held last season, if you did. */
   copied?: readonly CompetitionId[];
+  /** What it was held on. */
+  copiedGround?: GroundId;
 }
 
-/** One stage as offers, in the order they are held. */
-export function stageOffers(seed: number, season: number, week: number, host: HouseId | null, events: readonly CompetitionId[], secret = -1): Offer[] {
+/** One stage as offers, in the order they are held. `place` is what the host's own place is like: firm, and nothing odd, unless it says. */
+export function stageOffers(seed: number, season: number, week: number, host: HouseId | null, events: readonly CompetitionId[], secret = -1, { ground, quirk }: HostPlace = {}): Offer[] {
   const id = `s${season}-w${week}`;
   return events.map((competition, i) => ({
     id: `${id}-${competition}`, competition, season, week, seed: branch(seed, `${id} ${competition}`).int(0, 0x7fffffff),
-    stage: { id, host, no: i + 1, of: events.length, ...(i === secret ? { secret: true as const } : {}) },
+    stage: { id, host, no: i + 1, of: events.length, ...(i === secret ? { secret: true as const } : {}), ...(quirk ? { quirk } : {}) }, ...(ground && ground !== 'firm' ? { ground } : {}),
   }));
 }
 
 /** A whole season, all known on its first day but Lord Oddwick's secret. The hosts come in a new order every year. */
-export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL }: Tour): Offer[] {
+export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround }: Tour): Offer[] {
   const dice = branch(seed, `tour ${season}`), styleOf = new Map(rivals.map((r) => [r.house, r.style]));
   const liked = (host: HouseId): { events: CompetitionId[]; secret: number } => {
     const style = styleOf.get(host), own = branch(seed, `events ${season} ${host}`), like = style ? LIKES[style] : USUAL, picks = like === 'last' ? copied : like, deck = own.shuffle(ODD);
     return { events: picks.map((p) => (p === 'odd' || p === 'secret' ? deck.pop()! : p)), secret: picks.indexOf('secret') };
   };
+  const place = (host: HouseId): HostPlace => { const style = styleOf.get(host); return style ? placeOf(style, { seed, season, host }, copiedGround) : {}; };
   if (season === 1) {
     const { weeks, grand, opening } = T.first, order = dice.shuffle(rivals.map((r) => r.house)), used = new Set<HouseId>(), out: Offer[] = [];
     for (const [w, competition] of Object.entries(opening)) out.push({ id: `s1-w${w}-${competition}`, competition, season, week: Number(w), seed: dice.int(0, 0x7fffffff) });
     for (const [w, events] of Object.entries(weeks)) {
       // Whoever is asked first that would hold it anyway. Nobody's first stage is a surprise.
       const plain = order.filter((h) => !used.has(h) && styleOf.get(h) !== 'moon'), host = plain.find((h) => (events ?? []).every((e) => liked(h).events.includes(e))) ?? plain[0]!;
-      used.add(host); out.push(...stageOffers(seed, 1, Number(w), host, [...(events ?? liked(host).events), 'lists']));
+      used.add(host); out.push(...stageOffers(seed, 1, Number(w), host, [...(events ?? liked(host).events), 'lists'], -1, place(host)));
     }
     return [...out, ...stageOffers(seed, 1, grand, null, T.grandEvents)];
   }
   const hosts = dice.shuffle(rivals.map((r) => r.house)), at = dice.int(T.yoursAfter, hosts.length);
   const order = [...hosts.slice(0, at), yours, ...hosts.slice(at)];
-  const stages = T.weeks.flatMap((week, i) => { const { events, secret } = liked(order[i]!); return stageOffers(seed, season, week, order[i]!, [...events, 'lists'], secret); });
+  const stages = T.weeks.flatMap((week, i) => { const { events, secret } = liked(order[i]!); return stageOffers(seed, season, week, order[i]!, [...events, 'lists'], secret, place(order[i]!)); });
   return withTwists([...stages, ...stageOffers(seed, season, T.grand, null, T.grandEvents)], seed, season);
 }
 /** Some jousts have a twist of the day. None comes twice until all have been. */

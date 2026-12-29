@@ -53,13 +53,14 @@ function clash(m: JoustMatch, called: Readonly<Record<Side, Call>>, on: Readonly
   const rider = (side: Side): Rider => {
     const { stats } = m.riders[side], facing = m.riders[other(side)].stats, edge = { won: 1, lost: 1 };
     for (const { rule } of rulesOf(mine[side], 'edge')) { edge.won *= rule.won ?? 1; edge.lost *= rule.lost ?? 1; }
+    const dodge = rulesOf(mine[side], 'dodge').reduce((n, d) => n + d.rule.by, 0);
     // The rival is the one who rides against a narrower gap: whatever they are better at counts for less.
     const share = rulesOf(mine[other(side)], 'gap').reduce((n, g) => n * g.rule.share, 1), near = (v: number, their: number): number => (v > their ? their + (v - their) * share : v);
     const read = share === 1 ? stats : {
       strength: near(stats.strength, facing.strength), speed: near(stats.speed, facing.speed), defense: near(stats.defense, facing.defense),
       melee: near(stats.melee, facing.melee), nerve: near(stats.nerve, facing.nerve),
     };
-    return { who: { ...m.riders[side], stats: read }, call: called[side], condition: m.condition[side], edge };
+    return { who: { ...m.riders[side], stats: read }, call: called[side], condition: m.condition[side], edge, ...(dodge ? { dodge } : {}) };
   };
   const riders = { left: rider('left'), right: rider('right') };
   const hits = { left: attack(riders.left, riders.right, pressure), right: attack(riders.right, riders.left, pressure) };
@@ -98,7 +99,7 @@ export function ridePass(m: JoustMatch, calls: PassCalls = {}): JoustMatch {
     const refused = told[side].call;
     if (refused && called[side] !== refused) for (const { effect, rule } of rulesOf(on[side], 'bar')) if (rule.call === refused) mattered.push({ side, effect });
     for (const effect of on[side]) {
-      if (!effect.rules.some((r) => r.kind === 'edge' || r.kind === 'gap')) continue;
+      if (!effect.rules.some((r) => r.kind === 'edge' || r.kind === 'gap' || r.kind === 'dodge')) continue;
       const plain = clash(m, called, on, lance, first, pressure, effect).outcomes;
       if (SIDES.some((s) => plain[s] !== outcomes[s])) mattered.push({ side, effect });
     }

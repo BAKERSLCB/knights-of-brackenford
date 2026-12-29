@@ -15,6 +15,7 @@ import { PixelBuffer } from '../../art/pixel';
 import { css } from './backdrop';
 import { ISO_LANE, IsoYard } from './isoYard';
 import type { Landing } from './fields';
+import { lightOf } from './fields/underfoot';
 import type { Particles } from './particles';
 import { cameraAt, riderAt, START, waitingCamera, type Camera, type Framing, type RiderAt, type Script } from './script';
 import { chargeShot, drawBurst, frameFall, helmetLift, plantedHind, riderKey, wornBy, type Cast, type JoustView, type Moment, type Plate, type Shot, type Worn } from './view';
@@ -133,7 +134,7 @@ export class IsoView implements JoustView {
   kickUp(bits: Particles, side: Side, r: RiderAt, landing: boolean): void {
     const force = Math.min(1.25, r.speed / 0.14), dir = side === 'left' ? 1 : -1;
     const hoof = force > 0.18 && plantedHind(side, r);
-    if (hoof) { const at = isoSpot(hoof.along, ISO_LANE[side] + hoof.across); bits.dust(at.x, at.y, dir, force); }
+    if (hoof) { const at = isoSpot(hoof.along, ISO_LANE[side] + hoof.across); bits.dust(at.x, at.y, dir, force, this.yard.dust); }
     if (r.fall && landing) {
       const at = restingSpot(side, r.fall.x, this.yard.landing, 1), { splash } = this.yard.landing;
       if (splash) bits.splinters(at.x, at.y - 4, dir, splash, 6, at.y + 4); else bits.dust(at.x, at.y, dir, 1.3);
@@ -164,6 +165,8 @@ export class IsoView implements JoustView {
     this.mount(ctx, 'left', left, ox, oy, burst ? strikePose(hits, 'left', burst.sinceRelease) : {});
     if (left.fall) this.body(ctx, 'left', left.fall, ox, oy, hits.right!.head);
     this.yard.front(ctx, ox, oy, mood);
+    const light = lightOf(this.cast.under);
+    if (light) { ctx.fillStyle = light; ctx.fillRect(0, 0, w, h); }
     bits.draw(ctx, ox, oy, ['splinter', 'spark', 'confetti']);
     drawBurst(ctx, ox, oy, hits, alpha);
   }
