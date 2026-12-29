@@ -53,6 +53,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 | A [horse](armoury.md#horses-as-animals) they knew died | −6, or −12 if you sent it out Tired or old | |
 | A horse they know, or were promised, went out under [somebody else](armoury.md#knights-who-mind) who isn't a friend | −3 | |
 | You sold a horse they know | −8 | |
+| Left out of a whole stage when they [wanted another go](season.md#grudges-that-travel) at somebody there | −2 | |
 | Sent out in much worse than a rival at the same event | −2 | |
 | Whoever they [look up to](captain.md) left the house | −10 | |
 | Something moved whoever they look up to | A third of it | |
