@@ -488,6 +488,25 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
 - **Nothing settles a feud** until grudge jousts come back, so they only grow.
 
+## In camp
+
+[The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
+
+| | Before | Reads the choices | Always an early night | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 27% | **27%** | 24% | 25% to 35% |
+| Season titles, all ten seasons | 10% | 8% | 9% | |
+| First places in season ten | 21% | **21%** | 19% | 15% to 20% |
+| Rides on Tired legs in season ten | 32% | 34% | 34% | 20% to 35% |
+| Weeks owing wages | 1.5% | 1.5% | 2.3% | 0% to 2% |
+| Average loyalty in season ten | 81 | 81 | 77 | |
+
+- **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
+- **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
+- **Watching a rival is worth 6 jousts in 100** against the rider you watched (27% won, was 21%, in 134,400 jousts against the best rider there). Knowing what they wear is
+  worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
+- **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
@@ -509,24 +528,27 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
-## In camp
+## After raids and uprisings
 
-[The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
+[Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
 
-| | Before | Reads the choices | Always an early night | Target |
-|---|---|---|---|---|
-| Season titles in season ten | 27% | **27%** | 24% | 25% to 35% |
-| Season titles, all ten seasons | 10% | 8% | 9% | |
-| First places in season ten | 21% | **21%** | 19% | 15% to 20% |
-| Rides on Tired legs in season ten | 32% | 34% | 34% | 20% to 35% |
-| Weeks owing wages | 1.5% | 1.5% | 2.3% | 0% to 2% |
-| Average loyalty in season ten | 81 | 81 | 77 | |
+| | Before | After |
+|---|---|---|
+| Season titles in season ten | 27% | 29% |
+| First places in season ten | 21% | 22% |
+| Rooms built | 2.1 | 2.1 |
+| Weeks owing wages | 1.7% | 2.2% |
 
-- **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
-- **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
-- **Watching a rival is worth 6 jousts in 100** against the rider you watched (27% won, was 21%, in 134,400 jousts against the best rider there). Knowing what they wear is
-  worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
-- **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
+These differences are within luck, so nothing else was changed. What each kind of player meets in ten seasons, over 8 houses each:
+
+| Plays | Raids | Seen off | Lost | Hidden from | Uprisings |
+|---|---|---|---|---|---|
+| Sensibly | 6.9 | 5.6 | 1.1 | 0.1 | 0 |
+| Heavy dues, but kind at court | 6.9 | 4.1 | 1.1 | 1.6 | 0 |
+| Ignores their families | 6.9 | 3.6 | 3.3 | 0 | 0.4 |
+| Heavy dues, ignores them and lets them go hungry | 6.9 | 4.4 | 2.5 | 0 | 4.6 |
+
+**No uprising or raid came without its warning** in any of them.
 
 ## Claims on land
 

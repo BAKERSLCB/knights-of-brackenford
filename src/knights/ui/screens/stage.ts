@@ -3,18 +3,21 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, campOpen, camps, eveningStory, expectedBy, hadText, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
-import { atHome, whereabouts } from '../../house';
+import { FAMILY_WORDS } from '../../families';
+import { atHome, turnOf, whereabouts } from '../../house';
 import { NEIGHBOURS } from '../../neighbours';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
 import { CARGO, packFor, STAGE_WORDS as SAY, type WayThere } from '../../stages';
+import { RAID_WORDS } from '../../trouble';
 import { plumePostcard } from '../../postcard';
 import { numbersOf, textOf, type CargoId, type Stop } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { button, picker, screen, toned } from '../parts';
 import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
+import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
 import { packer } from '../wagon';
 import { LEGS_WORDS, list, percent, plural } from '../words';
 
@@ -66,18 +69,22 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** Who goes, and so who stays, and what that means for whatever is going on at home. */
   function whoGoes(game: Game, stop: Stop, how: 'wagon' | 'alone', cargo: readonly CargoId[], again: () => void): void {
-    const { people, home } = ROAD, only = how === 'alone', concern = only ? null : concernThisWeek(game), watch = el('div', { class: 'kn-card kn-paper kh-home-watch', attrs: { role: 'status' } }), count = el('p', { class: 'kh-total', attrs: { role: 'status' } });
+    const { people, home } = ROAD, only = how === 'alone', concern = only ? null : concernThisWeek(game), raid = raidToday(game), watch = el('div', { class: 'kn-card kn-paper kh-home-watch', attrs: { role: 'status' } }), count = el('p', { class: 'kh-total', attrs: { role: 'status' } });
     let party = bestParty(game, stop, how, cargo);
     const go = button(SAY.page.go, () => leave(how, cargo, party), { kind: 'main' }), free = new Set(atHome(game.house).map((k) => k.id));
     const cards = game.house.knights.map((k) => {
       const can = free.has(k.id), at = whereabouts(game.house, k.id), legs = legsThere(game, stop, k.id), goes = el('small', { class: 'kh-odds' }), takes = concern ? CONCERNS[concern].takes : null;
       const card = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(can ? {} : { 'aria-disabled': 'true' }) }, onClick: () => { if (!can) return; party = only ? [k.id] : party.includes(k.id) ? party.filter((id) => id !== k.id) : [...party, k.id]; draw(); } },
-        face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark(can ? 'chosen' : 'locked'), k.name), el('small', {}, `${k.order}. `, ...(can ? [TIRED.includes(legs) ? toned('bad', people.there(LEGS_WORDS[legs])) : people.there(LEGS_WORDS[legs])] : [])), ...(takes && can ? [el('small', { text: `${statWord(takes)} ${k.stats[takes]}` })] : []), goes));
+        face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark(can ? 'chosen' : 'locked'), k.name), el('small', {}, `${k.order}. `, ...(can ? [TIRED.includes(legs) ? toned('bad', people.there(LEGS_WORDS[legs])) : people.there(LEGS_WORDS[legs])] : [])), ...(takes && can ? [el('small', { text: `${statWord(takes)} ${k.stats[takes]}` })] : raid?.plan === 'stand' && can ? [el('small', { text: `Raiders: ${RAID_WORDS.brings(knightHands(k))}` })] : []), goes));
       return { id: k.id, can, why: at.at === 'hurt' ? people.hurt : at.at === 'busy' ? at.errand.title : '', card, goes };
     });
     function draw(): void {
       for (const c of cards) { const on = party.includes(c.id); if (c.can) c.card.setAttribute('aria-pressed', String(on)); c.goes.textContent = c.can ? (on ? people.goes : people.stays) : c.why; }
       go.block(whyNotParty(game, how, party)); count.textContent = people.count(party.length, free.size - party.length);
+      if (raid) {
+        const plot = FAMILY_WORDS.on(raid.plot), hides = raid.plan === 'hide';
+        watch.replaceChildren(el('b', { text: RAID_WORDS.today(plot) }), ...(hides ? [el('p', { text: RAID_WORDS.hide.chosen }), toned('bad', ifHid())] : [el('p', { text: RAID_WORDS.staying }), scales(sidesFor(game, raid, party)), toned('good', ifWon()), toned('bad', ifLost(lootAt(game, raid.plot)))]), button(RAID_WORDS.choose, () => desk.go('raid')).node);
+      }
       if (!concern) return;
       const { concern: c, who, chance } = mindedBy(game, concern, party);
       watch.replaceChildren(el('b', { text: `${home.title}: ${lower(c.title)}` }), el('p', { text: c.pitch }), el('p', { text: `${home.takes(statWord(c.takes))} ${who ? home.minds(who.name, percent(chance)) : home.empty(percent(chance))}` }), toned('good', `${home.if} ${homeText(c.good)}`), toned('bad', `${home.else} ${homeText(c.bad)}`));
@@ -86,7 +93,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: only ? people.titleOne : people.title, back: { name: 'Back', go: again }, status: [el('span', { text: ROAD.far[howFar(game, stop)] }), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${ROAD.legs[howFar(game, stop)]}` }), ...(concern ? [watch] : [])),
+        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${ROAD.legs[howFar(game, stop)]}` }), ...(concern || raid ? [el('style', { text: TROUBLE_CSS }), watch] : [])),
         el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': people.title } }, ...cards.map((c) => c.card)))],
       left: [count], right: [go.node],
     }));
@@ -121,7 +128,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id)!, table = tableAt(game, result), at = table.findIndex((r) => r.house === game.house.colours), { points } = table[at]!, place = placeName(game, stop), best = HOUSES[table[0]!.house].name;
     const takings = game.hosting.booked?.week === stop.week && stop.host === game.house.colours, past = game.stages.past[game.stages.past.length - 1], ended = !stop.host && past?.season === game.house.season ? past.table : null, champion = ended?.[0];
     const plume = !stop.host && game.stages.plume?.season === game.house.season ? game.stages.plume : null;
-    const watched = game.stages.trip?.home, found = watched?.done, had = hadText(game);
+    const watched = game.stages.trip?.home, found = watched?.done, { raid } = game.trouble, raided = raid?.done && raid.done.how !== 'pay' && raid.turn === turnOf(game.house) ? raid : null, had = hadText(game);
     const said = at === 0 ? SAY.won(place, points) : game.stages.trip?.how === 'home' ? SAY.missed(place, best) : SAY.took(place, best, ordinal(at + 1), points);
     node.replaceChildren(screen({
       title: place, status: purse(),
@@ -129,6 +136,7 @@ export function open(desk: Desk<Game>): OpenScreen {
         ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : []),
         ...(plume ? [el('p', { text: plume.house === game.house.colours ? SAY.plume.won(plume.name, plural(plume.points, 'point')) : SAY.plume.lost(plume.name, HOUSES[plume.house].name, plural(plume.points, 'point')) })] : [])),
       ...(had ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('p', { text: had }))] : []), ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
+      ...(raided ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(RAID_WORDS.title)}` }), ...raidTold(game, raided), el('div', { class: 'kh-row' }, button(RAID_WORDS.over, () => desk.go('raid')).node))] : []),
       el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game), jousters(game)))],
       right: [...(plume ? plumePostcard(game) : []), takings ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
     }));
