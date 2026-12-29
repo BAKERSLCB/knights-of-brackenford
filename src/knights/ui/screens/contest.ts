@@ -4,7 +4,7 @@ import { HOUSES } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, doJob, finish, isOver, leaveThemToIt, nextJoust, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, cameOf, doJob, finish, isOver, leaveThemToIt, nextJoust, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { openContest } from '../../contest/screen';
 import { knightIn, weeksHurt } from '../../house';
 import { billTotal, costText, DEATH, dueNow, horseText, WHY, type Bill, type HorseNews } from '../../armoury';
@@ -217,7 +217,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       prizeGiving();
     };
     const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
-      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road ? button('Carry on', () => desk.go(c.offer.road ? 'road' : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
+      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? 'claims' : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
   }
@@ -257,19 +257,19 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
     const earned = earnedText(c), lame = lameText(c);
-    const { house } = game, best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
+    const { house } = game, land = cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
       ...r.finishes.map((f) => {
         const k = knightIn(house, f.knightId)!, rode = r.record[k.id]!, hurt = afterBaths(game.keep, weeksHurt(house.diary.lines, [k.id]));
         return el('div', { class: 'kh-who' }, face(withReaction(asSeen(game, k), f.place === 1 ? 'victory' : 'defeat'), house.colours, 72), el('div', {}, el('h2', { text: team ? k.name : `${k.name}: ${f.for}` }),
-          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
+          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || land || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
           el('p', {}, ...(r.xp[k.id] && learns(k.age) ? [change(r.xp[k.id]!, 'experience')] : [])), ...(hurt ? [toned('bad', `Hurt for ${plural(hurt, 'week')}`)] : [])));
       }),
       ...(lame ? [toned('bad', lame)] : []), ...(earned ? [el('p', { class: 'kh-earned', text: earned })] : []),
       // What the rivals make of it, or what the Stranger gave away.
       ...talk.map((n) => el('p', {}, el('span', { text: n.line }), ...(n.renown ? [document.createTextNode(' '), change(n.renown, 'renown')] : []))),
-      el('p', { class: 'kn-big kh-winnings' }, ...winnings(r.crowns, r.renown)));
+      ...(land ? [toned(land.won ? 'good' : 'bad', land.says), ...(r.renown + land.renown ? [el('p', {}, change(r.renown + land.renown, 'renown'))] : [])] : [el('p', { class: 'kn-big kh-winnings' }, ...winnings(r.crowns, r.renown))]));
   }
 
   if (!desk.game().competitions.running) throw new Error('Nobody is competing');
