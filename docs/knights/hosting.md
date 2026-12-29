@@ -59,6 +59,7 @@ brings in, and pays in renown.
 | Choice | What it does |
 |---|---|
 | Event | A knockout, all ride all, hold the bridge, pies, dragons, poetry, hats or the parrot. Each borrows a competition's rules |
+| Ground, on tour | Firm for nothing, soft or fast for 20 crowns. [What each does](season.md#the-ground) is the same for all eight houses |
 | Twist | Seven a host could be behind, for the three jousts only. Nobody can order fog |
 | Prize | 100, 300, 700 or 1,500 crowns. A better one draws better riders, a bigger crowd and more renown |
 | Getting in | Free (most people, one more star), 1 crown, or 2 crowns (fewer people, one less star) |

@@ -22,7 +22,7 @@ export * from './game';
 export { buildSite, canHold, groundsPrice, halfFor, isLastField, moveField, openGrazing, siteReady, sitesToBuild, stillNeeds, whyNotBuild, whyNotMoveSite } from './grounds';
 export { afterSupper, atYours, eventsToHold, heldHere, holdTourney, onTheDay, plainEvents, sendInvitations, settlePlain, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
-export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
+export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
 export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';

@@ -1,5 +1,6 @@
 // src/knights/hosting/tuning.ts — every number in holding a tourney of your own, and what moving it does.
 // It is meant to cost a rich house money and pay it in renown. tests/knights/hostingBots.ts prints what each choice comes to.
+import type { GroundId } from '../tourney/ground';
 import type { ExtraId, GateId, PurseId } from './content';
 
 export interface Purse {
@@ -60,6 +61,9 @@ export const EXTRAS: Readonly<Record<ExtraId, Extra>> = {
   bear: { cost: 100, draw: 1.4, stars: 1, spend: 0, renown: 2, mishap: 0.25, bad: { crowns: 60 } },
   dragon: { cost: 180, draw: 1.8, stars: 1, spend: 0, renown: 6, mishap: 0.35, bad: { refund: 0.5, renown: 6 } },
 };
+
+/** What it costs to have your ground another way than it comes. Nobody pays for deep mud. */
+export const GROUND_COSTS: Readonly<Partial<Record<GroundId, number>>> = { firm: 0, soft: 20, fast: 20 };
 
 export const HOSTING = {
   /** Renown the house needs before anybody would come. */

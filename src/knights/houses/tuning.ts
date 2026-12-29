@@ -54,7 +54,7 @@ export const HOUSES_TUNING = {
     /** Weeks until it stops worrying about a set it saw, how many of your riders it remembers, and how many it answers at once. */
     forgets: 12, remembers: 6, answers: 3,
     /** What makes somebody pick one thing over another when they aren't thinking about you: their own taste, each step, and having had it on last time. */
-    fancy: { kind: 2, step: 2.5, used: 0.5 },
+    fancy: { kind: 2, step: 2.5, used: 0.5, /** A horse the ground suits, and as much off one it doesn't: worth leaving a better horse at home for, unless it is a Master one. */ ground: 3 },
     /** How many purchases a house is known for. */
     tells: 6,
   },

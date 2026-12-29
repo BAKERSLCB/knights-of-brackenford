@@ -16,7 +16,7 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { COMPETITION_NUMBERS, currentJoust, numbersOf, rating, suitability, type CargoId, type Competition, type CompetitionId, type Legs, type Offer } from '../../src/knights/tourney';
+import { COMPETITION_NUMBERS, currentJoust, groundOf, numbersOf, rating, suitability, type CargoId, type Competition, type CompetitionId, type Legs, type Offer } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
@@ -173,7 +173,7 @@ function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: 
     let ids = able.map((k) => k.id);
     while (ids.length > fewest && G.whyNotEnter(game, offer, ids)) ids = ids.slice(0, -1);
     if (ids.length < fewest) return game;
-    const before = game.house, setOut = Object.fromEntries(ids.map((id) => [id, G.legsIn(game, id)])), joust = G.wantsGear(offer), asked = joust && plan.armoury !== 'never' && G.armouryOpen(game) ? dressed(game, ids, G.othersAt(game, offer, ids).map((r) => r.id), plan.armoury === 'bold') : {}, wears = joust ? kindsWorn(game, ids, asked) : {}, went = G.enterCompetition(game, offer.id, ids, asked);
+    const before = game.house, setOut = Object.fromEntries(ids.map((id) => [id, G.legsIn(game, id)])), joust = G.wantsGear(offer), asked = joust && plan.armoury !== 'never' && G.armouryOpen(game) ? dressed(game, ids, G.othersAt(game, offer, ids).map((r) => r.id), plan.armoury === 'bold', groundOf(offer)) : {}, wears = joust ? kindsWorn(game, ids, asked) : {}, went = G.enterCompetition(game, offer.id, ids, asked);
     if (!went.ok) return game;
     for (const [id, now] of Object.entries(wears)) { const was = sets.last[id]; sets.last[id] = now; if (was !== undefined) { sets.of++; if (was !== now) sets.changed++; } }
     const fee = before.crowns - went.game.house.crowns;
@@ -313,7 +313,9 @@ function bestEvents(game: Game): CompetitionId[] {
 /** What a day would be worth to them, in crowns: a point of renown is six, and a star is fifty. A quarter of the prize is won back. */
 function bestShow(game: Game, plan: Plan): Show | undefined {
   const tour = G.onTour(game), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[], events = tour ? bestEvents(game) : undefined, purses = ids<PurseId>(PURSES), fed = tour && !!G.atYours(game, { event: 'lists', purse: 'handshake', gate: 'fair', extra: 'none' }).kitchens && G.afterSupper(game).left >= 0, grain = HOSTING.supper.sacks * G.larder(game).price;
-  const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
+  // The ground for whichever horses they have, heavy ones first.
+  const horses = game.armoury.things.filter((t) => t.slot === 'horse').map((t) => t.kind as string), ground = !tour || plan.hosts === 'cheap' ? {} : horses.includes('heavy') ? { ground: 'soft' as const } : horses.includes('fast') ? { ground: 'fast' as const } : {};
+  const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...ground, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
   const worth = (s: Show): number => { const f = forecast(G.atYours(game, s), game.house.renown, game.hosting.fame); return f.takings - f.cost + PURSES[s.purse].crowns / 4 + 6 * f.renown + 50 * f.stars - 100 * f.mishap - (s.supper === undefined ? 0 : grain); };
   return all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost).map((s) => ({ s, w: worth(s) })).sort((a, b) => b.w - a.w)[0]?.s;
 }

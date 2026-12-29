@@ -4,11 +4,12 @@
 import type { Figure, HouseId } from '../../art/knights';
 import { branch, chance } from '../people/roll';
 import { COMPETITION_NUMBERS, sportOf, SPORTS, TOURNEY_TUNING, type CompetitionId, type Offer, type Prize } from '../tourney';
-import { EVENTS, EXTRA_TEXT, FAME, GATE_TEXT, PURSE_TEXT, type EventId, type ExtraId, type GateId, type PurseId, type StarFrom, type TwistChoice } from './content';
-import { EXTRAS, GATES, HOSTING as H, PURSES } from './tuning';
+import { EVENTS, EXTRA_TEXT, FAME, GATE_TEXT, GROUND_TEXT, PURSE_TEXT, type EventId, type ExtraId, type GateId, type PurseId, type StarFrom, type TwistChoice, type YourGround } from './content';
+import { EXTRAS, GATES, GROUND_COSTS, HOSTING as H, PURSES } from './tuning';
 
 /** What you choose. */
 export interface Plan { event: EventId; /** On the tour: what goes before the joust, in order. */ events?: readonly CompetitionId[]; /** Only a joust can have one. */ twist?: TwistChoice; purse: PurseId; gate: GateId; extra: ExtraId; /** There is a guest wing, so more people can stay for it. */ room?: true;
+  /** What the joust is ridden on. Firm if it isn't here. */ ground?: YourGround;
   /** What a proper supper costs you, or bread and cheese if it isn't here. */ supper?: number;
   /** How many there is room for. As many as like, on an invitation from before anybody counted. */ seats?: number; /** There are stables and kitchens. */ kitchens?: true }
 /** One you have paid for and are waiting to hold. */
@@ -42,7 +43,7 @@ export interface Hosting {
 }
 export const newHosting = (): Hosting => ({ fame: 0, booked: null, held: [] });
 
-export const costOf = ({ purse, extra, supper = 0 }: Pick<Plan, 'purse' | 'extra' | 'supper'>): number => PURSES[purse].crowns + EXTRAS[extra].cost + supper;
+export const costOf = ({ purse, extra, supper = 0, ground = 'firm' }: Pick<Plan, 'purse' | 'extra' | 'supper' | 'ground'>): number => PURSES[purse].crowns + EXTRAS[extra].cost + supper + (GROUND_COSTS[ground] ?? 0);
 
 /** The next week it could be held, or null if there is none left this season. */
 export function nextDay(week: number): number | null {
@@ -105,9 +106,9 @@ export function countUp(plan: Booked, offer: Pick<Offer, 'seed' | 'hosted'>, ren
   const { spend, renown: extra, mishap: risk, bad } = EXTRAS[plan.extra], { weather } = H.crowd, day = branch(offer.seed, 'the day');
   const mishap = chance(branch(offer.seed, 'mishap at the show'), risk), heads = Math.round(crowdFor(plan, renown, fame) * (1 - weather + day.next() * 2 * weather)), { crowd, away } = letIn(plan, heads);
   const gate = Math.round(crowd * GATES[plan.gate].each), stars = starsFor(plan, mishap, away / heads);
-  const { event, events, purse, gate: price, extra: attraction, season, week, supper, kitchens } = plan;
+  const { event, events, purse, gate: price, extra: attraction, season, week, supper, kitchens, ground } = plan;
   return {
-    event, ...(events ? { events } : {}), purse, gate: price, extra: attraction, season, week, title: offer.hosted?.title ?? '', ...(supper === undefined ? {} : { supper }), ...(kitchens ? { kitchens } : {}), crowd, ...(away ? { away } : {}), mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
+    event, ...(events ? { events } : {}), purse, gate: price, extra: attraction, season, week, title: offer.hosted?.title ?? '', ...(ground ? { ground } : {}), ...(supper === undefined ? {} : { supper }), ...(kitchens ? { kitchens } : {}), crowd, ...(away ? { away } : {}), mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
     gateMoney: gate - (mishap ? Math.round(gate * (bad.refund ?? 0)) : 0), stall: mishap ? 0 : Math.round(crowd * spend), damage: mishap ? bad.crowns ?? 0 : 0,
     renown: Math.max(0, Math.round(crowd / H.headsPerRenown) + (mishap ? -(bad.renown ?? 0) : extra) + (champion.mine ? 0 : Math.round(PURSES[plan.purse].renown * H.generous))) + talked,
   };
@@ -117,7 +118,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typ
 /** What is wrong with a saved one, or null. */
 export function checkHosting(v: unknown): string | null {
   const isPlan = (p: unknown): boolean => isRecord(p) && String(p.event) in EVENTS && String(p.purse) in PURSE_TEXT && String(p.gate) in GATE_TEXT && String(p.extra) in EXTRA_TEXT && Number.isInteger(p.season) && Number.isInteger(p.week)
-    && ['supper', 'seats', 'away'].every((n) => p[n] === undefined || (Number.isInteger(p[n]) && (p[n] as number) >= 0));
+    && (p.ground === undefined || String(p.ground) in GROUND_TEXT) && ['supper', 'seats', 'away'].every((n) => p[n] === undefined || (Number.isInteger(p[n]) && (p[n] as number) >= 0));
   if (!isRecord(v)) return 'not an object';
   if (!Number.isInteger(v.fame) || (v.fame as number) < 0 || (v.fame as number) >= FAME.length) return 'no name for it';
   if (v.booked !== null && !(isPlan(v.booked) && typeof (v.booked as Record<string, unknown>).offerId === 'string')) return 'the one that is booked makes no sense';

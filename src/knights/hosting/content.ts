@@ -54,6 +54,14 @@ export const EXTRA_TEXT = {
 } as const satisfies Record<string, ExtraText>;
 export type ExtraId = keyof typeof EXTRA_TEXT;
 
+export const GROUND_TEXT = {
+  firm: { label: 'Firm', pitch: 'As it comes.' },
+  soft: { label: 'Soft', pitch: 'It is a lot of buckets.' },
+  fast: { label: 'Fast', pitch: 'A roller, and somebody to pull it.' },
+} as const satisfies Record<string, ChoiceText>;
+/** What you can have your ground like. Deep mud only happens to other people. */
+export type YourGround = keyof typeof GROUND_TEXT;
+
 export const SUPPER_TEXT = {
   plain: { label: 'Bread and cheese', pitch: 'There is a lot of bread. The cheese is at the front, and going.' },
   proper: { label: 'A proper supper', pitch: 'Sitting down, with plates. Somebody has ironed a goose.' },

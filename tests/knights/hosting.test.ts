@@ -4,10 +4,10 @@ import {
   afterSupper, atYours, CHECKS, enterCompetition, heldHere, larder, onTheDay, plainEvents, setOffWith, sitOut, tourOf, yourEvents, yourStage, eventsToHold, finish, finishedIn, gameFrom, hear, holdTourney, isOver, leaveThemToIt, newGame, nextWeek, offerIn, onThisWeek, saveOf, SCREENS, sendInvitations, whyNoTourney, whyNotHold, type Game,
 } from '../../src/knights/game';
 import {
-  ARRANGED, canTwist, checkHosting, costOf, countUp, EVENT_IDS, EXTRA_TEXT, EXTRAS, FAME, fameAfter, forecast, GATES, HOSTING, nextDay, letIn, offerFor, prizesFor, PURSES, starsFor, starsFrom, STARS_FROM, VERDICTS,
+  ARRANGED, canTwist, checkHosting, costOf, countUp, EVENT_IDS, EXTRA_TEXT, EXTRAS, FAME, fameAfter, forecast, GATES, GROUND_COSTS, GROUND_TEXT, HOSTING, nextDay, letIn, offerFor, prizesFor, PURSES, starsFor, starsFrom, STARS_FROM, VERDICTS,
   type Champion, type ExtraId, type GateId, type Plan, type PurseId,
 } from '../../src/knights/hosting';
-import { COMPETITION_NUMBERS, numbersOf, pointsFrom, textOf, TOURNEY_TUNING, TWISTS } from '../../src/knights/tourney';
+import { COMPETITION_NUMBERS, groundOf, numbersOf, pointsFrom, textOf, TOURNEY_TUNING, TWISTS } from '../../src/knights/tourney';
 import { howItWent } from '../../src/knights/ui/words';
 import { turnOf } from '../../src/knights/house';
 import { showgroundArt } from '../../src/art/knights/village';
@@ -171,6 +171,12 @@ describe('what your showground allows', () => {
       const g = nextWeek(withSites(on, ...sites)); expect(yourEvents(g)).toEqual(events); expect(plainEvents(g)).toEqual(events); expect(others(g)).toEqual(others(on)); expect(joust(g)).toEqual(joust(on)); expect(saved(g)).toEqual(g);
     }
     const booked = must(sendInvitations(withSites(on, 'ring'), { ...SHOW, events: ['poetry', 'pies'] })); expect(yourEvents(nextWeek(booked))).toEqual(['poetry', 'pies']);
+  });
+  it('gives the joust the ground you paid for, for all eight houses', () => {
+    const sent = must(sendInvitations(withSites(on), { ...SHOW, ground: 'soft' })), offers = yourStage(sent)!.events; expect(offers.map(groundOf)).toEqual(['soft', 'soft', 'soft']); expect(sent.house.crowns).toBe(5000 - 100 - GROUND_COSTS.soft!); expect(saved(sent)).toEqual(sent);
+    expect(yourStage(must(sendInvitations(withSites(on), SHOW)))!.events.map(groundOf)).toEqual(['firm', 'firm', 'firm']);
+    for (const id of keys(GROUND_TEXT)) expect(GROUND_COSTS[id], id).toBeDefined();
+    expect(checkHosting({ ...sent.hosting, booked: { ...sent.hosting.booked, ground: 'custard' } })).not.toBeNull();
   });
   it('stops the crowd at the room there is, and says how many go home', () => {
     const big = { ...on, house: { ...on.house, renown: 500 }, hosting: { ...on.hosting, fame: 5 } }, plan: Plan = { ...SHOW, gate: 'free', extra: 'dragon' }, seen = (...s: Parameters<typeof withSites>[1][]) => { const f = forecast(atYours(withSites(big, ...s), plan), 500, 5); return [f.crowd, f.away]; };

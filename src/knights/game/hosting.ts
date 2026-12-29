@@ -90,7 +90,7 @@ export function sendInvitations(game: Game, plan: Plan): Done {
 /** Your own stage, as you would like it: the calendar has it already, with whatever is usual. */
 function sendForTheTour(game: Game, asked: Plan): Done {
   const plan = atYours(game, asked), { house, competitions, estate } = game, { week, id } = yourStage(game)!, { twist: chosen, ...rest } = plan, twist = chosen ?? 'none';
-  const offers = stageOffers(house.seed, house.season, week, house.colours, [...plan.events!, 'lists']).map((o) => (o.competition === 'lists' ? { ...o, ...(twist !== 'none' ? { twist } : {}), hosted: hostedTerms(plan, house.name) } : o)), joust = offers[offers.length - 1]!;
+  const offers = stageOffers(house.seed, house.season, week, house.colours, [...plan.events!, 'lists'], -1, plan.ground ? { ground: plan.ground } : {}).map((o) => (o.competition === 'lists' ? { ...o, ...(twist !== 'none' ? { twist } : {}), hosted: hostedTerms(plan, house.name) } : o)), joust = offers[offers.length - 1]!;
   const paid = spend(house, costOf(plan), fill(WORDS.paid, { title: textOf(joust).title }));
   if (!paid.ok) return paid;
   const calendar = [...competitions.calendar.filter((o) => o.week < week), ...offers, ...competitions.calendar.filter((o) => o.week >= week && o.stage?.id !== id)];

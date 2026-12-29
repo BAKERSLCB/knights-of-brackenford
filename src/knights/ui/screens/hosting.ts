@@ -5,13 +5,13 @@ import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
 import { afterSupper, atYours, canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
 import {
-  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
-  type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type Star, type SupperId, type TwistChoice,
+  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, GROUND_COSTS, GROUND_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
+  type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type Star, type SupperId, type TwistChoice, type YourGround,
 } from '../../hosting';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
 import { isBuilt, SITE_FOR, SITE_IDS, SITE_TEXT, type SiteId } from '../../grounds';
 import { toCanvas } from '../../joust/canvas';
-import { HOST_EVENTS, textOf, TWISTS, type CompetitionId } from '../../tourney';
+import { GROUNDS, HOST_EVENTS, textOf, TWISTS, type CompetitionId } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { button, change, picker, screen, toned } from '../parts';
@@ -120,8 +120,9 @@ export function open(desk: Desk<Game>): OpenScreen {
       });
       node.append(more); return node;
     }
+    const ground = (): HTMLElement => choice<YourGround>('What is the ground like?', Object.keys(GROUND_TEXT) as YourGround[], (id) => GROUND_TEXT[id].label, (id) => `${GROUND_TEXT[id].pitch}${GROUND_COSTS[id] ? ` Costs ${GROUND_COSTS[id]} crowns.` : ''} ${GROUNDS[id].rule}`, () => plan.ground ?? 'firm', (id) => { const { ground: _, ...rest } = plan; plan = id === 'firm' ? rest : { ...rest, ground: id }; });
     const choices = el('div', { class: 'ht-choices' },
-      ...(tour ? [two()] : [choice('What is it?', [...events], (id) => EVENTS[id].label, (id) => EVENTS[id].pitch, () => plan.event, (id) => { plan = { ...plan, event: id }; })]), twist,
+      ...(tour ? [two()] : [choice('What is it?', [...events], (id) => EVENTS[id].label, (id) => EVENTS[id].pitch, () => plan.event, (id) => { plan = { ...plan, event: id }; })]), ...(tour ? [ground()] : []), twist,
       choice<PurseId>('What do they win?', purses, (id) => `${PURSES[id].crowns} crowns`, (id) => `${PURSE_TEXT[id].label}. ${PURSE_TEXT[id].pitch}`, () => plan.purse, (id) => { plan = { ...plan, purse: id }; },
         nextPurse && `For a ${PURSES[nextPurse].crowns} crown purse, your tourney has to be: “${FAME[PURSES[nextPurse].fame]}”.`),
       choice<GateId>('What does it cost to get in?', ['free', 'fair', 'cheeky'], (id) => GATE_TEXT[id].label, (id) => GATE_TEXT[id].pitch, () => plan.gate, (id) => { plan = { ...plan, gate: id }; }),
