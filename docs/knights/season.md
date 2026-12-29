@@ -107,7 +107,7 @@ the grass.** Whoever has the most after the Grand Tourney wears a gold plume all
 
 Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.
 
-- **Badly** is on the grass in the first pass, or beaten by five points or more. Only a joust at a stage counts.
+- **Badly** is on the grass in the first pass, or beaten by five points or more. So is being knocked out of a chariot, or being in one that somebody wrecked. Only what happens at a stage counts.
 - **At the next stage** the two of them end up in the same event: the rival's house enters them in whatever your knight enters, even if
   somebody else would be better. The page says so before anybody packs, on the card, on each knight's button and on the Rivals page.
 - **Whoever is sore** is 3 better at everything against the other, and 3 worse against everybody else. Archery and the odd contests have

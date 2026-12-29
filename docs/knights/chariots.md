@@ -177,4 +177,18 @@ Lady Strake and Lady Blunt hold it, from the second season on. Eight houses, two
 What was chosen is kept on the driver's entry (`Entrant.chariot`), and a race is played again from its seed. So the save holds no film, and
 closing the game anywhere comes back to the same day. Tests: `chariotTour.test.ts` and `chariotDay.test.ts`.
 
-**Not here yet:** hurts, feuds, letters and postcards from a race. All it leaves behind for now is the bill, the tired legs and the prize.
+### What it leaves behind
+
+A race is on for forty seconds and gets talked about all season. Everything here comes from the same list, `blowsIn()`: who went over the side
+or went down with the cart, and whose doing it was.
+
+- **Hurts.** Someone thrown out has 25 chances in 100 of being hurt, and each of the two in a wreck has 8. It lasts one to three weeks, and one race day in six has one in it. **Nobody dies.**
+- **Feuds.** A crash you caused, or they did, adds to a [feud](competitions.md#rivals-who-remember-you). One alone isn't enough to start it. The first thing they say before a joust is about it, and
+  the entry page says what happened last time under any house in your heat.
+- **[A grudge that travels](season.md#grudges-that-travel).** The worst thing done to yours that day, or the last thing yours did.
+- **A letter** from the lord or lady whose cart you turned into planks. Being thrown out isn't worth the ink.
+- **[Friends or Not Speaking](bonds.md).** Two who win together may come home friends. Two who crash together may not be talking.
+- **[Remembered](memory.md)** by both crews, and it's on the knight's own page.
+- **The Crier** puts a crash above almost everything, and there is a [postcard](postcards.md) with somebody in mid-air on it.
+
+Tests: `chariotAftermath.test.ts`. Numbers: `CHARIOT_TUNING.hurt`, `RIVALS_TUNING.cart`, `BONDS.chance`.
