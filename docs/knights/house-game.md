@@ -95,7 +95,9 @@ it is in the football game's first load.
   Crier has a button to the ending when somebody comes home, or to a letter that wants an answer.
 - **Postcards** of a win, a quest or the front page are made by a button on that page ([Postcards](postcards.md)).
 - **Hiring** is reached from the barracks' panel or from Your knights ([Knights for hire](recruits.md)).
-- **[A tourney of your own](hosting.md),** once a season, is behind the keep from the second season.
+- **[A tourney of your own](hosting.md),** once a season, is behind the keep from the second season. [The showground](hosting.md#the-showground) it is held on is a page
+  you get to from there, from the keep and from the plot it stands on.
+- **[Claims on land](land.md#claims)** are behind Your land, from the third season. In the weeks something can be done, the village's notice goes there too.
 - **[The Armoury](armoury.md#the-armoury-page)** is where horses and gear are bought, mended and made better.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
@@ -110,6 +112,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 | What | When it is on the list |
 |---|---|
 | A competition | You are halfway through one, or could still enter one |
+| A claim on your land | It is ridden this week, nobody has, and somebody could |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |
 | The road | Something is in your way, and nothing has been done about it |
 | Promises and oaths | They break as the week ends |

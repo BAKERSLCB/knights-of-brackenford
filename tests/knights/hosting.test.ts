@@ -136,9 +136,10 @@ describe('holding one in the house game', () => {
     expect(whyNotHold(g, PLAN)).not.toBeNull(); expect(must(sendInvitations(g, { ...PLAN, event: 'lists', events: ['popinjay', 'castle'] })).hosting.booked!.season).toBe(2);
   });
 
-  it('is a button in the keep from the second season, and the village says so until it is opened', () => {
-    const def = SCREENS.find((s) => s.id === 'hosting')!; let g = rich();
+  it('is a button in the keep from the second season, and the village says so until it is opened, once somebody has seen the showground', () => {
+    const def = SCREENS.find((s) => s.id === 'hosting')!, first = SCREENS.find((s) => s.id === 'grounds')!; let g = hear(rich(), 'grounds')!.game;
     for (let turn = 1; turn <= 13; turn++) { expect(def.when!(g), `turn ${turn}`).toBe(turn === 13); expect(def.notice!(g) !== null, `turn ${turn}`).toBe(turn === 13); if (turn < 13) g = nextWeek(g); }
+    const unseen = { ...g, steward: { said: [] } }; expect(def.notice!(unseen)).toBeNull(); expect(first.notice!(unseen)).toBe('Build a showground'); expect(first.notice!(g)).toBeNull();
     expect(def.notice!(hear(g, 'host')!.game)).toBeNull(); expect(def.when!(hear(g, 'host')!.game)).toBe(true);
   });
 

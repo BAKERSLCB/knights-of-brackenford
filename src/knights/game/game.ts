@@ -11,6 +11,7 @@ import { isOathId } from '../people';
 import { isGivenWord } from '../promises';
 import type { HouseChange, SectionChecks } from '../save';
 import { armsText, type Banner } from './banner';
+import { groundsFromBefore } from './grounds';
 import { firstProblem, isRecord } from './system';
 import { SYSTEMS, type Game } from './systems';
 import { onThisLand } from './village';
@@ -71,5 +72,6 @@ export function gameFrom(sections: Readonly<Record<string, unknown>>): Game | nu
   const house = aged({ ...NO_SPOILS, ...found, land: (found.land as unknown) ? found.land : newLand(found.colours) });
   const game = furnish(settled(contracted(house, dayOf(house))), sections);
   // The first saves with rival houses in them had no books for them.
-  return { ...game, village: onThisLand(game.village), houses: withBooks(game.houses, game.house.seed, dayOf(game.house)) };
+  const open = { ...game, village: onThisLand(game.village), houses: withBooks(game.houses, game.house.seed, dayOf(game.house)) };
+  return sections.grounds === undefined ? groundsFromBefore(open) : open;
 }

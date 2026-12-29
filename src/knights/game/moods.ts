@@ -5,7 +5,7 @@ import { BRINGS, BRINGS_WORDS, FAMILIES, MOOD, MOOD_MOVES, MOOD_TEXT, MOOD_WORDS
 import { dayOf, seasonAt, seasonsSince, turnOf } from '../house';
 import { involving, strength, tell } from '../memory';
 import { helps, livesHere, nextTo } from './brings';
-import { homeOf, settlerIn } from './families';
+import { homeOf, onRaw, settlerIn } from './families';
 import type { Game } from './systems';
 
 export interface MoodReason { text: string; points: number }
@@ -23,7 +23,7 @@ function standing(game: Game, id: FamilyId): MoodReason[] {
     out.push({ text: MOOD_TEXT.home, points: MOOD.home });
     if (years) out.push({ text: MOOD_TEXT.years(years), points: years * MOOD.year });
     // Hobb has never paid anybody, so what the others pay is only gossip to him.
-    const { felt, dues } = game.estate, weeks = id === 'hobb' ? 0 : Math.min(Math.abs(felt), turn - (s.settled ?? s.since));
+    const { felt, dues } = game.estate, weeks = id === 'hobb' || onRaw(game, id) ? 0 : Math.min(Math.abs(felt), turn - (s.settled ?? s.since));
     if (weeks && felt < 0) out.push({ text: MOOD_TEXT.heavy(weeks, dues !== 'heavy'), points: weeks * MOOD.heavy });
     if (weeks && felt > 0) out.push({ text: MOOD_TEXT.light(weeks, dues !== 'light'), points: weeks * MOOD.light });
   } else {

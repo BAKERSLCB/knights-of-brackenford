@@ -1,10 +1,12 @@
 // src/knights/game/systems.ts — the one list where a system joins the game. To add one: a field on Game,
 // and a line in SYSTEMS. Its save section, its week and its screens all follow from that line.
 import type { Armoury } from '../armoury';
+import type { ClaimsState } from '../claims';
 import type { DutiesState, HouseState, Town } from '../house';
 import type { EstateState } from '../estate';
 import type { FamiliesState } from '../families';
 import type { FeastState } from '../feast';
+import type { GroundsState } from '../grounds';
 import type { Keep } from '../keep';
 import type { LiegeState } from '../liege';
 import type { Memory } from '../memory';
@@ -20,6 +22,7 @@ import { brings, type BringsState } from './brings';
 import { banner, type BannerState } from './banner';
 import type { Circuit } from '../tourney';
 import { circuit } from './circuit';
+import { claims } from './claims';
 import { competitions, type CompetitionsState } from './competitions';
 import { contracts, type ContractsState } from './contracts';
 import { court, type CourtState } from './court';
@@ -28,6 +31,7 @@ import { duties } from './duties';
 import { estate } from './estate';
 import { families } from './families';
 import { feast } from './feast';
+import { grounds } from './grounds';
 import { hosting } from './hosting';
 import { keep } from './keep';
 import { keepsakes, type KeepsakesState } from './keepsakes';
@@ -60,6 +64,8 @@ export interface Game {
   /** The horses and gear the house owns. */
   armoury: Armoury;
   hosting: Hosting;
+  /** What you have built to hold your own stage on, and where. */
+  grounds: GroundsState;
   /** The tour: this week's wagon, the points, and every table there has been. */
   stages: StagesState;
   crier: CrierState;
@@ -90,13 +96,15 @@ export interface Game {
   brings: BringsState;
   /** Knights whose contracts ran out, and who are looking for a house. */
   contracts: ContractsState;
+  /** Land claimed from other houses, and by them. */
+  claims: ClaimsState;
 }
 
 /** Any one of the systems. `house` is not among them: it is what they all stand on. */
 type AnySystem = { [K in Exclude<keyof Game, 'house'>]: System<Game, K> }[Exclude<keyof Game, 'house'>];
 
 /** Steps that share a place in the week run in this order. Mornings run the other way, so the Crier reads what the competitions did before they clear it, and the keep adds to a new season's calendar once there is one. The court's comes after nearly everybody's, so that whoever comes to see you comes about the new week. */
-export const SYSTEMS: readonly AnySystem[] = [memory, court, village, keep, competitions, stages, hosting, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, ageing, contracts, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, brings];
+export const SYSTEMS: readonly AnySystem[] = [memory, court, village, keep, competitions, stages, hosting, grounds, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, ageing, contracts, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, brings, claims];
 
 /** Every screen there is. The house's own come first. */
 export const SCREENS: readonly ScreenDef<Game>[] = [...HOUSE_SCREENS, ...SYSTEMS.flatMap((s) => s.screens ?? [])];

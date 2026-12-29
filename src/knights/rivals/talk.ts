@@ -69,5 +69,5 @@ export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entr
     return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true };
   }
   const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(lines).replace(/{rival}/g, rival.name);
-  return { feud, record: recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' ? settlingPays(now, rival.id) : 0 };
+  return { feud, record: recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
 }

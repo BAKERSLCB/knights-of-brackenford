@@ -115,7 +115,7 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
     if (end) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(end.won ? settledLines[Math.max(1, was) as FeudLevel] : lostLines), renown: end.won ? overPays(was) : 0 });
-    } else if (offer.competition === 'grudge' && before.owed && was > 0 && jousts[0]!.winner !== id) {
+    } else if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]!.winner !== id) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(settledLines[was]), renown: T.settling[was] });
     } else if (levelAt(after.heat) > was) {

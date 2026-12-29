@@ -68,6 +68,9 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `rivalHorse` (scar) | A rival's horse died against your rider, and their house remembers | −3 |
 | `friendGone` | A [family](land.md#families) you turned away was liked by one that lives here, who is in `to`. The one that went is in `other` | −3, or −1 if they never got past the gate |
 | `foeGone` | The same, and they couldn't stand them | 3 or 1 |
+| `landTaken` (scar) | You [claimed](land.md#claims) a plot from this house, in `to`, and won it. `about` is the plot | −3 |
+| `landLost` (scar) | They claimed one of yours and won it, or you gave in | −3 |
+| `newLord` | A family came with land you won. You beat the lord they had | −3 |
 | `sold` (scar) | You sold them to a neighbour who wrote | −3 |
 
 - **Being left out counts when you sent nobody,** unless the house couldn't have entered. A knight who was hurt, away, Tired,
