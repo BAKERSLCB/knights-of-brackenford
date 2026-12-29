@@ -34,7 +34,10 @@ export function share(n: number, me: (i: number) => Entrant, opts: { rivals?: (i
   return wins / n;
 }
 export interface BuildRow { build: Build; win: number }
-export const rankBuilds = (n: number, from = 0): BuildRow[] => BUILDS.map((build) => ({ build, win: share(n, () => entrant('me', build), { from }) })).sort((a, b) => b.win - a.win);
+/** Each build meets its own rivals, so that one odd set of them can't lean on every row. */
+export const rankBuilds = (n: number, from = 0): BuildRow[] => BUILDS.map((build, i) => ({ build, win: share(n, () => entrant('me', build), { from: from + i * 500 }) })).sort((a, b) => b.win - a.win);
+/** The best of the best, raced again on other seeds: whoever comes top of 432 the first time was partly lucky. */
+export const again = (rows: readonly BuildRow[], n: number): BuildRow[] => rows.map(({ build }) => ({ build, win: share(n, () => entrant('me', build), { from: 5e6 }) })).sort((a, b) => b.win - a.win);
 /** The average of every build with each thing in it. */
 export function partShares(rows: readonly BuildRow[]): Record<string, number> {
   const sum: Record<string, [number, number]> = {};
@@ -46,7 +49,7 @@ export function builtForThem(fields: number, all: Build, choices: readonly Build
   let own = 0, usual = 0;
   for (let f = 0; f < fields; f++) {
     const them = (_: number, mine: Build): Entrant[] => field(f + 9000, mine), rate = (b: Build, n: number, from: number): number => share(n, () => entrant('me', b), { rivals: them, from });
-    const short = choices.map((b) => ({ b, w: rate(b, 60, 1) })).sort((a, b) => b.w - a.w).slice(0, 20), best = short.map(({ b }) => ({ b, w: rate(b, 250, 5000) })).sort((a, b) => b.w - a.w)[0]!.b;
+    const some = choices.map((b) => ({ b, w: rate(b, 90, 1) })).sort((a, b) => b.w - a.w).slice(0, 14), best = some.map(({ b }) => ({ b, w: rate(b, 600, 5000) })).sort((a, b) => b.w - a.w)[0]!.b;
     own += rate(best, 500, 90_000); usual += rate(all, 500, 90_000);
   }
   return { own: own / fields, usual: usual / fields };
@@ -76,10 +79,10 @@ if (asked) {
     const rows = rankBuilds(on('builds') ? asked : 150);
     if (on('builds')) {
       console.log('best', rows.slice(0, 10).map((r) => `${pc(r.win)} ${buildName(r.build)}`).join('\n     '), '\nworst', rows.slice(-3).map((r) => `${pc(r.win)} ${buildName(r.build)}`).join('\n     '));
-      console.log('best again, on other seeds', pc(share(20_000, () => entrant('me', rows[0]!.build), { from: 1e6 })));
+      console.log('those again, on other seeds', again(rows.slice(0, 20), 4000).slice(0, 10).map((r) => `${pc(r.win)} ${buildName(r.build)}`).join('\n     '));
       console.log('each thing', Object.entries(partShares(rows)).map(([k, v]) => `${k} ${pc(v)}`).join('  '));
     }
-    if (on('field')) { const r = builtForThem(30, rows[0]!.build, rows.slice(0, 200).map((x) => x.build)); console.log(`built for the three in front ${pc(r.own)}, best all-round ${pc(r.usual)}`); }
+    if (on('field')) { const r = builtForThem(24, again(rows.slice(0, 20), 2500)[0]!.build, rows.slice(0, 160).map((x) => x.build)); console.log(`built for the three in front ${pc(r.own)}, best all-round ${pc(r.usual)}`); }
   }
   if (on('steps')) {
     const n = asked * 30;
