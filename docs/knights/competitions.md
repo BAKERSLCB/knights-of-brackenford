@@ -149,6 +149,7 @@ of the eight in each row is in bold, and so is anyone level with them.
   the twist already.
 - The house game shows it on the calendar and the entry page (`src/knights/ui/twist.ts`).
 - Twists only go on jousts. The other sports have no hook for them yet.
+- [The ground a stage is ridden on](season.md#the-ground) uses the same hook, but does something different to each kind of horse.
 - Horses drawn from a hat is left out until horses have stats.
 
 ## The melee
@@ -275,6 +276,7 @@ the day and the tent between rounds later. The joust never asks where an effect 
 | `bar` | Which calls they can make |
 | `edge` | What out-calling the rival, or being out-called, is worth |
 | `tire` | How fast spurring tires the horse |
+| `dodge` | How much harder they are to hit, in the same units as a fast horse |
 | `gap` | How much of a better rival's lead counts |
 | `tell` | How often their tell is true |
 | `guess` | Their tell points anywhere, and means nothing |

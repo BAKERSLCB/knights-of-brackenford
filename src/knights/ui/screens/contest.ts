@@ -1,6 +1,5 @@
 // src/knights/ui/screens/contest.ts — the competition you are in: where it has got to, your jousts, and the
 // prize-giving. It works everything out from the saved competition, so closing the game anywhere picks up here.
-import { HOUSES } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
@@ -17,7 +16,7 @@ import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { competitionPostcard } from '../../postcard';
-import { currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, kitOn, nextTie, numbersOf, scoutOf, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
+import { currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -30,6 +29,7 @@ import { tentScreen } from '../tent';
 import { winnings } from '../winnings';
 import { ORDINAL, plural } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 /** Kept from one joust to the next. */
 let speed: Speed = 1;
@@ -165,7 +165,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!m || !next) { show(); return; }
     let bluffed = false;
     playing = openJoust(node, {
-      joust: m, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
+      joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, under: underfoot(c.offer, isFinal(c)), speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
       tools: { start: [back()] },
       onCall: (choice, before, move) => {
         const sign = tellOf(before, 'right'), bout = call(withAsk(choice, move));
@@ -180,7 +180,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   /** What the next one is for, on the tour. */
-  const ahead = (c: Competition): HTMLElement[] => { const text = aheadText(c); return text ? [el('p', { class: 'kh-ahead', text })] : []; };
+  const ahead = (c: Competition): HTMLElement[] => { const text = aheadText(c); return [...(text ? [el('p', { class: 'kh-ahead', text })] : []), ...(underfoot(c.offer, isFinal(c)) === 'sun' ? [el('p', { class: 'kh-ahead' }, toned('mixed', QUIRKS.sun.name), ' ', QUIRKS.sun.rule)] : [])]; };
 
   function show(): void {
     if (!isOver(running())) desk.set(toMine(desk.game()));
@@ -203,7 +203,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: textOf(c.offer).title, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
-      right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${HOUSES[tie.right].name}` }).node],
+      right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${houseNamed(tie.right)}` }).node],
     }));
   }
 
