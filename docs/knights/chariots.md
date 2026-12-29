@@ -117,9 +117,9 @@ everybody and nobody needed to look at who they were racing.
 
 ## For the next pieces
 
-- **Owning them** (#281): each thing in a `Build` can carry an `id`, which the race hands back untouched. What a race cost a
-  crew is on its cart afterwards: `hull` of `full`, `out`, `horse`, `nets` and `alone`. The race decides nothing about money.
+- **Owning them** is [built](armoury.md#carts). Each thing in a `Build` can carry an `id`, which the race hands back untouched. What a
+  race cost a crew is on its cart afterwards: `hull` of `full`, `out`, `horse`, `nets` and `alone`. The race decides nothing about money.
 - **The screen** (#280) takes a finished race and only plays it.
 - **The tour** (#282): `drawHeats`, `runMeeting` and `standings`. How good a knight is at each job is `asDriver` and `asBehind`.
 
-**Not here yet:** the race on screen, chariots on the calendar, and what a race leaves behind.
+**Not here yet:** the race on screen, chariots on the calendar, and what a race leaves behind besides the bill.

@@ -29,7 +29,7 @@ Start at [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272).
 | 6 | [Balance step 3 and play a hosted season through](https://github.com/ch-leon/knights-of-brackenford/issues/278) | 3 | #273, #274, #275, #276, #277 |
 | 7 | [Chariot race: the rules, and bots that prove them](https://github.com/ch-leon/knights-of-brackenford/issues/279) | 4 | Nothing |
 | 8 | [Chariot race: the track, the crashes and the sound, in a lab](https://github.com/ch-leon/knights-of-brackenford/issues/280) | 4 | #279 |
-| 9 | [Chariots you own: carts, parts, poles and nets in the armoury](https://github.com/ch-leon/knights-of-brackenford/issues/281) | 4 | #279 |
+| 9 | [Chariots you own: carts, parts, poles and nets in the armoury](https://github.com/ch-leon/knights-of-brackenford/issues/281), [built](../armoury.md#carts) | 4 | #279 |
 | 10 | [Chariots on tour: two heats and a final at Strake’s and Blunt’s](https://github.com/ch-leon/knights-of-brackenford/issues/282) | 4 | #280, #281 |
 | 11 | [What a chariot race leaves behind: hurts, feuds, letters and postcards](https://github.com/ch-leon/knights-of-brackenford/issues/283) | 4 | #282 |
 | 12 | [Pairs: the rules, and bots that prove them](https://github.com/ch-leon/knights-of-brackenford/issues/284) | 4 | Nothing |

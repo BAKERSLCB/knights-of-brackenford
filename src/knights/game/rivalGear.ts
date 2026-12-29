@@ -1,10 +1,11 @@
 // src/knights/game/rivalGear.ts — the seven rival houses' things in the house game: what they ride in this week, what an event does to
 // it, and what has changed since you last looked. The rules are in src/knights/houses/gear.ts, and their week in game/houses.ts.
 import type { HouseId } from '../../art/knights';
-import { EMPTY, type Armoury, type HorseNews } from '../armoury';
+import { EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
+import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
-import { gearAfter, kitsNow, watched, type Books, type Got } from '../houses';
-import { numbersOf, type Competition, type RivalHouse } from '../tourney';
+import { chariotNow, gearAfter, kitsNow, trackAfter, watched, type Books, type Got } from '../houses';
+import { numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
 import { rivalHorsesDied } from './horses';
 import { houseOfRider } from './houses';
 import type { Game } from './systems';
@@ -27,6 +28,14 @@ export function afterThem(game: Game, c: Competition): Game {
   const books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
   for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, dayOf(game.house)); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
   return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
+}
+
+/** What this house turns up in for a race: `crew` is whoever it is sending, by id. */
+export const rivalChariot = (game: Pick<Game, 'house' | 'houses'>, h: RivalHouse, crew: readonly string[], offer: Offer): Build => chariotNow(game.houses.books[h.house]!.gear, h, crew, { ...dayOf(game.house), seed: game.house.seed, event: offer.seed });
+/** The day is over for this house's chariot. `last` is it as it ended the last race it was in, and `yours` is what you brought, if you did. */
+export function rivalRaced(game: Game, house: HouseId, last: Ended, offer: Offer, yours?: Build): Game {
+  const b = game.houses.books[house]!, { gear } = trackAfter(b.gear, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title }, yours);
+  return { ...game, houses: { ...game.houses, books: { ...game.houses.books, [house]: { ...b, gear } } } };
 }
 
 /** What this rider's house has bought or had made better since that turn, the latest last. Nobody would tell you which of them it is for. */
