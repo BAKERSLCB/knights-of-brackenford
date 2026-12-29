@@ -88,7 +88,7 @@ export class JoustScene {
     ahead('idle');
     // Cache the moving feet as well as the eight body drawings. The opening two
     // holds and the many possible ride-outs can fill in on demand.
-    for (let step = 0; step < CLIPS.lanceCharge.travel.mounted; step++) ahead('lanceCharge', { step }, CLIPS.lanceCharge.loopFrom);
+    if (view.id === 'iso') for (let step = 0; step < CLIPS.lanceCharge.travel.mounted; step++) ahead('lanceCharge', { step }, CLIPS.lanceCharge.loopFrom);
     ahead('cheer'); ahead('idle', { snapped: true });
     // The stands on their feet, for a fall on either side. The slowest pictures here, so not left until the horses have set off.
     for (const side of SIDES) this.queue.push(...(view.aftermath?.(side) ?? []));
@@ -114,7 +114,7 @@ export class JoustScene {
   }
   private expectFall(s: Script): void {
     const { fallen } = s.pass, { view } = this;
-    if (!fallen) return;
+    if (!fallen || !(view instanceof IsoView)) return;
     for (let f = 2; f < frameCount('lanceCharge'); f++) this.queue.unshift(() => view.riderless(fallen, 'lanceCharge', f));
     // The first drawings needed come first. Never warm a second figure for a standing rider.
     for (let step = HELMET_STEPS - 1; step >= 0; step--) this.queue.unshift(() => view.helmet(fallen, step * 360 / HELMET_STEPS));
@@ -220,6 +220,7 @@ export class JoustScene {
     const hit = s && s.pass.outcome !== 'miss', glow = hit ? flashAt(since, this.still) : 0;
     if (glow && this.lit === null) this.lit = pageGate(performance.now());
     this.view.paint({ ctx, w, h, ox, oy, shot: cam, hits: this.hits, alpha: this.lit ? glow : 0 }, {
+      motion: s ? motionTime(s, this.t) : null,
       riders: { left: at('left'), right: at('right') }, cheer, beat: beat ? 1 : 0, bits: this.bits,
       burst: hit && since >= -120 ? { sinceRelease: since - s.stop } : null,
     });

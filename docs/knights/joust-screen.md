@@ -1,9 +1,19 @@
 # The joust screen
 
 Step A5 of the [cut-over plan](cutover-plan.md). `openJoust()` in `src/knights/joust/` shows a joust
-between any two riders and asks the player for a call before each pass. Nothing in the game opens it
-yet: that is step A6. `#joustlab` opens the same screen, with buttons for choosing riders and camera. The named knights bring the traits
+between any two riders and asks the player for a call before each pass. The house competition screen opens it after **Ride**. `#joustlab` opens the same screen, with buttons for choosing riders and camera. The named knights bring the traits
 they join the house with, and the Riders panel says what each does.
+
+## The pass from the stands
+
+[The approved study](https://github.com/ch-leon/knights-of-brackenford/issues/270) sets the timing and poses for [the roster rollout](https://github.com/ch-leon/knights-of-brackenford/issues/297). In a house joust, read the rival’s tell in the village view. Making a call cuts to the side of the lists. Replay uses the same result and kit. The next call returns to the village view.
+
+Try **Aim high** on either of these lab addresses. Use **Film** to stop at contact or landing, then step through the release. **Riders → Someone new** generates another contestant on either side. A different call, seed or rider can change the outcome.
+
+- `#joustlab?left=bram&right=torra&seed=15&view=side` gives Bram a cracked-shield strike and Torra the unhorsing.
+- `#joustlab?left=r4r-prospect-Paladin&right=r4v-prospect-Squire&seed=11&view=side&field=stranger` sends Sigbert and Quillam down the lantern-lit track.
+
+`crossing.ts` measures the riders in their actual saddles. It projects the lanes far enough apart for the two lances and places each hit on the dressed shield or breastplate. Moving a whole lane by a constant keeps the hoof plants timed to the sound. `mounted.ts` carries the shoulder, wrist, pennon and reins through the charge. A missed point lifts clear. A glance keeps the shaft. On a harder hit, three pieces spin away from the shaft and the stump stays in the glove until released.
 
 ## Mounted art
 
@@ -63,7 +73,7 @@ const screen = openJoust(document.body, {
 - **Tells in words.** `words: true` prints the tell too, and `screen.words(on)` changes it live. Pass
   `tellsInWords(choice, textSize)`: the player's own choice, or on for Large and Larger text. A
   screen reader always hears the words, whatever is printed.
-- **Camera.** Isometric, unless `view` says `side`.
+- **Camera.** Omit `view` for the house sequence. The lab locks to `iso` or `side` for direct comparison.
 - **Contact.** At 2.700 s each successful lance meets the other rider's shield or, without one,
   their chest. The two cameras read the actual hands and guards from the dressed contact drawings.
   The score and the existing sound cue arrive together. The riders stay seated and the shafts
@@ -74,17 +84,16 @@ const screen = openJoust(document.body, {
   clocks: film time, which is what the screen counts, and motion time, which is what the riders,
   dust and splinters follow. `motionTime()` and `filmTime()` turn one into the other, so time a
   sound for a landing with `filmTime(film, …)`. Reduced motion has no hold and no slow motion.
-  The 640 ms flight has 24 drawings in either view. The shoulders lead the turn, the boots
-  clear the saddle in sequence and one hand reaches down. The horse runs on. The crowd waits
-  for touchdown. The 200 ms bounce and slide lead into four looping drawings of stars.
-  Only the fallen rider needs the 30 pictures prepared during the charge. Melee and siege
-  keep their shorter strip.
+  In profile the rider recoils for 80 ms, then leaves the saddle. The shoulders lead, the
+  boots clear in sequence and the rider lands at 640 ms, bounces, slides and sits up.
+  The loose horse runs on. The isometric comparison uses 24 flight drawings plus the
+  bounce and stars. Melee and siege keep their shorter strip.
 - **The helmet.** Whatever comes off is drawn by `src/art/knights/helmet.ts`, which also draws its
   owner without it. Hoods, coifs and head wraps stay on, and so does the Masked Stranger's helm
-  (`keepsHat` on a look). The faces under the named knights' helmets
-  are drafts. A loose helmet starts at the drawn head and joins the existing arc by the first
-  quarter of the flight. The camera allows space below the scoreboard for the turning helmet.
-  The three ground contacts and roll use the original motion clock and 16 cached helmet angles.
+  (`keepsHat` on a look). In profile a removable helmet separates from the actual head
+  at 155 ms, bounces at 780 ms and lands on a passing duck at 1040 ms. Fixed headgear
+  skips the duck and both clangs. The isometric comparison keeps the original roll.
+  All times here are motion milliseconds after the held hit.
 - **Traits.** Whatever is in the pass's `fired` pops up under the rider it belongs to, just after the
   hit. A call the player's knight refuses (`allowedCalls()`) is greyed out and names the trait.
 - **The field.** Pass `field`, the competition's id, and it is ridden on that competition's ground.
@@ -106,7 +115,7 @@ caller or dock size triggers a fresh measurement even when the window stays the 
 Reduced motion holds one wide shot from the starting marks through the pass. Riders appear
 smaller in that view because both ends of the lists stay visible.
 
-The lance still lowers for 130 ms and 90 ms. Thereafter a gallop advances one drawing per
+The side pose lowers the lance over the approach. The original gallop has two opening holds of 130 ms and 90 ms. Thereafter a gallop advances one drawing per
 nine art pixels of travel and a walk one per four. Between drawings, the legs take up the
 remaining distance in whole art pixels. The horse follows the same path in either view, even
 when the rider has fallen. A planted hind foot is the source of dust. The [soundtrack](sound.md)
@@ -214,8 +223,7 @@ A competition with no field of its own gets the ordinary tiltyard too.
 
 To add one, write a `Field` (`types.ts`) from the parts in `kit.ts` and list it in `index.ts`. Keep
 anything in `near` low or well off to the side, so it never hides a rider: a test checks this. A field changes
-nothing about the joust itself. Side-on is a plainer picture of the same places, because the game is
-ridden in isometric. To look at one, open `#joustlab?field=pigfair`, or tap Riders in the lab.
+nothing about the joust itself. The view from the stands uses the same field’s ground, spectators, props and light. To look at one, open `#joustlab?field=pigfair&view=side` or tap Riders in the lab.
 
 ## For step A6
 

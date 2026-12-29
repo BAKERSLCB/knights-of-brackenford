@@ -1,115 +1,138 @@
-// src/knights/joust/sideView.ts — the joust side-on, from the stands across the lists.
-import { bareheaded, FALL_SIZE, figureFrame, HELMET_SIZE, helmetFrame, helmetTurn, horseFrame, livery, SIZES, type State } from '../../art/knights';
-import { fallIndex, joustFallFrame } from '../../art/knights/fall';
-import type { Vec } from '../../art/knights/brush';
+// The tilt from the stands. Only the painter knows where the cameras, flying
+// equipment and duck are. All outcomes come from the saved pass.
+import { figureFrame, livery, SIZES, type State } from '../../art/knights';
+import { ease, lerp } from '../../art/knights/looseKit';
 import { CREAM } from '../../art/knights/palette';
-import { contacts, strikePose, type Contacts } from './impact';
-import { measuredFigure } from '../../art/knights/sprite';
-import { LANCE } from '../../art/knights/gear';
-import type { Side } from '../../match/joust';
-import { FrameCache } from './canvas';
+import { other, type Side } from '../../match/joust';
 import { Backdrop, css, LANE } from './backdrop';
+import { FrameCache } from './canvas';
+import { crossing } from './crossing';
 import { fieldOf } from './fields';
+import type { Contacts } from './impact';
+import { empty, MOUNT, mounted, mountedPose } from './mounted';
 import type { Particles } from './particles';
-import { cameraAt, facing, riderAt, waitingCamera, type RiderAt, type Script } from './script';
-import { chargeShot, drawBurst, frameFall, helmetLift, plantedHind, riderKey, wornBy, type Cast, type JoustView, type Moment, type Plate, type Shot, type Worn } from './view';
+import { cameraAt, facing, filmTime, motionTime, riderAt, waitingCamera, type RiderAt, type Script } from './script';
+import { shaftPieces } from './shaft';
+import { createSpill, LIFT } from './spill';
+import { chargeShot, drawBurst, plantedHind, riderKey, wornBy, type Cast, type JoustView, type Moment, type Plate, type Shot, type Worn } from './view';
 
-const groundAt = (side: Side, gone: number): number => LANE[side] + Math.round((side === 'left' ? 6 : -9) * gone);
+function stage(cast: Cast, s: Script) {
+  const marks = crossing(cast, s), side = s.pass.fallen;
+  const pieces = s.still ? null : shaftPieces(s, cast, marks.hits);
+  if (!side) return { ...marks, s, pieces, spill: null };
+  const launch = riderAt(s, side, filmTime(s, s.contact + LIFT));
+  const release = mountedPose(cast, side, launch, LIFT, s.pass);
+  const spill = createSpill(cast, side, [Math.round(marks.along(side, launch.x)), LANE[side]], release);
+  return { ...marks, s, pieces, spill };
+}
 
 export class SideView implements JoustView {
   readonly id = 'side';
-  private readonly frames = new FrameCache(360);
+  private readonly frames = new FrameCache(96);
+  private readonly moving = new FrameCache(8);
   private readonly yard = new Backdrop();
   private cast!: Cast;
+  private take?: ReturnType<typeof stage>;
 
-  dress(cast: Cast): void { if (cast !== this.cast) this.frames.clear(); this.cast = cast; this.yard.dress(cast.houses.left, cast.houses.right, fieldOf(cast.field).side); }
+  dress(cast: Cast): void {
+    if (cast !== this.cast) { this.frames.clear(); this.moving.clear(); delete this.take; }
+    this.cast = cast;
+    const a = cast.figures.left.look, b = cast.figures.right.look;
+    this.yard.dress(cast.houses.left, cast.houses.right, fieldOf(cast.field).side,
+      { left: a.emblem, right: b.emblem }, { left: a.pattern, right: b.pattern });
+  }
 
   rider(side: Side, state: State, frame: number, worn: Worn): HTMLCanvasElement {
     return this.frames.get(riderKey(side, state, frame, worn), () => figureFrame(this.cast.figures[side], { house: this.cast.houses[side], state, frame, mode: 'mounted', ...worn }));
   }
-  riderless(side: Side, state: State, frame: number, step = 0): HTMLCanvasElement {
-    const { mount, look } = this.cast.figures[side], house = this.cast.houses[side];
-    return this.frames.get(`horse-${side}-${state}-${frame}-${step}`, () => horseFrame(mount.coat, state, frame, house, look.emblem, look.pattern, step));
-  }
-  faller(side: Side, frame: number): HTMLCanvasElement {
-    frame = fallIndex(frame);
-    return this.frames.get(`fall-${side}-${frame}`, () => joustFallFrame(bareheaded(this.cast.figures[side]), this.cast.houses[side], frame));
-  }
 
-  helmet(side: Side, turn: number): HTMLCanvasElement | null {
-    const figure = this.cast.figures[side], step = helmetTurn(turn);
-    return bareheaded(figure) === figure ? null : this.frames.get(`helmet-${side}-${step}`, () => helmetFrame(figure, this.cast.houses[side], step, side === 'right'));
+  contacts(s: Script): Contacts {
+    this.moving.clear();
+    this.take = stage(this.cast, s);
+    return this.take.hits;
   }
 
   shoot(s: Script, t: number): Shot {
-    const shot = chargeShot(s, t, (side, x) => ({ x, y: LANE[side] }), { ...cameraAt(s, t), y: 0 });
-    const { fallen } = s.pass, f = fallen && !s.still && riderAt(s, fallen, t).fall;
-    return fallen && f ? frameFall(shot, f, groundAt(fallen, f.gone)) : shot;
+    const take = this.take, ms = motionTime(s, t) - s.contact;
+    const along = (side: Side, x: number) => take?.along(side, x) ?? x;
+    const base = chargeShot(s, t, (side, x) => ({ x: along(side, x), y: LANE[side] }), { ...cameraAt(s, t), y: 20 });
+    if (s.still) return { ...base, tall: Math.max(300, base.tall) };
+    // A long raised point needs more room than a couched one.
+    const approach = 156 - 23 * ease(t, 1190, 2090);
+    const { fallen } = s.pass;
+    if (ms <= 0 || !fallen || !take?.spill) {
+      const level = lerp(approach, 162, ease(ms, 0, 205)) - 12 * ease(ms, 1000, 1880);
+      return { ...base, tall: Math.max(level, base.tall) };
+    }
+    // Widen ahead of the throw, then let the dust settle and bring both
+    // expressions close. The helmet can rise above the rider during the turn.
+    const wide = ease(ms, 0, 255) - ease(ms, 435, 780);
+    const follow = ease(ms, LIFT, 720);
+    const y = 20 + 4 * follow;
+    const limits = take.spill.bounds(Math.max(LIFT, ms));
+    const winner = other(fallen), up = along(winner, riderAt(s, winner, t).x);
+    const x = lerp(s.meet, lerp(up, take.spill.landing[0], .56), follow);
+    const tall = Math.max(141 + 89 * wide, y - limits.top + 3, (x - limits.left) / 1.5, (limits.right - x) / 1.5);
+    return { x, y, tall };
   }
-  shootWaiting(t: number, opening: boolean, still: boolean): Shot { return { ...waitingCamera(t, opening, still), y: 0 }; }
+
+  shootWaiting(t: number, opening: boolean, still: boolean): Shot {
+    return { ...waitingCamera(t, opening, still), tall: 152, y: 18 };
+  }
 
   kickUp(bits: Particles, side: Side, r: RiderAt, landing: boolean): void {
     const force = Math.min(1.25, r.speed / 0.14);
     const hoof = force > 0.18 && plantedHind(side, r);
-    if (hoof) bits.dust(hoof.along, LANE[side], facing(side), force);
-    if (r.fall && landing) {
-      const { splash } = fieldOf(this.cast.field).landing, y = LANE[side] + (side === 'left' ? 6 : -6);
-      if (splash) bits.splinters(r.fall.x, y - 4, facing(side), splash, 6, y + 4); else bits.dust(r.fall.x, y, facing(side), 1.3);
+    if (hoof && this.take) bits.dust(this.take.along(side, hoof.along), LANE[side], facing(side), force);
+    if (r.fall && landing && this.take?.spill) {
+      const { splash } = fieldOf(this.cast.field).landing, [x, y] = this.take.spill.landing;
+      if (splash) bits.splinters(x, y - 4, facing(side), splash, 6, y + 4);
+      else bits.dust(x, y, facing(side), 1.3);
     }
-  }
-
-  contacts(s: Script): Contacts {
-    return contacts(s, this.cast, LANCE.mounted, (side, { state, frame, x }) => {
-      const { anchors } = measuredFigure(this.cast.figures[side], { house: this.cast.houses[side], state, frame, mode: 'mounted' });
-      return { x: Math.round(x), y: LANE[side], mirror: facing(side), anchors };
-    });
   }
 
   party(bits: Particles, s: Script, t: number, winner: Side): void {
     const c = livery(this.cast.houses[winner]);
-    bits.confetti(cameraAt(s, t).x, -150, 380, [css(c.cloth[2]), css(c.cloth[3]), css(c.trim[3]), css(CREAM[3])]);
+    bits.confetti(this.shoot(s, t).x, -150, 380, [css(c.cloth[2]), css(c.cloth[3]), css(c.trim[3]), css(CREAM[3])]);
   }
 
-  paint({ ctx, w, h, ox, oy, hits, alpha, shot }: Plate, { riders: { left, right }, cheer = -1, bits, burst }: Moment): void {
-    this.yard.behind(ctx, w, h, ox, oy, shot.x, cheer >= 100 && cheer < 1350 ? 1 : 0);
-    this.mount(ctx, 'right', right, ox, oy, burst ? strikePose(hits, 'right', burst.sinceRelease) : {});
-    if (right.fall) this.body(ctx, 'right', right.fall, ox, oy, hits.left!.head);
+  paint({ ctx, w, h, ox, oy, hits, alpha, shot }: Plate, { motion, riders, cheer = -1, bits, beat }: Moment): void {
+    const take = motion === null ? undefined : this.take;
+    const ms = take && motion !== null ? motion - take.s.contact : 0;
+    this.yard.behind(ctx, w, h, ox, oy, shot.x, beat, cheer, take?.s.still ? 0 : motion ?? 0);
+    const lane = (side: Side) => {
+      const r = riders[side], dir = facing(side);
+      const x = ox + Math.round(take ? take.along(side, r.x) : r.x), y = oy + LANE[side];
+      const down = take?.s.pass.fallen === side && ms >= LIFT;
+      ctx.fillStyle = '#33193648';
+      ctx.fillRect(x - 33, y - 2, 66, 5);
+      ctx.fillRect(x - 29, y - 3, 58, 7);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      if (take && (r.state === 'lanceCharge' || down)) {
+        const art = this.moving.get(side + ms, () => down
+          ? empty(this.cast, side, r, ms)
+          : mounted(this.cast, side, r, ms, take.s.pass, take.aim(side, r, ms)).pixels);
+        ctx.drawImage(art, -MOUNT.x, -MOUNT.y);
+      } else {
+        const worn = wornBy(r);
+        if (take?.s.pass.strikes[other(side)].outcome === 'crack') worn.cracked = true;
+        ctx.drawImage(this.rider(side, r.state, r.frame, worn), -SIZES.mounted.x, -SIZES.mounted.y);
+      }
+      ctx.restore();
+      if (down) take.spill?.draw(ctx, ox, oy, ms);
+    };
+    // Draw settled wood on the sand. It must not cross a seated face
+    // when the far shaft lands behind the near rider.
+    if (ms > 600) take?.pieces?.(ctx, ox, oy, ms);
+    lane('right');
     bits.draw(ctx, ox, oy, ['dust'], [-Infinity, LANE.barrier]);
     this.yard.tilt(ctx, ox, oy);
     bits.draw(ctx, ox, oy, ['dust'], [LANE.barrier, Infinity]);
-    this.mount(ctx, 'left', left, ox, oy, burst ? strikePose(hits, 'left', burst.sinceRelease) : {});
-    if (left.fall) this.body(ctx, 'left', left.fall, ox, oy, hits.right!.head);
+    lane('left');
+    if (ms <= 600) take?.pieces?.(ctx, ox, oy, ms);
     bits.draw(ctx, ox, oy, ['splinter', 'spark', 'confetti']);
     drawBurst(ctx, ox, oy, hits, alpha);
-  }
-
-  private mount(ctx: CanvasRenderingContext2D, side: Side, r: RiderAt, ox: number, foot: number, strike: Worn): void {
-    const x = Math.round(ox + r.x), y = foot + LANE[side], size = SIZES.mounted;
-    this.shadow(ctx, x, y, 33);
-    const art = r.fall ? this.riderless(side, r.state === 'cheer' ? 'idle' : r.state, r.frame, r.step) : this.rider(side, r.state, r.frame, { ...wornBy(r), ...strike });
-    this.stamp(ctx, art, x, y, size.x, size.y, facing(side));
-  }
-
-  private body(ctx: CanvasRenderingContext2D, side: Side, f: NonNullable<RiderAt['fall']>, ox: number, foot: number, head: Vec): void {
-    // Fall away from the barrier, so the near rider lands in front of it and the far one behind but in view.
-    const x = Math.round(ox + f.x), y = foot + groundAt(side, f.gone);
-    this.shadow(ctx, x, y, f.landed ? 26 : 15);
-    this.stamp(ctx, this.faller(side, f.frame), x, y - Math.round(f.height), FALL_SIZE.x, FALL_SIZE.y, facing(side));
-    const loose = this.helmet(side, f.helmet.turn);
-    if (!loose) return;
-    const [dx, dy] = helmetLift(f.gone, head);
-    const hx = Math.round(ox + f.helmet.x);
-    this.shadow(ctx, hx, y, 9);
-    ctx.drawImage(loose, hx + dx - HELMET_SIZE.x, dy + y - Math.round(f.helmet.height) - HELMET_SIZE.y);
-  }
-
-  private shadow(ctx: CanvasRenderingContext2D, x: number, y: number, half: number): void {
-    ctx.fillStyle = 'rgba(48, 34, 30, 0.32)';
-    ctx.fillRect(x - half, y - 1, half * 2, 3); ctx.fillRect(x - half + 3, y - 2, half * 2 - 6, 5);
-  }
-
-  private stamp(ctx: CanvasRenderingContext2D, art: HTMLCanvasElement, x: number, y: number, ax: number, ay: number, dir: 1 | -1): void {
-    if (dir > 0) { ctx.drawImage(art, x - ax, y - ay); return; }
-    ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(art, -ax, y - ay); ctx.restore();
   }
 }

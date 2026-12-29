@@ -75,6 +75,12 @@ export const KNIGHT_SOUNDS = {
     tones: voices([310, 365, 262, 440, 405], 1.35, 1.1, 0.06, 0.16),
     noises: [{ filter: 'bandpass', freqStart: 700, freqEnd: 1700, Q: 0.9, start: 0, duration: 1.4, gain: 0.4, attack: 0.22 }],
   },
+  quack: {
+    tones: [0.065, 0.075, 0.1, 0.05, 0.033].map((gain, i): SfxTone => ({
+      type: 'triangle', freq: 326 * (i + 1), freqEnd: 180 * (i + 1), start: 0, duration: 0.244, gain, attack: 0.036,
+    })),
+    noises: [{ filter: 'bandpass', freqStart: 1280, freqEnd: 650, Q: 2, start: 0, duration: 0.26, gain: 0.17, attack: 0.032 }],
+  },
   // The village.
   smithy: {
     tones: [...metal([2140, 3370, 5230], 0.2, 0.55), ...metal([2140, 3370], 0.07, 0.3, 0.19)],

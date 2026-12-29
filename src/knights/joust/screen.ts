@@ -3,6 +3,7 @@
 // It shows a joust and asks for calls. It never rides a pass itself: each call goes to `onCall`,
 // which rides it, saves it, and hands back the joust as it then stands. So a reload part way
 // through opens on the same joust, with the same tell, and no call can be taken back.
+import { bareheaded } from '../../art/knights/helmet';
 import { withReaction } from '../../art/knights/reaction';
 import { HOUSES, type Figure, type HouseId } from '../../art/knights';
 import { allowedCalls, askable, CALL_INFO, callEdge, CALLS, effectsOn, fullCallOf, habitsOf, isSplit, other, passInfo, SIDES, tellOf, withAsk, type Call, type Habits, type Jouster, type JoustMatch, type Side } from '../../match/joust';
@@ -67,7 +68,7 @@ export interface JoustScreenOptions {
   audio?: JoustAudio;
   speed?: Speed;
   onSpeed?(speed: Speed): void;
-  /** Isometric unless told otherwise. */
+  /** Lock to a single angle. By default use the isometric tell and a side-on pass. */
   view?: ViewId;
   /** Print what the rival gives away, as well as showing it. Off unless told otherwise; tellsInWords() has the rule. A screen reader always gets the words. */
   words?: boolean;
@@ -170,7 +171,11 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     const now = { left: bare('left'), right: bare('right') };
     if (SIDES.some((s) => now[s] !== figures[s])) { figures = now; dress(); }
   }
-  function wait(): void { review = 'live'; dropShields(); before = match; spending = undefined; phase = 'call'; replaying = false; scene.ready(match, match.seed, showing(match, 'right')); o.audio?.ready(); sync(); }
+  let fixedView = o.view;
+  function wait(): void {
+    if (!fixedView) scene.look('iso');
+    review = 'live'; dropShields(); before = match; spending = undefined; phase = 'call'; replaying = false; scene.ready(match, match.seed, showing(match, 'right')); o.audio?.ready(); sync();
+  }
   /** What the player could spend now. A knight has one signature move at most. */
   const offered = () => askable(match, 'left')[0];
   function arm(): void {
@@ -187,7 +192,15 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     if (!after || closed) return;
     before = match; match = ridden(match, call, spending, after); geared = gearPops(before, match); roll();
   }
-  function roll(): void { phase = 'ride'; scene.play(match); o.audio?.play(scene.film!, match.seed + match.passes.length); sync(); }
+  function roll(): void {
+    phase = 'ride';
+    if (!fixedView) scene.look('side');
+    scene.play(match);
+    const film = scene.film!, down = film.pass.fallen;
+    if (down) film.helmet = bareheaded(figures[down]) === figures[down] ? 'fixed' : scene.looking === 'side' ? 'duck' : 'roll';
+    o.audio?.play(film, match.seed + match.passes.length);
+    sync();
+  }
   function replay(): void {
     if (phase !== 'after' || scene.cutting) return;
     if (film) film.replay();
@@ -353,7 +366,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
       return true;
     },
     look(view) {
-      scene.look(view);
+      fixedView = view; scene.look(view);
       if (film && phase === 'ride') scene.seek(scene.time);
     },
     words(on) { wordy = on; sync(); },

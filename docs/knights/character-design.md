@@ -125,11 +125,11 @@ Keep each knight’s own kit and tell. Give recruits the same joint movement and
 
 ![Bram braces, loses his horned helmet and lands before it settles](characters/loose-helm.png)
 
-*Timing reference drawn from Bram’s game art. The joust already has a loose helmet. [The melee pass](https://github.com/ch-leon/knights-of-brackenford/issues/255) uses the same pieces.*
+*Timing reference drawn from Bram’s game art. In the [house joust](joust-screen.md#the-pass-from-the-stands), the helmet leaves the moving head and lands on a duck. [The melee pass](https://github.com/ch-leon/knights-of-brackenford/issues/255) uses the same pieces.*
 
 1. **Wind up.** Plant the foot or brace in the saddle. Keep the weapon, the target and the helmet visible at phone size.
 2. **Hit.** On a real impact in a fight or joust, stop the weapon briefly. Send the helmet spinning from the wearer’s head. Reveal that knight underneath on the same frame. A miss earns no flying kit. Respect fixed hoods and concealed identities.
-3. **Land.** Let the body and helmet take different paths. The knight lands first. The helmet bounces, rolls and finally comes to rest. A late little wobble can get the laugh. In calm motion, cut to the readable aftermath.
+3. **Land.** Let the body and helmet take different paths. The knight lands first. Give the helmet its own bounce. In profile, give the duck time to take a few steps as the knight sits up. A late little wobble can get the laugh. In calm motion, cut to the readable aftermath.
 4. **Remember.** Replay from the original kit. Keep a lost helmet out of the rest of the fall. Only a recorded change to equipment or injury can alter the next event.
 
 ### A knight fights on

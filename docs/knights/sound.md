@@ -16,6 +16,7 @@ Everything is generated in code from tones and noise. There are no audio files t
    sound use the same offsets even with the volume down.
 5. **The fall.** Nobody cheers until the body lands. The armour clatters on slightly too long, and after a
    pause one last piece rolls, quickens and settles. The crowd stays out of its way.
+6. **The helmet.** In profile a loose helmet rings against the ground and then the duck, which answers twice. The isometric comparison uses the original three bounces. Fixed hats skip these sounds.
 
 The village has a smithy, a hen and coins, ready for a screen to use.
 
