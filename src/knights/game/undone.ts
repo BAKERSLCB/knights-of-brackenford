@@ -23,7 +23,7 @@ import { aboutToBreak } from './promises';
 import { mail } from './quests';
 import { onTheRoad } from './road';
 import { placeName } from './stages';
-import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
+import { nextUp, roadTo, stageNow, whyNotStage, yourStage } from './tour';
 import { atTheGate } from './uprising';
 import type { Game } from './systems';
 import { houseName } from '../neighbours';
@@ -35,7 +35,7 @@ const W = {
   running: (title: string) => `You are halfway through ${title}`, finish: 'They finish it without you.',
   setOff: (place: string) => `Nobody has set off for ${place}`, noPoints: 'It is held without you, for no points.',
   gates: 'Your own gates are still shut', guests: 'They compete on your lawn without you.',
-  onRoad: (place: string) => `You are still on the way to ${place}`, neverThere: 'They never get there, and it is held without you.',
+  onRoad: (place: string) => `You are still on the way to ${place}`, neverThere: 'They never get there, and it is held without you.', turnsBack: 'They give up and come home, and have to set off again.',
   land: (house: string) => `${house} are here for your land`, theirs: (plot: string) => `${plot} goes to them.`,
   events: (n: number, place: string) => `${n === 1 ? '1 event' : `${n} events`} to go at ${place}`, goAhead: (n: number) => `${n === 1 ? 'It goes' : 'They go'} ahead without you.`,
   offer: (title: string) => `${title} is on this week`, invite: 'Your invitations haven\u2019t gone out', gateMoney: 'It is your stage next week, and there would be no gate money.',
@@ -54,7 +54,9 @@ function competing(game: Game): Undone[] {
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
   if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
-    if (game.house.week === weeksIn(game.house) && seatOffer(game) && canEnter(game, seatOffer(game)!)) return [{ what: SEAT_WORDS.undone.what, cost: SEAT_WORDS.undone.cost, screen: 'seat' }];
+    const seat = seatOffer(game), keep: Undone[] = game.house.week === weeksIn(game.house) && seat && canEnter(game, seat) ? [{ what: SEAT_WORDS.undone.what, cost: SEAT_WORDS.undone.cost, screen: 'seat' }] : [];
+    if (onTheRoad(game)) return [...keep, { what: W.onRoad(placeName(game, roadTo(game)!)), cost: W.turnsBack, screen: 'road' }];
+    if (keep.length) return keep;
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));
     return offer ? [{ what: W.offer(textOf(offer).title), cost: W.goAhead(1), screen: 'entry', about: offer.id }] : [];

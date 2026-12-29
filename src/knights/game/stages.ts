@@ -1,14 +1,17 @@
 // src/knights/game/stages.ts — a stage of the tour in the house game: setting off, sitting an event out, and the points. An event you enter
 // is a competition like any other (competitions.ts), and comes back through `eventOver`. The rules are in src/knights/stages/.
 import { ordinal } from '../../utils/ordinal';
+import { CAMP_WORDS } from '../camp';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
-import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
+import { checkStages, newStages, ONWARD_WORDS as ONWARD, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
 import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
+import { campOpen, toBed } from './camp';
 import { isOpen } from './opening';
 import { ridersNow } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
+import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from './onward';
 import { dayAfter } from './grudges';
 import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
@@ -19,7 +22,7 @@ type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
 
 /** Whether there is anything left to do about this week's stage. A week at home can look after itself. */
-const toDo = (game: Game): boolean => stageNow(game) !== null && (!game.stages.trip || onTheRoad(game) || game.competitions.running !== null || nextUp(game) !== null);
+const toDo = (game: Game): boolean => onTheRoad(game) || stageNow(game) !== null && (!game.stages.trip || game.competitions.running !== null || nextUp(game) !== null);
 
 /** What a stage is called. */
 export const placeName = (game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(houseName(game, host)));
@@ -59,12 +62,14 @@ export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId
   if (!off.ok) return off;
   if (how === 'home') return { ok: true, game: holdTheRest(off.game) };
   let g = off.game;
-  if (how === 'alone') for (let o = nextUp(g); o && kitFor(o) !== 'joust'; o = nextUp(g)) g = sitOut(g);
+  if (how === 'alone') for (let o = nextUp(g); o && kitFor(o) !== 'joust'; o = nextUp(g)) g = goesBy(g);
   return { ok: true, game: g };
 }
 
-/** The next event goes ahead with nobody of yours in it. */
-export function sitOut(game: Game): Game {
+/** The next event goes ahead with nobody of yours in it. If you hadn't chosen what to do with the evening, that was an early night. */
+export const sitOut = (game: Game): Game => goesBy(toBed(game));
+/** The same, for somebody who isn't there yet. */
+export function goesBy(game: Game): Game {
   const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, ridersNow(game), game.house.colours);
   return c ? eventOver({ ...game, legs: { tiredness: tireFrom(game.legs.tiredness, c) }, stages: { ...game.stages, missed: [...game.stages.missed, c] } }, c) : game;
 }
@@ -113,6 +118,7 @@ export const titles = ({ stages, house }: Pick<Game, 'stages' | 'house'>): numbe
 /** Why this knight can't train hard this week, or null. */
 export function whyNotDrill(game: Game, id: string): string | null {
   if (stageNow(game)) return SAY.no.drill;
+  if (inTents(game).some((k) => k.id === id)) return null;
   return whereabouts(game.house, id).at === 'home' ? null : SAY.no.busy;
 }
 /** Train hard, or stop. It takes the whole week, and the rest they would have had. */
@@ -121,7 +127,7 @@ export function drillThem(game: Game, id: string, on: boolean): Game {
   return { ...game, stages: { ...game.stages, drill: on && !whyNotDrill(game, id) ? [...drill, id] : drill } };
 }
 /** Whoever really did, once anybody who has gone off since is left out. */
-export const drilling = (game: Pick<Game, 'stages' | 'house'>): string[] => game.stages.drill.filter((id) => knightIn(game.house, id) && whereabouts(game.house, id).at === 'home');
+export const drilling = (game: Game): string[] => game.stages.drill.filter((id) => knightIn(game.house, id) && !whyNotDrill(game, id));
 
 export const stages: System<Game, 'stages'> = {
   id: 'stages',
@@ -129,12 +135,13 @@ export const stages: System<Game, 'stages'> = {
   check: checkStages,
   steps: [
     // An unpaid house doesn't train at all, hard or otherwise.
-    { id: 'drill', when: 'training', run: (game) => (game.house.owed ? game : { ...game, house: drilling(game).reduce((h, id) => giveXp(h, id, T.drill.xp, SAY.drill, 'drill'), game.house) }) },
+    { id: 'drill', when: 'training', run: (game) => (game.house.owed ? game : { ...game, house: drilling(game).reduce((h, id) => giveXp(h, id, T.drill.xp, SAY.drill, 'drill'), practise(game)) }) },
     // After the competitions' own step, which finishes anything you walked out of.
-    { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); return holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : game); } },
+    { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); const by = tentsBy(game); return countEmpty(holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : by ? endOfTents(game, placeName(game, by)) : game)); } },
   ],
   screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
-    notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
-  { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
-  morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {} }), trip: null, missed: [], drill: [] } }),
+    notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : tentsBy(game) ? ONWARD.title : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
+  { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) },
+  { id: 'camp', label: 'The camp', load: () => import('../ui/screens/camp'), notice: (game) => (campOpen(game) ? CAMP_WORDS.door : null) }],
+  morning: (game) => { const { trip } = game.stages; return theyArrive(wakeInTents({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {} }), missed: [], drill: [] } }, trip, (stop) => placeName(game, stop))); },
 };

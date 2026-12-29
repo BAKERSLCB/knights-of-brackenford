@@ -3,6 +3,8 @@
 import { ARMOURY_TUNING } from '../armoury';
 import { seasonAt, turnOf, weekAt } from '../house';
 import { LODGERS } from '../lodgers';
+import { ONWARD_WORDS } from '../stages';
+import { camped } from './onward';
 import { OPENS } from './opening';
 import { hasSaid } from './steward';
 import { SCREENS, type Game } from './systems';
@@ -26,7 +28,7 @@ interface Group {
 
 /** A new screen goes in one of these, as a place or as a step. A test looks for any that were left out. */
 export const MENU: readonly Group[] = [
-  { id: 'season', label: 'Season', steps: ['entry', 'contest', 'road', 'stranger'], places: [
+  { id: 'season', label: 'Season', steps: ['entry', 'contest', 'road', 'camp', 'stranger'], places: [
     { screen: 'stage', opens: OPENS.knights }, { screen: 'calendar', opens: OPENS.calendar }, { screen: 'quests', opens: OPENS.quests }, { screen: 'rivals', none: 'None met yet' },
   ] },
   { id: 'knights', label: 'Knights', steps: ['contract'], places: [
@@ -56,8 +58,11 @@ export interface MenuPlace {
 }
 export type MenuNow = readonly { id: GroupId; label: string; places: readonly MenuPlace[] }[];
 
-function shut(game: Game, label: string, { opens = 0, none = '' }: Place): MenuPlace['shut'] {
+/** What waits until you are home again, while you are in tents. */
+const AWAY: readonly string[] = ['hiring', 'keep', 'court'];
+function shut(game: Game, label: string, { screen, opens = 0, none = '' }: Place): MenuPlace['shut'] {
   const { house } = game, day = { turn: opens, short: house.short };
+  if (turnOf(house) >= opens && camped(game) && AWAY.includes(screen)) return { locked: true, short: ONWARD_WORDS.shut.short, why: ONWARD_WORDS.shut.why(label) };
   if (turnOf(house) >= opens) return { locked: false, short: none, why: `${label}: ${none.charAt(0).toLowerCase()}${none.slice(1)}.` };
   const season = seasonAt(day), week = weekAt(day);
   return season === house.season ? { locked: true, short: `Week ${week}`, why: `${label}: not until week ${week}.` } : { locked: true, short: `Season ${season}`, why: `${label}: not until week ${week} of season ${season}.` };

@@ -2,7 +2,7 @@
 // with this morning's people, and from the village's notice with everybody still waiting.
 import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { answerAtCourt, asSeen, atCourt, cantSay, personAt, villagerAt, lastExile, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
+import { answerAtCourt, asSeen, atCourt, cantSay, personAt, villagerAt, lastExile, priceOf, sceneAt, seenToday, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
 import { COURT_WORDS } from '../../court';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
@@ -21,7 +21,7 @@ function who(game: Game, v: Visit): HTMLElement {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : waitingAtCourt(desk.game()), holder = el('div', { class: 'kh-fill' });
+  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : seenToday(desk.game()), holder = el('div', { class: 'kh-fill' });
   /** As it was when they came in: an answer can send them away, and their face stays until you have read how it went. */
   let at = 0, seen = desk.game();
 

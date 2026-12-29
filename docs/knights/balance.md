@@ -520,6 +520,81 @@ the best anybody will sell it and takes in nobody.
 - **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
 - **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
 
+## In camp
+
+[The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
+
+| | Before | Reads the choices | Always an early night | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 27% | **27%** | 24% | 25% to 35% |
+| Season titles, all ten seasons | 10% | 8% | 9% | |
+| First places in season ten | 21% | **21%** | 19% | 15% to 20% |
+| Rides on Tired legs in season ten | 32% | 34% | 34% | 20% to 35% |
+| Weeks owing wages | 1.5% | 1.5% | 2.3% | 0% to 2% |
+| Average loyalty in season ten | 81 | 81 | 77 | |
+
+- **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
+- **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
+- **Watching a rival is worth 6 jousts in 100** against the rider you watched (27% won, was 21%, in 134,400 jousts against the best rider there). Knowing what they wear is
+  worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
+- **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
+
+### The deal tent
+
+[Deals](deals.md), 29 December 2026, with claims on land in the game. 96 houses for ten seasons in the first two columns and 24 in the last two, which were measured before claims.
+
+| | Never deals | Deals when it is worth it | Trades every time | Tempts every time | Target |
+|---|---|---|---|---|---|
+| Season titles in season ten | 17% | 16% | 17% | 21% | 25% to 35% |
+| First places in season ten | 18% | 18% | | | 15% to 20% |
+| Points a season | 93 | 92 | 90 | | |
+| Rides on Tired legs in season ten | 34% | 35% | | | 20% to 35% |
+| Weeks owing wages | 2.3% | 0.2% | | 10.1% | 0% to 2% |
+| Crowns in season ten | 2,287 | 2,409 | 2,503 | 1,874 | |
+| Average loyalty in season ten | 77 | 80 | | 49 | |
+
+- **Nobody gets rich in the tent.** A house that trades at every chance ends with about as much as one that never does.
+- **It pays the wages.** Selling one spare knight is what a poor house does instead of owing, and that is where the difference in weeks owing comes from.
+- **Going after other people's riders costs you your own.** A house that does it every time ends with loyalty at 49, and owes wages one week in ten.
+- **A deal is struck on 5% of evenings.** The bots only sell somebody outside their best seven, or when they can't pay. Selling out of the best five made them worse.
+- **Titles are below the target in both columns.** They were 27% before land could be claimed. That is for the balance of the whole season, and not for the tent.
+
+### Something underhand
+
+[Cheating in the dark](camp.md#something-underhand), 29 December 2026. 96 houses for ten seasons that do it when it is worth it, and 48 that do it every evening.
+
+| | When it is worth it | Something every time | Target |
+|---|---|---|---|
+| Season titles in season ten | 26% | 21% | no better than playing fair |
+| First places in season ten | 19% | 17% | 15% to 20% |
+| Points a season | 94 | 96 | |
+| Weeks owing wages | 0.3% | 2.7% | 0% to 2% |
+| Crowns in season ten | 2,420 | 2,404 | |
+| Average loyalty in season ten | 80 | 68 | |
+
+- **It doesn't pay to live by it.** A house that does it every evening wins no more, owes wages more often, and is less liked by its own.
+- **What an evening is spent on now:** dining 51%, watching a rival 12%, your own table 11%, something underhand 9%, your own people 7%, the horses 6% and the deal tent 5%.
+  Dining was 74% when there were four things to do. It is still about half, because everybody can do it and it nearly always helps.
+
+### Going straight on
+
+[Camping by the next host](onward.md), 29 December 2026. The same 168 seasons, each played twice from the same Monday: once always going home, and once going
+straight on whenever it looks worth it. A house does that 1.8 times a season, about three chances in ten.
+
+| | Always home | Straight on when it is worth it | Difference |
+|---|---|---|---|
+| Points a season | 96.3 | 98.2 | 1.9 more, give or take 1.2 |
+| Season titles | 6% | 6% | none |
+| Crowns at the end | 1,580 | 1,608 | 28 more, give or take 28 |
+| How good the house is, on average | 60.1 | 59.9 | 0.2 less |
+
+- **Always going straight on is a bad idea.** 24 houses that did it for ten seasons won none of their last titles, and had 72 points a season against about 90.
+- **What it cost at first, and doesn't now:** nobody in tents practised or earned what they would have in the village, and the best people looking for work left while you were
+  away. They practise now, the locals pay for odd jobs, and whoever is looking for work waits.
+- **It still costs a little skill.** You take people on a week or two later. Over ten seasons that adds up: before the last of those changes, 96 houses that chose won 9% to 18% of their tenth
+  titles, and houses that always went home won 26%.
+- **The bots go home before the Grand Tourney.** Going straight on to it costs 2 to 3 points, because it wants the best of the whole house, and rested.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on

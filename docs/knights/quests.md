@@ -82,6 +82,11 @@ Each pays something the others don't. To change a kind, change its row in `tunin
 | Court | 1 | 2 to 4 weeks | Hurt 1 or 2 weeks | A patron, or on two quests a new knight |
 | Monster | 1 to 3 | 1 to 3 weeks | Hurt 3 weeks | The most renown for the time |
 
+## Quests by the next host
+
+Fourteen more, two in each lord or lady's country, are in `hosts.ts`. The board at home never has them, and nor does the lab.
+You find them by [going straight on](onward.md) from one stage to the next. They follow the same rules as the others, take a week, and have no later parts or letters.
+
 ## Postcards
 
 Every quest has a painted scene with the knights you sent in it, in your house's colours, for three
