@@ -152,7 +152,7 @@ describe('owning one', () => {
   });
   it('won’t harness a horse that was ridden this week', () => {
     let g = start(4); while (!onThisWeek(g).some((o) => o.competition === 'lists')) g = nextWeek(g);
-    g = readyFor(yes(buyThing(g, 'cart', 'racer')), 'lists'); const crew = usualCrew(g)!, joust = onThisWeek(g).find((o) => o.competition === 'lists')!, k = g.house.knights.find((o) => g.stages.trip!.party.includes(o.id))!, entered = enterCompetition(g, joust.id, [k.id], { [k.id]: { horse: crew.horses[0]! } });
+    g = readyFor(yes(buyThing(g, 'cart', 'racer')), 'lists'); const crew = usualCrew(g)!, joust = onThisWeek(g).find((o) => o.competition === 'lists')!, k = g.house.knights.find((o) => g.stages.trip!.party!.includes(o.id))!, entered = enterCompetition(g, joust.id, [k.id], { [k.id]: { horse: crew.horses[0]! } });
     if (!entered.ok) throw new Error(entered.message); g = entered.game; expect(sentRacing(g, offer(g), crew, crewed(g), 'inside')).toMatchObject({ ok: false }); expect(usualCrew(g)!.horses).not.toContain(crew.horses[0]);
   });
   it('says what is risky before they go', () => {
