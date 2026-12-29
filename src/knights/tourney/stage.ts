@@ -43,7 +43,8 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   return [...ours, ...branch(offer.seed, 'draw').shuffle(theirs).flat()];
 }
 
-const isKnockout = (o: Offer): boolean => { const { shape, teams } = numbersOf(o); return shape === 'knockout' || teams === true; };
+/** Three wins take it, and one defeat ends it. */
+export const isKnockout = (o: Offer): boolean => { const { shape, teams } = numbersOf(o); return shape === 'knockout' || teams === true; };
 /** What finishing here is worth to a house. */
 export function pointsAt(offer: Offer, place: number): number {
   if (!offer.stage) return 0;

@@ -40,6 +40,8 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
+- **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
+  (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
 - **Sit any event out** and it goes ahead with some locals in your place, who score for nobody.
 
 ## Points

@@ -8,8 +8,9 @@ import { knightIn, overallOf, turnOf, weeksIn } from '../../src/knights/house';
 import type { Plan } from '../../src/knights/hosting';
 import { decodeSave } from '../../src/knights/save/envelope';
 import { CARGO, checkStages, newStages, packFor, spaceFor, STAGES, tableOf, totals, withEvent, type StageResult } from '../../src/knights/stages';
-import { CARGO_IDS, COMPETITION_NUMBERS, housePoints, HOST_EVENTS, numbersOf, placings, pointsAt, rideWithout, stopsOn, TOUR, tourCalendar, type Offer } from '../../src/knights/tourney';
+import { CARGO_IDS, COMPETITION_NUMBERS, housePoints, HOST_EVENTS, numbersOf, placings, pointsAt, rideWithout, stopsOn, TOUR, tourCalendar, type Competition, type Offer } from '../../src/knights/tourney';
 import { readFileSync } from 'node:fs';
+import { aheadText, earnedText, lameText } from '../../src/knights/ui/tourTable';
 import { goThere, oldSeason, readyFor } from './onTour';
 
 const YOURS = 'lastlight-teal';
@@ -175,6 +176,34 @@ describe('your own stage', () => {
     const rode = ride(there, joust, [there.house.knights.find((k) => whyNot(there, joust, k.id) === null)!.id]);
     expect(totals(last(rode)!)[YOURS]).toBeGreaterThan(0);
     const after = saved(nextWeek(rode)); expect(after.hosting.held).toHaveLength(1); expect(after.hosting.held[0]!.crowd).toBeGreaterThan(20); expect(after.hosting.booked).toBeNull();
+  });
+});
+
+describe('how the points are told', () => {
+  /** The first stage of all, which is only the joust, ridden to the end by somebody this good. */
+  const first = (seed: number, up: number): { game: Game; c: Competition; wins: number } => {
+    let g = skipTo(start(seed), 1, 4);
+    g = { ...g, house: { ...g.house, knights: g.house.knights.map((k) => ({ ...k, stats: { ...k.stats, strength: up, speed: up, defense: up, melee: up } })) } };
+    g = must(setOff(g, 'alone')); const joust = nextUp(g)!, id = g.house.knights.find((k) => whyNot(g, joust, k.id) === null)!.id;
+    g = must(enterCompetition(g, joust.id, [id])); while (!isOver(g.competitions.running!)) g = leaveThemToIt(g);
+    const c = g.competitions.running!;
+    return { game: finish(g).game, c, wins: c.bouts.filter((b) => b.winner === id).length };
+  };
+  const all = Array.from({ length: 60 }, (_, i) => first(i + 1, i % 2 ? 75 : 50));
+
+  it('pays 1, 4, 7 or 10 for none, one, two or three wins, and nobody scores from anything you were not offered', () => {
+    expect(new Set(all.map((a) => a.wins))).toEqual(new Set([0, 1, 2, 3]));
+    for (const { game, wins } of all) {
+      const [result] = game.stages.results; expect(result!.events).toHaveLength(1);
+      expect(totals(result!)[YOURS]).toBe([1, 4, 7, 10][wins]); expect(Object.values(totals(result!)).sort((a, b) => b! - a!)).toEqual([10, 7, 4, 4, 1, 1, 1, 1]);
+    }
+  });
+  it('says what each joust is worth, what you got, and when it was the horse that ended it', () => {
+    const { c } = all.find((a) => a.wins === 1)!, at = (n: number): Competition => ({ ...c, bouts: c.bouts.slice(0, n) });
+    expect(aheadText(at(0))).toMatch(/^Win three .*10 points.*1 point\.$/); expect(earnedText(c)).toMatch(/^4 points .*10 points\.$/);
+    expect(aheadText(at(c.bouts.findIndex((b) => c.mine.includes(b.winner)) + 1))).toMatch(/4 points.*10 points/);
+    for (const { c: one } of all) expect(lameText(one) !== null).toBe(one.bouts.some((b) => b.lame));
+    expect(all.some(({ c: one }) => lameText(one)?.includes('went lame'))).toBe(true);
   });
 });
 
