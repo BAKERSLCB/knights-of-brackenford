@@ -3,10 +3,12 @@
 Two against two on foot, and the most brutal event there is. You choose who goes, what they carry and what they've been told, then you
 watch. Leon asked for it, and for choosing before instead of calling during. The numbers and words are drafts.
 
-**Built so far:** the rules. The [spec](tour-steps/pairs.md) has the rest: the fight on screen (#285), then the tour and the shop (#286).
+**Built so far:** the rules and the fight on screen. Try any two pairs at `#pairslab`. The [spec](tour-steps/pairs.md) has the rest: the tour and
+the shop (#286). The rules and the screen take one against one as well, but the numbers below are all for two against two.
 
 - Rules: `src/knights/pairs/`. Every number is in `tuning.ts` and every word in `words.ts`.
-- Tests: `tests/knights/pairs.test.ts`. The bots that check the balance are in `pairsBots.ts` beside it.
+- Screen: `src/knights/pairs/screen/`. Lab: `src/labs/knights/pairs/`.
+- Tests: `tests/knights/pairs.test.ts` and `pairsScreen.test.ts`. The bots that check the balance are in `pairsBots.ts` beside it.
 
 ## What you choose
 
@@ -58,6 +60,25 @@ after 14 goes to the judges, who give it to whoever has more left. That's one fi
 
 Nobody dies.
 
+## Watching it
+
+About 25 seconds at normal speed, with 2× and 6× and nothing else to press.
+
+- **You can see the plan.** Two on one stands either side of somebody. One each is two fights, one behind the other. Back to back turns to meet
+  whoever comes.
+- **Whose side:** cream under yours, red under theirs. The bar over their head is what they can still take, and the thin one is breath.
+- **Hurt and tired:** they stoop, bleed and bend over their weapon, puffing.
+- **When one goes down** their helmet and weapon come off, and stay where they roll. Somebody going back sticks their weapon in the grass and
+  hauls. Somebody leaving looks, then turns round and roars. Somebody giving up drops what they're holding, puts their hands up, and goes to kneel
+  by the other one.
+- **Your choices** are named over whoever they mattered to, green if it went your way and red if it didn't, with a line at the top. All of them
+  are listed at the end.
+- **Calm motion** tells the same fight by cutting from one stance to the next: no shake, slow motion, flashes, or anything flying.
+- About one fight in eight has a goose in it.
+
+`film.ts` stages the whole fight up front and everything after that is a plain function of time, so a replay is the same film. `scene.ts` paints
+it. The swings, parries and shield blocks are the art kit's (`combatPose.ts`), measured so a long weapon meets a short one in the right place.
+
 ## What the bots found
 
 40,000 fights between random pairs of plain knights who are equally good at everything.
@@ -86,7 +107,10 @@ Rerun it, in about a minute, with `PAIRS_SURVEY=40000 npx vite-node tests/knight
 
 ## For the other pieces
 
-- **A screen** plays a finished fight: `fightPairs()`, then its `exchanges` in order. Each lists the fetches, then the blows in the order they
+- **The screen** is `openPairs(host, { fight, figures, endings })`. It plays a finished fight and decides nothing. `figures` is what everybody
+  looks like by id, and it puts the weapon and armour on them itself. `straight` keeps the odd things out, for a final or a feud. `field` is a
+  competition's own field.
+- **Showing a fight some other way:** `fightPairs()`, then its `exchanges` in order. Each lists the fetches, then the blows in the order they
   land, then the boots, and everybody's breath at the end. A blow has what it took off and what is `left`.
 - **What decided it.** A blow's `because` is the choice it would have gone differently without, and whose choice that was. It is null for a good
   swing or a bad one, which is just over half of them. `blowAtWork()` puts it in words for one side, and `choicesAtWork()` is the whole list for the end.

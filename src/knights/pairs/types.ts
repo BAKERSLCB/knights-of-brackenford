@@ -6,6 +6,7 @@ import type { Feeling } from '../bonds';
 
 export type { Side };
 
+/** The most on a side. One each is a fight too: the orders then have nobody to apply to. */
 export const PAIR = 2;
 
 /** What can be carried. The pole and the net are for chariots. */

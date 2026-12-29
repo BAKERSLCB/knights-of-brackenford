@@ -39,7 +39,7 @@ describe('a pairs fight', () => {
 
   it('turns away anything it cannot use', () => {
     expect(() => startPairs(setup(1.5))).toThrow(/whole-number/);
-    expect(() => startPairs(setup(1, { team: [plain('a', ['sword', 'mail'])] }))).toThrow(/2 knights/);
+    expect(() => startPairs(setup(1, { team: [] }))).toThrow(/one or 2 knights/);
     expect(() => startPairs(setup(1, { team: [plain('a', ['sword', 'mail']), plain('c', ['axe', 'mail'])] }))).toThrow(/twice/);
     expect(() => startPairs(setup(1, { team: [plain('a', ['net' as 'sword', 'mail']), plain('b', ['axe', 'mail'])] }))).toThrow(/with that/);
     expect(() => startPairs(setup(1, { orders: { way: 'hide' as 'both', down: 'fetch' } }))).toThrow(/tell a pair/);
@@ -153,5 +153,18 @@ describe('what is said about it', () => {
       expect(new Set(list.map((x) => x.long)).size).toBe(list.length);
       expect(list.every((x) => x.times > 0 && !/undefined|null/.test(x.long) && x.short.length <= 16)).toBe(true);
     }
+  });
+});
+
+describe('one against one', () => {
+  it('fights on the same rules, with the orders going to nobody', () => {
+    let left = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const who = (id: string) => ({ id, name: id, house: 'dragon', stats: { strength: 50, speed: 50, defense: 50, melee: 50, archery: 50, piety: 50 }, weapon: { kind: 'sword' as const }, armour: { kind: 'mail' as const } });
+      const f = fightPairs({ seed, left: { team: [who('a')], orders: { way: 'backs', down: 'fetch' } }, right: { team: [who('b')], orders: { way: 'each', down: 'yield' } } });
+      expect(f.men).toHaveLength(2); expect(f.exchanges.every((x) => !x.fetches.length && !x.boots.length && x.did.left === 'both')).toBe(true); expect(f.verdict!.by).not.toBe('yield');
+      if (f.verdict!.winner === 'left') left++;
+    }
+    expect(left / 400).toBeGreaterThan(0.42); expect(left / 400).toBeLessThan(0.58);
   });
 });

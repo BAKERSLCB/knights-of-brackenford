@@ -39,7 +39,7 @@ const nameOf = (f: PairsFight, id: string): string => manOf(f, id).who.name;
 export function blowAtWork(f: PairsFight, { did }: Pick<Exchange, 'did'>, b: PairBlow, side: Side): AtWork | null {
   if (!b.because) return null;
   const by = manOf(f, b.by), on = manOf(f, b.on), landed = b.hurt > 0, a = by.who.name, t = on.who.name, arm = HELD[by.who.weapon.kind], coat = on.who.armour.kind;
-  const friend = f.men.find((m) => m.side === on.side && m !== on)!.who.name;
+  const friend = f.men.find((m) => m.side === on.side && m !== on)?.who.name ?? '';
   const said = ((): readonly [short: string, long: string] => {
     switch (b.because.why) {
       case 'weapon':

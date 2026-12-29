@@ -26,7 +26,7 @@ export const stillHurt = ({ full, health }: Pick<PairMan, 'full' | 'health'>, he
 export function startPairs({ seed, left, right }: PairsSetup): PairsFight {
   if (!Number.isInteger(seed)) throw new Error('A pairs fight needs a whole-number seed');
   const line = ({ team, orders }: PairsSide, side: Side): PairMan[] => {
-    if (team.length !== PAIR) throw new Error(`A pair is ${PAIR} knights`);
+    if (team.length < 1 || team.length > PAIR) throw new Error(`A side is one or ${PAIR} knights`);
     if (!WAYS_TO_FIGHT.includes(orders.way) || !IF_DOWN.includes(orders.down)) throw new Error('Not something you can tell a pair to do');
     return team.map((who) => {
       if (!PAIR_WEAPONS.includes(who.weapon.kind) || !PAIR_ARMOURS.includes(who.armour.kind)) throw new Error(`${who.name} can’t fight on foot with that`);
