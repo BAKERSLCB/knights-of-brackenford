@@ -190,6 +190,7 @@ export const GAME_CSS = `
 /* The road: the picture, what you can do about it, and exactly what each of those does */
 .kh .kh-road { display: grid; grid-template-columns: minmax(0, 304px) minmax(0, 1fr); gap: 14px; align-items: start; } .kh .kh-road-view { display: grid; gap: 8px; position: sticky; top: 0; } .kh .kh-road-view canvas { display: block; width: 100%; aspect-ratio: 256 / 160; image-rendering: pixelated; border: 3px solid #f4ead2; border-radius: 4px; }
 .kh .kh-road-ways { display: grid; gap: 8px; } .kh .kh-road-way { align-items: flex-start; gap: 2px; padding: 8px 12px; text-align: left; } .kh .kh-road-way small { display: block; } .kh .kh-road-way[aria-pressed="true"] :is(small, [data-tone]) { color: inherit; }
+/* The knights stay in sight while the list of things to do goes by. */ .kh .kh-tents > :last-child { position: sticky; top: 0; align-self: start; }
 .kh .kh-onward { display: grid; gap: 6px; } .kh .kh-onward-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; } .kh .kh-onward-row > div { display: grid; gap: 2px; }
 .kh .kh-road-pick { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--kn-gold); border-radius: 8px; } .kh .kh-road-end { display: grid; gap: 8px; } .kh .kh-home-watch { display: grid; gap: 4px; } .kh .kh-home-was { margin-bottom: 12px; }
 @container kn-page (max-width: 640px) { .kh .kh-road { grid-template-columns: minmax(0, 1fr); } .kh .kh-road-view { position: static; } }

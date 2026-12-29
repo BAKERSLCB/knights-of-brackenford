@@ -107,7 +107,7 @@ export function eveningRows(game: Game): Row[] {
 
 /** Whom a house is sending to each event there is something to see before: its jouster, and the best of its side for a melee or the castle. Nobody knows who is sent to a secret. */
 export interface Watchable { event: Offer; rider: Entrant; /** How many more there are in the side. */ more: number }
-export const toWatch = (game: Game, house: HouseId): Watchable[] => (stageNow(game)?.events ?? []).flatMap((event) => {
+export const toWatch = (game: Game, house: HouseId, stop: Stop | null = stageNow(game)): Watchable[] => (stop?.events ?? []).flatMap((event) => {
   const numbers = numbersOf(event), { sport = 'joust' } = numbers;
   if (event.stage?.secret || !(sport === 'joust' || sport === 'melee' || sport === 'castle')) return [];
   const side = whoComes(game, event).filter((e) => e.house === house).sort((a, b) => suitability(numbers, b) - suitability(numbers, a));
@@ -178,13 +178,22 @@ function watching(game: Game, { event, rider }: Watchable, acts: boolean): Hint 
   const other = dice.pick((GEAR[slot] as readonly string[]).filter((k) => k !== kit![slot]!.kind));
   return { ...base, lie: { slot, piece: { ...kit![slot]!, kind: other } as Piece } };
 }
+/** Everything you have been told about this stage: last night, and in the week before it if you were in tents. */
+const hintsOf = ({ stages: { trip } }: Pick<Game, 'stages'>): Hint[] => [trip?.evening?.hint, trip?.scouted].filter((h) => h !== undefined);
+type Watched = Extract<Hint, { what: 'watched' }>;
+const watchedOf = (game: Pick<Game, 'stages'>): Watched[] => hintsOf(game).filter((h): h is Watched => h.what === 'watched');
+/** Whoever the host is sending to this event, as somebody who has been in the next field all week saw them. */
+export function scouted(game: Game, event: string): Hint | undefined {
+  const stop = stageNow(game), host = stop?.host, seen = host ? toWatch(game, host).find((w) => w.event.id === event) : undefined;
+  return seen && watching(game, seen, branch(game.house.seed, `scout ${event}`).next() < CAMP.seen);
+}
 /** The parts of what a rival is bringing that you know for certain, in place of a guess. */
-export function certainOf({ stages: { trip } }: Pick<Game, 'stages'>, rider: string): readonly Slot[] { const hint = trip?.evening?.hint; return hint?.what === 'gear' && hint.rider === rider ? [hint.slot] : isRiding(hint, rider) ? SLOTS : []; }
+export function certainOf(game: Pick<Game, 'stages'>, rider: string): readonly Slot[] { const all = hintsOf(game); return all.some((h) => isRiding(h, rider)) ? SLOTS : all.flatMap((h) => (h.what === 'gear' && h.rider === rider ? [h.slot] : [])); }
 /** Somebody watched getting ready for a joust, and not for a fight on foot. */
-const isRiding = (hint: Hint | undefined, rider: string): hint is Extract<Hint, { what: 'watched' }> => hint?.what === 'watched' && hint.rider === rider && !hint.side;
+const isRiding = (hint: Hint | undefined, rider: string): hint is Watched => hint?.what === 'watched' && hint.rider === rider && !hint.side;
 /** What they are taken to be bringing, with whatever is known for certain put right, and with whatever was put on for your benefit. */
 export function putRightKit(game: Pick<Game, 'stages'>, rider: string, guess: Kit, real: Kit | undefined): Kit {
-  const sure = certainOf(game, rider), hint = game.stages.trip?.evening?.hint, lie = hint?.what === 'watched' && hint.rider === rider && typeof hint.lie === 'object' ? hint.lie : null;
+  const sure = certainOf(game, rider), seen = watchedOf(game).filter((h) => h.rider === rider), told = seen.length && seen.every((h) => typeof h.lie === 'object') ? seen[0]!.lie : null, lie = typeof told === 'object' ? told : null;
   return real && sure.length ? { ...guess, ...Object.fromEntries(sure.flatMap((s) => (real[s] ? [[s, lie?.slot === s ? lie.piece : real[s]]] : []))) } : guess;
 }
 /** What somebody you have been told about will have on in this week's joust, as far as you know. */
@@ -193,22 +202,22 @@ function toldKit(game: Game, rider: string): Kit | undefined {
   return kit && putRightKit(game, rider, {}, kit);
 }
 /** Everything somebody you watched will have on, or null if you watched somebody else. */
-export const watchedKit = (game: Game, rider: string): Kit | null => (isRiding(game.stages.trip?.evening?.hint, rider) ? toldKit(game, rider) ?? null : null);
+export const watchedKit = (game: Game, rider: string): Kit | null => (watchedOf(game).some((h) => isRiding(h, rider)) ? toldKit(game, rider) ?? null : null);
 /** Those parts by name, for a page: the pieces they will have on in this week's joust. */
 export function certainPieces(game: Game, rider: string): string[] {
   const kit = toldKit(game, rider);
   return kit ? certainOf(game, rider).flatMap((s) => (kit[s] ? [pieceName(s, kit[s])] : [])) : [];
 }
 /** Whether this rival is somebody you watched, for this event. */
-export const youWatched = (game: Pick<Game, 'stages'>, offer: Offer, rider: string): boolean => { const hint = game.stages.trip?.evening?.hint; return hint?.what === 'watched' && hint.event === offer.id && hint.rider === rider; };
+export const youWatched = (game: Pick<Game, 'stages'>, offer: Offer, rider: string): boolean => watchedOf(game).some((h) => h.event === offer.id && h.rider === rider);
 /** How everybody in the house of somebody you watched rides. */
-export const habitSeen = (game: Game, rider: string): string => { const style = isRiding(game.stages.trip?.evening?.hint, rider) && rivalsOf(game).find((h) => h.riders.some((r) => r.id === rider))?.style; return style ? STYLES[style].habit : ''; };
+export const habitSeen = (game: Game, rider: string): string => { const style = watchedOf(game).some((h) => isRiding(h, rider)) && rivalsOf(game).find((h) => h.riders.some((r) => r.id === rider))?.style; return style ? STYLES[style].habit : ''; };
 
 const placed = (places: readonly (keyof typeof SAY.places)[]): string => [...new Set(places)].map((p) => `${SAY.many[places.filter((o) => o === p).length]} ${SAY.places[p]}`).join(', ');
 /** How the side you watched will line up against yours in the fight that is about to start, or null if you watched somebody else. */
 export function ordersSeen(game: Pick<Game, 'stages'>, c: Competition): string | null {
-  const hint = game.stages.trip?.evening?.hint;
-  if (hint?.what !== 'watched' || !hint.side || hint.event !== c.offer.id) return null;
+  const hint = watchedOf(game).find((h) => h.side && h.event === c.offer.id);
+  if (!hint) return null;
   const m = currentMelee(c), s = m ? null : currentStorm(c), fight = m ?? s;
   if (!fight?.theirs.some((f) => f.id === hint.rider)) return null;
   const line = (seed: number): string => placed(m ? rivalPlacing(m.theirs, seed) : rivalPosts(s!.theirs, seed)), real = placed(fight.against);
@@ -218,16 +227,17 @@ export function ordersSeen(game: Pick<Game, 'stages'>, c: Competition): string |
 }
 /** That they saw you, once it is over: until then nobody says a word. */
 export function hadText(game: Game): string | null {
-  const e = game.stages.trip?.evening, hint = e?.hint;
-  if (hint?.what !== 'watched' || !hint.lie || !heldToday(game).some((c) => c.offer.id === hint.event)) return null;
+  const hint = watchedOf(game).find((h) => h.lie && heldToday(game).some((c) => c.offer.id === h.event));
+  if (!hint) return null;
   const piece = typeof hint.lie === 'object' ? pieceName(hint.lie.slot, hint.lie.piece) : '';
   return `${planFor('watch').maybe[0]!.says.split('{them}').join(nameIn(game, hint.rider))} ${piece ? SAY.had.gear(lower(piece)) : SAY.had.orders}`;
 }
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 const nameIn = (game: Game, id: string): string => rivalsOf(game).flatMap((h) => h.riders).find((r) => r.id === id)?.name ?? 'Somebody';
+/** What whoever watched the locals came back with, for this event or for any. */
+export const scoutText = (game: Game, event?: string): string | null => { const seen = game.stages.trip?.scouted; return seen?.what === 'watched' && (!event || seen.event === event) ? hintText(game, seen) : null; };
 /** What you were told, in words. */
-export function hintText(game: Game): string | null {
-  const hint = game.stages.trip?.evening?.hint;
+export function hintText(game: Game, hint: Hint | undefined = game.stages.trip?.evening?.hint): string | null {
   if (!hint) return null;
   if (hint.what === 'secret') return SAY.hint.secret(textOf({ competition: hint.competition } as Offer).title);
   if (hint.what === 'watched' && hint.side) { const w = stageNow(game)?.events.find((o) => o.id === hint.event), house = rivalsOf(game).find((h) => h.riders.some((r) => r.id === hint.rider))?.house; return w && house ? SAY.hint.side(HOUSES[house].name, lower(textOf(w).title)) : null; }

@@ -1,7 +1,7 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, scoutText, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
 import { CAMP_WORDS } from '../../camp';
 import { BRINGS_WORDS } from '../../families';
@@ -47,7 +47,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const { house } = start, { title, pitch } = textOf(offer), seats = seatsFor(start, offer), [, most] = seats, fee = feeFor(start, offer), decree = decreeNow(start);
   const { shape, sport = 'joust', teams = false } = numbersOf(offer), onHorse = sport === 'joust';
   const dresses = wantsGear(offer) && armouryOpen(start), root = el('div', { class: 'kh-fill' });
-  const seen = (r: Rider): boolean => youWatched(start, offer, r.id), spied = start.stages.trip?.evening?.hint?.what === 'watched' && start.stages.trip.evening.hint.event === offer.id ? hintText(start) : null;
+  const seen = (r: Rider): boolean => youWatched(start, offer, r.id), night = start.stages.trip?.evening?.hint, spied = [night?.what === 'watched' && night.event === offer.id ? hintText(start) : null, scoutText(start, offer.id)].filter(Boolean).join(' ') || null;
   let picked = firstPick(start, offer), closed = false, asked: Asked = {};
 
   const enter = (): void => {

@@ -32,7 +32,7 @@ import type { SiteId } from '../../src/knights/grounds';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
 import { evening, type CampPlan } from './campBots';
-import { onward, type OnwardPlan } from './onwardBots';
+import { inTheField, onward, type OnwardPlan } from './onwardBots';
 import { getThere } from './roadBots';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
@@ -268,7 +268,7 @@ function quest(game: Game, plan: Plan): Game {
     game = did(game, G.sendParty(game, id, party.map((k) => k.id)));
   }
   // Whoever is well rested trains hard in a week at home.
-  if (!G.stageNow(game)) for (const k of [...atHome(game.house), ...G.inTents(game)]) if (G.legsIn(game, k.id) === 'fresh' && learns(k.age)) game = G.drillThem(game, k.id, true);
+  if (!G.stageNow(game)) for (const k of [...atHome(game.house), ...G.inTents(game)]) if (G.legsIn(game, k.id) === 'fresh' && learns(k.age) && ['rest', 'drill'].includes(G.doingNow(game, k.id).what)) game = G.drillThem(game, k.id, true);
   return game;
 }
 
@@ -428,7 +428,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     if (watch) game = watch.week(game);
     game = chores({ ...game, house: each(game.house) }, plan);
     if (plan.armoury !== 'never') game = shop(game, plan);
-    if (!G.stageNow(game)) game = getThere(game);
+    if (!G.stageNow(game)) game = inTheField(getThere(game));
     game = ride(game, plan, out.rode, out.gone, out.met, sets, watch);
     const night = game.stages.trip?.evening?.did;
     if (G.canGoOn(game)) { out.onward.asked++; if (G.goingOn(game).length) out.onward.went++; }

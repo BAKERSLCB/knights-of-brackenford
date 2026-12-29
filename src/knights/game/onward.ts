@@ -6,7 +6,11 @@ import { WEIGHTS } from '../memory';
 import { tiringRoad } from '../road';
 import { ONWARD_WORDS as SAY, STAGES, type Trip } from '../stages';
 import { legsFor, restedBy, tireBy, textOf, type CargoId, type Legs, type Stop } from '../tourney';
+import { warm } from '../neighbours';
+import { COUNTRY, isFarOff, previewQuest, questDef, sendQuest, type Offer as QuestOffer, type QuestPreview } from '../quests';
+import { scouted, toWatch, type Watchable } from './camp';
 import { ours, putOnRecord } from './memory';
+import { homeThisWeek } from './quests';
 import { backHome, concernThisWeek, howFar, mindedBy, neverArrived, onTheRoad, partyNow, roadFor, type Watch } from './road';
 import { kitFor, nextUp, roadTo, stageNow, tourOf } from './tour';
 import type { Game } from './systems';
@@ -77,14 +81,17 @@ export function legsBy(game: Game, id: string, stop: Stop): { home: Legs; tents:
 // ── The week in tents ──────────────────────────────────────────────────────
 
 /** Put them in tents for this week and the stage's, whether they are hurt or not. */
-const pitch = (h: HouseState, ids: readonly string[], stop: Stop, title: string): HouseState => ({ ...h, busy: { ...h.busy, ...Object.fromEntries(ids.map((id) => [id, { kind: 'competition' as const, id: stop.id, title, freeFrom: turnOf(h) + 2 }])) } });
+const pitch = (h: HouseState, ids: readonly string[], stop: Stop, title: string, weeks = 2): HouseState => ({ ...h, busy: { ...h.busy, ...Object.fromEntries(ids.map((id) => [id, { kind: 'competition' as const, id: stop.id, title, freeFrom: turnOf(h) + weeks }])) } });
 
 /** The trip a new week begins with. Whoever went on is in tents by the next host, and stays in them until that stage is over. */
 export function wakeInTents(game: Game, was: Trip | null, title: (stop: Stop) => string): Game {
   const here = stageNow(game), none = { ...game, stages: { ...game.stages, trip: null } }, concern = concernThisWeek(game), home = concern ? { home: { concern } } : {};
   if (was?.camped && was.how === 'wagon' && here?.id === was.stage) {
-    const { home: _, ...trip } = was;
-    return { ...game, stages: { ...game.stages, trip: { ...trip, ...home } } };
+    const { home: _, ...trip } = was, { week } = was, party = (was.party ?? []).filter((id) => knightIn(game.house, id));
+    // Anybody who was on a quest is back in camp, on their feet or not, and the host has heard how it went.
+    const g: Game = { ...game, house: pitch(game.house, party, here, title(here), 1), neighbours: here.host ? warm(game.neighbours, here.host, homeThisWeek(game).filter((n) => isFarOff(n.questId)).reduce((n, r) => n + (r.success ? T.heard : -T.heard), 0)) : game.neighbours, stages: { ...game.stages, trip: { ...trip, ...home } } };
+    const seen = week?.scout && party.includes(week.scout.who) ? scouted(g, week.scout.event) : undefined;
+    return seen ? { ...g, stages: { ...g.stages, trip: { ...g.stages.trip!, scouted: seen } } } : g;
   }
   const ids = (was?.on ?? []).filter((id) => knightIn(game.house, id)), stop = tourOf(game).find((s) => s.week === game.house.week + 1);
   if (!ids.length || !stop || here || stop.host === game.house.colours) return none;
@@ -100,7 +107,7 @@ export function endOfTents(game: Game, place: string): Game {
   const g = neverArrived(game, place);
   if (g !== game) return { ...g, house: { ...g.house, busy: Object.fromEntries(Object.entries(g.house.busy).filter(([id, b]) => !(party.includes(id) && b.id === stop.id))) } };
   const cost = Math.min(g.house.crowns, T.supper * partyNow(g).length);
-  return backHome(cost ? { ...g, house: change(g.house, { crowns: -cost }, SAY.supper) } : g);
+  return setOut(backHome(cost ? { ...g, house: change(g.house, { crowns: -cost }, SAY.supper) } : g));
 }
 
 /** How long the house has stood empty, and what that comes to when it has been long enough. */
@@ -114,3 +121,55 @@ export function countEmpty(game: Game): Game {
 }
 /** Whoever is in tents this week and could do something with it. */
 export const inTents = (game: Game): HouseKnight[] => (tentsBy(game) && !onTheRoad(game) ? partyNow(game).filter((k) => (game.house.hurt[k.id] ?? 0) <= turnOf(game.house)) : []);
+
+// ── What there is to do ────────────────────────────────────────────────────
+
+/** The two quests in the host's country, as if they were on the board. */
+export function farOffers(game: Pick<Game, 'stages' | 'competitions' | 'house' | 'neighbours' | 'quests'>): QuestOffer[] {
+  const stop = tentsBy(game), lord = stop?.host ? game.neighbours.neighbours.find((n) => n.house === stop.host)?.who : undefined, { week } = game.quests;
+  return lord ? COUNTRY[lord].map((questId) => ({ id: `${questId}-${week}`, questId, since: week, lastWeek: week })) : [];
+}
+export type Doing = { what: 'rest' } | { what: 'drill' } | { what: 'quest'; id: string } | { what: 'scout'; event: string };
+/** What somebody in tents is doing with the week. */
+export function doingNow({ stages: { trip, drill } }: Pick<Game, 'stages'>, id: string): Doing {
+  const quest = Object.entries(trip?.week?.quests ?? {}).find(([, ids]) => ids.includes(id)), scout = trip?.week?.scout;
+  return quest ? { what: 'quest', id: quest[0] } : scout?.who === id ? { what: 'scout', event: scout.event } : drill.includes(id) ? { what: 'drill' } : { what: 'rest' };
+}
+/** Events the host is sending somebody to that there is anything to see before. */
+export const toScout = (game: Game): Watchable[] => { const stop = tentsBy(game); return stop?.host ? toWatch(game, stop.host, stop) : []; };
+/** The best chance these would have at one of them, and everything else the page says. */
+export function farOuting(game: Game, offerId: string, ids: readonly string[]): QuestPreview | null {
+  const seen = previewQuest({ ...game.quests, offers: farOffers(game) }, game.house.knights, offerId, ids);
+  return seen.ok ? seen.preview : null;
+}
+/** Why somebody can't do this with the week, or null. */
+export function whyNotDo(game: Game, id: string, d: Doing): string | null {
+  if (!inTents(game).some((k) => k.id === id)) return SAY.no.home;
+  if (d.what === 'scout') return toScout(game).some((w) => w.event.id === d.event) ? null : SAY.no.nothing;
+  if (d.what !== 'quest') return null;
+  const offer = farOffers(game).find((o) => o.id === d.id);
+  if (!offer) return SAY.no.nothing;
+  const [, most] = questDef(offer.questId).party, on = (game.stages.trip?.week?.quests[d.id] ?? []).filter((o) => o !== id);
+  return on.length >= most ? SAY.no.full(most) : null;
+}
+/** Tell them what to do with the week. It can be changed until the week ends, and nothing happens before then. */
+export function doWith(game: Game, id: string, d: Doing): Done {
+  const { trip } = game.stages, why = whyNotDo(game, id, d);
+  if (why || !trip) return { ok: false, message: why ?? SAY.no.home };
+  const quests = Object.fromEntries(Object.entries(trip.week?.quests ?? {}).map(([q, ids]) => [q, ids.filter((o) => o !== id)] as const).filter(([, ids]) => ids.length)), was = trip.week?.scout;
+  if (d.what === 'quest') quests[d.id] = [...(quests[d.id] ?? []), id];
+  const scout = d.what === 'scout' ? { who: id, event: d.event } : was?.who === id ? undefined : was, { week: _, ...rest } = trip, busy = Object.keys(quests).length > 0 || scout;
+  return { ok: true, game: { ...game, stages: { ...game.stages, drill: [...game.stages.drill.filter((o) => o !== id), ...(d.what === 'drill' ? [id] : [])], trip: { ...rest, ...(busy ? { week: { quests, ...(scout ? { scout } : {}) } } : {}) } } } };
+}
+/** The week is nearly over, so whoever is on a quest has been on it, and comes back with everybody else who was. */
+function setOut(game: Game): Game {
+  const offers = farOffers(game), free = new Set(inTents(game).map((k) => k.id));
+  return Object.entries(game.stages.trip?.week?.quests ?? {}).reduce((g, [offerId, ids]) => {
+    const offer = offers.find((o) => o.id === offerId), going = ids.filter((id) => free.has(id)), sent = sendQuest({ ...g.quests, offers: offers }, g.house.knights, offerId, going);
+    if (!offer || !sent.ok) return g;
+    const errand = { kind: 'quest' as const, id: offerId, title: questDef(offer.questId).title, freeFrom: turnOf(g.house) + 1 };
+    return { ...g, quests: { ...sent.state, offers: g.quests.offers }, house: { ...g.house, busy: { ...g.house.busy, ...Object.fromEntries(going.map((id) => [id, errand])) } } };
+  }, game);
+}
+/** Whoever is watching the locals has the week for nothing else: they neither rest nor train. */
+export const scouting = (game: Pick<Game, 'stages'>): string[] => { const who = game.stages.trip?.week?.scout?.who; return who ? [who] : []; };

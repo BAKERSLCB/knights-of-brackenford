@@ -157,6 +157,8 @@ export interface Competition {
   camp?: readonly CargoId[];
   /** A rival somebody of yours watched practising last night, so they give more away. See src/knights/camp/. */
   watched?: string;
+  /** The same, for whoever one of yours saw practise in the week before it. */
+  scouted?: string;
   /** Riders whose girth was loosened last night. They start their first joust of the day with one crack in the shield. */
   loosened?: readonly string[];
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */

@@ -1,11 +1,12 @@
 // Going straight on: when it is offered, what it means, the week in tents, and what an empty house comes home to.
 import { describe, expect, it } from 'vitest';
 import {
-  atCourt, buildRoom, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
+  atCourt, buildRoom, doingNow, doWith, farOffers, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
   tentsBy, undone, whyNotDrill, whyNotGo, type Game,
 } from '../../src/knights/game';
 import { countEmpty, leftOver } from '../../src/knights/game/onward';
 import { atHome, turnOf, whereabouts } from '../../src/knights/house';
+import { COUNTRY, HOST_QUESTS, isFarOff, questDef } from '../../src/knights/quests';
 import { ONWARD_WORDS, STAGES } from '../../src/knights/stages';
 import { goThere } from './onTour';
 import { getThere } from './roadBots';
@@ -99,6 +100,52 @@ describe('the week in tents', () => {
       return nextWeek(g).house.hurt[two[0]!]!;
     };
     expect(with_(['joust']) - with_(['joust', 'healer'])).toBe(STAGES.tents.slower);
+  });
+});
+
+describe('what there is to do', () => {
+  const fit = { ...there, house: { ...there.house, hurt: {} } }, [a, b] = two as [string, string], [first, second] = farOffers(fit);
+  it('has two quests in every country, and nobody at home ever hears of them', () => {
+    const all = Object.values(COUNTRY).flat();
+    expect(new Set(all).size).toBe(14);
+    expect(all.sort()).toEqual(Object.keys(HOST_QUESTS).sort());
+    for (const id of all) { expect(questDef(id).weeks).toBe(1); expect(questDef(id).party[1]).toBeLessThanOrEqual(3); expect(questDef(id).success).not.toBe(questDef(id).failure); }
+    for (let g = newGame({ seed: 5, name: 'B', colours: YOURS }); g.house.season < 4; g = nextWeek(g)) { expect(g.quests.offers.some((o) => isFarOff(o.questId))).toBe(false); expect(farOffers(g)).toEqual([]); }
+    expect(farOffers(fit)).toHaveLength(2);
+  });
+  it('changes nothing until the week ends, and lets nobody do two things', () => {
+    let g = must(doWith(fit, a, { what: 'quest', id: first!.id }));
+    expect(doingNow(g, a)).toEqual({ what: 'quest', id: first!.id });
+    expect(g.house).toEqual(fit.house);
+    g = must(doWith(g, a, { what: 'drill' }));
+    expect(g.stages.trip!.week).toBeUndefined();
+    expect(drilling(g)).toEqual([a]);
+    g = must(doWith(g, a, { what: 'quest', id: second!.id }));
+    expect(drilling(g)).toEqual([]);
+    expect(saved(g).stages.trip!.week).toEqual(g.stages.trip!.week);
+    expect(doWith(g, 'nobody', { what: 'drill' }).ok).toBe(false);
+  });
+  it('brings them back to camp for the stage, hurt or not, and the host has heard', () => {
+    const seen = new Set<boolean>();
+    for (let seed = 1; seed < 40 && seen.size < 2; seed++) {
+      const start = { ...fit, quests: { ...fit.quests, seed } }, g = must(doWith(start, a, { what: 'quest', id: first!.id })), next = nextWeek(g), plain = nextWeek(start), back = next.quests.news.find((n) => n.kind === 'returned')!;
+      if (back.kind !== 'returned') throw new Error('nobody came back');
+      seen.add(back.success);
+      const host = stageNow(next)!.host!, feel = (x: Game): number => x.neighbours.neighbours.find((n) => n.house === host)!.feeling;
+      expect(Math.sign(feel(next) - feel(plain))).toBe(Math.abs(feel(plain)) >= 5 ? Math.sign(feel(next) - feel(plain)) : back.success ? 1 : -1);
+      expect(whereabouts(next.house, a)).toMatchObject({ at: 'busy', errand: { id: stageNow(next)!.id } });
+      expect((next.house.hurt[a] ?? 0) > turnOf(next.house)).toBe(!back.success);
+      expect(partyNow(next).map((k) => k.id)).toEqual(two);
+    }
+    expect(seen.size).toBe(2);
+  });
+  it('tells whoever watches the locals what the host is sending, and leaves the evening free', () => {
+    const w = toScout(fit)[0]!, g = must(doWith(fit, b, { what: 'scout', event: w.event.id })), next = nextWeek(g);
+    expect(next.stages.trip!.scouted).toMatchObject({ what: 'watched', event: w.event.id });
+    expect(scoutText(next)).toBeTruthy();
+    expect(campOpen(next)).toBe(true);
+    // They have the week for nothing else.
+    expect(next.legs.tiredness[b] ?? 0).toBe(g.legs.tiredness[b] ?? 0);
   });
 });
 

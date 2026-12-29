@@ -3,9 +3,9 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, setOffWith, sitOut, stageNow, tableAt, tentsBy, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, setOffWith, sitOut, stageNow, tableAt, tentsBy, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
-import { atHome, whereabouts } from '../../house';
+import { atHome, knightIn, whereabouts } from '../../house';
 import { NEIGHBOURS } from '../../neighbours';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
 import { CARGO, ONWARD_WORDS as ONWARD, packFor, STAGE_WORDS as SAY, STAGES, type WayThere } from '../../stages';
@@ -108,7 +108,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
     // Whoever left something at home has locals standing in for it.
     const kit = kitFor(next), left = kit && kit !== 'joust' ? camps(game).filter((c) => !c.yours && !c.host && stop.host && !c.cargo.includes(kit)).map((c) => HOUSES[c.house].name) : [];
-    const dark = nightNews(game), notes = [hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
+    const dark = nightNews(game), scout = game.stages.trip?.week?.scout, seen = scoutText(game), notes = [seen ? `${ONWARD.doing.saw(knightIn(game.house, scout?.who ?? '')?.name ?? 'Somebody')}: ${seen}` : '', hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
       body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
@@ -159,7 +159,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const game = desk.game(), stop = stageNow(game), scroll = node.querySelector('.kn-body')?.scrollTop ?? 0;
     if ((game.stages.empty ?? 0) >= STAGES.tents.empty) desk.tell('empty');
     if (!stop && onTheRoad(game)) { onTheWay(game, roadTo(game)!); return; }
-    if (!stop) { if (tentsBy(game)) { node.replaceChildren(weekInTents(desk, save)); desk.tell('tents'); } else atHomeThisWeek(game); node.querySelector('.kn-body')!.scrollTop = scroll; return; }
+    if (!stop) { if (tentsBy(game)) { node.replaceChildren(weekInTents(desk, save, show)); desk.tell('tents'); } else atHomeThisWeek(game); node.querySelector('.kn-body')!.scrollTop = scroll; return; }
     if (!game.stages.trip) setting(game, stop);
     else if (onTheRoad(game)) onTheWay(game, stop);
     else if (game.competitions.running || nextUp(game)) during(game, stop);

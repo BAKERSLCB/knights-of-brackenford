@@ -1,7 +1,7 @@
 // src/knights/stages/onward.ts — the words for going straight on from one stage to the next, and for the week in tents between them.
 export const ONWARD_WORDS = {
   title: 'A week in tents',
-  no: { none: 'There is nowhere to go straight on to', home: 'They aren’t here to go on', nobody: 'Choose somebody to go on' },
+  no: { none: 'There is nowhere to go straight on to', home: 'They aren’t here to go on', nobody: 'Choose somebody to go on', nothing: 'There is nothing like that here', full: (n: number) => (n === 1 ? 'Only one of them can go' : `No more than ${n} on this one`) },
   supper: 'Supper in tents', never: 'home again',
   empty: (weeks: number, families: boolean) => `Nobody has been at home for ${weeks} weeks. The hens are running the kitchen, and there was a vote.${families ? ' Every family on your land thinks a little less of you.' : ''}`,
   /** On the page once a stage is over. */
@@ -23,7 +23,16 @@ export const ONWARD_WORDS = {
   },
   legs: (home: string, tents: string) => `At the stage: ${tents} from a tent, ${home} from home`, same: (word: string) => `At the stage: ${word} either way`,
   /** The week itself. */
-  by: (place: string) => `You are in tents by the wall. ${place} is next week, and you are already there.`, whatNow: 'What does everybody do?', whatPitch: 'Resting in a tent is worth a little less than at home. Training hard is the same anywhere, and tires them.',
+  by: (place: string) => `You are in tents by the wall. ${place} is next week, and you are already there.`, whatNow: 'What does everybody do?', next: (what: string) => `Next week: ${what}.`,
+  onWagon: (what: string) => `On the wagon: ${what}.`, eats: (n: number) => `Supper this week is ${n} crowns.`, minds: (who: string) => `${who} is seeing to it.`, nobodyMinds: 'Nobody is at home to see to it.',
+  doing: {
+    how: 'Tap something to do, and then whoever does it. Everybody else rests. Nothing happens until the week ends.', drill: 'They learn much faster, and get more tired instead of less.',
+    one: 'One knight can go.', upTo: (n: number) => `Up to ${n} can go.`, takes: (stats: string) => `It takes ${stats}.`, who: (names: string) => `${names} will.`,
+    chance: (names: string, chance: string) => `${names}: a ${chance} chance.`, good: (pays: string, host: string) => `If it goes well: ${pays}, and ${host} will like you more.`,
+    bad: (weeks: number, host: string) => `If not: hurt, missing the stage${weeks > 1 ? ` and ${weeks - 1 === 1 ? 'the week' : `${weeks - 1} weeks`} after it` : ''}, and ${host} will like you less.`,
+    watch: (event: string) => `Watch them get ready: ${event}`, rider: (name: string) => `You will know what ${name} wears and does, for certain.`, side: (host: string) => `You will know how ${host}’s side lines up.`, watchCosts: 'It takes one knight all week, with no rest. There is a small chance of being seen.',
+    fit: { ideal: (why: string) => `Ideal. ${why}`, good: (why: string) => `Good. ${why}`, fair: (why: string) => `Fair. ${why}`, poor: (why: string) => `Poor. ${why}` }, saw: (who: string) => `${who} watched all week`,
+  },
   resting: 'Resting', drill: 'Training hard', bed: 'In bed', minding: 'At home',
   /** What is locked while they are away. */
   shut: { short: 'You are away', why: (what: string) => `${what}: it waits until you are home.` },

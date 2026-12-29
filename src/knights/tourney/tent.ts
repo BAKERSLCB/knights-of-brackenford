@@ -93,7 +93,7 @@ export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>,
   if (job === 'rest') effects.push(RESTED);
   // First, so that it beats anything else the rival has that changes their tell.
   if (asked?.job === 'spy' && !mine) effects.unshift(spiedOn(spyFor({ id: asked.knight })));
-  if (c.watched === rider.id && (c.mine.includes(p.left) || c.mine.includes(p.right))) effects.push(WATCHED);
+  if ((c.watched === rider.id || c.scouted === rider.id) && (c.mine.includes(p.left) || c.mine.includes(p.right))) effects.push(WATCHED);
   const start = { ...rider.start, ...(cracks ? { cracks } : {}), ...(spurs ? { spurs } : {}) };
   return { ...rider, ...(effects.length ? { effects } : {}), ...(Object.keys(start).length ? { start } : {}) };
 }
