@@ -79,6 +79,12 @@ export const TAUNTS: Readonly<Record<Feud, Readonly<Record<Standing, readonly st
   },
 };
 
+/** What happened the last time they met in chariots, said after how the jousts have gone. `{when}` is "in week 6". */
+export const CARTS: Readonly<Record<'thrown' | 'wrecked', Readonly<Record<'yours' | 'theirs', string>>>> = {
+  thrown: { yours: 'They knocked {knight} out of a moving cart {when}.', theirs: '{knight} knocked them out of a moving cart {when}.' },
+  wrecked: { yours: 'They wrecked your chariot {when}, with {knight} in it.', theirs: '{knight} wrecked their chariot {when}, with them in it.' },
+};
+
 /** After a competition, when a feud reaches a new level. */
 export const grewLines: Readonly<Record<FeudLevel, readonly string[]>> = {
   0: [],

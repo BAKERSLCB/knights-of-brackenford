@@ -2,7 +2,7 @@
 //
 // The ground, the stands and the rail are whole pictures stacked in the page, so all that is painted each frame is what moves. The camera
 // is that stack being moved about, which costs a phone almost nothing.
-import { bareheaded, CLIPS, fallFrame, FALL_SIZE, figureFrame, livery, SIZES, type Coat, type Figure, type State } from '../../../art/knights';
+import { bareheaded, CLIPS, fallFrame, FALL_SIZE, figureFrame, livery, SIZES, type Figure, type State } from '../../../art/knights';
 import {
   CART_SIZE, cartArt, cartKey, CREW_ACTS, CREW_SIZE, crewFrame, facing, horseSize, horseView, LOOSE_SIZE, looseWheel, pullingFrame, railOf, SPINS, SWING_HOLD, WRECK_SIZE, wheelArt, wreckArt,
   type CartLook, type CrewSpec, type HorseLook,
@@ -12,23 +12,10 @@ import { el } from '../../../ui/dom';
 import { FrameCache } from '../../joust/canvas';
 import { Particles } from '../../joust/particles';
 import { flashAt, shakeAt, type Shake } from '../../ui/motion';
-import type { Build, HorseKind } from '../types';
 import { holdOf, LINED_UP, orderAt, placeAt, slowOf, type Film, type Seen } from './film';
-import { PERCHES, paintGround, sheet, type Colours } from './ground';
+import { PERCHES, paintGround, sheet } from './ground';
 import { beyond, depth, H, near, onGround, spot, W, type Spot } from './oval';
-
-/** Everything about one chariot that is only for looking at. */
-export interface Rig extends Colours { name: string; driver: Figure; behind: Figure; build: Build; /** Of the two horses, if anybody knows them. */ coats?: readonly [Coat | undefined, Coat | undefined] }
-/** Which coats go with which kind of horse, for one that hasn't a name. */
-const COATS: Readonly<Record<HorseKind, readonly Coat[]>> = { fast: ['white', 'grey', 'chestnut'], steady: ['dun', 'palomino', 'roan'], heavy: ['black', 'bay'] };
-
-/** A chariot, as the pictures of one want it. */
-export const lookOf = ({ house, pattern, badge, build: { cart, part } }: Rig): CartLook => ({ house, badge, ...(pattern ? { pattern } : {}), cart: { kind: cart.kind, step: cart.step ?? 0 }, part: part ? { kind: part.kind, step: part.step ?? 0 } : null });
-/** And its two horses, the far one first. */
-export function coatsOf({ house, pattern, badge, coats, build: { horses } }: Rig, i: number = 0): [HorseLook, HorseLook] {
-  const one = (n: 0 | 1): HorseLook => { const h = horses[n], any = COATS[h.kind]; return { house, badge, ...(pattern ? { pattern } : {}), coat: coats?.[n] ?? any[(i + (h.kind === horses[0].kind ? 0 : n)) % any.length]!, step: h.step ?? 0 }; };
-  return [one(0), one(1)];
-}
+import { coatsOf, lookOf, type Rig } from './rig';
 
 type Ctx = CanvasRenderingContext2D;
 type Item = readonly [at: number, draw: () => void];

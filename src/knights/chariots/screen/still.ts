@@ -3,7 +3,7 @@
 import { CART_SIZE, cartArt, CREW_SIZE, crewFrame, facing, horseSize, horseView, pullingFrame, railOf, wheelArt } from '../../../art/knights/chariots';
 import { toCanvas } from '../../joust/canvas';
 import { near, type Spot } from './oval';
-import { coatsOf, lookOf, type Rig } from './scene';
+import { coatsOf, lookOf, type Rig } from './rig';
 
 export const STILL = { w: 212, h: 150 } as const;
 /** Facing down the home straight. */

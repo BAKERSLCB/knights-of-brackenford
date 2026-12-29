@@ -6,7 +6,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import { change, knightIn, letGo, note, overallOf, turnOf, whereabouts, type HouseState, type WeekStep } from '../house';
 import { branch, chance } from '../people/roll';
-import { isPassing, rivalHouses, textOf, type Competition } from '../tourney';
+import { blowsIn, isPassing, rivalHouses, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, type LetterId } from './content';
 import { lordOf, type LordId } from './lords';
@@ -52,7 +52,7 @@ function draftsFor(s: NeighboursState, h: HouseState, n: Neighbour, occasions: r
 /** This week's letter, if there is one. A house you met this week goes first. */
 function write(s: NeighboursState, h: HouseState, turn: number, spoken: readonly string[], rng: Rng): Draft | null {
   if (s.post.length >= T.most) return null;
-  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.youWon ? 'sulk' : 'gloat'], turn, spoken, m) : []; });
+  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.wrecked ? 'wreck' : m.youWon ? 'sulk' : 'gloat'], turn, spoken, m) : []; });
   if (after.length && chance(rng, T.chance.met)) return rng.pick(after);
   if (!chance(rng, T.chance.quiet)) return null;
   const others = s.neighbours.flatMap((n) => {
@@ -77,7 +77,7 @@ export function startNeighbours(h: HouseState, turn = turnOf(h)): NeighboursStat
 
 /**
  * Tell the neighbours how a finished competition went. One meeting for each rival house your knights rode against:
- * whoever won more of those jousts, or the last of them if it was even. Hired strangers don't count, whatever they wear.
+ * whoever won more of those jousts, or the last of them if it was even. A race only counts if you left one of them in pieces. Hired strangers don't count, whatever they wear.
  */
 export function hearResult(s: NeighboursState, c: Competition): NeighboursState {
   const met = new Map(s.met.map((m) => [m.house, m] as const)), title = textOf(c.offer).title;
@@ -90,6 +90,10 @@ export function hearResult(s: NeighboursState, c: Competition): NeighboursState 
     if (!faced.length) continue;
     const won = faced.filter((f) => f.youWon).length * 2, last = faced[faced.length - 1]!;
     met.set(house, won === faced.length ? last : [...faced].reverse().find((f) => f.youWon === won > faced.length)!);
+  }
+  // Wreck somebody's chariot and their lord or lady hears about it before anything else.
+  for (const { what, on, by } of blowsIn(c)) {
+    if (what === 'wrecked' && by && c.mine.includes(by.who.id) && by.house !== on.house && !isPassing(on.people[0]!) && neighbourAt(s, on.house)) met.set(on.house, { house: on.house, youWon: true, knight: by.who.name, rider: on.people[0]!.name, title, wrecked: true });
   }
   return { ...s, met: [...met.values()] };
 }

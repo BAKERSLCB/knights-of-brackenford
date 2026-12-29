@@ -4,7 +4,7 @@ import type { HouseId } from '../../art/knights/palette';
 import { drawHeats, finalists, raceSeed, standings, type Cart, type Entrant as Crew, type Race, type Ran } from '../chariots';
 import { numbersOf } from './offer';
 import type { FieldResult, RaceDay } from './sports';
-import type { Competition, Entrant, RaceDone, RanCart, Standing } from './types';
+import type { Competition, Entrant, RaceDone, RaceHit, RanCart, Standing } from './types';
 
 const LABELS = ['First heat', 'Second heat', 'Final'] as const;
 export interface NextRace { label: string; seed: number; /** On the grid, in order. */ houses: readonly HouseId[]; yours: boolean; final: boolean }
@@ -30,8 +30,10 @@ export function lastCart(c: Competition, house: HouseId): Cart | null {
   return last ? ranAgain(c, last).carts.find((x) => x.who.id === house)! : null;
 }
 /** What there is to keep of a race. */
-export const ranFrom = (label: string, { carts, places }: Race): RaceDone =>
-  ({ label, places: places!, carts: carts.map(({ who, ...cart }): RanCart => ({ ...cart, house: who.id as HouseId, orders: who.build.orders })) });
+export const ranFrom = (label: string, { carts, places, beats }: Race): RaceDone => {
+  const hits = beats.flatMap((b) => b.moments.flatMap(({ who, what, on }): RaceHit[] => (what === 'thrown' ? [{ what, on: on!, by: who }] : what === 'wrecked' ? [{ what, on: who, ...(on === undefined ? {} : { by: on }) }] : [])));
+  return { label, places: places!, ...(hits.length ? { hits } : {}), carts: carts.map(({ who, ...cart }): RanCart => ({ ...cart, house: who.id as HouseId, orders: who.build.orders })) };
+};
 
 const heatsOf = (c: Competition): readonly [Ran, Ran] => (c.races ?? []).slice(0, 2).map((r) => ranAgain(c, r)) as unknown as readonly [Ran, Ran];
 /** Whose smith is here to put a cart back together. Everybody's but yours, if yours is at home. */
@@ -57,6 +59,21 @@ export function racePlaces(c: Competition): Standing[] {
   const last = c.races?.[2];
   return standings(heatsOf(c), last ? ranAgain(c, last) : null).flatMap((house, i) => crewIn(c, house).map(({ id }) => ({ id, place: i + 1 })));
 }
+/** One of a day's worst moments, with the people in it. */
+export interface Blow {
+  what: RaceHit['what'];
+  /** Which race of the day, from 0. */
+  race: number;
+  /** Whoever was in the cart: the knight behind if they were knocked out of it, or everybody still aboard a wreck. */
+  on: { house: HouseId; people: readonly Entrant[] };
+  /** Who gets the blame: whoever was swinging, or the driver of the cart that did it. Null if it was the wall, or their own fault. */
+  by: { house: HouseId; who: Entrant } | null;
+}
+/** Everybody knocked out of a cart, and every wreck, in the order they happened. */
+export const blowsIn = (c: Competition): Blow[] => (c.races ?? []).flatMap(({ carts, hits = [] }, race) => hits.map(({ what, on, by }): Blow => {
+  const hit = carts[on]!, [driver, behind] = crewIn(c, hit.house), did = by === undefined ? null : carts[by]!.house;
+  return { what, race, on: { house: hit.house, people: what === 'thrown' ? [behind] : hit.alone ? [driver] : [driver, behind] }, by: did && { house: did, who: crewIn(c, did)[what === 'thrown' ? 1 : 0] } };
+}));
 /** The whole day as one, for whoever learns from it. */
 export function raceTold(c: Competition): FieldResult {
   const mine = mineIn(c), raced = (c.races ?? []).filter((r) => r.carts.some((x) => x.house === mine)).length;

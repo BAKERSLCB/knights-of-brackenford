@@ -153,8 +153,10 @@ export interface Tie {
 
 /** One chariot as a race left it. Who was in it is in the entrants, where the driver comes before the knight behind. */
 export interface RanCart extends Omit<Cart, 'who'> { house: HouseId; /** What its crew were told. */ orders: RaceOrders }
+/** Somebody knocked out of a cart, or a cart that came to bits. By their places on the grid. `by` is missing if they managed it on their own. */
+export interface RaceHit { what: 'thrown' | 'wrecked'; on: number; by?: number }
 /** One race of a day of chariots: a heat, or the final. */
-export interface RaceDone { label: string; /** By their places on the grid. */ carts: readonly RanCart[]; /** Grid places, best first. */ places: readonly number[] }
+export interface RaceDone { label: string; /** By their places on the grid. */ carts: readonly RanCart[]; /** Grid places, best first. */ places: readonly number[]; /** The worst of what happened, in order. Missing if nothing was that bad. */ hits?: readonly RaceHit[] }
 
 /** A competition being ridden. Saving this, before each pass plays, is all it takes to pick it up again. */
 export interface Competition {
@@ -196,4 +198,6 @@ export interface CompetitionResult {
   ways: Readonly<Record<string, Ways>>;
   /** Your knights only, best first. */
   finishes: readonly { knightId: string; place: number; for: string }[];
+  /** Two of yours who shared a chariot, if they won in it or were in it when it came to bits. */
+  shared?: { ids: readonly string[]; how: 'won' | 'crashed' };
 }

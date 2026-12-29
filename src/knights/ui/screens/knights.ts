@@ -2,7 +2,7 @@
 import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, giveRaise, ifCaptain, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
 import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
@@ -159,7 +159,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const may = letGo(house, k.id);
     go.block(may.ok ? null : may.message);
     // A promise that is about to be broken comes first, so nobody has to look for it.
-    const { record: r } = k, word = wordTo(desk, k, draw), late = wordOn(game, k)?.atRisk === true, felt = sure ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
+    const { record: r } = k, crash = crashOf(game, k.id), word = wordTo(desk, k, draw), late = wordOn(game, k)?.atRisk === true, felt = sure ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
     card.replaceChildren(
       el('div', { class: 'kh-who' }, face(asSeen(game, k), house.colours, 84), el('div', {}, el('h2', { text: k.title }), el('p', { text: `${k.byname ? `${knownAs(k)}. ` : ''}${k.order}, rated ${overallOf(k)}` }), el('p', {}, where(game, k)), el('p', { class: 'kn-soft', text: `${k.background ? `${k.background} ` : ''}${ridesWhat(game, k)}` }))),
       ...(late ? word : []),
@@ -176,6 +176,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       ...traitList(k.traits),
       ...tie(k, house.knights),
       el('p', { text: r.ridden ? `Won ${r.won} of ${plural(r.ridden, 'joust')} and put ${r.unhorsings} on the ground.` : 'Has not ridden for you yet.' }),
+      ...(crash ? [el('p', { text: crash })] : []),
       ...(hasPlume(game, k.id) ? [el('p', {}, toned('good', STAGE_WORDS.plume.wears))] : []),
       ...(felt ? [el('p', { class: 'kh-felt' }, toned('bad', felt))] : []),
       el('div', { class: 'kh-row kh-go' }, el('span', {}, 'Wage ', crowns(k.wage), ' a week'), ...(isUnderpaid(k) ? [toned('bad', `Worth ${askingWage(k)} now, and minds it as each season ends`)] : []), ...(learns(k.age) ? [el('span', { text: `${Math.max(0, TRAINING.perPoint - k.xp)} experience to the next point` })] : []), go.node),

@@ -3,7 +3,7 @@
 import { diceFor } from '../quests/dice';
 import { questDef, type News } from '../quests';
 import { weeksHurt } from '../house';
-import { isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
+import { blowsIn, isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { ADS, HEADLINES, HURT_NOTES } from './content';
 import { CRIER, NEWSWORTHY } from './tuning';
@@ -55,6 +55,10 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
     else if (shape === 'bridge' && won >= CRIER.heldFrom) add('held', knightId, { count: String(won) });
     else if (place === 2 && riders > 2 && shape !== 'bridge') add('runnerUp', knightId);
     else add('loss', knightId);
+  }
+  for (const { on, by } of blowsIn(c)) {
+    const [first] = on.people;
+    if (first && by && mine(by.who.id) !== mine(first.id)) add(mine(first.id) ? 'crash' : 'smash', mine(first.id) ? first.id : by.who.id, { rival: nameOf(mine(first.id) ? by.who.id : first.id) });
   }
   for (const b of c.bouts) {
     const loser = b.winner === b.left ? b.right : b.left, words = { rival: nameOf(mine(b.winner) ? loser : b.winner) };

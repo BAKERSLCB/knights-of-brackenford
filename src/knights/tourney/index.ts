@@ -9,7 +9,7 @@ export { GROUND_IDS, GROUNDS, groundOf, groundOn, placeNotes, QUIRKS, suitsGroun
 export * from './legs';
 export { numbersOf, textOf } from './offer';
 export type { Pairing } from './shapes';
-export { crewIn, lastCart, nextRace, ranAgain, type NextRace } from './races';
+export { blowsIn, crewIn, lastCart, nextRace, ranAgain, type Blow, type NextRace } from './races';
 export * from './stage';
 export { rating, SPORT_IDS, sportOf, SPORTS, suitability, type FieldResult, type FieldSport, type PairResult, type PairSport, type Sport, type SportId } from './sports';
 export { bagOf, isFinal, kitOn, pointless, putRight, scoutOf, spyFor, squiresJob, TENT_JOBS, wearOf } from './tent';

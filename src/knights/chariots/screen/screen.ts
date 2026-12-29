@@ -11,7 +11,8 @@ import { isCalm } from '../../ui/motion';
 import { addNote, buildLine, resultLine, sorted, type Note } from '../telling';
 import { LAPS, type Race } from '../types';
 import { filmOf, type Film, type Seen } from './film';
-import { ChariotScene, type Rig } from './scene';
+import type { Rig } from './rig';
+import { ChariotScene } from './scene';
 import { raceSoundtrack } from './sound';
 import { CHARIOT_CSS } from './style';
 

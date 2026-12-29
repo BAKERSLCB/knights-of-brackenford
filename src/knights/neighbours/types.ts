@@ -5,8 +5,8 @@ import type { LetterId } from './content';
 import type { LordId } from './lords';
 import type { FEELINGS } from './tuning';
 
-/** What sets a letter off: nothing much, beating you, losing to you, or how they feel about you. */
-export const OCCASIONS = ['quiet', 'gloat', 'sulk', 'feud', 'friend'] as const;
+/** What sets a letter off: nothing much, beating you, losing to you, what you did to their chariot, or how they feel about you. */
+export const OCCASIONS = ['quiet', 'gloat', 'sulk', 'wreck', 'feud', 'friend'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 export type Feeling = (typeof FEELINGS)[number]['id'];
 
@@ -43,8 +43,8 @@ export type Details = Readonly<Partial<Record<'knight' | 'rider' | 'title' | 'pr
 /** A letter waiting on your table. */
 export interface Post { letter: LetterId; house: HouseId; /** The turn it came. */ turn: number; details: Details; /** The knight they want to buy, and for how much. */ offer?: { knightId: string; crowns: number } }
 
-/** How this week's jousts against one rival house went. Forgotten once the week is over: src/knights/rivals/ keeps the records. */
-export interface Meeting { house: HouseId; youWon: boolean; knight: string; rider: string; title: string }
+/** How this week's jousts, or a race, against one rival house went. Forgotten once the week is over: src/knights/rivals/ keeps the records. */
+export interface Meeting { house: HouseId; youWon: boolean; knight: string; rider: string; title: string; /** One of yours put one of their chariots in pieces, which is all anybody will write about. */ wrecked?: true }
 
 export interface NeighboursState {
   neighbours: readonly Neighbour[];

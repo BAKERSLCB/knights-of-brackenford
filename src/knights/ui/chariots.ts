@@ -2,10 +2,10 @@
 // your crew are told before the next race. Choosing the crew is crew.ts, and the race itself is src/knights/chariots/screen/.
 import type { HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
-import { KIND_TEXT, thingIn } from '../armoury';
+import { KIND_TEXT } from '../armoury';
 import { ORDERS_GIVEN, ORDERS_TEXT, WEAPON_TEXT, type Build, type Ground, type Orders } from '../chariots';
 import { chariotStill, type Rig } from '../chariots/screen';
-import { riderIn, type Game, type Rider } from '../game';
+import { drawnAs, riderIn, type Game, type Rider } from '../game';
 import { lordAt } from '../neighbours';
 import { crewIn, nextRace, type Competition, type RaceDone } from '../tourney';
 import { dressed, face } from './faces';
@@ -18,10 +18,7 @@ export const lordOf = (game: Game, house: HouseId): string => lordAt(game, house
 const shortly = (game: Game, house: HouseId): string => { const lord = lordAt(game, house); return lord ? lord.name.split(' ').pop()! : houseNamed(house); };
 
 /** One chariot to draw, with your own horses in their own coats. */
-export function rigOf(game: Game, house: HouseId, [driver, behind]: readonly [Rider, Rider], build: Build): Rig {
-  const { emblem: badge, pattern } = driver.look, coat = (n: 0 | 1) => thingIn(game.armoury, build.horses[n].id)?.horse?.coat, yours = house === game.house.colours;
-  return { name: shortly(game, house), house, badge, ...(pattern ? { pattern } : {}), driver, behind, build, ...(yours ? { coats: [coat(0), coat(1)] } : {}) };
-}
+export const rigOf = (game: Game, house: HouseId, crew: readonly [Rider, Rider], build: Build): Rig => ({ name: shortly(game, house), ...drawnAs(game, house, crew, build) });
 export const crewOn = (game: Game, c: Competition, house: HouseId): readonly [Rider, Rider] => crewIn(c, house).map((e) => riderIn(game, c, e.id)) as unknown as readonly [Rider, Rider];
 
 const PLACE = ['1st', '2nd', '3rd', '4th'] as const;

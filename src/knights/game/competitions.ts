@@ -26,7 +26,7 @@ import { asSeen, settleHats } from './hats';
 import { settleHorses } from './horses';
 import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
-import { rememberResult } from './memory';
+import { rememberCrashes, rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
 import { claimOffers, claimRidden, waryBy } from './claims';
@@ -289,7 +289,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill: broke } = settleGear({ ...game, house }, c, result), { game: home, horses, bill } = afterRacing(settleHorses(mended, c), broke, c, result);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? claimRidden : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? claimRidden : eventOver)(rememberCrashes(rememberResult(afterThem(over, c), c, result), c), c) };
 }
 
 export { isOver, nextJoust };

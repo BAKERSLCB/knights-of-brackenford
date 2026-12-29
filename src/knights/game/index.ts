@@ -2,14 +2,14 @@
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
 export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
 export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
-export { chariotOf, crewChoices, crewWarnings, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
+export { chariotOf, crewChoices, crewWarnings, drawnAs, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';
 export { knownBy, promisedTo, sellingText } from './minds';
 export { horseWarnings, rivalHorsesDied } from './horses';
 export { latest, type CrierState } from './crier';
-export { answerPost, putOnRecord, sendAway, usIn, whyLoyal, type Reason } from './memory';
+export { answerPost, putOnRecord, crashOf, sendAway, usIn, whyLoyal, type Reason } from './memory';
 export { ifCaptain, ifSold, ifTheyWent, makeCaptain, rippleText, type Ripple } from './captain';
 export { retiring, saidSo } from './ageing';
 export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid, lengthsOf, signAgain, termsFor, whyNoTalk, wouldHave, type ContractsState, type FreeKnight, type Terms } from './contracts';

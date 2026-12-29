@@ -22,6 +22,8 @@ export interface RivalRecord {
   retired?: HouseId;
   /** Jousts against them while they rode for somebody else, by house. They are part of `met` and `won`. */
   before?: Readonly<Partial<Record<HouseId, { met: number; won: number }>>>;
+  /** The last time one of you put the other out of a chariot. `yours` if it was your cart. They needn't ever have jousted. */
+  cart?: { season: number; week: number; what: 'thrown' | 'wrecked'; yours: boolean; /** Your knight in it: whoever was in the cart, or did it. */ knight: string };
   /** When you last met, whether your knight won it, and whether the rival ended it in the mud. */
   last: { season: number; week: number; won?: boolean; fell?: boolean };
 }

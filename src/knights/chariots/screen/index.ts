@@ -3,4 +3,4 @@
 export { openChariots, SPEEDS, type ChariotScreen, type ChariotScreenOptions, type Phase, type Showing, type Speed } from './screen';
 export { filmOf, runtime, type Film } from './film';
 export { chariotStill, STILL } from './still';
-export type { Rig } from './scene';
+export type { Rig } from './rig';

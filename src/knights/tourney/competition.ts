@@ -15,7 +15,8 @@ import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { numbersOf } from './offer';
-import { nextRace, racePlaces, raceTold, ranFrom } from './races';
+import { CHARIOT_TUNING } from '../chariots';
+import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
 import { knockout, RUNNING, type Pairing } from './shapes';
 import { sportOf, type FieldResult, type PairSport, type RaceDay, type SportId, type SPORTS } from './sports';
 import { bagOf, blindDay, pointless, smithless, squiresJob, wearOf } from './tent';
@@ -295,6 +296,22 @@ function fieldTally(c: Competition, { places, did, hurt }: FieldResult): Tally {
   return { places, record, xp, hurts };
 }
 
+/** A day of chariots. Going over the side can hurt, whoever's fault it was, and nobody has ever died of it. */
+function raceTally(c: Competition): Tally {
+  const tally = fieldTally(c, raceTold(c)), { chance: odds, weeks } = CHARIOT_TUNING.hurt, worst = new Map<string, number>();
+  blowsIn(c).forEach(({ what, on }, i) => on.people.forEach(({ id }, seat) => {
+    const dice = branch(c.offer.seed, `over the side ${i} ${seat}`), hurt = chance(dice, odds[what] * legsHurt(find(c, id).legs)), long = dice.int(...weeks);
+    if (hurt && c.mine.includes(id)) worst.set(id, Math.max(worst.get(id) ?? 0, long));
+  }));
+  return { ...tally, hurts: [...worst].map(([knightId, w]) => ({ knightId, weeks: w })) };
+}
+
+/** What sharing a chariot came to. Winning makes up for anything that fell off on the way. */
+function sharedCart(c: Competition, won: boolean): Pick<CompetitionResult, 'shared'> {
+  const crashed = blowsIn(c).some(({ what, on }) => what === 'wrecked' && on.people.length > 1 && on.people.every((e) => c.mine.includes(e.id)));
+  return won || crashed ? { shared: { ids: c.mine, how: won ? 'won' : 'crashed' } } : {};
+}
+
 function pairTally(c: Competition): Tally {
   const record: Tally['record'] = {}, xp: Tally['xp'] = {}, hurts: Tally['hurts'] = [], jousting = sportIn(c) === 'joust';
   for (const id of c.mine) {
@@ -325,13 +342,13 @@ function waysIn(c: Competition): Record<string, Ways> {
 /** The prize-giving. The same competition always gives the same result, so the house can check `id` and apply it once. */
 export function settle(c: Competition): CompetitionResult {
   if (!isOver(c)) throw new Error('This competition is still going');
-  const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : rowOf(c).races ? raceTold(c) : sport.result(replay(c, null))!) : pairTally(c);
+  const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = rowOf(c).races ? raceTally(c) : sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : sport.result(replay(c, null))!) : pairTally(c);
   const finishes = places.filter((s) => c.mine.includes(s.id)).sort((a, b) => a.place - b.place)
     .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? 'Went home early' }));
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
-  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes };
+  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes, ...(rowOf(c).races ? sharedCart(c, finishes[0]?.place === 1) : {}) };
 }
 
 export interface Outlook {

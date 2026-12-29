@@ -1,6 +1,8 @@
 // src/knights/game/chariots.ts — your chariot in the house game: what it's made of today, what stands in the way, sending it off, and what
 // comes back. The rules are in src/knights/armoury/crew.ts, and the race itself is src/knights/chariots/.
 import { afterRace, buildOf, crewFor, fitsIn, harness, pullNotes, thingIn, whyNotCrew, type Bill, type Crew, type HorseNews, type HorseNote, type Wearing } from '../armoury';
+import type { Coat, Figure, HouseId } from '../../art/knights';
+import type { Drawn } from '../chariots/screen/rig';
 import type { Build, Cart, Orders } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
 import { COMPETITION_NUMBERS, textOf, type CompetitionId, type Offer } from '../tourney';
@@ -8,6 +10,12 @@ import { playable } from './competitions';
 import { tellHorses } from './horses';
 import { minded, mindings } from './minds';
 import type { Game } from './systems';
+
+/** One chariot to draw, with your own horses in their own coats. */
+export function drawnAs(game: Pick<Game, 'armoury' | 'house'>, house: HouseId, [driver, behind]: readonly [Figure, Figure], build: Build): Drawn {
+  const { emblem: badge, pattern } = driver.look, coat = (n: 0 | 1): Coat | undefined => thingIn(game.armoury, build.horses[n].id)?.horse?.coat;
+  return { house, badge, ...(pattern ? { pattern } : {}), driver, behind, build, ...(house === game.house.colours ? { coats: [coat(0), coat(1)] as const } : {}) };
+}
 
 type Sees = Pick<Game, 'armoury' | 'house'>;
 /** Whoever has the reins, and whoever is behind them, by id. */

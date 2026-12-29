@@ -4,7 +4,7 @@ import type { Temper } from '../../art/knights/people/face';
 import type { Entrant, Offer } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
-import { SETTLED, STRANGERS, TAUNTS, type Standing } from './content';
+import { CARTS, SETTLED, STRANGERS, TAUNTS, type Standing } from './content';
 import { asOf, feudOf, metHouse, recordOf, settlingPays } from './ledger';
 import { STYLES } from './styles';
 import { temperOf } from './temper';
@@ -39,10 +39,15 @@ function wins(won: number, met: number): string {
   return won === met ? 'You have won all of them.' : `You have won ${count(won)} of them.`;
 }
 
-function recordLine({ met, won, metNow, wonNow }: RivalRecord): string {
-  if (!met) return 'You have never met.';
+function recordLine({ met, won, metNow, wonNow, cart }: RivalRecord): string {
+  if (!met) return cart ? 'You have never jousted.' : 'You have never met.';
   if (metNow) return `${ORDINALS[metNow] ?? 'Yet another'} time this season. ${wins(wonNow, metNow)}`;
   return met === 1 ? `You met once, in another season. ${won ? 'You won.' : 'You lost.'}` : `First time this season, but you have met ${met === 2 ? 'twice' : `${count(met)} times`} before. ${wins(won, met)}`;
+}
+
+/** The last time either of you left a chariot because of the other, or nothing. */
+export function cartLine({ cart }: RivalRecord, season: number): string {
+  return cart ? CARTS[cart.what][cart.yours ? 'yours' : 'theirs'].split('{knight}').join(cart.knight).replace('{when}', cart.season === season ? `in week ${cart.week}` : cart.season === season - 1 ? 'last season' : `in season ${cart.season}`) : '';
 }
 
 /** What you have found out about how this rival's house rides, or null if that is nothing yet. */
@@ -59,5 +64,5 @@ export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entr
   const standing: Standing = r.won * 2 > r.met ? 'behind' : r.won * 2 < r.met ? 'ahead' : 'level';
   const lines = feud ? TAUNTS[feud][standing] : r.settled ? SETTLED : STRANGERS;
   const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(lines).replace(/{rival}/g, rival.name);
-  return { feud, record: recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
+  return { feud, record: r.cart ? `${recordLine(r)} ${cartLine(r, offer.season)}` : recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
 }

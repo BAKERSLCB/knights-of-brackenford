@@ -7,11 +7,11 @@ import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
 import { atHome, bonded, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
-import { MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
+import { involving, MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
 import { FAMILIES, FAMILY_IDS } from '../families';
 import { EARNED_NAMES } from '../people';
-import type { Competition, CompetitionResult, Offer } from '../tourney';
+import { blowsIn, isPassing, type Competition, type CompetitionResult, type Offer } from '../tourney';
 import { canEnter, finishedIn, onThisWeek, ratedFor, whyNot } from './competitions';
 import { joinRivals, rivalsOf } from './houses';
 import { heavy } from './legs';
@@ -75,6 +75,17 @@ export function rememberResult(before: Game, { offer, entrants, mine }: Pick<Com
     const what = place === 1 ? 'won' : 'lost';
     return { what, by: ours(game, knightId), to: ours(game), about: offer.competition, weight: main[what] };
   })) : game;
+}
+
+/** Everybody who went over the side of a chariot because of somebody else, if either of them was yours. Both crews remember it. `finish` calls this too. */
+export function rememberCrashes(game: Game, c: Competition): Game {
+  return putOnRecord(game, blowsIn(c).flatMap(({ what, on, by }): Omit<Fact, 'turn'>[] => (by && by.house !== on.house && [on.people[0]!, by.who].some((e) => c.mine.includes(e.id)) && ![on.people[0]!, by.who].some(isPassing)
+    ? [{ what, by: { house: by.house, people: [by.who.id] }, to: { house: on.house, people: on.people.map((e) => e.id) }, about: c.offer.competition, weight: WEIGHTS[what] }] : [])));
+}
+/** The last time this knight went over the side because of somebody, in words, or null. */
+export function crashOf(game: Game, id: string): string | null {
+  const f = involving(game.memory, { person: id }).filter((x) => (x.what === 'thrown' || x.what === 'wrecked') && x.to.people.includes(id)).pop();
+  return f ? tell(game.memory, f, usIn(game), id) : null;
 }
 
 /** The house before these knights set off, because who has a place in the Grand Tourney depends on who was there to take it. */

@@ -61,6 +61,9 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   landLost: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
   newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
+  // From a chariot. Both crews remember it, whichever was yours.
+  thrown: ({ by, to }) => `${by} knocked ${to} out of a moving cart.`,
+  wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;

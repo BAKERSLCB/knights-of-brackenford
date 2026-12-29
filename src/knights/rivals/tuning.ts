@@ -2,6 +2,8 @@
 export const RIVALS_TUNING = {
   /** Bad blood from each joust. Being beaten stings more than winning, and landing in the mud stings most. */
   heat: { won: 1, lost: 2, fell: 1 },
+  /** And from a chariot race, whoever did it to whom. One is never enough to start a feud with a stranger. Two are. */
+  cart: { thrown: 2, wrecked: 3 },
   /** The heat that each feud level starts at. Lower makes feuds quicker to start. */
   levels: [0, 4, 9, 15] as const,
   /** Heat never goes above this, so even an old feud can cool down. */
