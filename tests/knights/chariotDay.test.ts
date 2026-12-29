@@ -68,7 +68,8 @@ describe('entering the chariots', () => {
     expect(finishedIn(done.game, offer.id)!.finishes.length).toBeGreaterThan(0); expect(done.game.competitions.running).toBeNull(); expect(isOut(done.game, racing.crew.cart)).toBe(false);
     const { bill } = done; expect(bill).toBeDefined();
     for (const id of ids) expect(legsIn(done.game, id)).not.toBe('fresh');
-    expect(done.game.armoury.things.find((t) => t.id === racing.crew.cart)).toBeDefined(); expect(saved(done.game)).toEqual(done.game);
+    // A Plain cart that is wrecked is only firewood, and the bill has to say so.
+    expect(done.game.armoury.things.some((t) => t.id === racing.crew.cart)).toBe(!bill!.some((b) => b.what === 'cart' && b.lost)); expect(saved(done.game)).toEqual(done.game);
   });
   it('can be left to them, and a house that never saw a race still opens', () => {
     const { g, offer, ids, racing } = ready(); let left = must(enterCompetition(g, offer.id, ids, undefined, racing));
