@@ -101,6 +101,31 @@ the grass.** Whoever has the most after the Grand Tourney wears a gold plume all
 - Counting: `src/knights/stages/plume.ts`. In the game: `src/knights/game/plume.ts`, where `hasPlume(game, id)` says who wears it.
   The feather: `src/art/knights/plume.ts`. Numbers: `STAGES.plume`. Tests: `plume.test.ts`. A save from before it starts counting from its next joust.
 
+## Grudges that travel
+
+Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.
+
+- **Badly** is on the grass in the first pass, or beaten by five points or more. Only a joust at a stage counts.
+- **At the next stage** the two of them end up in the same event: the rival's house enters them in whatever your knight enters, even if
+  somebody else would be better. The page says so before anybody packs, on the card, on each knight's button and on the Rivals page.
+- **Whoever is sore** is 3 better at everything against the other, and 3 worse against everybody else. Archery and the odd contests have
+  everybody in at once, so it makes no difference there.
+- **Whoever finishes ahead settles it,** in a joust, a fight between their houses, or by a better place. The feud is over either way, and
+  it pays you what [a settled feud](competitions.md#rivals-who-remember-you) pays (4 renown at least) if you won. The Crier says so.
+- **If they never meet,** it is carried to one more stage and then forgotten, and the week's news says which. Staying at home uses a stage up.
+- **Your own knight asks once.** Fit and left out of everything at that stage, they [mind a little](loyalty.md).
+- **One at a time for each house, and three begin in a season.** Nobody forgets over the winter. If either of them leaves, it goes too.
+- Rules: `src/knights/rivals/grudges.ts`, with the list in the ledger (`grudges`). In the game: `src/knights/game/grudges.ts`. Who turns up:
+  `sends` in `stage.ts`, and `facing` there does the 3. Numbers: `grudge` in `src/knights/rivals/tuning.ts` and `TOUR.spite`. Tests: `grudges.test.ts`.
+- **A new event at a stage** works by itself if it has bouts, ties or places. Something new that counts as badly goes in `badly()`.
+
+| 96 houses, by season | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Feuds going, before | 1.4 | 2.9 | 3.9 | 4.6 | 4.7 | 4.8 | 4.9 | 4.9 | 4.8 | 4.9 |
+| Feuds going, with grudges | 1.1 | 2.5 | 3.2 | 3.5 | 3.9 | 3.9 | 3.9 | 4.0 | 3.9 | 3.7 |
+
+About two and a half begin in a season, and nearly two in five of them are settled.
+
 ## Going, or not
 
 | Choice | What it means |
@@ -152,7 +177,7 @@ It wins no titles in the first two seasons and about one in fifteen in the next 
 
 These come in [the later steps](tour-steps/README.md), and are off the calendar until then:
 
-- **A Matter of Honour.** Feuds still grow, but nothing settles one for now.
+- **A Matter of Honour.** [A grudge](#grudges-that-travel) is what settles a feud now.
 - **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
 - **Losing your stage.** Invitations need [a showground](hosting.md#the-showground), but a stage nobody planned is still held at your place without one.

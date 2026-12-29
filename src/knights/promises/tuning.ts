@@ -32,6 +32,5 @@ export const KINDS: Readonly<Record<PromiseId, Kind>> = {
   place: { ready: true, runs: 'season' },
   stay: { ready: true, runs: 'contract' },
   captain: { ready: true, runs: 'next', for: 'captaincy' },
-  // This one waits for pages (#148).
-  pupil: { ready: false, runs: 'next', for: 'pupil' },
+  pupil: { ready: true, runs: 'next', for: 'pupil' },
 };

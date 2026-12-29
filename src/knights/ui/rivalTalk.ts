@@ -3,7 +3,7 @@
 import { inTemper } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { nextJoust, riderIn, talkBefore, type Game } from '../game';
-import { recordOf } from '../rivals';
+import { GRUDGE_WORDS, recordOf } from '../rivals';
 import { isStranger } from '../tourney';
 import { face } from './faces';
 import { change } from './parts';
@@ -16,5 +16,5 @@ export function talkCard(game: Game): HTMLElement | null {
   if (!isStranger(them) && !recordOf(game.rivals, them.id).met) return null;
   return el('section', { class: 'kn-card kn-paper kh-who kh-talk' }, face(talk.temper ? inTemper(them, talk.temper) : them, them.house, 72),
     el('div', {}, el('h2', { text: talk.taunt }), el('p', { text: talk.record }), ...(talk.riding ? [el('p', { class: 'kn-soft', text: talk.riding.text })] : []),
-      ...(talk.renown ? [el('p', {}, el('span', { text: 'Win, and that is the end of it: ' }), change(talk.renown, 'renown'))] : [])));
+      ...(talk.renown ? [el('p', {}, el('span', { text: talk.last ? `${GRUDGE_WORDS.talk} ` : 'Win, and that is the end of it: ' }), change(talk.renown, 'renown'))] : [])));
 }

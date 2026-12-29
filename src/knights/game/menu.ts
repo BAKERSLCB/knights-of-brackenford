@@ -30,7 +30,7 @@ export const MENU: readonly Group[] = [
     { screen: 'stage', opens: OPENS.knights }, { screen: 'calendar', opens: OPENS.calendar }, { screen: 'quests', opens: OPENS.quests }, { screen: 'rivals', none: 'None met yet' },
   ] },
   { id: 'knights', label: 'Knights', steps: ['contract'], places: [
-    { screen: 'knights', opens: OPENS.knights }, { screen: 'armoury', opens: ARMOURY_TUNING.opens }, { screen: 'hiring', opens: OPENS.hiring }, { screen: 'infirmary', none: 'Nobody hurt' }, { screen: 'names', none: 'None yet' },
+    { screen: 'knights', opens: OPENS.knights }, { screen: 'pages', opens: OPENS.pages }, { screen: 'armoury', opens: ARMOURY_TUNING.opens }, { screen: 'hiring', opens: OPENS.hiring }, { screen: 'infirmary', none: 'Nobody hurt' }, { screen: 'names', none: 'None yet' },
   ] },
   { id: 'keep', label: 'Keep', steps: ['grounds', 'claims', 'raid', 'uprising'], places: [
     // A quest can bring a lodger home sooner. The first to come by themselves does it as week `first` ends.
