@@ -1,20 +1,21 @@
 // src/knights/ui/chariots.ts — a day of chariots on a page: what each one looks like, the heats and the final so far, and changing what
 // your crew are told before the next race. Choosing the crew is crew.ts, and the race itself is src/knights/chariots/screen/.
-import { HOUSES, type HouseId } from '../../art/knights';
+import type { HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { KIND_TEXT, thingIn } from '../armoury';
 import { ORDERS_GIVEN, ORDERS_TEXT, WEAPON_TEXT, type Build, type Ground, type Orders } from '../chariots';
 import { chariotStill, type Rig } from '../chariots/screen';
 import { riderIn, type Game, type Rider } from '../game';
-import { NEIGHBOURS } from '../neighbours';
+import { lordAt } from '../neighbours';
 import { crewIn, nextRace, type Competition, type RaceDone } from '../tourney';
 import { dressed, face } from './faces';
+import { houseNamed } from './houseNames';
 import { mark } from './marks';
 
 /** "Lady Strake", or the house if nobody has the name. */
-export const lordOf = (game: Game, house: HouseId): string => { const n = game.neighbours.neighbours.find((o) => o.house === house); return n ? NEIGHBOURS[n.who].name : HOUSES[house].name; };
+export const lordOf = (game: Game, house: HouseId): string => lordAt(game, house)?.name ?? houseNamed(house);
 /** The same, short enough for a chip. */
-const shortly = (game: Game, house: HouseId): string => { const name = lordOf(game, house); return name === HOUSES[house].name ? name : name.split(' ').pop()!; };
+const shortly = (game: Game, house: HouseId): string => { const lord = lordAt(game, house); return lord ? lord.name.split(' ').pop()! : houseNamed(house); };
 
 /** One chariot to draw, with your own horses in their own coats. */
 export function rigOf(game: Game, house: HouseId, [driver, behind]: readonly [Rider, Rider], build: Build): Rig {

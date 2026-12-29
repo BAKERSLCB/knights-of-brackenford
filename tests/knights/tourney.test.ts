@@ -290,7 +290,7 @@ describe('the prize-giving', () => {
 
 describe('the words', () => {
   it('has a title and a pitch for every competition', () => {
-    expect(new Set(Object.values(COMPETITIONS).map((c) => c.title)).size).toBe(ANYWHERE_IDS.length);
+    expect(new Set(Object.values(COMPETITIONS).map((c) => c.title)).size).toBe(Object.keys(COMPETITIONS).length);
     for (const { title, pitch } of Object.values(COMPETITIONS)) { expect(title.length).toBeLessThanOrEqual(28); expect(pitch.length).toBeGreaterThan(30); expect(pitch.length).toBeLessThanOrEqual(110); }
   });
 });

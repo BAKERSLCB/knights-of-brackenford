@@ -1,11 +1,12 @@
 // Somebody to see to the armoury for the bots in gameBots.ts. They buy, mend, upgrade and choose through the same calls the Armoury page and
 // the entry desk make, so they meet the same prices, workshops, racks and horse dealer that you do. What it comes to: docs/knights/balance.md.
+import type { Orders } from '../../src/knights/chariots';
 import { bestAgainst, horseLegs, kitOf, OLD_SET, ready, upgradeOf, usualKit, type Choices, type FOR_SALE, type Wearing } from '../../src/knights/armoury';
 import * as G from '../../src/knights/game';
 import type { Game } from '../../src/knights/game';
 import { mindsGiving } from '../../src/knights/game/minds';
 import { turnOf, wageBill } from '../../src/knights/house';
-import type { GroundId } from '../../src/knights/tourney';
+import type { GroundId, Offer } from '../../src/knights/tourney';
 import { GEAR, SLOTS, type Kit, type Slot } from '../../src/match/joust';
 
 type Worn = Exclude<Slot, 'lance'>;
@@ -13,6 +14,8 @@ const WORN = SLOTS.filter((s): s is Worn => s !== 'lance');
 /** What a house works towards, in order: one of every kind, and then a second of whatever is out most weeks, so that a cup and a tourney can both be dressed for. */
 const WANTS: readonly [Worn, string][] = [['horse', 'heavy'], ['horse', 'fast'], ['shield', 'curved'], ['armour', 'mail'], ['saddle', 'high'], ['shield', 'small'], ['armour', 'plate'], ['saddle', 'straps'], ['horse', 'steady'], ['shield', 'tower'], ['armour', 'light'], ['saddle', 'low'],
   ['horse', 'heavy'], ['horse', 'fast'], ['armour', 'plate'], ['shield', 'tower'], ['saddle', 'high'], ['shield', 'curved']];
+
+const RACES = [['cart', 'racer'], ['weapon', 'pole'], ['part', 'ram']] as const;
 
 export interface Shopper {
   /** Weeks of wages always kept back. */
@@ -40,11 +43,23 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
     if (spare() < 0) game = was;
     break;
   }
+  // A cart by the second season, when there is somewhere to race it, then something for whoever stands behind, then something to bolt on.
+  if (G.racesOn() && game.house.season > 1) for (const [slot, kind] of RACES) {
+    if (game.armoury.things.some((t) => t.slot === slot)) continue;
+    const next = G.buyThing(game, slot, kind), was = game;
+    if (next.ok) { game = next.game; if (spare() < 0) game = was; }
+    break;
+  }
   const jobs = [...game.armoury.things.map((t) => ({ id: t.id, up: upgradeOf(t) })), { id: 'lances', up: upgradeOf('lances', game.armoury.lances) }].filter((j) => j.up).sort((x, y) => x.up!.step - y.up!.step || x.up!.crowns - y.up!.crowns);
   for (const { id, up } of jobs) if (spare() >= up!.crowns) did(G.improveThing(game, id));
   return game;
 }
 
+/** What a crew takes and is told: the usual, and whichever orders look best against these rivals. */
+export function harnessed(game: Game, offer: Offer, ids: readonly string[]): G.Racing | null {
+  const crew = G.usualCrew(game);
+  return crew && (['inside', 'hunt', 'save'] as Orders[]).map((orders) => ({ racing: { crew, orders }, points: G.chances(game, offer, ids, 12, undefined, { crew, orders })?.points ?? 0 })).sort((a, b) => b.points - a.points)[0]!.racing;
+}
 /**
  * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes, on this ground.
  * The first rider chooses first, and whatever somebody found is shared out. Nobody is given a horse if somebody else would mind. Tired horses stay at home, unless they are `bold`.

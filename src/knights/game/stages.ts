@@ -1,6 +1,5 @@
 // src/knights/game/stages.ts — a stage of the tour in the house game: setting off, sitting an event out, and the points. An event you enter
 // is a competition like any other (competitions.ts), and comes back through `eventOver`. The rules are in src/knights/stages/.
-import { HOUSES } from '../../art/knights';
 import { ordinal } from '../../utils/ordinal';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
 import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
@@ -13,6 +12,7 @@ import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, t
 import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
@@ -21,7 +21,7 @@ const no = (message: string): Done => ({ ok: false, message });
 const toDo = (game: Game): boolean => stageNow(game) !== null && (!game.stages.trip || onTheRoad(game) || game.competitions.running !== null || nextUp(game) !== null);
 
 /** What a stage is called. */
-export const placeName = (game: Pick<Game, 'house'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(HOUSES[host].name));
+export const placeName = (game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(houseName(game, host)));
 
 /** Why you can't go like this, or null. */
 export function whyNotGo(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): string | null {
@@ -83,7 +83,7 @@ export function eventOver(game: Game, c: Competition): Game {
 function settleUp(game: Game, id: string): Game {
   const { stages, house: { colours } } = game, result = stages.results.find((r) => r.id === id)!, { trip } = stages, table = tableAt(game, result), at = table.findIndex((r) => r.house === colours), { points } = table[at]!;
   const place = placeName(game, result), best = table[0]!.house, there = trip?.stage === id && trip.how !== 'home';
-  let h = note(game.house, { what: 'news', text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, HOUSES[best].name, ordinal(at + 1), points) : SAY.missed(place, HOUSES[best].name) });
+  let h = note(game.house, { what: 'news', text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, houseName(game, best), ordinal(at + 1), points) : SAY.missed(place, houseName(game, best)) });
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
@@ -93,7 +93,7 @@ function settleUp(game: Game, id: string): Game {
 
 function endOfSeason(game: Game): Game {
   const { stages, house } = game, table = seasonTable(game), mine = table.find((r) => r.house === house.colours)!, prize = T.season[mine.place - 1], top = table[0]!;
-  const h = note(house, { what: 'news', text: mine.place === 1 ? SAY.champion(mine.points) : SAY.season(HOUSES[top.house].name, top.points, ordinal(mine.place)) });
+  const h = note(house, { what: 'news', text: mine.place === 1 ? SAY.champion(mine.points) : SAY.season(houseName(game, top.house), top.points, ordinal(mine.place)) });
   return { ...game, house: prize && mine.points ? change(h, prize, SAY.prize) : h, stages: { ...stages, past: [...stages.past, { season: house.season, table: table.map((r) => ({ house: r.house, points: r.points })) }].slice(-T.keeps) } };
 }
 

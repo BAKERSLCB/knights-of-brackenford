@@ -2,7 +2,7 @@
 // The rules are src/knights/game/claims.ts. Either joust goes through the ordinary entry page and comes back here. `about` is a rival
 // house's id, to open with it picked.
 import type { HouseId } from '../../../art/knights';
-import { HOUSES, isHouseId } from '../../../art/knights/palette';
+import { isHouseId } from '../../../art/knights/palette';
 import { el } from '../../../ui/dom';
 import { CLAIM_WORDS as W, CLAIMS } from '../../claims';
 import { FAMILY_WORDS } from '../../families';
@@ -11,6 +11,7 @@ import { turnOf } from '../../house';
 import { crowns, dressed } from '../faces';
 import { mark } from '../marks';
 import { button, screen, toned } from '../parts';
+import { houseNamed } from '../houseNames';
 
 export const CLAIMS_CSS = `
 .kh .kh-claims { display: grid; gap: 14px; }
@@ -25,12 +26,12 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
 
   /** What they have claimed, or how it ended. */
   function theirs(game: Game): HTMLElement[] {
-    const { theirs: last } = game.claims, a = againstYou(game), over = last && howItEnded(last);
+    const { theirs: last } = game.claims, a = againstYou(game), over = last && howItEnded(game, last);
     if (!a) return over ? [el('section', { class: 'kn-card' }, el('h2', { text: W.against }), toned(last.ended === 'kept' || last.ended === 'lapsed' ? 'good' : last.ended === 'paid' ? 'mixed' : 'bad', over))] : [];
-    const weeks = a.rides - turnOf(game.house), name = HOUSES[a.house].name, plot = FAMILY_WORDS.on(a.plot);
+    const weeks = a.rides - turnOf(game.house), name = houseNamed(a.house), plot = FAMILY_WORDS.on(a.plot);
     const pay = button(W.court.pay, () => act(payOff(desk.game())), { note: `${CLAIMS.payOff} crowns. ${W.court.payMore}.` }), give = button(W.court.give, () => act(giveUp(desk.game())), { note: `${W.court.giveMore(plot)}.`, kind: 'careful' });
     if (game.house.crowns < CLAIMS.payOff) pay.block(`${CLAIMS.payOff} crowns, and you have ${game.house.crowns}`);
-    return [dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: W.against }), el('p', { text: theirClaim(a) }), toned('bad', weeks > 0 ? W.waits(weeks) : W.last(plot, name)), el('div', { class: 'kh-row' }, pay.node, give.node)), a.house)];
+    return [dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: W.against }), el('p', { text: theirClaim(game, a) }), toned('bad', weeks > 0 ? W.waits(weeks) : W.last(plot, name)), el('div', { class: 'kh-row' }, pay.node, give.node)), a.house)];
   }
 
   function row(c: Chance): HTMLElement {
@@ -40,7 +41,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   }
 
   function yours(game: Game): HTMLElement {
-    const { mine } = game.claims, { season } = game.house, done = mine?.season === season ? mine : null, said = done && (done.won ? W.mine.won(HOUSES[done.house].name, FAMILY_WORDS.on(done.plot)) : W.mine.lost(HOUSES[done.house].name));
+    const { mine } = game.claims, { season } = game.house, done = mine?.season === season ? mine : null, said = done && (done.won ? W.mine.won(houseNamed(done.house), FAMILY_WORDS.on(done.plot)) : W.mine.lost(houseNamed(done.house)));
     const all = [...claimable(game)].sort((a, b) => Number(a.shut) - Number(b.shut)), open_ = game.house.week === CLAIMS.week && !done;
     return el('section', { class: 'kn-card' }, el('h2', { text: W.yours }), el('p', { text: W.yoursPitch(CLAIMS.cost) }), el('p', { class: 'kn-soft', text: W.after }), ...(done && said ? [toned(done.won ? 'good' : 'bad', said)] : []),
       ...(open_ ? [el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': W.yours } }, ...all.map(row))] : done ? [] : [el('p', { text: `${W.no.week}.` })]));
