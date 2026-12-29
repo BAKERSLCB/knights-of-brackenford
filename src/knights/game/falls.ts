@@ -87,7 +87,7 @@ export function topple(start: Game, house: HouseId): Game {
   game = { ...game, house: note(game.house, { what: 'fell', text: W.fell.line(was, lordOf(old.who).name, houseName(game, house), lordOf(heir).name) }) };
 
   let gained = 0;
-  if (pushed) while (gained < T.gains && plotsOf(game.house.land, 'you').length < LAND.start.length + LAND.order.length) { const next = landFrom(game, house, 'fall'); if (!next) break; game = next; gained++; }
+  if (pushed && !game.house.turnedOut) while (gained < T.gains && plotsOf(game.house.land, 'you').length < LAND.start.length + LAND.order.length) { const next = landFrom(game, house, 'fall'); if (!next) break; game = next; gained++; }
   if (gained) game = news(game, W.fell.pushed(gained));
   game = { ...game, house: topUpLand(game.house, house, T.plots) };
 

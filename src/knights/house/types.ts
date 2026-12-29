@@ -73,7 +73,7 @@ export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court'; id: 
 
 /** One thing that happened this week, and why. Lines that move crowns or renown say by how much, and add up to the change. */
 export interface Line {
-  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'fell' | 'feud';
+  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'scandal' | 'fell' | 'feud';
   text: string;
   crowns?: number;
   renown?: number;
@@ -111,6 +111,8 @@ export interface HouseState {
   busy: Readonly<Record<string, Errand & { freeFrom: number }>>;
   /** Wages not paid yet. While there are any, nobody trains and nobody new will join. */
   owed: number;
+  /** Another house has your keep and your land, and you are in a barn. See src/knights/seat/. */
+  turnedOut?: true;
   /** Experience each knight has had from the village's yards this week. It comes out of their week's training, so nobody is trained twice. */
   taught?: Readonly<Record<string, number>>;
   /** Who holds the land round the village. Only `movePlot` changes it. */
@@ -146,6 +148,8 @@ export interface CompetitionResult {
   /** Which competition it was and where your knights came, for the names they earn. */
   competition?: CompetitionId;
   finishes?: readonly { knightId: string; place: number }[];
+  /** Two who shared a chariot, and what came of it. */
+  shared?: { ids: readonly string[]; how: 'won' | 'crashed' };
 }
 
 /** A change to the house, or a plain reason why not. */

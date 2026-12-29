@@ -2,7 +2,7 @@
 // In a week at home: where the tour goes next, and who trains hard.
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, setOffWith, sitOut, stablingFor, stageNow, tableAt, tentsBy, tourOf, whyNotDrill, whyNotGo, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, cupOffer, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, setOffWith, sitOut, stablingFor, stageNow, tableAt, tentsBy, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
 import { FAMILY_WORDS } from '../../families';
 import { atHome, knightIn, turnOf, whereabouts } from '../../house';
@@ -12,6 +12,7 @@ import { CARGO, ONWARD_WORDS as ONWARD, packFor, STAGE_WORDS as SAY, STAGES, typ
 import { RAID_WORDS } from '../../trouble';
 import { plumePostcard } from '../../postcard';
 import { numbersOf, textOf, type CargoId, type Stop } from '../../tourney';
+import { cupCard } from '../cup';
 import { crowns, face } from '../faces';
 import { grudgeCards, grudgeNote } from '../grudges';
 import { mark } from '../marks';
@@ -48,7 +49,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     desk.set(done.game); desk.saveNow(); desk.go(onTheRoad(done.game) ? 'road' : 'camp');
   };
   function setting(game: Game, stop: Stop, was?: How, had?: readonly CargoId[]): void {
-    const yours = stop.host === game.house.colours, kits = new Set(stop.events.filter((o) => !o.stage!.secret).flatMap((o) => kitFor(o) ?? []));
+    const yours = stop.host === game.house.colours, known = stop.events.filter((o) => !o.stage!.secret), noCart = known.some((o) => numbersOf(o).races) ? whyNoChariot(game) : null, kits = new Set(known.flatMap((o) => (noCart && numbersOf(o).races ? [] : kitFor(o) ?? [])));
     let how: WayThere = yours ? 'host' : was ?? 'wagon', cargo: readonly CargoId[] = had?.length ? had : packFor(kits);
     const about = el('p', { class: 'kn-soft' }), wagon = packer(cargo, kits, (now) => { cargo = now; draw(); }), go = button(yours ? SAY.page.open : SAY.page.go, () => { if (how === 'wagon' || how === 'alone') whoGoes(game, stop, how, cargo, () => setting(desk.game(), stop, how as How, cargo)); else leave(how, cargo); }, { kind: 'main' });
     const ways = picker<How>(SAY.page.how, HOW.map((id) => ({ id, label: SAY.ways[id].label })), (id) => { how = id; draw(); });
@@ -61,7 +62,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
       body: [...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
+        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
@@ -96,7 +97,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: only ? people.titleOne : people.title, back: { name: 'Back', go: again }, status: [el('span', { text: ROAD.far[howFar(game, stop)] }), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${ROAD.legs[howFar(game, stop)]}` }), ...(concern || raid ? [el('style', { text: TROUBLE_CSS }), watch] : [])),
+        el('div', { class: 'kh-knight' }, el('p', { text: only ? people.pitchOne : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${!only && cupOffer(game) ? `${SAY.cup.needs} ` : ''}${ROAD.legs[howFar(game, stop)]}` }), ...(concern || raid ? [el('style', { text: TROUBLE_CSS }), watch] : [])),
         el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': people.title } }, ...cards.map((c) => c.card)))],
       left: [count], right: [go.node],
     }));
@@ -113,14 +114,14 @@ export function open(desk: Desk<Game>): OpenScreen {
   function during(game: Game, stop: Stop): void {
     const next = nextUp(game)!, can = canEnter(game, next), { running } = game.competitions, title = textOf(next).title;
     const enter = running ? button('Carry on', () => desk.go('contest'), { kind: 'main' }) : button(SAY.page.who, () => desk.go('entry', next.id), { kind: 'main', note: title });
-    if (!running && !can) enter.block('Nobody can enter this one');
+    if (!running && !can) enter.block((numbersOf(next).races && whyNoChariot(game)) || 'Nobody can enter this one');
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
     // Whoever left something at home has locals standing in for it.
     const kit = kitFor(next), left = kit && kit !== 'joust' ? camps(game).filter((c) => !c.yours && !c.host && stop.host && !c.cargo.includes(kit)).map((c) => houseNamed(c.house)) : [];
     const dark = nightNews(game), scout = game.stages.trip?.week?.scout, seen = scoutText(game), notes = [seen ? `${ONWARD.doing.saw(knightIn(game.house, scout?.who ?? '')?.name ?? 'Somebody')}: ${seen}` : '', hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(lordAt(game, lady)!.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
-      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+      body: [...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
         el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game))), ...grudgeCards(game, stop.id)],
       left: running ? [] : [...(couldCome(game).length ? [button(ONWARD.more.ask, () => whoComesToo(desk, stop, (page) => node.replaceChildren(page), (next) => (next ? save(next) : show()))).node] : []), ...(open ? [button(CAMP.door, () => desk.go('camp')).node] : []), button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));

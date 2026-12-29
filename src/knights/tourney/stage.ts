@@ -5,6 +5,7 @@
 // Who is at a stage comes from the houses themselves and not from a queue of riders, so this has a field of its
 // own. What a stage does to your week (the wagon, who has ridden already) is in src/knights/stages/.
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
+import { anyBuild, asBehind, asDriver, turnout, type Build } from '../chariots';
 import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
 import type { CompetitionId } from './content';
@@ -37,6 +38,16 @@ function sends(offer: Offer, { house, riders }: RivalHouse, places: number, your
   return going;
 }
 
+/** Their best pair for a chariot, whoever holds the reins first. The best jouster stays out of it here as well, and whoever is looking for one of your crew is in it. */
+export function crewOf(offer: Offer, { house, style, riders, chariot }: RivalHouse, yours: HouseId, from = 0, there: readonly Entrant[] = []): Entrant[] {
+  const able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand).map((r) => ({ r, e: turnsUp(r) })), dice = branch(offer.seed, `sends ${house}`);
+  const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), looking = able.find(({ r }) => r.seeks !== undefined && there.some((e) => e.id === r.seeks))?.e, free = able.filter((x) => x !== best || x.e === looking).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.reins, stands: asBehind(x.e) + dice.next() * T.reins }));
+  const pairs = free.flatMap((a) => free.flatMap((b) => (a === b || (looking && a.e !== looking && b.e !== looking) ? [] : [{ crew: [a.e, b.e], good: a.drives + b.stands }]))).sort((a, b) => b.good - a.good);
+  const crew = [...(pairs[0]?.crew ?? free.map((x) => x.e))]; while (crew.length < 2) crew.push(wanderer(offer, from + crew.length, yours, house, T.lent));
+  return inChariot(crew, chariot ?? turnout(offer.seed, style));
+}
+/** The first of the two has the reins, and so the chariot. */
+const inChariot = ([driver, behind]: readonly Entrant[], build: Build): Entrant[] => [{ ...driver!, chariot: { build } }, behind!];
 /** In the order of the draw. */
 function everybody(offer: Offer, ours: readonly Entrant[], theirs: readonly Entrant[][], entered: boolean, teams: boolean): Entrant[] {
   if (teams) return [...ours, ...branch(offer.seed, 'draw').shuffle(theirs).flat()];
@@ -56,12 +67,26 @@ const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit
 
 /** Everybody at one event of a stage, in the order of the draw. Some locals make up the numbers for you if you stay out, and for any house without the kit, in colours nobody else has. */
 export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
-  const { riders, teams } = numbersOf(offer), each = teams ? riders / (rivals.length + 1) : 1;
+  const { riders, teams, races } = numbersOf(offer), each = teams || races ? riders / (rivals.length + 1) : 1;
   const ours = [...yours], spare = HOUSE_IDS.filter((h) => h !== house && !rivals.some((r) => r.house === h)), colours = yours.length ? house : spare[0]!;
   while (ours.length < each) ours.push(wanderer(offer, ours.length, house, colours, yours.length ? T.lent : T.local));
+  const locals = (crew: Entrant[]): Entrant[] => (races ? inChariot(crew, anyBuild(branch(offer.seed, `local chariot${crew === ours ? '' : ` ${crew[0]!.id}`}`))) : crew);
+  if (races && !ours[0]!.chariot) ours.splice(0, 2, ...locals(ours));
   const absent = rivals.filter((h) => !equipped(offer, h));
-  const theirs = rivals.map((h, i) => { const at = absent.indexOf(h); return at < 0 ? sends(offer, h, each, house, (i + 1) * each, yours) : Array.from({ length: each }, (_, n) => wanderer(offer, (i + 1) * each + n, house, spare[at + 1]!, T.local)); });
-  return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true));
+  const theirs = rivals.map((h, i) => {
+    const at = absent.indexOf(h), from = (i + 1) * each;
+    if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
+    return races ? crewOf(offer, h, house, from, yours) : sends(offer, h, each, house, from, yours);
+  });
+  return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
+}
+
+/** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
+export function cupDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
+  const { riders } = numbersOf(offer), sent = rivals.flatMap((h) => h.riders.filter((r) => r.age < T.cup.under && !r.today && r.legs !== 'spent').sort((a, b) => a.age - b.age || (a.id < b.id ? -1 : 1)).slice(0, 1));
+  const theirs = branch(offer.seed, 'cup').shuffle(sent).slice(0, riders - yours.length).map(turnsUp);
+  while (theirs.length < riders - yours.length) theirs.push(wanderer(offer, theirs.length, house));
+  return drawFor(offer, yours, theirs);
 }
 
 /** Three wins take it, and one defeat ends it. */
@@ -83,12 +108,14 @@ export function housePoints(c: Pick<Competition, 'offer' | 'entrants'>, places: 
 type Pick_ = CompetitionId | 'odd' | 'secret';
 const ODD: readonly CompetitionId[] = ['pies', 'dragons', 'poetry', 'hats'];
 const LIKES: Readonly<Record<StyleId, readonly Pick_[] | 'last'>> = {
-  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'melee'], noon: ['popinjay', 'melee'], bills: ['popinjay', 'castle'], moon: ['odd', 'secret'], blunt: ['melee', 'castle'],
+  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'melee'], noon: ['popinjay', 'melee'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'melee'],
 };
+/** Nobody's first season has chariots in it, so these two hold something else until the next one. */
+const LIKES_FIRST: Readonly<Partial<Record<StyleId, readonly Pick_[]>>> = { bills: ['popinjay', 'castle'], blunt: ['melee', 'castle'] };
 /** What you hold if you never choose, and what a copycat copies before there is anything to copy. */
 export const USUAL: readonly CompetitionId[] = ['popinjay', 'melee'];
 /** What can be held besides the joust. */
-export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD];
+export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD, 'chariots'];
 
 export interface Tour {
   yours: HouseId;
@@ -97,6 +124,10 @@ export interface Tour {
   copied?: readonly CompetitionId[];
   /** What it was held on. */
   copiedGround?: GroundId;
+  /** The week you chose for yours. Otherwise it is drawn. */
+  week?: number;
+  /** Whoever has your stage this season, if you have lost it. */
+  stead?: HouseId;
 }
 
 /** One stage as offers, in the order they are held. `place` is what the host's own place is like: firm, and nothing odd, unless it says. */
@@ -108,11 +139,13 @@ export function stageOffers(seed: number, season: number, week: number, host: Ho
   }));
 }
 
+/** The weeks your own stage could be. */
+export const yourWeeks: readonly number[] = T.weeks.slice(T.yoursAfter);
 /** A whole season, all known on its first day but Lord Oddwick's secret. The hosts come in a new order every year. */
-export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround }: Tour): Offer[] {
+export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround, week: chosen, stead }: Tour): Offer[] {
   const dice = branch(seed, `tour ${season}`), styleOf = new Map(rivals.map((r) => [r.house, r.style]));
   const liked = (host: HouseId): { events: CompetitionId[]; secret: number } => {
-    const style = styleOf.get(host), own = branch(seed, `events ${season} ${host}`), like = style ? LIKES[style] : USUAL, picks = like === 'last' ? copied : like, deck = own.shuffle(ODD);
+    const style = styleOf.get(host), own = branch(seed, `events ${season} ${host}`), like = style ? (season === 1 && LIKES_FIRST[style]) || LIKES[style] : USUAL, picks = like === 'last' ? copied : like, deck = own.shuffle(ODD);
     return { events: picks.map((p) => (p === 'odd' || p === 'secret' ? deck.pop()! : p)), secret: picks.indexOf('secret') };
   };
   const place = (host: HouseId): HostPlace => { const style = styleOf.get(host); return style ? placeOf(style, { seed, season, host }, copiedGround) : {}; };
@@ -126,8 +159,8 @@ export function tourCalendar(seed: number, season: number, { yours, rivals, copi
     }
     return [...out, ...stageOffers(seed, 1, grand, null, T.grandEvents)];
   }
-  const hosts = dice.shuffle(rivals.map((r) => r.house)), at = dice.int(T.yoursAfter, hosts.length);
-  const order = [...hosts.slice(0, at), yours, ...hosts.slice(at)];
+  const hosts = dice.shuffle(rivals.map((r) => r.house)), drawn = dice.int(T.yoursAfter, hosts.length), at = chosen !== undefined && yourWeeks.includes(chosen) ? T.weeks.indexOf(chosen) : drawn;
+  const order = [...hosts.slice(0, at), stead ?? yours, ...hosts.slice(at)];
   const stages = T.weeks.flatMap((week, i) => { const { events, secret } = liked(order[i]!); return stageOffers(seed, season, week, order[i]!, [...events, 'lists'], secret, place(order[i]!)); });
   return withTwists([...stages, ...stageOffers(seed, season, T.grand, null, T.grandEvents)], seed, season);
 }

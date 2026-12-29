@@ -222,7 +222,7 @@ describe('the prizes that stay', () => {
   it('gives every competition its own', () => expect(Object.keys(PRIZE_OF).sort()).toEqual([...COMPETITION_IDS].sort()));
   it('draws them all small, whole and on the ground', () => {
     const poses: KeepsakePose[] = [{ id: 'goose', honk: true }, { id: 'pig', step: 1 }, { id: 'goat', chew: true }, { id: 'mask' }, { id: 'cup' }, { id: 'egg', rock: 1 },
-      ...(['chest', 'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot', 'luggage', 'turf', 'scroll', 'gear'] as const).map((id) => ({ id })), ...[0, 1, 2, 3].map((bites) => ({ id: 'cheese' as const, bites }))];
+      ...(['chest', 'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot', 'wheel', 'luggage', 'turf', 'scroll', 'gear'] as const).map((id) => ({ id })), ...[0, 1, 2, 3].map((bites) => ({ id: 'cheese' as const, bites }))];
     expect(new Set(poses.map((p) => p.id))).toEqual(new Set([...KEEPSAKES, ...QUEST_CARGO]));
     const widths = poses.map((p) => {
       const a = keepsakeArt(p); expect(a.w).toBeLessThan(40); expect(a.h).toBeLessThan(40);

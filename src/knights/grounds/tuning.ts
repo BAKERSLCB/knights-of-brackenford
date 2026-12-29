@@ -12,15 +12,15 @@ export interface SiteNumbers {
   after?: SiteId;
 }
 export const SITES: Readonly<Record<SiteId, SiteNumbers>> = {
-  field: { crowns: 40, plot: true },
-  lists: { crowns: 120, half: 'tiltyard' },
-  ring: { crowns: 80, half: 'sparringRing' },
-  butts: { crowns: 60, half: 'archeryButts' },
-  castle: { crowns: 160 },
+  field: { crowns: 30, plot: true },
+  lists: { crowns: 80, half: 'tiltyard' },
+  ring: { crowns: 60, half: 'sparringRing' },
+  butts: { crowns: 40, half: 'archeryButts' },
+  castle: { crowns: 120 },
   track: { crowns: 180, plot: true },
-  stands: { crowns: 150 },
-  grandstand: { crowns: 300, after: 'stands' },
-  kitchens: { crowns: 140 },
+  stands: { crowns: 120 },
+  grandstand: { crowns: 240, after: 'stands' },
+  kitchens: { crowns: 100 },
 };
 export const GROUNDS = {
   /** Weeks anything takes to go up. */

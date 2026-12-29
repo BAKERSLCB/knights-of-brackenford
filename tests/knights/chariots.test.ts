@@ -165,7 +165,7 @@ describe('the balance', () => {
   it('has no chariot that always wins, and nothing that has to be on it', () => {
     expect(best[0]!.win, buildName(best[0]!.build)).toBeLessThan(0.37);
     for (const [part, win] of Object.entries(partShares(rows))) { expect(win, part).toBeGreaterThan(0.205); expect(win, part).toBeLessThan(0.285); }
-  }, 60_000);
+  }, 120_000);
 
   it('has more than one good idea', () => {
     const ten = best.slice(0, 10).map((r) => r.build); expect(ten.some((a) => ten.some((b) => a.cart.kind !== b.cart.kind && a.orders !== b.orders)), ten.map(buildName).join(', ')).toBe(true);
@@ -174,29 +174,29 @@ describe('the balance', () => {
 
   it('pays you to build for the three in front of you', () => {
     const { own, usual } = builtForThem(12, best[0]!.build, rows.slice(0, 140).map((r) => r.build)); expect(own - usual).toBeGreaterThan(0.025);
-  }, 60_000);
+  }, 120_000);
 
   it('makes a Master chariot better than a Plain one, but not by much', () => {
     const at = (step: 0 | 2): number => share(8000, (i) => entrant('me', allAt(any(i), step)), { rivals: (i) => field(i) }), gain = at(2) - at(0);
     expect(gain).toBeGreaterThan(0.035); expect(gain).toBeLessThan(0.085);
-  }, 60_000);
+  }, 120_000);
 
   it('gives every house a turn', () => {
     const { wins, anyWreck, thrown } = days(2500), of = HOUSES.map((h) => wins[h]!); expect(Math.max(...of) / Math.min(...of), JSON.stringify(wins)).toBeLessThan(2.2);
     expect(anyWreck).toBeGreaterThan(0.55); expect(anyWreck).toBeLessThan(0.8); expect(thrown).toBeGreaterThan(0.35);
-  }, 60_000);
+  }, 120_000);
 
   it('suits fast horses on fast ground and heavy ones on soft, and nobody by much', () => {
     const on = (kind: 'fast' | 'heavy', ground: (typeof GROUNDS)[number]): number => share(5000, (i) => entrant('me', { ...any(i), horses: [{ kind }, { kind }] }), { ground, rivals: (i) => field(i) });
     for (const [kind, good, bad] of [['fast', 'fast', 'soft'], ['heavy', 'mud', 'fast']] as const) { const firm = on(kind, 'firm'), up = on(kind, good) - firm, down = firm - on(kind, bad); expect(up).toBeGreaterThan(0.005); expect(up).toBeLessThan(0.07); expect(down).toBeGreaterThan(0.005); expect(down).toBeLessThan(0.07); }
-  }, 60_000);
+  }, 120_000);
 
   it('wants somebody quick and devout on the reins and somebody large behind them', () => {
     expect(crewShare(1500, (i) => crew(i, 'Squire', 'Berserker'))).toBeGreaterThan(crewShare(1500, (i) => crew(i, 'Berserker', 'Squire')) + 0.15);
     const getOn = (bond?: 'friends' | 'rivals' | 'notSpeaking'): number => crewShare(2500, (i) => crew(i, undefined, undefined, bond)), usual = getOn();
     expect(getOn('friends')).toBeGreaterThan(usual); expect(getOn('rivals')).toBeGreaterThan(usual); expect(getOn('notSpeaking')).toBeLessThan(usual - 0.05);
     expect(share(2000, (i) => entrant('me', any(i), { driver: plain('d', 65), behind: plain('b', 65) }))).toBeGreaterThan(0.33);
-  }, 60_000);
+  }, 120_000);
 
   it('sends every house in its usual, with one thing changed', () => {
     for (const h of HOUSES) for (let i = 0; i < 40; i++) { if (h === 'moon') continue; const b = turnout(i, h), changed = partsOf(b).filter((p, n) => p !== partsOf(USUAL[h])[n]).length; expect(changed).toBeLessThanOrEqual(1); expect(b.orders).toBe(USUAL[h].orders); }

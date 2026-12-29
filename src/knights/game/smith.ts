@@ -24,7 +24,7 @@ export const yardOf = ({ village: { buildings } }: Pick<Game, 'village'>): Yard 
 };
 /** It has gone to an event that isn't over: worn, packed, or on the chariot. */
 export const isOut = ({ competitions: { running } }: Pick<Game, 'competitions'>, id: string): boolean =>
-  !!running && ((!!running.chariot && builtOf(running.chariot).includes(id)) || running.entrants.some((e) => running.mine.includes(e.id) && [...Object.values(e.kit ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
+  !!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
 const isAway = ({ away }: Thing, turn: number): boolean => !!away && away.until > turn;
 const poor = (g: Pick<Game, 'house'>, crowns: number): string | null => (crowns > g.house.crowns ? `Costs ${crowns - g.house.crowns} more than you have` : null);
 

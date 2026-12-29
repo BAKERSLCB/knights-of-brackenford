@@ -26,8 +26,8 @@ out by the game's seed, and stays the same all career.
 
 1. **A feeling for each house:** feud, frosty, civil, friendly, friend. It starts at civil, and **only your
    answers move it.** Winning and losing don't.
-2. **42 letters,** six from each neighbour: two for a quiet week, one when they beat you, one when you beat them, one
-   when you are at feud and one when you are friends. Some only come after another has been answered.
+2. **49 letters,** seven from each neighbour: two for a quiet week, one when they beat you, one when you beat them, one
+   when you wreck their [chariot](chariots.md#what-it-leaves-behind), one when you are at feud and one when you are friends. Some only come after another has been answered.
 3. **When they come.** About seven a season, never more than three waiting, and never two from one house. A house
    you met in a joust that week goes first.
 4. **Answering.** Each letter has two or three answers. Crowns and renown are shown before you choose; how they will

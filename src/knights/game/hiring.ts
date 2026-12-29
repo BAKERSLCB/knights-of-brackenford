@@ -1,12 +1,14 @@
 // src/knights/game/hiring.ts — the hiring board in the house game: who is at the gate this week, and taking one on.
 // The people are made in src/knights/people/, and what hiring does to the house is hire() in src/knights/house/.
 import { CONTRACTS, feeFor, type Length } from '../contracts';
+import { HOSTING } from '../hosting';
 import { hire, turnOf, wageBill, type HouseState } from '../house';
-import { nextWeek as boardNextWeek, openBoard, type HiringBoard, type Known, type Recruit } from '../people';
+import { better, nextWeek as boardNextWeek, openBoard, type HiringBoard, type Known, type Recruit } from '../people';
 import { diceFor } from '../quests/dice';
 import { ONWARD_WORDS } from '../stages';
 import { camped } from './onward';
 import { isOpen } from './opening';
+import { wentWell } from './shows';
 import { oathsStep } from './oaths';
 import { promisesStep, tookPlace } from './promises';
 import { hasSaid } from './steward';
@@ -48,8 +50,12 @@ export const hiring: System<Game, 'hiring'> = {
   id: 'hiring',
   fresh: (house) => openBoard(Math.floor(diceFor(house.seed, turnOf(house), 'hiring').next() * 4294967296), known(house), turnOf(house)),
   check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.week) && Number.isFinite(v.dice), 'no week or dice'], [Array.isArray(v.candidates) && v.candidates.every(isCandidate), 'somebody on the board is missing something']) : 'not an object'),
+  // A good show brings better strangers to the gate, on the first morning of the season after it.
   // With the house away, whoever came looking for work waits by the gate for another week.
-  morning: (game) => ({ ...game, hiring: boardNextWeek(camped(game) ? { ...game.hiring, candidates: game.hiring.candidates.map((c) => ({ ...c, weeksLeft: c.weeksLeft + 1 })) } : game.hiring, known(game.house)) }),
+  morning: (game) => {
+    const waiting = camped(game) ? { ...game.hiring, candidates: game.hiring.candidates.map((c) => ({ ...c, weeksLeft: c.weeksLeft + 1 })) } : game.hiring, board = boardNextWeek(waiting, known(game.house));
+    return { ...game, hiring: game.house.week === 1 && wentWell(game) ? better(board, HOSTING.after.strangers, known(game.house)) : board };
+  },
   steps: [promisesStep, oathsStep],
   // The barracks can be pulled down, so Your knights has a button to it as well.
   screens: [{ id: 'hiring', label: 'Hire a knight', at: 'barracks', when: (game) => isOpen(game, 'hiring') && !camped(game), hello: 'hiring',

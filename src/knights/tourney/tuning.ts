@@ -27,12 +27,18 @@ export interface CompetitionNumbers {
   asHouse?: true;
   /** Every house against every house, in a knockout: each fight is a whole one of these. */
   teams?: true;
+  /** Every house's chariot at once: two heats and a final. A driver and a knight behind from each. */
+  races?: true;
   /** Never on more than once in a season: somebody has to build it. */
   yearly?: true;
   /** Only these classes. */
   orders?: readonly Order[];
   /** Only riders rated this or lower. */
   noBetterThan?: number;
+  /** Only riders younger than this. */
+  under?: number;
+  /** Everybody lands on something soft, so a fall hurts nobody. */
+  padded?: true;
 }
 
 const prize = (place: number, what: string, crowns: number, renown: number): Prize => ({ place, for: what, crowns, renown });
@@ -69,6 +75,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   popinjay: { shape: 'contest', sport: 'popinjay', riders: 6, enter: [1, 1], level: 48, fee: 5, prizes: [prize(1, 'Brought the parrot down', 170, 10), prize(2, 'Took the most feathers after that', 75, 5), prize(3, 'Took a few feathers', 30, 2)] },
   // Four against four on foot. The house is paid once here too.
   melee: { shape: 'contest', sport: 'melee', asHouse: true, riders: 8, enter: [4, 4], level: 53, fee: 5, prizes: [prize(1, 'Won the field', 320, 20), prize(2, 'Lost the field, kept the mud', 40, 3)] },
+  // A crew of two, and everything they could bolt on. The house is paid once.
+  chariots: { shape: 'contest', sport: 'chariots', asHouse: true, races: true, riders: 16, enter: [2, 2], level: 50, fee: 5, prizes: [prize(1, 'First over the line', 300, 18), prize(2, 'Second over the line', 150, 9)] },
   // Five against five, over a wall. A set piece: the biggest team, the biggest side prize, and only once a season.
   castle: { shape: 'contest', sport: 'castle', asHouse: true, yearly: true, riders: 10, enter: [5, 5], level: 52, fee: 5, prizes: [prize(1, 'Took the castle', 420, 28), prize(2, 'Left it standing', 50, 4)] },
 };
@@ -83,11 +91,16 @@ export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<Compe
   melee: { teams: true, riders: 32, enter: [2, 4], prizes: [prize(1, 'Won the field', 320, 16), prize(2, 'Lost the final', 200, 9), prize(4, 'Reached the semi-finals', 120, 4), prize(8, 'Lost the field, kept the mud', 60, 1)] },
   castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 340, 18), prize(2, 'Lost the final', 210, 10), prize(4, 'Reached the semi-finals', 130, 4), prize(8, 'Left it standing', 60, 1)] },
   popinjay: { riders: 8, prizes: ranked('Brought the parrot down', 'Took the most feathers after that', 'Took a good few feathers', 'Took a few feathers', 'Took a feather', 'Frightened the parrot') },
+  chariots: { prizes: ranked('First over the line', 'Second over the line', 'Third in the final', 'Got as far as the final', 'Third in the heat', 'Brought most of it home') },
   pies: { riders: 8, prizes: ranked('Ate the lot', 'Came second, slowly', 'Came third, greenly', 'Asked for custard', 'Left the crust', 'Left the pie') },
   dragons: { riders: 8, prizes: ranked('First over the line', 'Second over the line', 'Third over the line', 'Fourth, still on board', 'Finished', 'Walked back') },
   poetry: { riders: 8, prizes: ranked('Brought the tent down', 'Got an encore', 'Was warmly clapped', 'Was politely clapped', 'Was heard out', 'Met the vegetables') },
   hats: { riders: 8, prizes: ranked('Took the most hats', 'Took plenty of hats', 'Took some hats', 'Took a hat or two', 'Took somebody’s hat', 'Took fright') },
 };
+
+/** The Squeaky Boots Cup as it is held on the morning of a stage: four riders, and anybody young enough however good they are. */
+const { noBetterThan: _any, ...boots } = COMPETITION_NUMBERS.novices;
+export const CUP_NUMBERS: CompetitionNumbers = { ...boots, riders: 4, enter: [1, 1], level: 40, fee: 0, under: 20, padded: true, prizes: [prize(1, 'Won it', 0, 3)] };
 
 /** The tour: which weeks have a stage, what is on, and what it is worth. */
 export const TOUR = {
@@ -110,11 +123,18 @@ export const TOUR = {
   lent: 40, local: 42,
   /** How far, in rating points, a rival house's choice of champion wanders. */
   whim: 5,
+  /** The same, for each place in a chariot. High, because most lords think anybody can drive: it is what gives a house that chooses its crew with care a chance. */
+  reins: 25,
   /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
   lame: 0.12,
+  /** The morning cup: for riders younger than this, and what share of a joust's tiredness it costs. There is none in the first season. */
+  cup: { under: 20, tires: 1 / 3 },
   /** How much better somebody with a grudge is at everything against whoever it is with, and worse against everybody else. */
   spite: 3,
 } as const;
+
+/** What a host's own thumb on the scales weighs. See tilt.ts. `wet` is how much easier to hit it makes whoever sets off from the wrong end. */
+export const TILT_NUMBERS = { wet: 0.06 } as const;
 
 /** What the ground does to a joust (ground.ts). A horse on the right ground should be worth 2 to 4 wins in a hundred, and never more than 6. */
 export const GROUND_NUMBERS = {
@@ -168,7 +188,7 @@ export const TOURNEY_TUNING = {
     /** And three more in every house, for all the other things there are to win. */
     more: ['prospect', 'prospect', 'solid'] as readonly Tier[],
     /** Rival houses learn from the tour as well. Every season everybody in them gets this many points better at everything, whatever their ceiling was, and so does whoever they send for, until it is `most` in all. */
-    lift: { each: 0.5, most: 4 },
+    lift: { each: 0.2, most: 4 },
     /** Points a rival who is still learning (AGEING in src/knights/people/tuning.ts) gains in each stat every season, up to their own ceiling. A knight of yours at home learns about four. */
     learns: 4,
     /** The oldest somebody new can be, when they take a retired rider's place. */
@@ -206,7 +226,7 @@ export const TOURNEY_TUNING = {
     /** Where each word starts. Riding every other week stays Fine, two weeks running is Tired and three is Spent. */
     from: { fine: 15, tired: 55, spent: 85 },
     /** What a joust or a fight adds, and which sports those are. Anything else is an odd contest. */
-    ride: 30, hard: ['joust', 'melee', 'castle'] as readonly SportId[], odd: 10,
+    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots'] as readonly SportId[], odd: 10,
     /** What each week away on a quest adds. */
     quest: 15,
     /** What a week at home takes away, and what it takes away from anybody older than this. */

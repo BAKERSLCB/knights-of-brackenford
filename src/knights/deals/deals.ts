@@ -26,12 +26,14 @@ export interface Tent {
   feels(house: HouseId): Feeling;
   /** Whoever wears the gold plume. */
   plumed(id: string): boolean;
+  /** Whether they have won two morning cups this season. */
+  known(id: string): boolean;
 }
 /** One of yours, as they'd look riding for somebody else. */
 export type Offered = Pick<Rival, 'id' | 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>;
 
 const seasonsLeft = ({ houses, season }: Tent, id: string): number => Math.max(1, (houses.until[id] ?? season) - season + 1);
-const worth = (t: Tent, r: Offered, left: number): number => worthOf(r, left, t.plumed(r.id));
+const worth = (t: Tent, r: Offered, left: number): number => worthOf(r, left, t.plumed(r.id), t.known(r.id));
 const byDice = <R extends { id: string }>(t: Tent, label: string, all: readonly R[]): R[] => branch(t.seed, `${label} ${t.when}`).shuffle([...all].sort((a, b) => (a.id < b.id ? -1 : 1)));
 
 // ── For one of yours ───────────────────────────────────────────────────────

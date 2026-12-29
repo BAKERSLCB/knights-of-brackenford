@@ -18,10 +18,14 @@ export interface RivalRecord {
   owed: boolean;
   /** Feuds you have settled with them. */
   settled: number;
+  /** One of yours has ridden against them at a morning cup, so you know how good they might become. */
+  scouted?: true;
   /** They have hung up their lance, and this is the house they did it in. */
   retired?: HouseId;
   /** Jousts against them while they rode for somebody else, by house. They are part of `met` and `won`. */
   before?: Readonly<Partial<Record<HouseId, { met: number; won: number }>>>;
+  /** The last time one of you put the other out of a chariot. `yours` if it was your cart. They needn't ever have jousted. */
+  cart?: { season: number; week: number; what: 'thrown' | 'wrecked'; yours: boolean; /** Your knight in it: whoever was in the cart, or did it. */ knight: string };
   /** When you last met, whether your knight won it, and whether the rival ended it in the mud. */
   last: { season: number; week: number; won?: boolean; fell?: boolean };
 }
@@ -35,8 +39,8 @@ export interface Grudge {
   house: HouseId;
   /** It is your knight who is sore. */
   mine?: true;
-  /** On the grass in the first pass, or a long way behind on points. */
-  why: 'grass' | 'points';
+  /** On the grass in the first pass, a long way behind on points, or out of a moving chariot. */
+  why: 'grass' | 'points' | 'cart';
   /** The stage it began at. */
   from: string;
   /** Stages left to meet at before everybody forgets. */

@@ -19,15 +19,16 @@ export function legsText(names: readonly string[], legs: Legs): string {
 
 /** "Knockout, 4 riders". Nobody rides anything in an odd contest. */
 export function shapeOf(offer: Offer): string {
-  const { shape, riders, asHouse, teams } = numbersOf(offer);
+  const { shape, riders, asHouse, teams, races } = numbersOf(offer);
+  if (races) return 'Two heats and a final, 8 houses, 2 to a chariot';
   if (teams) return `${SHAPE_NAMES.knockout}, 8 houses, ${riders / 8} a side on foot`;
   if (shape === 'contest' && asHouse) return `${SHAPE_NAMES.house}, ${riders / 2} a side on foot`;
   return shape === 'duel' ? SHAPE_NAMES.duel : `${SHAPE_NAMES[shape]}, ${shape === 'bridge' ? plural(riders - 1, 'challenger') : plural(riders, shape === 'contest' ? 'knight' : 'rider')}`;
 }
 /** Who may enter, or null for anybody. */
 export function whoFor(offer: Offer): string | null {
-  const { orders, noBetterThan, renown } = numbersOf(offer);
-  const all = [...(orders ? [`${list(orders.map((o) => `${o}s`))} only`] : []), ...(noBetterThan === undefined ? [] : [`Riders rated ${noBetterThan} or less`]), ...(renown ? [`Houses with ${renown} renown`] : [])];
+  const { orders, noBetterThan, renown, under } = numbersOf(offer);
+  const all = [...(orders ? [`${list(orders.map((o) => `${o}s`))} only`] : []), ...(noBetterThan === undefined ? [] : [`Riders rated ${noBetterThan} or less`]), ...(under === undefined ? [] : [`Riders under ${under}`]), ...(renown ? [`Houses with ${renown} renown`] : [])];
   return all.length ? `${all.join('. ')}.` : null;
 }
 export function howMany(offer: Offer, [few, most]: readonly [number, number] = numbersOf(offer).enter): string {

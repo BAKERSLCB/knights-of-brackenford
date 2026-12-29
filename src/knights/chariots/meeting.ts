@@ -25,13 +25,16 @@ export function patched(c: Cart, smith = false): Entrant['worn'] | null {
 /** What its horses came with, which is all a rest can give them back. */
 const startOf = ({ who }: Cart): number => 100 - who.build.horses.filter((h) => h.tired).length * T.tired;
 
+/** As much of a race as the rest of the day has to know. */
+export type Ran = Pick<Race, 'carts' | 'places'>;
+
 /** The first two of a heat, in order. */
-export const through = (heat: Race): readonly Cart[] => (heat.places ?? []).slice(0, 2).map((i) => heat.carts[i]!);
+export const through = (heat: Ran): readonly Cart[] => (heat.places ?? []).slice(0, 2).map((i) => heat.carts[i]!);
 
 export interface FinalSetup {
   seed: number;
   ground?: Ground;
-  heats: readonly [Race, Race];
+  heats: readonly [Ran, Ran];
   /** Whose smith came with the wagon. */
   smiths?: ReadonlySet<string>;
   /** Anybody who changed their orders after the heat. Nothing else can be changed. */
@@ -53,7 +56,7 @@ export function runFinal(setup: FinalSetup): Race | null {
 /** Best first by how far they got: still going, then whoever lasted longest, then whoever was furthest on. */
 const further = (a: Cart, b: Cart): number => (b.out ?? 99) - (a.out ?? 99) || b.pos - a.pos;
 /** All eight, best first. The final first, then anybody who qualified and couldn't start, then both thirds and both fourths. */
-export function standings(heats: readonly [Race, Race], final: Race | null): string[] {
+export function standings(heats: readonly [Ran, Ran], final: Ran | null): string[] {
   const raced = final ? final.places!.map((i) => final.carts[i]!.who.id) : [];
   const missed = heats.flatMap(through).filter((c) => !raced.includes(c.who.id)).sort(further);
   const at = (place: number): Cart[] => heats.map((h) => h.carts[h.places![place]!]!).sort(further);

@@ -18,10 +18,12 @@ same event.
 | A rival house [fell](land.md#houses-that-fall) | 95 |
 | Your knight, or your house, won | 60, plus up to 25 for the size of the prize |
 | Your knight fell off | 58 |
+| Your chariot was wrecked, or somebody was knocked out of it | 57 |
 | A quest failed | 56 |
 | Wages went unpaid | 55 |
 | A quest succeeded | 54 |
 | Two of your own knights rode against each other | 50 |
+| You wrecked somebody else's chariot, or knocked them out of it | 52 |
 | Came second | 48 |
 | Held a bridge for a while (two challengers or more) | 46 |
 | Knocked somebody off, without winning the competition | 42 |

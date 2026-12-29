@@ -8,7 +8,7 @@ import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom,
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { campOpen, toBed } from './camp';
 import { isOpen } from './opening';
-import { ridersNow } from './competitions';
+import { rivalsAt } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
 import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from './onward';
@@ -70,7 +70,7 @@ export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId
 export const sitOut = (game: Game): Game => goesBy(toBed(game));
 /** The same, for somebody who isn't there yet. */
 export function goesBy(game: Game): Game {
-  const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, ridersNow(game), game.house.colours);
+  const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, rivalsAt(game, offer), game.house.colours);
   return c ? eventOver({ ...game, legs: { tiredness: tireFrom(game.legs.tiredness, c) }, stages: { ...game.stages, missed: [...game.stages.missed, c] } }, c) : game;
 }
 
@@ -143,5 +143,5 @@ export const stages: System<Game, 'stages'> = {
     notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : tentsBy(game) ? ONWARD.title : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
   { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) },
   { id: 'camp', label: 'The camp', load: () => import('../ui/screens/camp'), notice: (game) => (campOpen(game) ? CAMP_WORDS.door : null) }],
-  morning: (game) => { const { trip } = game.stages; return theyArrive(wakeInTents({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {} }), missed: [], drill: [] } }, trip, (stop) => placeName(game, stop))); },
+  morning: (game) => { const { trip } = game.stages; return theyArrive(wakeInTents({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {}, cups: {} }), missed: [], drill: [] } }, trip, (stop) => placeName(game, stop))); },
 };

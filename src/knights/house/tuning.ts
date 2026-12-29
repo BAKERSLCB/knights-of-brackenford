@@ -9,6 +9,8 @@ import { HOUSE_SIZE, type Tier } from '../people';
 export const HOUSE = {
   /** The most knights a house can hold. */
   most: HOUSE_SIZE,
+  /** In the borrowed barn, while somebody else has your keep. */
+  barn: 6,
   /** You can't send your last knight away. */
   fewest: 1,
   /** Who is there when you open the door: a heavy, an archer, a beginner and somebody sensible. */

@@ -4,10 +4,10 @@ import type { HouseId } from '../../art/knights';
 import { EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
 import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
-import { chariotNow, gearAfter, kitsNow, trackAfter, watched, type Books, type Got } from '../houses';
-import { numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
+import { chariotNow, gearAfter, kitsNow, likes, trackAfter, watched, type Books, type Got } from '../houses';
+import { lastCart, numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
 import { rivalHorsesDied } from './horses';
-import { houseOfRider } from './houses';
+import { houseOfRider, rivalsOf } from './houses';
 import type { Game } from './systems';
 
 /** What the rivals ride with this week, out of what each house owns. */
@@ -21,6 +21,10 @@ export const theirThings = (game: Pick<Game, 'houses'>, riderId: string): Armour
 
 /** An event is over, yours or one ridden without you: every house with somebody in it sees to what broke, pays for its lances, and remembers what your riders brought. */
 export function afterThem(game: Game, c: Competition): Game {
+  if (numbersOf(c.offer).races) {
+    const yours = c.entrants.find((e) => c.mine.includes(e.id) && e.chariot)?.chariot?.build;
+    return rivalsOf(game).reduce((g, { house }) => { const last = lastCart(c, house); return last ? rivalRaced(g, house, last, c.offer, yours) : g; }, game);
+  }
   if ((numbersOf(c.offer).sport ?? 'joust') !== 'joust') return game;
   const turn = turnOf(game.house), there = new Map<HouseId, string[]>(), died: HorseNews[] = [], yours = c.entrants.filter((e) => c.mine.includes(e.id));
   for (const { id } of c.entrants) { const house = c.mine.includes(id) ? null : houseOfRider(game, id); if (house) there.set(house, [...(there.get(house) ?? []), id]); }
@@ -32,6 +36,8 @@ export function afterThem(game: Game, c: Competition): Game {
 
 /** What this house turns up in for a race: `crew` is whoever it is sending, by id. */
 export const rivalChariot = (game: Pick<Game, 'house' | 'houses'>, h: RivalHouse, crew: readonly string[], offer: Offer): Build => chariotNow(game.houses.books[h.house]!.gear, h, crew, { ...dayOf(game.house), seed: game.house.seed, event: offer.seed });
+/** What everybody expects them to turn up in. Null for Lord Oddwick, who doesn't know either. */
+export const rivalUsual = (game: Pick<Game, 'house' | 'houses'>, h: Pick<RivalHouse, 'house' | 'style'>): Build | null => (h.style === 'moon' ? null : likes(game.house.seed, h.style, game.houses.books[h.house]!.gear, dayOf(game.house)));
 /** The day is over for this house's chariot. `last` is it as it ended the last race it was in, and `yours` is what you brought, if you did. */
 export function rivalRaced(game: Game, house: HouseId, last: Ended, offer: Offer, yours?: Build): Game {
   const b = game.houses.books[house]!, { gear } = trackAfter(b.gear, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title }, yours);

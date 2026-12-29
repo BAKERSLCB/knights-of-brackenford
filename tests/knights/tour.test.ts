@@ -11,7 +11,7 @@ import { CARGO, checkStages, newStages, packFor, spaceFor, STAGES, tableOf, tota
 import { CARGO_IDS, COMPETITION_NUMBERS, housePoints, HOST_EVENTS, numbersOf, placings, pointsAt, rideWithout, stopsOn, TOUR, tourCalendar, type Competition, type Offer } from '../../src/knights/tourney';
 import { readFileSync } from 'node:fs';
 import { aheadText, earnedText, lameText } from '../../src/knights/ui/tourTable';
-import { goThere, oldSeason, readyFor } from './onTour';
+import { goThere, oldSeason, readyFor, withSites } from './onTour';
 
 const YOURS = 'lastlight-teal';
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: YOURS });
@@ -85,6 +85,7 @@ describe('a stage', () => {
     expect(saved(now)).toEqual(now); expect(nextWeek(now).stages).toMatchObject({ trip: null, missed: [], results: now.stages.results });
   });
   it('lets a knight do two things in a day and not three, the second of them Tired', () => {
+    const g = [7, 8, 9, 10, 11, 12].map((seed) => skipTo(start(seed), 2, 2)).filter((x) => !stageNow(x)!.events.some((o) => o.competition === 'chariots')).map(goThere)[0]!, stop = stageNow(g)!;
     const [a, b, c] = stop.events as [Offer, Offer, Offer], many = (o: Offer): string[] => ['torra', ...g.house.knights.map((k) => k.id).filter((id) => id !== 'torra')].slice(0, numbersOf(o).enter[0]);
     const g1 = { ...g, house: { ...g.house, hurt: {}, busy: {} } }, once = ride(g1, a, many(a));
     expect(doneToday(once, 'torra')).toBe(1); if (whyNot(once, b, 'torra') !== null) return;
@@ -100,7 +101,7 @@ describe('a stage', () => {
 });
 
 describe('setting off', () => {
-  const g = skipTo(start(), 2, 2), rich: Game = { ...g, house: { ...g.house, crowns: 500, renown: 50 } }, kits = (game: Game): string[] => stageNow(game)!.events.map((o) => o.competition);
+  const g = skipTo(start(), 2, 2), rich: Game = withSites({ ...g, house: { ...g.house, crowns: 500, renown: 50 } }), kits = (game: Game): string[] => stageNow(game)!.events.map((o) => o.competition);
   it('has room for eight and not for everything', () => {
     expect(spaceFor(CARGO_IDS)).toBeGreaterThan(STAGES.wagon); expect(whyNotGo(rich, 'wagon', CARGO_IDS)).toMatch(/\d/); expect(setOff(rich, 'wagon', CARGO_IDS).ok).toBe(false);
     for (const c of CARGO_IDS) expect(CARGO[c].name.length).toBeGreaterThan(2);
@@ -162,7 +163,7 @@ describe('the season', () => {
 });
 
 describe('your own stage', () => {
-  const g0 = skipTo(start(), 2, 1), g: Game = { ...g0, house: { ...g0.house, crowns: 3000, renown: 60 } };
+  const g0 = skipTo(start(), 2, 1), g = withSites({ ...g0, house: { ...g0.house, crowns: 3000, renown: 60 } }, 'ring', 'butts', 'castle');
   it('is held whether you plan it or not, and can be planned once', () => {
     expect(whyNoTourney(start())).not.toBeNull(); expect(whyNoTourney(g)).toBeNull(); expect(yourEvents(g)).toHaveLength(2);
     expect(whyNotHold(g, { ...PLAN, events: ['castle', 'castle'] })).not.toBeNull(); expect(whyNotHold(g, { ...PLAN, events: ['castle'] })).not.toBeNull(); expect(whyNotHold(g, { ...PLAN, event: 'quarterday' })).not.toBeNull();

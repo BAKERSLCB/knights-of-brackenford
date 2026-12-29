@@ -66,9 +66,17 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   // Land that changed hands over one joust. The first is what another lord has against you, and the second is what you have against them.
   landTaken: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
   landLost: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
+  seatLost: ({ by, to }) => `${by} moved into the keep when ${to} lost it.`,
+  seatBack: ({ by, to }) => `${by} got the keep back from ${to}.`,
+  cameAlong: ({ by, to }) => `${to} went with ${by} to the barn, when the keep was lost.`,
   newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
+  // From a chariot. Both crews remember it, whichever was yours.
+  thrown: ({ by, to }) => `${by} knocked ${to} out of a moving cart.`,
+  wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
   noRematch: ({ by, to, other }) => `${by} never gave ${to} another go at ${other ?? 'somebody'}.`,
+  cups: ({ by }) => `${by} won two morning cups in a season.`,
+  scandal: ({ by, to }) => `${by} tilted your own stage, and ${to} was there to be tilted against.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;

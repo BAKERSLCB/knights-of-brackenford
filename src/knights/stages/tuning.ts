@@ -3,14 +3,14 @@
 import type { CargoId, SportId } from '../tourney';
 
 export const STAGES = {
-  /** Spaces on the wagon. The whole lot takes twelve. */
+  /** Spaces on the wagon. The whole lot takes fifteen. */
   wagon: 8,
   /** What each thing takes up. */
-  spaces: { joust: 2, armour: 2, bows: 1, smith: 2, healer: 1, horse: 1, feast: 2, goods: 1 } satisfies Record<CargoId, number>,
+  spaces: { joust: 2, armour: 2, bows: 1, smith: 2, healer: 1, horse: 1, feast: 2, goods: 1, chariot: 3 } satisfies Record<CargoId, number>,
   /** What goes on after the kits, if nobody says otherwise. */
   next: ['healer', 'smith', 'horse', 'goods'] as readonly CargoId[],
   /** What you can't do without. Pies need nothing but courage. */
-  needs: { joust: 'joust', melee: 'armour', castle: 'armour', popinjay: 'bows', hats: 'bows' } as Readonly<Partial<Record<SportId, CargoId>>>,
+  needs: { joust: 'joust', melee: 'armour', castle: 'armour', popinjay: 'bows', hats: 'bows', chariots: 'chariot' } as Readonly<Partial<Record<SportId, CargoId>>>,
   /** What a stall sells away from home, and a supper laid for seven other houses. */
   goods: 55, feast: { crowns: 35, renown: 7 },
   /** Weeks a healer takes off anything that happens on the day. A week less than one is nothing at all. */
@@ -26,6 +26,8 @@ export const STAGES = {
    * putting them on the grass. `shown` rows are on the page. Whoever comes first wears the gold plume for a season, and brings `renown` if they are
    * yours. What it does to a price is `plume` in src/knights/houses/tuning.ts.
    */
+  /** Morning cups in one season that make a name for somebody. */
+  cup: { known: 2 },
   plume: { won: 1, grand: 2, fall: 1, shown: 5, renown: 20 },
   /**
    * Going straight on, and a week in tents by the next host. It is offered `from` this week of the first season. A tent gives back `less` of a week's
