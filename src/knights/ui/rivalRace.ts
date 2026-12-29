@@ -2,12 +2,12 @@
 import { HOUSES } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
-import { onTour, raceIn, type Game, type RaceRow } from '../game';
+import { bestJousters, hasPlume, onTour, raceIn, type Game, type RaceRow } from '../game';
 import { weeksIn } from '../house';
 import { pointsShort, TOURNEY_TUNING } from '../tourney';
 import { STAGE_WORDS } from '../stages';
 import { dressed } from './faces';
-import { seasonHouses } from './tourTable';
+import { toned } from './parts';
 import type { RivalPart } from './rivalParts';
 import { plural } from './words';
 
@@ -25,17 +25,27 @@ export function lineText(through: number): string {
 }
 
 function row(game: Game, r: RaceRow): HTMLElement {
-  const tour = onTour(game), short = r.yours && !tour ? pointsShort(raceIn(game), r.id) : 0;
+  const short = r.yours ? pointsShort(raceIn(game), r.id) : 0;
   return dressed(el('li', { class: `kh-flag${r.yours ? ' is-mine' : ''}` }, el('span', { text: r.points ? ordinal(r.place) : '–' }),
-    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: r.yours ? (tour ? 'Yours' : short ? `Yours, ${plural(short, 'point')} short of a place` : 'Yours, and in') : HOUSES[r.house].name })),
+    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: r.yours ? (short ? `Yours, ${plural(short, 'point')} short of a place` : 'Yours, and in') : HOUSES[r.house].name })),
     el('span', { text: plural(r.points, 'point') })), r.house);
 }
 
+/** How they are doing: among the season's jousters on the tour, and in the race before there was one. */
+function standing(game: Game, id: string): string | null {
+  if (onTour(game)) { const j = bestJousters(game).find((o) => o.id === id); return j ? STAGE_WORDS.plume.rates(ordinal(j.place), plural(j.points, 'point')) : null; }
+  const r = raceIn(game).find((o) => o.id === id);
+  return r?.points ? `${ordinal(r.place)} in the race, with ${plural(r.points, 'point')}.` : null;
+}
+
 export const race: RivalPart = {
-  rider: (game, rider) => { const r = raceIn(game).find((o) => o.id === rider.id); return r?.points ? el('p', { class: 'kn-soft', text: `${ordinal(r.place)} ${onTour(game) ? 'of all the jousters' : 'in the race'}, with ${plural(r.points, 'point')}.` }) : null; },
-  page: { id: 'race', label: 'The race', draw: (desk) => {
+  rider: (game, { id }) => {
+    const now = standing(game, id), plume = hasPlume(game, id);
+    return now || plume ? el('div', {}, ...(plume ? [el('p', {}, toned('good', STAGE_WORDS.plume.wears))] : []), ...(now ? [el('p', { class: 'kn-soft', text: now })] : [])) : null;
+  },
+  // Only a season from before the tour has a race. The tour's own tables are on the stage page and the calendar (tourTable.ts).
+  page: { id: 'race', label: 'The race', when: (game) => !onTour(game), draw: (desk) => {
     const game = desk.game(), { through, rest } = raceRows(game), rows = (list: RaceRow[]): HTMLElement[] => list.map((r) => row(game, r));
-    if (onTour(game)) return [el('h2', { text: STAGE_WORDS.page.table }), seasonHouses(game), el('h2', { class: 'kh-gap', text: 'The best jouster' }), el('p', { text: 'Every joust of the tour counts, whoever they ride for. The table is added up as each week ends.' }), el('ol', { class: 'kh-race' }, ...rows([...through, ...rest].filter((r) => r.points > 0)))];
     return [
       el('p', { text: `The Grand Tourney is in week ${weeksIn(game.house)}. Every competition gives its riders points, and the table is added up as each week ends.` }),
       el('ol', { class: 'kh-race' }, ...rows(through), el('li', { class: 'kh-line', text: lineText(through.length) }), ...rows(rest)),

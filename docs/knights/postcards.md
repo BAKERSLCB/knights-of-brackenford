@@ -7,6 +7,7 @@ reviewed the look or the choice of moments yet.
 |---|---|
 | A competition's prize-giving | The Crier's headline over the moment itself: the cup, or whoever left their horse |
 | A quest, the week they come home | The quest's own painted scene, won or lost |
+| The Grand Tourney's page, if the best jouster is yours | They stand on the top step in [the gold plume](season.md#the-gold-plume) |
 | The Brackenford Crier | The front page |
 
 A competition gets one for a win, a fall, an unhorsing, second place in a final, or two of your own meeting. Anything duller
