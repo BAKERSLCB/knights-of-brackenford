@@ -7,14 +7,15 @@ import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, home
 import { atHome, whereabouts } from '../../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
 import { packFor, STAGE_WORDS as SAY, type WayThere } from '../../stages';
+import { plumePostcard } from '../../postcard';
 import { numbersOf, textOf, type CargoId, type Stop } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { groundNote } from '../ground';
 import { button, picker, screen, toned } from '../parts';
-import { eventRow, seasonHouses, stageHouses } from '../tourTable';
+import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
 import { packer } from '../wagon';
-import { LEGS_WORDS, list, percent } from '../words';
+import { LEGS_WORDS, list, percent, plural } from '../words';
 
 const TIRED: readonly string[] = ['tired', 'spent'];
 const HOW = ['wagon', 'alone', 'home'] as const;
@@ -55,7 +56,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       body: [el('div', { class: 'kh-split' },
         el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
-        el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game)],
+        el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
     }));
     draw();
@@ -115,15 +116,17 @@ export function open(desk: Desk<Game>): OpenScreen {
   function after(game: Game, stop: Stop): void {
     const result = game.stages.results.find((r) => r.id === stop.id)!, table = tableAt(game, result), at = table.findIndex((r) => r.house === game.house.colours), { points } = table[at]!, place = placeName(game, stop), best = HOUSES[table[0]!.house].name;
     const takings = game.hosting.booked?.week === stop.week && stop.host === game.house.colours, past = game.stages.past[game.stages.past.length - 1], ended = !stop.host && past?.season === game.house.season ? past.table : null, champion = ended?.[0];
+    const plume = !stop.host && game.stages.plume?.season === game.house.season ? game.stages.plume : null;
     const watched = game.stages.trip?.home, found = watched?.done;
     const said = at === 0 ? SAY.won(place, points) : game.stages.trip?.how === 'home' ? SAY.missed(place, best) : SAY.took(place, best, ordinal(at + 1), points);
     node.replaceChildren(screen({
       title: place, status: purse(),
       body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
-        ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : [])),
+        ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(HOUSES[champion.house].name, champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : []),
+        ...(plume ? [el('p', { text: plume.house === game.house.colours ? SAY.plume.won(plume.name, plural(plume.points, 'point')) : SAY.plume.lost(plume.name, HOUSES[plume.house].name, plural(plume.points, 'point')) })] : [])),
       ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
-      el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game)))],
-      right: [takings ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
+      el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.done }), events(game, stop), ...(stop.events.length > 1 ? [el('p', { class: 'kn-soft', text: SAY.score.from })] : []), stageHouses(game, stop, result)), el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.table }), seasonHouses(game), jousters(game)))],
+      right: [...(plume ? plumePostcard(game) : []), takings ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
     }));
   }
 
@@ -139,7 +142,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: SAY.week.title, status: purse(),
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('div', { class: 'kn-card kn-paper' }, ...pitch), el('h2', { text: SAY.page.table }), seasonHouses(game)),
+        el('div', { class: 'kh-knight' }, el('div', { class: 'kn-card kn-paper' }, ...pitch), el('h2', { text: SAY.page.table }), seasonHouses(game), jousters(game)),
         el('div', { class: 'kh-knight' }, el('h2', { text: SAY.week.drill }), el('p', { class: 'kn-soft', text: SAY.week.drillPitch }), el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': SAY.week.drill } }, ...cards)))],
       left: [button(SAY.week.calendar, () => desk.go('calendar')).node, ...(isOpen(game, 'quests') ? [button(SAY.week.quests, () => desk.go('quests')).node] : [])], right: [button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
     }));

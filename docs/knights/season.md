@@ -87,6 +87,20 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
 
+## The gold plume
+
+Every joust on the tour counts for whoever won it: **a point for the joust, two at the Grand Tourney, and one more for putting somebody on
+the grass.** Whoever has the most after the Grand Tourney wears a gold plume all next season, in every drawing of them.
+
+- **The table** ("The best jouster") shows the first five and your own best, on the stage page and the calendar. It says how the points were made.
+- **Fewest falls** settles a tie, then yours goes first.
+- **Winning by default is worth nothing,** and a passing stranger can be beaten for a point but isn't listed.
+- **If it is yours:** 20 renown for the house, they [like you better for it](loyalty.md), and there is a [postcard](postcards.md).
+- **It goes with the knight.** Sell them and the plume leaves too. A rival who wears one costs [a fifth more](houses.md).
+- **The race to the Grand Tourney** is hidden on the Rivals page while there is a tour: it was the old calendar's table.
+- Counting: `src/knights/stages/plume.ts`. In the game: `src/knights/game/plume.ts`, where `hasPlume(game, id)` says who wears it.
+  The feather: `src/art/knights/plume.ts`. Numbers: `STAGES.plume`. Tests: `plume.test.ts`. A save from before it starts counting from its next joust.
+
 ## Going, or not
 
 | Choice | What it means |

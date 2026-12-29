@@ -35,6 +35,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 | What happened | Points | Counts double for a knight who wants |
 |---|---:|---|
 | Rode in the Grand Tourney, win or lose | +5 | Glory |
+| Won the [gold plume](season.md#the-gold-plume) | +5 | |
 | Left out of the Grand Tourney | −6 | Glory, a name |
 | Left out of a Quarter-Day | −6 | A name |
 | A week of unpaid wages | −5 | Money |
