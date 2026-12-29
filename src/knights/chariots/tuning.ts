@@ -49,15 +49,16 @@ export const CHARIOT_TUNING = {
   sore: 5,
 
   cart: { light: { hull: 9.6, pace: 2.2, bend: 20.7 }, racer: { hull: 10.1, pace: 5.7, bend: 0.2, mass: 10.6 }, war: { hull: 14.3, pace: 0, bend: -5, mass: 17.2 } } as Record<CartKind, Knobs>,
-  horse: { fast: { pace: 6.7, drain: 1.32 }, steady: { pace: -3.3, drain: 0.63, mass: 2.4 }, heavy: { pace: -4.2, drain: 1.05, mass: 12.4 } } as Record<HorseKind, Knobs>,
-  part: { ram: { pace: -1.6, ram: 2.45 }, hubs: { pace: -0.9, hubs: 2.7 }, sides: { pace: -0.1, high: 0.32 }, axle: { pace: -0.6, clip: 0.4, wall: 0.7, catch: 12 } } as Record<PartKind, Knobs>,
-  weapon: { pole: { pace: -0.8, hit: 0.71 }, axe: { pace: -1, hit: 0.4, bite: 1.8 }, net: { pace: 0.45, hit: 0.6, tangle: 1.35 }, shield: { pace: -1.8, guard: 0.35, brace: 0.15 } } as Record<WeaponKind, Knobs>,
-  /** Added for each step above Plain. Only ever to what a thing is good at: what it is bad at stays as bad. */
+  horse: { fast: { pace: 6.8, drain: 1.32 }, steady: { pace: -3.3, drain: 0.63, mass: 2.4 }, heavy: { pace: -4.2, drain: 1.05, mass: 12.4 } } as Record<HorseKind, Knobs>,
+  // Each part costs something and does a lot. A small cheap help is right against everybody, and then nobody needs to look at who they are racing.
+  part: { ram: { pace: -2.8, ram: 3.2 }, hubs: { pace: -2.6, hubs: 3.6 }, sides: { pace: -2.4, high: 0.06 }, axle: { pace: -1.6, clip: 0.4, wall: 0.7, catch: 12 } } as Record<PartKind, Knobs>,
+  weapon: { pole: { pace: -1.3, hit: 0.76 }, axe: { pace: -1, hit: 0.4, bite: 1.8 }, net: { pace: 0.45, hit: 0.6, tangle: 1.35 }, shield: { pace: -2.4, guard: 0.06, brace: 0.15 } } as Record<WeaponKind, Knobs>,
+  /** Added for each step above Plain. To what a thing is good at: what it is bad at stays about as bad. The boards and the shield already stop nearly everything, so better ones are lighter. */
   better: {
     cart: { light: { pace: 0.25, bend: 1.2 }, racer: { pace: 0.6 }, war: { hull: 0.5, mass: 1.2 } } as Record<CartKind, Knobs>,
     horse: { fast: { pace: 0.6 }, steady: { drain: -0.03 }, heavy: { mass: 2 } } as Record<HorseKind, Knobs>,
-    part: { ram: { ram: 0.5 }, hubs: { hubs: 0.4 }, sides: { high: -0.07 }, axle: { clip: -0.06, wall: -0.05 } } as Record<PartKind, Knobs>,
-    weapon: { pole: { hit: 0.05 }, axe: { bite: 0.3 }, net: { tangle: 0.15 }, shield: { guard: -0.07, brace: 0.05 } } as Record<WeaponKind, Knobs>,
+    part: { ram: { ram: 0.5 }, hubs: { hubs: 0.4 }, sides: { high: -0.02, pace: 0.7 }, axle: { clip: -0.06, wall: -0.05 } } as Record<PartKind, Knobs>,
+    weapon: { pole: { hit: 0.05 }, axe: { bite: 0.3 }, net: { tangle: 0.15 }, shield: { guard: -0.02, brace: 0.06, pace: 0.4 } } as Record<WeaponKind, Knobs>,
   },
   /** What each ground does to a kind of horse, and to every turn. */
   ground: {

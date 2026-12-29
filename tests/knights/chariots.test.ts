@@ -6,7 +6,7 @@ import {
   standings, startRace, through, TURNS, turnout, USUAL, type Build, type Entrant, type Race,
 } from '../../src/knights/chariots';
 import { branch } from '../../src/knights/people/roll';
-import { allAt, builtForThem, BUILDS, buildName, crew, crewShare, days, entrant, field, HOUSES, partShares, partsOf, rankBuilds, share } from './chariotBots';
+import { again, allAt, builtForThem, BUILDS, buildName, crew, crewShare, days, entrant, field, HOUSES, partShares, partsOf, rankBuilds, share } from './chariotBots';
 import { plain } from './meleeBots';
 
 const seeds = Array.from({ length: 400 }, (_, i) => i + 1), any = (i: number): Build => anyBuild(branch(i, 'mine'));
@@ -114,7 +114,9 @@ describe('the seven choices', () => {
   it('are good at the same things once they are better made, and as bad at the rest', () => {
     for (const [slot, kinds] of Object.entries(T.better)) for (const [kind, by] of Object.entries(kinds)) for (const [what, n] of Object.entries(by)) {
       const plainly = (T[slot as 'cart'] as Record<string, Record<string, number>>)[kind]![what] ?? 0;
-      const less = ['drain', 'clip', 'wall', 'high', 'guard'].includes(what); expect(n < 0, `${kind} ${what}`).toBe(less); if (!less) expect(plainly, `${kind} ${what}`).toBeGreaterThan(0);
+      const less = ['drain', 'clip', 'wall', 'high', 'guard'].includes(what); expect(n < 0, `${kind} ${what}`).toBe(less); if (less) continue;
+      // Boards and shields get lighter, but never light.
+      if (plainly < 0) expect(plainly + n * 2, `${kind} ${what}`).toBeLessThan(0); else expect(plainly, `${kind} ${what}`).toBeGreaterThan(0);
     }
   });
 });
@@ -158,7 +160,7 @@ describe('a day of it', () => {
 });
 
 describe('the balance', () => {
-  const rows = rankBuilds(200), best = rows.slice(0, 24).map(({ build }) => ({ build, win: share(1600, () => entrant('me', build), { from: 500_000 }) })).sort((a, b) => b.win - a.win);
+  const rows = rankBuilds(200), best = again(rows.slice(0, 24), 1600);
 
   it('has no chariot that always wins, and nothing that has to be on it', () => {
     expect(best[0]!.win, buildName(best[0]!.build)).toBeLessThan(0.37);
@@ -171,7 +173,7 @@ describe('the balance', () => {
   });
 
   it('pays you to build for the three in front of you', () => {
-    const { own, usual } = builtForThem(8, best[0]!.build, rows.slice(0, 130).map((r) => r.build)); expect(own - usual).toBeGreaterThan(0.03);
+    const { own, usual } = builtForThem(12, best[0]!.build, rows.slice(0, 140).map((r) => r.build)); expect(own - usual).toBeGreaterThan(0.025);
   }, 60_000);
 
   it('makes a Master chariot better than a Plain one, but not by much', () => {

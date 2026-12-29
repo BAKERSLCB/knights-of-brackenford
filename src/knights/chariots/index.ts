@@ -7,3 +7,4 @@ export { creditsOf, lineOdds, raceBeat, runRace, startRace, type RaceSetup } fro
 export { CHARIOT_TUNING } from './tuning';
 export { asBehind, asDriver, BARS, barsOf, type Bar } from './works';
 export { BAR_NAMES, CAUSE_NAMES, GROUND_TEXT, ORDERS_TEXT, WEAPON_TEXT, type Said } from './words';
+export { addNote, buildLine, callOf, creditedTo, mattered, notesOf, ORDINALS, resultLine, sorted, type Cast, type Credited, type Note } from './telling';

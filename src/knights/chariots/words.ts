@@ -16,7 +16,7 @@ export const WEAPON_TEXT: Readonly<Record<WeaponKind, Said>> = {
   pole: { name: 'Pole', about: 'Knocks people out of their carts.' },
   axe: { name: 'Axe', about: 'Breaks the cart, not the crew.' },
   net: { name: 'Net', about: 'One throw. It costs somebody a lot of ground.' },
-  shield: { name: 'Big shield', about: 'Stops about half of what comes at you. Never hits back.' },
+  shield: { name: 'Big shield', about: 'Stops nearly every pole and most axes. Never hits back.' },
 };
 export const BAR_NAMES: Readonly<Record<Bar, string>> = { speed: 'Speed', stay: 'Staying power', corners: 'Cornering', tough: 'Toughness', ram: 'Ramming', fight: 'Fighting' };
 /** Said before a race, when it isn't firm. */
