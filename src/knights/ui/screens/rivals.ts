@@ -26,7 +26,7 @@ const metText = ({ met, won }: Pick<HousePage, 'met' | 'won'>): string => (met ?
 export const open = (desk: Desk<Game>, about?: string): OpenScreen => openWith(PARTS, desk, about);
 
 export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: string): OpenScreen {
-  const pages = parts.flatMap((p) => p.page ?? []);
+  const pages = parts.flatMap((p) => (p.page && (p.page.when?.(desk.game()) ?? true) ? [p.page] : []));
   let page = pages.find((p) => p.id === about)?.id ?? 'houses', shown = openAt(rivalBook(desk.game()), about).house;
   const list = el('div', { class: 'kh-roster', attrs: { role: 'group', 'aria-label': 'Rival houses' } }), card = el('div', { class: 'kh-rivals' });
   const houses = el('div', { class: 'kh-split is-list' }, list, card), other = el('div', { class: 'kh-rivals' });

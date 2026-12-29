@@ -5,6 +5,7 @@ import { joint, type Brush, type Vec } from './brush';
 import { drawAimedLance, drawBanner, drawEmblem, drawLance, drawPennon, drawShield, drawStump, drawWeapon, LANCE, trimmed } from './gear';
 import { drawHead } from './heads';
 import { CREAM, FUR, GOLD, IRON, LEATHER, SILVER, STEEL, WOOD, type Livery, type Ramp } from './palette';
+import { drawPlume } from './plume';
 import type { Foot, Pose } from './pose';
 import { drawFace } from './people/head';
 import { telltalesOf } from './people/telltales';
@@ -590,9 +591,10 @@ export function drawKnight(
   }
   b.at(hip[0], hip[1], lean, () => b.at(0, pose.sink, 0, () => torso(b, k)));
   const mood = look.reaction ? { ...pose, reaction: look.reaction } : pose;
-  b.at(Math.round(head[0]), Math.round(head[1]), pose.nod + Math.round(lean / 5) * 2, () =>
-    look.face ? drawFace(b, look.face, look.metal, c, mood) : drawHead(b, look.head, c, mood),
-  );
+  b.at(Math.round(head[0]), Math.round(head[1]), pose.nod + Math.round(lean / 5) * 2, () => {
+    if (look.face) drawFace(b, look.face, look.metal, c, mood); else drawHead(b, look.head, c, mood);
+    if (look.plume) drawPlume(b, pose.sway);
+  });
   if (!pose.behind) held();
   const shoulder = nearArm(b, k, nearShoulder, near, false, pose.motion);
   carried(b, knight, [shoulder[0] - f.pauldron, shoulder[1]], [hip[0] - f.wide * 0.8, hip[1] + 4]);
