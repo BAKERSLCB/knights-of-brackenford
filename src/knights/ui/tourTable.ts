@@ -2,8 +2,8 @@
 import { HOUSES, type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
-import { heldToday, seasonTable, tableAt, type Game } from '../game';
-import { SHORT, STAGE_WORDS as SAY, type EventResult, type StageResult } from '../stages';
+import { bestJousters, heldToday, seasonTable, tableAt, type Game } from '../game';
+import { jousterRows, SHORT, STAGE_WORDS as SAY, type EventResult, type StageResult } from '../stages';
 import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, type Offer, type Stop } from '../tourney';
 import { dressed } from './faces';
 import { plural } from './words';
@@ -15,6 +15,13 @@ export function houseTable(yours: HouseId, rows: readonly { house: HouseId; poin
 }
 /** The season so far. */
 export const seasonHouses = (game: Game): HTMLElement => houseTable(game.house.colours, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
+
+/** The best jousters so far, the first few and the best of yours, and how they are counted. */
+export function jousters(game: Game): HTMLElement {
+  const { colours } = game.house, rows = jousterRows(bestJousters(game), colours), { title, how, none, yours, record } = SAY.plume;
+  return el('section', { class: 'kh-jousters' }, el('h2', { class: 'kh-gap', text: title }), el('p', { class: 'kn-soft', text: how }), ...(rows.length ? [el('ol', { class: 'kh-race kh-tour' }, ...rows.map((r) => dressed(el('li', { class: `kh-flag${r.house === colours ? ' is-mine' : ''}` }, el('span', { text: ordinal(r.place) }),
+    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: `${r.house === colours ? yours : HOUSES[r.house].name}. ${record(`${plural(r.won, 'joust')} won`, r.falls)}` })), el('span', { text: plural(r.points, 'point') })), r.house)))] : [el('p', { text: none })]));
+}
 
 /** How far a house got in a knockout, from what it was paid. */
 const howFar = (offer: Offer, points: number): string => { const { won, final, semi, first } = SAY.score.how; return points === pointsAt(offer, 1) ? won : points === pointsAt(offer, 2) ? final : points === pointsAt(offer, 3) ? semi : first; };

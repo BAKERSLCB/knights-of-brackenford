@@ -40,6 +40,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `leftOut` | They are among your best three for it, could have ridden, and sat at home with nothing on | −1 / −2 |
 | `unpaid` | A week ended with wages owing | −2 |
 | `spent` | You sent them to a competition or on a quest while Spent | −2 |
+| `plume` | They were the [best jouster of the season](season.md#the-gold-plume) | 2 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |
 | `kept` | You kept it, or an [oath](recruits.md#oaths-with-small-print). `about` says which promise, and an oath has none | 2 |
