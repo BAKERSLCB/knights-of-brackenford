@@ -11,6 +11,7 @@ export const POPINJAY_LAB_HASH = '#popinjaylab';
 export const LIEGE_LAB_HASH = '#liegelab';
 export const MELEE_LAB_HASH = '#meleelab';
 export const SIEGE_LAB_HASH = '#siegelab';
+export const CHARIOT_LAB_HASH = '#chariotlab';
 export const LETTER_LAB_HASH = '#letterlab';
 
 const requested = (hash: string, lab: string): boolean => !releaseBuild() && (hash === lab || hash.startsWith(`${lab}?`));
@@ -58,6 +59,11 @@ export function meleeLabRequested(hash: string): boolean {
 /** `#siegelab`, with or without options (`#siegelab?jobs=rrbaf&seed=12`). Never in a release build. */
 export function siegeLabRequested(hash: string): boolean {
   return requested(hash, SIEGE_LAB_HASH);
+}
+
+/** `#chariotlab`, with or without options (`#chariotlab?me=racer.fast.ram.pole.hunt&seed=12`). Never in a release build. */
+export function chariotLabRequested(hash: string): boolean {
+  return requested(hash, CHARIOT_LAB_HASH);
 }
 
 /** `#letterlab`, with or without a seed (`#letterlab?seed=12`). Never in a release build. */

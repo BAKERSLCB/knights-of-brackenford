@@ -4,7 +4,8 @@ Four chariots, three laps, and nothing you can do about it once it starts. Every
 [the plan](tour-steps/chariots.md) marks as decided. The numbers were found by bots.
 
 - Rules: `src/knights/chariots/`. Every number is in `tuning.ts` and every word in `words.ts` and `telling.ts`.
-- Tests: `tests/knights/chariots.test.ts`. The bots that check the balance are in `chariotBots.ts` beside it.
+- Screen: `src/knights/chariots/screen/`. Pictures: `src/art/knights/chariots/`. Try it at `#chariotlab`.
+- Tests: `chariots.test.ts` and `chariotScreen.test.ts` in `tests/knights/`. The bots that check the balance are in `chariotBots.ts` beside them.
 
 ## What you choose
 
@@ -115,11 +116,45 @@ The parts are `builds`, `field`, `steps`, `crews` and `days`. Run all five after
 **Each part and shield costs a lot and does a lot, on purpose.** When they were cheap and mild, one chariot was right against
 everybody and nobody needed to look at who they were racing.
 
+## Watching it
+
+You can't steer, shout or stop it. So the screen has one job, which is to make plain what your choices did.
+
+- **Before the flag** it shows all four chariots close up, and what each one brought.
+- **During the race** the whole track is in view. A green or red word pops up over whatever one of your choices just did, and
+  the same thing is written in the list beside it. The bar on top has the order and what is left of each cart.
+- **A wreck or a knight in the air** is watched slowly and close up. Everything else is at full speed. At 6×, or when the player has
+  asked for less motion, nothing is slowed, zoomed or shaken.
+- **Afterwards** the list is sorted into what helped and what it cost you. That list and the pops are the same notes (`notesOf`),
+  so nothing pops up that the list leaves out.
+
+A race takes 30 to 45 seconds. Everything that happens leaves something behind: wheels that roll off, planks, ruts, loose horses that find
+some grass, and knights who sit up, wonder where they are and shake a fist at the next cart to pass. Three geese on the wall count the laps.
+In some races there is a cow.
+
+| File | What it holds |
+|---|---|
+| `film.ts` | A finished race as places and times. No drawing, so tests can check all of it |
+| `oval.ts` | The shape of the track, and where a spot on it is on the page |
+| `scene.ts`, `ground.ts` | Drawing it. The ground, stands and rail are painted once and stacked |
+| `sound.ts` | What it sounds like. Hooves swell as the pack comes round to your side |
+| `screen.ts`, `style.ts` | The page around it |
+
+**`openChariots()`** takes a finished race, how to draw each chariot (`rigs`), which one is yours, and the buttons for the end. It changes
+nothing and saves nothing. `aftermath` is for lines under the result, such as who was hurt.
+
+**`#chariotlab`** races any two builds on any ground. The address holds them and the seed, so a good race can be sent to someone:
+`#chariotlab?me=war.heavy.hubs.axe.hunt&seed=5` has a cow, two wrecks and a fight on the last corner.
+`#chariotlab?them=war.heavy.hubs.axe.hunt&ground=mud&seed=77` goes less well. A number after a thing is how well it's made:
+`racer2` is a Master racer.
+
+**Speed:** 60 frames a second in Chrome on a desktop machine at 844×390, and 52 with the processor slowed four times. It hasn't been timed on
+a real phone.
+
 ## For the next pieces
 
 - **Owning them** (#281): each thing in a `Build` can carry an `id`, which the race hands back untouched. What a race cost a
   crew is on its cart afterwards: `hull` of `full`, `out`, `horse`, `nets` and `alone`. The race decides nothing about money.
-- **The screen** (#280) takes a finished race and only plays it.
 - **The tour** (#282): `drawHeats`, `runMeeting` and `standings`. How good a knight is at each job is `asDriver` and `asBehind`.
 
-**Not here yet:** the race on screen, chariots on the calendar, and what a race leaves behind.
+**Not here yet:** chariots on the calendar, and what a race leaves behind.
