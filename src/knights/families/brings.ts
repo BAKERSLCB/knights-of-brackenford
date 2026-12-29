@@ -62,7 +62,7 @@ export const TROUBLE: Readonly<Partial<Record<FamilyId, string>>> = {
 export const BRINGS_WORDS = {
   does: 'What they do for you', trouble: 'The trouble', lately: 'Lately', next: 'Their neighbours',
   /** Why there is nothing from them today. */
-  noHome: 'Nothing until they have a home.', building: 'Nothing until the roof is on, next week.', unhappy: 'Nothing while they feel like this.',
+  noHome: 'Nothing until they have a home.', building: 'Nothing until the roof is on, next week.', unhappy: 'Nothing while they feel like this.', raw: (season: number): string => `Nothing until season ${season}. You have only just won the land they are on.`,
   hobb: (k: string): string => `Nan left a pie out for ${k}, who ate it standing up and slept for a day.`,
   tull: (n: number): string => `The Tulls brought in ${n} sacks more than that land has ever given.`,
   born: (name: string, coat: string): string => `There is a foal in Bess Harrow\u2019s yard: ${coat}, all legs, and called ${name}.`,

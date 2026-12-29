@@ -3,10 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { GATE_ALT, gateFilm, RAID_ALT, raidFilm, type GateMood, type RaidMood } from '../../src/art/knights/trouble';
 import {
-  answerAtCourt, asSeen, atTheGate, barrelCosts, bestParty, cantPay, CHECKS, concernThisWeek, couldTalk, duesAt, faceThem, gameFrom, harvestNow, hireWatch, lootAt, moodOf, newGame, nextWeek, payOff, payers, payRaiders, planFor, raidComing, raidStory, raidToday,
+  answerAtCourt, asSeen, atTheGate, barrelCosts, bestParty, cantPay, CHECKS, concernThisWeek, couldTalk, duesAt, faceThem, gameFrom, harvestNow, hireWatch, lootAt, moodOf, newGame, nextWeek, raidPrice, payers, payRaiders, planFor, raidComing, raidStory, raidToday,
   raidWeek, rebuildPlot, ruinOn, saveOf, SCREENS, setOffWith, sidesFor, soreNow, stageNow, standBarrel, strikeLeft, toRebuild, troubleIn, undone, unrestNow, uprisingStory, waitingAtCourt, whyNoBarrel, type Game,
 } from '../../src/knights/game';
 import { FAMILIES, FAMILY_IDS, type FamilyId } from '../../src/knights/families';
+import { hearOfRaid } from '../../src/knights/game/raids';
 import { atHome, turnOf } from '../../src/knights/house';
 import { PLOT_NAMES, type PlotId } from '../../src/knights/land';
 import { LOOT_IDS, RAID_WORDS, RAIDS, UNREST, UNREST_WORDS, type Raid, type TroubleState } from '../../src/knights/trouble';
@@ -64,6 +65,15 @@ describe('when raiders come', () => {
     expect(told.house.lastWeek!.lines.some((l) => l.text.includes('Raiders, next week'))).toBe(true);
     expect(notice(told)).toContain('Raiders are coming'); expect(stageNow(day)).not.toBeNull(); expect(raidToday(day)).not.toBeNull(); expect(notice(day)).toContain('this week');
     expect(raidToday(nextWeek(day))).toBeNull(); expect(nextWeek(day).trouble.raid!.done).toBeDefined();
+  });
+  it('is never for a plot another house has claimed, or one too new to have anything on it', () => {
+    let g = until(base, (o) => raidWeek(o) !== null && o.house.week === raidWeek(o)! - 2);
+    g = living(g, { tull: 'rows', pike: 'nettle' });
+    const heard = (o: Game): PlotId | null => hearOfRaid(o).trouble.raid?.plot ?? null, turn = turnOf(g.house);
+    const claimed = (plot: PlotId): Game => ({ ...g, claims: { ...g.claims, theirs: { house: g.houses.houses[0]!.house, why: 'back', plot, heard: turn, rides: turn + 1, ended: null } } });
+    expect(heard(claimed('rows'))).toBe('nettle'); expect(heard(claimed('nettle'))).toBe('rows');
+    const fresh = (plot: PlotId): Game => ({ ...g, house: { ...g.house, land: { ...g.house.land, plots: { ...g.house.land.plots, [plot]: { owner: 'you', since: turn, why: 'claim' } } } } });
+    expect(heard(fresh('rows'))).toBe('nettle'); expect(heard(fresh('nettle'))).toBe('rows');
   });
   it('is instead of whatever else would have gone wrong at home', () => {
     const usual = until(living(away, HOMES), (o) => concernThisWeek(o) !== null && !!stageNow(o)?.host && stageNow(o)!.host !== YOURS), g = raided('rows', {}, usual);
@@ -132,7 +142,7 @@ describe('how it goes', () => {
     const hid = allHome(must(planFor(raided(), 'hide')));
     expect(hid.trouble.raid!.done).toMatchObject({ how: 'hide', crowns: RAIDS.hid.crowns, renown: RAIDS.hid.renown }); expect(hid.trouble.ruins).toEqual({}); expect(troubleIn(hid, 2).raids).toBe(0);
     const g = raided(), paid = must(payRaiders(g));
-    expect(g.house.crowns - paid.house.crowns).toBe(payOff(g)); expect(raidToday(paid)).toBeNull(); expect(paid.trouble.paid).toBe(true); expect(payRaiders(paid).ok).toBe(false);
+    expect(g.house.crowns - paid.house.crowns).toBe(raidPrice(g)); expect(raidToday(paid)).toBeNull(); expect(paid.trouble.paid).toBe(true); expect(payRaiders(paid).ok).toBe(false);
     for (let seed = 1; seed < 30; seed++) expect(raidWeek({ ...paid, house: { ...paid.house, seed } })).not.toBeNull();
     expect(payRaiders({ ...g, house: { ...g.house, crowns: 3 } }).ok).toBe(false); saved(hid); saved(paid);
   });

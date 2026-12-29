@@ -34,6 +34,7 @@ export const MOOD_MOVES: Readonly<Partial<Record<FactKind, number>>> = {
   hungry: -7, wintered: 4, harvestSupper: 3,
   minded: 5, unminded: -5,
   defended: 4, raided: -4, rebuilt: 4, heard: 5, shutOut: -4,
+  newLord: -7,
 };
 
 export const MOOD_NAMES: Readonly<Record<MoodWord, string>> = { furious: 'Furious', grumbling: 'Grumbling', content: 'Content', settled: 'Settled', devoted: 'Devoted' };

@@ -3,7 +3,7 @@
 import { LOOP, RAID_ALT, raidFilm, type RaidMood } from '../../../art/knights/trouble';
 import { el } from '../../../ui/dom';
 import { FAMILIES, FAMILY_WORDS } from '../../families';
-import { familyOn, hireWatch, lootAt, payOff, payRaiders, planFor, raidComing, rebuildPlot, ruinOn, toRebuild, watchCosts, whyNotRebuild, type Desk, type Game, type OpenScreen } from '../../game';
+import { familyOn, hireWatch, lootAt, raidPrice, payRaiders, planFor, raidComing, rebuildPlot, ruinOn, toRebuild, watchCosts, whyNotRebuild, type Desk, type Game, type OpenScreen } from '../../game';
 import { turnOf } from '../../house';
 import type { PlotId } from '../../land';
 import { LOOT, RAID_WORDS as W, RAIDS, type Raid, type RaidPlan } from '../../trouble';
@@ -31,7 +31,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   const take = (done: { ok: true; game: Game } | { ok: false; message: string }): void => { if (done.ok) { desk.set(done.game); desk.saveNow(); show(); } else desk.say(done.message); };
 
   function coming(game: Game, raid: Raid): void {
-    const soon = raid.turn > turnOf(game.house), family = familyOn(game, raid.plot), loot = lootAt(game, raid.plot, raid.turn), cost = payOff(game), poor = game.house.crowns < cost, chosen: Pick = paying ? 'pay' : raid.plan;
+    const soon = raid.turn > turnOf(game.house), family = familyOn(game, raid.plot), loot = lootAt(game, raid.plot, raid.turn), cost = raidPrice(game), poor = game.house.crowns < cost, chosen: Pick = paying ? 'pay' : raid.plan;
     const way = (id: Pick, label: string, why: string | null, ...lines: Node[]): HTMLElement => el('button', { class: 'kn-btn kn-plain kh-road-way', attrs: { type: 'button', 'aria-pressed': String(chosen === id), ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (why) return; paying = id === 'pay'; if (id === 'pay') show(); else take(planFor(desk.game(), id)); } },
       el('span', { class: 'kn-label' }, mark(why ? 'locked' : 'chosen'), label), ...(why ? [el('small', { text: `${why}.` })] : []), ...lines);
     const line = (text: string): HTMLElement => el('small', { text }), bad = (text: string): HTMLElement => el('small', {}, toned('bad', text));

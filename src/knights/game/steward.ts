@@ -41,6 +41,7 @@ export const LINES = {
   land: 'Your land. The families are the ones waving. Some of them mean it.',
   raid: 'Raiders. They wiped their feet on the way in last time. It didn\u2019t help.',
   uprising: 'I\u2019ve seen this before. Last time we lost a door and a very good cheese.',
+  claims: 'We want their field, they want ours. Whoever falls off is wrong.',
   liege: 'His lordship has had an idea. Sit down before you read it.',
   rooms: 'Four empty rooms. I kept them empty on purpose. It took years.',
   banner: "Paint's cheap. It's the laughing you pay for.",

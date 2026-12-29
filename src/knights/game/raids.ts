@@ -11,7 +11,8 @@ import { warm } from '../neighbours';
 import { branch, chance } from '../people/roll';
 import { LOOT, RAID_WORDS as W, RAIDS as T, type LootId, type Raid, type RaidDone, type RaidPlan, type TroubleState } from '../trouble';
 import { helps } from './brings';
-import { familyOn, homeOf } from './families';
+import { againstYou } from './claims';
+import { familyOn, homeOf, isRaw } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { tourOf } from './tour';
@@ -25,7 +26,8 @@ const news = (game: Game, text: string): Game => ({ ...game, house: note(game.ho
 const up = FAMILY_WORDS.up;
 /** Seasons there have been raids for, before this one. */
 const years = (season: number): number => Math.max(0, season - T.from);
-const lived = (game: Game): PlotId[] => game.families.here.flatMap(({ id }) => homeOf(game, id) ?? []);
+/** Where there is something to take. New land has nothing yet, and another house's champion is trouble enough for a plot. */
+const lived = (game: Game): PlotId[] => game.families.here.flatMap(({ id }) => homeOf(game, id) ?? []).filter((p) => !isRaw(game, p) && againstYou(game)?.plot !== p);
 
 // ── When, and how many ─────────────────────────────────────────────────────
 
@@ -63,7 +65,7 @@ export function sidesFor(game: Game, raid: Raid, party: readonly string[] = []):
 
 // ── What you do about it ───────────────────────────────────────────────────
 
-export const payOff = ({ house }: Pick<Game, 'house'>): number => T.pay[0] + years(house.season) * T.pay[1];
+export const raidPrice = ({ house }: Pick<Game, 'house'>): number => T.pay[0] + years(house.season) * T.pay[1];
 export const watchCosts = ({ house }: Pick<Game, 'house'>): number => T.watchCosts[0] + years(house.season) * T.watchCosts[1];
 /** Change your mind, as often as you like until they come. */
 export function planFor(game: Game, plan: RaidPlan): Done {
@@ -79,7 +81,7 @@ export function hireWatch(game: Game): Done {
 }
 /** They go somewhere else, and they will be back. */
 export function payRaiders(game: Game): Done {
-  const raid = raidComing(game), cost = payOff(game);
+  const raid = raidComing(game), cost = raidPrice(game);
   if (!raid) return no(W.none);
   const paid = spend(game.house, cost, W.purse.paid);
   if (!paid.ok) return no(W.poor(cost, game.house.crowns));

@@ -5,6 +5,7 @@ import { AFFAIR_MATTERS, comeHome } from './affairs';
 import { askPlot, askShelter, askWork } from './families';
 import { askLeave } from './leaving';
 import { demands } from './demands';
+import { landClaim } from './claims';
 import { askCottage, askHand } from './hands';
 import type { Matter } from './matter';
 import { askWord } from './promises';
@@ -14,7 +15,7 @@ import { bellRope, gooseBed, portrait, snoring, turnip, wedding } from './villag
 export const MATTERS: readonly Matter[] = [
   lastSeason, contract, follow, enough, leftAtHome, backPay, quarrel, tiredLegs, plaque, askWord, thanks,
   sameHorse, smithsTime, horseOffer, oldHorse,
-  demands, askLeave, askPlot, askCottage, askWork, askShelter, askHand, ...AFFAIR_MATTERS, comeHome,
+  landClaim, demands, askLeave, askPlot, askCottage, askWork, askShelter, askHand, ...AFFAIR_MATTERS, comeHome,
   turnip, snoring, bellRope, portrait, wedding, gooseBed,
 ];
 export type { Answer, Caller, Mark, Matter, Scene, Upshot } from './matter';

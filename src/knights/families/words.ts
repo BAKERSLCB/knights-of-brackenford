@@ -47,6 +47,7 @@ export const FAMILY_WORDS = {
   // In the week's news.
   came: (f: Family): string => `${up(f.name)} ${has(f)} come to work on your land, and ${f.one ? 'is' : 'are'} sleeping in the barn.`,
   settled: (f: Family, id: PlotId): string => `${up(f.name)} ${has(f)} settled on ${plot(id)}.`,
+  withLand: (f: Family, id: PlotId): string => `${up(f.name)} came with ${plot(id)}. ${f.one ? 'They have' : 'They have all'} decided to wait and see about you.`,
   left: (f: Family, lord: string | null): string => (lord ? `${up(f.name)} ${has(f)} gone to ${lord}\u2019s.` : `${up(f.name)} ${has(f)} gone down the south road.`),
   unhappy: (f: Family, lord: string | null): string => `${up(f.name)} ${has(f)} had enough, and packed. ${lord ? `${lord} has given ${f.one ? 'them' : 'them all'} a roof.` : 'Nobody saw which way they went.'}`,
   landLost: (f: Family): string => `${up(f.name)} ${has(f)} lost the land under ${f.one ? 'their' : 'their'} cottage, and ${f.one ? 'is' : 'are'} back in the barn.`,
