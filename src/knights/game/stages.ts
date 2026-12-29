@@ -20,7 +20,7 @@ const no = (message: string): Done => ({ ok: false, message });
 const toDo = (game: Game): boolean => stageNow(game) !== null && (!game.stages.trip || onTheRoad(game) || game.competitions.running !== null || nextUp(game) !== null);
 
 /** What a stage is called. */
-export const placeName = (game: Pick<Game, 'house'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(houseName(game, host)));
+export const placeName = (game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(houseName(game, host)));
 
 /** Why you can't go like this, or null. */
 export function whyNotGo(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): string | null {

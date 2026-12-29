@@ -6,8 +6,9 @@ import { isPlotId } from '../../art/knights/village/plots';
 import { AFFAIR_IDS, FAMILIES, FAMILIES_TUNING as T, FAMILY_IDS, FAMILY_WORDS, isFamilyId, type AffairId, type FamiliesState, type FamilyId, type GoneWhy, type Settler } from '../families';
 import { knightIn, note, dayOf, seasonAt, seasonsSince, timeOfYear, turnOf } from '../house';
 import { groundOf, LAND, plotsOf, type PlotId } from '../land';
+import { plotsTaken } from '../grounds';
 import { WEIGHTS } from '../memory';
-import { NEIGHBOURS } from '../neighbours';
+import { lordOf, seatOf } from '../neighbours';
 import { diceFor } from '../quests/dice';
 import { ours, putOnRecord } from './memory';
 import { isOpen } from './opening';
@@ -30,11 +31,11 @@ export const isRaw = ({ house }: Pick<Game, 'house'>, plot: PlotId): boolean => 
 export const rawUntil = ({ house }: Pick<Game, 'house'>, plot: PlotId): number => seasonAt({ ...dayOf(house), turn: house.land.plots[plot].since ?? 1 }) + LAND.raw;
 /** Whether they live on land like that. */
 export const onRaw = (game: Pick<Game, 'families' | 'house'>, id: FamilyId): boolean => { const home = homeOf(game, id); return home !== null && isRaw(game, home); };
-/** Your plots with nobody on them, and nobody they are being kept for, in the order you won them. Land that brings nothing yet can't be given to anybody. */
-export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings'>): PlotId[] => plotsOf(game.house.land, 'you').filter((p) => !isRaw(game, p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p));
+/** Your plots with nobody on them, nobody they are being kept for, and no part of a showground, in the order you won them. Land that brings nothing yet can't be given to anybody. */
+export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>): PlotId[] => { const taken = plotsTaken(game.grounds); return plotsOf(game.house.land, 'you').filter((p) => !isRaw(game, p) && !taken.includes(p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p)); };
 export const suits = (id: FamilyId, plot: PlotId): boolean => { const { ground } = FAMILIES[id]; return ground === 'any' || ground === groundOf(plot); };
 /** Free plots this family could live on. */
-export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
+export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
 
 /** Whether they have worked a season out. From then on they can be given land. */
 export const hasEarned = (game: Game, s: Settler): boolean => game.house.season > seasonOf(game, s.since);
@@ -77,10 +78,10 @@ export const comesForShelter = (game: Game): FamilyId | null =>
 /** The house that would take them in, and what to call whoever runs it. */
 export function wouldTake(game: Game, id: FamilyId): { house: HouseId; lord: string } | null {
   const { taker } = FAMILIES[id], { neighbours } = game.neighbours;
-  const at = taker === 'anybody' ? [...neighbours].sort((a, b) => (game.houses.books[b.house]?.purse ?? 0) - (game.houses.books[a.house]?.purse ?? 0))[0] : neighbours.find((n) => n.who === taker);
+  const at = taker === 'anybody' ? [...neighbours].sort((a, b) => (game.houses.books[b.house]?.purse ?? 0) - (game.houses.books[a.house]?.purse ?? 0))[0] : neighbours.find((n) => seatOf(n.who) === taker);
   if (!at) return null;
   // "Lady Marrowfat", as everybody but the Post calls her.
-  const words = NEIGHBOURS[at.who].name.split(' ');
+  const words = lordOf(at.who).name.split(' ');
   return { house: at.house, lord: `${words[0]} ${words[words.length - 1]}` };
 }
 

@@ -293,4 +293,4 @@ export const brings: System<Game, 'brings'> = {
 };
 /** Whose name to put over something they did. */
 export const whoDid = (game: Game, who: string): string => (isFamilyId(who) ? FAMILY_WORDS.up(FAMILIES[who].name) : game.brings.old.find((o) => o.id === who)?.name ?? '');
-export const rodeFor = ({ from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(houseName(game, from)) : W.hand.retired);
+export const rodeFor = (game: Game, { from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(houseName(game, from)) : W.hand.retired);

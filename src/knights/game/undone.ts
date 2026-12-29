@@ -8,7 +8,7 @@ import { eatenIn } from '../estate';
 import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
-import { letterOf, LETTERS_TUNING, NEIGHBOURS } from '../neighbours';
+import { letterOf, LETTERS_TUNING, lordOf } from '../neighbours';
 import { textOf } from '../tourney';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
@@ -81,7 +81,7 @@ function post(game: Game): Undone[] {
   const stale = game.neighbours.post.filter((p) => p.turn + LETTERS_TUNING.open <= turnOf(game.house) + 1), road = mail(game);
   return [
     ...(mustAnswer(game) ? [{ what: W.liege, cost: W.no, screen: 'liege' }] : []),
-    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => NEIGHBOURS[letterOf(p.letter).from].name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
+    ...(stale.length && isOpen(game, 'post') ? [{ what: W.letter(names(stale.map((p) => lordOf(letterOf(p.letter).from).name))), cost: W.stops(stale.length), screen: 'letters', about: stale[0]!.house }] : []),
     ...(road.length ? [{ what: W.road(names(road.flatMap(({ trip }) => trip.party.map((p) => p.name)))), cost: W.carryOn, screen: 'quests', about: `out-${road[0]!.trip.offer.id}` }] : []),
   ];
 }

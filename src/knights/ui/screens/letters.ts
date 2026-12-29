@@ -5,7 +5,7 @@ import { el, hintScroll } from '../../../ui/dom';
 import { answerPost, brokenBySale, ifSold, postRows, rippleText, type Desk, type Game, type OpenScreen, type PostRow } from '../../game';
 import { turnOf } from '../../house';
 import {
-  cantAnswer, crownsFor, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, NEIGHBOURS,
+  cantAnswer, crownsFor, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, lordOf,
   type Answer, type Feeling, type Neighbour, type Post,
 } from '../../neighbours';
 import { LETTERS_CSS } from '../lettersStyle';
@@ -49,14 +49,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   function row(n: Neighbour): HTMLElement {
     const waiting = letters().some((p) => p.house === n.house);
     return el('button', { class: 'kn-btn kn-plain kn-lt-row', onClick: () => choose(n.house), attrs: { type: 'button', 'aria-pressed': String(n.house === chosen) } },
-      shield(n.house), el('b', { text: NEIGHBOURS[n.who].name }), el('small', {}, feeling(feelingOf(n)), ...(waiting ? [el('strong', { text: 'Letter' })] : [])));
+      shield(n.house), el('b', { text: lordOf(n.who).name }), el('small', {}, feeling(feelingOf(n)), ...(waiting ? [el('strong', { text: 'Letter' })] : [])));
   }
   const other = (r: PostRow): HTMLElement => el('button', { class: 'kn-btn kn-plain kn-lt-row kn-lt-other', onClick: () => desk.go(r.screen), attrs: { type: 'button' } },
     el('b', { text: r.from }), el('small', {}, r.note, ...(r.waiting ? [el('strong', { text: 'Wants an answer' })] : [])));
   function letter(post: Post): HTMLElement[] {
     const { house } = desk.game(), l = letterOf(post.letter), left = post.turn + LETTERS_TUNING.open - turnOf(house);
     return [
-      el('article', { class: 'kn-card kn-paper' }, el('p', { text: fill(l.text, post.details) }), el('p', { class: 'kn-lt-signed', text: NEIGHBOURS[l.from].name })),
+      el('article', { class: 'kn-card kn-paper' }, el('p', { text: fill(l.text, post.details) }), el('p', { class: 'kn-lt-signed', text: lordOf(l.from).name })),
       el('div', { class: 'kn-lt-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...l.answers.map((a, i) => {
         const b = button(fill(a.say, post.details), () => answer(post, i), { note: [priceOf(post, a), ...(a.sell && brokenBySale(desk.game(), post.offer?.knightId) ? ['breaks your word to them'] : [])].join(', '), kind: a.sell ? 'careful' : 'plain' });
         b.block(cantAnswer(house, post, a));
@@ -72,7 +72,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       el('p', { class: 'kn-lt-mood' }, r.was === r.now ? 'They still feel the same: ' : `${FEELING_NAMES[r.was]} before. Now: `, feeling(r.now))];
   }
   function draw(): void {
-    const { neighbours, house } = desk.game(), n = neighbourAt(neighbours, chosen)!, who = NEIGHBOURS[n.who], post = letters().find((p) => p.house === chosen), r = replies[chosen], at = list.scrollTop;
+    const { neighbours, house } = desk.game(), n = neighbourAt(neighbours, chosen)!, who = lordOf(n.who), post = letters().find((p) => p.house === chosen), r = replies[chosen], at = list.scrollTop;
     const rows = postRows(desk.game()), waiting = letters().length + rows.filter((o) => o.waiting).length;
     status.textContent = waiting ? `${waiting} waiting` : 'None waiting';
     list.replaceChildren(...rows.map(other), ...neighbours.neighbours.map(row));

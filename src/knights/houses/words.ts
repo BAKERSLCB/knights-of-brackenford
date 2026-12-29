@@ -1,6 +1,5 @@
 // src/knights/houses/words.ts — how the seven houses' news is told: "Comings and goings" in the Crier, and their line on the Rivals page.
-import { HOUSES, type HouseId } from '../../art/knights/palette';
-import { NEIGHBOURS } from '../neighbours/content';
+import type { HouseId } from '../../art/knights/palette';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import type { RivalHouse } from '../tourney/field';
@@ -43,22 +42,27 @@ export const COLUMN = 2;
 
 const fill = (text: string, words: Readonly<Record<string, string>>): string => text.replace(/\{(\w+)\}/g, (all, w: string) => words[w] ?? all);
 
-export function tellMove(m: Move, style: StyleId, seed: number): string {
-  const dice = diceFor(seed, m.turn, `news ${m.what} ${m.who?.id ?? m.house}`), words = { house: HOUSES[m.house].name, lord: NEIGHBOURS[style].name, from: m.from ? HOUSES[m.from].name : '', who: m.who?.title ?? '', crowns: String(m.crowns ?? 0) };
+/** Said instead when they have only just taken the house over. */
+const BOUGHT_NEW: readonly string[] = ['{lord} had never bought a rider before, and shook hands with the horse.', '{lord} says it is the first thing in the house that works.', '{lord} asked if they came with a chair.'];
+/** Who runs a house today, and what it is called. A lord who `isNew` is nothing like the last one. */
+export interface Told { lord: string; isNew: boolean; name(house: HouseId): string }
+
+export function tellMove(m: Move, style: StyleId, seed: number, { lord, isNew, name }: Told): string {
+  const dice = diceFor(seed, m.turn, `news ${m.what} ${m.who?.id ?? m.house}`), words = { house: name(m.house), lord, from: m.from ? name(m.from) : '', who: m.who?.title ?? '', crowns: String(m.crowns ?? 0) };
   if (m.what === 'plan') return fill(dice.pick(PLANNED[m.plan!]), words);
   if (m.what === 'renewed') return fill('{who} has signed for {house} again.', words);
   const line = fill(dice.pick(LINES[m.what]), words);
-  return m.what === 'sold' ? `${line} ${fill(dice.pick(BOUGHT[style]), words)}` : m.board ? `${line} ${BOARD}` : line;
+  return m.what === 'sold' ? `${line} ${fill(dice.pick(isNew ? BOUGHT_NEW : BOUGHT[style]), words)}` : m.board ? `${line} ${BOARD}` : line;
 }
 
 /** This week's column: a line or two about the other houses, the ones you would care about first, and never two about one person or two of a kind. `met` says whether you have ridden against somebody. */
-export function comingsAndGoings(moves: readonly Move[], houses: readonly RivalHouse[], turn: number, seed: number, met: (riderId: string) => boolean): string[] {
+export function comingsAndGoings(moves: readonly Move[], houses: readonly RivalHouse[], turn: number, seed: number, met: (riderId: string) => boolean, told: (house: HouseId) => Told): string[] {
   const style = (house: HouseId): StyleId => houses.find((h) => h.house === house)!.style;
   // A house that had to sell is the story, and the sale is only how it went.
   const score = (m: Move): number => NEWS[m.what] + (m.who && met(m.who.id) ? KNOWN : 0) + (m.board ? WAS_YOURS_TO_HIRE : 0);
   const best = moves.filter((m) => m.turn === turn && NEWS[m.what] > 0).map((m, i) => ({ m, i })).sort((a, b) => score(b.m) - score(a.m) || a.i - b.i).map(({ m }) => m), out: Move[] = [];
   for (const m of best) if (out.length < COLUMN && !out.some((o) => o.what === m.what || (m.who && o.who?.id === m.who.id))) out.push(m);
-  return out.map((m) => tellMove(m, style(m.house), seed));
+  return out.map((m) => tellMove(m, style(m.house), seed, told(m.house)));
 }
 
 /** What a house is up to, for its page. */

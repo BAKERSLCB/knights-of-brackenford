@@ -2,9 +2,10 @@
 // here, never the seed: `rivalsOf(game)` for everybody, `houseOfRider(game, id)` for where one of them rides.
 // What they do with their week is src/knights/houses/week.ts, and this hands them the week and tidies up after it.
 import type { HouseId } from '../../art/knights';
-import { checkHouses, comingsAndGoings, foundHouses, houseOf, newPlans, payPrizes, takeIn, weekOfHouses, whoWants, type HouseOf, type HousesState } from '../houses';
+import { checkHouses, comingsAndGoings, foundHouses, houseOf, newPlans, payPrizes, takeIn, weekOfHouses, whoWants, type HouseOf, type HousesState, type Told } from '../houses';
 import { overallOf, turnOf, type HouseKnight } from '../house';
 import { askingWage } from '../house/knight';
+import { houseName, lordAt } from '../neighbours';
 import { AGEING, hiringFee, overallAs, reachOf } from '../people';
 import { moveRival, recordOf, retireRival, sentHome } from '../rivals';
 import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, type RivalHouse } from '../tourney';
@@ -100,8 +101,10 @@ const theirWeek = (game: Game, at: { turn: number; short: number; season: number
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;
 };
 
+/** Who runs a house and what it is called, for telling its news. */
+export const toldOf = (game: Pick<Game, 'neighbours'>) => (house: HouseId): Told => { const { name, of } = lordAt(game, house)!; return { lord: name, isNew: of !== undefined, name: (id) => houseName(game, id) }; };
 /** The Crier's column about the week just gone. */
-export const elsewhere = (game: Game): string[] => comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0);
+export const elsewhere = (game: Game): string[] => comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0, toldOf(game));
 
 /** They have their birthdays, and hang up their lances, in ageing.ts, which comes after their last week of the season. */
 export const houses: System<Game, 'houses'> = {

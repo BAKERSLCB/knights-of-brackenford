@@ -165,7 +165,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!m || !next) { show(); return; }
     let bluffed = false;
     playing = openJoust(node, {
-      joust: m, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
+      joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
       tools: { start: [back()] },
       onCall: (choice, before, move) => {
         const sign = tellOf(before, 'right'), bout = call(withAsk(choice, move));

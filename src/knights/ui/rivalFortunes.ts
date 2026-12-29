@@ -3,11 +3,11 @@
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import type { Game, HousePage } from '../game';
-import { rivalsOf } from '../game';
+import { fallOf, rivalsOf, toldOf, usIn } from '../game';
 import { turnOf } from '../house';
 import { billOf, gotText, PLAN_WORDS, purseWord, standings, tellMove } from '../houses';
 import { involving, tell } from '../memory';
-import { NEIGHBOURS } from '../neighbours';
+import { lordAt } from '../neighbours';
 import type { Rival } from '../tourney';
 import { toned } from './parts';
 import type { RivalPart } from './rivalParts';
@@ -28,14 +28,14 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
   const all = rivalsOf(game), h = all.find((o) => o.house === house)!, books = game.houses.books[house]!, now = turnOf(game.house), began = now - game.house.week + 1;
   // The Crier has news of the last week of a season on the first morning of the next, so that counts as this one's.
   const news = game.houses.moves.filter((m) => m.turn >= began - 1 && m.what !== 'plan' && m.what !== 'strongest' && (m.house === house || (m.from === house && (m.what === 'sold' || m.what === 'free'))));
-  // Land is never forgotten. One line is enough, however often it has happened.
-  const taken = involving(game.memory, { house }, { house: game.house.colours }).filter((f) => f.what === 'landTaken').pop();
+  // Land is never forgotten, unless the house has a new lord since. One line is enough, however often it has happened.
+  const taken = involving(game.memory, { house }, { house: game.house.colours }).filter((f) => f.what === 'landTaken' && f.turn > (fallOf(game, house)?.turn ?? 0)).pop();
   return {
-    sore: taken ? `Not forgotten: ${lowerFirst(tell(game.memory, taken, game.house))}` : null,
+    sore: taken ? `Not forgotten: ${lowerFirst(tell(game.memory, taken, usIn(game)))}` : null,
     got: gotText(books.gear.got.filter((g) => g.turn >= began - 1).slice(-SHOWN), 'New in their armoury'),
-    lord: `${NEIGHBOURS[h.style].name} runs it.`, standing: standingText(standings(all)[house]!, books.began),
+    lord: `${lordAt(game, house)!.name} runs it.`, standing: standingText(standings(all)[house]!, books.began),
     wants: `${PLAN_WORDS[books.plan]}. ${purseWord(books.purse / Math.max(1, billOf(h)))}.`,
-    news: news.slice(-SHOWN).reverse().map((m) => tellMove(m, all.find((o) => o.house === m.house)!.style, game.house.seed)),
+    news: news.slice(-SHOWN).reverse().map((m) => tellMove(m, all.find((o) => o.house === m.house)!.style, game.house.seed, toldOf(game)(m.house))),
   };
 }
 /** What there is to say about one rider: that they used to be yours, or that they may be on the move soon. */

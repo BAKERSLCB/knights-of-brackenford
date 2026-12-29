@@ -57,7 +57,7 @@ export const reasons = (m: Memory, who: Who, them: Who, turn: number): Fact[] =>
   .sort((a, b) => strength(b, turn) - strength(a, turn) || b.turn - a.turn).slice(0, MEMORY.reasons);
 
 /** Your own house, as far as telling anybody anything goes. A `HouseState` will do. */
-export interface Us extends Years { colours: HouseId }
+export interface Us extends Years { colours: HouseId; /** What a house was called on that turn, for houses that have changed hands. */ called?(house: HouseId, turn: number): string }
 /** What it was about, in words. A quest and a competition can share an id, so quests are kept as "quest:geese". */
 function titleOf({ what, about = '' }: Fact): string {
   if (what === 'wish') return AMBITIONS[about as AmbitionId]?.told ?? 'got what they wanted';
@@ -74,9 +74,9 @@ function titleOf({ what, about = '' }: Fact): string {
  * One fact in plain words, as told to the player: "You left Cael out of the Grand Tourney and sent Bram. Season 1, week 12."
  * `about` is whoever the talk is of, so that a week which hit the whole house is told as theirs.
  */
-export function tell(m: Memory, f: Fact, { colours: yours, short }: Us, about?: string): string {
+export function tell(m: Memory, f: Fact, { colours: yours, short, called = (house) => HOUSES[house].name }: Us, about?: string): string {
   const names = ({ house, people }: Party): string => {
-    if (!people.length) return house === yours ? 'You' : `the house of ${HOUSES[house].name}`;
+    if (!people.length) return house === yours ? 'You' : called(house, f.turn) === HOUSES[house].name ? `the house of ${HOUSES[house].name}` : called(house, f.turn);
     const [last, ...rest] = (about !== undefined && people.includes(about) ? [about] : [...people]).map((id) => m.names[id] ?? SOMEBODY).reverse();
     return rest.length ? `${rest.reverse().join(', ')} and ${last}` : last!;
   };

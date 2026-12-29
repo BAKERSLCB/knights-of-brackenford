@@ -26,12 +26,12 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
 
   /** What they have claimed, or how it ended. */
   function theirs(game: Game): HTMLElement[] {
-    const { theirs: last } = game.claims, a = againstYou(game), over = last && howItEnded(last);
+    const { theirs: last } = game.claims, a = againstYou(game), over = last && howItEnded(game, last);
     if (!a) return over ? [el('section', { class: 'kn-card' }, el('h2', { text: W.against }), toned(last.ended === 'kept' || last.ended === 'lapsed' ? 'good' : last.ended === 'paid' ? 'mixed' : 'bad', over))] : [];
     const weeks = a.rides - turnOf(game.house), name = houseNamed(a.house), plot = FAMILY_WORDS.on(a.plot);
     const pay = button(W.court.pay, () => act(payOff(desk.game())), { note: `${CLAIMS.payOff} crowns. ${W.court.payMore}.` }), give = button(W.court.give, () => act(giveUp(desk.game())), { note: `${W.court.giveMore(plot)}.`, kind: 'careful' });
     if (game.house.crowns < CLAIMS.payOff) pay.block(`${CLAIMS.payOff} crowns, and you have ${game.house.crowns}`);
-    return [dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: W.against }), el('p', { text: theirClaim(a) }), toned('bad', weeks > 0 ? W.waits(weeks) : W.last(plot, name)), el('div', { class: 'kh-row' }, pay.node, give.node)), a.house)];
+    return [dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: W.against }), el('p', { text: theirClaim(game, a) }), toned('bad', weeks > 0 ? W.waits(weeks) : W.last(plot, name)), el('div', { class: 'kh-row' }, pay.node, give.node)), a.house)];
   }
 
   function row(c: Chance): HTMLElement {

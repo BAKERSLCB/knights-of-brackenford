@@ -234,7 +234,7 @@ The page is behind Your land, and opens in season three. The numbers are `CLAIMS
 
 - **You need a reason.** A family that left you lives there, or you had one and a half times their points last season. Failing those, a
   house has sometimes moved a hedge: that is a lie, and it is theirs. Coming after you for land you took is theirs too.
-- **Nobody is claimed below three plots,** and nobody ever claims the three you started with. They go for the last plot you won.
+- **Nobody is claimed below three plots,** and nobody ever claims the three you started with, or a plot your [showground](hosting.md#the-showground) stands on. They go for the last plot you won.
 - **New land brings nothing for two seasons:** no dues, no grain, and nobody new can move in. A family that came with it eats from its own store until then.
 - **Every plot you take makes all seven houses wary for four seasons.** They ride half a point better at everything for each, rounded up, and two at most.
   They are also likelier to claim yours: 12% a season, and 12% more for each plot, up to 60%. Whoever you took it from is the likeliest.

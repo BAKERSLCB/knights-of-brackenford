@@ -1,6 +1,6 @@
 // src/knights/game/ageing.ts — birthdays in the house game, yours and the rivals' alike: every season makes everybody a
 // year older, and those who have had enough say so a whole season before they go. What a year does to somebody is in src/knights/people/ageing.ts.
-import { HOUSES, STAT_IDS, STAT_NAMES } from '../../art/knights';
+import { STAT_IDS, STAT_NAMES } from '../../art/knights';
 import { knightIn, note, overallOf, retire, endOf, type HouseKnight, type Line, type Moment } from '../house';
 import { newSeason } from '../houses';
 import { AGEING, birthday, hasHadEnough, yearsOf } from '../people';
@@ -68,7 +68,7 @@ function newYear(game: Game, { turn }: Moment): Game {
   let left = game;
   // Whoever you met most speaks first, because only one of them will come asking for a cottage.
   for (const { gone, came } of [...swaps].sort((a, b) => recordOf(game.rivals, b.gone.id).met - recordOf(game.rivals, a.gone.id).met)) {
-    const { name } = HOUSES[gone.house];
+    const name = houseName(game, gone.house);
     if (met(gone)) lines.push({ what: 'news', text: came ? SAY.swapped(gone.title, name, came.title, came.age) : SAY.retired(gone.title, name) });
     if (met(gone)) left = atLooseEnds(left, gone);
     const done = farewell(left, [gone]);

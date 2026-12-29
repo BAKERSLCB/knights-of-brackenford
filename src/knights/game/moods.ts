@@ -6,6 +6,7 @@ import { dayOf, seasonAt, seasonsSince, turnOf } from '../house';
 import { involving, strength, tell } from '../memory';
 import { helps, livesHere, nextTo } from './brings';
 import { homeOf, onRaw, settlerIn } from './families';
+import { usIn } from './memory';
 import type { Game } from './systems';
 
 export interface MoodReason { text: string; points: number }
@@ -37,11 +38,11 @@ function standing(game: Game, id: FamilyId): MoodReason[] {
 }
 
 /** What you have done to them, or let happen, as far as it is still felt. */
-function remembered({ memory, house }: Game, id: FamilyId): MoodReason[] {
-  const turn = turnOf(house);
+function remembered(game: Game, id: FamilyId): MoodReason[] {
+  const { memory, house } = game, turn = turnOf(house);
   return involving(memory, { person: id }).flatMap((f): MoodReason[] => {
     const points = f.to.people.includes(id) ? (MOOD_MOVES[f.what] ?? 0) * strength(f, turn) : 0;
-    return points ? [{ text: tell(memory, f, house, id), points }] : [];
+    return points ? [{ text: tell(memory, f, usIn(game), id), points }] : [];
   });
 }
 

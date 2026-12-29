@@ -6,6 +6,7 @@ import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { CLAIMS as T, CLAIM_WORDS as W, ENDINGS, REASON_IDS, type Against, type ClaimsState, type Ending, type ReasonId } from '../claims';
 import { FAMILIES, FAMILY_WORDS } from '../families';
+import { plotsTaken } from '../grounds';
 import { change, dayOf, movePlot, note, seasonAt, seasonsSince, spend, turnOf, whereabouts } from '../house';
 import { payPrizes } from '../houses';
 import { LAND, nextPlot, plotsHeld, plotsOf, type PlotId } from '../land';
@@ -24,7 +25,7 @@ import { houseName } from '../neighbours';
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const set = (game: Game, by: Partial<ClaimsState>): Game => ({ ...game, claims: { ...game.claims, ...by } });
 const news = (game: Game, text: string): Game => ({ ...game, house: note(game.house, { what: 'news', text }) });
-const nameOf = (house: HouseId): string => houseName(game, house);
+const nameOf = houseName;
 const on = FAMILY_WORDS.on;
 
 /** Whether houses claim land from each other yet. */
@@ -59,6 +60,7 @@ export function reasonFor(game: Game, house: HouseId): ReasonId | null {
   const points = lastYear(game, house);
   if (game.families.gone.some((g) => g.to === house && MISSED.includes(g.why))) return 'family';
   if (points && points.yours > 0 && points.yours >= points.theirs * T.beaten) return 'beaten';
+  if (game.falls.at[house]?.step === 'shaky') return 'weak';
   return hedgeMover(game) === house ? 'hedge' : null;
 }
 /** The plot you would have from this house: one it has round your village, or else the next wild one, for one of its own. */
@@ -79,15 +81,15 @@ export interface Chance { house: HouseId; name: string; plots: number; /** Why y
 /** All seven, and what there is to be had from each. */
 export const claimable = (game: Game): Chance[] => rivalsOf(game).map(({ house }) => {
   const no = whyNotClaim(game, house), why = reasonFor(game, house), plot = wouldGet(game, house), family = !no && plot ? wouldCome(game, house, plot) : null;
-  const says = no ?? W.why[why!](nameOf(house), family ? FAMILY_WORDS.up(FAMILIES[family].name) : '');
-  return { house, name: nameOf(house), plots: plotsHeld(game.house.land, house), says, shut: no !== null, plot, brings: family ? FAMILY_WORDS.up(FAMILIES[family].name) : null };
+  const says = no ?? W.why[why!](nameOf(game, house), family ? FAMILY_WORDS.up(FAMILIES[family].name) : '');
+  return { house, name: nameOf(game, house), plots: plotsHeld(game.house.land, house), says, shut: no !== null, plot, brings: family ? FAMILY_WORDS.up(FAMILIES[family].name) : null };
 });
 
 // ── The joust ──────────────────────────────────────────────────────────────
 
-const offerFor = ({ house: { seed, season, week } }: Game, house: HouseId, by: 'you' | 'them', plot: PlotId): Offer => {
-  const id = `s${season}-w${week}-claim-${house}`;
-  return { id, competition: 'grudge', season, week, seed: branch(seed, id).int(0, 0x7fffffff), claim: { house, by, title: W.joust(on(plot)), pitch: W.pitch[by](nameOf(house), on(plot)), fee: by === 'you' ? T.cost : 0, prizes: [{ place: 1, for: W.prize, crowns: 0, renown: T.won }] } };
+const offerFor = (game: Game, house: HouseId, by: 'you' | 'them', plot: PlotId): Offer => {
+  const { seed, season, week } = game.house, id = `s${season}-w${week}-claim-${house}`;
+  return { id, competition: 'grudge', season, week, seed: branch(seed, id).int(0, 0x7fffffff), claim: { house, by, title: W.joust(on(plot)), pitch: W.pitch[by](nameOf(game, house), on(plot)), fee: by === 'you' ? T.cost : 0, prizes: [{ place: 1, for: W.prize, crowns: 0, renown: T.won }] } };
 };
 /** The claim on your land that is still to be settled, or null. */
 export const againstYou = ({ claims: { theirs }, house }: Pick<Game, 'claims' | 'house'>): Against | null => (theirs && !theirs.ended && house.land.plots[theirs.plot].owner === 'you' ? theirs : null);
@@ -105,6 +107,15 @@ export function claimOffers(game: Game): Offer[] {
 }
 
 const renown = (game: Game, by: number, why: string): Game => ({ ...game, house: change(game.house, { renown: Math.max(by, -game.house.renown) }, why) });
+/** One plot from a house to you, with whoever lives on it, and everybody hears of it. Null if they have none, or there is no room here. */
+export function landFrom(game: Game, house: HouseId, why: 'claim' | 'fall'): Game | null {
+  const plot = wouldGet(game, house);
+  if (!plot) return null;
+  const who = wouldCome(game, house, plot), here = plotsOf(game.house.land, house).includes(plot), moved = movePlot(game.house, { from: house, to: 'you', why, ...(here ? { plot } : {}) });
+  if (!moved.ok || moved.plot !== plot) return null;
+  const mine = set({ ...game, house: moved.house }, { took: [...counted(game), { house, turn: turnOf(game.house) }] });
+  return who ? comeWith(mine, who, plot) : mine;
+}
 /** Your plot is theirs. Whoever lives on it is back in the barn when the week ends. */
 function loses(game: Game, { house, plot }: Against, ended: Ending): Game {
   const moved = movePlot(game.house, { from: 'you', to: house, why: 'claim', plot });
@@ -116,7 +127,7 @@ const tookYours = (game: Game, { house, plot }: Against): Game => putOnRecord(ga
 export function claimRidden(game: Game, c: Competition): Game {
   const { claim } = c.offer, won = c.bouts.some((b) => b.winner === c.mine[0]), { theirs } = game.claims;
   if (!claim) return game;
-  const { house } = claim, name = nameOf(house);
+  const { house } = claim, name = nameOf(game, house);
   if (claim.by === 'them') {
     if (!theirs || theirs.house !== house || theirs.ended) return game;
     return won ? news(set(game, { theirs: { ...theirs, ended: 'kept' } }), W.news.kept(name, on(theirs.plot))) : news(tookYours(loses(game, theirs, 'lost'), theirs), W.news.taken(name, on(theirs.plot)));
@@ -125,20 +136,19 @@ export function claimRidden(game: Game, c: Competition): Game {
   if (game.claims.mine?.season === season || !plot) return game;
   const after = set(game, { mine: { season, house, plot, won } }), feels = (g: Game, n: number): Game => ({ ...g, neighbours: warm(g.neighbours, house, n) });
   if (!won) return feels(news(renown(after, T.lost, W.news.renown), W.news.lost(name)), T.feeling.lost);
-  const who = wouldCome(game, house, plot), here = plotsOf(game.house.land, house).includes(plot), moved = movePlot(game.house, { from: house, to: 'you', why: 'claim', ...(here ? { plot } : {}) });
-  if (!moved.ok || moved.plot !== plot) return after;
-  const told = news(set({ ...after, house: moved.house }, { took: [...counted(game), { house, turn: turnOf(game.house) }] }), W.news.won(name, on(plot)));
+  const yours = landFrom(after, house, 'claim');
+  if (!yours) return after;
   // The lord keeps this for good. Whoever lives there gets over it.
-  const sore = feels(putOnRecord(told, [{ what: 'landTaken', by: ours(told), to: { house, people: [] }, about: plot, weight: WEIGHTS.landTaken }]), T.feeling.won);
-  return who ? comeWith(sore, who, plot) : sore;
+  const told = news(yours, W.news.won(name, on(plot)));
+  return feels(putOnRecord(told, [{ what: 'landTaken', by: ours(told), to: { house, people: [] }, about: plot, weight: WEIGHTS.landTaken }]), T.feeling.won);
 }
 
 // ── Claiming yours ─────────────────────────────────────────────────────────
 
-/** The plot of yours anybody would go for: the last you won. Nobody claims what you started with. */
-const wanted = ({ house: { land } }: Game): PlotId | null => {
-  const yours = plotsOf(land, 'you');
-  return yours.length <= T.least ? null : yours.filter((p) => !(LAND.start as readonly PlotId[]).includes(p)).sort((a, b) => (land.plots[b].since ?? 0) - (land.plots[a].since ?? 0))[0] ?? null;
+/** The plot of yours anybody would go for: the last you won. Nobody claims what you started with, or what your showground stands on. */
+const wanted = ({ house: { land }, grounds }: Game): PlotId | null => {
+  const yours = plotsOf(land, 'you'), kept: readonly PlotId[] = [...LAND.start, ...plotsTaken(grounds)];
+  return yours.length <= T.least ? null : yours.filter((p) => !kept.includes(p)).sort((a, b) => (land.plots[b].since ?? 0) - (land.plots[a].since ?? 0))[0] ?? null;
 };
 /** How likely a claim on your land is this season. */
 export const claimChance = (game: Game): number => (claimsOpen(game) && wanted(game) ? Math.min(T.atMost, T.theirs + T.eachTaken * counted(game).length) : 0);
@@ -171,23 +181,23 @@ export function giveUp(game: Game): Done {
   return a && !game.competitions.running ? { ok: true, game: loses(game, a, 'gave') } : { ok: false, message: W.no.gone };
 }
 /** What they say about it. */
-export const theirClaim = (a: Against): string => W.theirWhy[a.why](nameOf(a.house));
+export const theirClaim = (game: Game, a: Against): string => W.theirWhy[a.why](nameOf(game, a.house));
 /** What a joust over land came to, for its prize-giving: who has the plot, and the renown it cost you on top of the prize. */
-export function cameOf({ claims: { mine, theirs } }: Game, { offer: { claim }, bouts, mine: [me] }: Competition): { won: boolean; says: string; renown: number } | null {
+export function cameOf(game: Game, { offer: { claim }, bouts, mine: [me] }: Competition): { won: boolean; says: string; renown: number } | null {
   if (!claim) return null;
-  const won = bouts.some((b) => b.winner === me), name = nameOf(claim.house);
+  const { mine, theirs } = game.claims, won = bouts.some((b) => b.winner === me), name = nameOf(game, claim.house);
   if (claim.by === 'them') return theirs?.ended ? { won, says: W.ended[theirs.ended](name, on(theirs.plot)), renown: 0 } : null;
   return mine ? { won, says: won ? W.mine.won(name, on(mine.plot)) : W.mine.lost(name), renown: won ? 0 : T.lost } : null;
 }
 /** How a claim on your land ended, in words. */
-export const howItEnded = ({ house, plot, ended }: Against): string | null => (ended ? W.ended[ended](nameOf(house), on(plot)) : null);
+export const howItEnded = (game: Game, { house, plot, ended }: Against): string | null => (ended ? W.ended[ended](nameOf(game, house), on(plot)) : null);
 
 /** The week they came, and nobody rode. If everybody you have is in bed, even they can see that it wouldn't be fair. */
 function nobodyRode(game: Game): Game {
   const a = againstYou(game);
   if (!a || a.rides !== turnOf(game.house)) return game;
-  if (game.house.knights.every((k) => whereabouts(game.house, k.id).at === 'hurt')) return news(set(game, { theirs: { ...a, ended: 'lapsed' } }), W.ended.lapsed(nameOf(a.house), on(a.plot)));
-  return news(tookYours(loses(game, a, 'lost'), a), W.news.late(nameOf(a.house), on(a.plot)));
+  if (game.house.knights.every((k) => whereabouts(game.house, k.id).at === 'hurt')) return news(set(game, { theirs: { ...a, ended: 'lapsed' } }), W.ended.lapsed(nameOf(game, a.house), on(a.plot)));
+  return news(tookYours(loses(game, a, 'lost'), a), W.news.late(nameOf(game, a.house), on(a.plot)));
 }
 
 const isTurn = (v: unknown): boolean => Number.isInteger(v) && (v as number) >= 1;
@@ -203,7 +213,7 @@ export const claims: System<Game, 'claims'> = {
   morning,
   screens: [{
     id: 'claims', label: 'Claims', when: claimsOpen, hello: 'claims',
-    notice: (game) => (game.competitions.running ? null : claimIsDue(game) ? W.notice.due(nameOf(againstYou(game)!.house)) : claimsOpen(game) && claimable(game).some((c) => !c.shut) ? W.notice.yours : null),
+    notice: (game) => (game.competitions.running ? null : claimIsDue(game) ? W.notice.due(nameOf(game, againstYou(game)!.house)) : claimsOpen(game) && claimable(game).some((c) => !c.shut) ? W.notice.yours : null),
     load: () => import('../ui/screens/claims'),
   }],
 };
