@@ -55,6 +55,12 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   // What went on at home while everybody was at a stage.
   minded: ({ to }) => `Somebody was there when ${to} fell out with next door.`,
   unminded: ({ by, to }) => `${by} were at a tourney when ${to} needed you.`,
+  // Raiders, and the day everybody came to the gate.
+  defended: ({ to }) => `Raiders came, and ${to} saw them run.`,
+  raided: ({ by, to }) => `${by} let raiders get to ${to}.`,
+  rebuilt: ({ by, to }) => `${by} helped ${to} put everything right after the raid.`,
+  heard: ({ by, to }) => `${by} listened to ${to} when it mattered.`,
+  shutOut: ({ by, to }) => `${by} kept the gates shut, with ${to} outside.`,
   // Land that changed hands over one joust. The first is what another lord has against you, and the second is what you have against them.
   landTaken: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,
   landLost: ({ by, to, about }) => `${by} took ${about} from ${to}, in one joust.`,

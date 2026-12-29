@@ -33,6 +33,7 @@ import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
 import { evening, type CampPlan } from './campBots';
 import { getThere } from './roadBots';
+import { guard } from './troubleBots';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }
@@ -110,7 +111,10 @@ export const PLANS = {
   /** The same, on light dues, on heavy ones, and on heavy ones for as long as nobody minds. */
   light: { ...SENSIBLE, dues: 'light' }, heavy: { ...SENSIBLE, dues: 'heavy' }, minded: { ...SENSIBLE, dues: 'minded' },
   /** The same, with every family taken in and then forgotten, and with none. */
-  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
+  neglects: { ...SENSIBLE, land: 'neglects', feeds: false },
+  /** Heavy dues, and never a word to anybody. If this house has no uprising, nobody will. */
+  cruel: { ...SENSIBLE, dues: 'heavy', land: 'neglects', feeds: false },
+  ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
   /** The same, and in bed by nine at every stage. */
   asleep: { ...SENSIBLE, camp: 'early' },
   /** Buys and sells whenever there is a deal to be had. */
@@ -136,7 +140,7 @@ export const PLANS = {
   /** Never has anybody round. */
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
   /** The three ways to run a house that Release 1 has to keep about level. Raises its own: beginners, kept for good. */
-  raise: { ...SENSIBLE, hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
+  raise: { ...SENSIBLE, camp: 'keeps', hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
   /** Buys stars, and sends the weakest away to make room. */
   stars: { ...SENSIBLE, most: 8, hires: 'stars' },
   /** Keeps six veterans. */
@@ -385,7 +389,7 @@ function chores(start: Game, plan: Plan): Game {
     const wanted = plan.lodgers === 'all' || (plan.lodgers !== 'none' && plan.lodgers.includes(id));
     game = did(game, wanted ? G.takeIn(game, id) : G.sendOn(game, id));
   }
-  game = holdCourt(tend(game, plan), plan);
+  game = guard(holdCourt(tend(game, plan), plan), plan.feeds);
   for (const k of game.house.knights) if (whereabouts(game.house, k.id).at === 'hurt') game = did(game, G.askDuty(game, k.id, { job: 'tavern' }));
   if (plan.word === 'keeps') for (const k of game.house.knights) if (k.promise?.id === 'raise') game = did(game, G.giveRaise(game, k.id));
   // Somebody has to lead: whoever wants to most, or else the best of them. Nobody is ever replaced.
@@ -414,7 +418,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
   const unwanted = new Set<string>(), sets: Sets = { last: {}, changed: 0, of: 0 };
   const out: Career = { game, evenings: {}, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
   const ending: Record<string, number> = {};
-  const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) }); };
+  const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) && to.stages.trip?.evening?.deal?.id !== id }); };
   for (; game.house.season <= seasons; out.weeks++) {
     const monday = game;
     for (const k of G.contractsEnding(game)) ending[k.id] ??= turnOf(game.house);
