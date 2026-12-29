@@ -12,6 +12,7 @@ export const GROUND_WORDS: Readonly<Record<PlotGround, { name: string; about: st
 };
 export const WHY_WORDS: Readonly<Record<LandWhy, string>> = {
   start: 'It has been yours since the first day.', quest: 'Your knights won it on a quest.', older: 'Your knights won it a while ago, and somebody has finally put up a fence.',
+  claim: 'Your champion won it from another house, in one joust.',
 };
 export const LAND_WORDS = {
   won: (plot: PlotId, ground: PlotGround, held: number): string => `${PLOT_NAMES[plot]} is yours now, and has been cleared. ${GROUND_WORDS[ground].name}. That makes ${held} plots.`,
