@@ -58,7 +58,7 @@ export const STAGE_WORDS = {
     unbooked: 'Nobody has sent the invitations, so there will be no gate money. They are coming anyway.',
   },
   ways: {
-    wagon: { label: 'Take the wagon', pitch: 'Everybody comes. What isn’t on the wagon stays at home.' },
+    wagon: { label: 'Take the wagon', pitch: 'You choose who comes. What isn’t on the wagon stays at home.' },
     alone: { label: 'Send one jouster', pitch: 'One knight, one horse, and only the joust. Everybody else has the week at home.' },
     home: { label: 'Stay at home', pitch: 'No points, and nobody minds. The others hold it without you.' },
   },

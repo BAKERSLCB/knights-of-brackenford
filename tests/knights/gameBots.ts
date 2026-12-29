@@ -30,6 +30,7 @@ import { dressed, kindsWorn, shop } from './armouryBots';
 import { isFamilyId } from '../../src/knights/families';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
+import { getThere } from './roadBots';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }
@@ -205,7 +206,15 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   for (const o of known) { const kit = G.kitFor(o); if (kit) needs.add(kit); }
   const cargo = [...needs];
   for (const c of ['horse', 'healer', 'smith', 'goods', 'bows'] as const) if (!cargo.includes(c) && spaceFor([...cargo, c]) <= STAGES.wagon) cargo.push(c);
-  game = did(game, G.setOff(game, home ? 'host' : plan.dare < 0 || fit.length < 2 ? (fit.length ? 'alone' : 'home') : 'wagon', cargo));
+  const how = home ? 'host' : plan.dare < 0 || fit.length < 2 ? (fit.length ? 'alone' : 'home') : 'wagon';
+  // Whoever is best for what is on, of those with legs left, and somebody to mind the land.
+  const rested = { ...game, house: { ...game.house, knights: fit } }, party = how === 'wagon' || how === 'alone' ? G.bestParty(rested, stop, how, cargo) : undefined;
+  game = did(game, G.setOff(game, how, cargo, party));
+  // A joust on the road is for somebody who isn't saving their legs for the one that counts.
+  const fight = G.onTheRoad(game) ? G.roadOffer(game) : null, rider = fight && [...G.partyNow(game)].filter((k) => G.whyNot(game, fight, k.id) === null).sort((a, b) => rating(b) - rating(a))[1];
+  // Nor is it for somebody who is going to lose it.
+  if (fight && rider && (fight.competition === 'stranger' || (G.chances(game, fight, [rider.id], 30)?.win ?? 0) >= 0.2)) game = enter(game, fight, [rider.id]);
+  game = getThere(game);
   for (let o = G.nextUp(game); o; o = G.nextUp(game)) {
     const offer = o, able = game.house.knights.filter((k) => G.whyNot(game, offer, k.id) === null && (!plan.kind || G.legsIn(game, k.id) !== 'spent' || promisedGrand(game, plan, k.id)));
     const best = [...able].sort((a, b) => Number(promisedGrand(game, plan, b.id)) - Number(promisedGrand(game, plan, a.id)) || rating(b) - rating(a))[0], [fewest, most] = G.seatsFor(game, offer);

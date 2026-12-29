@@ -83,6 +83,8 @@ export interface Offer {
   hosted?: HostedTerms;
   /** One event of a stage of the tour. See stage.ts. */
   stage?: StageTerms;
+  /** Met on the way to a stage, and this is which. It is on no calendar until it has been ridden. See src/knights/road/. */
+  road?: string;
 }
 /** Where an event stands in the season's tour. */
 export interface StageTerms {

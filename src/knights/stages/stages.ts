@@ -2,12 +2,24 @@
 // table. Pure. The events themselves are ordinary competitions (src/knights/tourney/stage.ts), and src/knights/game/stages.ts joins the two.
 import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { CARGO_IDS, type CargoId, type Competition, type CompetitionId, type HousePoints } from '../tourney';
+import type { FamilyId } from '../families';
+import { isConcern, isFight, isTrouble, type ConcernId, type MeetId } from '../road/content';
 import { STAGES as T } from './tuning';
 
 /** With the wagon, one jouster on their own horse, not at all, or not needing to, because it is at your place. */
 export const WAYS_THERE = ['wagon', 'alone', 'home', 'host'] as const;
 export type WayThere = (typeof WAYS_THERE)[number];
-export interface Trip { /** The stage's id. */ stage: string; how: WayThere; cargo: readonly CargoId[] }
+export interface Trip {
+  /** The stage's id. */
+  stage: string; how: WayThere; cargo: readonly CargoId[];
+  /** Whoever went. Missing at your own place, and in a week from before anybody chose. */
+  party?: readonly string[];
+  /** What is on the road, with the wagon, and how it went once you have dealt with it. */
+  road?: { what: MeetId; /** Whose wagon it is, or whose mother. */ house?: HouseId; done?: RoadDone };
+  /** What needs watching at home, and how that went once you are back. */
+  home?: { concern: ConcernId; done?: { good: boolean; who: string | null; family?: FamilyId } };
+}
+export interface RoadDone { /** Which way out it was: `ride` and `leave`, for a joust. */ way: string; good: boolean; /** Whoever did it, or fell ill. */ who?: string; lost?: CargoId }
 
 export interface EventResult {
   /** The offer's id. */
@@ -74,12 +86,16 @@ export function withEvent(s: StagesState, stage: Pick<StageResult, 'id' | 'week'
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+const names = (v: unknown): boolean => Array.isArray(v) && v.every((id) => typeof id === 'string');
+const isRoad = (v: unknown): boolean => v === undefined || (isRecord(v) && (v.what === 'quiet' || isTrouble(v.what) || isFight(v.what)) && (v.house === undefined || (typeof v.house === 'string' && isHouseId(v.house))) && (v.done === undefined || (isRecord(v.done) && typeof v.done.way === 'string')));
+const isHome = (v: unknown): boolean => v === undefined || (isRecord(v) && isConcern(v.concern) && (v.done === undefined || (isRecord(v.done) && typeof v.done.good === 'boolean')));
 const isPoints = (v: unknown): boolean => isRecord(v) && Object.entries(v).every(([h, n]) => isHouseId(h) && Number.isInteger(n) && (n as number) >= 0);
 /** What is wrong with a saved one, or null. */
 export function checkStages(v: unknown): string | null {
   if (!isRecord(v) || !Number.isInteger(v.season)) return 'no season';
   const { trip } = v;
   if (trip !== null && !(isRecord(trip) && typeof trip.stage === 'string' && WAYS_THERE.some((w) => w === trip.how) && Array.isArray(trip.cargo) && trip.cargo.every((c) => CARGO_IDS.some((id) => id === c)))) return 'the wagon is on the wrong road';
+  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home))) return 'nobody knows what happened on the road';
   if (!Array.isArray(v.missed) || !v.missed.every((c) => isRecord(c) && isRecord(c.offer) && Array.isArray(c.entrants))) return 'nobody knows what was held without you';
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';

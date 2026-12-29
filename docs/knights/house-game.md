@@ -98,6 +98,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 |---|---|
 | A competition | You are halfway through one, or could still enter one |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |
+| The road | Something is in your way, and nothing has been done about it |
 | Promises and oaths | They break as the week ends |
 | The morning court | It is somebody's last week to wait |
 | Contracts | It is the last week of the season, and somebody who would talk has nothing signed |

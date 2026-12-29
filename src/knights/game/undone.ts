@@ -19,6 +19,7 @@ import { oathOn } from './oaths';
 import { isOpen } from './opening';
 import { aboutToBreak } from './promises';
 import { mail } from './quests';
+import { onTheRoad } from './road';
 import { placeName } from './stages';
 import { nextUp, stageNow, whyNotStage, yourStage } from './tour';
 import type { Game } from './systems';
@@ -30,6 +31,7 @@ const W = {
   running: (title: string) => `You are halfway through ${title}`, finish: 'They finish it without you.',
   setOff: (place: string) => `Nobody has set off for ${place}`, noPoints: 'It is held without you, for no points.',
   gates: 'Your own gates are still shut', guests: 'They compete on your lawn without you.',
+  onRoad: (place: string) => `You are still on the way to ${place}`, neverThere: 'They never get there, and it is held without you.',
   events: (n: number, place: string) => `${n === 1 ? '1 event' : `${n} events`} to go at ${place}`, goAhead: (n: number) => `${n === 1 ? 'It goes' : 'They go'} ahead without you.`,
   offer: (title: string) => `${title} is on this week`, invite: 'Your invitations haven\u2019t gone out', gateMoney: 'It is your stage next week, and there would be no gate money.',
   word: (who: string) => `Your word to ${who}`, oath: (who: string) => `Your oath to ${who}`, breaks: 'It breaks as the week ends.',
@@ -53,6 +55,7 @@ function competing(game: Game): Undone[] {
     if (stop.host === game.house.colours) return [{ what: W.gates, cost: W.guests, screen: 'stage' }];
     return atHome(game.house).length ? [{ what: W.setOff(place), cost: W.noPoints, screen: 'stage' }] : [];
   }
+  if (onTheRoad(game)) return [{ what: W.onRoad(place), cost: W.neverThere, screen: 'road' }];
   const next = nextUp(game), left = next ? stop.events.slice(stop.events.findIndex((o) => o.id === next.id)).filter((o) => !whyNotStage(game, o)).length : 0;
   return left ? [{ what: W.events(left, place), cost: W.goAhead(left), screen: 'stage' }] : [];
 }

@@ -151,7 +151,7 @@ export const TOURNEY_TUNING = {
     /** And three more in every house, for all the other things there are to win. */
     more: ['prospect', 'prospect', 'solid'] as readonly Tier[],
     /** Rival houses learn from the tour as well. Every season everybody in them gets this many points better at everything, whatever their ceiling was, and so does whoever they send for, until it is `most` in all. */
-    lift: { each: 0.7, most: 6 },
+    lift: { each: 0.5, most: 4 },
     /** Points a rival who is still learning (AGEING in src/knights/people/tuning.ts) gains in each stat every season, up to their own ceiling. A knight of yours at home learns about four. */
     learns: 4,
     /** The oldest somebody new can be, when they take a retired rider's place. */
