@@ -32,6 +32,7 @@ import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
 import { cupWon } from './cup';
 import { claimOffers, claimRidden, waryBy } from './claims';
+import { seatOffer, seatRidden, softerBy } from './seat';
 import { asOfToday, campFor, cupAt, isAtStage, legsToday, nextUp, tourOf, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
 import { isOpen } from './opening';
 import { remember } from './rivals';
@@ -88,14 +89,14 @@ export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsO
 
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
 function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] {
-  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, ridersNow(game)), game.rivals, game.house.season));
+  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : ridersNow(game)), game.rivals, game.house.season));
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
 const noPlace = (game: Game, offer: Offer, ids: readonly string[]): string | null => (offer.competition === 'grand' && !offer.stage ? uninvited(raceIn(game), ids, atHome(game.house).map((k) => k.id)) : null);
 
 /** Anything on the calendar, the joust in the middle of the road, one for a plot of land, or a morning cup. */
-export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game), ...claimOffers(game), ...(id.endsWith('-cup') ? tourOf(game).map((s) => cupAt(game, s)) : [])].find((o) => o?.id === id) ?? undefined;
+export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game), seatOffer(game), ...claimOffers(game), ...(id.endsWith('-cup') ? tourOf(game).map((s) => cupAt(game, s)) : [])].find((o) => o?.id === id) ?? undefined;
 /** What is on this week, the main event first. */
 export const onThisWeek = (game: Game): Offer[] => game.competitions.calendar.filter((o) => o.week === game.house.week);
 export const finishedIn = (game: Game, offerId: string): Finished | undefined => game.competitions.finished.find((f) => f.id === offerId);
@@ -251,7 +252,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? claimRidden : c.offer.cup ? cupWon : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
 }
 
 export { isOver, nextJoust };

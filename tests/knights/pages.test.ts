@@ -38,7 +38,8 @@ describe('a child who asks', () => {
   it(`comes from turn ${OPENS.pages}, once or twice a season, and never in the week of a main event`, () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const came: Record<number, number> = {};
-      for (let g = start(seed), i = 0; i < 84; i++, g = nextWeek(g)) if (g.pages.asking) {
+      // This house does nothing at all, so left alone it would lose the keep, and nobody asks at a barn.
+      for (let g = start(seed), i = 0; i < 84; i++, g = nextWeek({ ...g, seat: { ...g.seat, step: 'steady' } })) if (g.pages.asking) {
         expect(turnOf(g.house)).toBeGreaterThanOrEqual(OPENS.pages); expect(mainWeeks(g.house)).not.toContain(g.house.week);
         expect(g.pages.asking.age).toBeGreaterThanOrEqual(PAGES.age[0]); expect(g.pages.asking.age).toBeLessThanOrEqual(PAGES.age[1]);
         expect(waitingAtCourt(g).some((v) => v.matter === 'askPage')).toBe(true);

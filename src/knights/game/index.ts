@@ -65,3 +65,4 @@ export { SCREENS, SYSTEMS, type Game } from './systems';
 export { answerAtCourt, atCourt, cantSay, personAt, priceOf, rememberedBy, sceneAt, seenToday, waitingAtCourt, villagerAt, type CourtState, type Person, type Visit } from './court';
 export { MATTERS, type Answer, type Matter } from './matters';
 export { exileNow, fallOf, houseThen, lastExile, lendTo, lostBy, standingOf, topple, troubleFor, whyNotLend, woesText } from './falls';
+export { comeHome, familyFollows, givenBack, safeUntil, seatCameTo, seatOffer, slipsNow, slipsText, softerBy, turnedOut, whyNotRide, wouldFollow } from './seat';

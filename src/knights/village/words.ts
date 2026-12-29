@@ -2,6 +2,7 @@
 import { STAT_IDS, STAT_NAMES } from '../../art/knights/roster';
 import { building } from '../../art/knights/village/catalogue';
 import { placedOf, type Check } from './build';
+import { SEAT_WORDS } from '../seat/words';
 import { VILLAGE } from './tuning';
 import type { Effect, Gains, Village } from './types';
 
@@ -32,6 +33,7 @@ export function refusalWords(v: Village, c: Check): string {
     case 'noRoad': return `Too far from a road. It needs one within ${VILLAGE.maxFootpath} tiles.`;
     case 'cutsOff': return `That would block the way to the ${name}.`;
     case 'coins': return 'You can’t afford that yet.';
+    case 'lost': return SEAT_WORDS.no.build;
     case 'keep': return 'The keep stays.';
     case 'gone': return 'That building has gone.';
   }
