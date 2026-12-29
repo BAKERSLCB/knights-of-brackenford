@@ -19,6 +19,12 @@ const start = (seed = 7): Game => newGame({ seed, name: 'House Test', colours: '
 
 describe('the look', () => {
   it('keeps the phone comfort rules', () => expect(comfortProblems(GAME_CSS + ARMOURY_CSS)).toEqual([]));
+  // WebKit 26.0 crashed when a page opened and moved the steward's strip while its transform was still sliding.
+  it('only ever slides the steward up and down, so moving the strip starts no slide', () => {
+    const slides = [...GAME_CSS.matchAll(/([^{}]*\.kh-(?:steward|say)[^{}]*)\{([^{}]*)\}/g)].flatMap(([, , rule]) => [...rule!.matchAll(/(?:^|[;\s])transform:\s*([^;]+)/g)].map((m) => m[1]!.trim()));
+    expect(slides.length).toBeGreaterThan(1);
+    expect(slides.filter((t) => !t.startsWith('translateY('))).toEqual([]);
+  });
   it('keeps every line of the steward short enough for the strip', () => {
     for (const line of Object.values(LINES)) expect(line.length, line).toBeLessThanOrEqual(90);
   });

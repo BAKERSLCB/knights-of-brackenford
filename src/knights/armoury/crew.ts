@@ -45,7 +45,8 @@ export function whyNotCrew(a: Armoury, crew: Crew, turn: number): string | null 
 }
 
 /**
- * What they'd take if nobody said: whatever went last time, and the best made of anything that can't. A Tired horse stays at home, and so
+ * What they'd take if nobody said: whatever went last time, and the best made of anything that can't. Where there was nothing,
+ * something bought since goes on. A Tired horse stays at home, and so
  * does one that somebody rides if there is another. The village lends a horse, but nobody lends a cart, so without one this is null.
  */
 export function crewFor(a: Armoury, turn: number): Crew | null {
@@ -55,8 +56,9 @@ export function crewFor(a: Armoury, turn: number): Crew | null {
   if (!cart) return null;
   const ridden = new Set(Object.values(a.wearing).map((w) => w.horse)), rested = ready('horses').filter((t) => horseLegs(t) !== 'tired');
   const pair = [...rested].sort((x, y) => Number(last?.horses.includes(y.id) ?? false) - Number(last?.horses.includes(x.id) ?? false) || Number(ridden.has(x.id)) - Number(ridden.has(y.id)));
-  const part = last && !last.part ? undefined : again('part', last?.part) ?? ready('part')[0];
-  const held = last?.held === OLD_SHIELD ? undefined : again('held', last?.held) ?? ready('held').find((t) => t.slot === 'weapon');
+  const since = (place: Place): Thing | undefined => ready(place).find((t) => t.slot !== 'shield' && (a.crewAt === undefined ? t.used === undefined : Number(t.id.slice('thing-'.length)) >= a.crewAt));
+  const part = last && !last.part ? since('part') : again('part', last?.part) ?? ready('part')[0];
+  const held = last?.held === OLD_SHIELD ? since('held') : again('held', last?.held) ?? ready('held').find((t) => t.slot === 'weapon');
   return { cart: cart.id, horses: [pair[0]?.id ?? null, pair[1]?.id ?? null], ...(part ? { part: part.id } : {}), held: held?.id ?? OLD_SHIELD };
 }
 
@@ -72,7 +74,7 @@ const isWorn = (t: Thing): boolean => horseLegs(t) === 'tired' || horseLegs(t) =
 /** They have gone, with all of this. None of it can go anywhere else this week that it couldn't go twice, and it's what they take next time. */
 export function harness(a: Armoury, crew: Crew, turn: number): Armoury {
   const out = new Set(crewThings(crew));
-  return { ...a, crew, things: a.things.map((t) => (out.has(t.id) ? { ...t, used: turn } : t)) };
+  return { ...a, crew, crewAt: a.next, things: a.things.map((t) => (out.has(t.id) ? { ...t, used: turn } : t)) };
 }
 
 /** What to be told before this horse is harnessed. The same two warnings as before a joust, for what can happen to it here. */

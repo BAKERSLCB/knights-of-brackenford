@@ -88,14 +88,14 @@ Built in pull requests #265 (the tour), #266 (where points came from) and #271 (
 
 ## Targets for the whole season
 
-48 sensible houses for ten seasons, without a player's calls. Where it stands now is in [balance.md](../balance.md#on-the-road).
+96 sensible houses for ten seasons, without a player's calls. Where it stands now is in [balance.md](../balance.md#the-whole-tour).
 
 | | Now | Keep it between |
 |---|---|---|
-| Season titles in season ten | 27% | 25% and 35% |
-| First places in season ten | 17% | 15% and 20% |
-| Weeks owing wages | 1.7% | 0% and 2% |
-| Rides on Tired legs in season ten | 31% | 20% and 35% |
+| Season titles in season ten | 31% | 25% and 35% |
+| First places (now: seasons eight to ten) | 16% | 15% and 20% |
+| Weeks owing wages | 0.4% | 0% and 2% |
+| Rides on Tired legs in season ten | 25% | 20% and 35% |
 
 48 houses can be out by 2 or 3 points on their own, so use 96 before moving a number because of a small miss.
 

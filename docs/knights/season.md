@@ -176,7 +176,7 @@ and it tires them instead of resting them.
 
 ## Rival houses
 
-Six knights each, not three. Every season everybody in them gets 0.5 points better at everything, up to 4 in all, on top of what the young learn.
+Six knights each, not three. Every season everybody in them gets 0.2 points better at everything, up to 4 in all, on top of what the young learn.
 See [the seven houses](houses.md).
 
 ## Saves
@@ -187,15 +187,13 @@ stages may have a few borrowed ones.
 
 ## What the bots found
 
-48 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#on-the-road)):
+96 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#the-whole-tour)):
 
 | | Target | Came to |
 |---|---|---|
-| Season titles in season ten | About 30% | 27% |
-| First places in season ten | 15% to 20% | 17% |
-| Weeks owing wages | Few | 1.7% |
-
-It wins no titles in the first two seasons and about one in fifteen in the next three.
+| Season titles in season ten | 25% to 35% | 31% |
+| First places, seasons eight to ten | 15% to 20% | 16% |
+| Weeks owing wages | Up to 2% | 0.4% |
 
 ## Not here yet
 

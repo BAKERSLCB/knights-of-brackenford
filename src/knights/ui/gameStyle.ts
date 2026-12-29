@@ -67,18 +67,19 @@ export const GAME_CSS = `
 .kh .kh-undone-list.nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
 .kh .kh-undone-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
-/* Words that come and go */
+/* Words that come and go. Only the rise is animated: 'translate' centres them, so it can change at once when a page opens and the steward's
+   strip moves to the title bar. With both in one animated transform, WebKit 26.0 crashed when the strip moved halfway through it. */
 .kh .kh-say { position: absolute; z-index: 6; top: calc(60px + env(safe-area-inset-top, 0px)); left: calc(50% + var(--kh-rail) / 2); max-width: min(420px, 60%); padding: 8px 14px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-ink); pointer-events: none; }
 .kh .kh-steward { position: absolute; z-index: 3; left: calc(50% + var(--kh-rail) / 2); bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, 62%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
-.kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
-.kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; translate: -50% 0; transform: translateY(6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
+.kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
 /* On a page the strip lies over the title bar, clear of everything there is to press or read below it. */
-.kh:has(.kh-over .kn-screen) .kh-steward { top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(var(--kn-side-r) + 96px); max-width: 48%; transform: none; }
+.kh:has(.kh-over .kn-screen) .kh-steward { top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(var(--kn-side-r) + 96px); max-width: 48%; translate: none; }
 @media (orientation: portrait) { .kh:has(.kh-over .kn-screen) .kh-steward { right: var(--kn-side-r); max-width: calc(100% - 84px); } }
 /* Clear of the building being placed */
 .kh:has(.is-placing) .kh-steward { top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; }
 /* Leave the first rider’s salute clear and keep the tip still when the pennant goes away. */
-.kh:has(.jl) .kh-steward { left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: 50%; transform: none; }
+.kh:has(.jl) .kh-steward { left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: 50%; translate: none; }
 @media (orientation: portrait) { .kh:has(.jl) .kh-steward { top: calc(110px + env(safe-area-inset-top, 0px)); max-width: calc(100% - var(--kn-side-l) - var(--kn-side-r) - var(--jl-salute-width) - 16px); } }
 .kh:has(.ml) .kh-steward { top: calc(88px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (orientation: portrait) { .kh:has(.ml) .kh-steward { top: calc(166px + env(safe-area-inset-top, 0px)); } }

@@ -591,8 +591,9 @@ straight on whenever it looks worth it. A house does that 1.8 times a season, ab
 - **Always going straight on is a bad idea.** 24 houses that did it for ten seasons won none of their last titles, and had 72 points a season against about 90.
 - **What it cost at first, and doesn't now:** nobody in tents practised or earned what they would have in the village, and the best people looking for work left while you were
   away. They practise now, the locals pay for odd jobs, and whoever is looking for work waits.
-- **It still costs a little skill.** You take people on a week or two later. Over ten seasons that adds up: before the last of those changes, 96 houses that chose won 9% to 18% of their tenth
-  titles, and houses that always went home won 26%.
+- **It still costs a little skill.** You take people on a week or two later, and over ten seasons that adds up. 48 houses that chose won 25% of their tenth titles, and 48 that
+  always went home won 31%. With so few houses those two are too close to call, and both are inside the target of 25% to 35%. Everything is balanced together
+  in [#287](https://github.com/ch-leon/knights-of-brackenford/issues/287).
 - **The bots go home before the Grand Tourney.** Going straight on to it costs 2 to 3 points, because it wants the best of the whole house, and rested.
 
 ## On the road
@@ -725,7 +726,7 @@ them make 210 crowns or more after everything.
 **Before this,** hosting was a mistake: with 64 houses, never hosting won 27% of titles in season ten and hosting 14%. The showground cost more than it brought back. Now every
 piece costs about a third less, more people come, there is room for half as many again, and supper is lighter. Only numbers in `tuning.ts` files changed.
 
-**Still off,** for the last pass over the whole season ([#287](https://github.com/ch-leon/knights-of-brackenford/issues/287)):
+**Still off** at the time. [The whole tour](#the-whole-tour) is where it stands now:
 
 - **First places are over their range,** and titles are at the top of theirs.
 - **The smallest prize does as well as choosing** over seasons eight to ten. It should do worse. Picking anything does do worse.
@@ -745,7 +746,7 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 | Weeks owing wages, all ten seasons | 0.8% | 5.4% | 1.5% | **0.9%** | 2.8% | 2% at most |
 
 - **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
-- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. [The whole tour](#the-whole-tour) did something about it.
 - **With [what a race leaves behind](chariots.md#what-it-leaves-behind)** (hurts, grudges and quarrels), the same 48 houses won 15% of titles and 16% of first places in season
   ten, came 4.4 on average, and owed wages in 2.5% of weeks. That is a little worse each time, and all of it within luck.
 - **Where the points go.** 32 careful houses, seasons three to eight, 373 race days:
@@ -762,6 +763,60 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 
   So winners have better knights for the job, an axle, and a pole or a big shield. The careful bots mostly race with nothing bolted on, which a person needn't.
 - The bots buy a cart in the third season. Sooner, and they can't finish their showground.
+
+## The whole tour
+
+30 December 2026, with every step in but [pairs](pairs.md), whose place on the tour waits for a choice of fight ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)).
+Sensible houses for ten seasons, without a player's calls. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
+
+| | Before, 48 houses | After, 96 houses | Target |
+|---|---|---|---|
+| Titles in season ten | 19% | 31% | 25% to 35% |
+| Titles, seasons eight to ten | 15% | 24% | |
+| Titles in ten seasons | 0.8 | 1.2 | |
+| First places, seasons eight to ten | 14% | 16% | 15% to 20% |
+| Weeks owing wages | 0.1% to 0.6% | 0.4% | up to 2% |
+| Rides on Tired legs in season ten | 26% to 29% | 25% | 20% to 35% |
+| Rooms in the keep | 1.8 to 2.0 | 2.1 | at least 1 |
+| Horses lost in ten seasons | 0.7 to 1.1 | 0.9 | 1 to 3 |
+
+**Days won at each event,** seasons eight to ten. An even share is 12.5%.
+
+| | Castle | Hats | Popinjay | Chariots | Joust | Poetry | Dragons | Melee | Pies |
+|---|---|---|---|---|---|---|---|---|---|
+| Before | 28% | | | 9% | 13% | | | 10% | |
+| After | 38% | 22% | 16% | 13% | 15% | 12% | 16% | 13% | 10% |
+
+**What was wrong.** Every rival house ended up with one champion far better than anybody of yours, and the rest level. Six careful houses against their rivals, by rating:
+
+| | Best rider | Best three | Best five |
+|---|---|---|---|
+| Yours in season ten, before | 68 | 66 | 64 |
+| A rival's in season ten, before | 75 | 67 | 62 |
+| Yours, after | 69 | 66 | 64 |
+| A rival's, after | 72 | 66 | 61 |
+
+They had them by season three. Rivals hire a stranger every time they lose somebody, and more than one in eight of those was a star. The joust is the event with the most days in it, and
+one great rider is all it takes, so that was where the points went.
+
+**What changed:**
+
+- `strangers.tiers.star` 3 to 1: about one stranger in twenty is a star.
+- `rail` from 59 and 5 to 55 and 3, so all the rival houses together are held nearer to where a careful house can get.
+- `reins` 25 to 40: rival lords choose worse crews, which is most of what a careful house has over them in a chariot.
+- **A fault:** a ram, a pole or a cart part bought after your first race was never put on unless you did it by hand. It goes on by itself now, and somewhere you left empty on purpose stays empty.
+- The bots choose their chariot's parts, as a person would.
+
+**Tried and left out:** `whim` at 12 and 20 (rivals choosing champions worse) moved nothing outside luck. Slower young riders and no `lift` closed half as much of the gap. Letting the best jouster into
+the castle's five, along with `reins` at 40, took castles from 35% to 30% of days won and titles in ten seasons from 1.2 to 1.0. A weaker gate did nothing to storms.
+
+**Still off:**
+
+- **The castle is won more than twice as often as the melee,** the pies or the joust. It comes round about twice a season, a careful house has a good five for it, and rivals who send five have six riders to choose
+  from. Making it harder costs titles, so it wants another event to get easier first.
+- **Horses lost** is at the edge: 0.9 here, and 1.1 over 96 other houses with `reins` still at 25. Nothing was changed for it.
+- **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
+- **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
 
 ## Still out of line
 
