@@ -40,7 +40,7 @@ export const ARMOURY_TUNING = {
   /** What mending costs. `split` is for a Fine or Master shield, which comes back a step down. */
   mend: { cracked: 5, split: 5, saddle: 6, treasure: 8, armour: { light: 0, mail: 5, plate: 6 } satisfies Record<KindOf<'armour'>, number>,
     /** A cart with at least `from` of itself gone needs the smith: `least`, and up to `whole` more by how much is missing. `wreck` is for a Fine or Master one that was wrecked. */
-    cart: { from: 0.2, least: 6, whole: 16, wreck: 20 },
+    cart: { from: 0.2, least: 5, whole: 15, wreck: 20 },
     /** What was bolted to a wreck, and whatever the knight behind was holding when they were thrown out. */
     part: 5, held: 5 },
   /** Weeks a find is away being mended. The smith won't touch one, so it takes none of his time. */

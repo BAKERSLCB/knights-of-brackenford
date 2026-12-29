@@ -177,6 +177,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       el('p', { class: 'kn-soft', text: `Lances are on your own racks, and horses come with the dealer. ${races ? 'Swords, spears and maces' : 'Swords, axes and carts'} go on sale with the first event that uses them.` }));
     const { slot, kind } = it, text = kindText(slot, kind), price = priceOf(slot, kind), fine = upgradeOf({ slot, kind, step: 0 } as Thing)!, master = upgradeOf({ slot, kind, step: 1 } as Thing)!;
     card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: slot === 'weapon' ? raceText(kind) : text.about }), ...(races && slot === 'shield' && kind === OLD_SET.shield.kind ? [el('p', { class: 'kn-soft', text: `On a chariot: ${raceText('shield')}` })] : []),
+      ...(slot === 'cart' || slot === 'part' ? [el('p', { class: 'kn-soft', text: `In a wreck a Plain one is lost, and a better one drops a step.${slot === 'cart' ? ' One of the horses might not get up.' : ''}` })] : []),
       ...(likeOld(slot, kind) ? [el('p', { class: 'kn-soft', text: 'No better than the old one you have for free, until you have it made better.' })] : []),
       el('div', { class: 'kh-row' }, thingArt(slot, kind, 1), thingArt(slot, kind, 2), el('small', { text: `Fine for ${fine.crowns} more, and Master for ${master.crowns} on top.` })));
     const go = button('Buy it', () => act(buyThing(desk.game(), slot, kind as never), `${text.name} bought. It’s on the rack.`), { kind: 'main', note: `${price} crowns` });
