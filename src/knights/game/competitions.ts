@@ -10,8 +10,8 @@ import { addWays, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
 import {
-  COMPETITION_NUMBERS, chooseJob, fieldFor, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
-  type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob,
+  COMPETITION_NUMBERS, chooseJob, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
+  type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob, type Tour,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
@@ -55,11 +55,11 @@ export const sportFor = (id: CompetitionId): SportId => COMPETITION_NUMBERS[id].
 /** Whether there is a screen to play it on. The rest stay off the calendar until there is. */
 export const playable = (id: CompetitionId): boolean => ON_SCREEN.includes(sportFor(id));
 
-/** The season's tour. `last` is what you held at your own place last time, for whoever copies you. */
-const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last?: readonly CompetitionId[]): CompetitionsState =>
-  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...(last ? { copied: last } : {}) }), running: null, ridden: [], finished: [] });
+/** The season's tour. `last` is what you held at your own place last time, and on what, for whoever copies you. */
+const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Pick<Tour, 'copied' | 'copiedGround'> = {}): CompetitionsState =>
+  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last }), running: null, ridden: [], finished: [] });
 /** What was held at your own place on this calendar, besides the joust. */
-const heldAtYours = ({ house, competitions }: Game): CompetitionId[] | undefined => { const held = competitions.calendar.filter((o) => o.stage?.host === house.colours && o.competition !== 'lists').map((o) => o.competition); return held.length ? held : undefined; };
+const heldAtYours = ({ house, competitions }: Game): Pick<Tour, 'copied' | 'copiedGround'> => { const all = competitions.calendar.filter((o) => o.stage?.host === house.colours), held = all.filter((o) => o.competition !== 'lists').map((o) => o.competition); return held.length ? { copied: held, copiedGround: groundOf(all[0]!) } : {}; };
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>): Game => ({ ...game, house, competitions: { ...game.competitions, ...change } });

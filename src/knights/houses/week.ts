@@ -8,6 +8,7 @@ import { branch, chance, weighted } from '../people/roll';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import { joins, liftBy, sentFor, type Rival, type RivalHouse } from '../tourney/field';
+import type { GroundId } from '../tourney/ground';
 import { timeOfYear, type Date } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { billOf, carries, planFor, rail, signsUntil, squadOf, standings } from './houses';
@@ -24,6 +25,8 @@ export interface HousesWeek {
   retiring: ReadonlySet<string>;
   /** Somebody who has to stay where they are: whoever is under the Masked Stranger's mask. */
   stays: string | null;
+  /** What next week's stage is on, if there is one and the host has said. */
+  ground?: GroundId;
   /** Names nobody new may have. */
   known: readonly string[];
 }
@@ -213,7 +216,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, ground: at.ground });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;

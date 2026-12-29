@@ -8,7 +8,7 @@ import { warm } from '../neighbours';
 import { branch, chance } from '../people/roll';
 import { chanceAt, CONCERNS, concernFor, farBetween, farTo, FIGHTS, fightOffer, houseIn, isFight, meetOn, quietText, ROAD, ROAD_WORDS as SAY, thingName, tiringRoad, TROUBLES, waysOut, withCare, type Concern, type ConcernId, type Far, type FightId, type HomeOutcome, type Outcome, type Way } from '../road';
 import type { RoadDone, Trip } from '../stages';
-import { legsFor, numbersOf, tireBy, type CargoId, type Competition, type Legs, type Offer, type Stop } from '../tourney';
+import { legsFor, numbersOf, PLACE_NUMBERS, tireBy, type CargoId, type Competition, type Legs, type Offer, type Stop } from '../tourney';
 import { ratedFor } from './competitions';
 import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
@@ -31,7 +31,14 @@ const tired = (game: Game, ids: readonly string[], by: number): Game => (by && i
 /** The first morning of a stage's week: every other house has come by road too, but for whoever holds it. */
 export function theyArrive(game: Game): Game {
   const stop = stageNow(game), all = theirs(game);
-  return stop ? rivalsOf(game).filter((h) => h.house !== stop.host).reduce((g, h) => tired(g, h.riders.map((r) => r.id), tiringRoad(farBetween(game.house.seed, all, h.house, stop.host))), game) : game;
+  return stop ? stabled(rivalsOf(game).filter((h) => h.house !== stop.host).reduce((g, h) => tired(g, h.riders.map((r) => r.id), tiringRoad(farBetween(game.house.seed, all, h.house, stop.host))), game), stop) : game;
+}
+/** They pay for their stabling as well, if there is a bill for it, as far as the purse goes. */
+function stabled(game: Game, { host, events }: Stop): Game {
+  if (events[0]?.stage?.quirk !== 'stabling') return game;
+  const books = { ...game.houses.books };
+  for (const { house, riders } of rivalsOf(game)) if (house !== host) { const b = books[house]!; books[house] = { ...b, purse: Math.max(0, b.purse - PLACE_NUMBERS.stabling * riders.length) }; }
+  return { ...game, houses: { ...game.houses, books } };
 }
 
 /** Who to take if nobody says otherwise: the best for everything you have the kit for, and somebody left at home if that can be helped. */

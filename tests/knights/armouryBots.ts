@@ -5,6 +5,7 @@ import * as G from '../../src/knights/game';
 import type { Game } from '../../src/knights/game';
 import { mindsGiving } from '../../src/knights/game/minds';
 import { turnOf, wageBill } from '../../src/knights/house';
+import type { GroundId } from '../../src/knights/tourney';
 import { GEAR, SLOTS, type Kit, type Slot } from '../../src/match/joust';
 
 type Worn = Exclude<Slot, 'lance'>;
@@ -45,10 +46,10 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
 }
 
 /**
- * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes.
+ * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes, on this ground.
  * The first rider chooses first, and whatever somebody found is shared out. Nobody is given a horse if somebody else would mind. Tired horses stay at home, unless they are `bold`.
  */
-export function dressed(game: Game, ids: readonly string[], foes: readonly string[], bold = false): G.Asked {
+export function dressed(game: Game, ids: readonly string[], foes: readonly string[], bold = false, ground: GroundId = 'firm'): G.Asked {
   const { armoury: a } = game, turn = turnOf(game.house), taken = new Set<string>(), out: Record<string, Wearing> = {};
   const homes = game.houses.houses, known = foes.flatMap((id): Kit[] => {
     const seen = a.seen?.[id]?.kit, home = homes.find((h) => h.riders.some((r) => r.id === id));
@@ -59,7 +60,7 @@ export function dressed(game: Game, ids: readonly string[], foes: readonly strin
   for (const id of ids) {
     const free = (slot: Worn): unknown[] => [OLD_SET[slot], ...a.things.filter((t) => t.slot === slot && !taken.has(t.id) && ready(t, turn) && (bold || horseLegs(t) !== 'tired') && !mindsGiving(game, t, id).length).map(({ kind, step, id }) => ({ kind, step, id }))];
     const choices = Object.fromEntries(SLOTS.map((s) => [s, s === 'lance' ? GEAR.lance.map((kind) => ({ kind, step: a.lances })) : free(s)])) as unknown as Choices;
-    const kit = bestAgainst(choices, known, { ...OLD_SET, lance: { ...OLD_SET.lance, step: a.lances } }), on: Record<string, string> = { lance: kit.lance!.kind };
+    const kit = bestAgainst(choices, known, { ...OLD_SET, lance: { ...OLD_SET.lance, step: a.lances } }, ground), on: Record<string, string> = { lance: kit.lance!.kind };
     for (const s of WORN) { const thing = kit[s]?.id; if (thing) { on[s] = thing; taken.add(thing); } }
     const luck = a.things.filter((t) => t.slot === 'treasure' && !taken.has(t.id) && ready(t, turn)).sort((x, y) => y.step - x.step)[0];
     if (luck) { on['treasure'] = luck.id; taken.add(luck.id); }

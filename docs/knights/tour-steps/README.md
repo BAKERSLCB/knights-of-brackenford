@@ -22,7 +22,7 @@ Start at [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272).
 | | Piece | Step | Waits for |
 |---|---|---|---|
 | 1 | [Build a showground: a field, lists and a site for each event](https://github.com/ch-leon/knights-of-brackenford/issues/273) | 3 | Nothing |
-| 2 | [Give every stage its own ground: firm, fast, soft or deep mud](https://github.com/ch-leon/knights-of-brackenford/issues/274) | 3 | Nothing |
+| 2 | [Give every stage its own ground: firm, fast, soft or deep mud](https://github.com/ch-leon/knights-of-brackenford/issues/274), [built](../season.md#the-ground) | 3 | Nothing |
 | 3 | [Plan your show: events you have a site for, the ground, a feast and room for the crowd](https://github.com/ch-leon/knights-of-brackenford/issues/275) | 3 | #273, #274 |
 | 4 | [Good shows, bad shows, and losing your stage](https://github.com/ch-leon/knights-of-brackenford/issues/276) | 3 | #275 |
 | 5 | [Tilt your own stage your way, and risk a scandal](https://github.com/ch-leon/knights-of-brackenford/issues/277) | 3 | #275 |
