@@ -87,8 +87,10 @@ export interface Plan {
   feeds: boolean;
   /** The families: `welcomes` them and hears them out; `neglects` them, which takes in and houses everybody and then never answers another thing they ask; or `ignores` them, which never answers one, so only Hobb lives there. */
   land: 'welcomes' | 'neglects' | 'ignores';
+  /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
+  claims: 'never' | 'calm' | 'all';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', claims: 'calm' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -104,7 +106,9 @@ export const PLANS = {
   /** The same, on light dues, on heavy ones, and on heavy ones for as long as nobody minds. */
   light: { ...SENSIBLE, dues: 'light' }, heavy: { ...SENSIBLE, dues: 'heavy' }, minded: { ...SENSIBLE, dues: 'minded' },
   /** The same, with every family taken in and then forgotten, and with none. */
-  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, land: 'ignores', feeds: false },
+  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
+  /** The same, but never claims anybody's land, or claims all of it that can be had. */
+  content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
   family: { ...SENSIBLE, most: 4 },
   /** Half a house: six good ones. */
@@ -126,7 +130,7 @@ export const PLANS = {
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans' },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores' },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never' },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -155,10 +159,21 @@ export interface Met { id: string; season: number }
 export const formerIn = ({ mine, bouts }: Pick<Competition, 'mine' | 'bouts'>, gone: readonly Gone[]): string[] => bouts.flatMap(({ left, right }) => [[left, right], [right, left]] as const)
   .filter(([yours, theirs]) => mine.includes(yours) && !mine.includes(theirs) && gone.some((g) => g.id === theirs)).map(([, theirs]) => theirs);
 
+/** Below this chance of winning, land isn't worth asking for. */
+const WORTH_ASKING = 0.35;
+/** A joust for land this week, and whoever has the best chance in it. */
+function landJousts(game: Game, plan: Plan): { offer: Offer; id: string }[] {
+  const ours = G.defence(game), asks = plan.claims === 'all' || (plan.claims === 'calm' && !G.waryNow(game));
+  const all = ours ? [ours] : asks && spare(game.house, 2) > 50 ? G.claimOffers(game) : [];
+  const best = all.filter((o) => G.canEnter(game, o)).flatMap((offer) => atHome(game.house).filter((k) => G.whyNot(game, offer, k.id) === null).sort((a, b) => rating(b) - rating(a)).slice(0, 2).map((k) => ({ offer, id: k.id, win: G.chances(game, offer, [k.id], 40)?.win ?? 0 }))).sort((a, b) => b.win - a.win)[0];
+  return best && (ours || best.win >= WORTH_ASKING) ? [best] : [];
+}
+
 function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: Met[], sets: Sets, watch?: Watch): Game {
   const saved = (o: Offer, id: string): boolean => o.competition !== 'grand' && promisedGrand(game, plan, id);
   // Dearest first, counting a point of renown as six crowns, as the quest and contest bots do.
   const top = (o: Offer): number => { const p = numbersOf(o).prizes[0]!; return p.crowns + 6 * p.renown; };
+  for (const { offer, id } of landJousts(game, plan)) game = one(game, offer, [id]);
   if (G.stageNow(game)) return tour(game, plan, (g, o, ids) => one(g, o, ids));
   for (const offer of [...G.onThisWeek(game)].sort((a, b) => top(b) - top(a))) game = one(game, offer);
   return game;

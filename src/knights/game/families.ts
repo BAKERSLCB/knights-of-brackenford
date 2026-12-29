@@ -4,8 +4,8 @@
 import type { HouseId } from '../../art/knights';
 import { isPlotId } from '../../art/knights/village/plots';
 import { AFFAIR_IDS, FAMILIES, FAMILIES_TUNING as T, FAMILY_IDS, FAMILY_WORDS, isFamilyId, type AffairId, type FamiliesState, type FamilyId, type GoneWhy, type Settler } from '../families';
-import { knightIn, note, dayOf, seasonAt, timeOfYear, turnOf } from '../house';
-import { groundOf, plotsOf, type PlotId } from '../land';
+import { knightIn, note, dayOf, seasonAt, seasonsSince, timeOfYear, turnOf } from '../house';
+import { groundOf, LAND, plotsOf, type PlotId } from '../land';
 import { WEIGHTS } from '../memory';
 import { NEIGHBOURS } from '../neighbours';
 import { diceFor } from '../quests/dice';
@@ -24,8 +24,14 @@ export const settlerIn = (game: Pick<Game, 'families'>, id: FamilyId): Settler |
 /** Where they live, or null while they are in the barn. Land that isn't yours any more is nobody's home. */
 export const homeOf = (game: Pick<Game, 'families' | 'house'>, id: FamilyId): PlotId | null => { const plot = settlerIn(game, id)?.plot ?? null; return plot && game.house.land.plots[plot].owner === 'you' ? plot : null; };
 export const familyOn = (game: Pick<Game, 'families' | 'house'>, plot: PlotId): FamilyId | null => game.families.here.find((s) => s.plot === plot && homeOf(game, s.id))?.id ?? null;
-/** Your plots with nobody on them, and nobody they are being kept for, in the order you won them. */
-export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings'>): PlotId[] => plotsOf(game.house.land, 'you').filter((p) => !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p));
+/** Whether this land was somebody else's until lately, and so brings you nothing yet. */
+export const isRaw = ({ house }: Pick<Game, 'house'>, plot: PlotId): boolean => { const { why, since } = house.land.plots[plot]; return why !== undefined && since !== undefined && (LAND.taken as readonly string[]).includes(why) && seasonsSince(since, dayOf(house)) < LAND.raw; };
+/** The first season it will bring you something. */
+export const rawUntil = ({ house }: Pick<Game, 'house'>, plot: PlotId): number => seasonAt({ ...dayOf(house), turn: house.land.plots[plot].since ?? 1 }) + LAND.raw;
+/** Whether they live on land like that. */
+export const onRaw = (game: Pick<Game, 'families' | 'house'>, id: FamilyId): boolean => { const home = homeOf(game, id); return home !== null && isRaw(game, home); };
+/** Your plots with nobody on them, and nobody they are being kept for, in the order you won them. Land that brings nothing yet can't be given to anybody. */
+export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings'>): PlotId[] => plotsOf(game.house.land, 'you').filter((p) => !isRaw(game, p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p));
 export const suits = (id: FamilyId, plot: PlotId): boolean => { const { ground } = FAMILIES[id]; return ground === 'any' || ground === groundOf(plot); };
 /** Free plots this family could live on. */
 export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
@@ -103,6 +109,20 @@ export const askToWait = (game: Game, id: FamilyId): Game =>
 export function comeBack(game: Game, id: FamilyId): Game {
   if (settlerIn(game, id) || !game.families.gone.some((g) => g.id === id)) return game;
   return news(set(game, { here: [...game.families.here, { id, since: turnOf(game.house), plot: null }], gone: game.families.gone.filter((g) => g.id !== id) }), FAMILY_WORDS.back(FAMILIES[id]));
+}
+/** Whoever would come with this plot if you won it from that house: somebody who left you for it, or somebody new. Nobody, if there is nobody it would suit. */
+export function wouldCome(game: Game, house: HouseId, plot: PlotId): FamilyId | null {
+  const { gone } = game.families, back = gone.find((g) => g.to === house && MISSED.includes(g.why)) ?? gone.find((g) => g.to === house && suits(g.id, plot));
+  if (back) return back.id;
+  const pool = FAMILY_IDS.filter((id) => canCome(game, id) && !FAMILIES[id].winter && !FAMILIES[id].kin && suits(id, plot));
+  return pool.length ? diceFor(game.house.seed, game.house.season, `claim:${house}`).pick(pool) : null;
+}
+/** The ways of going that leave you wanting them back. */
+export const MISSED: readonly GoneWhy[] = ['noPlot', 'unhappy'];
+/** They come with the land. You beat their lord, and they haven't decided about you. */
+export function comeWith(game: Game, id: FamilyId, plot: PlotId): Game {
+  const now = turnOf(game.house), here = [...game.families.here.filter((s) => s.id !== id), { id, since: now, plot, settled: now }];
+  return putOnRecord(news(set(game, { here, gone: game.families.gone.filter((g) => g.id !== id) }), FAMILY_WORDS.withLand(FAMILIES[id], plot)), [{ what: 'newLord', by: ours(game), to: ours(game, id), weight: WEIGHTS.newLord }]);
 }
 /** This has been settled at court, and may lead to something later. */
 export const settleAffair = (game: Game, id: AffairId, next: string | null): Game => set(game, { told: { ...game.families.told, [id]: { turn: turnOf(game.house), next } } });
