@@ -1,5 +1,6 @@
 // src/knights/game/keep.ts — the keep's rooms in the game. competitions.ts asks it who is home early and who is in disguise.
 import { addRoom, checkKeep, hosted, keepSteps, newKeep, pullDown, type Rode, type RoomId } from '../keep';
+import { settlePlain } from './hosting';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
 import type { System } from './system';
@@ -29,7 +30,8 @@ export const keep: System<Game, 'keep'> = {
   fresh: newKeep,
   check: checkKeep,
   steps: keepSteps<Game>(rodeThisWeek),
-  morning: invited,
+  // By now a new season has its calendar, so your own stage can be put down for what there is to hold it on.
+  morning: (game) => settlePlain(invited(game)),
   screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
     notice: (game) => (isOpen(game, 'rooms') && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
 };

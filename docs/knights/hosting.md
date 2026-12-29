@@ -1,8 +1,9 @@
 # A tourney of your own
 
 **On [tour](season.md), yours is one of the eight stages.** It has a week of its own, whether you plan it or not. You choose the two events before the
-joust from archery, the melee, the castle and the four odd ones, and everything below but the event and the day. It counts for the table like any other,
-you need no wagon, and the prize you put up is for the joust. If you send no invitations, it is held plainly, with no gate. The rest of this page is
+joust from whatever you have somewhere to hold, and everything below but the event and the day. It counts for the table like any other,
+you need no wagon, and the prize you put up is for the joust. If you send no invitations, it is held plainly, with no gate: the first two of the
+popinjay, the melee and the castle that you have a site for, then the odd ones. The rest of this page is
 as it was before, and still true for a season that began then.
 
 From its second season, your house can hold its own tourney once a season. You pick the event, the twist, the prize, the price of getting in
@@ -16,8 +17,8 @@ and something to look at. Tap the keep in the village, then **Host a tourney**. 
 
 ## The showground
 
-Somewhere to hold it, built a piece at a time from the second season. For now you can build ahead: nothing is refused for want of a site until
-[the next piece](tour-steps/hosting.md#3-planning-the-show). Every number is a **draft**.
+Somewhere to hold it, built a piece at a time from the second season. Invitations need a field and lists, and each event needs its site, all up by the
+day. Pies, poetry and the dragons only need a barn. Every number is a **draft**.
 
 | Site | Crowns | For | Half price with |
 |---|---|---|---|
@@ -27,8 +28,8 @@ Somewhere to hold it, built a piece at a time from the second season. For now yo
 | Butts | 60 | The popinjay and the hat shoot | Archery butts |
 | Mock castle | 160 | The castle. 30 crowns to put it back up after each storming | |
 | Track | 180 | Chariots. Takes a second grazing plot. Not offered until chariots can be played | |
-| Stands, then bigger stands | 150, then 300 | A bigger crowd | |
-| Stables and kitchens | 140 | Happier guests | |
+| Stands, then bigger stands | 150, then 300 | Room for 400, then 800. On the grass there is room for 200 | |
+| Stables and kitchens | 140 | One more star, and a proper supper | |
 
 - **Each takes a week,** as many at once as you can pay for, and costs nothing to keep.
 - **No family or old knight can be given a plot with a field or track on it.** One already living there keeps it, and the page says who. Giving away
@@ -63,6 +64,14 @@ brings in, and pays in renown.
 | Getting in | Free (most people, one more star), 1 crown, or 2 crowns (fewer people, one less star) |
 | To look at | Nothing, pie stall, minstrels, a judging bear or a real dragon. The chance of it going wrong is shown first |
 
+On tour there is also **supper**: bread and cheese for nothing, or a proper supper for 40 crowns (a third less with the Mossops) and 14 sacks out of the
+winter's grain. It needs the kitchens. The page says what it leaves for the winter, and asks again if families would go short.
+
+- **Every star is listed** before you send anything: the prize (1 to 4), getting in, something to look at, one for the kitchens and one for a proper supper,
+  less one if a quarter of the crowd or more is turned away. Never more than five, or fewer than one.
+- **The crowd stops at the room there is,** and the page says how many go home. They pay nothing and are worth no renown. Stands that go up after the
+  invitations went still count on the day.
+- **The page and the day agree** on everything but the weather and whether the attraction goes wrong. `forecast` and `countUp` in `hosting.ts` are held to it by a test.
 - **Your tourney has a name of its own,** from 0 to 5. After each one it moves one step towards that day's stars. A
   better name brings a bigger crowd. 700 crowns needs a name of 1, and 1,500 needs 3, or nobody believes you'll pay.
 - **What your own knight wins stays in the house,** so a good knight makes a cheap tourney.
@@ -71,17 +80,17 @@ brings in, and pays in renown.
 
 ## Does it use up the money?
 
-Sixty of each, with the house's best knight riding in it. Crowns after everything, own winnings included, then renown:
+Sixty of each, with the house's best knight riding in it. Crowns after everything, own winnings included, then renown, then stars:
 
-| House | 100 crowns, 1 to get in, pies | 300, 1 to get in, pies | 700, 1 to get in, nothing | 1,500, 1 to get in, nothing | 1,500, free, dragon |
+| House | 100 crowns, 1 to get in, pies | 300, 1 to get in, minstrels | 700, 1 to get in, nothing | 1,500, 1 to get in, nothing | 1,500, free, dragon |
 |---|---|---|---|---|---|
-| New: 40 renown, name 0 | −45, 5 | −210, 10 | not yet | not yet | not yet |
-| Settled: 150 renown, name 1 | +5, 6 | −132, 13 | −490, 21 | not yet | not yet |
-| Known: 350 renown, name 3 | +127, 10 | +52, 18 | −305, 28 | −985, 40 | −1,543, 64 |
-| Famous: 600 renown, name 5 | +266, 14 | +260, 24 | −68, 37 | −676, 51 | −1,449, 88 |
+| New: 40 renown, name 0, room for 200 | −47, 5, 1.0 | −257, 15, 2.8 | not yet | not yet | not yet |
+| Settled: 150 renown, name 1, room for 200 | +2, 6, 1.0 | −198, 18, 2.8 | −485, 21, 3.0 | not yet | not yet |
+| Known: 350 renown, name 3, room for 400, a proper supper | +85, 10, 2.8 | −85, 24, 4.8 | −340, 28, 5.0 | −1,035, 40, 5.0 | −1,592, 42, 5.0 |
+| Famous: 600 renown, name 5, room for 800, a proper supper | +225, 14, 2.8 | +79, 30, 4.8 | −110, 36, 5.0 | −669, 52, 5.0 | −1,442, 61, 5.0 |
 
-- **The big ones use it up.** They cost a rich house up to about 1,500 crowns a season.
-- **A small one makes a famous house money,** at most about 260 crowns a season, but earns few stars, so the name falls
+- **The big ones use it up.** They cost a rich house up to about 1,600 crowns a season.
+- **A small one makes a famous house money,** at most about 225 crowns a season, but earns few stars, so the name falls
   if you keep doing it.
 - **Nobody has to hold one,** so a house that only wants to save still gets rich.
 

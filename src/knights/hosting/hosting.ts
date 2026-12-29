@@ -4,11 +4,13 @@
 import type { Figure, HouseId } from '../../art/knights';
 import { branch, chance } from '../people/roll';
 import { COMPETITION_NUMBERS, sportOf, SPORTS, TOURNEY_TUNING, type CompetitionId, type Offer, type Prize } from '../tourney';
-import { EVENTS, EXTRA_TEXT, FAME, GATE_TEXT, PURSE_TEXT, type EventId, type ExtraId, type GateId, type PurseId, type TwistChoice } from './content';
+import { EVENTS, EXTRA_TEXT, FAME, GATE_TEXT, PURSE_TEXT, type EventId, type ExtraId, type GateId, type PurseId, type StarFrom, type TwistChoice } from './content';
 import { EXTRAS, GATES, HOSTING as H, PURSES } from './tuning';
 
 /** What you choose. */
-export interface Plan { event: EventId; /** On the tour: what goes before the joust, in order. */ events?: readonly CompetitionId[]; /** Only a joust can have one. */ twist?: TwistChoice; purse: PurseId; gate: GateId; extra: ExtraId; /** There is a guest wing, so more people can stay for it. */ room?: true }
+export interface Plan { event: EventId; /** On the tour: what goes before the joust, in order. */ events?: readonly CompetitionId[]; /** Only a joust can have one. */ twist?: TwistChoice; purse: PurseId; gate: GateId; extra: ExtraId; /** There is a guest wing, so more people can stay for it. */ room?: true;
+  /** What a proper supper costs you, or bread and cheese if it isn't here. */ supper?: number;
+  /** How many there is room for. As many as like, on an invitation from before anybody counted. */ seats?: number; /** There are stables and kitchens. */ kitchens?: true }
 /** One you have paid for and are waiting to hold. */
 export interface Booked extends Plan { offerId: string; season: number; week: number }
 
@@ -17,6 +19,8 @@ export interface Champion extends Figure { name: string; house: HouseId; mine: b
 export interface Held extends Plan {
   season: number; week: number; title: string;
   crowd: number;
+  /** How many there was no room for. */
+  away?: number;
   /** Crowns: from the gate, from the stall, and lost to whatever went wrong. */
   gateMoney: number; stall: number; damage: number;
   /** What your own knights won back out of the purse, and all it cost to put on. */
@@ -38,7 +42,7 @@ export interface Hosting {
 }
 export const newHosting = (): Hosting => ({ fame: 0, booked: null, held: [] });
 
-export const costOf = ({ purse, extra }: Pick<Plan, 'purse' | 'extra'>): number => PURSES[purse].crowns + EXTRAS[extra].cost;
+export const costOf = ({ purse, extra, supper = 0 }: Pick<Plan, 'purse' | 'extra' | 'supper'>): number => PURSES[purse].crowns + EXTRAS[extra].cost + supper;
 
 /** The next week it could be held, or null if there is none left this season. */
 export function nextDay(week: number): number | null {
@@ -47,22 +51,30 @@ export function nextDay(week: number): number | null {
   return null;
 }
 
-/** Heads before the weather has its say. */
+/** Heads who would like to come, before the weather has its say. */
 export function crowdFor({ purse, gate, extra, room }: Plan, renown: number, fame: number): number {
   const { base, each, most } = H.crowd, known = base + each * Math.min(renown, most);
   return known * (1 + H.crowd.fame * fame) * PURSES[purse].draw * GATES[gate].come[purse] * EXTRAS[extra].draw * (room ? H.crowd.wing : 1);
 }
-export const starsFor = ({ purse, gate, extra }: Plan, mishap: boolean): number =>
-  Math.max(1, Math.min(H.stars.most, PURSES[purse].stars + GATES[gate].stars + (mishap ? -1 : EXTRAS[extra].stars)));
+/** How many of those get in, and how many go home again. */
+export function letIn({ seats = Infinity }: Pick<Plan, 'seats'>, heads: number): { crowd: number; away: number } { const crowd = Math.min(heads, seats); return { crowd, away: heads - crowd }; }
+export interface Star { from: StarFrom; n: number }
+/** Where every star comes from, and what loses one. `away` is the share of the crowd turned away. */
+export function starsFrom({ purse, gate, extra, kitchens, supper }: Plan, mishap: boolean, away = 0): Star[] {
+  const all: Star[] = [{ from: 'purse', n: PURSES[purse].stars }, { from: 'gate', n: GATES[gate].stars }, { from: 'extra', n: mishap ? -1 : EXTRAS[extra].stars },
+    { from: 'kitchens', n: kitchens ? H.stars.kitchens : 0 }, { from: 'supper', n: supper === undefined ? 0 : H.stars.supper }, { from: 'away', n: away >= H.stars.awayFrom ? -H.stars.away : 0 }];
+  return all.filter((s) => s.n !== 0);
+}
+export const starsFor = (plan: Plan, mishap: boolean, away = 0): number => Math.max(1, Math.min(H.stars.most, starsFrom(plan, mishap, away).reduce((sum, s) => sum + s.n, 0)));
 /** A better show than its name lifts the name a step. A worse one drops it a step. */
 export const fameAfter = (fame: number, stars: number): number => fame + Math.sign(stars - fame);
 
-export interface Forecast { cost: number; crowd: number; takings: number; renown: number; stars: number; /** The chance the extra goes wrong. */ mishap: number }
+export interface Forecast { cost: number; crowd: number; /** How many there would be no room for. */ away: number; takings: number; renown: number; stars: number; /** Where they come from. */ from: Star[]; /** The chance the extra goes wrong. */ mishap: number }
 /** What to expect if nothing goes wrong and one of theirs wins. */
 export function forecast(plan: Plan, renown: number, fame: number, talked = 0): Forecast {
-  const crowd = Math.round(crowdFor(plan, renown, fame)), { spend, renown: extra, mishap } = EXTRAS[plan.extra];
+  const heads = Math.round(crowdFor(plan, renown, fame)), { crowd, away } = letIn(plan, heads), { spend, renown: extra, mishap } = EXTRAS[plan.extra];
   return {
-    cost: costOf(plan), crowd, takings: Math.round(crowd * GATES[plan.gate].each) + Math.round(crowd * spend), mishap, stars: starsFor(plan, false),
+    cost: costOf(plan), crowd, away, takings: Math.round(crowd * GATES[plan.gate].each) + Math.round(crowd * spend), mishap, stars: starsFor(plan, false, away / heads), from: starsFrom(plan, false, away / heads),
     renown: Math.round(crowd / H.headsPerRenown) + extra + Math.round(PURSES[plan.purse].renown * H.generous) + talked,
   };
 }
@@ -91,11 +103,11 @@ export const hostedTerms = (plan: Plan, houseName: string): NonNullable<Offer['h
 /** The count, once the last rider has gone home. The same day always comes to the same. `won` is what your own knights took out of the purse. */
 export function countUp(plan: Booked, offer: Pick<Offer, 'seed' | 'hosted'>, renown: number, fame: number, champion: Champion, won: number, /** Renown from whoever talks about it afterwards. */ talked = 0): Held {
   const { spend, renown: extra, mishap: risk, bad } = EXTRAS[plan.extra], { weather } = H.crowd, day = branch(offer.seed, 'the day');
-  const mishap = chance(branch(offer.seed, 'mishap at the show'), risk), crowd = Math.round(crowdFor(plan, renown, fame) * (1 - weather + day.next() * 2 * weather));
-  const gate = Math.round(crowd * GATES[plan.gate].each), stars = starsFor(plan, mishap);
-  const { event, events, purse, gate: price, extra: attraction, season, week } = plan;
+  const mishap = chance(branch(offer.seed, 'mishap at the show'), risk), heads = Math.round(crowdFor(plan, renown, fame) * (1 - weather + day.next() * 2 * weather)), { crowd, away } = letIn(plan, heads);
+  const gate = Math.round(crowd * GATES[plan.gate].each), stars = starsFor(plan, mishap, away / heads);
+  const { event, events, purse, gate: price, extra: attraction, season, week, supper, kitchens } = plan;
   return {
-    event, ...(events ? { events } : {}), purse, gate: price, extra: attraction, season, week, title: offer.hosted?.title ?? '', crowd, mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
+    event, ...(events ? { events } : {}), purse, gate: price, extra: attraction, season, week, title: offer.hosted?.title ?? '', ...(supper === undefined ? {} : { supper }), ...(kitchens ? { kitchens } : {}), crowd, ...(away ? { away } : {}), mishap, stars, won, cost: costOf(plan), champion, fame: [fame, fameAfter(fame, stars)],
     gateMoney: gate - (mishap ? Math.round(gate * (bad.refund ?? 0)) : 0), stall: mishap ? 0 : Math.round(crowd * spend), damage: mishap ? bad.crowns ?? 0 : 0,
     renown: Math.max(0, Math.round(crowd / H.headsPerRenown) + (mishap ? -(bad.renown ?? 0) : extra) + (champion.mine ? 0 : Math.round(PURSES[plan.purse].renown * H.generous))) + talked,
   };
@@ -104,7 +116,8 @@ export function countUp(plan: Booked, offer: Pick<Offer, 'seed' | 'hosted'>, ren
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** What is wrong with a saved one, or null. */
 export function checkHosting(v: unknown): string | null {
-  const isPlan = (p: unknown): boolean => isRecord(p) && String(p.event) in EVENTS && String(p.purse) in PURSE_TEXT && String(p.gate) in GATE_TEXT && String(p.extra) in EXTRA_TEXT && Number.isInteger(p.season) && Number.isInteger(p.week);
+  const isPlan = (p: unknown): boolean => isRecord(p) && String(p.event) in EVENTS && String(p.purse) in PURSE_TEXT && String(p.gate) in GATE_TEXT && String(p.extra) in EXTRA_TEXT && Number.isInteger(p.season) && Number.isInteger(p.week)
+    && ['supper', 'seats', 'away'].every((n) => p[n] === undefined || (Number.isInteger(p[n]) && (p[n] as number) >= 0));
   if (!isRecord(v)) return 'not an object';
   if (!Number.isInteger(v.fame) || (v.fame as number) < 0 || (v.fame as number) >= FAME.length) return 'no name for it';
   if (v.booked !== null && !(isPlan(v.booked) && typeof (v.booked as Record<string, unknown>).offerId === 'string')) return 'the one that is booked makes no sense';

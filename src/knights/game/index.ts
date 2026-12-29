@@ -20,7 +20,7 @@ export { familyOn, freePlots, hasEarned, homeOf, minds, plotsFor, settle, settle
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
 export * from './game';
 export { buildSite, canHold, groundsPrice, halfFor, isLastField, moveField, openGrazing, siteReady, sitesToBuild, stillNeeds, whyNotBuild, whyNotMoveSite } from './grounds';
-export { eventsToHold, holdTourney, sendInvitations, whyNoTourney, whyNotHold, yourEvents } from './hosting';
+export { afterSupper, atYours, eventsToHold, heldHere, holdTourney, onTheDay, plainEvents, sendInvitations, settlePlain, whyNoTourney, whyNotHold, yourEvents } from './hosting';
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
 export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
