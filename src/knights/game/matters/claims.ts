@@ -14,7 +14,7 @@ export const landClaim: Matter = {
   scene(game) {
     const a = againstYou(game)!, plot = FAMILY_WORDS.on(a.plot);
     return {
-      says: W.says(theirClaim(a), plot),
+      says: W.says(theirClaim(game, a), plot),
       answers: [
         { say: W.ride, more: W.rideMore, then: W.rideThen },
         { say: W.pay, more: W.payMore, crowns: -CLAIMS.payOff, also: boughtOff, then: W.payThen },

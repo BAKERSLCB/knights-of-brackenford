@@ -3,7 +3,10 @@ import type { StoryKind } from './types';
 
 export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
   // Nothing else that happened there goes in beside it.
-  horse: 100, scandal: 95,
+  horse: 100,
+  // A house changing hands happens once or twice in a career.
+  fell: 95,
+  scandal: 90,
   // A win also gets `prize` below, so the Grand Tourney beats everything and a goose does not.
   win: 60, houseWin: 60,
   // Falling off is funnier than nearly winning.
