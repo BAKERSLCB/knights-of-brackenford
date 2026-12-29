@@ -55,6 +55,7 @@ The middle four open a list. **Nothing in it comes or goes:**
 - **A dot** means something there wants an answer, or has never been looked at. Its group has one too.
 - **The way back to the village is the Village button,** so a page only has a Back of its own when it goes back a step somewhere else.
 - **A contest being fought has the whole screen.** The menu goes while one is up, and is back on the pages between.
+  `gameStyle.ts` knows a contest by its outer class (`jl`, `oc` or `pj`), so a new sport's screen needs one of those or a line there.
 - **Pages are narrower than the phone** by the menu's width, so a page's styles ask `@container kn-page (max-width: …)`, never `@media`.
 
 ## The Rivals page
