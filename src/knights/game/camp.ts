@@ -8,9 +8,9 @@ import { broughtBy, CAMP, CAMP_WORDS as SAY, choice, CHOICE_IDS, comesOf, doesTe
 import { rivalPlacing } from '../melee';
 import { rivalPosts } from '../siege';
 import { atHome, bonded, knightIn, turnOf, type HouseKnight } from '../house';
-import { warm, houseName, seatOf, lordAt } from '../neighbours';
+import { warm, houseName, lordAt } from '../neighbours';
 import { branch } from '../people/roll';
-import { STYLES, type StyleId } from '../rivals/styles';
+import { STYLES } from '../rivals/styles';
 import { currentMelee, currentStorm, numbersOf, suitability, textOf, type CargoId, type Competition, type Entrant, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { whoComes } from './competitions';
 import { rivalsOf } from './houses';
@@ -25,7 +25,6 @@ const no = (message: string): Done => ({ ok: false, message });
 
 /** Whether stages have evenings yet. */
 const evenings = ({ house: { season, week } }: Pick<Game, 'house'>): boolean => season > 1 || week >= CAMP.from;
-const styleAt = (game: Pick<Game, 'neighbours'>, house: HouseId | null): StyleId | undefined => { const n = game.neighbours.neighbours.find((o) => o.house === house); return n && seatOf(n.who); };
 
 // ── What they brought ──────────────────────────────────────────────────────
 
