@@ -8,10 +8,10 @@ import { BRINGS_WORDS } from '../../families';
 import { knightIn } from '../../house';
 import { toCanvas } from '../../joust/canvas';
 import type { LodgerId } from '../../lodgers';
-import type { NeighbourId } from '../../neighbours';
-import { makeRecruit, type Order } from '../../people';
+import type { Order } from '../../people';
 import { crowns, face } from '../faces';
 import { lodgerFrame } from '../haunts';
+import { likenessOf, lordLook } from '../lordFaces';
 import { button, change, screen, toned } from '../parts';
 import { plural } from '../words';
 
@@ -42,23 +42,13 @@ export const FEAST_CSS = `
 `;
 const STYLE_ID = 'kn-feast-styles';
 
-/** The neighbours have never had portraits. Each gets one from the same dice as everybody else, and keeps it. */
-const LORD_FACES: Readonly<Record<NeighbourId, readonly [seed: number, order: Order]>> = {
-  soup: [147, 'Cleric'], hedge: [1108, 'Archer'], cows: [2114, 'Squire'], noon: [3153, 'Paladin'], bills: [4118, 'Templar'], moon: [5134, 'Cleric'], blunt: [6136, 'Berserker'],
-};
-const lordly = new Map<string, ReturnType<typeof makeRecruit>>();
-function likenessOf([seed, order]: readonly [number, Order]): ReturnType<typeof makeRecruit> {
-  const key = `${seed}/${order}`, known = lordly.get(key) ?? makeRecruit(seed, { order });
-  lordly.set(key, known);
-  return known;
-}
 const LIEGE: { face: readonly [number, Order]; house: HouseId } = { face: [7170, 'Commander'], house: 'royal-guard' };
 
 /** Whoever this is, or nothing if they have left since. */
 function pictureOf(game: Game, id: string, size: number): HTMLElement | null {
   const [kind, who = ''] = id.split(':');
   if (kind === 'knight') { const k = knightIn(game.house, who); return k ? face(asSeen(game, k), game.house.colours, size) : null; }
-  if (kind === 'lord') { const n = game.neighbours.neighbours.find((o) => o.who === who); return n ? face(likenessOf(LORD_FACES[n.who]), n.house, size) : null; }
+  if (kind === 'lord') { const n = game.neighbours.neighbours.find((o) => o.who === who); return n ? face(lordLook(n.who), n.house, size) : null; }
   if (kind === 'liege') return face(likenessOf(LIEGE.face), LIEGE.house, size);
   const from = lodgerFrame(who as LodgerId, 0), c = el('canvas', { class: 'ft-beast', attrs: { width: String(from.width), height: String(from.height), 'aria-hidden': 'true' } });
   c.getContext('2d')!.drawImage(from, 0, 0);

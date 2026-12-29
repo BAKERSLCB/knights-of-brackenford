@@ -55,6 +55,8 @@ export interface JoustScreenOptions {
   joust: JoustMatch;
   /** What each rider and their horse look like: a named knight, a hired one or a rival will all do. */
   figures: Readonly<Record<Side, Figure>>;
+  /** What each house is called, if any of them has changed its name. */
+  called?(house: HouseId): string;
   /** Small print under the pass, such as "Semi-final". */
   occasion?: string;
   /** The competition it is part of, which decides the field. The ordinary tiltyard unless told otherwise. */
@@ -121,7 +123,7 @@ const rideable = (m: JoustMatch): JoustMatch => { if (m.verdict) throw new Error
 
 export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let match = rideable(o.joust), before = match, { figures, occasion = '', field } = o, speed: Speed = o.speed ?? 1;
+  let match = rideable(o.joust), before = match, { figures, occasion = '', field, called = (house: HouseId): string => HOUSES[house].name } = o, speed: Speed = o.speed ?? 1;
   let phase: Phase = 'call', wordy = o.words ?? false, scout = o.scout ?? null, replaying = false, paused = false, wantsSize = true, last = performance.now(), raf = 0, closed = false, said = '';
   /** What anybody's gear did in the pass being shown. */
   let geared: readonly GearPop[] = [];
@@ -129,7 +131,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   let spending: string | undefined;
 
   // ── Scoreboard ───────────────────────────────────────────────────────────
-  const plates = { left: plate('left'), right: plate('right') }, badge = el('b', { class: 'jl-badge' }), sub = el('span', { class: 'jl-sub' });
+  const plates = { left: plate('left', called), right: plate('right', called) }, badge = el('b', { class: 'jl-badge' }), sub = el('span', { class: 'jl-sub' });
   const speedButton = tap('1×', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!; o.onSpeed?.(speed); sync(); });
   const top = el('header', { class: 'jl-top' }, ...(o.tools?.start ?? []), plates.left.node, el('div', { class: 'jl-mid' }, badge, sub), plates.right.node, speedButton, ...(o.tools?.end ?? []));
   /** What bent the rules this pass, each under the rider it belongs to. */
@@ -237,7 +239,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   function line(full: boolean): string {
     const pass = match.passes[match.passes.length - 1];
     if (phase === 'call' || !pass || !scene.film) {
-      if (match.passes.length === 0 && !still && scene.time < INTRO) return `${name('left')} of ${HOUSES[match.riders.left.house as HouseId].name} against ${name('right')}.`;
+      if (match.passes.length === 0 && !still && scene.time < INTRO) return `${name('left')} of ${called(match.riders.left.house as HouseId)} against ${name('right')}.`;
       const tip = tipOff();
       if (tip) return tip;
       return full ? tellOf(match, 'right')!.line : `Watch ${name('right')}: the lance, the seat, the horse.`;
