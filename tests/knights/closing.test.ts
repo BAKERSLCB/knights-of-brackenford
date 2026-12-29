@@ -8,7 +8,7 @@ import { installLocks } from '../helpers/writerLocks';
 import { StubNode, stubDocument } from '../ui/stubDom';
 
 vi.mock('../../src/knights/ui/town', () => ({ townPicture: () => ({ node: new StubNode('div'), draw: () => {}, stage: {
-  setHouse: () => {}, setWeek: () => {}, setLand: () => {}, setHomes: () => {}, setTime: () => {}, follow: () => {}, cover: () => {}, reveal: () => {}, pop: () => {}, portrait: () => null, centreTile: () => ({ x: 5, y: 5 }), cast: { cheer: () => {} }, ghost: null, selected: null,
+  setHouse: () => {}, setWeek: () => {}, setLand: () => {}, setRuins: () => {}, setHomes: () => {}, setTime: () => {}, follow: () => {}, cover: () => {}, reveal: () => {}, pop: () => {}, portrait: () => null, centreTile: () => ({ x: 5, y: 5 }), cast: { cheer: () => {} }, ghost: null, selected: null,
 } }) }));
 vi.mock('../../src/knights/ui/homecoming', () => ({ homecomings: () => ({ node: new StubNode('div'), look: () => {}, frame: () => {}, stop: () => {} }) }));
 /** Whatever the week would leave undone. Nothing, for most of these: they are about saving. */

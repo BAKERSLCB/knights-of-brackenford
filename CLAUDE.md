@@ -30,6 +30,7 @@ several usually work at once.
 | `src/knights/tourney/` | Competitions, the season calendar, rival houses, prizes (A2) |
 | `src/knights/contest/` | The odd contests that aren't jousts, such as the pie-off |
 | `src/knights/archery/`, `src/knights/melee/` | The rules of archery, and of the four-a-side melee |
+| `src/knights/pairs/` | Pairs: two against two on foot, chosen first and then watched, and the screen that plays it. Not on the tour yet |
 | `src/knights/siege/` | The Wooden Castle: its rules and its screen |
 | `src/knights/chariots/` | The chariot race: its rules, what each house turns up with, and its screen |
 | `src/knights/houses/` | The seven rival houses and their riders, as the save keeps them |
