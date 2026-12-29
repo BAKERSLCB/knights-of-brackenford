@@ -31,7 +31,7 @@ export const MOOD = {
 export const MOOD_MOVES: Readonly<Partial<Record<FactKind, number>>> = {
   granted: 5, refused: -5, unanswered: -6,
   friendGone: -7, foeGone: 7,
-  hungry: -7, wintered: 4, harvestSupper: 3,
+  hungry: -7, wintered: 4, harvestSupper: 3, starved: -6,
   minded: 5, unminded: -5,
 };
 

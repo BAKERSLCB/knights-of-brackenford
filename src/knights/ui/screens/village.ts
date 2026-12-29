@@ -4,7 +4,7 @@ import { building, GROUP_NAMES, GROUPS, HOUSES, PLOTS, STAT_IDS, STAT_NAMES, TOW
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
+import { asSeen, goneFrom, soulsOf, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
 import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
@@ -147,13 +147,13 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       const mood = s && isOpen(game, 'court') ? moodOf(game, id) : null, now = JSON.stringify([id, soul, s, home, asking, turnOf(game.house), mood, asked, whyNoHelp(game, id), game.brings]);
       if (now === drawn) return;
       drawn = now;
-      const them = soul === undefined ? undefined : f.souls[soul], friend = f.friend && FAMILIES[f.friend], foe = f.foe && FAMILIES[f.foe], fact = (name: string, text: string): HTMLElement => el('p', {}, el('b', { text: name }), ` ${text}`);
+      const them = soul === undefined ? undefined : soulsOf(game, id).find((o) => o.n === soul)?.soul, away = goneFrom(game, id), friend = f.friend && FAMILIES[f.friend], foe = f.foe && FAMILIES[f.foe], fact = (name: string, text: string): HTMLElement => el('p', {}, el('b', { text: name }), ` ${text}`);
       heading.textContent = FAMILY_WORDS.up(f.name);
       body.replaceChildren(
         el('div', { class: 'kh-who' }, face(familyLook(id), game.house.colours, 64), el('div', {}, el('p', { text: f.role }), el('p', { class: 'kn-soft', text: asking && !s ? FAMILY_WORDS.atCourt : home ? (s!.settled === turnOf(game.house) && id !== 'hobb' ? FAMILY_WORDS.building(home) : FAMILY_WORDS.lives(home)) : FAMILY_WORDS.barn }))),
         ...(them ? [el('div', { class: 'kn-card kn-paper' }, el('p', {}, el('b', { text: them.name })), el('p', { class: 'kn-soft', text: them.job }), el('p', { text: `\u201c${them.says}\u201d` }))] : []),
         ...(mood ? [moodOfThem(game, id, asked, (next) => { asked = next; fill(); body.querySelector<HTMLElement>('.kh-loyal .kn-btn')?.focus({ preventScroll: true }); body.querySelector('.kh-loyal')?.scrollIntoView({ block: 'start' }); })] : []),
-        ...(mood ? whatTheyDo(game, id, (next) => desk.set(next)) : []), el('p', { text: f.from }), fact('Bring:', f.brings), fact('Want:', f.wants), ...(home ? [] : [fact('Need:', `${FAMILY_WORDS.up(FAMILY_WORDS.ground(f.ground))}.`)]),
+        ...(mood ? whatTheyDo(game, id, (next) => desk.set(next)) : []), ...away.map((text) => el('p', { text })), el('p', { text: f.from }), fact('Bring:', f.brings), fact('Want:', f.wants), ...(home ? [] : [fact('Need:', `${FAMILY_WORDS.up(FAMILY_WORDS.ground(f.ground))}.`)]),
         fact('Like:', friend ? `${FAMILY_WORDS.up(friend.name)}.` : `${FAMILY_WORDS.noFriend}.`), fact('Can\u2019t stand:', foe ? `${FAMILY_WORDS.up(foe.name)}.` : `${FAMILY_WORDS.noFoe}.`));
       foot.replaceChildren(...(asking ? [button('See them at court', () => desk.go('court')).node] : mood ? [button('Your land', () => desk.go('land')).node] : []));
     } else if (panel?.kind === 'old') {

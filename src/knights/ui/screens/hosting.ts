@@ -3,7 +3,7 @@ import { withReaction } from '../../../art/knights/reaction';
 import { livery } from '../../../art/knights/palette';
 import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
-import { canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, offerIn, onTour, sendInvitations, siteReady, yourEvents, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
+import { canEnter, soulsOf, eventsToHold, finishedIn, holdTourney, inTheCrowd, offerIn, onTour, sendInvitations, siteReady, yourEvents, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
 import {
   ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, VERDICTS,
   type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type TwistChoice,
@@ -37,7 +37,7 @@ function stars(n: number): HTMLElement {
   return node;
 }
 function picture(game: Game, heads: number, extra: ExtraId): HTMLCanvasElement {
-  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, sites: SITE_IDS.filter((id) => siteReady(game, id)), front: heads ? inTheCrowd(game).flatMap((id) => FAMILIES[id].souls.map((s) => s.look)) : [] }));
+  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, sites: SITE_IDS.filter((id) => siteReady(game, id)), front: heads ? inTheCrowd(game).flatMap((id) => soulsOf(game, id).map((s) => s.soul.look)) : [] }));
   c.setAttribute('aria-hidden', 'true');
   return c;
 }

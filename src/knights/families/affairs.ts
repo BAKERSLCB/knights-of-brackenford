@@ -329,7 +329,7 @@ export const AFFAIRS = {
   tam: {
     between: ['tull'],
     first: {
-      by: 'tull', says: 'It\u2019s Tam. He\u2019s thirteen. He\u2019s made a shield out of the lid of the well. We do need the lid. And we wondered if one of your knights might have him for a week.',
+      by: 'tull', says: 'It\u2019s Tam. He\u2019s made a shield out of the lid of the well. We do need the lid. And we wondered if one of your knights might have him for a week.',
       answers: [
         { say: '{k} can have him for the week.', away: 'Showing Tam Tull how it\u2019s done', feel: { tull: 2 }, then: '{k} teaches him to fall off. Tam says that it\u2019s the best week of his life, through a split lip, to everybody.' },
         { say: 'You need him on the farm.', feel: { tull: -1 }, next: 'bridge', then: 'Tam salutes, properly, and walks home. The lid goes back on the well. It is quiet at the Tulls\u2019 tonight.' },

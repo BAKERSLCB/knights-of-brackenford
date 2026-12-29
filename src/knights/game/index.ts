@@ -15,8 +15,9 @@ export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid,
 export { askDuty } from './duties';
 export { asCoach, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageMouths, pageOf, pupilsOf, raisedHere, ridesAfter, sendHome, stayAsCoach, takeInPage, teacherIn, teachersFree, turnAwayPage, whyNotCoach } from './pages';
 export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, seatsNow, spreadCost, tableNow, whyNoFeast, whyNotRing, type Invited, type Table } from './feast';
-export { buyGrain, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
+export { atRisk, buyGrain, halfBread, hardYear, whyNotHalf, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
 export { moodOf, moodWord, type Mood, type MoodReason } from './moods';
+export { ageOfSoul, goneFrom, grewUpAs, nextToAsk, pageIdOf, soulId, soulsOf, whereIs, type Living } from './souls';
 export { familyOn, freePlots, hasEarned, homeOf, minds, plotsFor, settle, settlerIn, suits, wantsLand, wouldTake } from './families';
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
 export * from './game';

@@ -21,6 +21,7 @@ import { familyOn, freePlots, homeOf, settlerIn } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
+import { soulsOf } from './souls';
 import { yardOf } from './smith';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
@@ -221,7 +222,7 @@ function broughtIn(start: Game, last: boolean): Game {
     const near = beesHelp(game);
     if (near.length) game = did(game, 'crabb', W.crabbHelped(near.map((id) => FAMILIES[id].name)), { pop: 'A better harvest' });
   }
-  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + FAMILIES[id].souls.length, 0)), { pop: 'Supper' }) : game;
+  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + soulsOf(game, id).length, 0)), { pop: 'Supper' }) : game;
 }
 
 /** Once everything else in the week has happened: the pie, the foal, what Cael hears, and who has moved in or out. */
