@@ -16,6 +16,7 @@ import { canEnter, finishedIn, onThisWeek, ratedFor, whyNot } from './competitio
 import { joinRivals, rivalsOf } from './houses';
 import { heavy } from './legs';
 import { brokenNews, brokenWord } from './promises';
+import { raisedWell } from './pages';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -125,6 +126,7 @@ const served: WeekStep<Game> = {
 const STANDING: Readonly<Partial<Record<AmbitionId, (game: Game, k: HouseKnight) => boolean>>> = {
   money: ({ house }, k) => house.knights.length > 1 && house.knights.every((o) => o === k || o.wage < k.wage),
   captaincy: ({ house }, k) => captainOf(house.knights) === k,
+  pupil: raisedWell,
   name: (_, k) => EARNED_NAMES.some((n) => n.name === k.byname && k.namesAnswered?.includes(n.id)),
 };
 /** Things that happen, looked for as the week they happened in ends. */

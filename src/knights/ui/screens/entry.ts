@@ -8,6 +8,7 @@ import { DECREES } from '../../liege';
 import { isStranger, numbersOf, textOf, type Offer } from '../../tourney';
 import { crowns, face } from '../faces';
 import { openCrew } from '../crew';
+import { grudgeNote } from '../grudges';
 import { mark } from '../marks';
 import { isCalm } from '../motion';
 import { eventGround } from '../ground';
@@ -68,9 +69,9 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const ride = button(dresses ? 'Get ready' : onHorse ? 'Ride' : sport === 'melee' || sport === 'castle' ? 'March out' : 'Enter', dresses ? dress : enter, { kind: 'main' }), total = el('p', { class: 'kh-total', attrs: { role: 'status' } }), oaths = el('div', { class: 'kh-warned', attrs: { role: 'status' } }), weary = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), others = el('ul', { class: 'kh-others' });
 
   const cards = house.knights.map((k) => {
-    const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
+    const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', wanted = offer.stage ? grudgeNote(start, offer.stage.id, k.id) : null, odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
     const node = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) toggle(k.id); } },
-      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), odds));
+      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), odds));
     return { k, why, odds, node };
   });
   function toggle(id: string): void {

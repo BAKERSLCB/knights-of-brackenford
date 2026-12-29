@@ -117,6 +117,8 @@ export const TOUR = {
   whim: 5,
   /** The chance a horse goes lame after a joust your knight has won. It only matters if there is no other to ride. */
   lame: 0.12,
+  /** How much better somebody with a grudge is at everything against whoever it is with, and worse against everybody else. */
+  spite: 3,
 } as const;
 
 /** What the ground does to a joust (ground.ts). A horse on the right ground should be worth 2 to 4 wins in a hundred, and never more than 6. */
