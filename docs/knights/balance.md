@@ -528,6 +528,24 @@ The first column is 32 houses and the second is 12, so read the second as "far t
   worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
 - **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
 
+## Claims on land
+
+[Claims](land.md#claims), 29 December 2026. 64 houses for ten seasons. "Never claims" is a sensible house that leaves everybody's land alone. "Sensible" claims when it has a
+fair chance. "Takes everything" is the worst there could be: every claim there is a reason for, won without a joust, whoever it would have sent.
+
+| | Never claims | Sensible | Takes everything | Limit |
+|---|---|---|---|---|
+| Claims made, and won | 0 | 1.9, 1.0 | 3.8, 3.8 | |
+| Claimed from, and lost | 0.8, 0.5 | 0.9, 0.7 | 1.8, 1.2 | |
+| Plots in season ten | 11.3 | 11.4 | 11.3 | 12 |
+| First places in season ten | 22% | 21% | **17%** | 45% |
+| Season titles in season ten | 31% | 25% | 14% | |
+
+- **Land can't win you everything.** Whoever takes the most does worse, because all seven houses ride harder at them. The first try was twice as hard on them,
+  a point for each plot and up to four, and was eased.
+- **By season ten nearly everybody has all their land** from quests. A claim gets you some of it sooner, in seasons three to seven, or gets a family back.
+- **If claims turn out not to be worth it,** `harder` and `hardest` in `src/knights/claims/tuning.ts` are the numbers to lower. There is plenty of room under the limit.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
