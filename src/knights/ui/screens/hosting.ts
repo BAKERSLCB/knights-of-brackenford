@@ -10,7 +10,8 @@ import {
 } from '../../hosting';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
 import { isBuilt, SITE_FOR, SITE_IDS, SITE_TEXT, type SiteId } from '../../grounds';
-import { HOUSES, type HouseId } from '../../../art/knights';
+import type { HouseId } from '../../../art/knights';
+import { houseName } from '../../neighbours';
 import { toCanvas } from '../../joust/canvas';
 import { GROUNDS, HOST_EVENTS, textOf, TILT_IDS, TILTS, TWISTS, type CompetitionId, type TiltId } from '../../tourney';
 import { crowns, face } from '../faces';
@@ -207,7 +208,7 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** What it led to, and who minds. */
   function ledTo(game: Game, h: Held): HTMLElement[] {
-    const grade = gradeOf(h), names = (all: readonly HouseId[]): string => list(all.map((o) => HOUSES[o].name));
+    const grade = gradeOf(h), names = (all: readonly HouseId[]): string => list(all.map((o) => houseName(game, o)));
     return grade === 'good' ? [toned('good', WORDS.after.wentWell)] : grade === 'bad' ? [toned('bad', `${fill(WORDS.after.wentBadly, { who: names(h.cooler ?? []) })} ${lostStage(game.hosting.held, h.season + 1) ? WORDS.after.twice : WORDS.after.once}`)] : [];
   }
 
