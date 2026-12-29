@@ -32,6 +32,7 @@ import type { SiteId } from '../../src/knights/grounds';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
 import { getThere } from './roadBots';
+import { guard } from './troubleBots';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }
@@ -109,7 +110,10 @@ export const PLANS = {
   /** The same, on light dues, on heavy ones, and on heavy ones for as long as nobody minds. */
   light: { ...SENSIBLE, dues: 'light' }, heavy: { ...SENSIBLE, dues: 'heavy' }, minded: { ...SENSIBLE, dues: 'minded' },
   /** The same, with every family taken in and then forgotten, and with none. */
-  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
+  neglects: { ...SENSIBLE, land: 'neglects', feeds: false },
+  /** Heavy dues, and never a word to anybody. If this house has no uprising, nobody will. */
+  cruel: { ...SENSIBLE, dues: 'heavy', land: 'neglects', feeds: false },
+  ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
   /** The same, but never claims anybody's land, or claims all of it that can be had. */
   content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
@@ -375,7 +379,7 @@ function chores(start: Game, plan: Plan): Game {
     const wanted = plan.lodgers === 'all' || (plan.lodgers !== 'none' && plan.lodgers.includes(id));
     game = did(game, wanted ? G.takeIn(game, id) : G.sendOn(game, id));
   }
-  game = holdCourt(tend(game, plan), plan);
+  game = guard(holdCourt(tend(game, plan), plan), plan.feeds);
   for (const k of game.house.knights) if (whereabouts(game.house, k.id).at === 'hurt') game = did(game, G.askDuty(game, k.id, { job: 'tavern' }));
   if (plan.word === 'keeps') for (const k of game.house.knights) if (k.promise?.id === 'raise') game = did(game, G.giveRaise(game, k.id));
   for (const [i, p] of game.pages.here.entries()) if (p.teacher === null || (!i && G.teachersFree(game).some((t) => knightIn(game.house, t.id)?.promise?.id === 'pupil'))) { const [t] = G.teachersFree(game); if (t) game = did(game, G.giveTo(game, p.who.id, t.id)); }

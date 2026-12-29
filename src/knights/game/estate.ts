@@ -16,6 +16,7 @@ import { moodOf } from './moods';
 import { isOpen } from './opening';
 import { pageMouths } from './pages';
 import { firstProblem, isRecord, type System } from './system';
+import { cantPay, cropLost } from './troubled';
 import type { Game } from './systems';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
@@ -27,8 +28,8 @@ const ofYours = (game: Game): FamilyId[] => everybody(game).filter((id) => !onRa
 
 // ── Dues ───────────────────────────────────────────────────────────────────
 
-/** Whoever pays: every family with a plot but Hobb, and nobody who is furious. */
-export const payers = (game: Game): FamilyId[] => ofYours(game).filter((id) => id !== 'hobb' && homeOf(game, id) && moodOf(game, id).word !== 'furious');
+/** Whoever pays: every family with a plot but Hobb, and nobody who is furious, has just been raided or is on strike. */
+export const payers = (game: Game): FamilyId[] => ofYours(game).filter((id) => id !== 'hobb' && homeOf(game, id) && moodOf(game, id).word !== 'furious' && !cantPay(game, id));
 /** Crowns a week at this rate, as everybody feels today. */
 export const duesAt = (game: Game, dues: DuesId = game.estate.dues): number => payers(game).length * DUES.rate[dues];
 
@@ -70,7 +71,7 @@ export const mouthsIn = (game: Game): number => ofYours(game).reduce((n, id) => 
 export const eatingGrain = (game: Game): number => mouthsIn(game) - fedByRooks(game).reduce((n, id) => n + FAMILIES[id].souls.length, 0);
 /** What the harvest would come to if it came in today, or did, whatever the weather. */
 export function harvestNow(game: Game, weather?: Harvest['weather']): Harvest {
-  const bees = beesHelp(game), hands = ofYours(game).map((id) => { const home = homeOf(game, id); return { ...(id === 'tull' && helps(game, id) ? { extra: BRINGS.tull.sacks } : {}), ...(bees.includes(id) ? { bees: BRINGS.crabb.harvest } : {}), mood: moodOf(game, id).word, grown: FAMILIES[id].souls.filter((s) => !s.look.kid).length, soil: home !== null && groundOf(home) === 'soil' }; });
+  const bees = beesHelp(game), hands = ofYours(game).map((id) => { const home = homeOf(game, id); return { ...(id === 'tull' && helps(game, id) ? { extra: BRINGS.tull.sacks } : {}), ...(bees.includes(id) ? { bees: BRINGS.crabb.harvest } : {}), mood: moodOf(game, id).word, grown: FAMILIES[id].souls.filter((s) => !s.look.kid).length, soil: home !== null && groundOf(home) === 'soil' && !cropLost(game, home) }; });
   return harvestOf(hands, game.village.buildings.filter((b) => b.id === 'field').length, weather);
 }
 
