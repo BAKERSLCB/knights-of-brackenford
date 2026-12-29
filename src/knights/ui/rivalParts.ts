@@ -18,7 +18,7 @@ export interface RivalPart {
   /** Something about the whole house, under how it rides. */
   house?(game: Game, house: HousePage): Node | null;
   /** A page of its own, picked along the bottom beside Houses. */
-  page?: { id: string; label: string; draw(desk: Desk<Game>): Node[] };
+  page?: { id: string; label: string; /** Leave it out for a page that is always there. */ when?(game: Game): boolean; draw(desk: Desk<Game>): Node[] };
   /** A button in the bottom right, such as the way to another screen. */
   button?(desk: Desk<Game>): Node | null;
 }
