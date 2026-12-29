@@ -11,6 +11,7 @@ import { gotText } from '../houses';
 import { toCanvas } from '../joust/canvas';
 import { isPassing, textOf, type Offer } from '../tourney';
 import { face } from './faces';
+import { eventGround } from './ground';
 import { mark } from './marks';
 import { button, iconButton, screen, toned } from './parts';
 import { READY_CSS } from './readyStyle';
@@ -102,7 +103,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   show();
   return screen({
     title: `Ready for ${lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
-    body: [el('style', { text: READY_CSS }), el('div', { class: 'kh-getting-ready' }, main, them)],
+    body: [el('style', { text: READY_CSS }), ...eventGround(game, offer), el('div', { class: 'kh-getting-ready' }, main, them)],
     left: [squire.node, ...shop, el('div', {}, risks, said)], right: [button('Ride', onRide, { kind: 'main' }).node],
   });
 }

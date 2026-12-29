@@ -10,6 +10,7 @@ import { isStranger, numbersOf, textOf, type Offer } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { isCalm } from '../motion';
+import { eventGround } from '../ground';
 import { button, screen, toned } from '../parts';
 import { readyPage } from '../ready';
 import { MOOD_WORDS } from '../rivalMoods';
@@ -107,7 +108,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const node = screen({
     title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.claim ? 'claims' : offer.stage ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
     body: [el('div', { class: 'kh-split' },
-      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
+      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
       el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
     left: [el('div', {}, weary, total)], right: [ride.node],
   });

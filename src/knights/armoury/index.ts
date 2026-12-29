@@ -3,13 +3,14 @@ export { add, bringIn, dressFor, EMPTY, kitOf, kitWords, lentCoat, moveIn, nameO
 export { bestAgainst, edgeOf, type Choices } from './answers';
 export { CART_KINDS, FOOT_KINDS, KIND_TEXT, MATTERED, PART_KINDS, STEP_NAMES, textOf, type CartKind, type FootKind, type KindText, type PartKind } from './content';
 export { checkArmoury } from './check';
+export { afterRace, buildOf, builtOf, CREW_WEAPONS, crewFor, crewThings, fitsIn, harness, isHeld, OLD_SHIELD, pullNotes, whyNotCrew, type Raced } from './crew';
 export { dressed, type Dress } from './dress';
 export { FIND_IDS, findEffects, FINDS, isFind, TREASURE_KINDS, type Find, type FindId, type TreasureKind } from './finds';
 export { ageOf, habitOf, horseLegs, horseNotes, horsesAfter, horsesWeek, horseWords, inLastSeason, isHorse, knowsRider, longTogether, onlyKnow, promiseHorse, rollHorse, seasonsOf, toGrass, type HorseNews, type HorseNote, type HorseThing } from './horses';
 export { DEATH, HABITS, horseText, WHY, type HabitId } from './horseWords';
 export { plainKit, TASTES, usualKit } from './tastes';
 export { dealerAt, dealerBack, horsesOn, lookedAt } from './dealer';
-export { buy, FOR_SALE, improve, mend, mendNow, mendQueue, mendTakes, roomFor, sell, takes, worth, workDone, type Deal, type Yard } from './shop';
+export { buy, FOR_RACES, FOR_SALE, goodsFor, improve, mend, mendNow, mendQueue, mendTakes, roomFor, sell, takes, worth, workDone, type Deal, type Goods, type Sold, type Yard } from './shop';
 export { ARMOURY_TUNING, COAT_KIND, HORSE_TUNING } from './tuning';
-export type { Armoury, Bill, Cost, Damage, FieldHorse, ForSale, HorseSelf, Kinds, Outing, Packed, Seen, Step, Thing, ThingSlot, Wearing } from './types';
+export type { Armoury, Bill, Cost, Crew, Damage, FieldHorse, ForSale, HorseSelf, Kinds, Outing, Packed, Seen, Step, Thing, ThingSlot, Wearing } from './types';
 export { afterEvent, billTotal, costText, dueNow } from './wear';

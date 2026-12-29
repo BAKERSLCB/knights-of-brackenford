@@ -7,6 +7,7 @@ import type { HouseId } from '../../art/knights/palette';
 import type { StatId } from '../../art/knights/roster';
 import type { Order, Way, Ways } from '../people';
 import type { CompetitionId } from './content';
+import type { GroundId, QuirkId } from './ground';
 import type { Legs } from './legs';
 import type { TwistId } from './twists';
 
@@ -83,6 +84,8 @@ export interface Offer {
   seed: number;
   /** The twist of the day, if it has one. See twists.ts. */
   twist?: TwistId;
+  /** What it is ridden on. Firm, if it doesn't say. See ground.ts. */
+  ground?: GroundId;
   /** Held at your own place: what it is called there, and what it pays. Read it through offer.ts. */
   hosted?: HostedTerms;
   /** One event of a stage of the tour. See stage.ts. */
@@ -105,6 +108,8 @@ export interface StageTerms {
   of: number;
   /** Nobody is told what this one is until they get there. */
   secret?: true;
+  /** Whatever is odd about the host's place, all day. See ground.ts. */
+  quirk?: QuirkId;
 }
 export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[] }
 
@@ -166,6 +171,8 @@ export interface Competition {
   races?: readonly RaceDone[];
   /** What came on the wagon, away from home. Missing when everything is to hand. See stage.ts. */
   camp?: readonly CargoId[];
+  /** Your chariot as it was entered, in a race: what each part of it is, and which of your things. */
+  chariot?: Build;
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */

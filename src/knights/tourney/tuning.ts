@@ -119,6 +119,21 @@ export const TOUR = {
   lame: 0.12,
 } as const;
 
+/** What the ground does to a joust (ground.ts). A horse on the right ground should be worth 2 to 4 wins in a hundred, and never more than 6. */
+export const GROUND_NUMBERS = {
+  /** On fast ground: this much harder to hit a fast horse. Raise it and they win more there. */
+  dodge: 0.035,
+  /** Times as much for each spur. */
+  tires: { fast: { heavy: 2 }, mud: { fast: 2 } } as Readonly<Partial<Record<string, Readonly<Partial<Record<string, number>>>>>>,
+} as const;
+/** What is odd about some hosts' places. */
+export const PLACE_NUMBERS = {
+  /** Crowns for each horse you bring, where there is a bill for it. */
+  stabling: 4,
+  /** Where the crowd is rough: the chance a hurt lasts longer, and by how many weeks. */
+  rough: { chance: 0.25, weeks: 1 },
+} as const;
+
 export const TOURNEY_TUNING = {
   /** Weeks in a season, and the weeks the backbone falls on. */
   season: {

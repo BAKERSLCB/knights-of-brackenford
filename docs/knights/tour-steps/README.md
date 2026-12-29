@@ -22,14 +22,14 @@ Start at [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272).
 | | Piece | Step | Waits for |
 |---|---|---|---|
 | 1 | [Build a showground: a field, lists and a site for each event](https://github.com/ch-leon/knights-of-brackenford/issues/273) | 3 | Nothing |
-| 2 | [Give every stage its own ground: firm, fast, soft or deep mud](https://github.com/ch-leon/knights-of-brackenford/issues/274) | 3 | Nothing |
+| 2 | [Give every stage its own ground: firm, fast, soft or deep mud](https://github.com/ch-leon/knights-of-brackenford/issues/274), [built](../season.md#the-ground) | 3 | Nothing |
 | 3 | [Plan your show: events you have a site for, the ground, a feast and room for the crowd](https://github.com/ch-leon/knights-of-brackenford/issues/275) | 3 | #273, #274 |
 | 4 | [Good shows, bad shows, and losing your stage](https://github.com/ch-leon/knights-of-brackenford/issues/276) | 3 | #275 |
 | 5 | [Tilt your own stage your way, and risk a scandal](https://github.com/ch-leon/knights-of-brackenford/issues/277) | 3 | #275 |
 | 6 | [Balance step 3 and play a hosted season through](https://github.com/ch-leon/knights-of-brackenford/issues/278) | 3 | #273, #274, #275, #276, #277 |
 | 7 | [Chariot race: the rules, and bots that prove them](https://github.com/ch-leon/knights-of-brackenford/issues/279) | 4 | Nothing |
 | 8 | [Chariot race: the track, the crashes and the sound, in a lab](https://github.com/ch-leon/knights-of-brackenford/issues/280) | 4 | #279 |
-| 9 | [Chariots you own: carts, parts, poles and nets in the armoury](https://github.com/ch-leon/knights-of-brackenford/issues/281) | 4 | #279 |
+| 9 | [Chariots you own: carts, parts, poles and nets in the armoury](https://github.com/ch-leon/knights-of-brackenford/issues/281), [built](../armoury.md#carts) | 4 | #279 |
 | 10 | [Chariots on tour: two heats and a final at Strake’s and Blunt’s](https://github.com/ch-leon/knights-of-brackenford/issues/282) | 4 | #280, #281 |
 | 11 | [What a chariot race leaves behind: hurts, feuds, letters and postcards](https://github.com/ch-leon/knights-of-brackenford/issues/283) | 4 | #282 |
 | 12 | [Pairs: the rules, and bots that prove them](https://github.com/ch-leon/knights-of-brackenford/issues/284) | 4 | Nothing |

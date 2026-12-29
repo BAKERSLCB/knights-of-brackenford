@@ -14,7 +14,8 @@ import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
 import { lineUp } from './races';
 import { styleEffects } from '../rivals/styles';
-import { kitOn, lasting, outOfTheTent } from './tent';
+import { isFinal, kitOn, lasting, outOfTheTent } from './tent';
+import { groundEffects, sunEffects } from './ground';
 import { twistEffects } from './twists';
 import type { Bout, Competition, Entrant, Feat, Offer, Standing, Toll } from './types';
 
@@ -79,11 +80,11 @@ export interface FieldResult {
 }
 export type Sport<M = unknown, C extends string = string> = PairSport<M, C> | FieldSport<M, C>;
 
-/** A rider as the joust knows them, on this day and with this much already spent. Archery stays at home. */
-export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twist'>> = {}, used: readonly string[] = []): Jouster {
+/** A rider as the joust knows them, on this day and with this much already spent. `final` is the last joust of a knockout. Archery stays at home. */
+export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twist' | 'ground' | 'stage'>> = {}, used: readonly string[] = [], final = false): Jouster {
   const { id, name, house, stats: s, traits = [], move, style, kit } = rider;
   // The move goes first: a knight who has asked for it shouldn't use up Iron Seat on the same lance.
-  const effects = [...moveEffects(move), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...styleEffects(style), ...findEffects(kit)];
+  const effects = [...moveEffects(move), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...groundEffects(day, rider), ...sunEffects(day, final), ...styleEffects(style), ...findEffects(kit)];
   return {
     id, name, house, stats: { strength: s.strength, speed: s.speed, defense: s.defense, melee: s.melee, nerve: s.piety },
     ...(effects.length ? { effects } : {}), ...(kit ? { kit } : {}), ...(used.length ? { start: { used } } : {}),
@@ -120,7 +121,7 @@ const joust: PairSport<JoustMatch, FullCall> = {
     // Gear against none would be no contest, so an entrant from before there was any takes it off both.
     const geared = left!.kit !== undefined && right!.kit !== undefined;
     const ready = ({ kit: came, ...rider }: Entrant): Jouster => {
-      const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id));
+      const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id), today !== undefined && isFinal(today));
       return today ? outOfTheTent(today, { left: left!.id, right: right!.id }, jouster) : jouster;
     };
     return startJoust({ seed, left: ready(left!), right: ready(right!) });

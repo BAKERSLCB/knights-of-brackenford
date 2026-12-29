@@ -26,14 +26,17 @@ export const NOTES = {
   tired: (horse: string): string => `${horse} is Tired: it starts as if spurred once already, and is four times likelier to die out there.`,
   old: (horse: string): string => `${horse} is in its last season, and twice as likely to die out there.`,
   tiredAndOld: (horse: string): string => `${horse} is Tired and in its last season. It is eight times likelier to die out there.`,
+  pullsTired: (horse: string): string => `${horse} is Tired: it starts the race with less to give, and is four times likelier to die if the cart is wrecked.`,
+  pullsOld: (horse: string): string => `${horse} is in its last season, and twice as likely to die if the cart is wrecked.`,
+  pullsTiredAndOld: (horse: string): string => `${horse} is Tired and in its last season. If the cart is wrecked it is eight times likelier to die.`,
   knows: (horse: string, rider: string): string => `${horse} knows ${rider}.`,
 } as const;
 
 const weeks = (n: number): string => (n === 1 ? 'a week' : `${n} weeks`);
 /** One thing that happened to a horse, for the week's news and the page after an event. No full stop. */
-export function horseText({ what, horse, rider, at, weeks: n = 0 }: HorseNews): string {
+export function horseText({ what, horse, rider, at, pulling, weeks: n = 0 }: HorseNews): string {
   switch (what) {
-    case 'died': return `${horse} died under ${rider!.name} at ${at!.replace(/^The /, 'the ')}`;
+    case 'died': return `${horse} died ${pulling ? 'when the cart was wrecked, with' : 'under'} ${rider!.name}${pulling ? ' driving,' : ''} at ${at!.replace(/^The /, 'the ')}`;
     case 'lame': return `${horse} came home lame, and needs ${weeks(n)} off`;
     case 'lentLame': return `The village horse ${rider!.name} rode went lame. The village will lend another`;
     case 'knows': return `${horse} knows ${rider!.name} now`;
@@ -46,6 +49,7 @@ export function horseText({ what, horse, rider, at, weeks: n = 0 }: HorseNews): 
 export const DEATH = {
   title: (horse: string): string => horse,
   how: (horse: string, rider: string): string => `${horse} went down as the last lances were cleared, and did not get up. ${rider} stayed until it was over.`,
+  pulled: (horse: string, driver: string): string => `${horse} was under the cart when it broke up, and did not get up. ${driver} stayed until it was over.`,
   crowd: 'The crowd took their hats off, and nobody spoke.',
   risked: (horse: string, why: string): string => `${horse} was ${why} when you sent it out.`,
   stone: 'There will be a stone in the field.',
