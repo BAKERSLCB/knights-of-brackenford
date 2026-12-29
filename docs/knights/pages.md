@@ -17,6 +17,7 @@ money, and turns out partly like whoever you gave them to.
 ## Pages
 
 - **One or two ask each season,** at the [morning court](court.md). They ask once. Say no, or say nothing, and they go home for good.
+- **A child off your own land comes before a stranger,** under their own name. [Children who grow up](land.md#children-who-grow-up) has the rest.
 - **They are 14 or 15,** rated about 18 to 30, and could go further than a beginner off the hiring board.
 - **You have two beds for them.** They don't take a knight's bed, and they aren't paid, but they do eat in winter. With both beds full, nobody comes.
 - **The pages' loft,** a [room in the keep](keep.md), makes it four beds, and then a child comes three times a season.

@@ -4,8 +4,9 @@ import { el } from '../../../ui/dom';
 import { CLAIM_WORDS } from '../../claims';
 import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
-import { againstYou, buyGrain, cantPay, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, isRaw, larder, moodOf, oldHands, payers, runName, runPays, setDues, strikeLeft, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { againstYou, atRisk, halfBread, hardYear, whyNotHalf, buyGrain, cantPay, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, isRaw, larder, moodOf, oldHands, payers, runName, runPays, setDues, strikeLeft, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
 import { weekFor } from '../../house';
+import { MOVES } from '../../loyalty';
 import { RAID_WORDS, UNREST_WORDS } from '../../trouble';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
@@ -61,6 +62,11 @@ export function open(desk: Desk<Game>): OpenScreen {
       el('p', { class: 'kn-soft', text: `${empty ? `${W.empty(empty)} ` : ''}${W.hobbFree}` }));
   }
 
+  /** What a hard year says: that it is coming, that it is here, or who won't see the end of it. */
+  function hard(game: Game): HTMLElement[] {
+    const risk = atRisk(game), reaped = weekFor(game.house, HARVEST.week), half = game.estate.half === game.house.season;
+    return !hardYear(game) ? [] : [el('p', {}, half ? toned('good', W.halfOn) : toned('bad', risk ? W.risk(risk.name) : game.house.week <= reaped ? W.omenCard(reaped) : W.hardCard))];
+  }
   function drawGrain(game: Game): void {
     const l = larder(game), { harvest, short } = game.estate, { season, week } = game.house, reaped = weekFor(game.house, HARVEST.week), hungry = short === season;
     const fact = (name: string, n: string): HTMLElement => el('div', {}, el('dt', { text: name }), el('dd', { text: n }));
@@ -71,11 +77,12 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (can < 1) buy.block(W.poor(l.price, game.house.crowns));
     const supper = button(W.supper, () => { const done = harvestSupper(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.supperNews); } else desk.say(done.message); }, { note: W.supperMore(supperTakes(game)) });
     supper.block(whyNoSupper(game));
+    const half = button(W.half, () => { const done = halfBread(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.halfNews); } else desk.say(done.message); }, { note: W.halfMore(-MOVES.halfBread!.points) });
     const from = harvest?.season === season ? harvest : null;
     grain.replaceChildren(el('h2', { text: 'Grain' }),
       el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
-      el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
-      el('div', { class: 'kh-row' }, ...(l.short && !hungry ? [buy.node] : []), supper.node));
+      ...hard(game), el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
+      el('div', { class: 'kh-row' }, ...(l.short && (!hungry || hardYear(game)) ? [buy.node] : []), ...(whyNotHalf(game) ? [] : [half.node]), supper.node));
   }
 
   function drawPeople(game: Game): void {

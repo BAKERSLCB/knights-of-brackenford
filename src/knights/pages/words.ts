@@ -22,6 +22,13 @@ export const CHILD_ASKS = [
   'I\u2019m {name}, please. I\u2019ve practised falling off the wall. I\u2019m good at it now. Can I fall off something with legs?',
 ] as const;
 
+/** And a child off your own land, whom you have known for years. */
+export const LOCAL_ASKS = [
+  'It\u2019s me, {name}. From down the lane. I\u2019ve grown. I\u2019d like to be a knight, please, and I already know where everything is.',
+  'You know me. I\u2019m {name}. I\u2019ve been hitting your scarecrow since I was small. He\u2019s given up. I\u2019d like to try somebody who hits back.',
+  'I\u2019m {name}. You\u2019ve seen me on the wall. I\u2019ve asked at home, and they said to ask you, and then they went quiet and did my collar.',
+] as const;
+
 export const PAGE_WORDS = {
   teach: (teacher: string): string => `${teacher} will teach you.`,
   teachMore: (name: string, stat: string, habits: readonly string[]): string => `${name} gets a page\u2019s bed and learns ${stat}${habits.length ? `. Might pick up ${habits.join(' or ')}` : ''}`,
@@ -31,10 +38,12 @@ export const PAGE_WORDS = {
   sweepThen: (name: string): string => `${name} sweeps the whole yard, and then the road, and is on the way to the next village when somebody fetches them back.`,
   no: 'Not this year. Go home, and grow.',
   noMore: (name: string): string => `${name} goes home, and won\u2019t ask again`,
+  noFarm: (name: string): string => `${name} goes home to work on the land, and won\u2019t ask again`,
   noThen: (name: string): string => `${name} says thank you, gets as far as the gate, and then runs.`,
-  never: { warning: (name: string): string => `${name} will go home, and won\u2019t ask again.`, then: (name: string): string => `${name} waited in the yard all week with a bundle. On the last day, somebody\u2019s mother came for the bundle and the child.` },
+  never: { home: (name: string): string => `${name} waited in the yard all week with a bundle, and then went home and picked up a hoe.`, warning: (name: string): string => `${name} will go home, and won\u2019t ask again.`, then: (name: string): string => `${name} waited in the yard all week with a bundle. On the last day, somebody\u2019s mother came for the bundle and the child.` },
   // In the week's news.
   rides: (name: string, by: string | null, trait: string | null): string => `${name} is sixteen, and rides for you now.${by ? ` ${by} taught them everything${trait ? `, ${trait} included` : ''}.` : ' Nobody taught them. It shows in places.'}`,
+  ridesHome: (title: string, family: string, by: string | null): string => `${title} is sixteen, and rides for you now. ${family[0]!.toUpperCase()}${family.slice(1)} have come up to the wall to watch.${by ? ` ${by} taught them, and is looking at the sky.` : ''}`,
   noBed: (name: string): string => `${name} is old enough to ride, but every knight\u2019s bed is taken. They have moved their blanket nearer the door.`,
   lost: (name: string, teacher: string | null): string => `${name} has nobody to learn from${teacher ? `, now that ${teacher} has gone` : ''}.`,
   coach: (name: string): string => `${name} has retired, and is your coach now. They have a whistle.`,
@@ -79,6 +88,7 @@ export const PAGE_WORDS = {
   whom: 'Who gets the extra lessons?', needsMost: 'Whoever needs it most',
   raisedHere: 'Raised here',
   raisedBy: (by: string | null, trait: string | null): string => (by ? `Taught by ${by}${trait ? `, and picked up ${trait}` : ''}` : 'Taught by nobody in particular'),
+  fromLand: (family: string): string => `Grew up on your land, one of ${family}.`,
   gone: 'Rides somewhere else now, or not at all',
   // On a knight's own page.
   grewUp: (by: string | null, trait: string | null): string => `Was a page here. ${by ? `Taught by ${by}${trait ? `, and picked up ${trait} from them` : ''}.` : 'Nobody taught them.'}`,

@@ -2,7 +2,8 @@
 // here. The rules are src/knights/game/pages.ts. Picking a teacher says what they teach and which habits come with it.
 import { STAT_NAMES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { asCoach, asSeen, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageOf, ridesAfter, sendHome, stayAsCoach, teacherIn, whyNotCoach, retiring, type Desk, type Game, type OpenScreen } from '../../game';
+import { asCoach, asSeen, grewUpAs, nextToAsk, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageOf, ridesAfter, sendHome, stayAsCoach, teacherIn, whyNotCoach, retiring, type Desk, type Game, type OpenScreen } from '../../game';
+import { FAMILIES, GROWING_WORDS } from '../../families';
 import { atHome, dayOf, knightIn, seasonAt, type HouseKnight } from '../../house';
 import { canCoach, mostly, PAGE_WORDS as W, type Page, type Teacher } from '../../pages';
 import { learns, trait } from '../../people';
@@ -82,14 +83,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   }
 
   function draw(): void {
-    const game = desk.game(), { here, raised } = game.pages, beds = pageBeds(game);
+    const game = desk.game(), { here, raised } = game.pages, beds = pageBeds(game), kept = here.length >= beds ? nextToAsk(game) : null;
     status.textContent = W.beds(here.length, beds);
-    young.replaceChildren(el('h2', { text: 'Pages' }), el('p', { text: W.about }), here.length ? el('ul', { class: 'kh-prentices' }, ...here.map((p) => card(game, p))) : el('p', { class: 'kn-soft', text: W.empty }));
+    young.replaceChildren(el('h2', { text: 'Pages' }), el('p', { text: W.about }), ...(kept ? [toned('mixed', GROWING_WORDS.wouldAsk(kept.soul.name))] : []), here.length ? el('ul', { class: 'kh-prentices' }, ...here.map((p) => card(game, p))) : el('p', { class: 'kn-soft', text: W.empty }));
     drawCoach(game);
     grown.hidden = !raised.length;
     grown.replaceChildren(el('h2', { text: W.raisedHere }), el('ul', { class: 'kh-grown' }, ...[...raised].reverse().map((r) => {
       const k = knightIn(game.house, r.id);
-      return el('li', { class: 'kh-who' }, ...(k ? [face(asSeen(game, k), game.house.colours, 44)] : []), el('div', {}, el('b', { text: r.name }), el('p', { text: `${W.raisedBy(r.by?.name ?? null, r.trait ? trait(r.trait).name : null)}.` }), ...(k ? [] : [el('small', { text: W.gone })])));
+      return el('li', { class: 'kh-who' }, ...(k ? [face(asSeen(game, k), game.house.colours, 44)] : []), el('div', {}, el('b', { text: r.name }), ...(grewUpAs(r.id) ? [el('p', { text: W.fromLand(FAMILIES[grewUpAs(r.id)!.family].name) })] : []), el('p', { text: `${W.raisedBy(r.by?.name ?? null, r.trait ? trait(r.trait).name : null)}.` }), ...(k ? [] : [el('small', { text: W.gone })])));
     })));
   }
   draw();

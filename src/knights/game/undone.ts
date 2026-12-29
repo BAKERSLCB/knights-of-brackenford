@@ -14,7 +14,7 @@ import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
 import { nameAt, waitingAtCourt } from './court';
-import { eatingGrain, larder } from './estate';
+import { atRisk, eatingGrain, larder } from './estate';
 import { whyNoTourney } from './hosting';
 import { mustAnswer } from './liege';
 import { oathOn } from './oaths';
@@ -44,6 +44,7 @@ const W = {
   contract: (who: string) => `Nothing signed with ${who}`, walks: (n: number) => `The season is ending, and ${n === 1 ? 'they' : 'some of them'} may walk out.`,
   liege: 'Your liege wants a yes or a no', no: 'He takes silence for a no.', letter: (who: string) => `A letter from ${who}`, stops: (n: number) => (n === 1 ? 'Stops waiting for your answer, and thinks less of you.' : 'They stop waiting for your answers, and think less of you.'),
   road: (who: string) => `A letter from the road, from ${who}`, carryOn: 'They carry on without your advice.',
+  starving: (who: string) => `${who} is starving`, dies: 'They die as the week ends.',
   people: 'Your people are at the gate', help: 'They help themselves to your barn, and nobody forgets it.',
   grain: 'There isn\u2019t enough grain for this week', hungry: 'Every family goes hungry.', gate: (who: string) => `At the gate: ${who}`, givesUp: 'Gives up and leaves.',
 } as const;
@@ -93,7 +94,9 @@ function home(game: Game): Undone[] {
   const { house, estate, lodgers: { gate } } = game, l = larder(game), short = eatenIn(eatingGrain(game), house) - estate.store, leaving = gate.find((g) => g.until <= turnOf(house));
   const hungry = l.winter && short > 0 && isOpen(game, 'court') && estate.harvest?.season === house.season && estate.short !== house.season && house.crowns >= short * l.price;
   const stage = yourStage(game), invite = isOpen(game, 'hosting') && stage?.week === house.week + 1 && !whyNoTourney(game) && house.crowns >= PURSES.handshake.crowns;
+  const risk = atRisk(game);
   return [
+    ...(risk ? [{ what: W.starving(risk.name), cost: W.dies, screen: 'land' }] : []),
     ...(atTheGate(game) ? [{ what: W.people, cost: W.help, screen: 'uprising' }] : []),
     ...(hungry ? [{ what: W.grain, cost: W.hungry, screen: 'land' }] : []),
     ...(invite ? [{ what: W.invite, cost: W.gateMoney, screen: 'hosting' }] : []),

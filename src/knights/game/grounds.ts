@@ -7,8 +7,8 @@ import {
 } from '../grounds';
 import { note, spend, turnOf } from '../house';
 import { groundOf, plotsOf, PLOT_NAMES, type PlotId } from '../land';
-import { COMPETITION_NUMBERS, type CompetitionId } from '../tourney';
-import { playable } from './competitions';
+import type { CompetitionId } from '../tourney';
+import { racesOn } from './chariots';
 import { familyOn, freePlots } from './families';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
@@ -41,9 +41,8 @@ export function halfFor(game: Game, id: SiteId): { name: string; has: boolean } 
 export const openGrazing = (game: Game): PlotId[] => freePlots(game).filter((p) => groundOf(p) === 'grazing');
 /** Whether giving this plot away would leave nowhere for a field. */
 export const isLastField = (game: Game, plot: PlotId): boolean => !isBuilt(game.grounds, 'field') && groundOf(plot) === 'grazing' && openGrazing(game).every((p) => p === plot);
-const races = (): boolean => 'chariots' in COMPETITION_NUMBERS && playable('chariots' as CompetitionId);
 /** Everything there is to build. The track waits until somebody races on one. */
-export const sitesToBuild = (): SiteId[] => (Object.keys(SITES) as SiteId[]).filter((id) => id !== 'track' || races());
+export const sitesToBuild = (): SiteId[] => (Object.keys(SITES) as SiteId[]).filter((id) => id !== 'track' || racesOn());
 
 /** Why there is no plot for it. */
 function noPlot(game: Game): string {

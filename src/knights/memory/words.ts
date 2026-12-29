@@ -40,6 +40,8 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   hungry: ({ to }) => `The grain ran out in the snow, and ${to} went hungry.`,
   wintered: ({ to }) => `${to} had enough to eat all winter.`,
   harvestSupper: ({ by, to }) => `${by} gave a harvest supper, and ${to} had seconds.`,
+  starved: ({ by }) => `${by} let the barn stand empty in a hard winter, and somebody died of it.`,
+  halfBread: ({ by, to }) => `${by} put the house on half bread to feed the village, and ${to} went hungry.`,
   // What a knight hears from home, and an old rival who has been given a cottage.
   wellKept: ({ by, to }) => `${by} told ${to} how well you look after them.`,
   badlyKept: ({ by, to }) => `${by} told ${to} how badly you look after them.`,

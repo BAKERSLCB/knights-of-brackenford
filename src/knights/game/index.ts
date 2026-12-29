@@ -2,7 +2,8 @@
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
 export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
 export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
-export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
+export { chariotOf, crewChoices, crewWarnings, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
+export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';
 export { knownBy, promisedTo, sellingText } from './minds';
@@ -15,11 +16,12 @@ export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid,
 export { askDuty } from './duties';
 export { asCoach, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageMouths, pageOf, pupilsOf, raisedHere, ridesAfter, sendHome, stayAsCoach, takeInPage, teacherIn, teachersFree, turnAwayPage, whyNotCoach } from './pages';
 export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, seatsNow, spreadCost, tableNow, whyNoFeast, whyNotRing, type Invited, type Table } from './feast';
-export { buyGrain, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
+export { atRisk, buyGrain, halfBread, hardYear, whyNotHalf, duesAt, eatingGrain, supperTakes, harvestNow, harvestSupper, larder, leavesOn, mouthsIn, payers, runName, runPays, setDues, whyNoSupper, whyNotDues, type Larder } from './estate';
 export { hireWatch, knightHands, lootAt, rebuildPlot, payRaiders, planFor, raidPrice, raidStory, raidWeek, sidesFor, toRebuild, watchCosts, whyNotRebuild, type Hand, type Sides } from './raids';
 export { cantPay, raidComing, raidToday, ruinOn, strikeLeft, troubleIn } from './troubled';
 export { atStake, atTheGate, barrelCosts, couldTalk, faceThem, soreNow, standBarrel, talkChance, unrestNow, uprisingStory, whyNoBarrel, type Unrest } from './uprising';
 export { moodOf, moodWord, type Mood, type MoodReason } from './moods';
+export { ageOfSoul, goneFrom, grewUpAs, nextToAsk, pageIdOf, soulId, soulsOf, whereIs, type Living } from './souls';
 export { againstYou, cameOf, claimable, claimChance, claimIsDue, claimOffers, claimOn, claimsOpen, defence, giveUp, howItEnded, payOff, reasonFor, theirClaim, waryBy, waryNow, whyNotClaim, wouldGet, type Chance } from './claims';
 export { familyOn, freePlots, hasEarned, homeOf, isRaw, minds, plotsFor, rawUntil, settle, settlerIn, suits, wantsLand, wouldCome, wouldTake } from './families';
 export { beesHelp, betterArrows, calledUnfit, chooseDrill, drillsNow, feastCost, fedByRooks, handOn, helps, inTheCrowd, latelyFrom, lessonsNow, livesHere, nextTo, oldHands, pikeIsFree, pikePrice, rodeFor, roomForFoal, showRenown, smithyWeeks, whoDid, whyNoHelp, type BringsState, type Did, type OldHand } from './brings';
@@ -42,7 +44,7 @@ export { aboutToBreak, brokenBySale, doubts, givePromise, giveRaise, keepWord, l
 export { asSeen, hatTalk, takeDare } from './hats';
 export type { Circuit, RaceRow } from '../tourney';
 export { houseOfRider, joinRivals, rivalsOf, toldOf } from './houses';
-export { gotSince } from './rivalGear';
+export { gotSince, rivalChariot, rivalRaced } from './rivalGear';
 export { grudgesNow } from './grudges';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
