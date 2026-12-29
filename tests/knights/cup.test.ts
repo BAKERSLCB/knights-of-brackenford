@@ -95,9 +95,9 @@ describe('what it does', () => {
     const g = second(), on = (x: Game): number[] => x.armoury.things.flatMap((t) => (t.horse ? [t.horse.tired ?? 0] : [])), told = tellCup(g, 'pip'), more = on(told).map((n, i) => n - on(g)[i]!).filter((n) => n > 0);
     expect(on(told)).toHaveLength(on(g).length); expect(more).toHaveLength(1); expect(more[0]).toBeCloseTo(TOURNEY_TUNING.legs.ride / 3);
   });
-  it('hurts nobody, however often they fall off', () => {
+  it('hurts nobody and breaks nothing, however often they fall off', () => {
     let fell = 0;
-    for (let seed = 1; seed <= 20; seed++) { const g = second(seed), told = tellCup(g, 'pip'); fell += only(told).bouts.filter((b) => b.fallen === 'pip').length; expect(told.house.hurt['pip']).toBeUndefined(); }
+    for (let seed = 1; seed <= 20; seed++) { const g = second(seed), told = tellCup(g, 'pip'); expect(told.house.crowns).toBe(g.house.crowns); expect(told.armoury.things.filter((t) => !t.horse)).toEqual(g.armoury.things.filter((t) => !t.horse)); fell += only(told).bouts.filter((b) => b.fallen === 'pip').length; expect(told.house.hurt['pip']).toBeUndefined(); }
     expect(fell).toBeGreaterThan(3);
   });
   it('shows you whoever they met, for good, and starts no bad blood', () => {

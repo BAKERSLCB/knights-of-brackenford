@@ -16,7 +16,7 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { currentJoust, numbersOf, rating, suitability, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
+import { currentJoust, numbersOf, rating, suitability, TOUR, type CargoId, type Competition, type Legs, type Offer } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
@@ -241,7 +241,7 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   game = getThere(game);
   // Whoever could be best one day learns most from the morning cup, unless they are needed fresh for something that counts.
   const cup = plan.cup === false ? null : G.cupOffer(game), wanted = new Set([...(home ? game.house.knights : G.partyNow(game))].sort((a, b) => rating(b) - rating(a)).slice(0, Math.max(...stop.events.map((o) => numbersOf(o).enter[1]))).map((k) => k.id));
-  const [youth] = G.cupRiders(game).filter((k) => !wanted.has(k.id) && G.legsIn(game, k.id) !== 'spent').sort((a, b) => potential(b) - potential(a));
+  const [youth] = G.cupRiders(game).filter((k) => !wanted.has(k.id) && G.legsAfter(game, k.id, 'joust', TOUR.cup.tires) === 'fresh').sort((a, b) => potential(b) - potential(a));
   if (cup && youth) game = enter(game, cup, [youth.id]);
   for (let o = G.nextUp(game); o; o = G.nextUp(game)) {
     const offer = o, able = game.house.knights.filter((k) => G.whyNot(game, offer, k.id) === null && (!plan.kind || G.legsIn(game, k.id) !== 'spent' || promisedGrand(game, plan, k.id)));

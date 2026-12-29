@@ -59,6 +59,8 @@ function nowSeen(game: Game, c: Competition): Readonly<Record<string, Seen>> {
 
 /** The event is over: break what broke, and pay for the lances as far as the purse goes. */
 export function settleGear(game: Game, c: Competition, { finishes }: Pick<CompetitionResult, 'finishes'>): { game: Game; bill: Bill } {
+  // Cork lances, and the host's.
+  if (c.offer.cup) return { game, bill: [] };
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
   return { bill, game: { ...game, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
