@@ -75,6 +75,8 @@ export interface Plan {
   feasts: boolean;
   /** What people at the morning court are told: whatever is worth most, or nothing at all. */
   court: 'answers' | 'ignores';
+  /** Children who ask to be pages are taken in and given to the best knight free to teach them, and a bed is kept for each. Otherwise they are sent home. */
+  pages: boolean;
   /** Sign knights again when their contracts run out, if they are worth it. Otherwise nobody ever asks them. */
   signs: boolean;
   /** Promises: made when they can be kept, and then kept; made to anybody who asks and forgotten; or never made. */
@@ -94,7 +96,7 @@ export interface Plan {
   /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
   claims: 'never' | 'calm' | 'all';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', claims: 'calm' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', claims: 'calm' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -117,9 +119,9 @@ export const PLANS = {
   /** The same, but never claims anybody's land, or claims all of it that can be had. */
   content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
-  family: { ...SENSIBLE, most: 4 },
+  family: { ...SENSIBLE, most: 4, pages: false },
   /** Half a house: six good ones. */
-  six: { ...SENSIBLE, most: 6 },
+  six: { ...SENSIBLE, most: 6, pages: false },
   /** Only rides. */
   rider: { ...SENSIBLE, quests: false },
   /** Hardly rides: quests and the village. */
@@ -133,11 +135,11 @@ export const PLANS = {
   /** The three ways to run a house that Release 1 has to keep about level. Raises its own: beginners, kept for good. */
   raise: { ...SENSIBLE, hires: 'young', rooms: ['library', 'pages', 'maps', 'guests', 'hall'] },
   /** Buys stars, and sends the weakest away to make room. */
-  stars: { ...SENSIBLE, most: 8, hires: 'stars' },
+  stars: { ...SENSIBLE, most: 8, hires: 'stars', pages: false },
   /** Keeps six veterans. */
-  veterans: { ...SENSIBLE, most: 6, hires: 'veterans' },
+  veterans: { ...SENSIBLE, most: 6, hires: 'veterans', pages: false },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -297,7 +299,7 @@ function grow(game: Game, plan: Plan): Game {
   const { wants, worth, swaps, trims }: Hiring = HIRING[plan.hires], as = (k: Pick<HouseKnight, 'stats' | 'ceilings' | 'order' | 'age'>): number => worth({ overall: overallOf(k), potential: potential(k), age: k.age ?? 0 });
   const suits = game.hiring.candidates.map((c) => c.recruit).filter((r) => wants(r) && (plan.word !== 'keeps' || !G.takesPlaceOf(game, r).length) && wageBill(house) + r.wage <= Math.max(income * 0.9, wageBill(house)) && spare(house, plan.keep, r.wage) >= r.fee);
   const best = suits.sort((a, b) => as(b) - as(a))[0];
-  if (best && house.knights.length < Math.min(plan.most, 12)) return did(game, takeOn(game, best.id));
+  if (best && house.knights.length + (plan.pages && G.isOpen(game, 'pages') ? G.pageBeds(game) : 0) < Math.min(plan.most, 12)) return did(game, takeOn(game, best.id));
   // A full house swaps its worst for somebody clearly better.
   const weakest = atHome(house).filter((k) => plan.word !== 'keeps' || !G.brokenBySale(game, k.id)).sort((a, b) => as(a) - as(b))[0], worst = plan.most > 4 && swaps ? weakest : undefined;
   if (trims && weakest && house.knights.length > plan.most) { const gone = G.sendAway(game, weakest.id); return gone.ok ? gone.game : game; }
@@ -348,6 +350,7 @@ const worthSaying = (a: G.Answer): number => (a.promise ? 40 : 0) + (a.crowns ??
 function swears(game: Game, plan: Plan, who: string, id: PromiseId): boolean {
   if (plan.word !== 'keeps') return plan.word === 'forgets';
   if (id === 'captain') return !captainOf(game.house.knights);
+  if (id === 'pupil') return plan.pages && game.pages.here.length > 0;
   const best = [...game.house.knights].sort((a, b) => rating(b) - rating(a)).slice(0, 2).some((k) => k.id === who);
   return id !== 'grand' || (!game.house.knights.some((k) => k.promise?.id === 'grand') && (best || G.raceIn(game).some((r) => r.id === who && r.through)));
 }
@@ -359,7 +362,7 @@ function holdCourt(game: Game, plan: Plan): Game {
     if (!G.waitingAtCourt(g).includes(v) || (isFamilyId(v.who) && plan.land !== 'welcomes' && !(plan.land === 'neglects' && ARRIVING.includes(v.matter)))) return g;
     // A family is worth more than what it costs to talk them round, unless this is a house that means its heavy dues.
     const keeps = (a: G.Answer): number => (plan.hosts !== 'never' && G.openGrazing(g).some((p) => G.isLastField(g, p) && a.say === FAMILY_WORDS.plot(p)) ? -200 : 0);
-    const value = (a: G.Answer): number => worthSaying(a) + keeps(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
+    const value = (a: G.Answer): number => (v.matter === 'askPage' && !plan.pages && a.also === G.turnAwayPage ? 100 : 0) + worthSaying(a) + keeps(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
     const can = G.sceneAt(g, v).answers.map((a, i) => ({ a, i })).filter(({ a }) => G.cantSay(g, a, v.who) === null && (!a.promise || swears(g, plan, v.who, a.promise)) && (!a.crowns || a.crowns > 0 || spare(g.house, plan.keep) + a.crowns >= 0)).sort((x, y) => value(y.a) - value(x.a))[0];
     return can ? did(g, G.answerAtCourt(g, v, can.i)) : g;
   }, game);
@@ -387,6 +390,7 @@ function chores(start: Game, plan: Plan): Game {
   game = guard(holdCourt(tend(game, plan), plan), plan.feeds);
   for (const k of game.house.knights) if (whereabouts(game.house, k.id).at === 'hurt') game = did(game, G.askDuty(game, k.id, { job: 'tavern' }));
   if (plan.word === 'keeps') for (const k of game.house.knights) if (k.promise?.id === 'raise') game = did(game, G.giveRaise(game, k.id));
+  for (const [i, p] of game.pages.here.entries()) if (p.teacher === null || (!i && G.teachersFree(game).some((t) => knightIn(game.house, t.id)?.promise?.id === 'pupil'))) { const [t] = G.teachersFree(game); if (t) game = did(game, G.giveTo(game, p.who.id, t.id)); }
   // Somebody has to lead: whoever wants to most, or else the best of them. Nobody is ever replaced.
   if (plan.kind && G.isOpen(game, 'knights') && !captainOf(game.house.knights)) {
     const [first] = [...game.house.knights].sort((a, b) => Number(b.promise?.id === 'captain') - Number(a.promise?.id === 'captain') || Number(b.loyalty.wants === 'captaincy') - Number(a.loyalty.wants === 'captaincy') || overallOf(b) - overallOf(a));
