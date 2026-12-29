@@ -5,7 +5,7 @@ import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
 import { afterSupper, atYours, canEnter, chooseWeek, mayChoose, placeName, tourOf, eventsToHold, finishedIn, holdTourney, inTheCrowd, groundsPrice, heldHere, offerIn, onTheDay, onTour, plainEvents, sendInvitations, siteReady, yourStage, showRenown, whyNoTourney, whyNotHold, soulsOf, type Desk, type Game, type OpenScreen } from '../../game';
 import {
-  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, gradeOf, GROUND_COSTS, GROUND_TEXT, HOSTING, lostStage, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, VERDICTS, WORDS,
+  ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, gradeOf, GROUND_COSTS, GROUND_TEXT, HOSTING, lostStage, nextDay, NO_TWIST, PURSE_TEXT, PURSES, STARS_FROM, starsFrom, SUPPER_TEXT, noticed, tiltOf, VERDICTS, watched, WORDS,
   type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type Star, type SupperId, type TwistChoice, type YourGround,
 } from '../../hosting';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
@@ -13,7 +13,7 @@ import { isBuilt, SITE_FOR, SITE_IDS, SITE_TEXT, type SiteId } from '../../groun
 import type { HouseId } from '../../../art/knights';
 import { houseName } from '../../neighbours';
 import { toCanvas } from '../../joust/canvas';
-import { GROUNDS, HOST_EVENTS, textOf, TWISTS, type CompetitionId } from '../../tourney';
+import { GROUNDS, HOST_EVENTS, textOf, TILT_IDS, TILTS, TWISTS, type CompetitionId, type TiltId } from '../../tourney';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { button, change, picker, screen, toned } from '../parts';
@@ -41,7 +41,7 @@ function stars(n: number): HTMLElement {
 }
 /** Where each star came from. */
 function listed(from: readonly Star[]): HTMLElement {
-  const over = from.reduce((n, s) => n + s.n, 0) > HOSTING.stars.most;
+  const over = from.filter((s) => s.from !== 'caught').reduce((n, s) => n + s.n, 0) > HOSTING.stars.most;
   return el('div', { class: 'ht-from' }, ...from.map((s) => change(s.n, STARS_FROM[s.from].toLowerCase())), ...(over ? [el('small', { text: WORDS.most })] : []));
 }
 const fill = (text: string, words: Readonly<Record<string, string | number>>): string => text.replace(/\{(\w+)\}/g, (all, w: string) => String(words[w] ?? all));
@@ -89,6 +89,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   function planning(): void {
     const game = desk.game(), { hosting, house } = game, tour = onTour(game), events = (tour ? ['lists'] : eventsToHold()) as readonly EventId[], day = tour ? yourStage(game)!.week : nextDay(house.week)!;
     if (tour) { const here = heldHere(game), kept = plan.events?.filter((e) => here.includes(e)) ?? []; plan = { ...plan, event: 'lists', events: kept.length === 2 ? kept : plainEvents(game) }; }
+    if (!tour || watched(hosting.held)) { const { tilts: _, ...fair } = plan; plan = fair; }
     const { supper: _, ...unfed } = plan; if (!tour || !atYours(game, plan).kitchens) plan = unfed;
     const purses = (Object.keys(PURSES) as PurseId[]).filter((p) => PURSES[p].fame <= hosting.fame), nextPurse = (Object.keys(PURSES) as PurseId[]).find((p) => PURSES[p].fame > hosting.fame);
     if (!events.includes(plan.event)) plan = { ...plan, event: events[0]! };
@@ -139,12 +140,25 @@ export function open(desk: Desk<Game>): OpenScreen {
       node.append(more); return node;
     }
     const ground = (): HTMLElement => choice<YourGround>('What is the ground like?', Object.keys(GROUND_TEXT) as YourGround[], (id) => GROUND_TEXT[id].label, (id) => `${GROUND_TEXT[id].pitch}${GROUND_COSTS[id] ? ` Costs ${GROUND_COSTS[id]} crowns.` : ''} ${GROUNDS[id].rule}`, () => plan.ground ?? 'firm', (id) => { const { ground: _, ...rest } = plan; plan = id === 'firm' ? rest : { ...rest, ground: id }; });
+    /** Helping your own along: as many as you like, or none. */
+    function tilt(): HTMLElement {
+      const T = WORDS.tilt, no = watched(hosting.held), now = (): readonly TiltId[] => plan.tilts ?? [], words = el('div', { attrs: { role: 'status' } });
+      const put = (tilts: readonly TiltId[]): void => { const { tilts: _, ...rest } = plan; plan = tilts.length ? { ...rest, tilts: TILT_IDS.filter((t) => tilts.includes(t)) } : rest; draw(); };
+      const one = (label: string, act: () => void): HTMLElement => { const b = button(label, act); b.node.querySelector('.kn-label')!.prepend(mark('chosen')); return b.node; };
+      const fair = one(T.fair, () => put([])), rows = TILT_IDS.map((id) => ({ id, node: one(TILTS[id].label, () => put(now().includes(id) ? now().filter((t) => t !== id) : [...now(), id])) }));
+      if (no) return el('section', {}, el('h3', { text: T.title }), toned('bad', T.watched));
+      redraws.push(() => {
+        const on = now(), risk = noticed(plan); fair.setAttribute('aria-pressed', String(!on.length)); for (const r of rows) r.node.setAttribute('aria-pressed', String(on.includes(r.id)));
+        words.replaceChildren(...(risk ? [toned('bad', fill(T.seen, { n: Math.round(risk * 100) }))] : tiltOf(plan) ? [el('small', { text: T.manners })] : []), ...(on.length ? on.map((id) => el('p', { class: 'kn-soft', text: `${TILTS[id].pitch} ${TILTS[id].rule}` })) : [el('p', { class: 'kn-soft', text: T.fairly })]));
+      });
+      return el('section', {}, el('h3', { text: T.title }), el('div', { class: 'kn-picker', attrs: { role: 'group', 'aria-label': T.title } }, fair, ...rows.map((r) => r.node)), words);
+    }
     const choices = el('div', { class: 'ht-choices' },
       ...(tour ? [two()] : [choice('What is it?', [...events], (id) => EVENTS[id].label, (id) => EVENTS[id].pitch, () => plan.event, (id) => { plan = { ...plan, event: id }; })]), ...(tour ? [ground()] : []), twist,
       choice<PurseId>('What do they win?', purses, (id) => `${PURSES[id].crowns} crowns`, (id) => `${PURSE_TEXT[id].label}. ${PURSE_TEXT[id].pitch}`, () => plan.purse, (id) => { plan = { ...plan, purse: id }; },
         nextPurse && `For a ${PURSES[nextPurse].crowns} crown purse, your tourney has to be: “${FAME[PURSES[nextPurse].fame]}”.`),
       choice<GateId>('What does it cost to get in?', ['free', 'fair', 'cheeky'], (id) => GATE_TEXT[id].label, (id) => GATE_TEXT[id].pitch, () => plan.gate, (id) => { plan = { ...plan, gate: id }; }),
-      choice<ExtraId>('And to look at?', Object.keys(EXTRAS) as ExtraId[], (id) => EXTRA_TEXT[id].label, extraWords, () => plan.extra, (id) => { plan = { ...plan, extra: id }; }), ...(tour ? [supper()] : []));
+      choice<ExtraId>('And to look at?', Object.keys(EXTRAS) as ExtraId[], (id) => EXTRA_TEXT[id].label, extraWords, () => plan.extra, (id) => { plan = { ...plan, extra: id }; }), ...(tour ? [supper(), tilt()] : []));
     function draw(): void {
       const g = desk.game(), there = atYours(g, plan), f = forecast(there, g.house.renown, g.hosting.fame, showRenown(g));
       told = false; ends.replaceChildren(send.node); redraws.forEach((r) => r()); twist.hidden = !canTwist(plan.event);
@@ -186,7 +200,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       body: [el('div', { class: 'ht' }, picture(game, today ? f.crowd : 0, booked.extra), el('div', { class: 'ht-count' },
         el('h2', { text: today ? 'They are at the gate' : `Everything is ready for week ${booked.week}` }), el('p', { text: textOf(offer).pitch }),
         ...(offer.twist ? [el('p', { text: TWISTS[offer.twist].rule })] : []),
-        sums(['Coming', `about ${f.crowd}`], ...(f.away ? [['Turned away', `about ${f.away}`] as const] : []), ['First prize', crowns(offer.hosted!.prizes[0]!.crowns)], ['To look at', EXTRA_TEXT[booked.extra].label]),
+        sums(['Coming', `about ${f.crowd}`], ...(f.away ? [['Turned away', `about ${f.away}`] as const] : []), ['First prize', crowns(offer.hosted!.prizes[0]!.crowns)], ['To look at', EXTRA_TEXT[booked.extra].label], ...(booked.tilts?.length ? [['For your own', booked.tilts.map((t) => TILTS[t].label).join(', ')] as const] : [])),
         ...(today ? atTheFront(game) : []), el('p', { class: 'kn-soft', text: today ? (offer.stage ? 'Three things to win, and everybody is on your lawn.' : 'Send one of your own in, or just stand at the front and wave.') : 'It is on the calendar. Keep somebody fit for it.' })))],
       ...(today ? { left: riding || offer.stage ? [] : [without.node], right: [enter.node] } : {}),
     }));
@@ -206,7 +220,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side' }, picture(game, h.crowd, h.mishap ? 'none' : h.extra),
         el('div', { class: 'kh-who' }, face(withReaction(c, 'victory'), c.house, 56), el('div', {}, el('h3', { text: `${c.name} won it` }), el('p', { class: 'kn-soft', text: c.mine ? 'One of yours. You looked very surprised.' : 'And told everyone on the way home how generous you are.' })))),
       el('div', { class: 'ht-count' }, el('h2', { text: VERDICTS[h.stars - 1]! }), h.mishap ? toned('bad', extra.badly) : el('p', { text: extra.well }), ...atTheFront(game),
-        listed(starsFrom(h, h.mishap, (h.away ?? 0) / (h.crowd + (h.away ?? 0)))),
+        ...(h.caught ? [toned('bad', `${WORDS.tilt.caught} ${WORDS.tilt.cost}`)] : noticed(h) ? [toned('good', WORDS.tilt.away)] : []), listed(starsFrom(h, h.mishap, (h.away ?? 0) / (h.crowd + (h.away ?? 0)), h.caught)),
         sums(['Came through the gate', String(h.crowd)], ...(h.away ? [['Turned away', String(h.away)] as const] : []), ['Gate money', crowns(h.gateMoney)], ...(h.stall ? [['Pies', crowns(h.stall)] as const] : []), ...(h.won ? [['Won by your own knight', crowns(h.won)] as const] : []),
           ...(h.damage ? [['Damage', change(-h.damage, 'crowns')] as const] : []), ['What it cost you', crowns(h.cost)], ['All told', change(net, 'crowns')], ['For holding it', change(h.renown, 'renown')]),
         to === from ? el('p', { text: `Your tourney: ${FAME[to]!.toLowerCase()}, as before.` }) : toned(to > from ? 'good' : 'bad', `Your tourney is now: ${FAME[to]!.toLowerCase()}. ${to > from ? 'More will come next time.' : 'Fewer will come next time.'}`), ...ledTo(game, h))), ...past(game, h)],

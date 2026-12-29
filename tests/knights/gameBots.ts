@@ -16,14 +16,14 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { currentJoust, groundOf, numbersOf, rating, suitability, TOUR, COMPETITION_NUMBERS, type CargoId, type Competition, type Legs, type Offer, type CompetitionId } from '../../src/knights/tourney';
+import { currentJoust, groundOf, numbersOf, rating, suitability, TOUR, COMPETITION_NUMBERS, TILT_IDS, type CargoId, type Competition, type Legs, type Offer, type CompetitionId } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
 import type { LodgerId } from '../../src/knights/lodgers';
 import type { RoomId } from '../../src/knights/keep';
 import { SPREAD_IDS, SPREADS } from '../../src/knights/feast';
-import { EXTRAS, forecast, GATES, gradeOf, HOSTING, PURSES, type ExtraId, type GateId, type Plan as Show, type PurseId } from '../../src/knights/hosting';
+import { EXTRAS, forecast, GATES, gradeOf, HOSTING, PURSES, watched, type ExtraId, type GateId, type Plan as Show, type PurseId } from '../../src/knights/hosting';
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
 import { dressed, kindsWorn, shop } from './armouryBots';
@@ -73,6 +73,8 @@ export interface Plan {
   liege: 'obey' | 'ignore' | 'choosy';
   /** A tourney of their own each season: the best they can afford, or a cheap one that pays for itself. */
   hosts: 'best' | 'cheap' | 'never';
+  /** Helping their own at it: not at all, as far as is good manners, or as far as it goes. */
+  tilts: 'none' | 'manners' | 'all';
   /** A feast each season: the best food they can afford, and guests seated with care. */
   feasts: boolean;
   /** What people at the morning court are told: whatever is worth most, or nothing at all. */
@@ -102,7 +104,7 @@ export interface Plan {
   /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
   claims: 'never' | 'calm' | 'all';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', onward: 'reads', claims: 'calm' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', tilts: 'manners', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', onward: 'reads', claims: 'calm' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -146,6 +148,8 @@ export const PLANS = {
   spender: { ...SENSIBLE, keep: 0.5, dare: 16 },
   /** Holds a small tourney every season, for the money. */
   penny: { ...SENSIBLE, hosts: 'cheap' },
+  /** The same, with their own stage all fair, or tilted as far as it goes whenever nobody is watching. */
+  fair: { ...SENSIBLE, tilts: 'none' }, crooked: { ...SENSIBLE, tilts: 'all' },
   /** Never has anybody round. */
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
   /** The three ways to run a house that Release 1 has to keep about level. Raises its own: beginners, kept for good. */
@@ -155,7 +159,7 @@ export const PLANS = {
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans', pages: false },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false, camp: undefined, onward: undefined },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', tilts: 'none', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false, camp: undefined, onward: undefined },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -365,7 +369,8 @@ function bestShow(game: Game, plan: Plan): Show | undefined {
   const tour = G.onTour(game), ids = <T extends string>(o: Readonly<Record<T, unknown>>): T[] => Object.keys(o) as T[], events = tour ? bestEvents(game) : undefined, purses = ids<PurseId>(PURSES), fed = tour && !!G.atYours(game, { event: 'lists', purse: 'handshake', gate: 'fair', extra: 'none' }).kitchens && G.afterSupper(game).left >= 0, grain = HOSTING.supper.sacks * G.larder(game).price;
   // The ground for whichever horses they have, heavy ones first.
   const horses = game.armoury.things.filter((t) => t.slot === 'horse').map((t) => t.kind as string), ground = !tour || plan.hosts === 'cheap' ? {} : horses.includes('heavy') ? { ground: 'soft' as const } : horses.includes('fast') ? { ground: 'fast' as const } : {};
-  const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...ground, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
+  const tilts = !tour || plan.tilts === 'none' || watched(game.hosting.held) ? {} : { tilts: plan.tilts === 'all' ? TILT_IDS : ['draw' as const] };
+  const all = (plan.hosts === 'cheap' ? purses.slice(0, 1) : purses).flatMap((purse) => ids<GateId>(GATES).flatMap((gate) => ids<ExtraId>(EXTRAS).flatMap((extra) => (fed ? [false, true] : [false]).map((sup): Show => ({ ...(events ? { event: 'lists', events } : { event: 'pies' }), purse, gate, extra, ...ground, ...tilts, ...(sup ? { supper: HOSTING.supper.crowns } : {}) })))));
   const worth = (s: Show): number => { const f = forecast(G.atYours(game, s), game.house.renown, game.hosting.fame); return f.takings - f.cost + PURSES[s.purse].crowns / 4 + 6 * f.renown + 50 * f.stars - 100 * f.mishap + (AFTER[gradeOf({ ...G.atYours(game, s), stars: f.stars })]) - (s.supper === undefined ? 0 : grain); };
   return all.filter((s) => !G.whyNotHold(game, s) && spare(game.house, plan.keep) >= forecast(G.atYours(game, s), 0, 0).cost).map((s) => ({ s, w: worth(s) })).sort((a, b) => b.w - a.w)[0]?.s;
 }

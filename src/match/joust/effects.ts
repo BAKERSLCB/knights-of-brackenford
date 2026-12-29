@@ -15,6 +15,8 @@ export type Rule =
   | { kind: 'turn'; lance: 'own' | 'rival'; from: Outcome; to: Outcome }
   /** What their own lance scores for an outcome, in place of the usual points. */
   | { kind: 'worth'; outcome: Outcome; points: number }
+  /** A pass that would be level is theirs by this many points, unless the rival has one of these too. */
+  | { kind: 'level'; points: number }
   /** They can't make this call. Asked to, they do something else. */
   | { kind: 'bar'; call: Call }
   /** Multiplies what it is worth to out-call the rival (`won`), or to be out-called (`lost`). */

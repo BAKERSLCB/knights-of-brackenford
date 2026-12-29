@@ -73,6 +73,7 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
   noRematch: ({ by, to, other }) => `${by} never gave ${to} another go at ${other ?? 'somebody'}.`,
   cups: ({ by }) => `${by} won two morning cups in a season.`,
+  scandal: ({ by, to }) => `${by} tilted your own stage, and ${to} was there to be tilted against.`,
   followed: ({ by, to }) => `${by} left to follow ${to}.`,
 };
 export const WHEN = (season: number, week: number): string => `Season ${season}, week ${week}.`;

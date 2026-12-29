@@ -74,6 +74,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `seatLost` (scar) | Another house, in `by`, moved into your [keep](land.md#losing-your-own-house) | −3 |
 | `seatBack` (scar) | You got it back from the house in `to` | −2 |
 | `cameAlong` (scar) | They went to the barn with you | 3 |
+| `scandal` (scar) | You were [caught tilting](hosting.md#tilting-it-your-way) your own stage. One for each house, in `to` | −2 |
 | `newLord` | A family came with land you won. You beat the lord they had | −3 |
 | `sold` (scar) | You sold them to a neighbour who wrote | −3 |
 
