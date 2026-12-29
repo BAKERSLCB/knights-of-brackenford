@@ -112,3 +112,52 @@ export const settledLines: Readonly<Record<FeudLevel, readonly string[]>> = {
     'The feud with {rival} is over. Three villages have the afternoon off and nobody knows what to talk about.',
   ],
 };
+
+// ── Grudges that travel ────────────────────────────────────────────────────
+
+/** After being beaten badly at a stage, when somebody wants another go at the next. `{knight}` is yours. */
+export const swornLines: Readonly<Record<'theirs' | 'yours', readonly string[]>> = {
+  theirs: [
+    '{rival} has asked where the next stage is, and whether {knight} will be there. They have asked twice.',
+    '{rival} has written {knight} on the back of their hand, so as not to forget.',
+  ],
+  yours: [
+    '{knight} would like to meet {rival} again, soon, and has started packing.',
+    '{knight} says that was not a fair go, and that {rival} can expect them at the next stage.',
+  ],
+};
+/** When a rival wins the meeting that settles it. */
+export const lostLines: readonly string[] = [
+  '{rival} has what they came for, and shakes your hand. It is over.',
+  '{rival} calls it even, loudly, and goes off to find a pie. That is the end of it.',
+];
+
+export const GRUDGE_WORDS = {
+  /** Before the joust, for somebody who has been looking for your knight, and then for somebody your knight has been looking for. */
+  taunts: {
+    theirs: ['{rival} has come a long way to have another word with {knight}. The word is not “hello”.', '{rival} has ridden here thinking about {knight} the whole way. They missed two turnings.'],
+    yours: ['{knight} has been practising this in a mirror. {rival} has not been told.', '{knight} points at {rival} and says “you”. It is all they had prepared.'],
+  },
+  /** What it is about. */
+  why: {
+    grass: (winner: string, loser: string): string => `Last time ${winner} put ${loser} on the grass before anybody had sat down.`,
+    points: (winner: string, loser: string): string => `Last time ${winner} beat ${loser} by so much that the scorer ran out of pegs.`,
+  },
+  /** The stage page, before and during. */
+  page: {
+    title: 'Somebody wants a word',
+    theirs: (rival: string, house: string, yours: string, points: number): string => `${rival} of ${house} has asked which one is ${yours}. They go in for whatever ${yours} does, and in a joust or a fight they are ${points} better against ${yours} and ${points} worse against everybody else.`,
+    yours: (yours: string, rival: string, house: string, points: number): string => `${yours} wants another go at ${rival} of ${house}, who goes in for whatever ${yours} does. In a joust or a fight, ${yours} is ${points} better against them and ${points} worse against everybody else, and minds a little if left out of everything.`,
+    ends: (renown: number): string => `Whoever finishes ahead settles it, for ${renown} renown if that is you.`,
+    last: 'If they don’t meet this time, it is forgotten.',
+  },
+  /** On the card of whoever could go. */
+  pick: { theirs: (rival: string): string => `${rival} is looking for them`, yours: (rival: string): string => `Wants another go at ${rival}` },
+  /** Under their name on the Rivals page. */
+  rider: { theirs: (yours: string): string => `Wants another go at ${yours}, at the next stage.`, yours: (yours: string): string => `${yours} wants another go at them, at the next stage.` },
+  /** In the week's news, when they never met. */
+  kept: { theirs: '{rival} never got near {knight}, and will try again at the next stage.', yours: '{knight} never got near {rival}, and will try again at the next stage.' },
+  gone: { theirs: '{rival} has forgotten what it was about with {knight}, and sends a jar of plums. That is that.', yours: '{knight} has decided that {rival} was probably having a bad day too. That is that.' },
+  ended: 'A grudge settled',
+  talk: 'Whoever wins, that is the end of it. Win, and there is',
+} as const;

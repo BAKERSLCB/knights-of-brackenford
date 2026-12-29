@@ -4,6 +4,7 @@
 // To add yours, write a RivalPart and put it in PARTS. The page works with none of them.
 import type { Desk, Game, HousePage } from '../game';
 import { fortunes } from './rivalFortunes';
+import { grudges } from './grudges';
 import { hats } from './rivalHats';
 import { moods } from './rivalMoods';
 import { race } from './rivalRace';
@@ -24,7 +25,7 @@ export interface RivalPart {
 }
 
 /** Hats before moods, so that a bandage goes on the hat they are really wearing. */
-export const PARTS: readonly RivalPart[] = [fortunes, hats, moods, race, strangers];
+export const PARTS: readonly RivalPart[] = [fortunes, hats, moods, grudges, race, strangers];
 
 export const seenAs = (parts: readonly RivalPart[], game: Game, rider: Rival): Rival => parts.reduce((r, p) => p.look?.(game, r) ?? r, rider);
 /** What every part has to say, leaving out those with nothing. */

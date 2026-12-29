@@ -4,8 +4,9 @@ import type { Temper } from '../../art/knights/people/face';
 import type { Entrant, Offer } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
-import { SETTLED, STRANGERS, TAUNTS, type Standing } from './content';
-import { asOf, feudOf, metHouse, recordOf, settlingPays } from './ledger';
+import { GRUDGE_WORDS, SETTLED, STRANGERS, TAUNTS, type Standing } from './content';
+import { grudgeBetween } from './grudges';
+import { asOf, feudOf, grudgePays, metHouse, recordOf, settlingPays } from './ledger';
 import { STYLES } from './styles';
 import { temperOf } from './temper';
 import { RIVALS_TUNING as T } from './tuning';
@@ -24,8 +25,10 @@ export interface FightingTalk {
   riding: Riding | null;
   /** The face they say it with. Draw `inTemper(rival, temper)`; null is how they usually look. */
   temper: Temper | null;
-  /** Extra renown for winning this one. Only A Matter of Honour can pay it. */
+  /** Extra renown for winning this one, in A Matter of Honour or when a grudge has come along from another stage. */
   renown: number;
+  /** It is a grudge, so it is over after this whoever wins. */
+  last?: true;
 }
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
@@ -52,12 +55,19 @@ export function ridingOf(ledger: RivalLedger, { id, style }: Pick<Entrant, 'id' 
   return met < T.learn.habit ? { name: null, text: STYLES[style].rumour } : { name: STYLES[style].name, text: STYLES[style].habit };
 }
 
-/** Before a joust against this rival, or null if they are nobody you could know. The same joust always gets the same words. */
-export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entrant, 'id' | 'name' | 'style'>, houseOf: HouseOf): FightingTalk | null {
+/** Before a joust against this rival, or null if they are nobody you could know. The same joust always gets the same words. `yours` is who they are
+ * up against, for a grudge between the two of them. */
+export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entrant, 'id' | 'name' | 'style'>, houseOf: HouseOf, yours?: Pick<Entrant, 'id' | 'name'>): FightingTalk | null {
   if (isPassing(rival) || offer.competition === 'stranger') return null;
   const now = asOf(ledger, offer.season), r = recordOf(now, rival.id), feud = feudOf(now, rival.id);
   const standing: Standing = r.won * 2 > r.met ? 'behind' : r.won * 2 < r.met ? 'ahead' : 'level';
   const lines = feud ? TAUNTS[feud][standing] : r.settled ? SETTLED : STRANGERS;
+  const grudge = offer.stage && yours ? grudgeBetween(now, offer.stage.id, yours.id, rival.id) : null;
+  if (grudge) {
+    const mine = grudge.mine, line = branch(offer.seed, `grudge ${rival.id}`).pick(GRUDGE_WORDS.taunts[mine ? 'yours' : 'theirs']).replace(/{rival}/g, rival.name).replace(/{knight}/g, yours!.name);
+    const why = mine ? GRUDGE_WORDS.why[grudge.why](rival.name, yours!.name) : GRUDGE_WORDS.why[grudge.why](yours!.name, rival.name);
+    return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true };
+  }
   const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(lines).replace(/{rival}/g, rival.name);
   return { feud, record: recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' ? settlingPays(now, rival.id) : 0 };
 }
