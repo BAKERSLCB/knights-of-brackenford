@@ -58,7 +58,7 @@ It comes near the end of yours, in the `season` steps. Each house is paid, pays 
   The one with [the gold plume](season.md#the-gold-plume) costs 1.2 times as much.
 - **The safety rail:** if all the riders average more than five points from 59, the strangers these houses send for are the better or the worse of
   four. It never touches your board, or a rider who already exists.
-- **They never look at you,** except at what your riders wore when theirs were there. Your results and your knights change nothing here. That comes with bids (#147) and poaching (#149).
+- **They never look at you,** except at what your riders wore when theirs were there. Your results change nothing here. You can buy, sell and tempt at [the deal tent](deals.md); bids that come to you (#147) aren't built.
 
 ## Comings and goings
 

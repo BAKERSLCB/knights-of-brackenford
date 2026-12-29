@@ -22,6 +22,7 @@ Nobody who was late, sent one jouster or stayed at home. It is gone once the fir
 | Dine with the host | They like you more (+1), and you hear one thing about tomorrow | 25%: whoever you took is 8 more tired |
 | Lay your own table | Needs supper on the wagon. One house likes you a lot more (+2) | The same, for one of theirs as well |
 | Watch a rival practise | You pick a house and whom it is sending to one of the events. A jouster: everything they will wear, how their house rides, and tells that are true 33 times in 100 more often against yours. A side: how it will line up for the melee or the castle | 10%: they saw you, and one thing you are shown is wrong |
+| The deal tent | Sell a knight, buy one, or tempt one away: [who, for how much, and who minds](deals.md) | Everybody who minds is named first |
 | Sit with your own | Two who aren't speaking make it up 60% of the time. Or somebody under twenty has 4 more Piety until the stage is over | 10%: the quarrel starts its weeks again |
 | See to the horses | Every horse there rests by 15, and none of yours goes lame between two jousts | |
 | An early night | Nothing | |

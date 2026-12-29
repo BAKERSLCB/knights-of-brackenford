@@ -28,7 +28,7 @@ export function lookUp({ houses }: Known): HouseOf {
 export const houseOfRider = (game: Known, id: string): HouseId | null => lookUp(game)(id);
 
 /** Riders who can't be moved: whoever is in their last season, and whoever is under the Masked Stranger's mask. */
-const staying = ({ ageing, stranger }: Game): Set<string> => new Set([...Object.keys(ageing.notices), ...(stranger.who ? [stranger.who] : [])]);
+export const staying = ({ ageing, stranger }: Game): Set<string> => new Set([...Object.keys(ageing.notices), ...(stranger.who ? [stranger.who] : [])]);
 
 /** Somebody no house has any more: feuds end, a hat they had won goes home, and nothing else waits for them. */
 export function farewell(game: Game, gone: readonly Rival[]): { game: Game; back: ReturnType<typeof sentHome>['home'] } {

@@ -80,8 +80,9 @@ describe('what can be done with it', () => {
     expect(spendEvening(away, 'table', { who: inCamp(away)[0]!.id }).ok).toBe(false);
   });
   it('does what the page says, whichever way it goes, and nothing else', () => {
-    const places: Readonly<Record<ChoiceId, Game>> = { dine: away, table: away, watch: away, own: cross(away), horses: { ...away, armoury: { ...away.armoury, things: away.armoury.things.map((t) => (t.horse ? { ...t, horse: { ...t.horse, tired: 40 } } : t)) } }, early: away };
-    for (const id of CHOICE_IDS) {
+    const places: Readonly<Record<Exclude<ChoiceId, 'deal'>, Game>> = { dine: away, table: away, watch: away, own: cross(away), horses: { ...away, armoury: { ...away.armoury, things: away.armoury.things.map((t) => (t.horse ? { ...t, horse: { ...t.horse, tired: 40 } } : t)) } }, early: away };
+    // Knights changing hands is in deals.test.ts.
+    for (const id of CHOICE_IDS.filter((c) => c !== 'deal')) {
       const plan = planFor(id), all = every(places[id], id), covered = plan.maybe.reduce((n, m) => n + m.chance, 0);
       expect(all.size, id).toBe(plan.maybe.length + (covered < 1 ? 1 : 0));
       for (const [came, { before, after }] of all) {

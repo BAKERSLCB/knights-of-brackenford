@@ -18,6 +18,10 @@ export const CHOICES = {
     label: 'Watch a rival practise', pitch: 'There is a field, and a hedge, and you are behind the hedge.', picks: ['house', 'event'],
     plan: { always: { watches: true }, says: 'Two hours behind a hedge, and you wrote it all down. {them} never looked up. Probably.', maybe: [{ chance: T.seen, does: { acts: true }, says: '{them} saw the hedge sneeze last night, and put on a show for it.' }] },
   },
+  deal: {
+    label: 'The deal tent', pitch: 'Eight houses, one candle, and nobody will say a number first.', picks: ['deal'],
+    plan: { always: {}, maybe: [], says: 'Nobody would say a number first.' },
+  },
   own: {
     label: 'Sit with your own', pitch: 'No guests, one fire, and whatever nobody has been saying.', picks: ['own'],
     plan: { always: {}, says: '{who} and {other} sat at the same fire all evening and talked to everybody else.', maybe: [

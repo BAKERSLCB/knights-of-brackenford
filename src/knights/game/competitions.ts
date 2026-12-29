@@ -16,7 +16,9 @@ import {
 import type { Bill, HorseNews } from '../armoury';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
 import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
+import { DEAL_WORDS } from '../deals';
 import { asPacked, steadied, toBed } from './camp';
+import { ridesFromNext } from './deals';
 import { asKnown } from './ready';
 import { afterThem, rivalsGeared } from './rivalGear';
 import { asSeen, settleHats } from './hats';
@@ -113,6 +115,7 @@ export function whyNot(game: Game, offer: Offer, id: string): string | null {
   if (twice) return twice;
   const behind = whyNotBehind(game, offer, id);
   if (behind) return behind;
+  if (ridesFromNext(game, id)) return DEAL_WORDS.no.today;
   if (at.at === 'hurt') return `Hurt for ${at.weeks === 1 ? 'this week' : `${at.weeks} weeks`}`;
   // Somebody hurt at the stage, or on the way to it, is still there, and sits out the rest.
   if (at.at === 'busy' && isAtStage(game, offer, id) && (house.hurt[id] ?? 0) > turnOf(house)) return 'Hurt today';

@@ -195,6 +195,7 @@ export const GAME_CSS = `
 
 /* The evening before: eight camps, and what is on each wagon */
 .kh .kh-camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 6px; } .kh .kh-camps > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 6px 8px 6px 18px; border-radius: 8px; background: var(--kn-panel); } .kh .kh-camp-lord { display: block; }
+.kh .kh-tent { display: grid; gap: 8px; } .kh .kh-tent .kh-picks { grid-template-columns: minmax(0, 1fr); } .kh .kh-tent .kh-pick { align-items: flex-start; }
 .kh .kh-camp-load { flex: none; display: grid; grid-template-columns: repeat(3, 24px); gap: 2px 4px; } .kh .kh-camp-load canvas { width: 24px; height: 20px; }
 
 /* A competition */

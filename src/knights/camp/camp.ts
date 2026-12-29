@@ -3,6 +3,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import { BONDS } from '../bonds/tuning';
 import { branch } from '../people/roll';
+import { isStruck } from '../deals/deals';
 import type { StyleId } from '../rivals/styles';
 import { STAGES } from '../stages/tuning';
 import { numbersOf, type CargoId, type Stop } from '../tourney';
@@ -67,4 +68,4 @@ export function comesOf({ maybe }: Plan, roll: number): number | undefined {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** Whether a saved evening makes sense. */
-export const isEvening = (v: unknown): boolean => isRecord(v) && isChoice(v.did) && ['who', 'other', 'house', 'them'].every((k) => v[k] === undefined || typeof v[k] === 'string') && (v.came === undefined || Number.isInteger(v.came)) && (v.hint === undefined || (isRecord(v.hint) && typeof v.hint.what === 'string'));
+export const isEvening = (v: unknown): boolean => isRecord(v) && isChoice(v.did) && ['who', 'other', 'house', 'them'].every((k) => v[k] === undefined || typeof v[k] === 'string') && (v.came === undefined || Number.isInteger(v.came)) && (v.hint === undefined || (isRecord(v.hint) && typeof v.hint.what === 'string')) && (v.deal === undefined || isStruck(v.deal));

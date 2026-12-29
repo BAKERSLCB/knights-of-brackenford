@@ -253,6 +253,16 @@ export function whoWants(s: HousesState, r: Rival): HouseId | null {
   return rows.sort((a, b) => b.score - a.score)[0]?.house ?? null;
 }
 
+/** One of theirs rides for you now, and this is what you paid the house for them, if you did. Hand back what `farewell` in game/houses.ts wants. */
+export function takeOut(s: HousesState, id: string, turn: number, season: number, crowns = 0): { state: HousesState; rider: Rival } | null {
+  const v = new Valley(s, turn, season), rider = v.riders().find((r) => r.id === id);
+  if (!rider) return null;
+  v.drop(rider); delete v.until[id];
+  if (crowns) v.pay(rider.house, crowns);
+  v.tell('toYours', rider.house, { who: whoIs(rider), ...(crowns ? { crowns } : {}) });
+  return { state: v.after(s), rider };
+}
+
 /** They ride for this house now, for no fee. If it has no bed left, whoever it would miss least goes. */
 export function takeIn(s: HousesState, r: Rival, house: HouseId, turn: number, season: number, stays: ReadonlySet<string>, crowns = 0): { state: HousesState; gone: readonly Rival[] } {
   const v = new Valley(s, turn, season);

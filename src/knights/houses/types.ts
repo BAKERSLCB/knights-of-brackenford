@@ -34,14 +34,14 @@ export interface Books {
 }
 
 /** What happened. `strongest` is a house whose squad has become the best of the seven, and `broke` is one that had to sell. */
-export const MOVE_KINDS = ['sold', 'signed', 'fromYours', 'volunteer', 'renewed', 'free', 'left', 'broke', 'strongest', 'plan'] as const;
+export const MOVE_KINDS = ['sold', 'signed', 'fromYours', 'toYours', 'volunteer', 'renewed', 'free', 'left', 'broke', 'strongest', 'plan'] as const;
 export type MoveKind = (typeof MOVE_KINDS)[number];
 
 /** One thing a house did, for the Crier and the Rivals page. */
 export interface Move {
   turn: number;
   what: MoveKind;
-  /** Whose doing it was: whoever they ride for now, or the last house of somebody who has left. */
+  /** Whose doing it was: whoever they ride for now, or the last house of somebody who has left, or who rides for you now. */
   house: HouseId;
   /** Where they came from, or who was the strongest before. */
   from?: HouseId;

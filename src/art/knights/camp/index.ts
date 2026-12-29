@@ -14,7 +14,7 @@ import type { Figure } from '../roster';
 
 export { LOOP };
 /** What your lot are doing: nothing yet, or one of the things there is to do. */
-export const CAMP_SCENE_IDS = ['now', 'dine', 'table', 'watch', 'own', 'horses', 'early'] as const;
+export const CAMP_SCENE_IDS = ['now', 'dine', 'table', 'watch', 'deal', 'own', 'horses', 'early'] as const;
 export type CampSceneId = (typeof CAMP_SCENE_IDS)[number];
 export interface CampCast { who: readonly Figure[]; house: HouseId; /** The other seven, the host first. */ others: readonly HouseId[]; /** Whoever is at your fire, or whose table it is. */ them?: HouseId | undefined; /** Whoever is being watched. */ foe?: Figure }
 
@@ -37,9 +37,17 @@ function board(b: Brush, x: number, y: number, c: Livery): void {
   b.poly(CREAM, 3, x - 36, y - 18, x + 36, y - 18, x + 34, y - 13, x - 34, y - 13); b.stamp();
   for (const [dx, r] of [[-24, 4], [-6, 6], [14, 4.4], [27, 3.4]] as const) { b.ball(dx === -6 ? LEATHER : GOLD, x + dx, y - 21, r, r * 0.7); b.stamp(); }
 }
+/** The same table with nothing to eat on it: a candle, three heaps of coins, and a bag nobody has opened. */
+function counter(b: Brush, x: number, y: number, c: Livery): void {
+  b.poly(c.cloth, (px) => (Math.floor(px / 7) % 2 ? 1 : 2), x - 34, y - 14, x + 34, y - 14, x + 36, y, x - 36, y); b.stamp();
+  b.poly(WOOD, 3, x - 36, y - 17, x + 36, y - 17, x + 34, y - 13, x - 34, y - 13); b.stamp();
+  for (const [dx, n] of [[-26, 3], [-18, 5], [-10, 2]] as const) for (let i = 0; i < n; i++) { b.ball(GOLD, x + dx, y - 18 - i * 2, 3.6, 1.5); b.stamp(); }
+  b.ball(LEATHER, x + 8, y - 21, 6, 5); b.stamp(); b.poly(LEATHER, 2, x + 5, y - 25, x + 11, y - 25, x + 9, y - 28, x + 7, y - 28); b.stamp();
+  b.poly(CREAM, 4, x + 24.5, y - 16, x + 27.5, y - 16, x + 27.5, y - 23, x + 24.5, y - 23); b.stamp();
+}
 /** Where the tents go, the host's first, and how big. The near ones are at the sides, so that your lot have the middle. */
 const PITCHES: readonly (readonly [number, number, number])[] = [[128, 100, 1.06], [84, 98, 0.8], [172, 98, 0.8], [46, 104, 0.92], [212, 104, 0.92], [14, 114, 1.08], [244, 114, 1.08]];
-const POSES: Readonly<Record<CampSceneId, readonly PoseId[]>> = { now: ['stand', 'point', 'stand', 'stand'], dine: ['cheer', 'sit', 'stand', 'sit'], table: ['cheer', 'stand', 'sit', 'cheer'], watch: ['bow', 'point', 'bow', 'bow'], own: ['sit', 'sit', 'sit', 'stand'], horses: ['bow', 'stand', 'stand', 'bow'], early: [] };
+const POSES: Readonly<Record<CampSceneId, readonly PoseId[]>> = { now: ['stand', 'point', 'stand', 'stand'], dine: ['cheer', 'sit', 'stand', 'sit'], table: ['cheer', 'stand', 'sit', 'cheer'], watch: ['bow', 'point', 'bow', 'bow'], deal: ['point', 'stand', 'stand', 'stand'], own: ['sit', 'sit', 'sit', 'stand'], horses: ['bow', 'stand', 'stand', 'bow'], early: [] };
 
 function paint(s: Stage, scene: CampSceneId, { who, house, others, them, foe }: CampCast): void {
   const yours = livery(house), guest = them && them !== house ? livery(them) : null, fire = { x: 162, y: 138 };
@@ -50,8 +58,8 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them, foe }: 
   s.b.stamp(); s.dark(0x181a40, scene === 'early' ? 0.78 : 0.62, [{ x: fire.x, y: fire.y - 6, r: scene === 'early' ? 40 : 104 }]);
   s.oval(0xffb03a, fire.x, fire.y + 2, 34, 8, 0.28); s.shadow(fire.x, fire.y + 2, 16);
   if (scene === 'horses') { horse(s, 214, 150, 'bay', 0, true); horse(s, 92, 146, 'grey', 0); }
-  const supper = scene === 'dine' || scene === 'table';
-  if (supper) s.shadow(212, 154, 38);
+  const supper = scene === 'dine' || scene === 'table', tabled = supper || scene === 'deal';
+  if (tabled) s.shadow(212, 154, 38);
   if (scene === 'watch' && foe && them) enter(s, { who: [foe], house: them, c: livery(them), ending: 'away' }, [{ x: 206, y: 150, pose: 'swing', flip: true }]);
   if (scene !== 'early') enter(s, { who, house, c: yours, ending: 'away' }, [[116, 154], [84, 150], [60, 156], scene === 'watch' ? [34, 152] : [184, 157]].map(([x, y], i) => ({ x: x!, y: y!, pose: POSES[scene][i]!, bare: true })));
   s.action((ms) => {
@@ -63,8 +71,9 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them, foe }: 
       b.poly(FIRE, shade, x - w * k, fire.y, x - w * k * 0.9, fire.y - up * 0.4, x + lean, fire.y - up, x + w * k * 0.9, fire.y - up * 0.35, x + w * k, fire.y); b.stamp(k === 1 ? 0x8a2320 : null);
     }
     for (let i = 0; i < 6; i++) { const t = (turn(ms) + i / 6) % 1; s.oval(0xffdc6a, fire.x + wave(ms, 1, i * 0.3) * 7 + (i - 3) * 2, fire.y - 16 - t * 52, 1, 1, (1 - t) * low); }
-    if (guest && supper) s.put(222, 150, true, (k) => { folk(k, { gown: guest.cloth[2], hat: 'plumed', hatColour: guest.cloth[1], face: 'happy', arms: turn(ms, 2) < 0.5 ? 'up' : 'out' }); k.ball(GOLD, HAND.up[0], HAND.up[1] - 3, 3, 3.4); k.stamp(); });
+    if (guest && tabled) s.put(222, 150, true, (k) => { folk(k, { gown: guest.cloth[2], hat: 'plumed', hatColour: guest.cloth[1], face: 'happy', arms: supper && turn(ms, 2) < 0.5 ? 'up' : 'out' }); if (supper) { k.ball(GOLD, HAND.up[0], HAND.up[1] - 3, 3, 3.4); k.stamp(); } });
     if (supper) board(b, 212, 154, scene === 'dine' && guest ? guest : yours);
+    if (scene === 'deal') { counter(b, 212, 154, yours); s.oval(0xffdc6a, 238, 128, 12, 11, 0.22 + wave(ms, 4) * 0.05); const up = 5 + wave(ms, 5) * 1.2; b.poly(FIRE, 3, 236, 131, 238 + wave(ms, 3), 131 - up, 240, 131); b.stamp(null); }
     if (supper) for (const [x, y, o] of [[176, 78, 0], [204, 66, 0.5]] as const) note(s, x + wave(ms, 1, o) * 3, y + wave(ms, 2, o) * 3);
     // The hedge, which has just sneezed.
     if (scene === 'watch') { const a = turn(ms) > 0.5 && turn(ms) < 0.62 ? 2 : 0; for (let x = 18; x < 150; x += 12) { b.ball(LEAF, x, 153 - a + (x % 5), 9, 8); b.stamp(); } if (a) for (const dx of [-6, 0, 7]) s.oval(LEAF[3], 118 + dx, 134 - Math.abs(dx), 1, 1, 1); }
@@ -75,6 +84,6 @@ function paint(s: Stage, scene: CampSceneId, { who, house, others, them, foe }: 
 export const campFilm = (scene: CampSceneId, cast: CampCast): Film => filmOf((s) => paint(s, scene, cast));
 const SAYS: Readonly<Record<CampSceneId, string>> = {
   now: '{party} by a fire at night, with eight houses’ tents all round it.', dine: '{party} at a long table by the fire, being told something.', table: '{party} giving somebody else supper by the fire.',
-  watch: '{party} behind a hedge, watching somebody from another house practise by firelight.', own: '{party} sitting quietly round a fire.', horses: '{party} seeing to the horses by firelight.', early: 'Eight houses’ tents in the dark, with the fire burning low. Somebody is snoring.',
+  watch: '{party} behind a hedge, watching somebody from another house practise by firelight.', deal: '{party} across a table from another house by candlelight, with money on it.', own: '{party} sitting quietly round a fire.', horses: '{party} seeing to the horses by firelight.', early: 'Eight houses’ tents in the dark, with the fire burning low. Somebody is snoring.',
 };
 export const campAlt = (scene: CampSceneId, party: string): string => SAYS[scene].split('{party}').join(party);

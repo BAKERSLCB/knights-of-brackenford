@@ -1,6 +1,7 @@
 // src/knights/camp/types.ts — the shapes an evening in camp works in. Plain data, so a save can hold it.
 import type { HouseId } from '../../art/knights/palette';
 import type { Piece, Slot } from '../../match/joust';
+import type { Struck } from '../deals';
 import type { CompetitionId } from '../tourney';
 import type { ChoiceId } from './content';
 
@@ -32,8 +33,8 @@ export interface Maybe { chance: number; does: Does; says: string }
 /** `always` happens, and then at most one of `maybe`. */
 export interface Plan { always: Does; maybe: readonly Maybe[]; /** How it went if none of `maybe` did. */ says: string }
 
-/** What you have to choose: one of yours, a house, two who aren't speaking or one who is nervous, or whom a house is sending to one of the events. */
-export type Picks = 'who' | 'house' | 'own' | 'event';
+/** What you have to choose: one of yours, a house, two who aren't speaking or one who is nervous, whom a house is sending to one of the events, or a deal. */
+export type Picks = 'who' | 'house' | 'own' | 'event' | 'deal';
 export interface Choice {
   label: string; pitch: string;
   /** In the order they are asked. */
@@ -66,6 +67,8 @@ export interface Evening {
   /** Whichever of theirs woke up with a sore head. */
   them?: string;
   hint?: Hint;
+  /** Who changed hands, or didn't. */
+  deal?: Struck;
   /** You said no to a supper nobody says no to. */
   refused?: true;
 }

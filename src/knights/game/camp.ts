@@ -5,6 +5,7 @@ import { GEAR, SLOTS, type Kit, type Piece, type Slot } from '../../match/joust'
 import { isHorse, kitWords, pieceName, thingIn } from '../armoury';
 import { atTheTable, stillNot, tiesAmong } from '../bonds';
 import { broughtBy, CAMP, CAMP_WORDS as SAY, choice, CHOICE_IDS, comesOf, doesText, planFor, type ChoiceId, type Does, type Evening, type Hint, type Picks, type Plan, type PlanText } from '../camp';
+import { DEAL_WORDS as DEAL } from '../deals';
 import { rivalPlacing } from '../melee';
 import { rivalPosts } from '../siege';
 import { atHome, bonded, knightIn, turnOf, type HouseKnight } from '../house';
@@ -13,6 +14,7 @@ import { branch } from '../people/roll';
 import { STYLES, type StyleId } from '../rivals/styles';
 import { currentMelee, currentStorm, numbersOf, suitability, textOf, type CargoId, type Competition, type Entrant, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { whoComes } from './competitions';
+import { dealsTonight, dealStory, ridesFromNext, strikeDeal, type Deal } from './deals';
 import { rivalsOf } from './houses';
 import { legsIn } from './legs';
 import { asKnown } from './ready';
@@ -32,7 +34,7 @@ const styleAt = (game: Pick<Game, 'neighbours'>, house: HouseId | null): StyleId
 /** Every rival house with what it has on its wagon at this week's stage, for the draw. */
 export function asPacked(game: Game, houses: readonly RivalHouse[]): RivalHouse[] {
   const stop = evenings(game) ? stageNow(game) : null;
-  return stop ? houses.map((h) => ({ ...h, brought: broughtBy(game.house.seed, stop, h.house, h.style) })) : [...houses];
+  return stop ? houses.map((h) => ({ ...h, riders: h.riders.filter((r) => !ridesFromNext(game, r.id)), brought: broughtBy(game.house.seed, stop, h.house, h.style) })) : [...houses];
 }
 /** The eight camps round the fire, yours first and then the host's. */
 export interface Camp { house: HouseId; lord: string | null; cargo: readonly CargoId[]; yours: boolean; host: boolean }
@@ -76,6 +78,7 @@ export function whyNotEvening(game: Game, id: ChoiceId): string | null {
   if (id === 'dine') return stop.host ? null : SAY.no.host;
   if (id === 'table') return trip.cargo.includes('feast') ? null : SAY.no.supper;
   if (id === 'own') return yourOwn(game).length ? null : SAY.no.own;
+  if (id === 'deal') { const { sell, buy, tempt } = dealsTonight(game); return sell || buy.length || tempt ? null : DEAL.no.nobody; }
   if (id === 'horses') return isSafe(game) && !horsesHere(game).some((h) => thingIn(game.armoury, h)!.horse!.tired) ? SAY.no.horses : null;
   return null;
 }
@@ -87,13 +90,15 @@ export interface Row {
   /** The same for somebody nervous, where it is different. */
   alone?: PlanText;
 }
+/** Who is in the deal tent, and that going costs nothing but the evening. */
+function inTheTent(game: Game, minds: string): PlanText { const { sell, buy, tempt } = dealsTonight(game); return { first: [DEAL.tent(sell?.knight.name, buy.length, !!tempt), minds].filter(Boolean).join(' '), maybe: [] }; }
 /** Everything there is to do, said in full. */
 export function eveningRows(game: Game): Row[] {
   const stop = stageNow(game), home = stop?.host === game.house.colours, lady = expectedBy(game);
   return CHOICE_IDS.map((id) => {
     const c = choice(id), own = id === 'own' ? yourOwn(game) : [], beside = home && id === 'dine', names = { house: id === 'dine' && stop?.host && !home ? HOUSES[stop.host].name : undefined, horses: horseNames(game), safe: isSafe(game) }, minds = lady && id !== 'dine' ? SAY.does.dislikes(HOUSES[lady].name) : '';
     const tell = (p: Plan): PlanText => { const t = doesText(p, names); return minds ? { ...t, first: [t.first === SAY.does.nothing ? '' : t.first, minds].filter(Boolean).join(' ') } : t; };
-    return { id, label: beside ? SAY.beside.label : c.label, pitch: beside ? SAY.beside.pitch : c.pitch, why: whyNotEvening(game, id), picks: beside ? ['house', 'who'] : c.picks, text: tell(planFor(id, own.length > 0 && !own.some((t) => t.other))), ...(own.some((t) => t.other) && own.some((t) => !t.other) ? { alone: tell(planFor('own', true)) } : {}) };
+    return { id, label: beside ? SAY.beside.label : c.label, pitch: beside ? SAY.beside.pitch : c.pitch, why: whyNotEvening(game, id), picks: beside ? ['house', 'who'] : c.picks, text: id === 'deal' ? inTheTent(game, minds) : tell(planFor(id, own.length > 0 && !own.some((t) => t.other))), ...(own.some((t) => t.other) && own.some((t) => !t.other) ? { alone: tell(planFor('own', true)) } : {}) };
   });
 }
 
@@ -106,9 +111,9 @@ export const toWatch = (game: Game, house: HouseId): Watchable[] => (stageNow(ga
   return side[0] ? [{ event, rider: side[0], more: side.length - 1 }] : [];
 });
 
-export interface EveningWith { /** The event you want to see somebody practise for. */ event?: string | undefined; who?: string | undefined; other?: string | undefined; house?: HouseId | undefined }
+export interface EveningWith { /** The event you want to see somebody practise for. */ event?: string | undefined; /** Whose hand you are shaking. */ deal?: Deal | undefined; who?: string | undefined; other?: string | undefined; house?: HouseId | undefined }
 /** Do it. It is worked out and written down here, before anybody is told how it went. */
-export function spendEvening(game: Game, id: ChoiceId, { who, other, house: asked, event }: EveningWith = {}): Done {
+export function spendEvening(game: Game, id: ChoiceId, { who, other, house: asked, event, deal }: EveningWith = {}): Done {
   const why = whyNotEvening(game, id), stop = stageNow(game), { trip } = game.stages;
   if (why || !stop || !trip) return no(why ?? SAY.no.none);
   const { seed, colours } = game.house, row = eveningRows(game).find((r) => r.id === id)!, house = row.picks.includes('house') ? asked : id === 'dine' ? stop.host ?? undefined : undefined;
@@ -117,11 +122,14 @@ export function spendEvening(game: Game, id: ChoiceId, { who, other, house: aske
   if (row.picks.includes('house') && !housesFor(game, id).some((h) => h === house)) return no(SAY.no.house);
   const seen = row.picks.includes('event') && house ? toWatch(game, house).find((w) => w.event.id === event) : undefined;
   if (row.picks.includes('event') && !seen) return no(SAY.no.event);
+  if (row.picks.includes('deal') && !deal) return no(DEAL.no.gone);
+  const struck = row.picks.includes('deal') ? strikeDeal(game, deal!) : null;
+  if (struck && !struck.ok) return struck;
   const plan = planFor(id, !other), dice = branch(seed, `evening ${stop.id} ${id}`), came = comesOf(plan, dice.next()), lady = id === 'dine' ? null : expectedBy(game), does: Does[] = [plan.always, ...(came === undefined ? [] : [plan.maybe[came]!.does])];
   const theirs = rivalsOf(game).find((h) => h.house === house)?.riders ?? [], them = does.some((d) => d.tiresThem) && theirs.length ? dice.pick(theirs).id : undefined;
   const hint = does.some((d) => d.hint) ? hintFrom(game, stop, house!) : seen ? watching(game, seen, does.some((d) => d.acts)) : undefined;
-  const evening: Evening = { did: id, ...(who ? { who } : {}), ...(other ? { other } : {}), ...(house ? { house } : {}), ...(came === undefined ? {} : { came }), ...(them ? { them } : {}), ...(hint ? { hint } : {}), ...(lady ? { refused: true as const } : {}) };
-  let g: Game = { ...game, stages: { ...game.stages, trip: { ...trip, evening } } };
+  const evening: Evening = { did: id, ...(who ? { who } : {}), ...(other ? { other } : {}), ...(struck ? { house: struck.deal.house, deal: struck.deal } : house ? { house } : {}), ...(came === undefined ? {} : { came }), ...(them ? { them } : {}), ...(hint ? { hint } : {}), ...(lady ? { refused: true as const } : {}) };
+  let g: Game = { ...(struck?.game ?? game), stages: { ...game.stages, trip: { ...trip, evening } } };
   if (lady) g = { ...g, neighbours: warm(g.neighbours, lady, CAMP.refused) };
   for (const d of does) {
     if (d.feeling && house && house !== colours) g = { ...g, neighbours: warm(g.neighbours, house, d.feeling) };
@@ -226,6 +234,7 @@ export function eveningStory(game: Game): { title: string; told: string; did: Pl
   const e = game.stages.trip?.evening, stop = stageNow(game);
   if (!e || !stop) return null;
   const plan = planFor(e.did, !e.other), m = e.came === undefined || plan.maybe[e.came]?.does.acts ? undefined : plan.maybe[e.came], name = (id?: string): string => (id && knightIn(game.house, id)?.name) || 'Somebody', house = e.house ? HOUSES[e.house].name : 'They';
+  if (e.deal) { const { told, did } = dealStory(e.deal); return { title: choice(e.did).label, told, did: [...did, ...(e.refused && expectedBy(game) ? [{ good: false, text: SAY.does.dislikes(HOUSES[expectedBy(game)!].name) }] : [])], hint: null }; }
   const told = (m?.says ?? plan.says).split('{who}').join(name(e.who)).split('{other}').join(name(e.other)).split('{house}').join(house).split('{them}').join(e.hint && 'rider' in e.hint ? nameIn(game, e.hint.rider) : 'They'), names = { house, horses: horseNames(game), safe: false }, lady = e.refused ? expectedBy(game) : null;
   const did = [{ good: true, text: whatDid(plan.always, names) }, ...(m ? [{ good: !(m.does.tires || m.does.worse), text: whatDid(m.does, names) }] : []), ...(lady ? [{ good: false, text: SAY.does.dislikes(HOUSES[lady].name) }] : [])].filter((d) => d.text);
   return { title: e.did === 'dine' && stop.host === game.house.colours ? SAY.beside.label : choice(e.did).label, told, did, hint: hintText(game) };

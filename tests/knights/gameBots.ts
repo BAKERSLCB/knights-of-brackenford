@@ -110,6 +110,10 @@ export const PLANS = {
   neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, land: 'ignores', feeds: false },
   /** The same, and in bed by nine at every stage. */
   asleep: { ...SENSIBLE, camp: 'early' },
+  /** Buys and sells whenever there is a deal to be had. */
+  trader: { ...SENSIBLE, camp: 'trades' },
+  /** Goes after somebody else's rider every time one would listen. */
+  tempter: { ...SENSIBLE, camp: 'tempts' },
   /** Never hires. */
   family: { ...SENSIBLE, most: 4 },
   /** Half a house: six good ones. */
