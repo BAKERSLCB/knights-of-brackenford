@@ -2,7 +2,7 @@
 
 **Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
 one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
-Steps 1 and 2 of six are built: the tour, and [the road](road.md). What is left for later is [at the end](#not-here-yet).
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). The other four are [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
 
 - Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
 - What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
@@ -103,7 +103,7 @@ It wins no titles in the first two seasons and about one in fifteen in the next 
 
 ## Not here yet
 
-These come in the later steps, and are off the calendar until then:
+These come in [the later steps](tour-steps/README.md), and are off the calendar until then:
 
 - **A Matter of Honour.** Feuds still grow, but nothing settles one for now.
 - **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
