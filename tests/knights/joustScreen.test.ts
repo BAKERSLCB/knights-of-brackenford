@@ -72,7 +72,7 @@ describe('the house camera', () => {
   });
 
   it.each([false, true])('plays only the sounds of gear that can come loose (fixed=%s)', fixed => {
-    const right = { ...named.right, look: { ...named.right.look, keepsHat: fixed } };
+    const right: Figure = fixed ? { ...named.right, look: { ...named.right.look, keepsHat: true } } : named.right;
     const play = vi.fn<JoustAudio['play']>();
     const s = show({ figures: { ...named, right }, audio: { play, ready() {}, tick() {}, leave() {} } });
     call(s, 'spur');
