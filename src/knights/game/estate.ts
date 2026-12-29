@@ -166,7 +166,7 @@ export const estate: System<Game, 'estate'> = {
   steps: [{ id: 'estate', when: 'village', run: weekOf }, { id: 'estate-over', when: 'season', run: (game, { turn, lastOfSeason }) => weekOver(game, turn, lastOfSeason) }],
   morning: staffed,
   screens: [{
-    id: 'land', label: 'Land', place: 'home', when: (game) => isOpen(game, 'court'), hello: 'land',
+    id: 'land', label: 'Land', when: (game) => isOpen(game, 'court'), hello: 'land',
     notice: (game) => { const l = larder(game); return isOpen(game, 'court') && game.house.week >= weekFor(game.house, HARVEST.week) && l.short && game.estate.short !== game.house.season && (l.winter ? game.estate.harvest?.season === game.house.season : true) ? W.notice(l.short) : null; },
     load: () => import('../ui/screens/land'),
   }],

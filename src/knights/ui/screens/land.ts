@@ -94,6 +94,6 @@ export function open(desk: Desk<Game>): OpenScreen {
     drawDues(game); drawGrain(game); drawPeople(game);
   }
   draw();
-  const node = screen({ title: 'Your land', back: { name: 'Back to the village', go: () => desk.home() }, status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, people)] });
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, people)] });
   return { node, changed: draw };
 }

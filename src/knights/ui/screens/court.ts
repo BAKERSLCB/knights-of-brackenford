@@ -26,7 +26,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   const show = (v: Visit | null, talk: HTMLElement[], left: HTMLElement[], right: HTMLElement[]): void => {
     const page = el('div', { class: 'kn-ct-talk', attrs: { tabindex: '-1' } }, ...talk);
     holder.replaceChildren(screen({
-      title: 'Morning court', back: { name: 'Back to the village', go: () => desk.home() }, status: queue.length > 1 && v ? [el('span', { text: `${at + 1} of ${queue.length}` })] : [],
+      title: 'Morning court', status: queue.length > 1 && v ? [el('span', { text: `${at + 1} of ${queue.length}` })] : [],
       body: [el('style', { text: COURT_CSS }), v ? el('div', { class: 'kn-ct' }, who(desk.game(), v), page) : page], left, right,
     }));
     page.focus({ preventScroll: true });

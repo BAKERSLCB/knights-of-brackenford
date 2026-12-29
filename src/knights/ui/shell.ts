@@ -1,5 +1,5 @@
-// src/knights/ui/shell.ts — a house while it is being played. The village is always there underneath; every
-// other screen comes up over it. This is the Desk that screens talk to (src/knights/game/system.ts).
+// src/knights/ui/shell.ts — a house while it is being played. The village is always there underneath, every
+// other screen comes up over it, and the menu (rail.ts) stays beside them all. This is the Desk that screens talk to (src/knights/game/system.ts).
 import { el } from '../../ui/dom';
 import { setBackLayer } from '../../ui/back';
 import { ROTATE_ON_CLASS } from '../../ui/orientation';
@@ -9,6 +9,7 @@ import { startAutosave, type OpenHouse } from '../save';
 import { face } from './faces';
 import { oneTapAtATime } from './oneTap';
 import { button } from './parts';
+import { openRail } from './rail';
 import { openVillage } from './screens/village';
 
 /** The steward's face: an old hand from the same dice as everybody else's. */
@@ -45,7 +46,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   const hush = (): void => steward.classList.remove('is-on');
   const desk: Desk<Game> = {
     game: () => game,
-    set(next) { if (next === game) return; game = next; autosave.changed(); village.changed(); up?.view.changed?.(); },
+    set(next) { if (next === game) return; game = next; autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed(); },
     keep(next) { game = next; },
     saveNow() { return autosave.now().ok; },
     go(id, about) {
@@ -62,12 +63,12 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
         if (def.hello) desk.tell(def.hello);
         // What was said in the village would cover the top of the page.
         said.classList.remove('is-on');
-        up = { id, view }; over.replaceChildren(view.node); village.cover(true);
+        up = { id, view }; over.replaceChildren(view.node); rail.at(id); village.cover(true);
         setBackLayer(view.node, () => desk.home());
         view.node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
       }).catch((error: unknown) => { console.error(error); if (!closed) { desk.home(); desk.say('That page wouldn’t open. Try it again.'); } });
     },
-    home() { asked++; drop(); hush(); village.cover(false); village.changed(); },
+    home() { asked++; drop(); hush(); rail.at(null); village.cover(false); village.changed(); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
     nextWeek() { stay(); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },
@@ -85,7 +86,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   const heard = (): void => { if (performance.now() - heardAt > HEARD_MS) hush(); };
   addEventListener('pointerdown', heard, true); addEventListener('keydown', heard, true);
 
-  const village = openVillage(desk), root = el('main', { class: 'kn kh', attrs: { 'aria-label': game.house.name } }, village.node, over, said, steward, trouble);
+  const village = openVillage(desk), rail = openRail(desk, [village.node, over]), root = el('main', { class: 'kn kh', attrs: { 'aria-label': game.house.name } }, village.node, over, steward, ...rail.nodes, said, trouble);
   oneTapAtATime(root);
   // The message about saving has a strip of its own along the foot, and everything else makes room for it.
   const room = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {

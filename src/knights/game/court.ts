@@ -144,7 +144,7 @@ export const court: System<Game, 'court'> = {
   morning,
   // It opens by itself after the paper. The notice is the way back to anybody you put off.
   screens: [{
-    id: 'court', label: 'Morning court', place: 'inside', hello: 'court',
+    id: 'court', label: 'Morning court', when: (game) => waitingAtCourt(game).length > 0, hello: 'court',
     notice: (game) => { const [first, ...more] = waitingAtCourt(game); return first ? COURT_WORDS.notice(nameAt(game, first), more.length) : null; },
     load: () => import('../ui/screens/court'),
   }],

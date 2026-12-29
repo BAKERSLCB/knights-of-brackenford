@@ -284,8 +284,8 @@ export const competitions: System<Game, 'competitions'> = {
   steps: [{ id: 'competitions', when: 'competitions', run: (game) => (game.competitions.running ? finish(carryOn(game, rideOut(running(game)))).game : game) }],
   morning: (game) => (game.competitions.season === game.house.season ? with_(game, game.house, { ridden: [] }) : with_(game, game.house, { ...freshSeason(game.house, rivalsOf(game), heldAtYours(game)), ...(game.competitions.rivalWays ? { rivalWays: game.competitions.rivalWays } : {}) })),
   screens: [
-    { id: 'calendar', label: 'Calendar', place: 'home', when: (game) => isOpen(game, 'calendar'), hello: 'calendar', load: () => import('../ui/screens/calendar') },
-    { id: 'entry', label: 'Enter', place: 'inside', load: () => import('../ui/screens/entry') },
-    { id: 'contest', label: 'Competition', place: 'inside', load: () => import('../ui/screens/contest') },
+    { id: 'calendar', label: 'Calendar', when: (game) => isOpen(game, 'calendar'), hello: 'calendar', load: () => import('../ui/screens/calendar') },
+    { id: 'entry', label: 'Enter', load: () => import('../ui/screens/entry') },
+    { id: 'contest', label: 'Competition', load: () => import('../ui/screens/contest') },
   ],
 };

@@ -43,7 +43,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       ...on.map((o) => { const f = finishedIn(game, o.id), twist = twistOf(o); return el('p', {}, textOf(o).title, ...(f ? [el('small', { text: ` ${howItWent(game, f)}` })] : twist ? [el('small', { text: ` ${twist.title}` })] : [])); }));
   });
   const node = screen({
-    title: `Season ${house.season}`, back: { name: 'Back to the village', go: () => desk.home() }, status: [crowns(house.crowns), el('span', { text: `Week ${house.week} of ${weeksIn(house)}` }), ...(metAnybody(game) ? [button('Your rivals', () => desk.go('rivals')).node] : [])],
+    title: `Season ${house.season}`, status: [crowns(house.crowns), el('span', { text: `Week ${house.week} of ${weeksIn(house)}` }), ...(metAnybody(game) ? [button('Your rivals', () => desk.go('rivals')).node] : [])],
     body: [el('h2', { text: 'On this week' }), el('div', { class: 'kh-offers' }, ...plain.map((o) => offerCard(desk, o)), ...(tour && (stageNow(game) || !plain.length) ? [tourCard(desk)] : [])),
       ...(tour ? [el('h2', { class: 'kh-gap', text: STAGE_WORDS.page.table }), ...(won ? [el('p', { text: `Your house has won ${plural(won, 'season')}.` })] : []), seasonHouses(game)] : []), el('h2', { class: 'kh-gap', text: 'The whole season' }), el('ol', { class: 'kh-weeks' }, ...weeks)],
     left: latest(game) ? [button('This week’s Crier', () => desk.go('crier')).node] : [],

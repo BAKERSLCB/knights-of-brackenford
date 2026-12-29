@@ -26,7 +26,7 @@ export const HOSTING_CSS = `
 .kn .ht-sums { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; } .kn .ht-sums dd { margin: 0; text-align: right; }
 .kn .ht-stars { display: inline-flex; gap: 3px; vertical-align: middle; } .kn .ht-stars svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; } .kn .ht-stars svg.is-lit { fill: var(--kn-gold); }
 .kn .ht-count { display: grid; gap: 10px; } .kn .ht-past { margin-top: 14px; } .kn .ht-past ul { margin-top: 6px; display: grid; gap: 6px; }
-@media (max-width: 640px) { .kn .ht { grid-template-columns: minmax(0, 1fr); } .kn .ht-side { position: static; } }
+@container kn-page (max-width: 640px) { .kn .ht { grid-template-columns: minmax(0, 1fr); } .kn .ht-side { position: static; } }
 `;
 const STYLE_ID = 'kn-hosting-styles';
 
@@ -52,7 +52,7 @@ let plan: Plan = { event: 'quarterday', twist: 'none', purse: 'handshake', gate:
 
 export function open(desk: Desk<Game>): OpenScreen {
   if (!document.getElementById(STYLE_ID)) document.head.append(el('style', { text: HOSTING_CSS, attrs: { id: STYLE_ID } }));
-  const node = el('div', { class: 'kh-fill' }), back = { name: 'Back to the village', go: (): void => desk.home() };
+  const node = el('div', { class: 'kh-fill' });
   const past = (game: Game, but?: Held): HTMLElement[] => {
     const held = game.hosting.held.filter((h) => h !== but);
     return held.length ? [el('section', { class: 'ht-past' }, el('h2', { text: 'Before now' }), el('ul', {}, ...[...held].reverse().map((h) => el('li', {}, `Season ${h.season}: ${h.title}. ${plural(h.crowd, 'head')}, ${h.champion.name} won. `, stars(h.stars)))))] : [];
@@ -101,7 +101,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       send.block(whyNotHold(g, plan));
     }
     node.replaceChildren(screen({
-      title: 'Host a tourney', back, status: [crowns(house.crowns), el('span', { text: `For week ${day}` })],
+      title: 'Host a tourney', status: [crowns(house.crowns), el('span', { text: `For week ${day}` })],
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side ht-plan' }, view, figures, el('p', { class: 'kn-soft', text: `${FAME[hosting.fame]}. ${tour ? 'All seven houses come, and it counts for points like any other stage.' : 'One of your knights can enter, and what they win stays in the house.'}` })), choices), ...past(game)],
       right: [send.node],
     }));
@@ -111,7 +111,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   // ── Not now ──────────────────────────────────────────────────────────────
   function shut(why: string): void {
     const game = desk.game();
-    node.replaceChildren(screen({ title: 'Host a tourney', back, body: [el('div', { class: 'ht' }, picture(game, 0, 'none'), el('div', { class: 'ht-count' }, el('h2', { text: 'Not just now' }), el('p', { text: why }), el('p', { class: 'kn-soft', text: `Once a season the tour comes to you. You put up the prize, everybody comes, and they pay to get in.` }))), ...past(game)] }));
+    node.replaceChildren(screen({ title: 'Host a tourney', body: [el('div', { class: 'ht' }, picture(game, 0, 'none'), el('div', { class: 'ht-count' }, el('h2', { text: 'Not just now' }), el('p', { text: why }), el('p', { class: 'kn-soft', text: `Once a season the tour comes to you. You put up the prize, everybody comes, and they pay to get in.` }))), ...past(game)] }));
   }
 
   // ── Paid for, and waiting ────────────────────────────────────────────────
@@ -122,7 +122,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!riding && !offer.stage) enter.block(running ? 'Finish the one you are in first' : canEnter(game, offer) ? null : 'Nobody can enter just now');
     const without = button('Hold it without one', () => { const done = holdTourney(desk.game()); if (!done) return; desk.set(done.game); desk.saveNow(); show(); });
     node.replaceChildren(screen({
-      title: textOf(offer).title, back, status: [el('span', { text: today ? 'Today' : `Week ${booked.week}` })],
+      title: textOf(offer).title, status: [el('span', { text: today ? 'Today' : `Week ${booked.week}` })],
       body: [el('div', { class: 'ht' }, picture(game, today ? f.crowd : 0, booked.extra), el('div', { class: 'ht-count' },
         el('h2', { text: today ? 'They are at the gate' : `Everything is ready for week ${booked.week}` }), el('p', { text: textOf(offer).pitch }),
         ...(offer.twist ? [el('p', { text: TWISTS[offer.twist].rule })] : []),
@@ -136,7 +136,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   function count(h: Held): void {
     const game = desk.game(), { champion: c } = h, extra = EXTRA_TEXT[h.extra], net = h.gateMoney + h.stall + h.won - h.damage - h.cost, [from, to] = h.fame;
     node.replaceChildren(screen({
-      title: h.title, back, status: [stars(h.stars)],
+      title: h.title, status: [stars(h.stars)],
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side' }, picture(game, h.crowd, h.mishap ? 'none' : h.extra),
         el('div', { class: 'kh-who' }, face(withReaction(c, 'victory'), c.house, 56), el('div', {}, el('h3', { text: `${c.name} won it` }), el('p', { class: 'kn-soft', text: c.mine ? 'One of yours. You looked very surprised.' : 'And told everyone on the way home how generous you are.' })))),
       el('div', { class: 'ht-count' }, el('h2', { text: VERDICTS[h.stars - 1]! }), h.mishap ? toned('bad', extra.badly) : el('p', { text: extra.well }), ...atTheFront(game),

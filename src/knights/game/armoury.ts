@@ -72,7 +72,7 @@ export const armoury: System<Game, 'armoury'> = {
   steps: [horseWeek, armouryStep],
   morning: (game) => ({ ...game, armoury: workDone(onlyFor(game.armoury, game.house.knights.map((k) => k.id)), turnOf(game.house)) }),
   screens: [{
-    id: 'armoury', label: 'Armoury', place: 'home', at: ['armoury', 'stables', 'smithy', 'fletcher'], when: armouryOpen, hello: 'armoury',
+    id: 'armoury', label: 'Armoury', at: ['armoury', 'stables', 'smithy', 'fletcher'], when: armouryOpen, hello: 'armoury',
     // Only until you have been to look at them.
     notice: (game) => (armouryOpen(game) && dealerAt(turnOf(game.house)) !== null && game.armoury.dealt?.visit !== dealerAt(turnOf(game.house)) ? 'Horses for sale' : null),
     load: () => import('../ui/screens/armoury'),

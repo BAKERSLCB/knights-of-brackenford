@@ -15,6 +15,6 @@ export const READY_CSS = `
 .kh-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--kn-size-gap); }
 .kh-options-head { display: flex; align-items: center; gap: 10px; } .kh-options-head h2 { flex: 1; min-width: 0; }
 .kh-expected ul { display: grid; gap: 10px; margin-top: 6px; } .kh-expected li { display: flex; gap: 8px; min-width: 0; } .kh-expected li > div { display: grid; gap: 2px; min-width: 0; line-height: 1.25; }
-@media (max-width: 700px) and (orientation: landscape) { .kh-getting-ready { grid-template-columns: minmax(0, 1fr) 180px; } .kh-wardrobe { grid-template-columns: minmax(0, 1fr); } .kh-mounted { display: none; } }
+@container kn-page (max-width: 700px) and (orientation: landscape) { .kh-getting-ready { grid-template-columns: minmax(0, 1fr) 180px; } .kh-wardrobe { grid-template-columns: minmax(0, 1fr); } .kh-mounted { display: none; } }
 @media (orientation: portrait) { .kh-getting-ready { grid-template-columns: minmax(0, 1fr); } .kh-wardrobe { grid-template-columns: minmax(0, 1fr); } }
 `;

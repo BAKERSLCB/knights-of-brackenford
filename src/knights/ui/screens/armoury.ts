@@ -30,8 +30,9 @@ export const ARMOURY_CSS = `
 .kn .ar-top { display: flex; align-items: center; gap: 12px; } .kn .ar-top > canvas { flex: none; width: 96px; height: 88px; border-radius: 8px; background: #6d4a35; } .kn .ar-top > div { display: grid; gap: 4px; min-width: 0; }
 .kn .ar-steps { display: flex; flex-wrap: wrap; gap: 4px; font-size: var(--kn-text-small); } .kn .ar-steps span { padding: 2px 7px; border: 1px solid var(--kn-line); border-radius: 6px; color: var(--kn-soft); } .kn .ar-steps .is-got { border-color: var(--kn-gold); color: var(--kn-gold); } .kn .ar-steps .is-now { background: var(--kn-gold); color: var(--kn-onGold); font-weight: 600; }
 .kn .ar-past { display: grid; gap: 4px; font-size: var(--kn-text-small); line-height: 1.3; }
-@media (max-width: 760px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 250px; } .kn .ar-top > canvas { width: 72px; height: 66px; } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (orientation: portrait) and (max-width: 700px) { .kn .ar { grid-template-columns: minmax(0, 1fr); } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kn .ar-card { top: auto; bottom: -10px; order: 2; max-height: 44dvh; box-shadow: 0 -8px 16px rgb(20 26 44 / .7); } .kn-screen:has(.ar) > .kn-thumbs { flex-direction: column; align-items: stretch; gap: 8px; } }
+@container kn-page (max-width: 760px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 250px; } .kn .ar-top > canvas { width: 72px; height: 66px; } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container kn-page (max-width: 560px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 200px; } .kn .ar-stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container kn-page (orientation: portrait) and (max-width: 700px) { .kn .ar { grid-template-columns: minmax(0, 1fr); } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kn .ar-card { top: auto; bottom: -10px; order: 2; max-height: 44dvh; box-shadow: 0 -8px 16px rgb(20 26 44 / .7); } .kn-screen:has(.ar) > .kn-thumbs { flex-direction: column; align-items: stretch; gap: 8px; } }
 `;
 const STYLE_ID = 'kn-armoury-styles', FRAME_MS = 160;
 
@@ -208,7 +209,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     if (p === 'dealer') { desk.keep(seeDealer(desk.game())); if (atDealer(desk.game())) desk.tell('dealer'); }
     draw(); for (const n of [shelves.closest('.kn-body'), card]) if (n) n.scrollTop = 0;
   }
-  const node = screen({ title: 'The armoury', back: { name: 'Back to the village', go: () => desk.home() }, status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node], right: [right] });
+  const node = screen({ title: 'The armoury', status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node], right: [right] });
   hintScroll(card); turnTo(page);
   const clock = isCalm() ? 0 : window.setInterval(paint, FRAME_MS);
   return { node, changed: draw, close: () => clearInterval(clock) };

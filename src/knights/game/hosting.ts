@@ -94,6 +94,6 @@ export const hosting: System<Game, 'hosting'> = {
   check: checkHosting,
   // After the competitions' own step, which finishes anything you walked out of. It has to happen this week or not at all.
   steps: [{ id: 'hosting', when: 'competitions', run: (game) => holdTourney(game)?.game ?? game }],
-  screens: [{ id: 'hosting', label: 'Host a tourney', place: 'inside', at: 'keep', when: (game) => isOpen(game, 'hosting'), hello: 'host',
+  screens: [{ id: 'hosting', label: 'Host a tourney', at: 'keep', when: (game) => isOpen(game, 'hosting'), hello: 'host',
     notice: (game) => (isOpen(game, 'hosting') && !hasSaid(game, 'host') && !whyNoTourney(game) ? 'Hold a tourney' : null), load: () => import('../ui/screens/hosting') }],
 };

@@ -209,7 +209,7 @@ This test is rough. It counts good gear as extra skill in every event, and doesn
 
 ## On screen
 
-- **The Armoury page** opens from the armoury, the stables or a button beside the village. Racks, stalls and a workbench show what you own.
+- **The Armoury page** opens from the armoury, the stables or the menu. Racks, stalls and a workbench show what you own.
 - **Each thing has a short history:** who used it, what it won, and what broke it.
 - **It shows on your knights.** Plate, shields, horses and saddles look the same in the village, at the entry desk and in the match.
 - **It opens in week 4 of a new house,** the week of the first Quarterday, with the old set, two horses and the smith’s shop. The horse dealer first comes in week 7.
@@ -295,7 +295,7 @@ From week 4 (`ARMOURY_TUNING.opens`), the entry desk's gold button is **Get read
 
 ### The Armoury page
 
-`src/knights/ui/screens/armoury.ts`, from week 4: a button beside the village, and one in the panels of the armoury, stables, smithy and fletcher.
+`src/knights/ui/screens/armoury.ts`, from week 4: a place in the menu, and a button in the panels of the armoury, stables, smithy and fletcher.
 Go to a thing with `desk.go('armoury', id)`, or to `lances`, `shop` or `dealer`.
 
 - **The rules** are `shop.ts` and `dealer.ts` in `src/knights/armoury/`: `buy`, `improve`, `mend`, `sell` and `workDone` take any armoury, so a rival's

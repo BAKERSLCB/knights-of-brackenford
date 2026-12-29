@@ -61,9 +61,8 @@ describe('letters in the house game', () => {
 });
 
 describe('the letters screen', () => {
-  it('has a button beside the village from the week the post opens, with a letter in it, and nobody else writes before that', () => {
+  it('can be opened from the menu from the week the post opens, with a letter in it, and nobody else writes before that', () => {
     const def = SCREENS.find((s) => s.id === 'letters')!;
-    expect([def.place, def.label]).toEqual(['home', 'Post']);
     for (let seed = 1; seed <= 20; seed++) {
       let g = start(seed);
       for (; turnOf(g.house) < OPENS.post; g = nextWeek(g)) { expect(def.when!(g)).toBe(false); expect(g.neighbours.post).toHaveLength(1); }
@@ -71,7 +70,7 @@ describe('the letters screen', () => {
     }
   });
 
-  it('gives its button a dot while anything wants an answer, and none when nothing does', () => {
+  it('gets a dot while anything wants an answer, and none when nothing does', () => {
     const g = start(), empty: Game = { ...g, neighbours: { ...g.neighbours, post: [] } }, def = SCREENS.find((s) => s.id === 'letters')!;
     expect([postWaiting(g), def.waiting!(g)]).toEqual([true, true]);
     expect(postWaiting(empty)).toBe(postRows(empty).some((r) => r.waiting));

@@ -38,6 +38,7 @@ export { houseOfRider, joinRivals, rivalsOf } from './houses';
 export { gotSince } from './rivalGear';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
+export { groupOf, MENU, menuNow, type GroupId, type MenuPlace } from './menu';
 export { isOpen, OPENS, type Opening } from './opening';
 export { hasSaid, hear, LINES, type LineId, type StewardState } from './steward';
 export { atSupper, type SupperState } from './supper';

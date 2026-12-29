@@ -83,7 +83,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   }
 
   const body = el('div', { class: 'kn-lt' }, list, page);
-  const node = screen({ title: 'Post', back: { name: 'Back to the village', go: () => desk.home() }, status: [status], body: [style, body] });
+  const node = screen({ title: 'Post', status: [status], body: [style, body] });
   hintScroll(list); hintScroll(page);
   draw();
   // Someone above the neighbours is waiting: stay at the top, so their row is seen.

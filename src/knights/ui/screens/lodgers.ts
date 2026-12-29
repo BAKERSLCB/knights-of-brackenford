@@ -54,7 +54,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   draw();
   const clock = isCalm() ? 0 : window.setInterval(paint, FRAME_MS);
   return {
-    node: screen({ title: 'Strange lodgers', back: { name: 'Back to the village', go: () => desk.home() }, status: [count], body: [list] }),
+    node: screen({ title: 'Strange lodgers', status: [count], body: [list] }),
     changed: draw, close: () => clearInterval(clock),
   };
 }

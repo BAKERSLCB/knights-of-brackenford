@@ -30,6 +30,6 @@ export const keep: System<Game, 'keep'> = {
   check: checkKeep,
   steps: keepSteps<Game>(rodeThisWeek),
   morning: invited,
-  screens: [{ id: 'keep', label: 'Rooms', place: 'inside', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
+  screens: [{ id: 'keep', label: 'Rooms', at: 'keep', when: (game) => isOpen(game, 'rooms'), hello: 'rooms',
     notice: (game) => (isOpen(game, 'rooms') && !hasSaid(game, 'rooms') ? 'Four empty rooms' : null), load: () => import('../ui/screens/keep') }],
 };

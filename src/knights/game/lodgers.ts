@@ -113,7 +113,7 @@ export const lodgers: System<Game, 'lodgers'> = {
   check: (v) => (isRecord(v) ? firstProblem([isList(v.here, 'since') && isList(v.gate, 'until'), 'somebody strange has got in'], [isRecord(v.gone) && Object.entries(v.gone).every(([id, t]) => isLodgerId(id) && Number.isInteger(t)), 'nobody knows who has gone']) : 'not an object'),
   steps: [{ id: 'lodgers', when: 'village', run: (game, { dice }) => busyWeek(game, dice) }, { id: 'lodgers-gate', when: 'season', run: (game, { dice }) => weekOver(game, dice) }],
   screens: [{
-    id: 'lodgers', label: 'Lodgers', place: 'inside', at: 'keep', when: ({ lodgers: l }) => l.here.length + l.gate.length > 0,
+    id: 'lodgers', label: 'Lodgers', at: 'keep', when: ({ lodgers: l }) => l.here.length + l.gate.length > 0,
     notice: ({ lodgers: { gate: [who] } }) => (who ? `At the gate: ${LODGER_TEXT[who.id].short}` : null),
     load: () => import('../ui/screens/lodgers'),
   }],

@@ -20,7 +20,7 @@ export const KEEP_CSS = `
 .kn .kp-room { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 6px 12px 6px 6px; text-align: left; }
 .kn .kp-room .kn-label { justify-content: flex-start; font: 400 var(--kn-text-name)/1.05 var(--kn-pixel); } .kn .kp-words { display: grid; gap: 3px; justify-items: start; font-weight: 500; font-size: var(--kn-text-body); line-height: 1.35; }
 .kn .kp-room[aria-pressed="true"] small { color: inherit; }
-@media (max-width: 640px) { .kn .kp { grid-template-columns: minmax(0, 1fr); } .kn .kp-doors { position: static; } .kn .kp-room { grid-template-columns: 80px minmax(0, 1fr) auto; } }
+@container kn-page (max-width: 640px) { .kn .kp { grid-template-columns: minmax(0, 1fr); } .kn .kp-doors { position: static; } .kn .kp-room { grid-template-columns: 80px minmax(0, 1fr) auto; } }
 `;
 const STYLE_ID = 'kn-keep-styles';
 
@@ -77,6 +77,6 @@ export function open(desk: Desk<Game>): OpenScreen {
     }
   }
   draw();
-  const node = screen({ title: 'Rooms in the keep', back: { name: 'Back to the village', go: () => desk.home() }, status: [purse], body: [el('div', { class: 'kp' }, doors, rows)], right: [act] });
+  const node = screen({ title: 'Rooms in the keep', status: [purse], body: [el('div', { class: 'kp' }, doors, rows)], right: [act] });
   return { node, changed: draw };
 }

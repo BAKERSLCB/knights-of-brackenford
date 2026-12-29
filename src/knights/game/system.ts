@@ -38,18 +38,17 @@ export interface OpenScreen {
 
 export interface ScreenDef<G> {
   id: string;
+  /** Its name in the menu, and on the building it is in. Where it goes in the menu is menu.ts. */
   label: string;
-  /** `home` gets a button beside the village. `inside` is reached from another screen. */
-  place: 'home' | 'inside';
   /** A building whose panel in the village has a button to it, or a few of them. */
   at?: BuildingId | readonly BuildingId[];
-  /** Leave its button out until this is true. */
+  /** Whether there is anything to open yet. Until there is, the menu says why not and a building leaves its button out. */
   when?(game: G): boolean;
-  /** The steward's line the first time it is opened. Until then its button beside the village has a dot. */
+  /** The steward's line the first time it is opened. Until then its place in the menu has a dot. */
   hello?: LineId;
   /** Something waiting for the player there, in a few words: a button in the village's notice, or null for nothing. */
   notice?(game: G): string | null;
-  /** Something here wants an answer: its button beside the village gets a dot. */
+  /** Something here wants an answer: its place in the menu gets a dot. Leave it out and a `notice` does that. */
   waiting?(game: G): boolean;
   /** For an `inside` screen that is a letter of sorts: a row at the top of the Post page, which opens it. Null while there is nothing. */
   post?(game: G): { from: string; note: string; waiting: boolean } | null;

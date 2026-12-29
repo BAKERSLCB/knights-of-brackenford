@@ -191,7 +191,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (numbersOf(c.offer).shape === 'contest') { play(c); return; }
     const next = nextJoust(c)!, them = rider(c, next.right), tent = tentIn(desk.game()) !== null, talk = talkCard(desk.game());
     node.replaceChildren(screen({
-      title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: next.label })],
+      title, status: [el('span', { text: next.label })],
       body: [...hatNews(), ...ahead(c), ...(talk ? [talk] : []), board(c)],
       left: [button('Let them ride without me', () => { const old = desk.game(); desk.set(leaveThemToIt(old)); hats.push(...hatStory(old, desk.game())); show(); }).node],
       right: [button(tent ? 'To the tent' : 'Ride', getReady, { kind: 'main', note: `${tent ? 'before' : 'against'} ${them.name}` }).node],
@@ -201,7 +201,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   /** Before one of your house's fights: who is left, and who is next. */
   function between(c: Competition, tie: NextTie): void {
     node.replaceChildren(screen({
-      title: textOf(c.offer).title, back: { name: 'Back to the village', go: () => desk.home() }, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
+      title: textOf(c.offer).title, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
       right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${HOUSES[tie.right].name}` }).node],
     }));

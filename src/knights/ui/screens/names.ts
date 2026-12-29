@@ -44,7 +44,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     list.replaceChildren(...(offers.length ? offers.map(slip) : [el('p', { class: 'kn-soft', text: 'Nobody is calling anybody anything new. Give it a week.' })]));
   }
 
-  const node = screen({ title: 'What they\'re being called', back: { name: 'Back to the village', go: () => desk.home() }, status: [status], body: [list] });
+  const node = screen({ title: 'What they\'re being called', status: [status], body: [list] });
   draw();
   return { node, changed: draw };
 }

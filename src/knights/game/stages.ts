@@ -15,6 +15,9 @@ import type { Game } from './systems';
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
 
+/** Whether there is anything left to do about this week's stage. A week at home can look after itself. */
+const toDo = (game: Game): boolean => stageNow(game) !== null && (!game.stages.trip || onTheRoad(game) || game.competitions.running !== null || nextUp(game) !== null);
+
 /** What a stage is called. */
 export const placeName = (game: Pick<Game, 'house'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(HOUSES[host].name));
 
@@ -120,8 +123,8 @@ export const stages: System<Game, 'stages'> = {
     // After the competitions' own step, which finishes anything you walked out of.
     { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); return holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : game); } },
   ],
-  screens: [{ id: 'stage', label: 'The tour', place: 'inside', load: () => import('../ui/screens/stage'),
+  screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
     notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
-  { id: 'road', label: 'The road', place: 'inside', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
+  { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
   morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
 };

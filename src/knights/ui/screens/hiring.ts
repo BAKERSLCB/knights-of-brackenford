@@ -95,7 +95,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   draw();
   // On the very first visit he has something else to say.
   if (isOpen(desk.game(), 'oaths') && hasSaid(desk.game(), 'hiring')) desk.tell('oaths');
-  const node = screen({ title: 'Knights for hire', back: { name: 'Back to the village', go: () => desk.home() }, status: [purse, beds], body: [el('div', { class: 'kh-split is-list kh-hiring' }, rows, card)], left: [button('Your knights', () => desk.go('knights')).node], right: [right] });
+  const node = screen({ title: 'Knights for hire', status: [purse, beds], body: [el('div', { class: 'kh-split is-list kh-hiring' }, rows, card)], left: [button('Your knights', () => desk.go('knights')).node], right: [right] });
   const motion = typeof matchMedia === 'function' ? matchMedia(CALM_QUERY) : null;
   motion?.addEventListener?.('change', draw);
   const unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);

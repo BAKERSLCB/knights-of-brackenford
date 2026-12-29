@@ -180,7 +180,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     );
   }
   draw();
-  const node = screen({ title: 'Your knights', back: { name: 'Back to the village', go: () => desk.home() }, status: [purse], body: [el('div', { class: 'kh-split is-list' }, rows, card)],
+  const node = screen({ title: 'Your knights', status: [purse], body: [el('div', { class: 'kh-split is-list' }, rows, card)],
     right: isOpen(desk.game(), 'hiring') ? [button('Hire a knight', () => desk.go('hiring')).node] : [] });
   if (desk.game().house.knights.some((k) => retiring(desk.game(), k.id))) desk.tell('retiring');
   return { node, changed: draw };

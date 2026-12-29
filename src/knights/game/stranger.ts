@@ -63,6 +63,6 @@ export const stranger: System<Game, 'stranger'> = {
     [Array.isArray(v.unmasked) && v.unmasked.every((u) => isRecord(u) && typeof u.who === 'string' && typeof u.title === 'string'), 'a solved case is missing'],
   ) : 'not an object'),
   // Opened from the Stranger's own competition, so it takes no button in the village.
-  screens: [{ id: 'stranger', label: 'The case so far', place: 'inside', load: () => import('../ui/screens/stranger') }],
+  screens: [{ id: 'stranger', label: 'The case so far', load: () => import('../ui/screens/stranger') }],
   morning: (game) => ({ ...game, stranger: whoLeft(game.stranger, roll(game.house)) }),
 };

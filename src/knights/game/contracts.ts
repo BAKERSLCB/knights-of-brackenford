@@ -178,7 +178,7 @@ export const contracts: System<Game, 'contracts'> = {
   check: (v) => (isRecord(v) ? firstProblem([Array.isArray(v.free) && v.free.every(isFree), 'somebody looking for a house makes no sense']) : 'not an object'),
   steps: [step],
   screens: [{
-    id: 'contract', label: 'New contract', place: 'inside', hello: 'contract',
+    id: 'contract', label: 'New contract', hello: 'contract',
     notice: (game) => { const [first, ...more] = contractsEnding(game); return first ? (more.length ? `${more.length + 1} contracts are ending` : `${first.name}\u2019s contract is ending`) : null; },
     load: () => import('../ui/screens/contract'),
   }],

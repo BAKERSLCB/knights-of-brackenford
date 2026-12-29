@@ -106,5 +106,5 @@ export const quests: System<Game, 'quests'> = {
     // Some of what they meet out there follows them home.
     { id: 'quests-followed', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success).reduce((now, n) => turnUp(now, n.questId), game) },
   ],
-  screens: [{ id: 'quests', label: 'Quests', place: 'home', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
+  screens: [{ id: 'quests', label: 'Quests', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
 };
