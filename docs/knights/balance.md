@@ -699,6 +699,8 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 
 - **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
 - **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- **With [what a race leaves behind](chariots.md#what-it-leaves-behind)** (hurts, grudges and quarrels), the same 48 houses won 15% of titles and 16% of first places in season
+  ten, came 4.4 on average, and owed wages in 2.5% of weeks. That is a little worse each time, and all of it within luck.
 - **Where the points go.** 32 careful houses, seasons three to eight, 373 race days:
 
   | | Careful house | A rival | Rivals who won |
