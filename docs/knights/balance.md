@@ -509,6 +509,28 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
+## After raids and uprisings
+
+[Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
+
+| | Before | After |
+|---|---|---|
+| Season titles in season ten | 27% | 29% |
+| First places in season ten | 21% | 22% |
+| Rooms built | 2.1 | 2.1 |
+| Weeks owing wages | 1.7% | 2.2% |
+
+These differences are within luck, so nothing else was changed. What each kind of player meets in ten seasons, over 8 houses each:
+
+| Plays | Raids | Seen off | Lost | Hidden from | Uprisings |
+|---|---|---|---|---|---|
+| Sensibly | 6.9 | 5.6 | 1.1 | 0.1 | 0 |
+| Heavy dues, but kind at court | 6.9 | 4.1 | 1.1 | 1.6 | 0 |
+| Ignores their families | 6.9 | 3.6 | 3.3 | 0 | 0.4 |
+| Heavy dues, ignores them and lets them go hungry | 6.9 | 4.4 | 2.5 | 0 | 4.6 |
+
+**No uprising or raid came without its warning** in any of them.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
