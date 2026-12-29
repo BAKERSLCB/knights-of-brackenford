@@ -71,6 +71,8 @@ export interface JoustScreenOptions {
   view?: ViewId;
   /** Print what the rival gives away, as well as showing it. Off unless told otherwise; tellsInWords() has the rule. A screen reader always gets the words. */
   words?: boolean;
+  /** Who was sent to spy, if anybody. The first tell is then certain, so they say the rival's call outright, whatever `words` is. */
+  scout?: string | null;
   /** Follow the picture in the development lab. */
   inspect?(film: FilmControls): void;
   /** Extra buttons either end of the scoreboard. */
@@ -93,6 +95,8 @@ export interface JoustScreen {
 }
 
 const CALLED: Readonly<Record<Call, string>> = { high: 'aims high', brace: 'sets the shield', spur: 'spurs on' };
+const WILL: Readonly<Record<Call, string>> = { high: 'will aim high', brace: 'will set the shield', spur: 'will spur on' };
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const TRUMPS: Readonly<Record<Call, string>> = { high: 'beats a set shield', brace: 'beats a spur', spur: 'beats a high aim' };
 const LIKES: Readonly<Record<Call, string>> = { high: 'Likes to aim high', brace: 'Likes to set the shield', spur: 'Likes to spur on' };
 const READS: Readonly<Record<Habits['face'], string>> = { open: 'Easy to read', fair: 'Bluffs now and then', poker: 'Bluffs a lot' };
@@ -118,7 +122,7 @@ const rideable = (m: JoustMatch): JoustMatch => { if (m.verdict) throw new Error
 export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let match = rideable(o.joust), before = match, { figures, occasion = '', field } = o, speed: Speed = o.speed ?? 1;
-  let phase: Phase = 'call', wordy = o.words ?? false, replaying = false, paused = false, wantsSize = true, last = performance.now(), raf = 0, closed = false, said = '';
+  let phase: Phase = 'call', wordy = o.words ?? false, scout = o.scout ?? null, replaying = false, paused = false, wantsSize = true, last = performance.now(), raf = 0, closed = false, said = '';
   /** What anybody's gear did in the pass being shown. */
   let geared: readonly GearPop[] = [];
   /** The signature move going with the next call, if any. */
@@ -227,11 +231,15 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   /** Did the rival's tell for the pass just called point the wrong way? */
   const bluffed = (): boolean => tellOf(before, 'right')?.suggests !== match.passes[match.passes.length - 1]!.calls.right;
 
+  /** What the spy found out. It only holds for the first pass. */
+  const tipOff = (): string | null => (scout && !match.passes.length ? `${capital(scout)} says ${name('right')} ${WILL[tellOf(match, 'right')!.suggests]}.` : null);
   /** What the caller says. `full` puts the tell in words. */
   function line(full: boolean): string {
     const pass = match.passes[match.passes.length - 1];
     if (phase === 'call' || !pass || !scene.film) {
       if (match.passes.length === 0 && !still && scene.time < INTRO) return `${name('left')} of ${HOUSES[match.riders.left.house as HouseId].name} against ${name('right')}.`;
+      const tip = tipOff();
+      if (tip) return tip;
       return full ? tellOf(match, 'right')!.line : `Watch ${name('right')}: the lance, the seat, the horse.`;
     }
     if (phase === 'after') return match.verdict?.text ?? pass.headline;
@@ -286,8 +294,9 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
       b.setAttribute('aria-label', why ? `${called}. Not now: ${why}.` : `${called}. It ${TRUMPS[c]}. ${gain}. ${risk}.`);
     });
     prompt.textContent = `Your call, ${name('left')}`;
+    const sure = scout && !match.passes.length ? `${capital(scout)} is sure of it. After this pass, watch for yourself.` : null;
     // How far to trust them is there to be seen, so it is only printed for someone who wants words.
-    read.replaceChildren(el('span', { text: `${name('right')}: ${(wordy ? knownFor(match.riders.right) : likes(match.riders.right)).replace(/^L/, 'l')}`, attrs: { 'aria-hidden': 'true' } }), el('span', { class: 'jl-spoken', text: `${name('right')}: ${knownFor(match.riders.right)}` }));
+    read.replaceChildren(el('span', { text: sure ?? `${name('right')}: ${(wordy ? knownFor(match.riders.right) : likes(match.riders.right)).replace(/^L/, 'l')}`, attrs: { 'aria-hidden': 'true' } }), el('span', { class: 'jl-spoken', text: `${sure ? `${sure} ` : ''}${name('right')}: ${knownFor(match.riders.right)}` }));
     if (phase === 'after') {
       const pass = match.passes[match.passes.length - 1]!, side = verdict?.winner ?? pass.edge;
       why.replaceChildren(...pass.reasons.map((r, i) => el('li', { text: i ? r.text : `${r.text} ${lesson(before, 'right', bluffed())}`, attrs: { 'data-for': r.favours ?? 'none' } })), ...(verdict ? gearSummary(match) : []).map((g) => el('li', { class: g.good ? 'is-good' : 'is-bad', text: g.text, attrs: { 'data-for': g.side } })));
@@ -349,7 +358,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     load(joust, looks, now = occasion, at = field) {
       if (scene.cutting) return false;
       rideable(joust);
-      scene.cut(() => { match = before = joust; figures = looks; occasion = now; field = at; dress(); wait(); });
+      scene.cut(() => { match = before = joust; scout = null; figures = looks; occasion = now; field = at; dress(); wait(); });
       return true;
     },
     look(view) {
