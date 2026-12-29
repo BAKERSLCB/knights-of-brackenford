@@ -1,7 +1,7 @@
 // src/knights/game/chariots.ts — your chariot in the house game: what it's made of today, what stands in the way, sending it off, and what
 // comes back. The rules are in src/knights/armoury/crew.ts, and the race itself is src/knights/chariots/.
-import { afterRace, buildOf, crewFor, fitsIn, harness, pullNotes, thingIn, whyNotCrew, type Bill, type Crew, type HorseNews, type HorseNote, type Wearing } from '../armoury';
-import type { Build, Cart, Orders } from '../chariots/types';
+import { afterRace, buildOf, crewFor, fitsIn, harness, pullNotes, thingIn, whyNotCrew, type Bill, type Crew, type Ended, type HorseNews, type HorseNote, type Wearing } from '../armoury';
+import type { Build, Orders } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
 import { COMPETITION_NUMBERS, textOf, type CompetitionId, type Offer } from '../tourney';
 import { playable } from './competitions';
@@ -47,7 +47,7 @@ export function sentRacing(game: Game, offer: Offer, crew: Crew, aboard: Aboard,
 }
 
 /** The day is over: break what broke and see to the horses. `last` is yours as it ended the last race it was in. Call it once, as the event is put away. */
-export function settleChariot(game: Game, offer: Offer, last: Cart, won: boolean): { game: Game; bill: Bill; horses: readonly HorseNews[] } {
+export function settleChariot(game: Game, offer: Offer, last: Ended, won: boolean): { game: Game; bill: Bill; horses: readonly HorseNews[] } {
   const { armoury, bill, news } = afterRace(game.armoury, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title, won });
   return { bill, horses: news, game: tellHorses({ ...game, armoury }, news, offer.id) };
 }

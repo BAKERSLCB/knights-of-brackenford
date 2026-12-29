@@ -3,7 +3,7 @@
 //
 // The dice for a wreck come from the event's own seed and which side of the pole a horse was on, never from the horse, so closing the game
 // changes nothing.
-import type { Build, Cart, Harnessed, Orders, WeaponKind } from '../chariots/types';
+import type { Build, Harnessed, Orders, WeaponKind } from '../chariots/types';
 import type { Day } from '../house/time';
 import { branch } from '../people/roll';
 import { tireBy, tiringOf } from '../tourney/legs';
@@ -85,12 +85,14 @@ export function pullNotes(t: Thing | undefined, d: Day): string[] {
 /** The chance that this horse dies if its cart is wrecked. */
 export const wreckKills = (t: HorseThing, d: Day): number => HORSE_TUNING.wreck * (isWorn(t) ? HORSE_TUNING.dies.tired / HORSE_TUNING.dies.rested : 1) * (inLastSeason(t.horse, d) ? HORSE_TUNING.lastSeason : 1);
 
+/** A chariot as it ended a race: who was on it, what it was made of, and what was left. A race's own `Cart` is one. */
+export interface Ended { who: { id: string; driver: { id: string; name: string }; behind: { name: string }; build: Build }; hull: number; full: number; alone: boolean; /** When it was wrecked, or null. */ out: number | null }
 export interface Raced { armoury: Armoury; bill: Bill; news: readonly HorseNews[] }
 /**
  * The race is over: what it broke, what became of the horses, and the bill, worked out once. `last` is the chariot as it ended the last race
  * it was in, heat or final: anything patched up on the day has been seen to. `seed` is the event's.
  */
-export function afterRace(start: Armoury, last: Cart, { seed, at, won, turn, short }: Day & { seed: number; at: string; won: boolean }): Raced {
+export function afterRace(start: Armoury, last: Ended, { seed, at, won, turn, short }: Day & { seed: number; at: string; won: boolean }): Raced {
   const { build, driver, behind } = last.who, wrecked = last.out !== null, lost = 1 - last.hull / last.full, bill: Cost[] = [], news: HorseNews[] = [];
   let a = start;
   const home = (id: string | undefined, what: Cost['what'], broke: Damage | null, mend: number): void => {

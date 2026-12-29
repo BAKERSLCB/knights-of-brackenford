@@ -1,8 +1,8 @@
 // src/knights/houses/track.ts — a rival house's chariot: what it likes, what it buys, and what it turns up with. The same carts at the
 // same prices, broken and mended by the same rules as yours (src/knights/armoury/crew.ts), out of the house's own purse.
-import { afterRace, CREW_WEAPONS, horseLegs, OLD_SET, ready, type Armoury, type HorseNews, type Thing, type ThingSlot } from '../armoury';
+import { afterRace, CREW_WEAPONS, horseLegs, OLD_SET, ready, type Armoury, type Ended, type HorseNews, type Thing, type ThingSlot } from '../armoury';
 import { turnout, USUAL } from '../chariots/houses';
-import type { Build, Cart, Harnessed, Step, WeaponKind } from '../chariots/types';
+import type { Build, Harnessed, Step, WeaponKind } from '../chariots/types';
 import { seasonAt, type Day } from '../house/time';
 import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
@@ -50,7 +50,7 @@ export function chariotNow({ armoury, track }: Pick<HouseGear, 'armoury' | 'trac
 }
 
 /** A race is over: what it broke of theirs. `yours` is your chariot as they saw it, if you were there. */
-export function trackAfter(gear: HouseGear, last: Cart, on: Day & { seed: number; at: string }, yours?: Build): { gear: HouseGear; news: readonly HorseNews[] } {
+export function trackAfter(gear: HouseGear, last: Ended, on: Day & { seed: number; at: string }, yours?: Build): { gear: HouseGear; news: readonly HorseNews[] } {
   const out = new Set(last.who.build.horses.map((h) => h.id).concat(last.who.build.cart.id, last.who.build.part?.id, last.who.build.weapon?.id));
   const { armoury: { field: _, ...rest }, news } = afterRace(gear.armoury, last, { ...on, won: false });
   return { news, gear: { ...gear, ...(yours ? { track: seenAs(yours) } : {}), armoury: { ...rest, things: rest.things.map((t) => (out.has(t.id) ? { ...t, used: on.turn, outings: [] } : t)) } } };

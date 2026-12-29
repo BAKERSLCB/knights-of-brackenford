@@ -1,8 +1,8 @@
 // src/knights/game/rivalGear.ts — the seven rival houses' things in the house game: what they ride in this week, what an event does to
 // it, and what has changed since you last looked. The rules are in src/knights/houses/gear.ts, and their week in game/houses.ts.
 import type { HouseId } from '../../art/knights';
-import { EMPTY, type Armoury, type HorseNews } from '../armoury';
-import type { Build, Cart } from '../chariots/types';
+import { EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
+import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
 import { chariotNow, gearAfter, kitsNow, trackAfter, watched, type Books, type Got } from '../houses';
 import { numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
@@ -33,7 +33,7 @@ export function afterThem(game: Game, c: Competition): Game {
 /** What this house turns up in for a race: `crew` is whoever it is sending, by id. */
 export const rivalChariot = (game: Pick<Game, 'house' | 'houses'>, h: RivalHouse, crew: readonly string[], offer: Offer): Build => chariotNow(game.houses.books[h.house]!.gear, h, crew, { ...dayOf(game.house), seed: game.house.seed, event: offer.seed });
 /** The day is over for this house's chariot. `last` is it as it ended the last race it was in, and `yours` is what you brought, if you did. */
-export function rivalRaced(game: Game, house: HouseId, last: Cart, offer: Offer, yours?: Build): Game {
+export function rivalRaced(game: Game, house: HouseId, last: Ended, offer: Offer, yours?: Build): Game {
   const b = game.houses.books[house]!, { gear } = trackAfter(b.gear, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title }, yours);
   return { ...game, houses: { ...game.houses, books: { ...game.houses.books, [house]: { ...b, gear } } } };
 }
