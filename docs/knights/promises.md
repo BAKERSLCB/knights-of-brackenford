@@ -40,7 +40,7 @@ Something you say now and pay for later. Every number is a first guess.
 
 | What would break it | Where it says so |
 |---|---|
-| Finishing the week | A line in the village's notice, a dot on Knights, their page, and Next week asks for a second tap |
+| Finishing the week | A line in the village's notice, a dot on Knights, their page, and the card that Next week brings up ([What is still undone](house-game.md#what-is-still-undone)) |
 | Entering the Grand Tourney without them, or something else that week | The entry page |
 | A quest that would still be going | The quest board, before you send them |
 | Hiring somebody better | The hiring page |

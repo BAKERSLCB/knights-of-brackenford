@@ -4,7 +4,7 @@ import { building, GROUP_NAMES, GROUPS, HOUSES, PLOTS, STAT_IDS, STAT_NAMES, TOW
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { aboutToBreak, asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, hasSaid, homeOf, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
+import { asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, hasSaid, homeOf, isOpen, moodOf, onThisWeek, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
 import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
 import { textOf } from '../../tourney';
@@ -19,9 +19,9 @@ import { homecomings } from '../homecoming';
 import { moodOfThem, type Asked } from '../moods';
 import { button, iconButton, picker, thumbs, toned } from '../parts';
 import { lodgersAbout } from '../haunts';
-import { list } from '../words';
 import { townPicture } from '../town';
 import { isCalm } from '../motion';
+import { undoneCard } from '../undone';
 import { familyLook } from '../villagers';
 
 const PACES = [{ id: '0', label: 'Pause' }, { id: '1', label: '1×' }, { id: '3', label: '3×' }] as const;
@@ -45,7 +45,7 @@ type Open = { kind: 'build' } | { kind: 'building'; uid: number } | { kind: 'kni
 
 export function openVillage(desk: Desk<Game>): VillageScreen {
   const start = desk.game(), town = townPicture(villageOf(start), start.house.colours, (id) => { const k = knightIn(desk.game().house, id); return k && asSeen(desk.game(), k); }, 'The village. Drag to look around, tap a building, a knight, a family or a plot of land.'), { stage } = town, daily = new Daily();
-  let pace = isCalm() ? 0 : 1, ms = 0, spare = 0, real = 0, warned = '', panel: Open = null, sureUntil = 0, drawn = '', asked: Asked = 'nothing', openTiles: { id: BuildingId; moving?: number; tiles: Cell[] } | null = null;
+  let pace = isCalm() ? 0 : 1, ms = 0, spare = 0, real = 0, panel: Open = null, sureUntil = 0, drawn = '', asked: Asked = 'nothing', openTiles: { id: BuildingId; moving?: number; tiles: Cell[] } | null = null;
 
   // ── The corners ──────────────────────────────────────────────────────────
   const purse = el('span'), week = el('span'), sun = el('i'), speeds = picker('Speed', PACES, (p) => { pace = Number(p); speeds.show(p); });
@@ -53,10 +53,9 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   const homes = SCREENS.filter((s) => s.place === 'home').map((def) => ({ def, node: button(def.label, () => desk.go(def.id)).node }));
   const build = button('Build', () => (firstBuild() ? begin('sparringRing', suggestSpot(villageOf(desk.game()), 'sparringRing', RING, openSpots(villageOf(desk.game()), 'sparringRing')) ?? RING) : show(panel?.kind === 'build' ? null : { kind: 'build' })));
   const next = button('Next week', () => {
-    // Nobody breaks a promise without being told first, and then it is up to them.
-    const due = aboutToBreak(desk.game()).map((k) => k.name), key = `${turnOf(desk.game().house)}/${due.join()}`;
-    if (due.length && warned !== key) { warned = key; desk.say(`That breaks your word to ${list(due)}. Tap again if you mean it.`); return; }
-    desk.nextWeek();
+    // Nobody loses a thing without being told first, and then it is up to them.
+    const left = undone(desk.game());
+    if (left.length) { show(null); asking.ask(left); } else desk.nextWeek();
   }, { kind: 'main' });
   const notice = el('aside', { class: 'kn-card kn-paper kh-board-notice', attrs: { 'aria-label': 'On this week' } });
   hintScroll(notice);
@@ -215,7 +214,8 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   stage.guests = (at) => [...lodgers(at), ...daily.guests(at)];
 
   // ── Keeping up ───────────────────────────────────────────────────────────
-  const node = el('section', { class: 'kh-village', attrs: { 'aria-label': 'The village' } }, town.node, ...corners, home.node, side, placing);
+  const asking = undoneCard([town.node, ...corners, home.node, side, placing], desk.go, () => desk.nextWeek());
+  const node = el('section', { class: 'kh-village', attrs: { 'aria-label': 'The village' } }, town.node, ...corners, home.node, side, placing, asking.node);
   side.hidden = true; placing.hidden = true;
   let noticed = '', covered = false, cheered = turnOf(start.house), shownLand: unknown = null;
   /** On the first day things turn up one at a time: Build, then the notice, then Next week. */
@@ -276,5 +276,5 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
+  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); if (on) { asking.close(); cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
 }

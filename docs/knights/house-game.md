@@ -87,6 +87,30 @@ it is in the football game's first load.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
 
+## What is still undone
+
+Next week ends the week at once if nothing is lost by it. Otherwise a card lists what would be, and what happens to each. A row
+goes to the screen that sees to it, **Not yet** (or Back) goes back to the village, and **End the week anyway** does.
+
+The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
+
+| What | When it is on the list |
+|---|---|
+| A competition | You are halfway through one, or could still enter one |
+| A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |
+| Promises and oaths | They break as the week ends |
+| The morning court | It is somebody's last week to wait |
+| Contracts | It is the last week of the season, and somebody who would talk has nothing signed |
+| Letters | Your liege wants an answer, a neighbour is about to give up, or somebody on a quest has asked what to do |
+| Grain | There isn't enough for this week of winter, and you could buy it |
+| Your invitations | Your own stage is next week, they haven't gone out, and you could afford the smallest purse |
+| The gate | A lodger is about to give up |
+
+- **Only what can't wait.** Somebody at court with another week to wait stays on the village's notice and is not on the card. Nor
+  is anything you are free to ignore, such as the quest board, the horse dealer, building or hard training.
+- **Only what you can still do something about.** A stage with nobody fit to go is not on it.
+- A new system that takes something away as the week ends adds a row there.
+
 ## One new thing a week
 
 The weeks are first guesses. They live in `OPENS` in `src/knights/game/opening.ts`, except the last two, which are in the

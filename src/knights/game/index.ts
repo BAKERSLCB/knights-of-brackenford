@@ -43,6 +43,7 @@ export { atSupper, type SupperState } from './supper';
 export type { Desk, OpenScreen, ScreenDef, System } from './system';
 export { postRows, postWaiting, type PostRow } from './post';
 export { openAt, rivalBook, type HousePage, type RiderPage } from './rivalBook';
+export { undone, type Undone } from './undone';
 export { SCREENS, SYSTEMS, type Game } from './systems';
 export { answerAtCourt, atCourt, cantSay, personAt, priceOf, rememberedBy, sceneAt, waitingAtCourt, type CourtState, type Person, type Visit } from './court';
 export { MATTERS, type Answer, type Matter } from './matters';

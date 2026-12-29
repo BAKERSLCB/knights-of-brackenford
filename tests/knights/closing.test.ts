@@ -1,6 +1,6 @@
 // Closing the house when the device won't save: the house must stay open and say so, and the last good save must stay as it was.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHECKS, gameFrom, newGame, nextWeek, saveOf } from '../../src/knights/game';
+import { CHECKS, gameFrom, newGame, nextWeek, saveOf, type Undone } from '../../src/knights/game';
 import { HouseSaves } from '../../src/knights/save';
 import { openGame } from '../../src/knights/ui/shell';
 import { closeTopMost } from '../../src/ui/back';
@@ -11,6 +11,9 @@ vi.mock('../../src/knights/ui/town', () => ({ townPicture: () => ({ node: new St
   setHouse: () => {}, setWeek: () => {}, setLand: () => {}, setHomes: () => {}, setTime: () => {}, follow: () => {}, cover: () => {}, reveal: () => {}, pop: () => {}, portrait: () => null, centreTile: () => ({ x: 5, y: 5 }), cast: { cheer: () => {} }, ghost: null, selected: null,
 } }) }));
 vi.mock('../../src/knights/ui/homecoming', () => ({ homecomings: () => ({ node: new StubNode('div'), look: () => {}, frame: () => {}, stop: () => {} }) }));
+/** Whatever the week would leave undone. Nothing, for most of these: they are about saving. */
+let left: Undone[] = [];
+vi.mock('../../src/knights/game/undone', () => ({ undone: () => left }));
 vi.mock('../../src/knights/ui/settings', () => ({ settings: () => ({ textSize: 'normal', muted: true }), changeSettings: () => {}, houseAudio: () => undefined, wordyTells: () => false }));
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 
@@ -27,7 +30,7 @@ const storage = {
 const saves = (): HouseSaves => new HouseSaves({ checks: CHECKS, storage: () => storage });
 
 beforeEach(() => {
-  kept.clear(); kept.set('nrl-save-1', 'rugby'); full = false;
+  left = []; kept.clear(); kept.set('nrl-save-1', 'rugby'); full = false;
   ({ held } = installLocks()); stubDocument();
   Object.assign(document, { visibilityState: 'visible', addEventListener: () => {}, removeEventListener: () => {} });
   const page = { addEventListener: () => {}, removeEventListener: () => {}, setTimeout, clearTimeout, location: { reload: () => {} }, devicePixelRatio: 1 };
@@ -162,5 +165,40 @@ describe('closing a house that can’t be saved', () => {
     expect(kept).toEqual(before);
     full = false;
     expect(await stored()).toBe(2);
+  }, 30_000);
+});
+
+describe('ending a week with something undone', () => {
+  const row: Undone = { what: 'Nobody has set off', cost: 'It is held without you.', screen: 'settings' };
+  const card = (host: StubNode): StubNode => host.querySelector('.kh-undone')!;
+
+  it('asks first, and does nothing until you say so', async () => {
+    const { host, tap } = await stuck();
+    await tap('\u2039');
+    left = [row];
+    await tap('Next week');
+    expect(card(host).hidden).toBe(false);
+    expect(card(host).textContent).toContain('It is held without you.');
+    expect(host.textContent).toContain('Week 3');
+    await tap('Not yet');
+    expect(card(host).hidden).toBe(true);
+    await tap('Next week');
+    closeTopMost();
+    expect(card(host).hidden).toBe(true);
+    expect(host.textContent).toContain('Week 3');
+    await tap('Next week'); await tap('End the week anyway');
+    expect(card(host).hidden).toBe(true);
+    expect(host.textContent).toContain('Week 4');
+    await tap('Back to work');
+  }, 30_000);
+
+  it('takes you to whatever it is', async () => {
+    const { host, tap, find } = await stuck();
+    await tap('\u2039');
+    left = [row];
+    await tap('Next week'); await tap('Nobody has set off');
+    expect(card(host).hidden).toBe(true);
+    await vi.waitFor(() => expect(find('Save and close')).toBeTruthy());
+    expect(host.textContent).toContain('Week 3');
   }, 30_000);
 });
