@@ -14,8 +14,8 @@ import { country, dye, goat, horse, hut, otherThan, PATH, rider, tree, wagon } f
 
 export const LOOP = 2400;
 /** 0 to 1 and round again, `n` times a loop. */
-const turn = (ms: number, n = 1): number => ((ms * n) / LOOP) % 1;
-const wave = (ms: number, n = 1, off = 0): number => Math.sin((turn(ms, n) + off) * Math.PI * 2);
+export const turn = (ms: number, n = 1): number => ((ms * n) / LOOP) % 1;
+export const wave = (ms: number, n = 1, off = 0): number => Math.sin((turn(ms, n) + off) * Math.PI * 2);
 
 /** `now` is before you have done anything about it. */
 export type Mood = 'now' | 'good' | 'bad';
@@ -28,7 +28,7 @@ function party(s: Stage, cast: RoadCast, poses: readonly PoseId[], xs: readonly 
   return enter(s, { who, house, c, ending: 'away' }, xs.map((x, i) => ({ x, y: [150, 147, 152, 156][i]!, pose: poses[i % poses.length]!, ...more })));
 }
 const after = (mood: Mood, now: readonly PoseId[]): readonly PoseId[] => (mood === 'now' ? now : mood === 'good' ? ['cheer'] : ['sit', 'bow', 'sit', 'stand']);
-const person = (s: Stage, x: number, y: number, left: boolean, f: Folk, hold?: (b: Stage['b'], hand: readonly [number, number]) => void): void => { s.shadow(x, y, 11); s.put(x, y, left, (b) => { folk(b, f); hold?.(b, HAND[f.arms ?? 'down']); }); };
+export const person = (s: Stage, x: number, y: number, left: boolean, f: Folk, hold?: (b: Stage['b'], hand: readonly [number, number]) => void): void => { s.shadow(x, y, 11); s.put(x, y, left, (b) => { folk(b, f); hold?.(b, HAND[f.arms ?? 'down']); }); };
 
 const wheelOff: RoadScene = {
   says: '{party} beside a wagon with only one wheel. The other one is in a pond, with some ducks.',
