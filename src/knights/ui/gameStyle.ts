@@ -193,6 +193,10 @@ export const GAME_CSS = `
 .kh .kh-road-pick { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--kn-gold); border-radius: 8px; } .kh .kh-road-end { display: grid; gap: 8px; } .kh .kh-home-watch { display: grid; gap: 4px; } .kh .kh-home-was { margin-bottom: 12px; }
 @container kn-page (max-width: 640px) { .kh .kh-road { grid-template-columns: minmax(0, 1fr); } .kh .kh-road-view { position: static; } }
 
+/* The evening before: eight camps, and what is on each wagon */
+.kh .kh-camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 6px; } .kh .kh-camps > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 6px 8px 6px 18px; border-radius: 8px; background: var(--kn-panel); } .kh .kh-camp-lord { display: block; }
+.kh .kh-camp-load { flex: none; display: grid; grid-template-columns: repeat(3, 24px); gap: 2px 4px; } .kh .kh-camp-load canvas { width: 24px; height: 20px; }
+
 /* A competition */
 .kh .kh-board { display: flex; gap: 14px; overflow: auto hidden; align-items: flex-start; } .kh .kh-board > section { flex: 1 0 196px; max-width: 290px; display: grid; gap: 8px; }
 .kh .kh-bout { padding: 4px 8px; border: 1px solid var(--kn-line); border-radius: 8px; background: var(--kn-panel); } .kh .kh-bout.is-next { border: 2px solid var(--kn-gold); }

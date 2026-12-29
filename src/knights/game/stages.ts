@@ -2,10 +2,12 @@
 // is a competition like any other (competitions.ts), and comes back through `eventOver`. The rules are in src/knights/stages/.
 import { HOUSES } from '../../art/knights';
 import { ordinal } from '../../utils/ordinal';
+import { CAMP_WORDS } from '../camp';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
 import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
 import { housePoints, numbersOf, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
+import { campOpen, toBed } from './camp';
 import { isOpen } from './opening';
 import { ridersNow } from './competitions';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
@@ -50,12 +52,14 @@ export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId
   if (!off.ok) return off;
   if (how === 'home') return { ok: true, game: holdTheRest(off.game) };
   let g = off.game;
-  if (how === 'alone') for (let o = nextUp(g); o && kitFor(o) !== 'joust'; o = nextUp(g)) g = sitOut(g);
+  if (how === 'alone') for (let o = nextUp(g); o && kitFor(o) !== 'joust'; o = nextUp(g)) g = goesBy(g);
   return { ok: true, game: g };
 }
 
-/** The next event goes ahead with nobody of yours in it. */
-export function sitOut(game: Game): Game {
+/** The next event goes ahead with nobody of yours in it. If you hadn't chosen what to do with the evening, that was an early night. */
+export const sitOut = (game: Game): Game => goesBy(toBed(game));
+/** The same, for somebody who isn't there yet. */
+export function goesBy(game: Game): Game {
   const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, ridersNow(game), game.house.colours);
   return c ? eventOver({ ...game, legs: { tiredness: tireFrom(game.legs.tiredness, c) }, stages: { ...game.stages, missed: [...game.stages.missed, c] } }, c) : game;
 }
@@ -125,6 +129,7 @@ export const stages: System<Game, 'stages'> = {
   ],
   screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
     notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
-  { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) }],
+  { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) },
+  { id: 'camp', label: 'The camp', load: () => import('../ui/screens/camp'), notice: (game) => (campOpen(game) ? CAMP_WORDS.door : null) }],
   morning: (game) => theyArrive({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [] }), trip: null, missed: [], drill: [] } }),
 };

@@ -60,8 +60,8 @@ export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house'
 export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): { camp?: readonly CargoId[] } => {
   const { trip } = game.stages;
   if (!trip || trip.how === 'host' || !(offer.stage || offer.road)) return {};
-  // Everybody on a bridge is on it until they fall off it, so nobody's horse goes lame between two jousts.
-  return { camp: offer.road && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo };
+  // Everybody on a bridge is on it until they fall off it, so nobody's horse goes lame between two jousts. Nor does one that somebody saw to last night.
+  return { camp: (offer.road || trip.evening?.did === 'horses') && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo };
 };
 
 /** The eight houses, yours first. */

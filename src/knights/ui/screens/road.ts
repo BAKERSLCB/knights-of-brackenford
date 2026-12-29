@@ -3,7 +3,7 @@
 import { LOOP, roadAlt, roadFilm, type Mood } from '../../../art/knights/road';
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { asSeen, canEnter, legsIn, onTheRoad, partyNow, placeName, rideOn, roadFight, roadOffer, roadStory, stageNow, strangerCase, strangerFigure, takeWay, wayChance, whyNotWay, type Desk, type Game, type OpenScreen, type WayWith } from '../../game';
+import { asSeen, campOpen, canEnter, legsIn, onTheRoad, partyNow, placeName, rideOn, roadFight, roadOffer, roadStory, stageNow, strangerCase, strangerFigure, takeWay, wayChance, whyNotWay, type Desk, type Game, type OpenScreen, type WayWith } from '../../game';
 import { FIGHTS, ROAD_WORDS as SAY, statWord, waysOut, wayText, whatText, type Way } from '../../road';
 import { CARGO } from '../../stages';
 import type { CargoId } from '../../tourney';
@@ -72,7 +72,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   function over(game: Game, title: string, pitch: string, told: string | null, did: string): void {
     const { done } = game.stages.trip!.road!;
     put(game, title, picture(game, done?.way === 'leave' || !done ? 'now' : done.good ? 'good' : 'bad'),
-      [el('div', { class: 'kn-card kn-paper kh-road-end' }, el('p', { text: told ?? pitch }), ...(did ? [el('b', { text: did })] : []))], [], [button(SAY.arrive, () => desk.go('stage'), { kind: 'main' }).node]);
+      [el('div', { class: 'kn-card kn-paper kh-road-end' }, el('p', { text: told ?? pitch }), ...(did ? [el('b', { text: did })] : []))], [], [button(SAY.arrive, () => desk.go(campOpen(desk.game()) ? 'camp' : 'stage'), { kind: 'main' }).node]);
   }
 
   function put(game: Game, title: string, left: Node[], right: Node[], low: Node[], main: Node[]): void {

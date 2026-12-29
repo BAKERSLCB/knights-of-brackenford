@@ -509,6 +509,23 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
+## In camp
+
+[The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
+
+| | Before | Reads the choices | Always an early night | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 27% | **27%** | 24% | 25% to 35% |
+| Season titles, all ten seasons | 10% | 8% | 9% | |
+| First places in season ten | 21% | **21%** | 19% | 15% to 20% |
+| Rides on Tired legs in season ten | 32% | 34% | 34% | 20% to 35% |
+| Weeks owing wages | 1.5% | 1.5% | 2.3% | 0% to 2% |
+| Average loyalty in season ten | 81 | 81 | 77 | |
+
+- **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
+- **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
+- **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

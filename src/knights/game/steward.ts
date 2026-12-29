@@ -25,6 +25,7 @@ export const LINES = {
   odd: 'No horses, no lances, and somehow we still need the bandages.',
   stage: 'Eight spaces on that wagon, and everybody has packed for nine.',
   road: 'We were making good time. I should have known.',
+  camp: 'Eight fires, eight suppers, one of them on fire. Ours is the quiet one.',
   minding: 'Everybody wants to go. Somebody has to stay and count the hens.',
   bigDay: 'Eight riders, one cup. Wear something clean.',
   hurt: 'Bed rest. Try not to look jealous.',

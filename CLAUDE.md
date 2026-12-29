@@ -27,6 +27,7 @@ several usually work at once.
 |---|---|
 | `src/knights/game/` | The house game's rules put together: one game, one week, one save |
 | `src/knights/house/` | The house, its knights, money, healing, the week and the season (plan step A1) |
+| `src/knights/stages/`, `src/knights/road/`, `src/knights/camp/` | A stage of the tour: the wagon, the way there, and the evening before |
 | `src/knights/tourney/` | Competitions, the season calendar, rival houses, prizes (A2) |
 | `src/knights/contest/` | The odd contests that aren't jousts, such as the pie-off |
 | `src/knights/archery/`, `src/knights/melee/` | The rules of archery, and of the four-a-side melee |

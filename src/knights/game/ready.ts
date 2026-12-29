@@ -7,6 +7,7 @@ import { dayOf, knightIn, turnOf } from '../house';
 import { NEIGHBOURS } from '../neighbours';
 import type { Offer, RivalHouse } from '../tourney';
 import { inTheirGear, packsSpares, setsFor, type Asked } from './armoury';
+import { putRightKit } from './camp';
 import { asSeen } from './hats';
 import { givingText, mindsGiving } from './minds';
 import type { Game } from './systems';
@@ -161,4 +162,4 @@ export function lastSeen(game: Game, rider: string): LastSeen | null {
 }
 /** The rival houses in what you would expect of them, for everything you're shown before you go. What they really bring is only known on the day, unless you have been `told`. */
 export const asKnown = (game: Game, houses: readonly RivalHouse[], told?: string): RivalHouse[] =>
-  houses.map((h) => ({ ...h, riders: h.riders.map((r) => (r.id === told ? r : { ...r, kit: game.armoury.seen?.[r.id]?.kit ?? usualKit(r.mount.coat, h.style) })) }));
+  houses.map((h) => ({ ...h, riders: h.riders.map((r) => (r.id === told ? r : { ...r, kit: putRightKit(game, r.id, game.armoury.seen?.[r.id]?.kit ?? usualKit(r.mount.coat, h.style), r.kit) })) }));

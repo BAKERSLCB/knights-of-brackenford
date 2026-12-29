@@ -16,6 +16,7 @@ import {
 import type { Bill, HorseNews } from '../armoury';
 import { geared, inTheirGear, sentOut, settleGear, wantsGear, type Asked } from './armoury';
 import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
+import { asPacked, steadied, toBed } from './camp';
 import { asKnown } from './ready';
 import { afterThem, rivalsGeared } from './rivalGear';
 import { asSeen, settleHats } from './hats';
@@ -66,12 +67,12 @@ const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>
 
 const applicant = ({ house: h, keep }: Game): Applicant => ({ house: h.colours, crowns: h.crowns, renown: h.renown, disguised: hasRoom(keep, 'costumes') });
 /** One of yours at this event, on the legs they have, and with better arrows if somebody makes them. */
-const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const { house: h, legs } = game, arrows = betterArrows(game, numbersOf(offer).sport); return { id: k.id, name: k.name, house: h.colours, order: k.order, stats: arrows ? { ...k.stats, archery: Math.min(99, k.stats.archery + arrows) } : k.stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs) }; };
+const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const { house: h, legs } = game, arrows = betterArrows(game, numbersOf(offer).sport), stats = steadied(game, offer, k); return { id: k.id, name: k.name, house: h.colours, order: k.order, stats: arrows ? { ...stats, archery: Math.min(99, stats.archery + arrows) } : stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs) }; };
 /** How good they would be at this one today, on the legs they have. */
 export const ratedFor = (game: Game, offer: Offer, k: HouseKnight): number => suitability(numbersOf(offer), onTheirLegs(entrantOf(game, k, offer)));
 
 /** The seven rival houses as they ride today, with every signature move they have earned, on the legs they have, in what they own. */
-export const ridersNow = (game: Game): RivalHouse[] => asOfToday(game, rivalsGeared(game, tiredRiders(game.legs, withMoves(rivalsOf(game), game.competitions.rivalWays ?? {}))));
+export const ridersNow = (game: Game): RivalHouse[] => asPacked(game, asOfToday(game, rivalsGeared(game, tiredRiders(game.legs, withMoves(rivalsOf(game), game.competitions.rivalWays ?? {})))));
 
 /** The race to the Grand Tourney as it stands, best first. It moves on as each week ends. */
 export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsOf(game), game.house.colours, game.house.knights);
@@ -139,7 +140,8 @@ export function whyNotEnter(game: Game, offer: Offer, ids: readonly string[]): s
 }
 
 /** Pay the fee, send them off and take the field. `asked` is what each of them was told to wear, for whoever was told. */
-export function enterCompetition(game: Game, offerId: string, ids: readonly string[], asked?: Asked): Done {
+export function enterCompetition(before: Game, offerId: string, ids: readonly string[], asked?: Asked): Done {
+  const game = toBed(before);
   const offer = offerIn(game, offerId);
   if (!offer) return { ok: false, message: 'That one is not on the calendar' };
   const message = whyNotEnter(game, offer, ids);
@@ -167,6 +169,9 @@ function strangersAt(game: Game, offer: Offer, rivals: readonly RivalHouse[], id
   return stageDraw(offer, yours, rivals, game.house.colours).filter((e) => rivals.some((r) => r.house === e.house));
 }
 
+/** Every rival who will be at this one, exactly as they will be. For what somebody finds out, and never shown as it is. */
+export const whoComes = (game: Game, offer: Offer): Entrant[] => strangersAt(game, offer, comers(game, offer, []), [], numbersOf(offer).riders - seatsFor(game, offer)[0]).filter((e) => !isPassing(e));
+
 /** One rival at a joust, exactly as they will ride. */
 export interface Tip { id: string; name: string; house: HouseId; kit: Kit; /** How everybody in that house rides. */ habit: string | null }
 const tips = new WeakMap<Game, Map<string, Tip | null>>();
@@ -177,7 +182,7 @@ export function tipFor(game: Game, offer: Offer): Tip | null {
   if (!all) tips.set(game, all = new Map());
   const had = all.get(offer.id);
   if (had !== undefined) return had;
-  const houses = comers(game, offer, []), numbers = numbersOf(offer), field = strangersAt(game, offer, houses, [], numbers.riders - seatsFor(game, offer)[0]).filter((e) => !isPassing(e) && e.kit);
+  const houses = comers(game, offer, []), numbers = numbersOf(offer), field = whoComes(game, offer).filter((e) => e.kit);
   const best = field.sort((a, b) => suitability(numbers, b) - suitability(numbers, a))[0], style = best && houses.find((h) => h.riders.some((r) => r.id === best.id))?.style;
   const tip = best ? { id: best.id, name: best.name, house: best.house, kit: best.kit!, habit: style ? STYLES[style].habit : null } : null;
   all.set(offer.id, tip);

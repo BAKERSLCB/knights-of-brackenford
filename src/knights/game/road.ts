@@ -12,7 +12,7 @@ import { legsFor, numbersOf, tireBy, type CargoId, type Competition, type Legs, 
 import { ratedFor } from './competitions';
 import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
-import { sitOut } from './stages';
+import { goesBy } from './stages';
 import { kitFor, stageNow, tourOf } from './tour';
 import type { Game } from './systems';
 
@@ -27,7 +27,8 @@ export const howFar = (game: Pick<Game, 'house' | 'houses'>, { host }: Pick<Stop
 /** The legs somebody would have when they got there, if nothing happened on the way. */
 export const legsThere = (game: Game, stop: Pick<Stop, 'host'>, id: string): Legs => legsFor(tireBy(game.legs.tiredness[id], tiringRoad(howFar(game, stop))));
 
-const tired = (game: Game, ids: readonly string[], by: number): Game => (by && ids.length ? { ...game, legs: { tiredness: { ...game.legs.tiredness, ...Object.fromEntries(ids.map((id) => [id, tireBy(game.legs.tiredness[id], by)])) } } } : game);
+/** These are this much more tired. */
+export const tired = (game: Game, ids: readonly string[], by: number): Game => (by && ids.length ? { ...game, legs: { tiredness: { ...game.legs.tiredness, ...Object.fromEntries(ids.map((id) => [id, tireBy(game.legs.tiredness[id], by)])) } } } : game);
 /** The first morning of a stage's week: every other house has come by road too, but for whoever holds it. */
 export function theyArrive(game: Game): Game {
   const stop = stageNow(game), all = theirs(game);
@@ -116,7 +117,7 @@ export function takeWay(game: Game, id: string, { who, thing }: WayWith = {}): D
   g = tired(g, party.map((k) => k.id), out.tires ?? 0);
   if (out.tiresOne && who) g = tired(g, [who], out.tiresOne);
   g = withTrip(g, { cargo: trip.cargo.filter((c) => c !== lost), road: { ...road, done: { way: id, good, ...(unlucky ? { who: unlucky } : {}), ...(lost ? { lost } : {}) } } });
-  return { ok: true, game: out.late ? sitOut(g) : g };
+  return { ok: true, game: out.late ? goesBy(g) : g };
 }
 
 /** Go round. It costs what the page says it costs, or whatever is in the purse. */

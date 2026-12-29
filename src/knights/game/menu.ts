@@ -26,7 +26,7 @@ interface Group {
 
 /** A new screen goes in one of these, as a place or as a step. A test looks for any that were left out. */
 export const MENU: readonly Group[] = [
-  { id: 'season', label: 'Season', steps: ['entry', 'contest', 'road', 'stranger'], places: [
+  { id: 'season', label: 'Season', steps: ['entry', 'contest', 'road', 'camp', 'stranger'], places: [
     { screen: 'stage', opens: OPENS.knights }, { screen: 'calendar', opens: OPENS.calendar }, { screen: 'quests', opens: OPENS.quests }, { screen: 'rivals', none: 'None met yet' },
   ] },
   { id: 'knights', label: 'Knights', steps: ['contract'], places: [
