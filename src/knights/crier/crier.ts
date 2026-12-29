@@ -45,7 +45,7 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
   const add = (kind: StoryKind, who: string | null, words: Lead['words'] = {}, extra = 0): void => {
     const hurt = who ? weeksHurt(lines, [who]) : 0, name = who ? nameOf(who) : '';
     out.push(lead(kind, c.offer.id, who, { house, event, ...(who ? { name } : {}), ...words }, {
-      ...(c.offer.hosted ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
+      ...(c.offer.hosted || c.offer.claim ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
     }));
   };
   if (asHouse) add(result.finishes[0]!.place === 1 ? 'houseWin' : 'houseLoss', null, {}, result.finishes[0]!.place === 1 ? prize : 0);

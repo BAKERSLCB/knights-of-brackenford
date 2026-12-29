@@ -39,8 +39,8 @@ export function dealIdeas(game: G.Game): Idea[] {
     if (better >= 5 && left >= 8 && !broken) add({ what, id: b.id }, what === 'buy' ? Math.min(3, 1 + better * 0.15) : Math.min(1.9, better * 0.12));
   }
   if (sell && !G.brokenBySale(game, sell.id)) {
-    // Only somebody who wouldn't be picked. A good knight is worth more in the saddle than anybody pays.
-    const spare = rated.length > 5 && overallOf(sell.knight) < (rated[4] ?? 0), broke = weeks < 1.5 && rated.length > 4;
+    // Only somebody who is hardly ever picked. A good knight is worth more in the saddle than anybody pays, and even a poor one gives the others a rest.
+    const spare = rated.length > 7 && overallOf(sell.knight) < (rated[6] ?? 0), broke = weeks < 1.5 && rated.length > 4;
     if (spare || broke) add({ what: broke ? 'sell' : 'more', id: sell.id }, broke ? 2.6 : 1.7);
   }
   return out.sort((a, b) => b.worth - a.worth);
