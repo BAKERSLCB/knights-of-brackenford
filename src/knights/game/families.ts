@@ -5,6 +5,7 @@ import type { HouseId } from '../../art/knights';
 import { isPlotId } from '../../art/knights/village/plots';
 import { AFFAIR_IDS, FAMILIES, FAMILIES_TUNING as T, FAMILY_IDS, FAMILY_WORDS, isFamilyId, type AffairId, type FamiliesState, type FamilyId, type GoneWhy, type Settler } from '../families';
 import { knightIn, note, dayOf, seasonAt, timeOfYear, turnOf } from '../house';
+import { plotsTaken } from '../grounds';
 import { groundOf, plotsOf, type PlotId } from '../land';
 import { WEIGHTS } from '../memory';
 import { NEIGHBOURS } from '../neighbours';
@@ -24,11 +25,11 @@ export const settlerIn = (game: Pick<Game, 'families'>, id: FamilyId): Settler |
 /** Where they live, or null while they are in the barn. Land that isn't yours any more is nobody's home. */
 export const homeOf = (game: Pick<Game, 'families' | 'house'>, id: FamilyId): PlotId | null => { const plot = settlerIn(game, id)?.plot ?? null; return plot && game.house.land.plots[plot].owner === 'you' ? plot : null; };
 export const familyOn = (game: Pick<Game, 'families' | 'house'>, plot: PlotId): FamilyId | null => game.families.here.find((s) => s.plot === plot && homeOf(game, s.id))?.id ?? null;
-/** Your plots with nobody on them, and nobody they are being kept for, in the order you won them. */
-export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings'>): PlotId[] => plotsOf(game.house.land, 'you').filter((p) => !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p));
+/** Your plots with nobody on them, nobody they are being kept for, and no part of a showground, in the order you won them. */
+export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>): PlotId[] => { const taken = plotsTaken(game.grounds); return plotsOf(game.house.land, 'you').filter((p) => !taken.includes(p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p)); };
 export const suits = (id: FamilyId, plot: PlotId): boolean => { const { ground } = FAMILIES[id]; return ground === 'any' || ground === groundOf(plot); };
 /** Free plots this family could live on. */
-export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
+export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
 
 /** Whether they have worked a season out. From then on they can be given land. */
 export const hasEarned = (game: Game, s: Settler): boolean => game.house.season > seasonOf(game, s.since);

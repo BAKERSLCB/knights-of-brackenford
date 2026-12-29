@@ -3,12 +3,13 @@ import { withReaction } from '../../../art/knights/reaction';
 import { livery } from '../../../art/knights/palette';
 import { showgroundArt } from '../../../art/knights/village';
 import { el } from '../../../ui/dom';
-import { canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, offerIn, onTour, sendInvitations, yourEvents, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
+import { canEnter, eventsToHold, finishedIn, holdTourney, inTheCrowd, offerIn, onTour, sendInvitations, siteReady, yourEvents, yourStage, showRenown, whyNoTourney, whyNotHold, type Desk, type Game, type OpenScreen } from '../../game';
 import {
   ARRANGED, canTwist, EVENTS, EXTRA_TEXT, EXTRAS, FAME, forecast, GATE_TEXT, HOSTING, nextDay, NO_TWIST, PURSE_TEXT, PURSES, VERDICTS,
   type EventId, type ExtraId, type GateId, type Held, type Plan, type PurseId, type TwistChoice,
 } from '../../hosting';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS } from '../../families';
+import { SITE_IDS } from '../../grounds';
 import { toCanvas } from '../../joust/canvas';
 import { HOST_EVENTS, textOf, TWISTS, type CompetitionId } from '../../tourney';
 import { crowns, face } from '../faces';
@@ -36,7 +37,7 @@ function stars(n: number): HTMLElement {
   return node;
 }
 function picture(game: Game, heads: number, extra: ExtraId): HTMLCanvasElement {
-  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, front: heads ? inTheCrowd(game).flatMap((id) => FAMILIES[id].souls.map((s) => s.look)) : [] }));
+  const c = toCanvas(showgroundArt(livery(game.house.colours), { heads, extra, sites: SITE_IDS.filter((id) => siteReady(game, id)), front: heads ? inTheCrowd(game).flatMap((id) => FAMILIES[id].souls.map((s) => s.look)) : [] }));
   c.setAttribute('aria-hidden', 'true');
   return c;
 }
@@ -103,7 +104,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: 'Host a tourney', status: [crowns(house.crowns), el('span', { text: `For week ${day}` })],
       body: [el('div', { class: 'ht' }, el('div', { class: 'ht-side ht-plan' }, view, figures, el('p', { class: 'kn-soft', text: `${FAME[hosting.fame]}. ${tour ? 'All seven houses come, and it counts for points like any other stage.' : 'One of your knights can enter, and what they win stays in the house.'}` })), choices), ...past(game)],
-      right: [send.node],
+      left: [button('Your showground', () => desk.go('grounds')).node], right: [send.node],
     }));
     draw();
   }
