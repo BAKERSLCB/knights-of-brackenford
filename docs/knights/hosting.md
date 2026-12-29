@@ -92,7 +92,7 @@ By its stars, for a stage of the tour. A stage held plainly, with no invitations
 - **Choosing your week** is on the season's first morning only, on the hosting page: any stage week but the first. The last before the Grand Tourney draws a
   quarter more people, whoever put you there. Everybody else keeps their order.
 - **Two bad shows running** and last season's best house has your stage next season, or the second best if that was you. It is yours again the year after.
-- **With no field or no lists** as the week before your stage ends, it goes the same way, and anything you had paid comes back. Next week warns you in the last two weeks.
+- **With no field or no lists,** or no keep, as the week before your stage ends, it goes the same way, and anything you had paid comes back. Next week warns you in the last two weeks, if there is anything you can do about it.
 - **When it is elsewhere** you go to it like any other. They hold what they like, on their own ground, so one house has two stages that season.
 - **Whoever copies you** still copies what you last held.
 

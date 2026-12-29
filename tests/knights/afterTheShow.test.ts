@@ -98,6 +98,8 @@ describe('losing your stage', () => {
     expect(whyNoTourney(g)).toMatch(/nowhere to hold it/); expect(saved(g)).toEqual(g); expect(must(setOffWith(g, 'alone')).stages.trip?.how).toBe('alone');
     // Paid for, and then the field went.
     const paid = toWeek(must(sendInvitations(base, PLAN)), 2, week - 1), lost = goesElsewhere({ ...paid, grounds: { ...paid.grounds, built: { lists: 1 }, at: {} } }); expect(lost.hosting.booked).toBeNull(); expect(lost.house.crowns).toBe(paid.house.crowns + 100);
+    // Or the whole keep did. There is nothing to be done about it, so nothing is said beforehand.
+    const out = { ...paid, house: { ...paid.house, turnedOut: true as const } }, moved = goesElsewhere(out); expect(undone(out).some((u) => u.screen === 'grounds')).toBe(false); expect(moved.hosting.booked).toBeNull(); expect(yourStage(moved)).toBeNull();
     expect(goesElsewhere(paid)).toBe(paid); expect(stillNeeds(paid, turnOf(paid.house) + 1)).toEqual([]);
   });
 });

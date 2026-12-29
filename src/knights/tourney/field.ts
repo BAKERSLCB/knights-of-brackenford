@@ -50,8 +50,8 @@ export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ 
 export const liftBy = (season: number): number => Math.min(T.rivals.lift.most, Math.round(T.rivals.lift.each * Math.max(0, season - 1)));
 /** A rider this many points better at everything, ceiling and all. */
 export function lifted<R extends Pick<Rival, 'stats' | 'ceilings' | 'overall' | 'order'>>(r: R, points: number): R {
-  if (points <= 0) return r;
-  const up = (s: Stats): Stats => Object.fromEntries(STAT_IDS.map((id) => [id, Math.min(99, s[id] + points)])) as unknown as Stats, stats = up(r.stats);
+  if (!points) return r;
+  const up = (s: Stats): Stats => Object.fromEntries(STAT_IDS.map((id) => [id, Math.max(1, Math.min(99, s[id] + points))])) as unknown as Stats, stats = up(r.stats);
   return { ...r, stats, ceilings: up(r.ceilings), overall: overallAs(stats, r.order) };
 }
 

@@ -34,7 +34,7 @@ export const rawUntil = ({ house }: Pick<Game, 'house'>, plot: PlotId): number =
 /** Whether they live on land like that. */
 export const onRaw = (game: Pick<Game, 'families' | 'house'>, id: FamilyId): boolean => { const home = homeOf(game, id); return home !== null && isRaw(game, home); };
 /** Your plots with nobody on them, nobody they are being kept for, and no part of a showground, in the order you won them. Land that brings nothing yet can't be given to anybody. */
-export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>): PlotId[] => { const taken = plotsTaken(game.grounds); return plotsOf(game.house.land, 'you').filter((p) => !isRaw(game, p) && !taken.includes(p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p)); };
+export const freePlots = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>): PlotId[] => { const taken = plotsTaken(game.grounds); return game.house.turnedOut ? [] : plotsOf(game.house.land, 'you').filter((p) => !isRaw(game, p) && !taken.includes(p) && !familyOn(game, p) && !game.brings.old.some((o) => o.plot === p)); };
 export const suits = (id: FamilyId, plot: PlotId): boolean => { const { ground } = FAMILIES[id]; return ground === 'any' || ground === groundOf(plot); };
 /** Free plots this family could live on. */
 export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings' | 'grounds'>, id: FamilyId): PlotId[] => freePlots(game).filter((p) => suits(id, p));
@@ -43,7 +43,7 @@ export const plotsFor = (game: Pick<Game, 'families' | 'house' | 'brings' | 'gro
 export const hasEarned = (game: Game, s: Settler): boolean => game.house.season > seasonOf(game, s.since);
 /** Everybody with a reason to come and ask for land, first come first. Somebody you asked to wait gives it a season, and then until there is land that would suit them. */
 export const wantsLand = (game: Game): Settler[] =>
-  game.families.here.filter((s) => !homeOf(game, s.id) && hasEarned(game, s) && (!s.waited || (game.house.season > seasonOf(game, s.waited) && plotsFor(game, s.id).length > 0)));
+  game.house.turnedOut ? [] : game.families.here.filter((s) => !homeOf(game, s.id) && hasEarned(game, s) && (!s.waited || (game.house.season > seasonOf(game, s.waited) && plotsFor(game, s.id).length > 0)));
 
 // ── Who comes ──────────────────────────────────────────────────────────────
 
@@ -62,7 +62,7 @@ const comeBy = (game: Game): number => T.aSeason + (wentWell(game) ? HOSTING.aft
 /** Whoever might come and ask for work this morning, or nobody. */
 export function comesForWork(game: Game): FamilyId | null {
   const { house, families: { here, gone } } = game, turn = turnOf(house), first = here.length < 2 && !gone.length;
-  if (!isOpen(game, 'court') || house.week < T.from || askedThisSeason(game) + (inTrouble(game) ? 1 : 0) >= comeBy(game)) return null;
+  if (!isOpen(game, 'court') || house.turnedOut || house.week < T.from || askedThisSeason(game) + (inTrouble(game) ? 1 : 0) >= comeBy(game)) return null;
   if (!first && diceFor(house.seed, turn, 'families:comes').next() >= T.comes) return null;
   const free = freePlots(game), lives = (id: FamilyId | null): boolean => id !== null && !!settlerIn(game, id);
   const pool = FAMILY_IDS.filter((id) => canCome(game, id) && !FAMILIES[id].winter).map((id) => {
@@ -75,7 +75,7 @@ export function comesForWork(game: Game): FamilyId | null {
 }
 /** Whoever turns up in the snow this morning, or nobody. */
 export const comesForShelter = (game: Game): FamilyId | null =>
-  (isOpen(game, 'court') && T.snow.includes(timeOfYear(game.house)) && askedThisSeason(game) < comeBy(game) ? inTrouble(game) : null);
+  (isOpen(game, 'court') && !game.house.turnedOut && T.snow.includes(timeOfYear(game.house)) && askedThisSeason(game) < comeBy(game) ? inTrouble(game) : null);
 
 // ── What you tell them ─────────────────────────────────────────────────────
 

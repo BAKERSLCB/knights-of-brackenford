@@ -2,7 +2,7 @@
 import type { HouseId } from '../../art/knights/palette';
 
 /** What happened. Each has one row in tuning.ts, one line in words.ts, and one place in the game that writes it. */
-export const FACT_KINDS = ['won', 'lost', 'leftOut', 'unpaid', 'letGo', 'sold', 'tempted', 'caught', 'tricked', 'rumour', 'askedLow', 'served', 'spent', 'wish', 'promised', 'kept', 'broke', 'couldnt', 'saw', 'granted', 'refused', 'unanswered', 'felt', 'heroLeft', 'stoodDown', 'followed', 'ranOut', 'noContract', 'underpaid', 'horseDied', 'horseRisked', 'rivalHorse', 'horseGiven', 'horseSold', 'worseGear', 'friendGone', 'foeGone', 'hungry', 'wintered', 'harvestSupper', 'starved', 'halfBread', 'wellKept', 'badlyKept', 'oldFoe', 'minded', 'unminded', 'plume', 'noRematch', 'landTaken', 'landLost', 'newLord', 'defended', 'raided', 'rebuilt', 'heard', 'shutOut', 'scandal'] as const;
+export const FACT_KINDS = ['won', 'lost', 'leftOut', 'unpaid', 'letGo', 'sold', 'served', 'spent', 'wish', 'promised', 'kept', 'broke', 'couldnt', 'saw', 'granted', 'refused', 'unanswered', 'felt', 'heroLeft', 'stoodDown', 'followed', 'ranOut', 'noContract', 'underpaid', 'horseDied', 'horseRisked', 'rivalHorse', 'horseGiven', 'horseSold', 'worseGear', 'friendGone', 'foeGone', 'hungry', 'wintered', 'harvestSupper', 'wellKept', 'badlyKept', 'oldFoe', 'minded', 'unminded', 'plume', 'noRematch', 'cups', 'landTaken', 'landLost', 'newLord', 'defended', 'raided', 'rebuilt', 'heard', 'shutOut', 'tempted', 'caught', 'tricked', 'rumour', 'askedLow', 'starved', 'halfBread', 'seatLost', 'seatBack', 'cameAlong', 'scandal'] as const;
 export type FactKind = (typeof FACT_KINDS)[number];
 
 /**
