@@ -32,5 +32,6 @@ export function winnings(crowns: number, renown: number): HTMLElement[] {
       if (last) stop();
     }, EACH_MS);
   }
-  return [el('span', { class: 'kh-crowns' }, pile, sum, el('span', { class: 'kn-spoken', text: `${crowns} crowns` })), el('span', { text: `${renown} renown` })];
+  // The morning cup pays in renown and boots, so there is no pile to count.
+  return [...(crowns || !renown ? [el('span', { class: 'kh-crowns' }, pile, sum, el('span', { class: 'kn-spoken', text: `${crowns} crowns` }))] : []), el('span', { text: `${renown} renown` })];
 }

@@ -64,6 +64,14 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true));
 }
 
+/** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
+export function cupDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
+  const { riders } = numbersOf(offer), sent = rivals.flatMap((h) => h.riders.filter((r) => r.age < T.cup.under && !r.today && r.legs !== 'spent').sort((a, b) => a.age - b.age || (a.id < b.id ? -1 : 1)).slice(0, 1));
+  const theirs = branch(offer.seed, 'cup').shuffle(sent).slice(0, riders - yours.length).map(turnsUp);
+  while (theirs.length < riders - yours.length) theirs.push(wanderer(offer, theirs.length, house));
+  return drawFor(offer, yours, theirs);
+}
+
 /** Three wins take it, and one defeat ends it. */
 export const isKnockout = (o: Offer): boolean => { const { shape, teams } = numbersOf(o); return shape === 'knockout' || teams === true; };
 /** What finishing here is worth to a house. */

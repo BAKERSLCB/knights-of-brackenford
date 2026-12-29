@@ -14,6 +14,7 @@ built, and so are claims, [children who grow up](#children-who-grow-up) and [har
 | 7. Balance | #188 | Measured and tuned. One target is missed: see [Done when](#the-rest-of-the-first-version) |
 | 8. Claims on land | #189 | Built: see [Claims](#claims) |
 | 10. Rival houses that fall | #191 | Built: see [Houses that fall](#houses-that-fall) |
+| 12. Losing your own house | #193 | Built: see [Losing your own house](#losing-your-own-house) |
 
 ## The map
 
@@ -401,6 +402,42 @@ says so every time, with the reason, and the Rivals page shows the step until it
 
 [How often it happens](balance.md#houses-that-fall).
 
+## Losing your own house
+
+The same steps apply to you, more slowly. It is never the end of a game. The numbers are `SEAT` in `src/knights/seat/tuning.ts`, the rules are in
+`src/knights/game/seat.ts`, and the page is behind Your land.
+
+**A bad season needs two of these, and one of them has to be `owed` or `risen`.** Those two are in your own hands. The others can be bad luck, and bad luck alone never costs you
+the keep. Any other season clears your name, back to steady.
+
+| | |
+|---|---|
+| `owed` | Four weeks or more that ended with wages owing |
+| `last` | Last of the eight |
+| `land` | A plot lost to a [claim](#claims) |
+| `raided` | [Raiders](#raids) got what they came for |
+| `risen` | An [uprising](#uprisings) reached the gate |
+
+- **Three bad seasons running, and you lose the keep.** So there are two whole seasons of warnings: stretched, then shaky. The diary, the page and, once you are
+  shaky, the village all say so. It can't happen before the end of season four, or within three seasons of getting the keep back.
+- **The house that likes you least moves in.** The rent, the village's takings, the dues and the harvest go to them.
+- **You leave with your three most loyal knights,** at least 200 crowns, no debts, and the family that is fondest of you, if any is Settled or better. The other knights look for a house. Pages and the coach come too, but no new child asks for a bed.
+- **Everything you left waits:** land, buildings, families, cottages, rooms and the showground. None of it can be changed, and nobody can claim, raid or rise up on it.
+- **From the barn you can still** ride, travel, hire up to six knights, go on quests, and answer letters and the court. There are no claims, feasts, building or shows of your own.
+- **One joust wins it back.** Once a season, from week nine of the season after, your champion rides against theirs. Their champion is 4 points worse at everything for every
+  season you have been out. It is an offer like a claim's, with `Offer.claim.seat` on it, and `finish` hands it to `seatRidden`.
+- **Your liege gives it back after three whole seasons** if nobody has won it.
+
+| To | Use |
+|---|---|
+| Know whether the player has a keep | `game.house.turnedOut`, or `game.seat.away` for who has it and what is waiting |
+| Know how safe they are | `game.seat.step`, and `slipsNow(game)` for what has gone wrong this season |
+| Add something that needs the keep or the land | Say no while `turnedOut` is set. `SEAT_WORDS.no` has the words |
+| Know how many knights there is room for | `bedsIn(house)`, never `HOUSE.most` |
+| Measure it again | `npx vite-node tests/knights/seatBots.ts`, and `SEAT_HEEDS=1` for houses that act on the warnings |
+
+[How often it happens](balance.md#losing-your-own-house).
+
 ## Saves
 
 A save keeps its own copy of the ground. `onThisLand` swaps in today's as a house opens, so new lanes and woods need no
@@ -434,4 +471,4 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-[Raids](#raids) and [uprisings](#uprisings) (#192), and children and hard winters (#190), are built. Being built: losing your own house (#193). Wars, which end by moving plots, still need a design.
+[Raids](#raids) and [uprisings](#uprisings) (#192), and children and hard winters (#190), are built. Wars, which end by moving plots, still need a design.

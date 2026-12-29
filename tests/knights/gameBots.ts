@@ -16,7 +16,7 @@ import { answerName, atHome, buildAt, knightIn, nameOffers, overallOf, timeOfYea
 import { promiseIn, type PromiseId } from '../../src/knights/promises';
 import { plotsOf } from '../../src/knights/land';
 import { bestFirst, chanceFor, questDef } from '../../src/knights/quests';
-import { COMPETITION_NUMBERS, currentJoust, groundOf, numbersOf, rating, suitability, TILT_IDS, type CargoId, type Competition, type CompetitionId, type Legs, type Offer } from '../../src/knights/tourney';
+import { currentJoust, groundOf, numbersOf, rating, suitability, TOUR, COMPETITION_NUMBERS, TILT_IDS, type CargoId, type Competition, type Legs, type Offer, type CompetitionId } from '../../src/knights/tourney';
 import { counterTo, tellOf, type Call } from '../../src/match/joust';
 import { suggestSpot, TRADES } from '../../src/knights/village';
 import { learns, reachOf, type Recruit } from '../../src/knights/people';
@@ -53,6 +53,8 @@ const HIRING = {
 type Taste = keyof typeof HIRING;
 
 export interface Plan {
+  /** Whether anybody young goes in for the morning cup. Left out, they do. */
+  cup?: false;
   /** Weeks of wages always kept back before anything is bought. */
   keep: number;
   /** The most knights they want. */
@@ -158,7 +160,7 @@ export const PLANS = {
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans', pages: false },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', tilts: 'none', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', camp: undefined, onward: undefined },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', tilts: 'none', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false, camp: undefined, onward: undefined },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -234,6 +236,8 @@ function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: 
     watch?.after(game.competitions.running!);
     const { game: over, result } = G.finish(game);
     game = over;
+    // Four beginners before breakfast say nothing about how good a house is.
+    if (offer.cup) return game;
     for (const f of result.finishes) {
       const k = able.find((o) => o.id === f.knightId)!, r = result.record[k.id];
       rode.push({ event: `${turnOf(before)}-${offer.id}`, joust, competition: offer.competition, season: before.season, place: f.place, crowns: result.crowns / result.finishes.length, renown: result.renown / result.finishes.length, fee: fee / ids.length, by: k.id, order: k.order, traits: k.traits, rating: suitability(n, k), level: n.level, won: r?.won ?? 0, ridden: r?.ridden ?? 0, legs: setOut[k.id]! });
@@ -261,6 +265,10 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   game = getThere(game);
   if (G.camped(game)) game = backup(game);
   if (plan.camp) game = evening(game, plan.camp);
+  // Whoever could be best one day learns most from the morning cup, unless they are needed fresh for something that counts.
+  const cup = plan.cup === false ? null : G.cupOffer(game), wanted = new Set([...(home ? game.house.knights : G.partyNow(game))].sort((a, b) => rating(b) - rating(a)).slice(0, Math.max(...stop.events.map((o) => numbersOf(o).enter[1]))).map((k) => k.id));
+  const [youth] = G.cupRiders(game).filter((k) => !wanted.has(k.id) && G.legsAfter(game, k.id, 'joust', TOUR.cup.tires) === 'fresh').sort((a, b) => potential(b) - potential(a));
+  if (cup && youth) game = enter(game, cup, [youth.id]);
   for (let o = G.nextUp(game); o; o = G.nextUp(game)) {
     const offer = o, able = game.house.knights.filter((k) => G.whyNot(game, offer, k.id) === null && (!plan.kind || G.legsIn(game, k.id) !== 'spent' || promisedGrand(game, plan, k.id)));
     const best = [...able].sort((a, b) => Number(promisedGrand(game, plan, b.id)) - Number(promisedGrand(game, plan, a.id)) || rating(b) - rating(a))[0], [fewest, most] = G.seatsFor(game, offer);

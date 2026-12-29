@@ -5,6 +5,7 @@ import type { HouseId } from '../../art/knights';
 import { checkHouses, comingsAndGoings, foundHouses, houseOf, newPlans, payPrizes, takeIn, weekOfHouses, whoWants, type HouseOf, type HousesState, type Told } from '../houses';
 import { overallOf, turnOf, type HouseKnight } from '../house';
 import { askingWage } from '../house/knight';
+import { cupTaken } from '../stages';
 import { lordOf } from '../neighbours';
 import { houseThen, lordThen } from './falls';
 import { AGEING, hiringFee, overallAs, reachOf } from '../people';
@@ -100,7 +101,7 @@ export function prizesWon(game: Game, competitions: readonly Competition[]): Gam
 
 const theirWeek = (game: Game, at: { turn: number; short: number; season: number; week: number; lastOfSeason: boolean }): Game => {
   const { house, hiring } = game, leaving = hiring.candidates.filter((c) => c.weeksLeft <= 1 && !camped(game)).map((c) => c.recruit), next = game.competitions.calendar.find((o) => o.stage && o.week === at.week + 1);
-  const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, races: racesOn(), ...(next?.ground && next.stage!.quirk !== 'untold' ? { ground: next.ground } : {}), leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, plume: game.stages.plume?.id ?? null, known: [...house.knights, ...house.waiting].map((k) => k.name) });
+  const { state, taken, gone } = weekOfHouses(game.houses, { ...at, seed: house.seed, races: racesOn(), ...(next?.ground && next.stage!.quirk !== 'untold' ? { ground: next.ground } : {}), leaving, retiring: new Set(Object.keys(game.ageing.notices)), stays: game.stranger.who, plume: game.stages.plume?.id ?? null, cups: new Set(Object.keys(game.stages.cups ?? {}).filter((id) => cupTaken(game.stages, id))), known: [...house.knights, ...house.waiting].map((k) => k.name) });
   const after = farewell(settledIn(game, { ...game, houses: state }), gone).game;
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;
 };

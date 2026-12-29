@@ -57,7 +57,7 @@ It comes near the end of yours, in the `season` steps. Each house is paid, pays 
 - **At a season's end** anybody without a contract goes to a house that wants them. If none does, they leave for good.
 - **Nobody moves** in their last season, or while they are under the Masked Stranger's mask.
 - **A price** is the hiring fee times 1.2, and half that with one season left on the contract (`worthOf()`).
-  The one with [the gold plume](season.md#the-gold-plume) costs 1.2 times as much.
+  The one with [the gold plume](season.md#the-gold-plume) costs 1.2 times as much, and anybody with two [morning cups](season.md#the-morning-cup) this season 1.1 times. Letters offering for yours go up the same way for the cups.
 - **The safety rail:** if all the riders average more than five points from 59, the strangers these houses send for are the better or the worse of
   four. It never touches your board, or a rider who already exists.
 - **They never look at you,** except at what your riders wore when theirs were there. Your results change nothing here. You can buy, sell and tempt at [the deal tent](deals.md); bids that come to you (#147) aren't built.
