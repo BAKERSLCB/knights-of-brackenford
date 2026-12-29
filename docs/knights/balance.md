@@ -610,6 +610,22 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
 - **Winning every claim** there is still brings 18% of first places in season ten.
 
+## Chariots on the tour
+
+[Chariots](chariots.md#on-the-tour), 30 December 2026. 48 sensible houses for ten seasons. They took the place of castle and melee stages, which a careful house did well in:
+about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `lift`, how much better the rivals get each season, went down from 0.5.
+
+| Season ten | No chariots, 0.5 | Chariots, 0.5 | 0.3 | **0.2** | 0.1 | Target |
+|---|---|---|---|---|---|---|
+| Season titles | 25% | 6% | 13% | **19%** | 21% | About 30% |
+| First places | 21% | 13% | 15% | **19%** | 17% | 15 to 20% |
+| Place in the season | 3.5 | 5.3 | 4.7 | **4.0** | 3.9 | |
+| Weeks owing wages, all ten seasons | 0.8% | 5.4% | 1.5% | **0.9%** | 2.8% | 2% at most |
+
+- **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
+- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. That is for the balance pass over the whole step (#287).
+- The bots buy a cart in the third season. Sooner, and they can't finish their showground.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
