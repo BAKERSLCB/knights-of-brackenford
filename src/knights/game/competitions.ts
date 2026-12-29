@@ -10,7 +10,7 @@ import { addWays, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
 import {
-  COMPETITION_NUMBERS, chooseJob, fieldFor, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
+  COMPETITION_NUMBERS, chooseJob, fieldFor, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lifted, makeCall, nextJoust, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob,
 } from '../tourney';
 import type { Bill, HorseNews } from '../armoury';
@@ -29,6 +29,7 @@ import { rivalsOf } from './houses';
 import { rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
+import { claimOffers, claimRidden, waryBy } from './claims';
 import { asOfToday, campFor, isAtStage, legsToday, nextUp, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
 import { isOpen } from './opening';
 import { remember } from './rivals';
@@ -74,8 +75,9 @@ const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const
 /** How good they would be at this one today, on the legs they have. */
 export const ratedFor = (game: Game, offer: Offer, k: HouseKnight): number => suitability(numbersOf(offer), onTheirLegs(entrantOf(game, k, offer)));
 
-/** The seven rival houses as they ride today, with every signature move they have earned, on the legs they have, in what they own. */
-export const ridersNow = (game: Game): RivalHouse[] => asPacked(game, asOfToday(game, rivalsGeared(game, tiredRiders(game.legs, withMoves(rivalsOf(game), game.competitions.rivalWays ?? {})))));
+const harder = (by: number, houses: RivalHouse[]): RivalHouse[] => (by ? houses.map((h) => ({ ...h, riders: h.riders.map((r) => lifted(r, by)) })) : houses);
+/** The seven rival houses as they ride today, with every signature move they have earned, on the legs they have, in what they own, and a little harder if you have been taking people's land. */
+export const ridersNow = (game: Game): RivalHouse[] => harder(waryBy(game), asPacked(game, asOfToday(game, rivalsGeared(game, tiredRiders(game.legs, withMoves(rivalsOf(game), game.competitions.rivalWays ?? {}))))));
 
 /** The race to the Grand Tourney as it stands, best first. It moves on as each week ends. */
 export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsOf(game), game.house.colours, game.house.knights);
@@ -88,8 +90,8 @@ function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] 
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
 const noPlace = (game: Game, offer: Offer, ids: readonly string[]): string | null => (offer.competition === 'grand' && !offer.stage ? uninvited(raceIn(game), ids, atHome(game.house).map((k) => k.id)) : null);
 
-/** Anything on the calendar, or the joust in the middle of the road. */
-export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game)].find((o) => o?.id === id) ?? undefined;
+/** Anything on the calendar, the joust in the middle of the road, or one for a plot of land. */
+export const offerIn = (game: Game, id: string): Offer | undefined => game.competitions.calendar.find((o) => o.id === id) ?? [roadOffer(game), ...claimOffers(game)].find((o) => o?.id === id) ?? undefined;
 /** What is on this week, the main event first. */
 export const onThisWeek = (game: Game): Offer[] => game.competitions.calendar.filter((o) => o.week === game.house.week);
 export const finishedIn = (game: Game, offerId: string): Finished | undefined => game.competitions.finished.find((f) => f.id === offerId);
@@ -236,14 +238,14 @@ const patchedUp = (c: Competition, r: CompetitionResult): CompetitionResult => (
 /** Prize-giving: the house is paid, the rivals remember it, and the competition is put away: all or none. A settled feud's extra renown is in `news`, not `result`. */
 export function finish(game: Game): { game: Game; result: CompetitionResult; news: readonly RivalNews[]; bill: Bill; horses: readonly HorseNews[] } {
   const c = running(game), result = patchedUp(c, resultUnder(game.liege, settle(c))), { id, week, crowns, renown, hurts, finishes } = result, { ridden, finished } = game.competitions;
-  const paid = remember(applyResult(game.house, c.offer.hosted ? homeResult(result) : result, textOf(c.offer).title), game.rivals, c);
+  const paid = remember(applyResult(game.house, c.offer.hosted || c.offer.claim ? homeResult(result) : result, textOf(c.offer).title), game.rivals, c);
   const { house, stranger, news } = afterStranger(paid.house, game, c);
   const rivalWays = { ...game.competitions.rivalWays };
   for (const [who, ways] of Object.entries(result.ways)) if (!c.mine.includes(who)) rivalWays[who] = addWays(rivalWays[who] ?? {}, ways);
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill } = settleGear({ ...game, house }, c, result), { game: home, horses } = settleHorses(mended, c);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? claimRidden : eventOver)(rememberResult(afterThem(over, c), c, result), c) };
 }
 
 export { isOver, nextJoust };

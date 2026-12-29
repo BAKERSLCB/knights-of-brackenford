@@ -35,8 +35,8 @@ describe('the list of screens', () => {
     for (const big of [4, 12]) expect(weeks).not.toContain(big);
     // The armoury is the one thing that opens on a big day: the first Quarter-Day is when anybody first asks what to wear.
     expect(ARMOURY_TUNING.opens).toBe(4);
-    // Only what unlocks for good. Whoever turns up at court comes and goes.
-    const there = (g: Game): string[] => SCREENS.filter((s) => s.hello && s.id !== 'court' && s.when && s.when(g)).map((s) => s.id);
+    // Only what unlocks for good. Whoever turns up at court comes and goes. The showground is where a tourney of your own is held, and arrives with it.
+    const there = (g: Game): string[] => SCREENS.filter((s) => s.hello && s.id !== 'court' && s.id !== 'grounds' && s.when && s.when(g)).map((s) => s.id);
     let game = start(), was = there(game);
     expect(was).toEqual([]);
     while (game.house.season === 1) {

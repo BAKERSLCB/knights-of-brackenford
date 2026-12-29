@@ -1,14 +1,17 @@
 // src/knights/game/undone.ts — what is lost if the week ends now. Next week asks about these first (src/knights/ui/undone.ts).
 // Only what can't be done next week, and only what the player can still do something about: a warning that turns up every
 // week is one nobody reads. What can wait stays on the village's notice.
+import { HOUSES } from '../../art/knights/palette';
 import { FAMILIES, isFamilyId } from '../families';
 import { VILLAGERS } from '../court';
 import { atHome, knightIn, turnOf, weeksIn } from '../house';
 import { eatenIn } from '../estate';
 import { PURSES } from '../hosting';
+import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
 import { letterOf, LETTERS_TUNING, NEIGHBOURS } from '../neighbours';
 import { textOf } from '../tourney';
+import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
 import { waitingAtCourt } from './court';
@@ -32,6 +35,7 @@ const W = {
   setOff: (place: string) => `Nobody has set off for ${place}`, noPoints: 'It is held without you, for no points.',
   gates: 'Your own gates are still shut', guests: 'They compete on your lawn without you.',
   onRoad: (place: string) => `You are still on the way to ${place}`, neverThere: 'They never get there, and it is held without you.',
+  land: (house: string) => `${house} are here for your land`, theirs: (plot: string) => `${plot} goes to them.`,
   events: (n: number, place: string) => `${n === 1 ? '1 event' : `${n} events`} to go at ${place}`, goAhead: (n: number) => `${n === 1 ? 'It goes' : 'They go'} ahead without you.`,
   offer: (title: string) => `${title} is on this week`, invite: 'Your invitations haven\u2019t gone out', gateMoney: 'It is your stage next week, and there would be no gate money.',
   word: (who: string) => `Your word to ${who}`, oath: (who: string) => `Your oath to ${who}`, breaks: 'It breaks as the week ends.',
@@ -43,8 +47,9 @@ const W = {
 } as const;
 
 function competing(game: Game): Undone[] {
-  const { competitions: { running, ridden }, stages: { trip } } = game, stop = stageNow(game);
+  const { competitions: { running, ridden }, stages: { trip } } = game, stop = stageNow(game), land = defence(game);
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
+  if (land && canEnter(game, land)) return [{ what: W.land(HOUSES[land.claim!.house].name), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));

@@ -27,7 +27,8 @@ import { costOf, PURSES, type Plan as Show, type PurseId } from '../../src/knigh
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
 import { dressed, kindsWorn, shop } from './armouryBots';
-import { isFamilyId } from '../../src/knights/families';
+import { FAMILY_WORDS, isFamilyId } from '../../src/knights/families';
+import type { SiteId } from '../../src/knights/grounds';
 import { careful } from './feastBots';
 import { WORTH_IT } from './liegeBots';
 import { evening, type CampPlan } from './campBots';
@@ -90,8 +91,10 @@ export interface Plan {
   land: 'welcomes' | 'neglects' | 'ignores';
   /** The evening before a stage: does whatever is worth most, or is always in bed early. Without it they never look at the camp. */
   camp?: CampPlan | undefined;
+  /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
+  claims: 'never' | 'calm' | 'all';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', feasts: true, court: 'answers', signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', claims: 'calm' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -107,7 +110,7 @@ export const PLANS = {
   /** The same, on light dues, on heavy ones, and on heavy ones for as long as nobody minds. */
   light: { ...SENSIBLE, dues: 'light' }, heavy: { ...SENSIBLE, dues: 'heavy' }, minded: { ...SENSIBLE, dues: 'minded' },
   /** The same, with every family taken in and then forgotten, and with none. */
-  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, land: 'ignores', feeds: false },
+  neglects: { ...SENSIBLE, land: 'neglects', feeds: false }, ignores: { ...SENSIBLE, claims: 'never', land: 'ignores', feeds: false },
   /** The same, and in bed by nine at every stage. */
   asleep: { ...SENSIBLE, camp: 'early' },
   /** Buys and sells whenever there is a deal to be had. */
@@ -116,6 +119,8 @@ export const PLANS = {
   low: { ...SENSIBLE, camp: 'low' },
   /** Goes after somebody else's rider every time one would listen. */
   tempter: { ...SENSIBLE, camp: 'tempts' },
+  /** The same, but never claims anybody's land, or claims all of it that can be had. */
+  content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
   family: { ...SENSIBLE, most: 4 },
   /** Half a house: six good ones. */
@@ -137,7 +142,7 @@ export const PLANS = {
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans' },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', camp: undefined },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', feasts: false, court: 'ignores', signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', camp: undefined },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -166,10 +171,21 @@ export interface Met { id: string; season: number }
 export const formerIn = ({ mine, bouts }: Pick<Competition, 'mine' | 'bouts'>, gone: readonly Gone[]): string[] => bouts.flatMap(({ left, right }) => [[left, right], [right, left]] as const)
   .filter(([yours, theirs]) => mine.includes(yours) && !mine.includes(theirs) && gone.some((g) => g.id === theirs)).map(([, theirs]) => theirs);
 
+/** Below this chance of winning, land isn't worth asking for. */
+const WORTH_ASKING = 0.35;
+/** A joust for land this week, and whoever has the best chance in it. */
+function landJousts(game: Game, plan: Plan): { offer: Offer; id: string }[] {
+  const ours = G.defence(game), asks = plan.claims === 'all' || (plan.claims === 'calm' && !G.waryNow(game));
+  const all = ours ? [ours] : asks && spare(game.house, 2) > 50 ? G.claimOffers(game) : [];
+  const best = all.filter((o) => G.canEnter(game, o)).flatMap((offer) => atHome(game.house).filter((k) => G.whyNot(game, offer, k.id) === null).sort((a, b) => rating(b) - rating(a)).slice(0, 2).map((k) => ({ offer, id: k.id, win: G.chances(game, offer, [k.id], 40)?.win ?? 0 }))).sort((a, b) => b.win - a.win)[0];
+  return best && (ours || best.win >= WORTH_ASKING) ? [best] : [];
+}
+
 function ride(game: Game, plan: Plan, rode: Rode[], gone: readonly Gone[], met: Met[], sets: Sets, watch?: Watch): Game {
   const saved = (o: Offer, id: string): boolean => o.competition !== 'grand' && promisedGrand(game, plan, id);
   // Dearest first, counting a point of renown as six crowns, as the quest and contest bots do.
   const top = (o: Offer): number => { const p = numbersOf(o).prizes[0]!; return p.crowns + 6 * p.renown; };
+  for (const { offer, id } of landJousts(game, plan)) game = one(game, offer, [id]);
   if (G.stageNow(game)) return tour(game, plan, (g, o, ids) => one(g, o, ids));
   for (const offer of [...G.onThisWeek(game)].sort((a, b) => top(b) - top(a))) game = one(game, offer);
   return game;
@@ -293,7 +309,16 @@ function grow(game: Game, plan: Plan): Game {
   return game;
 }
 
-function buy(game: Game, plan: Plan): Game {
+/** What a house that holds its own stage wants built, in order. It comes before the rest of the town, because the day comes round whether there is a town or not. */
+const SHOWGROUND: readonly SiteId[] = ['field', 'lists', 'butts', 'ring'];
+const wanted = (game: Game, plan: Plan): SiteId | undefined => (plan.hosts === 'never' || !G.isOpen(game, 'hosting') ? undefined : SHOWGROUND.find((s) => !game.grounds.built[s] && !(s === 'field' && !G.openGrazing(game).length)));
+function groundwork(game: Game, plan: Plan): Game {
+  const id = wanted(game, plan), done = id && spare(game.house, plan.keep) >= G.groundsPrice(game, id) && G.buildSite(game, id);
+  return done && done.ok ? groundwork(done.game, plan) : game;
+}
+function buy(start: Game, plan: Plan): Game {
+  const game = groundwork(start, plan);
+  if (wanted(game, plan)) return game;
   const up = game.village.buildings, id = plan.builds ? NEXT.find((b) => !up.some((o) => o.id === b)) : undefined;
   if (id) {
     if (spare(game.house, plan.keep) < TRADES[id].cost) return game;
@@ -334,7 +359,8 @@ function holdCourt(game: Game, plan: Plan): Game {
   return G.atCourt(game).reduce((g, v) => {
     if (!G.waitingAtCourt(g).includes(v) || (isFamilyId(v.who) && plan.land !== 'welcomes' && !(plan.land === 'neglects' && ARRIVING.includes(v.matter)))) return g;
     // A family is worth more than what it costs to talk them round, unless this is a house that means its heavy dues.
-    const value = (a: G.Answer): number => worthSaying(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
+    const keeps = (a: G.Answer): number => (plan.hosts !== 'never' && G.openGrazing(g).some((p) => G.isLastField(g, p) && a.say === FAMILY_WORDS.plot(p)) ? -200 : 0);
+    const value = (a: G.Answer): number => worthSaying(a) + keeps(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);
     const can = G.sceneAt(g, v).answers.map((a, i) => ({ a, i })).filter(({ a }) => G.cantSay(g, a, v.who) === null && (!a.promise || swears(g, plan, v.who, a.promise)) && (!a.crowns || a.crowns > 0 || spare(g.house, plan.keep) + a.crowns >= 0)).sort((x, y) => value(y.a) - value(x.a))[0];
     return can ? did(g, G.answerAtCourt(g, v, can.i)) : g;
   }, game);
@@ -351,7 +377,8 @@ function tend(game: Game, plan: Plan): Game {
   return store >= needs + G.mouthsIn(game) ? did(game, G.harvestSupper(game)) : game;
 }
 
-function chores(game: Game, plan: Plan): Game {
+function chores(start: Game, plan: Plan): Game {
+  let game = groundwork(start, plan);
   const decree = G.mustAnswer(game) ? G.decreeNow(game) : null;
   if (decree) game = did(game, G.answerLiege(game, plan.liege === 'choosy' ? (WORTH_IT.includes(decree.id) ? 'obey' : 'ignore') : plan.liege));
   for (const { id } of game.lodgers.gate) {
