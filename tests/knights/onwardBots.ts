@@ -15,7 +15,7 @@ export function costOf(game: G.Game, id: string): number {
   return restedBy(now, age, STAGES.tents.less) - restedBy(now, age) - tiringRoad(G.howFar(game, stop));
 }
 /** What a week in tents may cost the best three between them before a house would sooner go home: a quest or two and a look at the locals are worth about this. */
-const WORTH = 12;
+const WORTH = 18;
 /** Whoever it would pay to take straight on, or nobody. The next stage has to be worth going to with only them. */
 export function worthGoing(game: G.Game): string[] {
   const all = bestOf(G.partyNow(game).filter((k) => !game.house.hurt[k.id])), ids = all.map((k) => k.id), o = G.onwardFor(game, ids), first = bestOf(game.house.knights)[0]!.id;
