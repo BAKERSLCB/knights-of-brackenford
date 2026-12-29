@@ -23,9 +23,9 @@ jobs:
   #
   # The first job also decides whether a pull request changes only Knights code
   # (scripts/ci-scope.mjs, #30). Then the unit parts and WebKit are skipped, about 100
-  # runner-minutes, and this job runs the Knights tests itself: every extra job waits for a
-  # runner of its own, which on a busy night takes longer than the tests. Pushes to main and
-  # manual runs always get every unit test.
+  # runner-minutes, and `check-knights` runs the Knights tests in thirds. This job ran them
+  # itself until they reached its 15 minutes too (#325 was cut off with nothing failing).
+  # Pushes to main and manual runs always get every unit test.
   check-build:
     name: check (typecheck, build)
     runs-on: ubuntu-latest
@@ -59,13 +59,32 @@ jobs:
       # css; #400), reported only.
       - name: Bundle size
         run: node scripts/bundle-size.mjs dist
-      # The Knights tests and the guards that scan every source file. Any other change runs
-      # these among the unit parts below.
-      - name: Unit tests (Knights-only change)
-        if: ${{ steps.scope.outputs.knights == 'true' }}
+
+  # The Knights tests and the guards that scan every source file, for a Knights-only change.
+  # Any other change runs these among the unit parts below. Every test file runs in exactly
+  # one part. A runner can be half as fast as the next one: on a slow one the longest third
+  # takes about 6 minutes.
+  check-knights:
+    name: check (knights ${{ matrix.part }})
+    needs: check-build
+    if: ${{ needs.check-build.outputs.knights == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Knights tests
         run: |
           tests=$(node scripts/ci-scope.mjs --tests)
-          npx vitest run $tests
+          npx vitest run $tests --shard=${{ matrix.part }}
 
   check-unit:
     name: check (unit ${{ matrix.part }})
@@ -103,13 +122,13 @@ jobs:
           NRL_EDGE_RACE_PARALLEL: ${{ matrix.part == 'edge race' && '1' || '0' }}
         run: npx vitest run ${{ matrix.args }}
 
-  # The verdict on the checks: green only when the build and every unit part passed, or for a
-  # Knights-only change the build job, which ran the Knights tests. A run cancelled by a newer
-  # push skips both verdicts: with always() they queued for a runner first, and the newer
-  # push's run could not start until they had one.
+  # The verdict on the checks: green only when the build passed, and every unit part, or for a
+  # Knights-only change every Knights part. A run cancelled by a newer push skips both
+  # verdicts: with always() they queued for a runner first, and the newer push's run could
+  # not start until they had one.
   check:
     name: check
-    needs: [check-build, check-unit]
+    needs: [check-build, check-knights, check-unit]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -117,13 +136,16 @@ jobs:
       - name: Every check passed
         env:
           BUILD: ${{ needs.check-build.result }}
+          KNIGHTS: ${{ needs.check-knights.result }}
           UNIT: ${{ needs.check-unit.result }}
           KNIGHTS_ONLY: ${{ needs.check-build.outputs.knights }}
         run: |
           echo "knights-only:  $KNIGHTS_ONLY"
           echo "check-build:   $BUILD"
+          echo "check-knights: $KNIGHTS"
           echo "check-unit:    $UNIT"
-          [ "$BUILD" = success ] && { [ "$UNIT" = success ] || { [ "$KNIGHTS_ONLY" = true ] && [ "$UNIT" = skipped ]; }; }
+          if [ "$KNIGHTS_ONLY" = true ]; then TESTS=$KNIGHTS; else TESTS=$UNIT; fi
+          [ "$BUILD" = success ] && [ "$TESTS" = success ]
 
   # #206: the tutorial bubble and the Guide must fit a landscape iPhone in Safari
   # (956×330, 844×390) with Skip / Next / Close on screen, even with Safari's
