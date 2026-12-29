@@ -488,6 +488,22 @@ It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
 - **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
 - **Nothing settles a feud** until grudge jousts come back, so they only grow.
 
+## After pages
+
+[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
+the best anybody will sell it and takes in nobody.
+
+| | Raises its own, before | Raises its own, with pages | Buys stars |
+|---|---|---|---|
+| First places over ten seasons | 16% | 18% | 9% |
+| First places in season ten | 25% | 28% | 9% |
+| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
+| Weeks owing wages | 5.7% | 2.6% | |
+
+- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
+- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
+- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
+- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
@@ -509,22 +525,19 @@ The first column is 32 houses and the second is 12, so read the second as "far t
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
 
-## After pages
+## On all sorts of ground
 
-[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
-the best anybody will sell it and takes in nobody.
+[The ground](season.md#the-ground), 29 December 2026. 96 sensible houses for ten seasons, before it and with it. They pick a horse for the ground, and so do the rivals. No number was changed to fit it in.
 
-| | Raises its own, before | Raises its own, with pages | Buys stars |
+| | Before | With it | Target |
 |---|---|---|---|
-| First places over ten seasons | 16% | 18% | 9% |
-| First places in season ten | 25% | 28% | 9% |
-| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
-| Weeks owing wages | 5.7% | 2.6% | |
+| Season titles in season ten | 27% | 26% | About 30% |
+| First places in season ten | 20% | 21% | 15% to 20% |
+| Usual place in season ten | 3.3 | 3.6 | |
+| Weeks owing wages | 1.6% | 1.2% | Few |
 
-- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
-- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
-- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
-- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+All of it is within the noise of 96 houses.
+
 ## After raids and uprisings
 
 [Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
