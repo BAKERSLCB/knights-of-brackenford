@@ -18,7 +18,7 @@ import { numbersOf } from './offer';
 import { knockout, RUNNING, type Pairing } from './shapes';
 import { sportOf, type FieldResult, type PairSport, type SportId, type SPORTS } from './sports';
 import { bagOf, blindDay, pointless, smithless, squiresJob, wearOf } from './tent';
-import { TOUR, TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
+import { PLACE_NUMBERS, TOUR, TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Bout, Competition, CompetitionResult, Entrant, JoustRecord, Offer, Prize, Spare, Standing, TentJob, Tie, Wear } from './types';
 
 /** What the entry desk asks about the house. */
@@ -307,6 +307,8 @@ function pairTally(c: Competition): Tally {
   }
   return { places: shapeOf(c)!.places(drawOf(c), c.bouts), record, xp, hurts };
 }
+/** A rough crowd makes some hurts worse. */
+const jostled = ({ offer }: Competition, hurts: Tally['hurts']): Tally['hurts'] => (offer.stage?.quirk !== 'rough' ? hurts : hurts.map((h) => (chance(branch(offer.seed, `crowd ${h.knightId}`), PLACE_NUMBERS.rough.chance) ? { ...h, weeks: h.weeks + PLACE_NUMBERS.rough.weeks } : h)));
 
 /** How everybody won their jousts. Somebody passing through is somebody else next time, so only people you will meet again are in here. */
 function waysIn(c: Competition): Record<string, Ways> {
@@ -324,7 +326,7 @@ export function settle(c: Competition): CompetitionResult {
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
-  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts, record, ways: waysIn(c), finishes };
+  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes };
 }
 
 export interface Outlook {

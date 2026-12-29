@@ -19,10 +19,10 @@ export class Particles {
   private add(b: Bit): void { if (this.bits.length < LIMIT) this.bits.push(b); }
 
   /** A puff behind a hoof. `floor` is the lane it was kicked from. */
-  dust(x: number, floor: number, dir: number, force: number): void {
+  dust(x: number, floor: number, dir: number, force: number, colors: readonly string[] = DUST): void {
     this.add({
       kind: 'dust', x: x + this.span(-5, 5), y: floor - 1, vx: -dir * this.span(8, 26) * force, vy: -this.span(6, 24) * force, age: 0, life: this.span(420, 820),
-      size: this.span(2, 4.4) * force, color: this.rng.pick(DUST), turn: 0, spin: 0, floor,
+      size: this.span(2, 4.4) * force, color: this.rng.pick(colors), turn: 0, spin: 0, floor,
     });
   }
 

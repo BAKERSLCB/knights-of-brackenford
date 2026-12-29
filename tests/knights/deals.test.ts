@@ -194,7 +194,7 @@ describe('as an evening', () => {
   it('is told every way it can go', () => {
     const base: Struck = { what: 'sell', id: 'x', name: 'Pip', house: 'dragon', crowns: 90, went: true };
     for (const d of [base, { ...base, what: 'more', how: 'more' }, { ...base, what: 'more', how: 'less' }, { ...base, what: 'more', how: 'walked', went: false }, { ...base, what: 'buy' }, { ...base, what: 'tempt' }, { ...base, what: 'tempt', went: false }] as Struck[]) {
-      const { told, did } = dealStory(d);
+      const { told, did } = dealStory({ neighbours: { neighbours: [] } } as unknown as Game, d);
       expect(told).not.toMatch(/[{}]|undefined/); expect(did.length).toBeGreaterThan(0);
       expect(did.some((x) => !x.good)).toBe(d.what === 'tempt');
     }

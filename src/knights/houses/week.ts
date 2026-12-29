@@ -8,6 +8,7 @@ import { branch, chance, weighted } from '../people/roll';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import { joins, liftBy, sentFor, type Rival, type RivalHouse } from '../tourney/field';
+import type { GroundId } from '../tourney/ground';
 import { timeOfYear, type Date } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { billOf, carries, planFor, rail, signsUntil, squadOf, standings } from './houses';
@@ -24,6 +25,8 @@ export interface HousesWeek {
   retiring: ReadonlySet<string>;
   /** Somebody who has to stay where they are: whoever is under the Masked Stranger's mask. */
   stays: string | null;
+  /** What next week's stage is on, if there is one and the host has said. */
+  ground?: GroundId;
   /** Whoever wears the gold plume, if anybody does. */
   plume?: string | null;
   /** Names nobody new may have. */
@@ -216,7 +219,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, ground: at.ground });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;
@@ -261,6 +264,18 @@ export function takeOut(s: HousesState, id: string, turn: number, season: number
   if (crowns) v.pay(rider.house, crowns);
   v.tell('toYours', rider.house, { who: whoIs(rider), ...(crowns ? { crowns } : {}) });
   return { state: v.after(s), rider };
+}
+
+/** A house changes hands: everybody but `stays` looks for work, and whoever `asks` you is left to you. The new lord starts with this much, and starts again. `gone` is everybody no house has now. */
+export function scatter(s: HousesState, house: HouseId, { stays, asks, purse }: { stays: string; asks: string | null; purse: number }, turn: number, season: number): { state: HousesState; gone: readonly Rival[] } {
+  const v = new Valley(s, turn, season);
+  for (const r of [...v.at(house).riders].sort((a, b) => b.overall - a.overall)) {
+    if (r.id === asks) { v.drop(r); delete v.until[r.id]; v.gone.push(r); } else if (r.id !== stays) findWork(v, r);
+  }
+  // Whoever stays signs for one more season at least.
+  v.until[stays] = Math.max(v.until[stays] ?? 0, season + 1);
+  v.books[house] = { ...v.books[house]!, purse, plan: 'again', won: 0, lastWon: 0 };
+  return { state: v.after(s), gone: v.gone };
 }
 
 /** They ride for this house now, for no fee. If it has no bed left, whoever it would miss least goes. */

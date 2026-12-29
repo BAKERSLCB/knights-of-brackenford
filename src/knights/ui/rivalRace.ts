@@ -1,5 +1,4 @@
 // src/knights/ui/rivalRace.ts — the race to the Grand Tourney, as a page beside the houses: who would ride if the season ended now.
-import { HOUSES } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import { bestJousters, hasPlume, onTour, raceIn, type Game, type RaceRow } from '../game';
@@ -10,6 +9,7 @@ import { dressed } from './faces';
 import { toned } from './parts';
 import type { RivalPart } from './rivalParts';
 import { plural } from './words';
+import { houseNamed } from './houseNames';
 
 const { places } = TOURNEY_TUNING.circuit;
 
@@ -27,7 +27,7 @@ export function lineText(through: number): string {
 function row(game: Game, r: RaceRow): HTMLElement {
   const short = r.yours ? pointsShort(raceIn(game), r.id) : 0;
   return dressed(el('li', { class: `kh-flag${r.yours ? ' is-mine' : ''}` }, el('span', { text: r.points ? ordinal(r.place) : '–' }),
-    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: r.yours ? (short ? `Yours, ${plural(short, 'point')} short of a place` : 'Yours, and in') : HOUSES[r.house].name })),
+    el('div', {}, el('strong', { text: r.name }), ' ', el('small', { text: r.yours ? (short ? `Yours, ${plural(short, 'point')} short of a place` : 'Yours, and in') : houseNamed(r.house) })),
     el('span', { text: plural(r.points, 'point') })), r.house);
 }
 
