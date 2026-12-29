@@ -38,7 +38,11 @@ export const ARMOURY_TUNING = {
   eats: 3,
   room: { horses: 3, withStables: 6, things: 8, withArmoury: 24 },
   /** What mending costs. `split` is for a Fine or Master shield, which comes back a step down. */
-  mend: { cracked: 5, split: 5, saddle: 6, treasure: 8, armour: { light: 0, mail: 5, plate: 6 } satisfies Record<KindOf<'armour'>, number> },
+  mend: { cracked: 5, split: 5, saddle: 6, treasure: 8, armour: { light: 0, mail: 5, plate: 6 } satisfies Record<KindOf<'armour'>, number>,
+    /** A cart with at least `from` of itself gone needs the smith: `least`, and up to `whole` more by how much is missing. `wreck` is for a Fine or Master one that was wrecked. */
+    cart: { from: 0.2, least: 6, whole: 16, wreck: 20 },
+    /** What was bolted to a wreck, and whatever the knight behind was holding when they were thrown out. */
+    part: 5, held: 5 },
   /** Weeks a find is away being mended. The smith won't touch one, so it takes none of his time. */
   findWeeks: 3,
   /** How many named horses an old save's knights bring into the house's stable. */
@@ -67,6 +71,8 @@ export const HORSE_TUNING = {
   lame: 1 / 25, lameWeeks: 3,
   /** The chance in each joust of dying. Raise either and check that a house still loses one to three in ten seasons. */
   dies: { rested: 1 / 400, tired: 1 / 100 },
+  /** The chance that one horse of the pair dies when its cart is wrecked: 1 in 12 for the two of them. Tired and old ones are as much likelier as they are in a joust. */
+  wreck: 1 / 24,
   /** What the last season multiplies that by. */
   lastSeason: 2,
   /** Events together before a horse knows somebody. What that is worth is `known` in src/match/joust/kitTuning.ts. */

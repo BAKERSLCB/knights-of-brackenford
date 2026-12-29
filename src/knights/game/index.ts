@@ -2,7 +2,8 @@
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
 export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
 export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
-export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
+export { chariotOf, crewChoices, crewWarnings, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
+export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';
 export { knownBy, promisedTo, sellingText } from './minds';
@@ -37,7 +38,7 @@ export { aboutToBreak, brokenBySale, doubts, givePromise, giveRaise, keepWord, l
 export { asSeen, hatTalk, takeDare } from './hats';
 export type { Circuit, RaceRow } from '../tourney';
 export { houseOfRider, joinRivals, rivalsOf } from './houses';
-export { gotSince } from './rivalGear';
+export { gotSince, rivalChariot, rivalRaced } from './rivalGear';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
 export { groupOf, MENU, menuNow, type GroupId, type MenuPlace } from './menu';

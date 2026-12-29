@@ -3,14 +3,22 @@
 import type { Step } from '../../match/joust';
 import { seasonsSince, type Day } from '../house/time';
 import { add, priceOf, upgradeOf, type NewThing } from './armoury';
+import { KIND_TEXT } from './content';
+import { CREW_WEAPONS } from './crew';
 import { ARMOURY_TUNING as T } from './tuning';
 import type { Armoury, Thing, ThingSlot } from './types';
 
 /** `crowns` is what it cost, or for a sale what it brought in. */
 export interface Deal { armoury: Armoury; crowns: number }
 
-/** What the shop has out. Weapons and carts join it with the first event that uses them: nobody should pay for something that does nothing. */
+/** What the shop always has out. */
 export const FOR_SALE = ['armour', 'shield', 'saddle'] as const satisfies readonly ThingSlot[];
+/** What it has out once there are races to enter: nobody should pay for something that does nothing. */
+export const FOR_RACES = ['cart', 'part', 'weapon'] as const satisfies readonly ThingSlot[];
+export type Sold = (typeof FOR_SALE)[number] | (typeof FOR_RACES)[number];
+export interface Goods { slot: Sold; kind: string }
+/** Everything on the shelves. The weapons that are no use on a cart wait for the event that uses them. */
+export const goodsFor = (races: boolean): Goods[] => (races ? [...FOR_SALE, ...FOR_RACES] : FOR_SALE).flatMap((slot) => (slot === 'weapon' ? CREW_WEAPONS : Object.keys(KIND_TEXT[slot])).map((kind) => ({ slot, kind })));
 
 const change = (a: Armoury, id: string, by: (t: Thing) => Thing): Armoury => ({ ...a, things: a.things.map((t) => (t.id === id ? by(t) : t)) });
 const find = (a: Armoury, id: string): Thing => { const t = a.things.find((o) => o.id === id); if (!t) throw new Error(`Nothing called ${id} in the armoury`); return t; };
