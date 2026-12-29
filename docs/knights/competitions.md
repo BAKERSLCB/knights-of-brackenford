@@ -461,7 +461,7 @@ It wins 6 and loses 3, and ends each season with one to three hats on the wrong 
 
 ## The race to the Grand Tourney
 
-**On tour this only finds the season's best jouster.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
+**On tour nobody sees this table: [the gold plume](season.md#the-gold-plume) finds the best jouster instead.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
 
 Rules in `src/knights/tourney/circuit.ts`, tests in `circuit.test.ts` and `gameCircuit.test.ts`. The numbers are drafts.
 

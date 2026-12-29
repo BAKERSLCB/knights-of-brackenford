@@ -23,6 +23,8 @@ export const HOUSES_TUNING = {
   left: [0.5, 1, 1.25] as readonly number[],
   /** A price is their hiring fee times this: somebody in a job costs more than somebody at the gate. */
   price: 1.2,
+  /** And times this for whoever wears the gold plume, as last season's best jouster. */
+  plume: 1.2,
   /** A house only takes on a wage it could carry for this many weeks, prizes or no prizes. */
   carries: 10,
   /** A house that would run dry within this many weeks sells its best while there is a fair. */

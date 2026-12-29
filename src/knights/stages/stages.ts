@@ -2,6 +2,7 @@
 // table. Pure. The events themselves are ordinary competitions (src/knights/tourney/stage.ts), and src/knights/game/stages.ts joins the two.
 import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { CARGO_IDS, type CargoId, type Competition, type CompetitionId, type HousePoints } from '../tourney';
+import { checkPlume, type Jousters, type Plume } from './plume';
 import type { FamilyId } from '../families';
 import { isConcern, isFight, isTrouble, type ConcernId, type MeetId } from '../road/content';
 import { STAGES as T } from './tuning';
@@ -44,6 +45,10 @@ export interface StagesState {
   past: readonly SeasonResult[];
   /** Whoever is training hard this week. */
   drill: readonly string[];
+  /** How the season's champions have jousted, by rider. Missing until somebody has, and in a season from before anybody counted. */
+  jousters?: Jousters;
+  /** Whoever was the best jouster last time a season ended. They wear it until the next one is given out. */
+  plume?: Plume;
 }
 export const newStages = (season: number): StagesState => ({ season, trip: null, missed: [], results: [], past: [], drill: [] });
 
@@ -99,5 +104,6 @@ export function checkStages(v: unknown): string | null {
   if (!Array.isArray(v.missed) || !v.missed.every((c) => isRecord(c) && isRecord(c.offer) && Array.isArray(c.entrants))) return 'nobody knows what was held without you';
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';
-  return Array.isArray(v.drill) && v.drill.every((id) => typeof id === 'string') ? null : 'nobody knows who is training';
+  if (!(Array.isArray(v.drill) && v.drill.every((id) => typeof id === 'string'))) return 'nobody knows who is training';
+  return checkPlume(v.jousters, v.plume);
 }

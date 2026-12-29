@@ -64,7 +64,7 @@ function career(seed: number): { game: Game; ridden: { game: Game; c: Competitio
 }
 
 describe('which moments get one', () => {
-  const lives = [3, 12, 21, 30, 39, 48, 57].map(career), cards = lives.flatMap((l) => l.ridden.map((r) => ({ ...r, m: competitionMoment(r.game, r.c) })));
+  const lives = [3, 12, 21, 30, 39, 48, 57, 66].map(career), cards = lives.flatMap((l) => l.ridden.map((r) => ({ ...r, m: competitionMoment(r.game, r.c) })));
   it('every win, and nothing you would rather forget', () => {
     let won = 0, none = 0;
     for (const { game, c, m } of cards) {

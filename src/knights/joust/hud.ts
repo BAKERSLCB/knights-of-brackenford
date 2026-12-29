@@ -1,5 +1,5 @@
 // src/knights/joust/hud.ts — the scoreboard: a plate for each rider, pips, and the pass badge.
-import { crestArt, HOUSES, KNIGHT_IDS, KNIGHTS, telltalesOf, telltalesOver, portraitArt, PORTRAITS, RESULT_PORTRAITS, type Figure, type HouseId } from '../../art/knights';
+import { crestArt, HOUSES, KNIGHT_IDS, KNIGHTS, telltalesOf, telltalesOver, plumeOver, portraitArt, PORTRAITS, RESULT_PORTRAITS, type Figure, type HouseId } from '../../art/knights';
 import { JOUST_TUNING, other, type JoustMatch, type Outcome, type Side } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { isStranger } from '../tourney';
@@ -23,9 +23,11 @@ export function likeness(who: Figure, house: HouseId): HTMLElement {
   if (look.face) return toCanvas(portraitArt({ ...look, face: look.face }, house, traits));
   const pictures = look.reaction ? RESULT_PORTRAITS[look.reaction] : PORTRAITS;
   const src = pictures[KNIGHT_IDS.find((id) => KNIGHTS[id].look.head === look.head)!], shown = telltalesOf(who);
-  if (shown.length) {
+  if (shown.length || look.plume) {
     // The picture goes behind, so it is still one element that can be fitted and copied like the rest.
-    const over = toCanvas(telltalesOver(shown));
+    const art = telltalesOver(shown);
+    if (look.plume) art.blit(plumeOver());
+    const over = toCanvas(art);
     over.style.background = `url("${src}") 50% 20% / cover`;
     return over;
   }
