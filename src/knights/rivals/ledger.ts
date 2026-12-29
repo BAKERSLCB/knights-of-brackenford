@@ -104,7 +104,7 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
     let after = before;
     for (const b of jousts) after = meet(after, c, b.winner !== id, b.fallen !== null && b.fallen !== id, b.fallen === id);
     const say = (lines: readonly string[]): string => rng.pick(lines).replace(/{rival}/g, name);
-    if (offer.competition === 'grudge' && before.owed && was > 0 && jousts[0]!.winner !== id) {
+    if (offer.competition === 'grudge' && !offer.claim && before.owed && was > 0 && jousts[0]!.winner !== id) {
       after = { ...after, heat: 0, owed: false, settled: after.settled + 1 };
       news.push({ kind: 'settled', rivalId: id, feud: was, line: say(settledLines[was]), renown: T.settling[was] });
     } else if (levelAt(after.heat) > was) {
