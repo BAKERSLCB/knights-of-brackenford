@@ -5,7 +5,8 @@ import type { HouseId } from '../../art/knights';
 import { checkHouses, comingsAndGoings, foundHouses, houseOf, newPlans, payPrizes, takeIn, weekOfHouses, whoWants, type HouseOf, type HousesState, type Told } from '../houses';
 import { overallOf, turnOf, type HouseKnight } from '../house';
 import { askingWage } from '../house/knight';
-import { houseName, lordAt } from '../neighbours';
+import { lordOf } from '../neighbours';
+import { houseThen, lordThen } from './falls';
 import { AGEING, hiringFee, overallAs, reachOf } from '../people';
 import { moveRival, recordOf, retireRival, sentHome } from '../rivals';
 import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, type RivalHouse } from '../tourney';
@@ -101,8 +102,8 @@ const theirWeek = (game: Game, at: { turn: number; short: number; season: number
   return taken.length ? { ...after, hiring: { ...hiring, candidates: hiring.candidates.filter((c) => !taken.includes(c.recruit.id)) } } : after;
 };
 
-/** Who runs a house and what it is called, for telling its news. */
-export const toldOf = (game: Pick<Game, 'neighbours'>) => (house: HouseId): Told => { const { name, of } = lordAt(game, house)!; return { lord: name, isNew: of !== undefined, name: (id) => houseName(game, id) }; };
+/** Who runs a house and what it is called, for telling news from that turn. */
+export const toldOf = (game: Pick<Game, 'neighbours' | 'falls'>) => (house: HouseId, turn: number): Told => { const { name, of } = lordOf(lordThen(game, house, turn)); return { lord: name, isNew: of !== undefined, name: (id) => houseThen(game, id, turn) }; };
 /** The Crier's column about the week just gone. */
 export const elsewhere = (game: Game): string[] => comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0, toldOf(game));
 

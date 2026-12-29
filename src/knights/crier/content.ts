@@ -145,7 +145,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
   },
   fell: {
     keys: { head: 'House falls, keys found in vase', under: '{note} The vase was not included.' },
-    seven: { head: 'Still seven houses, says man who counted', under: '{note} He counted twice.' },
+    seven: { head: 'Still seven houses, says man who counted', under: '{note} The count was checked twice.' },
     chairs: { head: 'Everything must go, and did', under: '{note} The chairs are being bought back by the people who sold them.' },
   },
   retiring: {

@@ -56,13 +56,13 @@ export function tellMove(m: Move, style: StyleId, seed: number, { lord, isNew, n
 }
 
 /** This week's column: a line or two about the other houses, the ones you would care about first, and never two about one person or two of a kind. `met` says whether you have ridden against somebody. */
-export function comingsAndGoings(moves: readonly Move[], houses: readonly RivalHouse[], turn: number, seed: number, met: (riderId: string) => boolean, told: (house: HouseId) => Told): string[] {
+export function comingsAndGoings(moves: readonly Move[], houses: readonly RivalHouse[], turn: number, seed: number, met: (riderId: string) => boolean, told: (house: HouseId, turn: number) => Told): string[] {
   const style = (house: HouseId): StyleId => houses.find((h) => h.house === house)!.style;
   // A house that had to sell is the story, and the sale is only how it went.
   const score = (m: Move): number => NEWS[m.what] + (m.who && met(m.who.id) ? KNOWN : 0) + (m.board ? WAS_YOURS_TO_HIRE : 0);
   const best = moves.filter((m) => m.turn === turn && NEWS[m.what] > 0).map((m, i) => ({ m, i })).sort((a, b) => score(b.m) - score(a.m) || a.i - b.i).map(({ m }) => m), out: Move[] = [];
   for (const m of best) if (out.length < COLUMN && !out.some((o) => o.what === m.what || (m.who && o.who?.id === m.who.id))) out.push(m);
-  return out.map((m) => tellMove(m, style(m.house), seed, told(m.house)));
+  return out.map((m) => tellMove(m, style(m.house), seed, told(m.house, m.turn)));
 }
 
 /** What a house is up to, for its page. */

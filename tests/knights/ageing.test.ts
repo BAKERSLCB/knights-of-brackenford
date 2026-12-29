@@ -79,7 +79,9 @@ describe('retiring', () => {
         const before = lastWeek(g), was = [...before.house.knights, ...riders(before)];
         g = nextWeek(before);
         const now = new Set([...g.house.knights, ...riders(g)].map((k) => k.id));
-        for (const { id } of was) if (!now.has(id) && !g.houses.moves.some((m) => m.what === 'left' && m.who!.id === id)) expect(told.get(id), id).toBe(season - 1);
+        // The best rider of a house that has fallen is at your gate, not in a cottage.
+        const asking = new Set(g.hiring.candidates.map((c) => c.recruit.id));
+        for (const { id } of was) if (!now.has(id) && !asking.has(id) && !g.houses.moves.some((m) => m.what === 'left' && m.who!.id === id)) expect(told.get(id), id).toBe(season - 1);
         for (const h of rivalsOf(g)) { expect(h.riders.length).toBeGreaterThanOrEqual(3); expect(h.riders.length).toBeLessThanOrEqual(HOUSES_TUNING.riders.most); }
         for (const id of now) if (retiring(g, id) && !told.has(id)) told.set(id, season);
         expect(new Set(riders(g).map((r) => r.id)).size).toBe(riders(g).length);

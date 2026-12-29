@@ -26,6 +26,8 @@ export const woesText = (why: readonly WoeId[]): string => why.map((w) => W.woe[
 export const fallOf = ({ falls }: Pick<Game, 'falls'>, house: HouseId): Fallen | null => falls.fell.find((f) => f.house === house) ?? null;
 /** What this house was called on that turn. Whatever happened before it fell happened to the old one. */
 export const houseThen = (game: Pick<Game, 'falls' | 'neighbours'>, house: HouseId, turn: number): string => { const f = fallOf(game, house); return f && turn <= f.turn ? nameUnder(f.who, house) : houseName(game, house); };
+/** Who had this house on that turn. */
+export const lordThen = (game: Pick<Game, 'falls' | 'neighbours'>, house: HouseId, turn: number): LordId => { const f = fallOf(game, house); return f && turn <= f.turn ? f.who : neighbourAt(game.neighbours, house)!.who; };
 const nameUnder = (who: LordId, house: HouseId): string => houseName({ neighbours: { neighbours: [{ house, who, feeling: 0 }] } }, house);
 
 /** Something went badly wrong for a house this season. Raids and wars call this. One is enough to make the season a bad one, and it never brings a house down by itself. */
@@ -91,11 +93,12 @@ export function topple(start: Game, house: HouseId): Game {
 
   // Nobody takes on somebody who is stopping, and whoever is under the Masked Stranger's mask can't be sent anywhere.
   const riders = rivalsOf(game).find((h) => h.house === house)!.riders, { who: masked } = game.stranger, { notices } = game.ageing, best = [...riders].filter((r) => r.id !== masked && !(r.id in notices)).sort((a, b) => b.overall - a.overall);
-  const asks = best.length > 1 ? best[0]! : null, stays = riders.find((r) => r.id === masked) ?? best[1] ?? riders[0]!;
+  // The ones who started with you have a figure of their own and no face to put on the board, so they find somewhere else.
+  const asks = best.length > 1 ? best.find((r) => r.look.face) ?? null : null, stays = riders.find((r) => r.id === masked) ?? best.find((r) => r !== asks) ?? riders[0]!;
   const { state, gone } = scatter(game.houses, house, { stays: stays.id, asks: asks?.id ?? null, purse: T.purse }, turn, game.house.season);
   game = farewell({ ...game, houses: state }, gone).game;
-  if (!asks) return game;
-  const { style: __, yours: ___, move: ____, look, ...rest } = asks, recruit: Recruit = { ...rest, look: look as Recruit['look'] };
+  if (!asks?.look.face) return game;
+  const { style: __, yours: ___, move: ____, look, ...rest } = asks, recruit: Recruit = { ...rest, look: { ...look, face: asks.look.face } };
   return news({ ...game, hiring: { ...game.hiring, candidates: [...game.hiring.candidates, { recruit, weeksLeft: T.waits + 1, since: turn + 1 }] } }, W.fell.asks(asks.title, was));
 }
 

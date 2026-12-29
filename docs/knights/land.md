@@ -13,6 +13,7 @@ built, and claims after them. Every number and name is Draft.
 | 6. What they bring | #187 | Built |
 | 7. Balance | #188 | Measured and tuned. One target is missed: see [Done when](#the-rest-of-the-first-version) |
 | 8. Claims on land | #189 | Built: see [Claims](#claims) |
+| 10. Rival houses that fall | #191 | Built: see [Houses that fall](#houses-that-fall) |
 
 ## The map
 
@@ -233,7 +234,7 @@ The page is behind Your land, and opens in season three. The numbers are `CLAIMS
 | **If nobody rides** | Nothing happens | They take it. If everybody you have is hurt or away, they go home |
 
 - **You need a reason.** A family that left you lives there, or you had one and a half times their points last season. Failing those, a
-  house has sometimes moved a hedge: that is a lie, and it is theirs. Coming after you for land you took is theirs too.
+  house that is [shaky](#houses-that-fall) can be claimed from, and another has sometimes moved a hedge: that is a lie, and it is theirs. Coming after you for land you took is theirs too.
 - **Nobody is claimed below three plots,** and nobody ever claims the three you started with, or a plot your [showground](hosting.md#the-showground) stands on. They go for the last plot you won.
 - **New land brings nothing for two seasons:** no dues, no grain, and nobody new can move in. A family that came with it eats from its own store until then.
 - **Every plot you take makes all seven houses wary for four seasons.** They ride half a point better at everything for each, rounded up, and two at most.
@@ -252,6 +253,43 @@ The page is behind Your land, and opens in season three. The numbers are `CLAIMS
 | Measure it again | `npx vite-node tests/knights/claimBots.ts` |
 
 [What it does over ten seasons](balance.md#claims-on-land).
+
+## Houses that fall
+
+A rival house can go under. Its seat stays, with the same colours, village and way of riding, and somebody new has it, with a new name for it.
+So the calendar always has seven. The numbers are `FALLS` in `src/knights/falls/tuning.ts`, and the rules are in `src/knights/game/falls.ts`.
+
+**Steady, stretched, shaky, fallen.** As each season ends, a bad one takes a house down a step and a good one brings it back up a step. The diary
+says so every time, with the reason, and the Rivals page shows the step until it changes. A season is bad if any of these happened:
+
+| | |
+|---|---|
+| `broke` | They couldn't pay their riders one week |
+| `last` | They came in the bottom two of the seven |
+| `land` | You took land from them with a [claim](#claims) |
+| `trouble` | Something on their own land. Raids and uprisings report it with `troubleFor` |
+
+- **Nobody falls before the end of season four,** within four seasons of the last fall, or twice. A house that would have stays shaky.
+- **You can lend a house in trouble 150 crowns,** once a season. It makes up for one of those things, and the lord thinks better of you. 180 comes back a year later, if they are still there.
+- **You can push.** A shaky house can be claimed from for being shaky. If it falls within two seasons of you taking its land, you gain up to two more
+  plots, with whoever lives on them. They make the other houses wary, as claimed plots do.
+- **The riders go.** One stays. The best comes to your gate, for four weeks. The rest look for work with the other houses.
+- **The new lord starts fresh:** 900 crowns, five plots, no opinion of you, no memory of what you took from the last one, and letters of their own.
+- **What happened before the fall keeps the old name,** in the diary, the long memory and the news. `houseThen(game, house, turn)` says what it was.
+- **Whoever lost it comes to court once,** five to sixteen weeks later.
+
+**A house's name can change, so never read it from `HOUSES`.** Use `houseName(game, house)` in the rules and `houseNamed(house)` on a page. A test looks for it.
+
+| To | Use |
+|---|---|
+| Know how a house is standing, and why | `standingOf(game, house)`, and `woesText(why)` for the words |
+| Make a house's season a bad one | `troubleFor(game, house)`. One is enough, and more makes a loan less use |
+| Know whether a house has fallen | `fallOf(game, house)`, or `game.falls.fell` for all of them |
+| Know who runs a house | `lordAt(game, house)`. `seatOf(who)` is whose seat it was first |
+| Take a plot from a house for you | `landFrom(game, house, why)` |
+| Measure it again | `npx vite-node tests/knights/fallBots.ts` |
+
+[How often it happens](balance.md#houses-that-fall).
 
 ## Saves
 
@@ -286,5 +324,5 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-Being built, one at a time: children and hard winters (#190), houses that fall (#191), raids and uprisings (#192), and losing
+Being built, one at a time: children and hard winters (#190), raids and uprisings (#192), and losing
 your own house (#193).

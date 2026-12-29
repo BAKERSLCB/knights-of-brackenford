@@ -35,6 +35,6 @@ export const FALLS_WORDS = {
     stay: 'Have the good chair, and supper.', stayThen: 'They stayed a week and told everybody how well they were treated. Twice, they called it "my chair".',
     work: 'There\u2019s work here, if you want it.', workMore: 'They might even be good at it', workThen: 'They mucked out a stable in a velvet coat. By Friday they were whistling. By Saturday they had a cousin to go to.',
     go: 'The road is that way.', goThen: 'They bowed, which was worse than shouting. The village saw.',
-    warning: 'They will sit on the step until the week ends, and be seen doing it.', never: 'They sat on your step all week with their bag on their knees, and then the step was empty.',
+    warning: 'they will sit on the step until the week ends, and be seen doing it.', never: 'They sat on your step all week with their bag on their knees, and then the step was empty.',
   },
 } as const;

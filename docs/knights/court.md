@@ -67,6 +67,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `barley`, `millstream`, `bees`, `oldSoldier`, `smoke`, `hammer`, `ropes`, `truth` | Two [families](land.md#wants-and-quarrels) who can't stand each other have fallen out. Whoever loses may be back, seasons later |
 | `seedlings`, `tam`, `mare` and fourteen more | What each family wants from you |
 | `landClaim` | Another house has [claimed some of your land](land.md#claims), and its champion comes in two weeks. Ride, pay or give in |
+| `exile` | Somebody whose [house has fallen](land.md#houses-that-fall) would like a chair. They come once |
 | `comeHome` | You sent a family away, and their friends want them back |
 | `portrait`, `wedding`, `gooseBed` | Something small that only one of them can have |
 

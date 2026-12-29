@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { endWeek, knightIn, newHouse, send, type HouseState } from '../../src/knights/house';
 import {
-  answerLetter, cantAnswer, FEELING_LIMITS, FEELINGS, feelingOf, hearResult, LETTER_IDS, letterOf, LETTERS_TUNING as T, NEIGHBOUR_IDS, neighboursStep, OCCASIONS, startNeighbours,
+  answerLetter, cantAnswer, FEELING_LIMITS, FEELINGS, feelingOf, hearResult, LETTER_IDS, letterOf, LETTERS_TUNING as T, lordOf, NEIGHBOUR_IDS, neighboursStep, OCCASIONS, startNeighbours,
   type HasNeighbours, type LetterId, type Meeting, type LordId, type Post,
 } from '../../src/knights/neighbours';
 import { enter, rideOut, rivalHouses, seasonCalendar, type Competition } from '../../src/knights/tourney';
@@ -125,7 +125,8 @@ describe('when a letter comes', () => {
         }
       }
     }
-    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !['gloat', 'sulk'].includes(letterOf(id).on));
+    // Whoever takes a house over writes only once they have it: falls.test.ts.
+    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !lordOf(letterOf(id).from).of && !['gloat', 'sulk'].includes(letterOf(id).on));
     expect(missing.filter((id) => letterOf(id).on === 'quiet')).toEqual([]);
     expect([...seen].some((id) => letterOf(id).on === 'feud')).toBe(true);
     expect([...seen].some((id) => letterOf(id).on === 'friend')).toBe(true);

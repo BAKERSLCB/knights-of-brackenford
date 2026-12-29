@@ -117,7 +117,7 @@ export const HEIR_LETTERS = {
     answers: [
       { say: 'Have some hay. You\'ll need it.', then: 'He has bet the hay.', feeling: 1 },
       { say: 'We bet on {rider} too.', then: 'He laughed until the barn\'s new owner asked him to leave.', feeling: 2 },
-      { say: 'Bet on us next time.', then: 'He says it takes the fun out of it.', feeling: 0 },
+      { say: 'It serves you right.', then: 'He says that is what the barn\'s new owner said.', feeling: -1 },
     ] },
   'dice-sulk': { from: 'dice', on: 'sulk',
     text: 'Your {knight} beat my {rider} at nine to one. Nine! I am not cross that you won. I am cross that nobody told me. Next time, a wink would do.',

@@ -171,7 +171,7 @@ describe('how it is told', () => {
 
   it('has words for everything, with nothing left to fill in', () => {
     for (const what of MOVE_KINDS) for (const style of STYLE_IDS) for (let seed = 0; seed < 8; seed++) for (const plan of ['build', 'glory', 'sell', 'again'] as const) {
-      const line = tellMove(move(what, { plan }), style, seed, told(one!.house)); expect(line).not.toMatch(/[{}]|undefined/); expect(line).toMatch(/[.]$/);
+      const line = tellMove(move(what, { plan }), style, seed, told(one!.house, 9)); expect(line).not.toMatch(/[{}]|undefined/); expect(line).toMatch(/[.]$/);
     }
   });
   it('prints two at most, never two about one person, and those you know first', () => {

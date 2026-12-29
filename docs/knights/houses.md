@@ -28,6 +28,8 @@ without you. Every number is a first guess that the bots have corrected.
 
 ## Who runs it
 
+A house in trouble for long enough [changes hands](land.md#houses-that-fall). The manners below stay with the seat.
+
 The lord or lady who writes the letters, so knowing them pays. The numbers are `MANNERS`.
 
 | | How it shows |

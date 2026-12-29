@@ -35,7 +35,7 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
     got: gotText(books.gear.got.filter((g) => g.turn >= began - 1).slice(-SHOWN), 'New in their armoury'),
     lord: `${lordAt(game, house)!.name} runs it.`, standing: standingText(standings(all)[house]!, books.began),
     wants: `${PLAN_WORDS[books.plan]}. ${purseWord(books.purse / Math.max(1, billOf(h)))}.`,
-    news: news.slice(-SHOWN).reverse().map((m) => tellMove(m, all.find((o) => o.house === m.house)!.style, game.house.seed, toldOf(game)(m.house))),
+    news: news.slice(-SHOWN).reverse().map((m) => tellMove(m, all.find((o) => o.house === m.house)!.style, game.house.seed, toldOf(game)(m.house, m.turn))),
   };
 }
 /** What there is to say about one rider: that they used to be yours, or that they may be on the move soon. */
