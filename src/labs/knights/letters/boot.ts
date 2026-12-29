@@ -3,7 +3,7 @@
 // Saves nothing. The address carries the seed, so a good run can be sent to someone: #letterlab?seed=12
 import { HOUSES, type HouseId } from '../../../art/knights';
 import {
-  answerLetter, cantAnswer, crownsFor, FEELING_LIMITS, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, NEIGHBOURS,
+  answerLetter, cantAnswer, crownsFor, FEELING_LIMITS, FEELING_NAMES, feelingOf, fill, letterOf, LETTERS_TUNING, neighbourAt, lordOf,
   type Answer, type Feeling, type HasNeighbours, type Neighbour, type Post,
 } from '../../../knights/neighbours';
 import { turnOf } from '../../../knights/house';
@@ -67,7 +67,7 @@ export function bootLetterLab(): LetterLab {
   function showList(): void {
     const focused = list.contains(document.activeElement), at = list.scrollTop;
     list.replaceChildren(...game.neighbours.neighbours.map((n) => {
-      const mood = feelingOf(n), post = postFrom(n.house), { name } = NEIGHBOURS[n.who];
+      const mood = feelingOf(n), post = postFrom(n.house), { name } = lordOf(n.who);
       return button(h('span', { attrs: { style: 'display:contents' } }, shield(n), h('b', { text: name }), h('small', { text: `${FEELING_NAMES[mood]}${post ? ' · Letter' : ''}` })), () => choose(n.house),
         { class: 'll-card', attrs: { 'data-mood': mood, 'data-post': String(!!post), 'aria-pressed': String(n.house === chosen) } });
     }));
@@ -84,7 +84,7 @@ export function bootLetterLab(): LetterLab {
   function letter(post: Post): HTMLElement[] {
     const l = letterOf(post.letter), left = post.turn + LETTERS_TUNING.open - turnOf(game.house);
     return [
-      h('article', { class: 'll-paper' }, h('p', { text: fill(l.text, post.details) }), h('footer', { text: NEIGHBOURS[l.from].name })),
+      h('article', { class: 'll-paper' }, h('p', { text: fill(l.text, post.details) }), h('footer', { text: lordOf(l.from).name })),
       h('div', { class: 'll-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...l.answers.map((a, i) => {
         const why = cantAnswer(game.house, post, a), small = why ?? cost(post, a);
         const b = button(h('span', { attrs: { style: 'display:contents' } }, h('span', { text: fill(a.say, post.details) }), ...(small ? [h('small', { text: small })] : [])), () => reply(post, i), { class: 'll-answer' });
@@ -108,7 +108,7 @@ export function bootLetterLab(): LetterLab {
     ];
   }
   function sync(): void {
-    const { house, neighbours } = game, n = neighbourAt(neighbours, chosen)!, post = postFrom(chosen), r = replies[chosen], who = NEIGHBOURS[n.who];
+    const { house, neighbours } = game, n = neighbourAt(neighbours, chosen)!, post = postFrom(chosen), r = replies[chosen], who = lordOf(n.who);
     week.textContent = `Week ${house.week}`; season.textContent = `Season ${house.season}`;
     purse.replaceChildren(...([['Crowns', house.crowns], ['Renown', house.renown], ['Knights', house.knights.length], ['Letters', neighbours.post.length]] as const).map(([name, x]) => h('li', {}, h('b', { text: String(x) }), name)));
     page.replaceChildren(

@@ -3,6 +3,7 @@
 // Each neighbour has one strong opinion, and it is the clue to answering them: side with it and they warm
 // to you. A letter can use {knight} and {rider} (yours and theirs, in the joust it is about), {title} (the
 // competition) and, in an offer, {knight} and {price}. Every letter has one answer that costs nothing.
+import { HEIR_LETTERS } from './heirs';
 import type { Feeling, Letter } from './types';
 
 export const NEIGHBOURS = {
@@ -315,6 +316,8 @@ export const LETTERS = {
       { say: 'Half the portrait money, you old goat.', then: 'She kissed the letter. She\'d deny it.', feeling: 1, crowns: 32 },
       { say: 'Insult everyone. Start with Hubert.', then: 'It took her a day and a half. There was applause.', feeling: 1, renown: 6 },
     ] },
+  // Whoever takes a house over writes their own.
+  ...HEIR_LETTERS,
 } as const satisfies Record<string, Letter>;
 
 export type LetterId = keyof typeof LETTERS;

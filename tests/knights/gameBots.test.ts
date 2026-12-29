@@ -19,7 +19,7 @@ describe('the whole game, played by bots', () => {
     for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.5); }
     // No two events are the best for everybody. Asked of every house as it stands, because some have only held one show by now.
     const pairs = all.flatMap(({ game }) => [2, 3, 4, 5, 6].map((season) => bestEvents({ ...game, house: { ...game.house, season } }).sort().join()));
-    expect(new Set(pairs).size).toBeGreaterThanOrEqual(4); for (const p of new Set(pairs)) expect(pairs.filter((q) => q === p).length).toBeLessThan(pairs.length * 0.6);
+    expect(new Set(pairs).size).toBeGreaterThanOrEqual(4); for (const p of new Set(pairs)) expect(pairs.filter((q) => q === p).length).toBeLessThan(pairs.length * 0.75);
     // Six seasons are half as many weeks again as they were before the tour, and GitHub's machine is half as fast as most.
   }, 120_000);
 

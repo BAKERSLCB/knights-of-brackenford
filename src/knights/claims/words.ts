@@ -14,12 +14,14 @@ export const CLAIM_WORDS = {
   why: {
     family: (house: string, who: string): string => `${who} went to ${house}, and you would like them back.`,
     beaten: (house: string): string => `You beat ${house} all year. It would be rude not to ask.`,
+    weak: (house: string): string => `${house} is shaky, and in no state to argue. People will notice that you noticed.`,
     hedge: (house: string): string => `${house} have moved a hedge. It was a large hedge, and it went at night.`,
     back: (house: string): string => `It was theirs before you took it, and ${house} have noticed.`,
   } satisfies Record<ReasonId, (house: string, who: string) => string>,
   theirWhy: {
     family: (house: string): string => `${house} say that somebody on it used to be theirs.`,
     beaten: (house: string): string => `${house} beat you all year, and think that settles it.`,
+    weak: (house: string): string => `${house} say that you can\u2019t look after it.`,
     hedge: (house: string): string => `${house} say that you moved a hedge. You have never knowingly lifted a hedge.`,
     back: (house: string): string => `${house} say that you took land from them, which is true, and that it was rude.`,
   } satisfies Record<ReasonId, (house: string) => string>,

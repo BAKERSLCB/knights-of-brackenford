@@ -1,5 +1,4 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
@@ -17,6 +16,7 @@ import { MOOD_WORDS } from '../rivalMoods';
 import { twistNote } from '../twist';
 import { howMany, isBig, legsText, LEGS_WORDS, list, percent, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
+import { houseNamed } from '../houseNames';
 
 /** Who to have picked already: the best of those who can go, on the legs they have today. On the first day that is Torra, who is sensible. */
 export function firstPick(game: Game, offer: Offer): string[] {
@@ -33,12 +33,12 @@ const HEAVY = ['spent', 'tired'] as const;
 function other(r: Rider): HTMLElement {
   const temper = r.look.face?.temper;
   return el('li', {}, face(r, r.house, 52), el('div', {}, el('b', { text: r.name }),
-    ...(isStranger(r) ? [] : [el('small', { text: HOUSES[r.house].name })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : [])));
+    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : [])));
 }
 
 /** A house and everybody it is bringing, where they fight as one. */
 function houseList(riders: readonly Rider[]): HTMLElement[] {
-  return [...new Set(riders.map((r) => r.house))].map((house) => { const men = riders.filter((r) => r.house === house); return el('li', {}, face(men[0]!, house, 52), el('div', {}, el('b', { text: HOUSES[house].name }), el('small', { text: list(men.map((r) => r.name)) }))); });
+  return [...new Set(riders.map((r) => r.house))].map((house) => { const men = riders.filter((r) => r.house === house); return el('li', {}, face(men[0]!, house, 52), el('div', {}, el('b', { text: houseNamed(house) }), el('small', { text: list(men.map((r) => r.name)) }))); });
 }
 
 export function open(desk: Desk<Game>, about = ''): OpenScreen {

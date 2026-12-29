@@ -1,6 +1,5 @@
 // src/knights/ui/screens/rivals.ts — the seven rival houses: a list down the left, one in full on the right, and
 // whatever other systems add (rivalParts.ts). `about` is a house's id, a rider's id, or a part's page.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { openAt, retiring, rivalBook, type Desk, type Game, type HousePage, type OpenScreen, type RiderPage } from '../../game';
 import { FEUD_NAMES, type RivalRecord } from '../../rivals';
@@ -8,6 +7,7 @@ import { dressed, face } from '../faces';
 import { picker, screen, toned } from '../parts';
 import { PARTS, said, seenAs, type RivalPart } from '../rivalParts';
 import { plural } from '../words';
+import { houseNamed } from '../houseNames';
 
 /** "You have won 2 of 5 jousts, and 1 of 3 this season." */
 export function recordText({ met, won, metNow, wonNow }: RivalRecord): string {
@@ -43,9 +43,9 @@ export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: 
     tabs.show(page); houses.hidden = !!extra; other.hidden = !extra;
     if (extra) { other.replaceChildren(...extra.draw(desk)); return; }
     list.replaceChildren(...book.map((h) => dressed(el('button', { class: 'kn-btn kn-plain kh-pick kh-flag', attrs: { type: 'button', 'aria-pressed': String(h === at) }, onClick: () => { shown = h.house; draw(); } },
-      el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: HOUSES[h.house].name }), el('small', { text: h.feud ? `${metText(h)}. ${FEUD_NAMES[h.feud]}` : metText(h) }))), h.house)));
+      el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: houseNamed(h.house) }), el('small', { text: [...parts.flatMap((p) => p.brief?.(game, h) ?? []), metText(h), ...(h.feud ? [FEUD_NAMES[h.feud]] : [])].join('. ') }))), h.house)));
     card.replaceChildren(
-      dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: at.riding?.name ? `${HOUSES[at.house].name}: ${at.riding.name}` : HOUSES[at.house].name }), el('p', { text: ridingText(at) }), ...said(parts, (p) => p.house?.(game, at))), at.house),
+      dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: at.riding?.name ? `${houseNamed(at.house)}: ${at.riding.name}` : houseNamed(at.house) }), el('p', { text: ridingText(at) }), ...said(parts, (p) => p.house?.(game, at, desk))), at.house),
       el('ul', { class: 'kh-foes' }, ...at.riders.map((r) => rider(game, r))));
   }
   draw();

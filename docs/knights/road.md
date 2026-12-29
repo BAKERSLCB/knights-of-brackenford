@@ -69,6 +69,8 @@ stat, and whoever is best at it of those who stayed sees to it. With nobody at h
 "Who goes?" shows it as you choose: who would see to it, their chance, and what happens either way. You hear how it went when the stage is over. It is worth 25 to 40
 crowns, a little renown, some grain or a pleased family if it goes well, and up to 65 crowns if it doesn't.
 
+When [raiders](land.md#raids) come, they take the place of all this, and "Who goes?" counts who is left to meet them.
+
 ## Calls to use
 
 | For | Call |

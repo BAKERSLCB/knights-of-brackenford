@@ -9,7 +9,7 @@ import { groundOf, LAND, plotsOf, type PlotId } from '../land';
 import { plotsTaken } from '../grounds';
 import { HOSTING } from '../hosting';
 import { WEIGHTS } from '../memory';
-import { NEIGHBOURS } from '../neighbours';
+import { lordOf, seatOf } from '../neighbours';
 import { diceFor } from '../quests/dice';
 import { ours, putOnRecord } from './memory';
 import { isOpen } from './opening';
@@ -82,10 +82,10 @@ export const comesForShelter = (game: Game): FamilyId | null =>
 /** The house that would take them in, and what to call whoever runs it. */
 export function wouldTake(game: Game, id: FamilyId): { house: HouseId; lord: string } | null {
   const { taker } = FAMILIES[id], { neighbours } = game.neighbours;
-  const at = taker === 'anybody' ? [...neighbours].sort((a, b) => (game.houses.books[b.house]?.purse ?? 0) - (game.houses.books[a.house]?.purse ?? 0))[0] : neighbours.find((n) => n.who === taker);
+  const at = taker === 'anybody' ? [...neighbours].sort((a, b) => (game.houses.books[b.house]?.purse ?? 0) - (game.houses.books[a.house]?.purse ?? 0))[0] : neighbours.find((n) => seatOf(n.who) === taker);
   if (!at) return null;
   // "Lady Marrowfat", as everybody but the Post calls her.
-  const words = NEIGHBOURS[at.who].name.split(' ');
+  const words = lordOf(at.who).name.split(' ');
   return { house: at.house, lord: `${words[0]} ${words[words.length - 1]}` };
 }
 
