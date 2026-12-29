@@ -101,7 +101,7 @@ export function eveningRows(game: Game): Row[] {
   return CHOICE_IDS.map((id) => {
     const c = choice(id), own = id === 'own' ? yourOwn(game) : [], beside = home && id === 'dine', names = { house: id === 'dine' && stop?.host && !home ? HOUSES[stop.host].name : undefined, horses: horseNames(game), safe: isSafe(game) }, minds = lady && id !== 'dine' ? SAY.does.dislikes(HOUSES[lady].name) : '';
     const tell = (p: Plan): PlanText => { const t = doesText(p, names); return minds ? { ...t, first: [t.first === SAY.does.nothing ? '' : t.first, minds].filter(Boolean).join(' ') } : t; };
-    return { id, label: beside ? SAY.beside.label : c.label, pitch: beside ? SAY.beside.pitch : c.pitch, why: whyNotEvening(game, id), picks: beside ? ['house', 'who'] : c.picks, text: id === 'deal' ? inTheTent(game, minds) : id === 'underhand' ? { first: [TRICK.range, watchedNow(game) ? TRICK.watched : '', TRICK.nobody, minds].filter(Boolean).join(' '), maybe: [] } : tell(planFor(id, own.length > 0 && !own.some((t) => t.other))), ...(own.some((t) => t.other) && own.some((t) => !t.other) ? { alone: tell(planFor('own', true)) } : {}) };
+    return { id, label: beside ? SAY.beside.label : c.label, pitch: beside ? SAY.beside.pitch : c.pitch, why: whyNotEvening(game, id), picks: beside ? ['house', 'who'] : c.picks, text: id === 'deal' ? inTheTent(game, minds) : id === 'underhand' ? { first: [TRICK.range, watchedNow(game) ? TRICK.watched : '', TRICK.nobody, minds].filter(Boolean).join(' '), maybe: [{ good: false, text: TRICK.caught }] } : tell(planFor(id, own.length > 0 && !own.some((t) => t.other))), ...(own.some((t) => t.other) && own.some((t) => !t.other) ? { alone: tell(planFor('own', true)) } : {}) };
   });
 }
 

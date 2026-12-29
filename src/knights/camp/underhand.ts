@@ -51,7 +51,7 @@ export const TRICK_WORDS = {
   rumour: { label: 'Start a rumour', does: (rider: string, other = '') => `${rider} and ${other} don’t speak for ${UNDERHAND.rumour.weeks} weeks, and are ${UNDERHAND.rumour.worse} worse at anything done as a side.` },
   bows: { label: 'Swap the bows', does: (rider: string) => `${rider} shoots ${UNDERHAND.bows} worse.` },
   about: (works: string, caught: string) => `Works ${works} of the time, more or less. Caught ${caught}.`, odds: (works: string, caught: string) => `Works ${works} of the time. Caught ${caught}.`,
-  caught: (house: string) => `Caught, and it is put right. ${house} thinks a lot less of you, everybody else a bit less, you lose ${-UNDERHAND.cost.renown} renown, and it is in the Crier. Nobody forgets it, and you are watched all season.`,
+  caught: `If they are caught, it is put right. That house thinks a lot less of you, everybody else a bit less, you lose ${-UNDERHAND.cost.renown} renown, and it is in the Crier. Nobody forgets it, and you are watched all season.`,
   nobody: 'Nobody is ever hurt by it.', watched: 'You have been caught once this season, so everybody is looking. It is twice as likely again.',
   enjoys: (name: string) => `${name} would enjoy it. More loyal.`, minds: (name: string) => `${name} won’t like being asked. Less loyal.`,
   range: 'How likely depends on who you send: quick is good, and pious is not.',

@@ -23,6 +23,7 @@ Nobody who was late, sent one jouster or stayed at home. It is gone once the fir
 | Lay your own table | Needs supper on the wagon. One house likes you a lot more (+2) | The same, for one of theirs as well |
 | Watch a rival practise | You pick a house and whom it is sending to one of the events. A jouster: everything they will wear, how their house rides, and tells that are true 33 times in 100 more often against yours. A side: how it will line up for the melee or the castle | 10%: they saw you, and one thing you are shown is wrong |
 | The deal tent | Sell a knight, buy one, or tempt one away: [who, for how much, and who minds](deals.md) | Everybody who minds is named first |
+| Something underhand | A loose girth, a rumour or a bad bow: [below](#something-underhand) | Being caught, which nobody forgets |
 | Sit with your own | Two who aren't speaking make it up 60% of the time. Or somebody under twenty has 4 more Piety until the stage is over | 10%: the quarrel starts its weeks again |
 | See to the horses | Every horse there rests by 15, and none of yours goes lame between two jousts | |
 | An early night | Nothing | |
@@ -43,6 +44,24 @@ Every camp shows what is on its wagon. A rival house packs for the events it mea
 **It is held to that:** a house with no bows isn't in the archery, and somebody local fills in and takes no points from anybody. Lady Catchpole and Lady Blunt
 sometimes leave the bows (35%), and Lord Lull (20%) and Lord Oddwick (25%) the armour. The host has everything, and so has everybody at the Grand Tourney.
 When there is a secret event everybody brings bows, so what is on the wagons gives nothing away.
+
+## Something underhand
+
+Pick what, to whom, and which of yours does it. Rules: `src/knights/camp/underhand.ts`. What it does to the game: `src/knights/game/underhand.ts`.
+
+| What | If it works | Works | Caught |
+|---|---|---|---|
+| Loosen a girth | Whoever they send to the joust starts their first joust with a crack in the shield already | 55% | 25% |
+| Start a rumour | Their best two don't speak for 4 weeks, and are 8 worse in a melee, the castle or as a pair | 65% | 15% |
+| Swap the bows | Their best archer shoots 10 worse at this stage | 60% | 20% |
+
+- **Who you send moves the first number** by up to 15 either way: Speed over 50 helps, and Piety over 50 doesn't.
+- **Caught, it never works.** That house thinks 3 less of you and the other six 1 less. You lose 10 renown, it is a scar in [the long memory](memory.md), and the Crier prints it.
+  For the rest of the season you are twice as likely to be caught again. That is read from the memory (`watchedNow()`), so anything else that gets a house caught only has to write a `caught` fact.
+- **Whoever you send remembers being asked:** 4 less loyal, or 3 more for a Daredevil or a Poor Loser.
+- **They do it too.** Lord Grubb and Lady Strake each have a 15% chance, on a night when you are above them in the table, of a girth or a bow. Never twice in one season. You find out in the morning, on the
+  stage page, before you enter anybody. It says who only if they were caught. Seeing to the horses always catches a loose girth.
+- **Nobody is ever hurt by it,** and what works is known to nobody but whoever did it.
 
 ## Adding something to do
 
