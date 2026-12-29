@@ -2,7 +2,7 @@
 // purpose. For the real tables, see docs/knights/balance.md.
 import { describe, expect, it } from 'vitest';
 import { change, turnOf, type HouseState } from '../../src/knights/house';
-import { mean, middle, PLANS, play } from './gameBots';
+import { bestEvents, mean, middle, PLANS, play } from './gameBots';
 
 const SEEDS = Array.from({ length: 8 }, (_, i) => i * 7919 + 1), SEASONS = 6;
 
@@ -17,8 +17,9 @@ describe('the whole game, played by bots', () => {
     expect(won).toBeGreaterThan(0.35); expect(won).toBeLessThan(0.65);
     // The armoury is for using: they buy, they make things better, and they dress for whoever is coming.
     for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.5); }
-    // No two events are the best for everybody.
-    expect(new Set(all.flatMap((c) => c.game.hosting.held.map((h) => [...(h.events ?? [])].sort().join()))).size).toBeGreaterThanOrEqual(4);
+    // No two events are the best for everybody. Asked of every house as it stands, because some have only held one show by now.
+    const pairs = all.flatMap(({ game }) => [2, 3, 4, 5, 6].map((season) => bestEvents({ ...game, house: { ...game.house, season } }).sort().join()));
+    expect(new Set(pairs).size).toBeGreaterThanOrEqual(4); for (const p of new Set(pairs)) expect(pairs.filter((q) => q === p).length).toBeLessThan(pairs.length * 0.6);
     // Six seasons are half as many weeks again as they were before the tour, and GitHub's machine is half as fast as most.
   }, 120_000);
 

@@ -320,7 +320,7 @@ function buy(start: Game, plan: Plan): Game {
 }
 
 /** What goes before the joust: whatever their own knights would do best at, against the best of everybody else. A house has its fancies too. */
-function bestEvents(game: Game): CompetitionId[] {
+export function bestEvents(game: Game): CompetitionId[] {
   const fancy = makeRng(game.house.seed + game.house.season), rivals = G.rivalsOf(game), best = (e: CompetitionId, all: readonly Parameters<typeof suitability>[1][]): number => Math.max(0, ...all.map((k) => suitability(COMPETITION_NUMBERS[e], k)));
   const worth = new Map(G.heldHere(game).map((e) => [e, best(e, game.house.knights) - rivals.reduce((n, h) => n + best(e, h.riders), 0) / rivals.length + fancy.next() * 6]));
   return [...worth.keys()].sort((a, b) => worth.get(b)! - worth.get(a)!).slice(0, 2);
