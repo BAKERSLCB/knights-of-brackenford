@@ -31,7 +31,7 @@ export function isoSeat(heading: Heading, state: State, frame: number, pawing = 
 
 export function isoHorse(b: Brush, heading: Heading, coat: Coat, state: State, frame: number, barding?: Barding, pawing = false, step = 0): IsoHorse {
   const s = stanceAt(state, frame, pawing, step), { hide, mane, sock } = COATS[coat], back = dim(hide), toward = heading === 'toward', w = s.sway;
-  const cloth = barding?.colours.cloth, trim = barding?.colours.trim;
+  const cloth = barding?.colours.cloth, trim = barding?.colours.trim, draped = !barding?.harness, over = draped ? cloth : undefined;
   /** A point on the body, pitched with it. */
   const on = (f: number, n: number, y: number): Vec => { const [a, c] = turn([f, y], s.pitch, s.y); return project(heading, a, n, -c); };
   const flat = (...pts: Vec[]): number[] => pts.flatMap((p) => [p[0], p[1]]);
@@ -51,7 +51,7 @@ export function isoHorse(b: Brush, heading: Heading, coat: Coat, state: State, f
   };
 
   const drape = (): void => {
-    if (!cloth || !trim || !barding) return;
+    if (!cloth || !trim || !barding || !draped) return;
     const fold: ToneAt = (x) => ([3, 2, 3, 2, 2, 1] as const)[((Math.floor((x - w) / 3) % 6) + 6) % 6];
     const shade: ToneAt = (x) => ([2, 1, 1, 2] as const)[((Math.floor((x - w) / 3) % 4) + 4) % 4];
     // Down the viewer's side: two cloths, parted at the girth. The hem lags behind the horse.
@@ -78,11 +78,20 @@ export function isoHorse(b: Brush, heading: Heading, coat: Coat, state: State, f
 
   const body = (): void => {
     legs();
-    const rump = on(-13.5, 0, -26), loin = on(-9, 0, -26), chest = on(13, 0, -26), r = cloth ?? hide;
+    const rump = on(-13.5, 0, -26), loin = on(-9, 0, -26), chest = on(13, 0, -26), r = over ?? hide;
     const parts = [(): void => b.ball(r, rump[0], rump[1], 11.4, 10.6), (): void => b.limb(hide, loin, on(10, 0, -25.5), 9.8, 9.6), (): void => b.ball(r, chest[0], chest[1], 10.4, 10.4)];
     for (const draw of toward ? parts : parts.reverse()) draw();
     b.stamp();
     drape();
+    if (cloth && trim && !draped) {
+      // Breeching, girth and back pad, then the collar the whole cart hangs from.
+      const collar = (): void => { b.limb(cloth, on(13, 3, -38), on(20, FLANK, -22), 3.2); b.stamp(); b.line(trim[3], ...flat(on(13, 3, -39), on(20, FLANK, -23))); b.stamp(null); if (toward) { b.limb(cloth, on(20, FLANK, -22), on(22, -FLANK, -22), 3); b.stamp(); } };
+      if (!toward) collar();
+      b.limb(cloth, on(-24, FLANK - 2, -26), on(12, FLANK, -27), 1.7); b.stamp(); b.line(trim[3], ...flat(on(-22, FLANK - 2, -27), on(10, FLANK, -28))); b.stamp(null);
+      b.limb(cloth, on(-3, FLANK, -33), on(-1, HEM - 1, -17), 2); b.limb(cloth, on(-7, 2, -37), on(3, 2, -36.5), 3.4); b.stamp();
+      if (toward) collar();
+      return;
+    }
     // Girth and saddle.
     b.limb(LEATHER, on(0, FLANK, -33), on(0, HEM - 1, -17), 1.6); b.stamp();
     b.limb(LEATHER, on(-8, 2, -37), on(6, 2, -36.4), 4.4, 4); b.stamp();
@@ -98,8 +107,8 @@ export function isoHorse(b: Brush, heading: Heading, coat: Coat, state: State, f
     const N = (n: number, p: Vec): Vec => { const q = placed([18, -30], bend, [p[0] * 1.32, p[1]]); return on(q[0], n, q[1]); };
     const H = (n: number, x: number, y: number): Vec => N(n, placed([9, -17], 24, [x, y]));
     const nape = (): void => {
-      b.limb(cloth ?? hide, N(0, [-1, 0]), N(0, [8, -15]), 8.8, 6.6); b.stamp();
-      if (cloth && trim) { b.line(trim[2], ...flat(N(6, [3, 5]), N(6, [9, -4]), N(5, [12, -11]))); b.stamp(null); }
+      b.limb(over ?? hide, N(0, [-1, 0]), N(0, [8, -15]), 8.8, 6.6); b.stamp();
+      if (over && trim) { b.line(trim[2], ...flat(N(6, [3, 5]), N(6, [9, -4]), N(5, [12, -11]))); b.stamp(null); }
       for (const [x, y] of [[-7, -3], [-5, -8], [-2, -13], [2, -18]] as const) b.limb(mane, N(0, [x + 2, y]), N(1.5, [x - 2 + w * 0.8, y + 4]), 3, 1.7);
       b.stamp();
       if (barding?.made?.horse) trimmed(b, barding.colours, barding.made.horse, N(6, [5, -5]), ...([[-7, -2], [-5, -7], [-2, -12], [2, -17]] as const).map(([x, y]) => flat(N(2, [x - 1, y]), N(4, [x + 3, y - 1]))), ...(barding.made.horse === 2 ? [flat(N(6, [2, 4]), N(6, [7, -5]), N(5, [10, -11]))] : []));
