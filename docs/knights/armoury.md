@@ -325,7 +325,7 @@ and the rivals' is `src/knights/houses/track.ts`. It is on sale, to you and to t
 - **What a crew takes** is a `Crew`: a cart, two horses, and if you like a part, and a pole, axe, net or big shield for the knight behind. Everything by id.
   A horse left as `null` is the village's steady one, and there is always an old big shield. **Nobody lends a cart.**
 - **It's kept apart from what knights wear.** `armoury.crew` is what went last time, and `usualCrew(game)` is that again, with the best of the rest for anything
-  that can't go. It never picks a Tired horse by itself, and leaves the horses people ride until last.
+  that can't go, and for anything bought since. A place you left empty on purpose stays empty (`armoury.crewAt` is when the last race was). It never picks a Tired horse by itself, and leaves the horses people ride until last.
 - **One use a week,** as for everything else. A horse that has pulled can't be ridden that week, and the other way round.
 - **The bill** comes from the chariot as it ended the last race it was in, and nothing in it is rolled. A cart with a fifth of itself gone costs 5 crowns
   and up to 15 more, 14 on average. In a wreck the cart and its part each drop a step and need mending (20 and 5), or are lost if they're Plain. Whatever the

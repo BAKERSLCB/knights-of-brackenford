@@ -26,7 +26,7 @@ const sceneOf = (id: ChoiceId | undefined): CampSceneId => CAMP_SCENE_IDS.find((
 
 export function open(desk: Desk<Game>): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
-  let shown: Shown | null = null, chosen: ChoiceId | null = null, by: EveningWith = {};
+  let asked = 0, shown: Shown | null = null, chosen: ChoiceId | null = null, by: EveningWith = {};
 
   function picture(game: Game): HTMLElement {
     shown?.stop();
@@ -42,12 +42,13 @@ export function open(desk: Desk<Game>): OpenScreen {
   const told = ({ first, maybe }: PlanText): HTMLElement[] => [...(first ? [el('small', { text: first })] : []), ...maybe.map((m) => el('small', {}, m.good ? m.text : toned('bad', m.text)))];
   const pick = (on: boolean, act: () => void, ...inside: (Node | string)[]): HTMLElement => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(on) }, onClick: act }, ...inside);
   const flagged = (card: HTMLElement, house: HouseId): HTMLElement => { card.classList.add('kh-flag'); return dressed(card, house); };
+  const onlyOne = <T>(all: readonly T[]): T | undefined => (all.length === 1 ? all[0] : undefined);
   function asks(game: Game, row: Row, what: Picks): HTMLElement {
     const box = (title: string, ...cards: HTMLElement[]): HTMLElement => el('div', { class: 'kh-road-pick' }, el('h2', { text: title }), el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': title } }, ...cards)), set = (next: EveningWith) => (): void => { by = { ...by, ...next }; show(); };
     if (what === 'trick') return box(TRICK.which, ...tricksNow(game).map((t) => { const { works, caught } = UNDERHAND.tricks[t]; return pick(by.trick === t, set({ trick: t, house: undefined }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), TRICK[t].label), el('small', { text: TRICK.about(share(works), share(watchedNow(game) ? caught * UNDERHAND.watched : caught)) }))); }));
     if (row.id === 'underhand' && what === 'house') return box(TRICK.whom, ...marksFor(game, by.trick!).map((m) => flagged(pick(by.house === m.house, set({ house: m.house }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), houseNamed(m.house)), el('small', { text: trickDoes(by.trick!, m) }))), m.house)));
     if (row.id === 'underhand') return box(TRICK.who, ...inCamp(game).map((k) => { const { works, caught } = oddsFor(game, by.trick!, k), likes = enjoysIt(k); return pick(by.who === k.id, set({ who: k.id }), face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), k.name), el('small', { text: TRICK.odds(share(works), share(caught)) }), el('small', {}, toned(likes ? 'good' : 'bad', likes ? TRICK.enjoys(k.name) : TRICK.minds(k.name))))); }));
-    if (what === 'house') return box(SAY.house, ...housesFor(game, row.id).map((house) => { const n = game.neighbours.neighbours.find((o) => o.house === house); return flagged(pick(by.house === house, set({ house, event: undefined }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), houseNamed(house)), ...(n ? [el('small', { text: SAY.feels(lordOf(n.who).name, FEELING_NAMES[feelingOf(n)]) })] : []))), house); }));
+    if (what === 'house') return box(SAY.house, ...housesFor(game, row.id).map((house) => { const n = game.neighbours.neighbours.find((o) => o.house === house); return flagged(pick(by.house === house, set({ house, event: row.picks.includes('event') ? onlyOne(toWatch(game, house).map((w) => w.event.id)) : undefined }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), houseNamed(house)), ...(n ? [el('small', { text: SAY.feels(lordOf(n.who).name, FEELING_NAMES[feelingOf(n)]) })] : []))), house); }));
     if (what === 'event') return box(SAY.event, ...toWatch(game, by.house!).map(({ event, rider, more }) => { const r = rivalsOf(game).flatMap((h) => h.riders).find((o) => o.id === rider.id)!; return pick(by.event === event.id, set({ event: event.id }), face(asSeen(game, r), rider.house, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), rider.name), el('small', { text: `${textOf(event).title}.${more ? ` ${SAY.side(more)}.` : ''}` }))); }));
     if (what === 'deal') return tent(game, box, (deal) => set({ deal }));
     if (what === 'own') return box(SAY.own, ...yourOwn(game).map((t) => { const a = knightIn(game.house, t.id)!, b = t.other ? knightIn(game.house, t.other) : undefined; return pick(by.who === t.id && by.other === t.other, set({ who: t.id, other: t.other }), face(asSeen(game, a), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), b ? SAY.pair(a.name, b.name) : a.name), el('small', { text: b ? SAY.notSpeaking : SAY.young(a.age ?? 0) }), ...(!b && row.alone ? told(row.alone) : []))); }));
@@ -100,6 +101,10 @@ export function open(desk: Desk<Game>): OpenScreen {
     const scroll = node.querySelector('.kn-body')?.scrollTop ?? 0;
     node.replaceChildren(screen({ title, status: [crowns(game.house.crowns), el('span', { text: placeName(game, stageNow(game)!) })], body: [el('div', { class: 'kh-road' }, el('div', { class: 'kh-road-view' }, ...left), el('div', { class: 'kh-road-ways' }, ...right))], right: main }));
     node.querySelector('.kn-body')!.scrollTop = scroll;
+    // The next thing to choose is under the last one, so on a phone it would be out of sight.
+    const boxes = [...node.querySelectorAll<HTMLElement>('.kh-road-pick')], next = boxes[boxes.length - 1];
+    if (boxes.length > asked && asked) next!.scrollIntoView({ block: 'nearest' });
+    asked = boxes.length;
   }
   function show(): void {
     const game = desk.game();

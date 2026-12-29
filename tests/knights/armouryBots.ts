@@ -57,10 +57,15 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
   return game;
 }
 
-/** What a crew takes and is told: the usual, and whichever orders look best against these rivals. */
+/** What a crew takes and is told: whatever looks best against these rivals, out of what the house owns. The orders first, then what's bolted on, then what's held. */
 export function harnessed(game: Game, offer: Offer, ids: readonly string[]): G.Racing | null {
-  const crew = G.usualCrew(game);
-  return crew && (['inside', 'hunt', 'save'] as Orders[]).map((orders) => ({ racing: { crew, orders }, points: G.chances(game, offer, ids, 12, undefined, { crew, orders })?.points ?? 0 })).sort((a, b) => b.points - a.points)[0]!.racing;
+  const usual = G.usualCrew(game);
+  if (!usual) return null;
+  const points = (racing: G.Racing): number => G.chances(game, offer, ids, 12, undefined, racing)?.points ?? 0, best = (all: G.Racing[]): G.Racing => all.map((racing) => ({ racing, at: points(racing) })).sort((a, b) => b.at - a.at)[0]!.racing;
+  const owned = (place: 'part' | 'held'): string[] => G.crewChoices(game, place).filter((c) => !c.why).map((c) => c.thing.id);
+  let racing = best((['inside', 'hunt', 'save'] as Orders[]).map((orders) => ({ crew: usual, orders })));
+  for (const place of ['part', 'held'] as const) { const other = owned(place).filter((id) => id !== racing.crew[place]); if (other.length) racing = best([racing, ...other.map((id) => ({ ...racing, crew: { ...racing.crew, [place]: id } }))]); }
+  return racing;
 }
 /**
  * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes, on this ground.

@@ -107,6 +107,8 @@ export interface Armoury {
   seen?: Readonly<Record<string, Seen>>;
   /** What the chariot last went out with, which is what it goes out with again unless somebody says otherwise. */
   crew?: Crew;
+  /** What `next` was then. Anything with a later id was bought since, so it hasn't been left at home on purpose. */
+  crewAt?: number;
   /** For the next thing's id. */
   next: number;
   /** The dealer's last visit that you looked at, by the turn he came, and the horses he has left. */

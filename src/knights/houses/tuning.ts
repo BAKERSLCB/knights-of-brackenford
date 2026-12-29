@@ -38,9 +38,9 @@ export const HOUSES_TUNING = {
   /** How far a price wanders on the day, either way. */
   haggle: 0.1,
   /** Who turns up when a house sends for a stranger, and how many it looks at. */
-  strangers: { tiers: { prospect: 10, solid: 10, star: 3 } as Readonly<Record<Tier, number>>, looksAt: 3 },
+  strangers: { tiers: { prospect: 10, solid: 10, star: 1 } as Readonly<Record<Tier, number>>, looksAt: 3 },
   /** Where all the riders should be on average, and how far they may drift before the strangers who turn up are better or worse than usual. */
-  rail: { should: 59, drift: 5 },
+  rail: { should: 55, drift: 3 },
   /** What a house does about its horses and gear. Prices, the smith and the breakages are the ones you have (src/knights/armoury/tuning.ts). */
   gear: {
     /** Weeks of wages a house keeps back before it buys or upgrades anything, by its plan. Lower any of it and that house arms itself faster. */
