@@ -32,6 +32,9 @@ export interface Rival extends Omit<Recruit, 'look'> {
   style: StyleId;
   /** They are the one you have a Matter of Honour with. See `callOut` in src/knights/rivals. */
   grudge?: boolean;
+  /** Your knight they go looking for at a stage, or who is looking for them, and `after` if they are the one with the grudge. See `seeking` in src/knights/rivals. */
+  seeks?: string;
+  after?: string;
   /** They have a place in this season's Grand Tourney. See `invite` in circuit.ts. */
   invited?: boolean;
   /** How tired they are this week, if it matters. */
@@ -128,8 +131,8 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, spare }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(spare ? { spare } : {}) });
+const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, spare, after }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}) });
 /** A rival as they turn up on the day, tired or not. */
 export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
 /** How much further down the queue a rival's legs put them. */

@@ -94,10 +94,15 @@ const STYLES: Readonly<Record<Order, Readonly<Record<Style, string>>>> = {
   Squire: { sir: '', dame: '', any: '' }, Berserker: { sir: '', dame: '', any: '' },
 };
 
+/** Whether this trait makes sense on them. */
+export function suitsThem(id: string, r: Pick<Recruit, 'stats' | 'age' | 'order'>): boolean {
+  const { needs: n } = trait(id);
+  return !n || ((!n.stat || r.stats[n.stat[0]] >= n.stat[1]) && (!n.under || r.stats[n.under[0]] < n.under[1])
+    && r.age >= (n.from ?? 0) && r.age <= (n.to ?? 999) && (!n.orders || n.orders.includes(r.order)));
+}
+
 function rollTraits(rng: Rng, r: Pick<Recruit, 'stats' | 'age' | 'order' | 'tier'>): string[] {
-  const fits = TRAITS.filter(({ needs: n }) => !n || (
-    (!n.stat || r.stats[n.stat[0]] >= n.stat[1]) && (!n.under || r.stats[n.under[0]] < n.under[1])
-    && r.age >= (n.from ?? 0) && r.age <= (n.to ?? 999) && (!n.orders || n.orders.includes(r.order))));
+  const fits = TRAITS.filter((t) => suitsThem(t.id, r));
   // A star's first trait is never a bad one, and nobody has two bad ones.
   const first = rng.pick(r.tier === 'star' ? fits.filter((t) => t.kind !== 'bad') : fits);
   const second = rng.pick(fits.filter((t) => t.about !== first.about && !(t.kind === 'bad' && first.kind === 'bad')));

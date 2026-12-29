@@ -55,7 +55,7 @@ export interface PairResult {
   /** How the winner did it, in a joust: what earns a signature move. */
   way?: Way;
   /** What goes down with the bout for the rest of the day. */
-  after?: Pick<Bout, 'used' | 'worn' | 'toll'>;
+  after?: Pick<Bout, 'used' | 'worn' | 'toll' | 'early'>;
 }
 
 /** Everybody in one bout. Runs in the `contest` shape, with your knights first: a side is everyone in the same colours. */
@@ -99,11 +99,11 @@ function tollOf(m: JoustMatch, side: Side): Toll {
   };
 }
 /** What each of them has spent, and the state their kit is in. */
-function joustAfter(m: JoustMatch): Pick<Bout, 'used' | 'worn' | 'toll'> {
+function joustAfter(m: JoustMatch): NonNullable<PairResult['after']> {
   const used = SIDES.flatMap((side) => { const spent = m.condition[side].used?.filter(lasting); return spent?.length ? [[m.riders[side].id, spent] as const] : []; });
   const worn = SIDES.flatMap((side) => { const { cracks, spurs } = m.condition[side]; return cracks || spurs ? [[m.riders[side].id, { cracks, spurs }] as const] : []; });
   const toll = m.riders.left.kit ? { toll: Object.fromEntries(SIDES.map((side) => [m.riders[side].id, tollOf(m, side)])) } : {};
-  return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll };
+  return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll, ...(m.passes.length === 1 && m.passes[0]!.fallen ? { early: true as const } : {}) };
 }
 
 /** How good a jouster is, in one number: the average of the five stats the joust reads. */

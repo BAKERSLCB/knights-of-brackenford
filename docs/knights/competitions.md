@@ -395,7 +395,7 @@ win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
   That holds however good they are, so its difficulty changes as your grudges do. With no such feud, the
   opponent is picked as before.
 - **Winning it settles the feud,** pays the extra renown and starts them again at 0. Losing makes it worse.
-  Beating them anywhere else doesn't settle it.
+  Beating them anywhere else doesn't settle it, unless it is [a grudge that has come along](season.md#grudges-that-travel) on the tour. That ends it whoever wins, and is how feuds end now.
 - **Their face says it first.** `fightingTalk` also gives the rival's temper, and `inTemper(rival, temper)` draws it:
 
   | Temper | When | What you see |
@@ -638,4 +638,4 @@ there to 41%.
 - A knight keeps the first signature move they earn. Should a later one be able to replace it?
 - Are twists on a third of jousts the right amount, and may the Grand Tourney have one? It can now.
 - Is seven places and a local hero the right split, and should the hero be your choice or the best of yours?
-- Should beating a rival in a big final settle a feud too, or only A Matter of Honour?
+- Should beating a rival in a big final settle a feud too, or only A Matter of Honour and a grudge on the tour?

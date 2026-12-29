@@ -98,8 +98,7 @@ of it, and a point earned in the pell yard is on the knight who rides. One villa
 - **An older save** starts with nobody going, so everyone in it has at least a season left. Ages count from the day it is opened.
 - **Other systems** ask `retiring(game, id)`, and `saidSo(game)` for who gave notice as the last week ended.
 
-A retired knight just goes home for now. Keeping one as a coach is a later piece
-([#148](https://github.com/ch-leon/knights-of-brackenford/issues/148)).
+A retired knight goes home, unless you keep a [cottage](land.md#what-they-bring) for them or they stay as [your coach](pages.md#the-coach).
 
 ## What quests bring home
 
