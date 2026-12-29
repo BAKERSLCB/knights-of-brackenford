@@ -43,6 +43,7 @@ several usually work at once.
 | `src/knights/armoury/` | The horses and gear the house owns, who wears what, what events break, and how horses tire, age and die. What gear does in a joust is `src/match/joust/kit.ts` |
 | `src/knights/contracts/` | How long each knight is yours for, and what they ask to stay |
 | `src/knights/captain/` | Your captain, and which of your knights look up to which |
+| `src/knights/pages/` | Children who learn to be knights, who teaches them, and the coach. Their weeks are `src/knights/game/pages.ts`; who still lives in each cottage is `soulsOf` in `src/knights/game/souls.ts` |
 | `src/knights/promises/` | The six things you can promise a knight. Giving, keeping and breaking them is `src/knights/game/promises.ts` |
 | `src/knights/feast/` | The feast: who sits beside whom, and what comes of it |
 | `src/knights/save/` | The house save (A3) |
