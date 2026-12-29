@@ -15,7 +15,7 @@ export function costOf(game: G.Game, id: string): number {
   return restedBy(now, age, STAGES.tents.less) - restedBy(now, age) - tiringRoad(G.howFar(game, stop));
 }
 /** What a week in tents may cost the best three between them before a house would sooner go home: a quest or two and a look at the locals are worth about this. */
-const WORTH = 18;
+const WORTH = 3;
 /** Whoever it would pay to take straight on, or nobody. The next stage has to be worth going to with only them. */
 export function worthGoing(game: G.Game): string[] {
   const all = bestOf(G.partyNow(game).filter((k) => !game.house.hurt[k.id])), ids = all.map((k) => k.id), o = G.onwardFor(game, ids), first = bestOf(game.house.knights)[0]!.id;
@@ -24,6 +24,13 @@ export function worthGoing(game: G.Game): string[] {
 export function onward(game: G.Game, plan: OnwardPlan): G.Game {
   if (!G.canGoOn(game) || plan === 'never') return game;
   const ids = plan === 'always' ? G.partyNow(game).map((k) => k.id) : worthGoing(game), done = G.goOn(game, ids);
+  return done.ok ? done.game : game;
+}
+/** Anybody at home who is better than the third best in camp, or fresher than they are, comes over. Somebody always stays. */
+export function backup(game: G.Game): G.Game {
+  const free = bestOf(G.couldCome(game)), stop = G.stageNow(game);
+  if (!stop || free.length < 2) return game;
+  const here = bestOf(G.inCamp(game)), third = overallOf(here[2] ?? here[0]!), few = here.length < 5, ids = free.filter((k) => !['tired', 'spent'].includes(G.legsThere(game, stop, k.id)) && (few || overallOf(k) > third)).slice(0, Math.min(3, free.length - 1)).map((k) => k.id), done = G.sendFor(game, ids, 'x');
   return done.ok ? done.game : game;
 }
 /** The best three rest. Somebody else goes on whichever quest suits them, and somebody else again has a look at whoever the host is sending to the joust. */

@@ -1,7 +1,7 @@
 // src/knights/game/onward.ts — going straight on from one stage to the next and spending the week between them in tents: who may, who does,
 // what it will mean, and what the week takes at its end. The rules every trip has are in road.ts, and every number is STAGES.tents.
 import type { ConcernId } from '../road';
-import { change, knightIn, note, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
+import { atHome, change, knightIn, note, send, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
 import { WEIGHTS } from '../memory';
 import { tiringRoad } from '../road';
 import { ONWARD_WORDS as SAY, STAGES, type Trip } from '../stages';
@@ -11,8 +11,9 @@ import { COUNTRY, isFarOff, previewQuest, questDef, sendQuest, type Offer as Que
 import { scouted, toWatch, type Watchable } from './camp';
 import { ours, putOnRecord } from './memory';
 import { homeThisWeek } from './quests';
-import { backHome, concernThisWeek, howFar, mindedBy, neverArrived, onTheRoad, partyNow, roadFor, type Watch } from './road';
-import { kitFor, nextUp, roadTo, stageNow, tourOf } from './tour';
+import { backHome, concernThisWeek, howFar, mindedBy, neverArrived, onTheRoad, partyNow, roadFor, tired, type Watch } from './road';
+import { heldToday, kitFor, nextUp, roadTo, stageNow, tourOf } from './tour';
+import { raidComing } from './troubled';
 import type { Game } from './systems';
 
 const { tents: T } = STAGES;
@@ -57,6 +58,8 @@ export interface Onward {
   supper: number;
   /** What needs watching at home while they are in tents, and who would do it. */
   home: { id: ConcernId; watch: Watch } | null;
+  /** Raiders are expected that week or the next. */
+  raid: boolean;
   /** Nobody at all would be at home. */
   empty: boolean;
   /** Whether hurt knights mend as they would at home. */
@@ -67,7 +70,7 @@ export function onwardFor(game: Game, ids: readonly string[]): Onward | null {
   if (!stop || !trip) return null;
   const cargo = leftOver(trip.cargo), next = later(game.house), id = concernThisWeek({ ...game, house: next }), free = next.knights.filter((k) => !ids.includes(k.id) && whereabouts(next, k.id).at === 'home');
   return {
-    stop, cargo, supper: T.supper * ids.length, healer: cargo.includes('healer'), empty: !free.length,
+    stop, cargo, supper: T.supper * ids.length, healer: cargo.includes('healer'), empty: !free.length, raid: [1, 2].includes((raidComing(game)?.turn ?? 0) - turnOf(game.house)),
     cannot: stop.events.filter((o) => { const kit = kitFor(o); return !o.stage!.secret && kit && !cargo.includes(kit); }).map((o) => textOf(o).title),
     home: id ? { id, watch: mindedBy({ ...game, house: next }, id, ids) } : null,
   };
@@ -121,6 +124,21 @@ export function countEmpty(game: Game): Game {
 }
 /** Whoever is in tents this week and could do something with it. */
 export const inTents = (game: Game): HouseKnight[] => (tentsBy(game) && !onTheRoad(game) ? partyNow(game).filter((k) => (game.house.hurt[k.id] ?? 0) <= turnOf(game.house)) : []);
+
+// ── Sending for somebody ───────────────────────────────────────────────────
+
+/** Whoever could still come from home to meet the wagon: anybody free, until the first event starts. */
+export function couldCome(game: Game): HouseKnight[] {
+  const { trip } = game.stages, stop = stageNow(game);
+  return stop && camped(game) && trip?.stage === stop.id && !heldToday(game).length && !game.competitions.running ? atHome(game.house) : [];
+}
+/** They ride over by themselves, tired by the road like anybody else, and nobody has time to stop for anything on it. */
+export function sendFor(game: Game, ids: readonly string[], title: string): Done {
+  const { trip } = game.stages, stop = stageNow(game), free = couldCome(game);
+  if (!trip || !stop || !ids.length || !ids.every((id) => free.some((k) => k.id === id))) return { ok: false, message: SAY.no.free };
+  const sent = send(game.house, ids, { kind: 'competition', id: stop.id, title });
+  return sent.ok ? { ok: true, game: tired({ ...game, house: sent.house, stages: { ...game.stages, trip: { ...trip, party: [...(trip.party ?? []), ...ids] } } }, ids, tiringRoad(howFar(game, stop))) } : sent;
+}
 
 // ── What there is to do ────────────────────────────────────────────────────
 

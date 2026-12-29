@@ -1,13 +1,15 @@
 // Going straight on: when it is offered, what it means, the week in tents, and what an empty house comes home to.
 import { describe, expect, it } from 'vitest';
 import {
-  atCourt, buildRoom, doingNow, doWith, farOffers, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
+  atCourt, buildRoom, doingNow, doWith, couldCome, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
   tentsBy, undone, whyNotDrill, whyNotGo, type Game,
 } from '../../src/knights/game';
 import { countEmpty, leftOver } from '../../src/knights/game/onward';
 import { atHome, turnOf, whereabouts } from '../../src/knights/house';
 import { COUNTRY, HOST_QUESTS, isFarOff, questDef } from '../../src/knights/quests';
 import { ONWARD_WORDS, STAGES } from '../../src/knights/stages';
+import { tiringRoad } from '../../src/knights/road';
+import { tireBy } from '../../src/knights/tourney';
 import { goThere } from './onTour';
 import { getThere } from './roadBots';
 
@@ -146,6 +148,19 @@ describe('what there is to do', () => {
     expect(campOpen(next)).toBe(true);
     // They have the week for nothing else.
     expect(next.legs.tiredness[b] ?? 0).toBe(g.legs.tiredness[b] ?? 0);
+  });
+});
+
+describe('sending home for more', () => {
+  it('brings whoever is free over by road, until the first event starts', () => {
+    const stage = nextWeek(there), free = couldCome(stage), k = free[0]!, came = must(sendFor(stage, [k.id], 'x'));
+    expect(free.map((o) => o.id)).toEqual(atHome(stage.house).map((o) => o.id));
+    expect(partyNow(came).map((o) => o.id)).toContain(k.id);
+    expect(whereabouts(came.house, k.id).at).toBe('busy');
+    expect(came.legs.tiredness[k.id] ?? 0).toBe(tireBy(stage.legs.tiredness[k.id], tiringRoad(howFar(stage, stageNow(stage)!))));
+    expect(sendFor(stage, two, 'x').ok).toBe(false);
+    expect(couldCome(sitOut(stage))).toEqual([]);
+    expect(couldCome(goThere(over.house.week === stage.house.week ? over : weeks(over, (g) => !!stageNow(g) && g.house.week > over.house.week)))).toEqual([]);
   });
 });
 

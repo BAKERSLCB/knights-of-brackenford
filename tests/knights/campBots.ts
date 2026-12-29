@@ -5,8 +5,8 @@ import { thingIn } from '../../src/knights/armoury';
 import { overallOf, wageBill } from '../../src/knights/house';
 import { numbersOf, suitability } from '../../src/knights/tourney';
 
-/** `reads` does whatever is worth most, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one, and `low` does something underhand every time. */
-export type CampPlan = 'reads' | 'early' | 'trades' | 'tempts' | 'low';
+/** `reads` does whatever is worth most, `keeps` the same but never sells anybody, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one, and `low` does something underhand every time. */
+export type CampPlan = 'reads' | 'keeps' | 'early' | 'trades' | 'tempts' | 'low';
 type Idea = { id: G.Row['id']; with?: G.EveningWith; worth: number };
 /** What a sore head costs, on whoever can best spare the legs. */
 const SORE = CAMP.sore.chance * CAMP.sore.tires * 0.05;
@@ -19,7 +19,7 @@ export function ideas(game: G.Game): Idea[] {
   // A friend is worth keeping, and somebody you could make one of is worth more.
   const host = game.neighbours.neighbours.find((n) => n.house === G.stageNow(game)?.host), liking = (feeling = 0): number => Math.min(0.8, Math.max(-0.8, -feeling * 0.2));
   add('early', 0.3);
-  if (who) { add('dine', 1.05 + liking((host ?? cross)?.feeling) - SORE, { who, ...(open.get('dine')?.picks.includes('house') && cross ? { house: cross.house } : {}) }); if (cross) add('table', 1.8 + liking(cross.feeling) - SORE, { who, house: cross.house }); }
+  if (who) { add('dine', 0.85 + liking((host ?? cross)?.feeling) - SORE, { who, ...(open.get('dine')?.picks.includes('house') && cross ? { house: cross.house } : {}) }); if (cross) add('table', 1.8 + liking(cross.feeling) - SORE, { who, house: cross.house }); }
   // The best rider in the field, if it is close enough for a hedge to settle it.
   const joust = G.stageNow(game)!.events[G.stageNow(game)!.events.length - 1]!, numbers = numbersOf(joust), mine = Math.max(0, ...here.map((k) => G.ratedFor(game, joust, k)));
   const best = G.housesFor(game, 'watch').flatMap((house) => G.toWatch(game, house).filter((w) => w.event.id === joust.id).map(({ rider }) => ({ house, rated: suitability(numbers, rider) }))).sort((a, b) => b.rated - a.rated)[0];
@@ -36,7 +36,7 @@ export function lowIdeas(game: G.Game): Idea[] {
   const table = G.seasonTable(game), at = table.findIndex((r) => r.house === game.house.colours), near = new Map(table.map((r, i) => [r.house, i < at ? 1 / (at - i) : i === at + 1 ? 0.8 : 0.2])), feel = (h: string): number => game.neighbours.neighbours.find((n) => n.house === h)?.feeling ?? 0;
   return G.tricksNow(game).flatMap((trick) => {
     const who = [...G.inCamp(game)].map((k) => ({ k, o: G.oddsFor(game, trick, k) })).sort((a, b) => b.o.works - b.o.caught - (a.o.works - a.o.caught) || (enjoysIt(b.k) ? 1 : 0) - (enjoysIt(a.k) ? 1 : 0))[0];
-    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2.3 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.3) })) : [];
+    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0 : -0.3) })) : [];
   }).sort((a, b) => b.worth - a.worth);
 }
 /** What each deal is worth to a house that looks at its squad and its purse: somebody better than the fourth best it has, or crowns for somebody it can spare. */
@@ -62,7 +62,7 @@ function anyDeal(game: G.Game): Idea[] {
 const anyTempt = (game: G.Game): Idea[] => { const { tempt } = G.dealsTonight(game), deal = tempt && { what: 'tempt' as const, id: tempt.id }; return deal && !G.whyNotDeal(game, deal) ? [{ id: 'deal', with: { deal }, worth: 9 }] : []; };
 export function evening(game: G.Game, plan: CampPlan): G.Game {
   if (!G.campOpen(game)) return game;
-  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : plan === 'low' ? lowIdeas(game)[0] : undefined) ?? ideas(game)[0]!, done = G.spendEvening(game, best.id, best.with);
+  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : plan === 'low' ? lowIdeas(game)[0] : undefined) ?? ideas(game).find((i) => plan !== 'keeps' || i.id !== 'deal' || i.with?.deal?.what === 'buy' || i.with?.deal?.what === 'tempt')!, done = G.spendEvening(game, best.id, best.with);
   if (!done.ok) throw new Error(`${best.id}: ${done.message}`);
   return done.game;
 }

@@ -3,7 +3,7 @@
 import { el } from '../../ui/dom';
 import { HOUSES } from '../../art/knights';
 import type { StatId } from '../../art/knights/roster';
-import { asSeen, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, goingOn, goOn, howFar, inTents, legsBy, legsIn, onwardFor, partyNow, placeName, tentsBy, type Desk, type Doing, type Game } from '../game';
+import { asSeen, doingNow, doWith, farOffers, farOuting, toScout, couldCome, legsThere, sendFor, whyNotDo, goingOn, goOn, howFar, inTents, legsBy, legsIn, onwardFor, partyNow, placeName, tentsBy, type Desk, type Doing, type Game } from '../game';
 import { knightIn, whereabouts, type HouseKnight } from '../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../road';
 import { fitOf, questDef, reasonFor, rewardFor, type QuestId } from '../quests';
@@ -44,7 +44,7 @@ export function whoGoesOn(desk: Desk<Game>, show: (page: HTMLElement) => void, d
       row(C.rest, sums.rest(rest, rest - STAGES.tents.less)), row(C.road, sums.road(ROAD.far[howFar(game, stop)].replace(/ away$/, ''))), row(C.meets, sums.meets),
       row(C.wagon, cargo.length ? sums.wagon(cargoText(cargo)) : sums.empty, ...(o.cannot.length ? [toned('bad', sums.cannot(list(o.cannot)))] : [])),
       row(C.supper, on.length ? sums.supper(o.supper) : sums.supperEach(STAGES.tents.supper)), ...(hurt ? [row(C.hurt, o.healer ? sums.healer : toned('bad', sums.slower))] : []),
-      row(C.land, ...(o.empty ? [toned('bad', sums.nobody)] : []), ...(watch ? [`${watch.concern.title}. ${watch.who ? ROAD.home.minds(watch.who.name, percent(watch.chance)) : ROAD.home.empty(percent(watch.chance))}`, toned('good', `${ROAD.home.if} ${homeText(watch.concern.good)}`), toned('bad', `${ROAD.home.else} ${homeText(watch.concern.bad)}`), sums.twice] : [])),
+      row(C.land, ...(o.raid ? [toned('bad', sums.raid)] : []), ...(o.empty ? [toned('bad', sums.nobody)] : []), ...(watch ? [`${watch.concern.title}. ${watch.who ? ROAD.home.minds(watch.who.name, percent(watch.chance)) : ROAD.home.empty(percent(watch.chance))}`, toned('good', `${ROAD.home.if} ${homeText(watch.concern.good)}`), toned('bad', `${ROAD.home.else} ${homeText(watch.concern.bad)}`), sums.twice] : [])),
       row(C.waits, sums.waits));
     const cards = party.map((k) => { const legs = legsBy(game, k.id, stop), goes = on.includes(k.id), [a, b] = [LEGS_WORDS[legs.home], LEGS_WORDS[legs.tents]].map(lower) as [string, string];
       return card(game, k, { on: goes, why: null, does: goes ? SAY.on : SAY.off, lines: [heavy(legs.tents, legs.home === legs.tents ? SAY.same(a) : SAY.legs(a, b))] }, () => { on = goes ? on.filter((id) => id !== k.id) : [...on, k.id]; draw(); }); });
@@ -56,6 +56,19 @@ export function whoGoesOn(desk: Desk<Game>, show: (page: HTMLElement) => void, d
     const body = document.querySelector('.kn-body'); if (body) body.scrollTop = scroll;
   }
   draw(true);
+}
+
+/** Whoever is sent for from home, on the morning of the stage. */
+export function whoComesToo(desk: Desk<Game>, stop: Stop, show: (page: HTMLElement) => void, done: (next: Game | null) => void): void {
+  const game = desk.game(), { more: M } = SAY, place = placeName(game, stop);
+  let on: readonly string[] = [];
+  function draw(): void {
+    const go = button(M.go, () => { const next = sendFor(desk.game(), on, place); if (next.ok) done(next.game); else desk.say(next.message); }, { kind: 'main' });
+    go.block(on.length ? null : M.nobody);
+    const cards = couldCome(game).map((k) => { const legs = legsThere(game, stop, k.id), comes = on.includes(k.id); return card(game, k, { on: comes, why: null, does: comes ? M.comes : M.stays, lines: [`${k.order}.`, heavy(legs, M.there(LEGS_WORDS[legs]))] }, () => { on = comes ? on.filter((id) => id !== k.id) : [...on, k.id]; draw(); }); });
+    show(screen({ title: M.title, back: { name: 'Back', go: () => done(null) }, status: status(game), body: [el('div', { class: 'kh-knight' }, el('p', { text: M.pitch(ROAD.legs[howFar(game, stop)]) }), el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': M.title } }, ...cards))], right: [go.node] }));
+  }
+  draw();
 }
 
 /** What the next tap on a knight means. It stays put while they are being told. */

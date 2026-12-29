@@ -1,6 +1,6 @@
 # Step 6: camping by the next host
 
-**Draft**, all of it. Leon asked for the week between stages to be free for quests and training, and agreed this as the last of the six steps.
+**Built**: see [Going straight on](../onward.md). Leon asked for the week between stages to be free for quests and training, and agreed this as the last of the six steps.
 
 After a stage you can go home, as today, or go straight on and spend the week camped by the next host.
 

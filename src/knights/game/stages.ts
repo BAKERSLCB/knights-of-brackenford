@@ -10,6 +10,7 @@ import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { campOpen, toBed } from './camp';
 import { isOpen } from './opening';
 import { ridersNow } from './competitions';
+import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
 import { countEmpty, endOfTents, inTents, tentsBy, wakeInTents } from './onward';
 import { countJousts, giveThePlume } from './plume';
@@ -85,7 +86,7 @@ function settleUp(game: Game, id: string): Game {
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
-  const after = backHome({ ...game, house: h });
+  const after = meetRaid(backHome({ ...game, house: h }));
   return result.host ? after : giveThePlume(endOfSeason(after));
 }
 

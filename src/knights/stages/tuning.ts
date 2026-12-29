@@ -32,7 +32,7 @@ export const STAGES = {
    * rest than a bed does, supper is `supper` crowns a head, a day lost on the way tires everybody by `late`, and without a healer on the wagon
    * whoever is hurt takes `slower` weeks more. A host thinks `heard` better or worse of you for how one of their quests went. A house that has stood empty for `empty` weeks in a row notices.
    */
-  tents: { from: 12, less: 10, supper: 2, late: 5, slower: 1, empty: 4, heard: 1 },
+  tents: { from: 12, less: 5, supper: 2, late: 5, slower: 1, empty: 4, heard: 1 },
   /** Seasons whose tables are kept. */
   keeps: 40,
 } as const;

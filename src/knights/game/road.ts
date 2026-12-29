@@ -14,6 +14,7 @@ import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
 import { goesBy } from './stages';
 import { kitFor, roadTo, stageNow, tourOf } from './tour';
+import { raidToday } from './troubled';
 import type { Game } from './systems';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
@@ -162,8 +163,9 @@ export function roadStory(game: Game): { title: string; pitch: string; /** Once 
 
 // ── At home ────────────────────────────────────────────────────────────────
 
-/** What needs watching there this week, or null. */
-export function concernThisWeek(game: Pick<Game, 'house' | 'families'>): ConcernId | null {
+/** What needs watching there this week, or null. Raiders are quite enough by themselves. */
+export function concernThisWeek(game: Pick<Game, 'house' | 'families' | 'trouble'>): ConcernId | null {
+  if (raidToday(game)) return null;
   const { seed, season, week } = game.house, id = concernFor(seed, season, week);
   // It takes two families to fall out.
   return id === 'hedge' && game.families.here.length < 2 ? 'fox' : id;
