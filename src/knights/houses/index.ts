@@ -2,7 +2,7 @@
 // a week. No drawing and no saving.
 export { billOf, checkHouses, foundHouses, houseOf, newSeason, planFor, squadOf, standings, withBooks, type HouseOf } from './houses';
 export { gearAfter, kitsNow, lessons, watched } from './gear';
-export { chariotNow, trackAfter } from './track';
+export { chariotNow, likes, trackAfter } from './track';
 export { HOUSES_TUNING, MANNERS, PLANS } from './tuning';
 export { MOVE_KINDS, type Books, type Got, type HouseGear, type HousesState, type Move, type MoveKind, type PlanId } from './types';
 export { inFair, newPlans, payPrizes, takeIn, weekOfHouses, whoWants, worthOf, type HousesWeek } from './week';

@@ -7,7 +7,7 @@ import { checkStages, newStages, spaceFor, STAGE_WORDS as SAY, STAGES as T, with
 import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { isOpen } from './opening';
-import { ridersNow } from './competitions';
+import { rivalsAt } from './competitions';
 import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
 import { countJousts, giveThePlume } from './plume';
@@ -64,7 +64,7 @@ export function setOffWith(game: Game, how: Trip['how'], cargo: readonly CargoId
 
 /** The next event goes ahead with nobody of yours in it. */
 export function sitOut(game: Game): Game {
-  const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, ridersNow(game), game.house.colours);
+  const offer = game.competitions.running ? null : nextUp(game), c = offer && rideWithout(offer, rivalsAt(game, offer), game.house.colours);
   return c ? eventOver({ ...game, legs: { tiredness: tireFrom(game.legs.tiredness, c) }, stages: { ...game.stages, missed: [...game.stages.missed, c] } }, c) : game;
 }
 

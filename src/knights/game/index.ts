@@ -42,7 +42,7 @@ export { aboutToBreak, brokenBySale, doubts, givePromise, giveRaise, keepWord, l
 export { asSeen, hatTalk, takeDare } from './hats';
 export type { Circuit, RaceRow } from '../tourney';
 export { houseOfRider, joinRivals, rivalsOf } from './houses';
-export { gotSince, rivalChariot, rivalRaced } from './rivalGear';
+export { gotSince, rivalChariot, rivalRaced, rivalUsual } from './rivalGear';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
 export { groupOf, MENU, menuNow, type GroupId, type MenuPlace } from './menu';

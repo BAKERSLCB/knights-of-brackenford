@@ -53,6 +53,7 @@ export function lameText(c: Competition): string | null {
 export function finalText(c: Competition): string {
   const tie = c.ties?.[c.ties.length - 1], places = placings(c), at = (place: number): string => { const id = places.find((p) => p.place === place)?.id; return c.entrants.find((e) => e.id === id)?.name ?? ''; };
   if (tie) { const won = tie.winner === tie.left, lost = won ? tie.right : tie.left; return SAY.final.houses(HOUSES[tie.winner].name, HOUSES[lost].name, won ? tie.score.left : tie.score.right); }
+  if (c.races) { const house = (place: number): string => HOUSES[c.entrants.find((e) => e.id === places.find((p) => p.place === place)!.id)!.house].name; return SAY.final.ranked(house(1), house(2)); }
   const bout = numbersOf(c.offer).shape === 'knockout' ? c.bouts[c.bouts.length - 1] : undefined;
   if (!bout) return SAY.final.ranked(at(1), at(2));
   const won = bout.winner === bout.left, { left, right } = bout.score;

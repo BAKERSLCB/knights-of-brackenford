@@ -3,7 +3,7 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stablingFor, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, canEnter, concernThisWeek, drillThem, drilling, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, knightHands, lootAt, onTheRoad, placeName, raidToday, roadStory, sidesFor, setOffWith, sitOut, stablingFor, stageNow, tableAt, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { FAMILY_WORDS } from '../../families';
 import { atHome, turnOf, whereabouts } from '../../house';
 import { CONCERNS, homeText, ROAD_WORDS as ROAD, statWord } from '../../road';
@@ -44,7 +44,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     desk.set(done.game); desk.saveNow(); desk.go('road');
   };
   function setting(game: Game, stop: Stop, was?: How, had?: readonly CargoId[]): void {
-    const yours = stop.host === game.house.colours, kits = new Set(stop.events.filter((o) => !o.stage!.secret).flatMap((o) => kitFor(o) ?? []));
+    const yours = stop.host === game.house.colours, known = stop.events.filter((o) => !o.stage!.secret), noCart = known.some((o) => numbersOf(o).races) ? whyNoChariot(game) : null, kits = new Set(known.flatMap((o) => (noCart && numbersOf(o).races ? [] : kitFor(o) ?? [])));
     let how: WayThere = yours ? 'host' : was ?? 'wagon', cargo: readonly CargoId[] = had?.length ? had : packFor(kits);
     const about = el('p', { class: 'kn-soft' }), wagon = packer(cargo, kits, (now) => { cargo = now; draw(); }), go = button(yours ? SAY.page.open : SAY.page.go, () => { if (how === 'wagon' || how === 'alone') whoGoes(game, stop, how, cargo, () => setting(desk.game(), stop, how as How, cargo)); else leave(how, cargo); }, { kind: 'main' });
     const ways = picker<How>(SAY.page.how, HOW.map((id) => ({ id, label: SAY.ways[id].label })), (id) => { how = id; draw(); });
@@ -57,7 +57,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
+        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
@@ -109,7 +109,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   function during(game: Game, stop: Stop): void {
     const next = nextUp(game)!, can = canEnter(game, next), { running } = game.competitions, title = textOf(next).title;
     const enter = running ? button('Carry on', () => desk.go('contest'), { kind: 'main' }) : button(SAY.page.who, () => desk.go('entry', next.id), { kind: 'main', note: title });
-    if (!running && !can) enter.block('Nobody can enter this one');
+    if (!running && !can) enter.block((numbersOf(next).races && whyNoChariot(game)) || 'Nobody can enter this one');
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road;
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),

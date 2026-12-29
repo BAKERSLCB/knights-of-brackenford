@@ -62,7 +62,7 @@ export const STAGE_WORDS = {
     lame: (name: string, round: string, rival: string) => `${name} won the ${round}, and then the horse went lame. There was no other to ride, so ${rival} went through without a joust. A spare horse on the wagon stops this happening.`,
   },
   page: {
-    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', home: 'Home',
+    how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', noCart: 'There’s a chariot race here.', home: 'Home',
     pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
     double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
     twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',

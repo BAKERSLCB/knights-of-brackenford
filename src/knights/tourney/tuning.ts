@@ -209,7 +209,7 @@ export const TOURNEY_TUNING = {
     /** Where each word starts. Riding every other week stays Fine, two weeks running is Tired and three is Spent. */
     from: { fine: 15, tired: 55, spent: 85 },
     /** What a joust or a fight adds, and which sports those are. Anything else is an odd contest. */
-    ride: 30, hard: ['joust', 'melee', 'castle'] as readonly SportId[], odd: 10,
+    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots'] as readonly SportId[], odd: 10,
     /** What each week away on a quest adds. */
     quest: 15,
     /** What a week at home takes away, and what it takes away from anybody older than this. */

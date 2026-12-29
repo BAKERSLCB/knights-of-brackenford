@@ -18,9 +18,17 @@ import { PERCHES, paintGround, sheet, type Colours } from './ground';
 import { beyond, depth, H, near, onGround, spot, W, type Spot } from './oval';
 
 /** Everything about one chariot that is only for looking at. */
-export interface Rig extends Colours { name: string; driver: Figure; behind: Figure; build: Build }
+export interface Rig extends Colours { name: string; driver: Figure; behind: Figure; build: Build; /** Of the two horses, if anybody knows them. */ coats?: readonly [Coat | undefined, Coat | undefined] }
 /** Which coats go with which kind of horse, for one that hasn't a name. */
 const COATS: Readonly<Record<HorseKind, readonly Coat[]>> = { fast: ['white', 'grey', 'chestnut'], steady: ['dun', 'palomino', 'roan'], heavy: ['black', 'bay'] };
+
+/** A chariot, as the pictures of one want it. */
+export const lookOf = ({ house, pattern, badge, build: { cart, part } }: Rig): CartLook => ({ house, badge, ...(pattern ? { pattern } : {}), cart: { kind: cart.kind, step: cart.step ?? 0 }, part: part ? { kind: part.kind, step: part.step ?? 0 } : null });
+/** And its two horses, the far one first. */
+export function coatsOf({ house, pattern, badge, coats, build: { horses } }: Rig, i: number = 0): [HorseLook, HorseLook] {
+  const one = (n: 0 | 1): HorseLook => { const h = horses[n], any = COATS[h.kind]; return { house, badge, ...(pattern ? { pattern } : {}), coat: coats?.[n] ?? any[(i + (h.kind === horses[0].kind ? 0 : n)) % any.length]!, step: h.step ?? 0 }; };
+  return [one(0), one(1)];
+}
 
 type Ctx = CanvasRenderingContext2D;
 type Item = readonly [at: number, draw: () => void];
@@ -56,8 +64,8 @@ export class ChariotScene {
   /** A new race, or the same one from the top. */
   load(film: Film, rigs: readonly Rig[]): void {
     this.film = film; this.rigs = rigs;
-    this.looks = rigs.map(({ house, pattern, badge, build }) => ({ house, badge, ...(pattern ? { pattern } : {}), cart: { kind: build.cart.kind, step: build.cart.step ?? 0 }, part: build.part ? { kind: build.part.kind, step: build.part.step ?? 0 } : null }));
-    this.horses = rigs.map(({ house, pattern, badge, build }, i) => build.horses.map((h, n): HorseLook => ({ house, badge, ...(pattern ? { pattern } : {}), coat: COATS[h.kind][(i + (h.kind === build.horses[0].kind ? 0 : n)) % COATS[h.kind].length]!, step: h.step ?? 0 })) as [HorseLook, HorseLook]);
+    this.looks = rigs.map(lookOf);
+    this.horses = rigs.map(coatsOf);
     const key = rigs.map((r) => `${r.house}.${r.pattern}.${r.badge}`).join() + film.race.ground;
     if (key !== this.painted) { this.painted = key; this.ground = paintGround(rigs, film.race.ground === 'mud' || film.race.ground === 'soft'); }
     this.marks = sheet(() => {}); const { base, crowd, rail } = this.ground; crowd[1].classList.add('is-off'); crowd[0].classList.remove('is-off');

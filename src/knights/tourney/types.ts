@@ -171,8 +171,6 @@ export interface Competition {
   races?: readonly RaceDone[];
   /** What came on the wagon, away from home. Missing when everything is to hand. See stage.ts. */
   camp?: readonly CargoId[];
-  /** Your chariot as it was entered, in a race: what each part of it is, and which of your things. */
-  chariot?: Build;
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */

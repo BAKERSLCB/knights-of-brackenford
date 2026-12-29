@@ -9,9 +9,9 @@ import {
 
 const YOU = HOUSE_IDS[0]!, BUILD = plainBuild('racer', 'steady', 'ram', 'pole', 'inside');
 const offerFor = (seed: number): Offer => stageOffers(seed, 2, 4, HOUSE_IDS[1]!, ['chariots', 'lists'])[0]!;
-const who = (seed: number, stat = 50): Entrant[] => ['a', 'b'].map((id, i) => ({ id, name: `Knight ${id}`, house: YOU, order: 'Squire', stats: { strength: stat, speed: stat, defense: stat, melee: stat, piety: stat, charisma: stat, archery: stat }, ...(i ? {} : { chariot: { build: BUILD } }) }) as unknown as Entrant);
+const who = (stat = 50): Entrant[] => ['a', 'b'].map((id, i) => ({ id, name: `Knight ${id}`, house: YOU, order: 'Squire', stats: { strength: stat, speed: stat, defense: stat, melee: stat, piety: stat, charisma: stat, archery: stat }, ...(i ? {} : { chariot: { build: BUILD } }) }) as unknown as Entrant);
 const rivals = (seed: number) => rivalHouses(seed, 2, YOU);
-function start(seed: number, stat?: number): Competition { const e = enter(offerFor(seed), { house: YOU, crowns: 0, renown: 0 }, who(seed, stat), rivals(seed)); if (!e.ok) throw new Error(e.message); return e.competition; }
+function start(seed: number, stat?: number): Competition { const e = enter(offerFor(seed), { house: YOU, crowns: 0, renown: 0 }, who(stat), rivals(seed)); if (!e.ok) throw new Error(e.message); return e.competition; }
 const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
 
 describe('a day of chariots', () => {

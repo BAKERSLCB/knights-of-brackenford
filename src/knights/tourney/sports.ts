@@ -15,7 +15,7 @@ import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TE
 import { lineUp } from './races';
 import { styleEffects } from '../rivals/styles';
 import { isFinal, kitOn, lasting, outOfTheTent } from './tent';
-import { groundEffects, sunEffects } from './ground';
+import { groundEffects, groundOf, sunEffects, type GroundId } from './ground';
 import { twistEffects } from './twists';
 import type { Bout, Competition, Entrant, Feat, Offer, Standing, Toll } from './types';
 
@@ -191,15 +191,15 @@ const castle: FieldSport<Storm> = {
 };
 
 /** One chariot race, before it is run or after. There is one call in it, which is what your crew are told. */
-export interface RaceDay { seed: number; crews: readonly Crew[]; final: boolean; /** Your house, if it is in this one. */ me: string | null; race: Race | null }
+export interface RaceDay { seed: number; ground: GroundId; crews: readonly Crew[]; final: boolean; /** Your house, if it is in this one. */ me: string | null; race: Race | null }
 const chariots: FieldSport<RaceDay, Orders> = {
   kind: 'field', noun: 'race', calls: ORDERS_GIVEN,
   // There are two jobs, so a knight is as much use as the one they do best.
   rating: ({ stats }) => Math.round(Math.max(asDriver({ stats }), asBehind({ stats }))),
-  start: (seed, _riders, today) => { if (!today) throw new Error('Chariots race all day'); return { seed, race: null, ...lineUp(today) }; },
+  start: (seed, _riders, today) => { if (!today) throw new Error('Chariots race all day'); return { seed, race: null, ground: groundOf(today.offer), ...lineUp(today) }; },
   play: (m, orders) => {
     const crews = orders ? m.crews.map((c) => (c.id === m.me ? { ...c, build: { ...c.build, orders } } : c)) : m.crews;
-    return { ...m, crews, race: runRace({ seed: m.seed, entrants: crews, final: m.final }) };
+    return { ...m, crews, race: runRace({ seed: m.seed, entrants: crews, ground: m.ground, final: m.final }) };
   },
   callsOf: ({ race, crews, me }) => (race ? crews.filter((c) => c.id === me).map((c) => c.build.orders) : []),
   // Places go to houses, and it takes both of them: see races.ts.

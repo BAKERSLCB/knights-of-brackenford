@@ -18,6 +18,7 @@ export const LINES = {
   calendar: 'The whole season on one sheet. Somebody has already spilt soup on ours.',
   knockout: "Win and you go again. That's the catch.",
   melee: 'Everybody in, on foot. Guard the flag, mind your toes.',
+  chariots: 'You can’t help them once it starts. I have always found that relaxing.',
   castle: 'It took a month to build. Try to leave some of it.',
   knights: 'They get better if you leave them at home. So would I.',
   tired: 'Riding every week wears them to a nub. There are others, you know.',

@@ -24,6 +24,11 @@ function crewFor(c: Competition, house: HouseId): Crew {
 export function ranAgain(c: Competition, r: RaceDone): Ran {
   return { places: r.places, carts: r.carts.map(({ house, orders, ...cart }): Cart => { const who = crewFor(c, house); return { ...cart, who: { ...who, build: { ...who.build, orders } } }; }) };
 }
+/** A house's chariot as it ended the last race it was in, heat or final. Null if it wasn't there. */
+export function lastCart(c: Competition, house: HouseId): Cart | null {
+  const last = [...(c.races ?? [])].reverse().find((r) => r.carts.some((x) => x.house === house));
+  return last ? ranAgain(c, last).carts.find((x) => x.who.id === house)! : null;
+}
 /** What there is to keep of a race. */
 export const ranFrom = (label: string, { carts, places }: Race): RaceDone =>
   ({ label, places: places!, carts: carts.map(({ who, ...cart }): RanCart => ({ ...cart, house: who.id as HouseId, orders: who.build.orders })) });
