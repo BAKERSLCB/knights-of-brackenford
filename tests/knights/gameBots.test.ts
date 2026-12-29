@@ -24,11 +24,13 @@ describe('the whole game, played by bots', () => {
   }, 120_000);
 
   it('lives in a full village, a forgotten one or an empty one, as the plan says', () => {
-    const [full, forgotten, empty] = (['sensible', 'neglects', 'ignores'] as const).map((p) => play(1, 4, PLANS[p]).seasons[3]!);
-    expect(full!.homes).toBeGreaterThan(3); expect(full!.happy).toBeGreaterThan(full!.homes / 2);
-    expect(forgotten!.homes).toBeGreaterThan(3); expect(forgotten!.happy).toBeLessThan(full!.happy);
-    expect(empty!.homes).toBe(1);
-  }, 60_000);
+    // Four houses of each, because one can have a poor few years whatever it does.
+    const four = (p: keyof typeof PLANS): { homes: number; happy: number } => { const all = SEEDS.slice(0, 4).map((s) => play(s, 4, PLANS[p]).seasons[3]!); return { homes: mean(all.map((s) => s.homes)), happy: mean(all.map((s) => s.happy)) }; };
+    const full = four('sensible'), forgotten = four('neglects');
+    expect(full.homes).toBeGreaterThan(3); expect(full.happy).toBeGreaterThan(full.homes / 2);
+    expect(forgotten.homes).toBeGreaterThan(3); expect(forgotten.happy).toBeLessThan(full.happy);
+    expect(play(1, 4, PLANS.ignores).seasons[3]!.homes).toBe(1);
+  }, 120_000);
 
   it('can send invitations by the second stage it could hold, and has somewhere for two proper events by the third', () => {
     // Season two is the first with a stage of yours that you can plan. A field and lists are enough for the odd contests.
