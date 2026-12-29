@@ -7,6 +7,7 @@ import { ROAD_WORDS } from '../road';
 import { STAGE_WORDS as SAY, STAGES, stageTable, tableOf, type StageResult, type TableRow } from '../stages';
 import { againToday, isPassing, numbersOf, stopsOn, TOUR, type CargoId, type Competition, type Legs, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { rivalsOf } from './houses';
+import { looseAt } from './underhand';
 import type { Game } from './systems';
 
 /** The season's stages. None in one from before there was a tour. */
@@ -57,8 +58,8 @@ export function whyNotStage(game: Pick<Game, 'stages'>, offer: Offer): string | 
 export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house' | 'keep'>, offer: Offer, id: string): string | null => (offer.stage && doneToday(game, id) >= TOUR.most + (hasRoom(game.keep, 'costumes') ? 1 : 0) ? SAY.no.twice(knightIn(game.house, id)?.name ?? '') : null);
 
 /** What the wagon means for an event, to go on the competition. Nothing, at your own place. */
-export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): Pick<Competition, 'camp' | 'watched'> => {
-  const { trip } = game.stages, hint = trip?.evening?.hint, seen = hint?.what === 'watched' && hint.event === offer.id ? { watched: hint.rider } : {};
+export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): Pick<Competition, 'camp' | 'watched' | 'loosened'> => {
+  const { trip } = game.stages, hint = trip?.evening?.hint, loose = looseAt(game, offer), seen = { ...(hint?.what === 'watched' && hint.event === offer.id ? { watched: hint.rider } : {}), ...(loose.length ? { loosened: loose } : {}) };
   if (!trip || trip.how === 'host' || !(offer.stage || offer.road)) return seen;
   // Everybody on a bridge is on it until they fall off it, so nobody's horse goes lame between two jousts. Nor does one that somebody saw to last night.
   return { camp: (offer.road || trip.evening?.did === 'horses') && !trip.cargo.includes('horse') ? [...trip.cargo, 'horse'] : trip.cargo, ...seen };

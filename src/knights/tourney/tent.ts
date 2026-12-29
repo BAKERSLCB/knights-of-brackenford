@@ -85,7 +85,9 @@ export const lasting = (id: string): boolean => ![CALMED.id, RESTED.id, SPIED_ON
 /** The rider as they come out of the tent: worn, put right, and with whatever the job brought. */
 export function outOfTheTent(c: Competition, p: Pick<Pairing, 'left' | 'right'>, rider: Jouster): Jouster {
   const asked = c.tent && (c.tent.knight === p.left || c.tent.knight === p.right) ? c.tent : null, mine = asked?.knight === rider.id;
-  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear, smithless(c, rider.id)), { cracks, spurs } = putRight(wear, job);
+  const wear = wearOf(c, rider.id, mine && asked.job === 'swap'), job = mine ? asked.job : squiresJob(wear, smithless(c, rider.id)), { cracks: worn, spurs } = putRight(wear, job);
+  // A loose girth is found the first time they sit on it.
+  const cracks = worn + (c.loosened?.includes(rider.id) && !c.bouts.some((b) => b.left === rider.id || b.right === rider.id) ? 1 : 0);
   const effects = [...(rider.effects ?? [])];
   if (job === 'calm') effects.push(CALMED);
   if (job === 'rest') effects.push(RESTED);

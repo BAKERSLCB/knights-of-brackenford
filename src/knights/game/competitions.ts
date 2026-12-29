@@ -19,6 +19,7 @@ import { betterArrows, calledUnfit, helps, ignoredHer } from './brings';
 import { DEAL_WORDS } from '../deals';
 import { asPacked, steadied, toBed } from './camp';
 import { ridesFromNext } from './deals';
+import { afterDark } from './underhand';
 import { asKnown } from './ready';
 import { afterThem, rivalsGeared } from './rivalGear';
 import { asSeen, settleHats } from './hats';
@@ -81,7 +82,7 @@ export const raceIn = (game: Game): RaceRow[] => raceTable(game.circuit, rivalsO
 
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
 function comers(game: Game, offer: Offer, ids: readonly string[]): RivalHouse[] {
-  const rivals = callOut(ridersNow(game), game.rivals, game.house.season);
+  const rivals = callOut(afterDark(game, offer, ridersNow(game)), game.rivals, game.house.season);
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */

@@ -4,8 +4,9 @@ import { HOUSES, type HouseId } from '../../../art/knights';
 import { CAMP_SCENE_IDS, campAlt, campFilm, LOOP, type CampSceneId } from '../../../art/knights/camp';
 import { el } from '../../../ui/dom';
 import { CAMP_WORDS as SAY, type ChoiceId, type Picks, type PlanText } from '../../camp';
+import { enjoysIt, TRICK_WORDS as TRICK, UNDERHAND } from '../../camp';
 import { DEAL_WORDS as DEAL, DEALS } from '../../deals';
-import { asSeen, campOpen, camps, dealsTonight, dealText, eveningRows, hasPlume, ifDealt, rippleText, whyNotDeal, type Deal, eveningStory, expectedBy, toWatch, housesFor, inCamp, legsIn, placeName, rivalsOf, spendEvening, stageNow, yourOwn, type Desk, type EveningWith, type Game, type OpenScreen, type Row } from '../../game';
+import { asSeen, campOpen, camps, dealsTonight, dealText, eveningRows, hasPlume, ifDealt, marksFor, oddsFor, trickDoes, tricksNow, watchedNow, rippleText, whyNotDeal, type Deal, eveningStory, expectedBy, toWatch, housesFor, inCamp, legsIn, placeName, rivalsOf, spendEvening, stageNow, yourOwn, type Desk, type EveningWith, type Game, type OpenScreen, type Row } from '../../game';
 import { knightIn } from '../../house';
 import { FEELING_NAMES, feelingOf, NEIGHBOURS } from '../../neighbours';
 import { CARGO, STAGE_WORDS } from '../../stages';
@@ -18,6 +19,7 @@ import { cargoIcon } from '../wagon';
 import { LEGS_WORDS, list } from '../words';
 
 const PLUME = STAGE_WORDS.plume;
+const share = (n: number): string => `${Math.round(n * 100)}%`;
 const TIRED: readonly string[] = ['tired', 'spent'];
 const sceneOf = (id: ChoiceId | undefined): CampSceneId => CAMP_SCENE_IDS.find((s) => s === id) ?? 'now';
 
@@ -41,6 +43,9 @@ export function open(desk: Desk<Game>): OpenScreen {
   const flagged = (card: HTMLElement, house: HouseId): HTMLElement => { card.classList.add('kh-flag'); return dressed(card, house); };
   function asks(game: Game, row: Row, what: Picks): HTMLElement {
     const box = (title: string, ...cards: HTMLElement[]): HTMLElement => el('div', { class: 'kh-road-pick' }, el('h2', { text: title }), el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': title } }, ...cards)), set = (next: EveningWith) => (): void => { by = { ...by, ...next }; show(); };
+    if (what === 'trick') return box(TRICK.which, ...tricksNow(game).map((t) => { const { works, caught } = UNDERHAND.tricks[t]; return pick(by.trick === t, set({ trick: t, house: undefined }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), TRICK[t].label), el('small', { text: TRICK.about(share(works), share(watchedNow(game) ? caught * UNDERHAND.watched : caught)) }))); }));
+    if (row.id === 'underhand' && what === 'house') return box(TRICK.whom, ...marksFor(game, by.trick!).map((m) => flagged(pick(by.house === m.house, set({ house: m.house }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), HOUSES[m.house].name), el('small', { text: trickDoes(by.trick!, m) }))), m.house)));
+    if (row.id === 'underhand') return el('div', {}, box(TRICK.who, ...inCamp(game).map((k) => { const { works, caught } = oddsFor(game, by.trick!, k), likes = enjoysIt(k); return pick(by.who === k.id, set({ who: k.id }), face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), k.name), el('small', { text: TRICK.odds(share(works), share(caught)) }), el('small', {}, toned(likes ? 'good' : 'bad', likes ? TRICK.enjoys(k.name) : TRICK.minds(k.name))))); })), el('p', {}, toned('bad', TRICK.caught(HOUSES[by.house!].name))));
     if (what === 'house') return box(SAY.house, ...housesFor(game, row.id).map((house) => { const n = game.neighbours.neighbours.find((o) => o.house === house); return flagged(pick(by.house === house, set({ house, event: undefined }), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), HOUSES[house].name), ...(n ? [el('small', { text: SAY.feels(NEIGHBOURS[n.who].name, FEELING_NAMES[feelingOf(n)]) })] : []))), house); }));
     if (what === 'event') return box(SAY.event, ...toWatch(game, by.house!).map(({ event, rider, more }) => { const r = rivalsOf(game).flatMap((h) => h.riders).find((o) => o.id === rider.id)!; return pick(by.event === event.id, set({ event: event.id }), face(asSeen(game, r), rider.house, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark('chosen'), rider.name), el('small', { text: `${textOf(event).title}.${more ? ` ${SAY.side(more)}.` : ''}` }))); }));
     if (what === 'deal') return tent(game, box, (deal) => set({ deal }));
@@ -62,7 +67,6 @@ export function open(desk: Desk<Game>): OpenScreen {
       if (why) node.setAttribute('aria-disabled', 'true');
       return node;
     };
-    const share = (n: number): string => `${Math.round(n * 100)}%`;
     if (sell) {
       const { more } = DEALS, lord = HOUSES[sell.house].name;
       all.sell.push(card({ what: 'sell', id: sell.id }, sell.knight, sell.house, DEAL.sell.offer(lord, sell.crowns, sell.knight.name)), card({ what: 'more', id: sell.id }, sell.knight, sell.house, DEAL.more.what(sell.more, share(more.pays), share(1 - more.pays - more.walks), share(more.walks))));
@@ -72,12 +76,12 @@ export function open(desk: Desk<Game>): OpenScreen {
     return el('div', { class: 'kh-tent' }, ...([['sell', DEAL.selling], ['buy', DEAL.buying], ['tempt', DEAL.tempting]] as const).flatMap(([k, title]) => (all[k].length ? [box(title, ...all[k])] : [])), el('p', { class: 'kn-soft', text: DEAL.stays }));
   }
   /** What is still missing, in the order it is asked. */
-  const missing = (row: Row): string | null => (row.picks.includes('house') && !by.house ? SAY.pickHouse : row.picks.includes('event') && !by.event ? SAY.pickEvent : row.picks.includes('deal') && !by.deal ? DEAL.pick : row.picks.includes('own') && !by.who ? SAY.pickOwn : row.picks.includes('who') && !by.who ? SAY.pickWho : null);
+  const missing = (row: Row): string | null => (row.picks.includes('house') && !by.house ? SAY.pickHouse : row.picks.includes('event') && !by.event ? SAY.pickEvent : row.picks.includes('deal') && !by.deal ? DEAL.pick : row.picks.includes('trick') && !by.trick ? TRICK.pick : row.picks.includes('own') && !by.who ? SAY.pickOwn : row.picks.includes('who') && !by.who ? SAY.pickWho : null);
 
   function choosing(game: Game): void {
     const lady = expectedBy(game), all = eveningRows(game), early = all.find((r) => r.id === 'early')!, row = all.find((r) => r.id === chosen);
     const rows = all.filter((r) => r !== early).flatMap((r) => [el('button', { class: 'kn-btn kn-plain kh-road-way', attrs: { type: 'button', 'aria-pressed': String(r === row), ...(r.why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (r.why) return; chosen = chosen === r.id ? null : r.id; only(desk.game(), r); show(); node.querySelector('.kh-road-pick')?.scrollIntoView({ block: 'nearest' }); } },
-      el('span', { class: 'kn-label' }, mark(r.why ? 'locked' : 'chosen'), r.label), ...(r.why ? [el('small', { text: `${r.why}.` })] : [el('small', { text: r.pitch }), ...told(r.text)])), ...(r === row ? r.picks.filter((p) => p !== 'event' || by.house).map((p) => asks(game, r, p)) : [])]);
+      el('span', { class: 'kn-label' }, mark(r.why ? 'locked' : 'chosen'), r.label), ...(r.why ? [el('small', { text: `${r.why}.` })] : [el('small', { text: r.pitch }), ...told(r.text)])), ...(r === row ? r.picks.filter((p) => (p !== 'event' || by.house) && (r.id !== 'underhand' || p === 'trick' || (by.trick && (p === 'house' || by.house)))).map((p) => asks(game, r, p)) : [])]);
     const go = button(row ? (row.id === 'deal' && by.deal ? dealName(game, by.deal) : row.label) : early.label, () => { const done = spendEvening(desk.game(), chosen ?? 'early', by); if (!done.ok) { desk.say(done.message); return; } desk.set(done.game); desk.saveNow(); if (chosen) { chosen = null; show(); node.querySelector('.kn-body')!.scrollTop = 0; } else desk.go('stage'); }, { kind: 'main', ...(row || !lady ? {} : { note: SAY.does.dislikes(HOUSES[lady].name) }) });
     if (row) go.block(missing(row));
     put(game, SAY.title, [picture(game), ...(lady ? [el('p', { text: SAY.expected(NEIGHBOURS.soup.name) })] : [])], [el('h2', { text: SAY.choose }), ...rows, ...field(game)], [go.node]);

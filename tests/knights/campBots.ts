@@ -1,12 +1,12 @@
 // How a sensible house spends the evening before a stage: it reads what each thing does and does whatever is worth most to it tonight.
 import * as G from '../../src/knights/game';
-import { CAMP } from '../../src/knights/camp';
+import { CAMP, enjoysIt } from '../../src/knights/camp';
 import { thingIn } from '../../src/knights/armoury';
 import { overallOf, wageBill } from '../../src/knights/house';
 import { numbersOf, suitability } from '../../src/knights/tourney';
 
-/** `reads` does whatever is worth most, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one. */
-export type CampPlan = 'reads' | 'early' | 'trades' | 'tempts';
+/** `reads` does whatever is worth most, and `early` is in bed by nine whatever happens. `trades` strikes every deal it can, and `tempts` goes after somebody else's rider whenever there is one, and `low` does something underhand every time. */
+export type CampPlan = 'reads' | 'early' | 'trades' | 'tempts' | 'low';
 type Idea = { id: G.Row['id']; with?: G.EveningWith; worth: number };
 /** What a sore head costs, on whoever can best spare the legs. */
 const SORE = CAMP.sore.chance * CAMP.sore.tires * 0.05;
@@ -27,8 +27,17 @@ export function ideas(game: G.Game): Idea[] {
   if (own[0]) add('own', own[0].other ? 2.4 : 0.8, { who: own[0].id, other: own[0].other });
   const { trip } = game.stages, tired = here.reduce((n, k) => n + Math.min(CAMP.horses, thingIn(game.armoury, game.armoury.wearing[k.id]?.horse)?.horse?.tired ?? 0), 0);
   add('horses', tired / 20 + (trip?.cargo.includes('joust') && !trip.cargo.includes('horse') ? 0.6 : 0));
+  for (const d of lowIdeas(game)) add('underhand', d.worth, d.with);
   for (const d of dealIdeas(game)) add('deal', d.worth, d.with);
   return all.sort((a, b) => b.worth - a.worth);
+}
+/** What is worth doing in the dark: to whoever is just ahead of you in the table, or the leader's nearest, if they don't like you anyway. Best first. */
+export function lowIdeas(game: G.Game): Idea[] {
+  const table = G.seasonTable(game), at = table.findIndex((r) => r.house === game.house.colours), near = new Map(table.map((r, i) => [r.house, i < at ? 1 / (at - i) : i === at + 1 ? 0.8 : 0.2])), feel = (h: string): number => game.neighbours.neighbours.find((n) => n.house === h)?.feeling ?? 0;
+  return G.tricksNow(game).flatMap((trick) => {
+    const who = [...G.inCamp(game)].map((k) => ({ k, o: G.oddsFor(game, trick, k) })).sort((a, b) => b.o.works - b.o.caught - (a.o.works - a.o.caught) || (enjoysIt(b.k) ? 1 : 0) - (enjoysIt(a.k) ? 1 : 0))[0];
+    return who ? G.marksFor(game, trick).map(({ house }): Idea => ({ id: 'underhand', with: { trick, house, who: who.k.id }, worth: 2.6 * who.o.works * near.get(house)! - 3 * who.o.caught - 0.12 * feel(house) + (enjoysIt(who.k) ? 0.2 : -0.2) })) : [];
+  }).sort((a, b) => b.worth - a.worth);
 }
 /** What each deal is worth to a house that looks at its squad and its purse: somebody better than the fourth best it has, or crowns for somebody it can spare. */
 export function dealIdeas(game: G.Game): Idea[] {
@@ -52,7 +61,7 @@ function anyDeal(game: G.Game): Idea[] {
 const anyTempt = (game: G.Game): Idea[] => { const { tempt } = G.dealsTonight(game), deal = tempt && { what: 'tempt' as const, id: tempt.id }; return deal && !G.whyNotDeal(game, deal) ? [{ id: 'deal', with: { deal }, worth: 9 }] : []; };
 export function evening(game: G.Game, plan: CampPlan): G.Game {
   if (!G.campOpen(game)) return game;
-  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : undefined) ?? ideas(game)[0]!, done = G.spendEvening(game, best.id, best.with);
+  const best = plan === 'early' ? { id: 'early' as const, with: {} } : (plan === 'trades' ? anyDeal(game)[0] : plan === 'tempts' ? anyTempt(game)[0] : plan === 'low' ? lowIdeas(game)[0] : undefined) ?? ideas(game)[0]!, done = G.spendEvening(game, best.id, best.with);
   if (!done.ok) throw new Error(`${best.id}: ${done.message}`);
   return done.game;
 }

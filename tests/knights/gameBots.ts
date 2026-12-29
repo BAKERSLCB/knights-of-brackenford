@@ -112,6 +112,8 @@ export const PLANS = {
   asleep: { ...SENSIBLE, camp: 'early' },
   /** Buys and sells whenever there is a deal to be had. */
   trader: { ...SENSIBLE, camp: 'trades' },
+  /** Does something underhand at every stage. */
+  low: { ...SENSIBLE, camp: 'low' },
   /** Goes after somebody else's rider every time one would listen. */
   tempter: { ...SENSIBLE, camp: 'tempts' },
   /** Never hires. */

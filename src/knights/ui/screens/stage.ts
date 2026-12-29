@@ -3,7 +3,7 @@
 import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, concernThisWeek, drillThem, drilling, eveningStory, expectedBy, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextUp, nightNews, onTheRoad, placeName, roadStory, setOffWith, sitOut, stageNow, tableAt, tourOf, whyNotDrill, whyNotGo, whyNotParty, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
 import { atHome, whereabouts } from '../../house';
 import { NEIGHBOURS } from '../../neighbours';
@@ -107,10 +107,10 @@ export function open(desk: Desk<Game>): OpenScreen {
     const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
     // Whoever left something at home has locals standing in for it.
     const kit = kitFor(next), left = kit && kit !== 'joust' ? camps(game).filter((c) => !c.yours && !c.host && stop.host && !c.cargo.includes(kit)).map((c) => HOUSES[c.house].name) : [];
-    const notes = [hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
+    const dark = nightNews(game), notes = [hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(NEIGHBOURS.soup.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), status: purse(),
-      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+      body: [...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
         el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game)))],
       left: running ? [] : [...(open ? [button(CAMP.door, () => desk.go('camp')).node] : []), button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));

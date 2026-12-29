@@ -9,6 +9,7 @@ import { AGEING, hiringFee, overallAs, reachOf } from '../people';
 import { moveRival, recordOf, retireRival, sentHome } from '../rivals';
 import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, type RivalHouse } from '../tourney';
 import type { System } from './system';
+import { scandals } from './underhand';
 import type { Game } from './systems';
 
 type Known = Pick<Game, 'houses'>;
@@ -101,7 +102,7 @@ const theirWeek = (game: Game, at: { turn: number; short: number; season: number
 };
 
 /** The Crier's column about the week just gone. */
-export const elsewhere = (game: Game): string[] => comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0);
+export const elsewhere = (game: Game): string[] => [...scandals(game, turnOf(game.house) - 1), ...comingsAndGoings(game.houses.moves, rivalsOf(game), turnOf(game.house) - 1, game.house.seed, (id) => recordOf(game.rivals, id).met > 0)];
 
 /** They have their birthdays, and hang up their lances, in ageing.ts, which comes after their last week of the season. */
 export const houses: System<Game, 'houses'> = {

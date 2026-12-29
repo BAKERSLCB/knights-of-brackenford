@@ -4,6 +4,7 @@ import type { Piece, Slot } from '../../match/joust';
 import type { Struck } from '../deals';
 import type { CompetitionId } from '../tourney';
 import type { ChoiceId } from './content';
+import type { DoneToYou, Trick } from './underhand';
 
 /** Everything an evening can do. The page says all of it before you choose (`doesText`), so there is nothing else it can do. */
 export interface Does {
@@ -33,8 +34,8 @@ export interface Maybe { chance: number; does: Does; says: string }
 /** `always` happens, and then at most one of `maybe`. */
 export interface Plan { always: Does; maybe: readonly Maybe[]; /** How it went if none of `maybe` did. */ says: string }
 
-/** What you have to choose: one of yours, a house, two who aren't speaking or one who is nervous, whom a house is sending to one of the events, or a deal. */
-export type Picks = 'who' | 'house' | 'own' | 'event' | 'deal';
+/** What you have to choose: one of yours, a house, two who aren't speaking or one who is nervous, whom a house is sending to one of the events, a deal, or something underhand. */
+export type Picks = 'who' | 'house' | 'own' | 'event' | 'deal' | 'trick';
 export interface Choice {
   label: string; pitch: string;
   /** In the order they are asked. */
@@ -69,6 +70,9 @@ export interface Evening {
   hint?: Hint;
   /** Who changed hands, or didn't. */
   deal?: Struck;
+  /** What you did to somebody in the dark, and what somebody did to you. */
+  trick?: Trick;
+  toYou?: DoneToYou;
   /** You said no to a supper nobody says no to. */
   refused?: true;
 }

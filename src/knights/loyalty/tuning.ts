@@ -47,6 +47,8 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // What reaches them from the captain, or from whoever they look up to (src/knights/captain/).
   felt: { points: 1, who: 'to', given: true },
   heroLeft: { points: -10, who: 'to' },
+  // Sent out in the dark to do something low. Most mind, and two sorts don't (src/knights/camp/underhand.ts).
+  askedLow: { points: 1, who: 'to', given: true },
   stoodDown: { points: -15, who: 'to' },
   // For everybody the horse knew.
   horseDied: { points: -6, who: 'to' },

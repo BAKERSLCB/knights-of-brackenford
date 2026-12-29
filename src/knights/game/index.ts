@@ -23,6 +23,7 @@ export { eventsToHold, holdTourney, sendInvitations, whyNoTourney, whyNotHold, y
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { campOpen, camps, certainOf, certainPieces, habitSeen, hadText, ordersSeen, toWatch, watchedKit, youWatched, type Watchable, eveningRows, housesFor, eveningStory, expectedBy, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
 export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, strikeDeal, whyNotDeal, type Deal, type DealsTonight, type ToBuy, type ToSell, type ToTempt } from './deals';
+export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, placeName, setOff, setOffWith, sitOut, titles, whyNotDrill, whyNotGo } from './stages';
 export { bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';

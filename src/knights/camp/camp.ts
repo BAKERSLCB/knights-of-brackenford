@@ -9,6 +9,7 @@ import { STAGES } from '../stages/tuning';
 import { numbersOf, type CargoId, type Stop } from '../tourney';
 import { CAMP_WORDS as SAY, CHOICES, isChoice, type ChoiceId } from './content';
 import { CAMP as T } from './tuning';
+import { isTrick } from './underhand';
 import type { Choice, Does, Plan } from './types';
 
 // ── What they brought ──────────────────────────────────────────────────────
@@ -68,4 +69,4 @@ export function comesOf({ maybe }: Plan, roll: number): number | undefined {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** Whether a saved evening makes sense. */
-export const isEvening = (v: unknown): boolean => isRecord(v) && isChoice(v.did) && ['who', 'other', 'house', 'them'].every((k) => v[k] === undefined || typeof v[k] === 'string') && (v.came === undefined || Number.isInteger(v.came)) && (v.hint === undefined || (isRecord(v.hint) && typeof v.hint.what === 'string')) && (v.deal === undefined || isStruck(v.deal));
+export const isEvening = (v: unknown): boolean => isRecord(v) && isChoice(v.did) && ['who', 'other', 'house', 'them'].every((k) => v[k] === undefined || typeof v[k] === 'string') && (v.came === undefined || Number.isInteger(v.came)) && (v.hint === undefined || (isRecord(v.hint) && typeof v.hint.what === 'string')) && (v.deal === undefined || isStruck(v.deal)) && [v.trick, v.toYou].every((t) => t === undefined || isTrick(t));

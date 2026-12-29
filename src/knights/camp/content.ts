@@ -22,6 +22,10 @@ export const CHOICES = {
     label: 'The deal tent', pitch: 'Eight houses, one candle, and nobody will say a number first.', picks: ['deal'],
     plan: { always: {}, maybe: [], says: 'Nobody would say a number first.' },
   },
+  underhand: {
+    label: 'Something underhand', pitch: 'It is dark, everybody is asleep, and nobody would ever know.', picks: ['trick', 'house', 'who'],
+    plan: { always: {}, maybe: [], says: 'You thought about it, and went to bed.' },
+  },
   own: {
     label: 'Sit with your own', pitch: 'No guests, one fire, and whatever nobody has been saying.', picks: ['own'],
     plan: { always: {}, says: '{who} and {other} sat at the same fire all evening and talked to everybody else.', maybe: [
