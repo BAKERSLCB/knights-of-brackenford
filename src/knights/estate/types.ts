@@ -3,7 +3,7 @@ import type { FamilyId } from '../families';
 
 export const DUES_IDS = ['light', 'fair', 'heavy'] as const;
 export type DuesId = (typeof DUES_IDS)[number];
-export const WEATHER_IDS = ['wet', 'usual', 'golden'] as const;
+export const WEATHER_IDS = ['ruined', 'wet', 'usual', 'golden'] as const;
 export type WeatherId = (typeof WEATHER_IDS)[number];
 
 /** Where a harvest came from, in sacks. */
@@ -22,6 +22,8 @@ export interface EstateState {
   /** The last season the store ran out, and the last one that had a harvest supper. */
   short: number;
   supper: number;
+  /** The season a ruined harvest was foretold in, the season somebody was seen to be giving their bread away, and the season the house went on half bread. The last of each. */
+  omen?: number; frail?: number; half?: number;
   /** Families who have told you they will go, and the turn they did. */
   warned: Readonly<Partial<Record<FamilyId, number>>>;
 }

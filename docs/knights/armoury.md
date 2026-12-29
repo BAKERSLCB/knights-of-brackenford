@@ -2,7 +2,7 @@
 
 What the whole thing is meant to be, and at the end what is built. Rules: `src/knights/armoury/`, numbers in `tuning.ts` there, words in
 `content.ts`. In the house game: `src/knights/game/armoury.ts`. What gear does in a joust: `src/match/joust/kit.ts`, numbers in `kitTuning.ts`.
-**Built:** all eight pieces, but for weapons and carts, which wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).
+**Built:** all eight pieces, and [carts](#carts), which go on sale with the first chariot race. Swords, spears and maces wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).
 
 Your house owns horses, armour, shields, weapons, saddles and carts, and every event draws on them. You buy them, upgrade them, break them and mend them.
 
@@ -77,7 +77,7 @@ It’s rare. Expect one or two in ten seasons, and most of the risk is your choi
 | A joust on a rested horse | 1 in 400 |
 | A joust on a Tired horse | 1 in 100 |
 | An old horse, in its last season | Twice as likely |
-| Your cart is wrecked | 1 in 12 that one of the two dies |
+| Your cart is wrecked | 1 in 12 that one of the two dies: 1 in 24 each, and as much likelier for a Tired or an old one as in a joust |
 
 - **You’re warned first.** The entry desk marks a Tired or old horse as a risk before you send it.
 - **The event stops for it.** The crowd goes quiet, and nobody makes a joke.
@@ -223,7 +223,7 @@ This test is rough. It counts good gear as extra skill in every event, and doesn
 - **Wear and deaths are worked out once,** as the competition finishes, from what happened in it and its own dice.
 - **Rivals’ things** go in `houses.books`, beside the purse.
 - **Loyalty** moves only through new facts in the long memory, as everything else does.
-- **Chariots and foot fights** read the same things once they’re built. Until then the shop doesn’t sell carts, poles or nets.
+- **Chariots and foot fights** read the same things. Until there are races to enter, the shop doesn’t sell carts, parts, poles, axes or nets.
 
 ## It’s done when
 
@@ -291,7 +291,7 @@ From week 4 (`ARMOURY_TUNING.opens`), the entry desk's gold button is **Get read
 - **`entrant.kit` is only what they arrived in.** Ask `kitOn(competition, id, bout)` what they had on in a joust. The bill does.
 - **The rivals are shown as you last saw them.** `armoury.seen` keeps what each named rival had on, whenever one of yours was there. Before that you see what their
   lord or lady likes (`TASTES`), which is right about two times in three. The odds at the entry desk go by the same guess (`asKnown()`), and only the day itself uses what they really bring.
-- **Not built:** anything for foot fights or carts, since no event reads them yet.
+- **Not built:** anything for foot fights, since no event reads it yet. A chariot is got ready in [its own way](#carts).
 
 ### The Armoury page
 
@@ -311,11 +311,43 @@ Go to a thing with `desk.go('armoury', id)`, or to `lances`, `shop` or `dealer`.
   never paid for, so only their training is worth anything.
 - **The dealer** comes in week 7 and every four weeks after, with one fast, one steady and one heavy horse, and stays two weeks. They're the same
   three until he goes. Each may have up to three seasons behind it, and he asks a sixth less for each. A button on the village's notice says he's here until you've looked.
-- **Weapons and carts aren't in the shop yet,** because no event uses them. Add their slot to `FOR_SALE` with the first one that does.
+- **What's on the shelves** is `goodsFor(races)`. Swords, spears and maces aren't there yet, because no event uses them. Add them with the first one that does.
 - **The pictures** are `gearArt()` and `stallArt()` in `src/art/knights/armoury.ts`.
 
 **Feeding, on its own, changes little.** Measured before the bots could shop. 16 houses of each kind, ten seasons, before and after: a sensible house's first
 places stay at 43% over a career, and 51% goes to 48% in season ten, which is within the noise. A house that never hires saves 13 weeks of wages, down from 16.
+
+### Carts
+
+What a house needs for [the chariot race](chariots.md). The rules are `src/knights/armoury/crew.ts`, your house's side is `src/knights/game/chariots.ts`,
+and the rivals' is `src/knights/houses/track.ts`. **None of it is on sale, to you or to them, until `racesOn()`:** the calendar has `chariots` and there is a screen for it.
+
+- **What a crew takes** is a `Crew`: a cart, two horses, and if you like a part, and a pole, axe, net or big shield for the knight behind. Everything by id.
+  A horse left as `null` is the village's steady one, and there is always an old big shield. **Nobody lends a cart.**
+- **It's kept apart from what knights wear.** `armoury.crew` is what went last time, and `usualCrew(game)` is that again, with the best of the rest for anything
+  that can't go. It never picks a Tired horse by itself, and leaves the horses people ride until last.
+- **One use a week,** as for everything else. A horse that has pulled can't be ridden that week, and the other way round.
+- **The bill** comes from the chariot as it ended the last race it was in, and nothing in it is rolled. A cart with a fifth of itself gone costs 5 crowns
+  and up to 15 more, 14 on average. In a wreck the cart and its part each drop a step and need mending (20 and 5), or are lost if they're Plain. Whatever the
+  knight behind was holding when they were thrown out costs 5.
+- **The horses** tire as they would in a joust, and get to know the driver. In a wreck each has 1 chance in 24 of dying, four times that if it's Tired and twice
+  if it's in its last season, and never both of them. The dice are the event's, so a reload changes nothing. A village horse always gets up.
+- **How often:** with everybody even, a chariot is wrecked on 40% of race days and needs the smith on another 50%. A Plain cart with a part costs about 55 crowns a day to race.
+
+**For whoever puts races on the calendar (#282):**
+
+| When | Call |
+|---|---|
+| The entry page | `whyNoChariot`, `usualCrew`, `crewChoices(game, place)`, and `chariotOf(game, crew, orders)` for the bars |
+| Before they go | `crewWarnings(game, crew, aboard)`: every Tired or old horse, and whoever minds who has which. Always show it |
+| They enter | `sentRacing(...)` gives back the game and a `build`. Keep it as the competition's `chariot`, or its things could be sold while they're out |
+| It's over | `settleChariot(game, offer, last, won)` for the bill and the horses, once, where `finish` calls `settleGear` and `settleHorses` |
+| The rivals | `rivalChariot(game, house, crew, offer)` for what each turns up in, and `rivalRaced(game, house, last, offer, yours)` afterwards |
+
+**The rivals** buy what their lord or lady likes (`USUAL`) once there are races, the cart first, from their own purse at your prices. They dig as deep for it as for a horse.
+All seven have theirs by the second season. After that each buys one other thing a season to surprise people with, and has one thing made better in the winter. Lord Grubb
+buys what you had when he last raced you, and Lord Oddwick changes his mind every season. A house whose cart is in pieces comes in a bare light one that the
+carpenter knocked together, because a heat needs four, until it can pay for another.
 
 ### Horses as animals
 

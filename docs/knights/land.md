@@ -1,7 +1,7 @@
 # Land and villagers
 
 The land round the village, who holds it, and the people who live on it. All seven pieces of the first version are
-built, and claims after them. Every number and name is Draft.
+built, and so are claims, [children who grow up](#children-who-grow-up) and [hard winters](#hard-winters). Every number and name is Draft.
 
 | Piece | Issue | State |
 |---|---|---|
@@ -149,7 +149,7 @@ The Land page opens in week 8, with the court. The numbers are in `src/knights/e
 |---|---|
 | **Dues** | Light 3, fair 5 or heavy 8 crowns a week from each family with a plot. One rate for everybody, changed once a season. They replace the rent. Hobb pays nothing, and neither does an empty plot or anybody furious |
 | **Work in town** | A settled family runs the field, the mill or the market. A devoted one can run two, and makes more. Two thirds of what they make comes to you. Knights stop working there, and train |
-| **Harvest** | Week 9. 11 sacks from a family on good soil, 2 from each grown pair of hands, 5 from each field in town. Happier families bring in more. One year in four is wet, and one in four is golden |
+| **Harvest** | Week 9. 11 sacks from a family on good soil, 2 from each grown pair of hands, 5 from each field in town. Happier families bring in more. One year in four is wet, and one in four is golden. Now and then [it fails](#hard-winters) |
 | **Winter** | Weeks 10 to 12. Everybody eats a sack a week, knights too. Grain costs 3 crowns a sack before the harvest, 4 after it and 6 in the snow |
 | **Running out** | What is left is shared, and every family drops about a step. Once a winter |
 | **Harvest supper** | Uses a sack a mouth, out of whatever the winter doesn't need. Every family remembers it |
@@ -178,6 +178,50 @@ A test keeps it that way.
 | Know what the store holds and what it needs | `larder(game)` |
 | Know who is about to go | `leavesOn(game, id)`, or null |
 | Know who runs a building | `game.village.runs` |
+
+## Children who grow up
+
+Eight of the people on your land come as children. They get a year older each season, wherever you put their family.
+
+- **At fourteen they come to court and ask to be a page,** before any stranger does, under their own name. The Tulls' Tam has business of his
+  own at court first, so he may ask at fifteen. Their family remembers what you say.
+- **Say yes** and they move into the keep, and become a [page](pages.md) like any other. The season after they turn sixteen, they ride for you.
+  Their page, and *Raised here*, say which family they grew up in.
+- **Say no, or send them home later,** and they do a grown day's work at harvest from then on.
+- **Anybody who never got to ask** is grown at sixteen.
+- Families take their children with them if they leave. A page stays.
+- In an older save, children start growing in the season it is opened.
+
+| To | Use |
+|---|---|
+| Know who lives in a family's cottage today | `soulsOf(game, id)`, never `FAMILIES[id].souls`: it has their age, and leaves out pages, riders and the dead |
+| Know where one person is | `whereIs(game, soulId('tull', 2))` |
+| Know which family a knight grew up in | `grewUpAs(knightId)`, or null |
+
+Somebody's place in their family is in saves, so never change the order of `souls`. A family doesn't bring a quarrel or a wish to court if the words are
+about somebody who has left home (`speaksOfGone`). Numbers and words: `src/knights/families/growing.ts`. Rules: `src/knights/game/souls.ts`.
+
+## Hard winters
+
+From season three, about one year in seven the harvest fails, and never two years running. Nobody can die in any other kind of winter.
+
+1. **Week 5: it is foretold.** Hobb goes quiet, and the Land page says that the harvest will be about a third of what it should be. Grain is still at its cheapest.
+2. **Week 9: the harvest fails.** The Land page says what will happen if the barn stays empty.
+3. **The barn runs out.** Every family goes hungry, as in any winter, and the news names whoever won't last another week of it.
+4. **A week later, if there still isn't enough,** they die. The Land page, the menu and the card before *Next week* all say so first.
+
+- **There is always a way out that needs no money and no luck.** *Half bread for the house* costs every knight about 4 loyalty, and nobody dies that winter.
+- **One person at most, and never a child,** nor whoever speaks for a family, nor anybody on their own. `HARD.frail` is the list, in order. If none of them live here, nobody dies.
+- **Every family remembers it.** It costs them about a step of mood, on top of going hungry.
+- The weeks above are of a short season, as everywhere on this page.
+
+| To | Use |
+|---|---|
+| Know whether this harvest will fail, or did | `hardYear(game)` |
+| Know who dies as this week ends, if nothing is done | `atRisk(game)`, or null |
+| Empty the barn, in a raid for example | lower `game.estate.store`. Nobody dies of it without the week's warning |
+
+Numbers: `HARD` in `src/knights/estate/tuning.ts`. Rules: `src/knights/game/estate.ts`.
 
 ## What they bring
 
@@ -375,7 +419,7 @@ place and every field became a plot, and play six weeks beside the same village 
 crowns can't buy, one family they are friends with and one they can't stand. No game shows all of them.
 
 - Families share the one village place at court each week, and go in the long memory as knights do.
-- Nobody dies and nobody rises up in the first version. They only leave. [Uprisings](#uprisings) came after it.
+- Nobody rises up in the first version. They only leave. [Uprisings](#uprisings) came after it, and so did [hard winters](#hard-winters), when somebody can die.
 
 **Done when**
 
@@ -390,4 +434,4 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-[Raids](#raids) and [uprisings](#uprisings) (#192) are built. Being built, one at a time: children and hard winters (#190), and losing your own house (#193). Wars, which end by moving plots, still need a design.
+[Raids](#raids) and [uprisings](#uprisings) (#192), and children and hard winters (#190), are built. Being built: losing your own house (#193). Wars, which end by moving plots, still need a design.

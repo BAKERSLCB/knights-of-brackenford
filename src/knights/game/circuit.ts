@@ -5,6 +5,7 @@ import { ordinal } from '../../utils/ordinal';
 import { finishWeek, invite, newCircuit, placings, pointsShort, TOURNEY_TUNING, type Circuit, type Competition } from '../tourney';
 import { afterTheWeek } from './legs';
 import { drilling } from './stages';
+import { scouting, tentsBy } from './onward';
 import { onTour } from './tour';
 import { onThisWeek, raceIn, ridersNow } from './competitions';
 import { prizesWon } from './houses';
@@ -46,7 +47,7 @@ function addUp(game: Game): Game {
   const { house, competitions: { ridden } } = game, all = onThisWeek(game), offers = all.filter((o) => !o.stage), held = game.stages.missed, tour = onTour(game), rivals = ridersNow(game), grand = offers.some((o) => o.competition === 'grand');
   const { circuit, missed, elsewhere } = finishWeek(game.circuit, { seed: house.seed, number: house.week, offers, ridden: [...ridden, ...held], quiet: tour, rivals: grand ? invite(rivals, raceIn(game), []) : rivals, yours: house.colours });
   // The next county pays nobody. A tourney of your own is yours to pay for, whoever wins it.
-  const after = { ...[...held, ...missed].reduce(afterThem, prizesWon(game, [...ridden, ...held, ...missed])), circuit, legs: afterTheWeek(game.legs, house, rivals, [...ridden, ...held], elsewhere ? [...missed, elsewhere] : missed, new Set(drilling(game))) }, lines = [...(tour ? [] : standingNews(game, after)), ...missed.flatMap((c) => champion(game, c))];
+  const after = { ...[...held, ...missed].reduce(afterThem, prizesWon(game, [...ridden, ...held, ...missed])), circuit, legs: afterTheWeek(game.legs, house, rivals, [...ridden, ...held], elsewhere ? [...missed, elsewhere] : missed, new Set(drilling(game)), new Set(tentsBy(game) ? game.stages.trip!.party : []), scouting(game)) }, lines = [...(tour ? [] : standingNews(game, after)), ...missed.flatMap((c) => champion(game, c))];
   return lines.length ? { ...after, house: note(house, ...lines) } : after;
 }
 

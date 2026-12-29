@@ -4,6 +4,7 @@ import { STAT_IDS } from '../../art/knights';
 import { taughtBy } from '../captain';
 import { mainWeeks } from '../court';
 import { atHome, change, dayOf, endOf, giveStat, hiredKnight, HOUSE, knightIn, note, startOf, turnOf, WAGES, weekFor, type HouseKnight, type Moment } from '../house';
+import { FAMILIES, GROWING_WORDS } from '../families';
 import { hasRoom } from '../keep';
 import { LOYALTY } from '../loyalty';
 import { canCoach, COACH, coachOf, grown, isGood, makeChild, PAGE_WORDS as W, PAGES, teacherOf, weekWith, type Coach, type Page, type PagesState, type Raised, type Teacher } from '../pages';
@@ -12,6 +13,7 @@ import { diceFor } from '../quests/dice';
 import { retiring } from './ageing';
 import { isOpen } from './opening';
 import { keepWord } from './promises';
+import { grewUpAs, hasAsked, nextToAsk, pageIdOf } from './souls';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -78,7 +80,8 @@ function rides(game: Game, p: Page, from: number): Game {
   const knights = by ? taughtBy([...house.knights, joined], joined.id, by.id, from) : [...house.knights, joined];
   const raised: Raised = { id: joined.id, name: joined.name, by: by && { id: by.id, name: by.name }, turn: from, ...(got ? { trait: got } : {}) };
   const next = set({ ...game, house: { ...house, knights } }, { here: game.pages.here.filter((o) => o !== p), raised: [...game.pages.raised, raised] });
-  return news(next, W.rides(joined.name, by?.name ?? null, got && trait(got).name), joined.id);
+  const home = grewUpAs(joined.id);
+  return news(next, home ? W.ridesHome(joined.title, FAMILIES[home.family].name, by?.name ?? null) : W.rides(joined.name, by?.name ?? null, got && trait(got).name), joined.id);
 }
 
 // ── The coach ──────────────────────────────────────────────────────────────
@@ -170,7 +173,9 @@ function asksOn(game: Game): number[] {
 function morning(game: Game): Game {
   const { house, houses, pages } = game, turn = turnOf(house);
   if (!isOpen(game, 'pages') || pages.here.length >= pageBeds(game) || !asksOn(game).includes(turn)) return game;
-  return set(game, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who)) });
+  // Somebody from your own land comes before a stranger. The dice fall the same either way.
+  const own = nextToAsk(game), next = own ? hasAsked(game, own.id) : game;
+  return set(next, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who), own ? { ...own.soul.grows!, id: pageIdOf(own.id), age: own.age, skin: own.soul.look.skin ?? 'fair', long: own.soul.look.long === true, background: `${GROWING_WORDS.of(FAMILIES[own.family])} ${own.soul.job}.` } : undefined) });
 }
 
 // ── Saving ─────────────────────────────────────────────────────────────────

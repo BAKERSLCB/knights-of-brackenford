@@ -84,6 +84,9 @@ export const QUEST_TUNING = {
   tourney: { every: 4, from: 20, coins: 1.2, renown: 0.1, stats: ['strength', 'speed', 'defense', 'melee'] },
 } as const;
 
+/** Every quest by the next host: a week of it, and about what a short one at home pays. */
+const near = { weeks: 1, open: 1, hurt: 2, pay: { coins: 50, renown: 7, gear: 0, patron: 0 } } as const;
+
 export const QUEST_NUMBERS: Readonly<Record<QuestId, QuestNumbers>> = {
   // Searches and finds: quick, one knight, a piece of gear at the end.
   griffin: { target: 48, stats: { speed: 0.6, archery: 0.4 } },
@@ -127,4 +130,19 @@ export const QUEST_NUMBERS: Readonly<Record<QuestId, QuestNumbers>> = {
   ghostPoems: { target: 54, stats: { piety: 0.6, speed: 0.4 }, weeks: 2, rich: 1.2 },
   dragonBaby: { target: 55, stats: { defense: 0.5, piety: 0.5 }, weeks: 2, hurt: 2, rich: 1.6 },
   dragonDinner: { target: 55, stats: { piety: 0.6, defense: 0.4 }, weeks: 2, hurt: 2, rich: 1.4 },
+  // In tents by the next host (hosts.ts): always a week, whoever goes, and nothing to carry home but crowns and a name.
+  soupLadle: { target: 50, stats: { speed: 0.6, piety: 0.4 }, ...near, hurt: 1 },
+  soupLeeks: { target: 51, stats: { strength: 0.5, defense: 0.5 }, ...near },
+  hedgeMaze: { target: 50, stats: { speed: 0.5, archery: 0.5 }, ...near, hurt: 1 },
+  hedgeWar: { target: 47, stats: { melee: 0.6, archery: 0.4 }, ...near },
+  cowsBess: { target: 50, stats: { strength: 0.6, piety: 0.4 }, ...near, hurt: 1 },
+  cowsRace: { target: 53, stats: { speed: 0.6, defense: 0.4 }, ...near },
+  noonCockerel: { target: 50, stats: { speed: 0.6, archery: 0.4 }, ...near, hurt: 1 },
+  noonBed: { target: 53, stats: { defense: 0.5, piety: 0.5 }, ...near },
+  billsLedger: { target: 50, stats: { piety: 0.5, speed: 0.5 }, ...near, hurt: 1 },
+  billsBridge: { target: 51, stats: { melee: 0.5, strength: 0.5 }, ...near },
+  moonFog: { target: 51, stats: { defense: 0.5, archery: 0.5 }, ...near },
+  moonLadder: { target: 53, stats: { piety: 0.6, strength: 0.4 }, ...near },
+  bluntPoet: { target: 53, stats: { piety: 0.6, melee: 0.4 }, ...near },
+  bluntBoar: { target: 51, stats: { strength: 0.6, melee: 0.4 }, ...near },
 };
