@@ -60,6 +60,7 @@ export const WORDS = {
     hurt: (name: string, n: number): string => `${name} is in the infirmary for another ${weeks(n)}.`,
     busy: (name: string, title: string): string => `${name} is already busy: ${title}.`,
     poor: (cost: number, crowns: number): string => `That costs ${cost} crowns and you have ${crowns}.`,
+    barn: (most: number): string => `The barn is full. There is only straw for ${most}.`,
     full: (most: number): string => `The house is full. There are only ${most} beds.`,
     already: (name: string): string => `${name} already lives here.`,
     noName: 'Nobody is calling them that.',

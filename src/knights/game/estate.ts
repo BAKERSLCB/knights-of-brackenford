@@ -48,7 +48,7 @@ export const runPays = ({ village }: Pick<Game, 'village'>, { uid, visits }: Run
 
 /** Who runs what in town this week. The keenest go where the money is, and Hobb always goes to a field. */
 function runsFor(game: Game): Run[] {
-  if (!isOpen(game, 'court')) return [];
+  if (!isOpen(game, 'court') || game.house.turnedOut) return [];
   const keen = ofYours(game).map((id) => ({ id, ...WORK[moodOf(game, id).word] })).filter((f) => f.places).sort((a, b) => b.visits - a.visits);
   const open = game.village.buildings.filter((b) => TOWN.runs.includes(b.id)).sort((a, b) => (offerOf(game.village, b.uid).gives.coins ?? 0) - (offerOf(game.village, a.uid).gives.coins ?? 0) || a.uid - b.uid);
   const out: Run[] = [], take = (f: (typeof keen)[number], at: number): void => { const [b] = open.splice(at, 1); if (b) out.push({ uid: b.uid, by: f.id, visits: f.visits }); };
@@ -120,6 +120,7 @@ export function leavesOn(game: Game, id: FamilyId): number | null {
 function weekOf(start: Game): Game {
   const { season, seed } = start.house, turn = turnOf(start.house);
   let game = start;
+  if (start.house.turnedOut) return start;
   const n = payers(game).length, runs = (game.village.runs ?? []).filter((r) => game.village.buildings.some((b) => b.uid === r.uid)), made = runs.reduce((sum, r) => sum + runPays(game, r), 0);
   if (n) game = { ...game, house: change(game.house, { crowns: duesAt(game) }, W.paid(n)) };
   if (made) game = { ...game, house: change(game.house, { crowns: made }, W.town) };

@@ -10,6 +10,7 @@ import { please } from '../liege';
 import { LODGER_TEXT, type LodgerId } from '../lodgers';
 import { feelingOf, lordOf, warm, type LordId } from '../neighbours';
 import { diceFor } from '../quests/dice';
+import { SEAT_WORDS } from '../seat';
 import { feastCost } from './brings';
 import { isOpen } from './opening';
 import { hasSaid } from './steward';
@@ -61,6 +62,7 @@ export function seat(game: Game, chair: number, id: string | null): Game {
 /** Why there can't be a feast this week at all, or null. */
 export function whyNoFeast(game: Game): string | null {
   const { house, competitions: { calendar } } = game;
+  if (house.turnedOut) return SEAT_WORDS.no.feast;
   if (feastHeld(game)) return WORDS.no.again;
   if (house.owed) return WORDS.no.owing;
   // The guest wing's Quarter-Day, and any other tourney of your own, says so in its id.

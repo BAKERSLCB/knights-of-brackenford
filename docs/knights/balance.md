@@ -565,6 +565,24 @@ fair chance. "Takes everything" is the worst there could be: every claim there i
 - **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
 - **Winning every claim** there is still brings 18% of first places in season ten.
 
+## Losing your own house
+
+[Losing your own house](land.md#losing-your-own-house), 29 December 2026. 32 houses for ten seasons, played four ways: `sensible`, `family` (four knights and no more), `cruel` (heavy dues, nobody
+fed, the land left alone) and `plain` (hires anybody, and ignores court, the liege, the land and the rooms).
+
+| | Sensible | Family | Cruel | Plain | Target |
+|---|---|---|---|---|---|
+| Houses that lost the keep | **0** | **0** | 13 | 11 | none that are sensible |
+| Soonest it was lost | | | season 4 | season 7 | not before 4 |
+| Seasons begun on the last warning | 1% | 1% | 10% | 6% | |
+| Jousts for the keep, and won | | | 22, 10 | 20, 3 | |
+
+@@MORE@@
+- **Two things have to go wrong in the same season, three seasons running.** A sensible house comes last, or is raided, or loses a plot, but hardly ever two at once.
+  `bad` in `src/knights/seat/tuning.ts` is that two, and the first number to look at if it changes.
+- **Coming last is not enough by itself.** A house of four knights came last in more than half of its seasons and kept its keep.
+- **A house that is badly run stays badly run in the barn,** which is why `plain` wins so few. The holder's champion gets worse each season, and the keep is given back after three.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

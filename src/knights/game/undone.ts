@@ -9,11 +9,13 @@ import { PURSES } from '../hosting';
 import { PLOT_NAMES } from '../land';
 import { LODGER_TEXT } from '../lodgers';
 import { letterOf, LETTERS_TUNING, lordOf } from '../neighbours';
+import { SEAT_WORDS } from '../seat';
 import { textOf } from '../tourney';
+import { seatOffer } from './seat';
 import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
-import { waitingAtCourt } from './court';
+import { villagerAt, waitingAtCourt } from './court';
 import { eatingGrain, larder } from './estate';
 import { whyNoTourney } from './hosting';
 import { mustAnswer } from './liege';
@@ -53,6 +55,7 @@ function competing(game: Game): Undone[] {
   if (running) return [{ what: W.running(textOf(running.offer).title), cost: W.finish, screen: 'contest' }];
   if (land && canEnter(game, land)) return [{ what: W.land(houseName(game, land.claim!.house)), cost: W.theirs(PLOT_NAMES[againstYou(game)!.plot]), screen: 'claims' }];
   if (!stop) {
+    if (game.house.week === weeksIn(game.house) && seatOffer(game) && canEnter(game, seatOffer(game)!)) return [{ what: SEAT_WORDS.undone.what, cost: SEAT_WORDS.undone.cost, screen: 'seat' }];
     // In a season from before the tour, one a week is plenty: the others were never meant for you as well.
     const offer = ridden.length ? undefined : onThisWeek(game).find((o) => canEnter(game, o));
     return offer ? [{ what: W.offer(textOf(offer).title), cost: W.goAhead(1), screen: 'entry', about: offer.id }] : [];
@@ -69,7 +72,7 @@ function competing(game: Game): Undone[] {
 
 function people(game: Game): Undone[] {
   const { house } = game, turn = turnOf(house), word = aboutToBreak(game), oath = house.knights.filter((k) => oathOn(game, k)?.now === 'atRisk');
-  const court = waitingAtCourt(game).filter((v) => v.until <= turn).map(({ who }) => (isFamilyId(who) ? FAMILIES[who].head : knightIn(house, who)?.name ?? VILLAGERS[who as keyof typeof VILLAGERS].name));
+  const court = waitingAtCourt(game).filter((v) => v.until <= turn).map(({ who }) => (isFamilyId(who) ? FAMILIES[who].head : knightIn(house, who)?.name ?? villagerAt(game, who as keyof typeof VILLAGERS).name));
   const unsigned = house.week === weeksIn(house) ? contractsEnding(game).filter((k) => !whyNoTalk(game, k)) : [];
   return [
     ...(word.length ? [{ what: W.word(names(word.map((k) => k.name))), cost: W.breaks, screen: 'knights', about: word[0]!.id }] : []),

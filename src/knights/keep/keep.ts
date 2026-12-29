@@ -6,9 +6,10 @@ import { branch } from '../people/roll';
 import { makeRecruit } from '../people';
 import { STAT_LIMITS } from '../people/tuning';
 import { STAT_IDS } from '../../art/knights/roster';
-import { change, giveXp, HOUSE, hire, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
+import { change, bedsIn, giveXp, hire, note, spend, turnOf, wageBill, type HouseState, type Moment, type WeekStep } from '../house';
 import { COMPETITION_NUMBERS, COMPETITIONS, type CompetitionId, type Offer } from '../tourney';
 import { KEEP_WORDS as WORDS, ROOM_IDS, ROOMS, type RoomId } from './content';
+import { SEAT_WORDS } from '../seat/words';
 import { KEEP, ROOM_COSTS } from './tuning';
 import type { HasKeep, Keep, Rode } from './types';
 
@@ -22,6 +23,7 @@ export const roomCost = (keep: Keep, id: RoomId): number => Math.round(ROOM_COST
 
 /** Why this room can't go in, in a few words, or null if it can. */
 export function whyNotRoom({ house, keep }: HasKeep, id: RoomId): string | null {
+  if (house.turnedOut) return SEAT_WORDS.no.keep;
   if (hasRoom(keep, id)) return WORDS.no.twice;
   if (keep.rooms.length >= KEEP.spaces) return WORDS.no.full;
   const short = roomCost(keep, id) - house.crowns;
@@ -121,7 +123,7 @@ function read(keep: Keep, house: HouseState): HouseState {
 
 function takeIn(keep: Keep, house: HouseState): HouseState {
   if (!hasRoom(keep, 'pages')) return house;
-  if (house.knights.length >= HOUSE.most) return note(house, { what: 'news', text: WORDS.noBed });
+  if (house.knights.length >= bedsIn(house)) return note(house, { what: 'news', text: WORDS.noBed });
   const dice = branch(house.seed, `page ${house.season}`);
   let page = makeRecruit(dice.int(0, 0x7fffffff), { tier: 'prospect' });
   while (house.knights.some((k) => k.id === page.id || k.name === page.name)) page = makeRecruit(dice.int(0, 0x7fffffff), { tier: 'prospect' });

@@ -7,6 +7,7 @@ import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from 
 import { asSeen, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, onThisWeek, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
 import { CLAIM_WORDS } from '../../claims';
+import { SEAT_WORDS } from '../../seat';
 import { buildAt, knightIn, moveBuilding, passTime, timeOfYear, sendTo, takeDown, turnOf, villageOf, weekPart, weeksIn } from '../../house';
 import { GROUND_WORDS, groundOf, LAND_WORDS, nextPlot, PLOT_NAMES, WHY_WORDS, type PlotId } from '../../land';
 import { textOf } from '../../tourney';
@@ -118,7 +119,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
         ...(bonuses.length ? [el('h3', { text: 'Helped by' }), el('ul', {}, ...bonuses.map((b) => el('li', {}, toned('good', `${b.name}: ${effectWords(b.effect)}`))))] : []),
         ...(odd.length ? [el('h3', { text: 'Lodgers' }), el('ul', {}, ...odd.map((q) => el('li', {}, toned(q.effect.coins! < 0 || q.effect.rest! < 0 ? 'bad' : 'good', `${q.name}: ${effectWords(q.effect)}`))))] : []),
         ...(wants.length ? [el('h3', { text: 'Put it next to' }), el('ul', {}, ...wants.map((f) => el('li', { text: `${f.who[0]!.toUpperCase()}${f.who.slice(1)}: ${f.effect}` })))] : []));
-      foot.replaceChildren(...SCREENS.filter((o) => [o.at].flat().includes(p.id) && o.when?.(game) !== false).map((o) => button(o.label, () => desk.go(o.id)).node), ...(p.id === 'keep' ? [] : [button('Move', () => begin(p.id, { x: p.gx, y: p.gy }, openSpots(villageOf(desk.game()), p.id, p.uid), p.uid)).node,
+      foot.replaceChildren(...SCREENS.filter((o) => [o.at].flat().includes(p.id) && o.when?.(game) !== false).map((o) => button(o.label, () => desk.go(o.id)).node), ...(p.id === 'keep' || game.house.turnedOut ? [] : [button('Move', () => begin(p.id, { x: p.gx, y: p.gy }, openSpots(villageOf(desk.game()), p.id, p.uid), p.uid)).node,
         button(sure ? `Sure? ${refundFor(p.id)} back` : 'Take down', () => {
           if (real >= sureUntil) { sureUntil = real + SURE_MS; fill(); return; }
           const done = takeDown(desk.game(), p.uid);
@@ -221,7 +222,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   const asking = undoneCard([town.node, ...corners, home.node, side, placing], desk.go, () => desk.nextWeek());
   const node = el('section', { class: 'kh-village', attrs: { 'aria-label': 'The village' } }, town.node, ...corners, home.node, side, placing, asking.node);
   side.hidden = true; placing.hidden = true;
-  let noticed = '', covered = false, cheered = turnOf(start.house), shownLand: unknown = null, shownRuins: Game['trouble']['ruins'] = {};
+  let noticed = '', covered = false, cheered = turnOf(start.house), shownLand: unknown = null, shownHolder = '', shownRuins: Game['trouble']['ruins'] = {};
   /** On the first day things turn up one at a time: Build, then the notice, then Next week. */
   const ready = (game: Game): boolean => turnOf(game.house) > 1 || built || villageOf(game).buildings.length > villageOf(start).buildings.length || real > NOTICE_MS || game.competitions.running !== null || game.competitions.finished.length > 0;
 
@@ -237,6 +238,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   function changed(): void {
     const game = desk.game(), { house, competitions: { running } } = game, on = ready(game);
     purse.replaceChildren(crowns(house.crowns)); week.textContent = `Week ${house.week} of ${weeksIn(house)}`;
+    build.block(house.turnedOut ? SEAT_WORDS.no.build : null);
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
     const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
     const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
@@ -250,11 +252,13 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       if (game.lodgers.gate.length) desk.tell('lodger');
     }
     stage.follow(villageOf(game)); stage.setWeek(timeOfYear(house));
-    if (house.land !== shownLand) { shownLand = house.land; stage.setLand(Object.fromEntries(Object.entries(house.land.plots).flatMap(([id, { owner }]) => (owner === 'wild' ? [] : [[id, owner === 'you' ? house.colours : owner]])))); }
+    // Whoever has your keep has hung their own colours on it, and on the fences.
+    const holder = game.seat.away?.house ?? house.colours;
+    if (house.land !== shownLand || holder !== shownHolder) { shownLand = house.land; shownHolder = holder; stage.setLand(Object.fromEntries(Object.entries(house.land.plots).flatMap(([id, { owner }]) => (owner === 'wild' ? [] : [[id, owner === 'you' ? holder : owner]])))); }
     if (game.trouble.ruins !== shownRuins) { shownRuins = game.trouble.ruins; stage.setRuins(shownRuins); }
     stage.setHomes(homesIn(game), groundsIn(game)); daily.follow(game, pace === 0); cheer(game);
     if (panel) fill();
-    stage.setHouse(house.colours, game.banner.raised);
+    stage.setHouse(holder, game.seat.away ? null : game.banner.raised);
     const g = stage.ghost;
     if (g) aim(g.gx, g.gy);
   }

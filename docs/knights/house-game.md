@@ -99,6 +99,7 @@ it is in the football game's first load.
   you get to from there, from the keep and from the plot it stands on.
 - **[Claims on land](land.md#claims)** are behind Your land, from the third season. In the weeks something can be done, the village's notice goes there too.
 - **[Houses that fall](land.md#houses-that-fall)** show how safely they stand on Your rivals, with the button to lend them money. A part of that page gets the desk for its `house`, and can add a word to the list with `brief`.
+- **[Losing your own house](land.md#losing-your-own-house)** is behind Your land. While somebody else has the keep it is the borrowed barn, and the village's notice goes there.
 - **[The Armoury](armoury.md#the-armoury-page)** is where horses and gear are bought, mended and made better.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
