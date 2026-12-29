@@ -46,6 +46,8 @@ export interface Look {
   reaction?: 'victory' | 'defeat';
   /** Theirs stays on through any fall, because nobody is to see who it is. */
   keepsHat?: true;
+  /** The gold plume of last season's best jouster, on top of everything. See plume.ts. */
+  plume?: true;
   metal: Metal;
   weapon: Weapon;
   /** Nobody who fights: a portrait leaves the weapon out. */
