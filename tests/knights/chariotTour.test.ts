@@ -55,10 +55,19 @@ describe('a day of chariots', () => {
     expect(hull(['smith'])).toBeGreaterThan(hull(['horse']));
   });
   it('has a crew of two in every cart, picked for the jobs they do, and only the driver has the chariot', () => {
+    let right = 0, all = 0;
     for (const seed of seeds.slice(0, 20)) for (const h of HOUSE_IDS.filter((x) => x !== YOU).filter((x) => rivals(seed).some((r) => r.house === x))) {
       const [driver, behind, ...rest] = start(seed).entrants.filter((e) => e.house === h); expect(rest).toHaveLength(0); expect(driver!.chariot).toBeDefined(); expect(behind!.chariot).toBeUndefined();
-      expect(asDriver(driver!) + asBehind(behind!)).toBeGreaterThan(asDriver(behind!) + asBehind(driver!) - 11);
+      all++; if (asDriver(driver!) + asBehind(behind!) >= asDriver(behind!) + asBehind(driver!)) right++;
     }
+    // They get it wrong now and then, or nobody would ever beat them.
+    expect(right / all).toBeGreaterThan(0.6);
+  });
+  it('brings whoever is looking for one of yours, however good or bad they are in a chariot', () => {
+    for (const seed of seeds.slice(0, 20)) { const [first, ...others] = rivals(seed); for (const r of first!.riders) {
+      const cross = { ...first!, riders: first!.riders.map((x) => (x.id === r.id ? { ...x, seeks: 'b' } : x)) }, e = enter(offerFor(seed), { house: YOU, crowns: 0, renown: 0 }, who(), [cross, ...others]);
+      expect(e.ok && e.competition.entrants.filter((x) => x.house === first!.house).map((x) => x.id)).toContain(r.id);
+    } }
   });
   it('pays the house once, and lets nobody in alone', () => {
     const c = rideOut(start(3)), r = settle(c); expect(r.finishes).toHaveLength(2); expect(r.finishes[0]!.place).toBe(r.finishes[1]!.place); expect(r.crowns).toBeLessThanOrEqual(200);

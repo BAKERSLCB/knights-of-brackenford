@@ -3,7 +3,7 @@ export { add, bringIn, dressFor, EMPTY, kitOf, kitWords, lentCoat, moveIn, nameO
 export { bestAgainst, edgeOf, type Choices } from './answers';
 export { CART_KINDS, FOOT_KINDS, KIND_TEXT, MATTERED, PART_KINDS, STEP_NAMES, textOf, type CartKind, type FootKind, type KindText, type PartKind } from './content';
 export { checkArmoury } from './check';
-export { afterRace, buildOf, builtOf, CREW_WEAPONS, crewFor, crewThings, fitsIn, harness, isHeld, OLD_SHIELD, pullNotes, whyNotCrew, type Raced } from './crew';
+export { afterRace, buildOf, builtOf, CREW_WEAPONS, crewFor, crewThings, fitsIn, harness, isHeld, OLD_SHIELD, pullNotes, whyNotCrew, type Ended, type Raced } from './crew';
 export { dressed, type Dress } from './dress';
 export { FIND_IDS, findEffects, FINDS, isFind, TREASURE_KINDS, type Find, type FindId, type TreasureKind } from './finds';
 export { ageOf, habitOf, horseLegs, horseNotes, horsesAfter, horsesWeek, horseWords, inLastSeason, isHorse, knowsRider, longTogether, onlyKnow, promiseHorse, rollHorse, seasonsOf, toGrass, type HorseNews, type HorseNote, type HorseThing } from './horses';

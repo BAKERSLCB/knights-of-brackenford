@@ -37,11 +37,11 @@ function sends(offer: Offer, { house, riders }: RivalHouse, places: number, your
   return going;
 }
 
-/** Their best pair for a chariot, whoever holds the reins first. The best jouster stays out of it here as well. */
-export function crewOf(offer: Offer, { house, style, riders, chariot }: RivalHouse, yours: HouseId, from = 0): Entrant[] {
+/** Their best pair for a chariot, whoever holds the reins first. The best jouster stays out of it here as well, and whoever is looking for one of your crew is in it. */
+export function crewOf(offer: Offer, { house, style, riders, chariot }: RivalHouse, yours: HouseId, from = 0, there: readonly Entrant[] = []): Entrant[] {
   const able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand).map((r) => ({ r, e: turnsUp(r) })), dice = branch(offer.seed, `sends ${house}`);
-  const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), free = able.filter((x) => x !== best).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.reins, stands: asBehind(x.e) + dice.next() * T.reins }));
-  const pairs = free.flatMap((a) => free.flatMap((b) => (a === b ? [] : [{ crew: [a.e, b.e], good: a.drives + b.stands }]))).sort((a, b) => b.good - a.good);
+  const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), looking = able.find(({ r }) => r.seeks !== undefined && there.some((e) => e.id === r.seeks))?.e, free = able.filter((x) => x !== best || x.e === looking).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.reins, stands: asBehind(x.e) + dice.next() * T.reins }));
+  const pairs = free.flatMap((a) => free.flatMap((b) => (a === b || (looking && a.e !== looking && b.e !== looking) ? [] : [{ crew: [a.e, b.e], good: a.drives + b.stands }]))).sort((a, b) => b.good - a.good);
   const crew = [...(pairs[0]?.crew ?? free.map((x) => x.e))]; while (crew.length < 2) crew.push(wanderer(offer, from + crew.length, yours, house, T.lent));
   return inChariot(crew, chariot ?? turnout(offer.seed, style));
 }
@@ -67,7 +67,7 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   const ours = [...yours], colours = yours.length ? house : HOUSE_IDS.find((h) => h !== house && !rivals.some((r) => r.house === h))!;
   while (ours.length < each) ours.push(wanderer(offer, ours.length, house, colours, yours.length ? T.lent : T.local));
   if (races && !ours[0]!.chariot) ours.splice(0, 2, ...inChariot(ours, anyBuild(branch(offer.seed, 'local chariot'))));
-  const theirs = rivals.map((h, i) => (races ? crewOf(offer, h, house, (i + 1) * each) : sends(offer, h, each, house, (i + 1) * each, yours)));
+  const theirs = rivals.map((h, i) => (races ? crewOf(offer, h, house, (i + 1) * each, yours) : sends(offer, h, each, house, (i + 1) * each, yours)));
   return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
 }
 
