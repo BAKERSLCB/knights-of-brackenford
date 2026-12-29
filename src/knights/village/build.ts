@@ -5,7 +5,7 @@ import { footprint, isRoad, makePlan, onLand, planOf, routeTo, townBox } from '.
 import { TRADES, VILLAGE } from './tuning';
 import type { Cell, Placed, Village } from './types';
 
-export type Refusal = 'offLand' | 'road' | 'taken' | 'noRoad' | 'cutsOff' | 'coins' | 'keep' | 'gone';
+export type Refusal = 'offLand' | 'road' | 'taken' | 'noRoad' | 'cutsOff' | 'coins' | 'keep' | 'gone' | 'lost';
 export type Check = { ok: true } | { ok: false; why: Refusal; /** The building in the way, or the one left with no way in. */ uid?: number };
 
 /** Everything the player can put up. The keep comes with the village. */

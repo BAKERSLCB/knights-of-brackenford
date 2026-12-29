@@ -60,7 +60,9 @@ export const OLD = 'old:';
 /** What the stage should build on each plot. */
 export function homesIn(game: Game): Home[] {
   const old = oldHands(game).map(({ id, plot, since }): Home => ({ plot, family: `${OLD}${id}`, look: { shape: 0, door: 0x7a3b3b, yard: 'drill' }, building: since === turnOf(game.house) }));
-  return [...old, ...game.families.here.flatMap(({ id, settled }) => { const plot = homeOf(game, id); return plot ? [{ plot, family: id, look: FAMILIES[id].home, building: id !== 'hobb' && settled === turnOf(game.house) }] : []; })];
+  return [...old, ...game.families.here.flatMap(({ id, settled }) => { const plot = homeOf(game, id); return plot ? [{ plot, family: id, look: FAMILIES[id].home, building: id !== 'hobb' && settled === turnOf(game.house) }] : []; }),
+    // While somebody else has your land, everybody on it stays where they are.
+    ...(game.seat.away?.families ?? []).flatMap(({ id, plot }) => (plot ? [{ plot, family: id, look: FAMILIES[id].home, building: false }] : []))];
 }
 
 /** What of your showground stands where. Everything but the track is on the field. */
