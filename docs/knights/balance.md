@@ -576,6 +576,25 @@ the best anybody will sell it and takes in nobody.
 - **What an evening is spent on now:** dining 51%, watching a rival 12%, your own table 11%, something underhand 9%, your own people 7%, the horses 6% and the deal tent 5%.
   Dining was 74% when there were four things to do. It is still about half, because everybody can do it and it nearly always helps.
 
+### Going straight on
+
+[Camping by the next host](onward.md), 29 December 2026. The same 168 seasons, each played twice from the same Monday: once always going home, and once going
+straight on whenever it looks worth it. A house does that 1.8 times a season, about three chances in ten.
+
+| | Always home | Straight on when it is worth it | Difference |
+|---|---|---|---|
+| Points a season | 96.3 | 98.2 | 1.9 more, give or take 1.2 |
+| Season titles | 6% | 6% | none |
+| Crowns at the end | 1,580 | 1,608 | 28 more, give or take 28 |
+| How good the house is, on average | 60.1 | 59.9 | 0.2 less |
+
+- **Always going straight on is a bad idea.** 24 houses that did it for ten seasons won none of their last titles, and had 72 points a season against about 90.
+- **What it cost at first, and doesn't now:** nobody in tents practised or earned what they would have in the village, and the best people looking for work left while you were
+  away. They practise now, the locals pay for odd jobs, and whoever is looking for work waits.
+- **It still costs a little skill.** You take people on a week or two later. Over ten seasons that adds up: before the last of those changes, 96 houses that chose won 9% to 18% of their tenth
+  titles, and houses that always went home won 26%.
+- **The bots go home before the Grand Tourney.** Going straight on to it costs 2 to 3 points, because it wants the best of the whole house, and rested.
+
 ## On the road
 
 [The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on

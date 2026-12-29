@@ -225,10 +225,10 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   /** A horse who died: who it was, and nothing else on the page. */
-  function farewell({ horse, coat, rider, risked }: HorseNews, title: string, go: () => void): HTMLElement {
+  function farewell({ horse, coat, rider, risked, pulling }: HorseNews, title: string, go: () => void): HTMLElement {
     const { house } = desk.game(), k = knightIn(house, rider!.id), art = el('canvas', { attrs: { 'aria-hidden': 'true' } });
     drawHorse(art, coat!);
-    return screen({ title, body: [el('section', { class: 'kn-card kn-paper kh-farewell' }, art, el('div', {}, el('h2', { text: DEATH.title(horse) }), el('p', { text: DEATH.how(horse, k?.name ?? rider!.name) }), el('p', { text: DEATH.crowd }), ...(risked ? [toned('bad', DEATH.risked(horse, WHY[risked]))] : []), el('p', { class: 'kn-soft', text: DEATH.stone })))],
+    return screen({ title, body: [el('section', { class: 'kn-card kn-paper kh-farewell' }, art, el('div', {}, el('h2', { text: DEATH.title(horse) }), el('p', { text: (pulling ? DEATH.pulled : DEATH.how)(horse, k?.name ?? rider!.name) }), el('p', { text: DEATH.crowd }), ...(risked ? [toned('bad', DEATH.risked(horse, WHY[risked]))] : []), el('p', { class: 'kn-soft', text: DEATH.stone })))],
       left: [], right: [button(DEATH.go, go, { kind: 'main' }).node] });
   }
 

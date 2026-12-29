@@ -47,19 +47,19 @@ export const KIND_TEXT: Texts = {
     axe: { name: 'Great axe', about: 'One very good swing, and a wait for the next.' },
     spear: { name: 'Spear', about: 'Keeps people away. Not much use once they’re close.' },
     mace: { name: 'Mace', about: 'Doesn’t care about armour. Short.' },
-    pole: { name: 'Pole', about: 'For pushing things over from a moving cart.' },
-    net: { name: 'Net', about: 'Stops somebody dead, once.' },
+    pole: { name: 'Pole', about: 'Knocks people out of their carts.' },
+    net: { name: 'Net', about: 'One throw. It costs somebody a lot of ground.' },
   },
   cart: {
-    light: { name: 'Light cart', about: 'Quick away. Doesn’t like being hit.' },
+    light: { name: 'Light cart', about: 'Best round the turns. Doesn’t like being hit.' },
     racer: { name: 'Racer', about: 'Fastest down the straight. Wide in the corners.' },
-    war: { name: 'War cart', about: 'Slow, and the others had better move.' },
+    war: { name: 'War cart', about: 'Slow, and won’t turn. The others had better move.' },
   },
   part: {
     ram: { name: 'Ram', about: 'For whoever is in front.' },
     hubs: { name: 'Spiked hubs', about: 'For whoever is alongside.' },
     sides: { name: 'High sides', about: 'For whoever is throwing things.' },
-    axle: { name: 'Wide axle', about: 'Keeps all of it the right way up.' },
+    axle: { name: 'Wide axle', about: 'Forgives the wall. Easy to catch hold of, though.' },
   },
 };
 
