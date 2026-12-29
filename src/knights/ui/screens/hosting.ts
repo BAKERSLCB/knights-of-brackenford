@@ -27,7 +27,7 @@ export const HOSTING_CSS = `
 .kn .ht .kn-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .kn .ht-sums { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; } .kn .ht-sums dd { margin: 0; text-align: right; }
 .kn .ht-stars { display: inline-flex; gap: 3px; vertical-align: middle; } .kn .ht-stars svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; } .kn .ht-stars svg.is-lit { fill: var(--kn-gold); }
-.kn .ht-from { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.kn .ht-side small { display: block; } .kn .ht-from { display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .kn .ht-count { display: grid; gap: 10px; } .kn .ht-past { margin-top: 14px; } .kn .ht-past ul { margin-top: 6px; display: grid; gap: 6px; }
 @container kn-page (max-width: 640px) { .kn .ht { grid-template-columns: minmax(0, 1fr); } .kn .ht-side { position: static; } }
 `;
