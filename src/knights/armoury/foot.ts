@@ -19,14 +19,17 @@ export function footOf(a: Armoury, on: Wearing = {}): FootKit {
 /** A set in words: "Great axe, plate". */
 export const footWords = ({ weapon, armour }: FootKit): string => [nameOf({ slot: 'weapon', kind: weapon.kind, step: weapon.step ?? 0 }), nameOf({ slot: 'armour', kind: armour.kind, step: armour.step ?? 0 }).toLowerCase()].join(', ');
 
+/** What a day did to people's things, by who they are: a weapon `trodden` on, and armour `dented`. */
+export interface FootToll { trodden: readonly string[]; dented: readonly string[] }
+const tollOf = ({ bouts }: Pick<Competition, 'bouts'>): FootToll => ({ trodden: bouts.flatMap((b) => (b.fallen ? [b.fallen] : [])), dented: bouts.flatMap((b) => b.dented ?? []) });
 /** Everybody home: a bad hit dents good armour, and whoever ends up on the floor has their weapon trodden on. Nothing is ever lost. */
-export function afterFoot(a: Armoury, c: Competition, { turn, at, won, mine = c.mine }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[] }): { armoury: Armoury; bill: Bill } {
+export function afterFoot(a: Armoury, c: Competition, { turn, at, won, mine = c.mine, toll = tollOf(c) }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[]; /** For a day with no bouts in it. */ toll?: FootToll }): { armoury: Armoury; bill: Bill } {
   const bill: Cost[] = [];
   let { things } = a;
   for (const e of c.entrants) {
     if (!e.foot || !mine.includes(e.id)) continue;
     const { id, name: rider, foot: { weapon, armour } } = e;
-    for (const [piece, hurt, crowns, what] of [[weapon, c.bouts.some((b) => b.fallen === id), T.mend.held, 'trodden'], [armour, c.bouts.some((b) => b.dented?.includes(id)), T.mend.armour[armour.kind], 'dented']] as const) {
+    for (const [piece, hurt, crowns, what] of [[weapon, toll.trodden.includes(id), T.mend.held, 'trodden'], [armour, toll.dented.includes(id), T.mend.armour[armour.kind], 'dented']] as const) {
       const thing = things.find((t) => t.id === piece.id), broke = hurt && crowns > 0;
       if (!thing) continue;
       if (broke) bill.push({ what, rider, thing: nameOf(thing), crowns });

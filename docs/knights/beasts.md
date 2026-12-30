@@ -3,11 +3,11 @@
 One knight on foot against a boar, three wolves or a bear. You see what it is, choose who goes and with what, then you watch. Leon asked for it. The
 numbers and words are drafts.
 
-**Built so far:** the rules, a whole day of it and the fight on screen. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) has the rest: the tour (#336).
+**Built:** the rules, the fight on screen, and [the Beast Pen](#on-the-tour) on the tour. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) is what was planned.
 
 - Rules: `src/knights/beasts/`. Every number is in `tuning.ts` and every word in `words.ts`.
 - Screen: `src/knights/beasts/screen/`. The animals: `src/art/knights/beasts/`. Lab: `src/labs/knights/beasts/`.
-- Tests: `tests/knights/beasts.test.ts` and `beastsScreen.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
+- Tests: `tests/knights/beasts.test.ts`, `beastsDay.test.ts`, `beastsScreen.test.ts` and `beastsTour.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
 
 ## What you choose
 
@@ -49,9 +49,23 @@ has won. That is one fight in forty, mostly bears. When two wolves are down the 
 who hurt it most. Then it is whoever was quicker, or lasted longer, and then a coin.
 
 - **Each knight's fight has its own dice,** so who else turned up changes nothing but the places.
-- **Rivals choose for themselves.** `theirPlan()` is what looks best to them, and they can be up to 12 points out about each way of doing it.
+- **Rivals choose for themselves.** `theirPlan()` is what looks best with what they're holding, and they can be up to 12 points out about each way of doing it.
 - With eight ordinary knights about four of them beat it. Against rivals who choose for themselves, a knight 10 points better comes first in about 25 days in 100, and 20 points better about 35 to 40.
 - **It leans a little towards not being bitten:** light armour comes first 14.6 times in 100 and an axe 14.0, where even would be 12.5. Nothing is under 11.
+
+## On the tour
+
+**The Beast Pen:** one knight from each house, each alone with the same beast, and [ranked points](season.md#points) for all eight. Nobody pays to come in.
+
+- **It's on show from the first day of the season.** What it is and what it's like are on the offer (`offer.beast`). How good it is goes by the season: 52 in the second, one more each
+  year after, up to 62 (`fierceIn()`), which keeps it level with the rivals.
+- **You choose** who goes, their weapon and armour, and then how they fight and one thing to take in. Each page says what every choice does to this beast. The odds for each knight are on the first of them.
+- **One call,** `stand.net` and the like, and it is saved before the gate opens. Left alone, your knight does what looks best to them, as the rivals do.
+- **What it costs.** Being mauled is a week in the infirmary about one time in three, more on Spent legs, and the weapon gets trodden on. A bad bite dents mail or plate. The smith mends both, for the rivals as well.
+- **Hosts:** Lady Blunt and Lady Strake, from the second season, and you if you like. It needs the armour on the wagon, and a ring at your own place.
+- **Afterwards** the page lists all eight: what each had on, how they went about it, and how it ended.
+
+`src/knights/tourney/beasts.ts` is the event, `src/knights/ui/beasts.ts` the pages, and `penToll()` what it did to their things.
 
 ## Watching it
 

@@ -4,7 +4,9 @@ import type { HouseId } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, isPen, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { beastName, type BeastPlan } from '../../beasts';
+import { openBeast, type BeastSpeed } from '../../beasts/screen';
 import type { Orders } from '../../chariots';
 import { openChariots, type Speed as RaceSpeed } from '../../chariots/screen';
 import { openContest } from '../../contest/screen';
@@ -21,10 +23,11 @@ import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
+import { atTheGate, fightOf, foughtBeast, PEN_CSS, penBoard } from '../beasts';
 import { CREW_CSS } from '../crewStyle';
 import { endedAs, faceToFace, FOOT_CSS, foughtOnFoot, type ToldOnFoot } from '../foot';
 import { competitionPostcard } from '../../postcard';
-import { blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
+import { beastAt, beastCall, blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -72,7 +75,7 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
     contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, tools: { start: [back] },
     onCall: (move) => {
       const bout = call(move);
-      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' ? bout.match : null;
+      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' && bout.sport !== 'beasts' ? bout.match : null;
     },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -121,8 +124,17 @@ const foot: Opener = ({ game, host, competition, rider, call, back, after }) => 
   if (!fight) { queueMicrotask(after); return { close: () => {} }; }
   return openPairs(host, { fight, figures: { [next.left]: rider(next.left), [next.right]: rider(next.right) }, occasion: next.label, straight, speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
 };
+/** What yours was told last time somebody opened a gate. */
+let toldAtGate: BeastPlan = { stance: 'stand', help: 'net' };
+let penSpeed: BeastSpeed = 1;
+/** Like a fight on foot: they are told as the page opens, and it is saved before anybody sees it. */
+const beasts: Opener = ({ host, competition, rider, call, back, after }) => {
+  const bout = call(beastCall(toldAtGate)), c = competition(), id = c.mine[0]!, fight = bout ? fightOf(c, id) : null;
+  if (!fight) { queueMicrotask(after); return { close: () => {} }; }
+  return openBeast(host, { fight, figure: rider(id), ...(c.offer.stage?.host ? { host: c.offer.stage.host } : {}), occasion: textOf(c.offer).title, speed: penSpeed, onSpeed: (s) => { penSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
+};
 /** One for each sport that isn't a joust and is `playable()` (src/knights/game/competitions.ts). */
-export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, pies: odd, dragons: odd, poetry: odd, hats: odd };
+export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, beasts, pies: odd, dragons: odd, poetry: odd, hats: odd };
 
 export function open(desk: Desk<Game>): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
@@ -221,6 +233,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const { title } = textOf(c.offer), tie = nextTie(c);
     if (tie) { between(c, tie); return; }
     if (numbersOf(c.offer).races) { races(c); return; }
+    if (isPen(c.offer)) { atGate(c); return; }
     if (numbersOf(c.offer).shape === 'contest') { play(c); return; }
     if (numbersOf(c.offer).sport === 'foot') { onFoot(c); return; }
     const next = nextJoust(c)!, them = rider(c, next.right), tent = tentIn(desk.game()) !== null, talk = talkCard(desk.game());
@@ -240,6 +253,16 @@ export function open(desk: Desk<Game>): OpenScreen {
       body: [el('style', { text: FOOT_CSS }), ...hatNews(), faceToFace(desk.game(), c, told, (now) => { told = now; }), ...ahead(c), ...(talk ? [talk] : []), board(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
       right: [button('Fight', () => play(running()), { kind: 'main', note: `against ${rider(c, next.right).name}` }).node],
+    }));
+  }
+
+  /** Before the gate opens: what is behind it, and what to tell yours. */
+  function atGate(c: Competition): void {
+    node.replaceChildren(screen({
+      title: textOf(c.offer).title, status: [el('span', { text: 'One at a time' })],
+      body: [el('style', { text: PEN_CSS }), ...hatNews(), atTheGate(desk.game(), c, toldAtGate, (now) => { toldAtGate = now; })],
+      left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
+      right: [button('Open the gate', () => play(running()), { kind: 'main', note: `on ${beastName(beastAt(c.offer)).toLowerCase()}` }).node],
     }));
   }
 
@@ -274,7 +297,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       if (lost) { node.replaceChildren(farewell(lost, title, page)); return; }
       prizeGiving();
     };
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
       left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
@@ -309,6 +332,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   /** What one of yours did in the melee, at the castle, or in a race. */
   function fought(c: Competition, id: string): string | null {
     if (numbersOf(c.offer).sport === 'foot') return foughtOnFoot(c, id);
+    if (isPen(c.offer)) return foughtBeast(c, id);
     if (c.ties) {
       const all = c.ties.flatMap((t) => (t.did?.[id] ? [{ t, d: t.did[id] }] : [])), house = c.entrants.find((e) => e.id === id)!.house, sum = (of: 'floored' | 'tended'): number => all.reduce((n, { d }) => n + d[of], 0), up = all[all.length - 1]?.d.up;
       return all.length ? `Won ${all.filter(({ t }) => t.winner === house).length} of ${plural(all.length, 'fight')}. Floored ${plural(sum('floored'), 'rival')}${sum('tended') ? `, picked up ${plural(sum('tended'), 'friend')}` : ''}, and ended ${up ? 'on their feet' : 'on the floor'}.` : null;

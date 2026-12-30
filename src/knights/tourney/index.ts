@@ -1,5 +1,6 @@
 // src/knights/tourney/index.ts — the competitions: many types, one set of rules, jousts and otherwise. No drawing, no saving,
 // not in the main game yet.
+export { BEAST_CALLS, beastAt, beastCall, fierceIn, hunterOf, penDay, penToll, planOf, type BeastCall, type PenDay } from './beasts';
 export { ANYWHERE_IDS, seasonCalendar } from './calendar';
 export * from './circuit';
 export * from './competition';

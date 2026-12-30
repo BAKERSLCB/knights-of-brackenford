@@ -21,9 +21,19 @@ export function huntChance(beast: Beast, who: Hunter, plan: BeastPlan, fights: n
   return won / fights;
 }
 
-/** How a house that isn't yours goes about it: whatever looks best to them, and they don't always look closely. */
+/** How each plan does for anybody holding these against one like this. It is asked a great deal, so it is only ever worked out once. */
+const known = new Map<string, readonly number[]>();
+function usualChances({ kind, mood }: Beast, { weapon, armour, ...who }: Hunter): readonly number[] {
+  const key = `${kind} ${mood} ${weapon.kind} ${armour.kind}`, had = known.get(key);
+  if (had) return had;
+  const n = T.day.usual, stats = { strength: n, speed: n, defense: n, melee: n, piety: n, archery: n };
+  const all = PLANS.map((plan) => huntChance({ kind, mood, fierce: n }, { ...who, stats, weapon: { kind: weapon.kind }, armour: { kind: armour.kind } }, plan, T.day.look));
+  known.set(key, all);
+  return all;
+}
+/** How somebody goes about it with nobody to tell them: whatever looks best with what they're holding, and they don't always look closely. */
 export function theirPlan(seed: number, beast: Beast, who: Hunter): BeastPlan {
-  const rng = branch(seed, `beast plan ${who.id}`), looks = PLANS.map((plan) => huntChance(beast, who, plan, T.day.look) + (rng.next() * 2 - 1) * T.day.misjudge);
+  const rng = branch(seed, `beast plan ${who.id}`), looks = usualChances(beast, who).map((n) => n + (rng.next() * 2 - 1) * T.day.misjudge);
   return PLANS[looks.indexOf(Math.max(...looks))]!;
 }
 
@@ -33,10 +43,15 @@ export interface HuntPlace {
   id: string;
   /** 1 is best. Nobody shares one. */
   place: number;
+  plan: BeastPlan;
   won: boolean;
   /** What they had left, and what they took off it, each from 0 to 1. */
   left: number; done: number;
   rounds: number;
+  /** It had to be pulled off them. */
+  mauled: boolean;
+  /** A bad bite went into mail or plate. */
+  dented: boolean;
 }
 
 /** One knight's own fight that day, ready to watch. */
@@ -52,7 +67,8 @@ export function doneTo({ pack }: Pick<BeastFight, 'pack'>): number {
 export function huntDay(seed: number, beast: Beast, hunts: readonly Hunt[]): HuntPlace[] {
   const all = hunts.map((h) => {
     const f = huntOf(seed, beast, h), won = f.verdict!.won;
-    return { id: h.who.id, won, left: f.health / f.full, done: doneTo(f), rounds: f.rounds.length, coin: branch(seed, `beast coin ${h.who.id}`).next() };
+    const mauled = f.verdict!.by === 'mauled', dented = h.who.armour.kind !== 'light' && f.rounds.some((r) => r.acts.some((a) => a.is === 'lunge' && a.hard && a.hurt > 0));
+    return { id: h.who.id, plan: h.plan, won, mauled, dented, left: f.health / f.full, done: doneTo(f), rounds: f.rounds.length, coin: branch(seed, `beast coin ${h.who.id}`).next() };
   });
   all.sort((a, b) => Number(b.won) - Number(a.won) || (a.won ? b.left - a.left : b.done - a.done || b.left - a.left) || (a.won ? a.rounds - b.rounds : b.rounds - a.rounds) || a.coin - b.coin);
   return all.map(({ coin: _, ...p }, i) => ({ ...p, place: i + 1 }));

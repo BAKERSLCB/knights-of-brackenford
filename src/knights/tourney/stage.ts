@@ -6,6 +6,7 @@
 // own. What a stage does to your week (the wagon, who has ridden already) is in src/knights/stages/.
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { anyBuild, asBehind, asDriver, turnout, type Build } from '../chariots';
+import { beastFor } from '../beasts';
 import { anyFoot } from '../pairs/foot';
 import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
@@ -81,7 +82,7 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   });
   const all = inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
   // Locals and anybody lent bring whatever was behind the door.
-  return sport === 'foot' ? all.map((e) => (e.foot ? e : { ...e, foot: anyFoot(branch(offer.seed, `foot ${e.id}`)) })) : all;
+  return sport === 'foot' || sport === 'beasts' ? all.map((e) => (e.foot ? e : { ...e, foot: anyFoot(branch(offer.seed, `foot ${e.id}`)) })) : all;
 }
 
 /** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
@@ -111,14 +112,14 @@ export function housePoints(c: Pick<Competition, 'offer' | 'entrants'>, places: 
 type Pick_ = CompetitionId | 'odd' | 'secret';
 const ODD: readonly CompetitionId[] = ['pies', 'dragons', 'poetry', 'hats'];
 const LIKES: Readonly<Record<StyleId, readonly Pick_[] | 'last'>> = {
-  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'foot'], noon: ['popinjay', 'foot'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'melee'],
+  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'foot'], noon: ['popinjay', 'foot'], bills: ['chariots', 'beasts'], moon: ['odd', 'secret'], blunt: ['chariots', 'beasts'],
 };
-/** Nobody's first season has chariots in it, so these two hold something else until the next one. */
+/** Nobody's first season has chariots or beasts in it, so these two hold something else until the next one. */
 const LIKES_FIRST: Readonly<Partial<Record<StyleId, readonly Pick_[]>>> = { bills: ['popinjay', 'castle'], blunt: ['melee', 'castle'] };
 /** What you hold if you never choose, and what a copycat copies before there is anything to copy. */
 export const USUAL: readonly CompetitionId[] = ['popinjay', 'melee'];
 /** What can be held besides the joust. */
-export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD, 'chariots', 'foot'];
+export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD, 'chariots', 'foot', 'beasts'];
 
 export interface Tour {
   yours: HouseId;
@@ -133,12 +134,15 @@ export interface Tour {
   stead?: HouseId;
 }
 
+/** What they have caught for this stage. */
+const caughtFor = (seed: number, id: string): NonNullable<Offer['beast']> => { const { kind, mood } = beastFor(branch(seed, `${id} beast`).int(0, 0x7fffffff), 0); return { kind, mood }; };
 /** One stage as offers, in the order they are held. `place` is what the host's own place is like: firm, and nothing odd, unless it says. */
 export function stageOffers(seed: number, season: number, week: number, host: HouseId | null, events: readonly CompetitionId[], secret = -1, { ground, quirk }: HostPlace = {}): Offer[] {
   const id = `s${season}-w${week}`;
   return events.map((competition, i) => ({
     id: `${id}-${competition}`, competition, season, week, seed: branch(seed, `${id} ${competition}`).int(0, 0x7fffffff),
     stage: { id, host, no: i + 1, of: events.length, ...(i === secret ? { secret: true as const } : {}), ...(quirk ? { quirk } : {}) }, ...(ground && ground !== 'firm' ? { ground } : {}),
+    ...(competition === 'beasts' ? { beast: caughtFor(seed, id) } : {}),
   }));
 }
 

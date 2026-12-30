@@ -31,7 +31,7 @@ export interface CrierWeek {
 }
 
 export const STORY_KINDS = [
-  'win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'flattened', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
+  'win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'flattened', 'mauled', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
   'horse', 'fell', 'questWon', 'questLost', 'unpaid', 'feud', 'feast', 'scandal', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'quiet',
 ] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
