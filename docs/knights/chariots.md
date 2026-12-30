@@ -163,7 +163,7 @@ cartwheels into a haystack. It has no rules, no dice, no sound and no save, and 
 - **The buttons:** replay, the moment before or after, one frame back or on (30 a second), play, a slider, and full, half or quarter speed.
   A keyboard has the arrows, `[` and `]`, space and R.
 - **To send somebody a frame,** stop on it and copy the address: `#chariotstudylab?t=5.2&speed=0.25`.
-- **With Reduce Motion on** it waits on the first picture until it is played, and nothing shakes.
+- **With Reduce Motion on** it waits on the first picture until it is played, nothing shakes and the camera holds still (a little lower than usual, so that Bram stays in shot at the top of his flight).
 
 | File | What's in it |
 |---|---|

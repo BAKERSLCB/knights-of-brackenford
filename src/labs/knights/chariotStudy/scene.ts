@@ -23,6 +23,8 @@ const RIGS: Readonly<Record<Who, { look: CartLook; horses: readonly [HorseLook, 
 export const ROOM = { w: 320, h: 152 } as const;
 /** The middle of the road is this far up from the bottom. */
 const LOW = 40;
+/** With less motion asked for the camera stays put, this far down, which is still enough room for Bram at the top of his flight. */
+const STILL_DROP = 14;
 const ROAD = { far: -24, near: 31 } as const, HORIZON = -45;
 /** How far a horse goes in each picture of its gallop, and how finely its legs move in between. */
 const STRIDE = 9, FINE = 3;
@@ -52,7 +54,7 @@ export class ChariotStudyScene {
   paint(g: Ctx, w: number, h: number, film: number, calm: boolean): void {
     const s = sceneAt(film), items: Item[] = []; this.g = g; this.w = w; this.h = h;
     const jolt = [[AT.hit, 'crash'], [AT.land, 'knock'], [BOUNCES[0]!, 'nudge']] as const, by = jolt.map(([a, size]) => shakeAt(size, (film - filmAt(a)) * 1000, calm)).reduce((p, j) => ({ x: p.x + j.x, y: p.y + j.y }), { x: 0, y: 0 });
-    this.ox = Math.round(w / 2 - s.cam.x + by.x * 0.6); this.oy = Math.round(h - LOW + (calm ? 0 : s.cam.y) + by.y * 0.6);
+    this.ox = Math.round(w / 2 - s.cam.x + by.x * 0.6); this.oy = Math.round(h - LOW + (calm ? STILL_DROP : s.cam.y) + by.y * 0.6);
     g.imageSmoothingEnabled = false; g.globalAlpha = 1;
     this.field(s); this.ruts(s);
     const add = (v: number, draw: () => void): void => { items.push([v, draw]); };
