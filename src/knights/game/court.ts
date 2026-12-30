@@ -10,6 +10,7 @@ import { formerKnight } from './former';
 import { diceFor } from '../quests/dice';
 import { MATTERS, type Answer, type Mark, type Matter, type Scene, type Upshot } from './matters';
 import { ifTheyWent, rippleText } from './captain';
+import { shake, shakeText, whyNotShake } from './deals';
 import { settlerIn } from './families';
 import { camped } from './onward';
 import { letFollow, ours, putOnRecord } from './memory';
@@ -99,7 +100,7 @@ export const rememberedBy = (game: Game, marks: readonly Mark[] = []): string =>
 export function priceOf(game: Game, a: Answer): { does: readonly string[]; remembers: string | null } {
   const by = (n: number | undefined, what: string): string[] => (n ? [`${n > 0 ? '+' : '\u2212'}${Math.abs(n)} ${what}`] : []);
   const away = a.away?.who.map((id) => knightIn(game.house, id)?.name ?? '').join(' and '), who = rememberedBy(game, a.marks);
-  return { does: [...by(a.crowns, 'crowns'), ...by(a.renown, 'renown'), ...(away ? [COURT_WORDS.away(away)] : []), ...(a.leaves ? goesText(game, a.leaves.who) : []), ...(a.promise ? [COURT_WORDS.word] : []), ...(a.more ? [a.more] : [])], remembers: who ? COURT_WORDS.remembers(FAMILY_WORDS.up(who)) : null };
+  return { does: [...by(a.crowns, 'crowns'), ...by(a.renown, 'renown'), ...(away ? [COURT_WORDS.away(away)] : []), ...(a.leaves ? goesText(game, a.leaves.who) : []), ...(a.deal ? shakeText(game, a.deal) : []), ...(a.promise ? [COURT_WORDS.word] : []), ...(a.more ? [a.more] : [])], remembers: who ? COURT_WORDS.remembers(FAMILY_WORDS.up(who)) : null };
 }
 
 /** Who leaves, and what that does to everybody who looks up to them. */
@@ -111,6 +112,7 @@ function goesText(game: Game, id: string): string[] {
 /** Why this answer can't be given, or null. */
 export function cantSay(game: Game, a: Answer, who: string): string | null {
   if (a.promise) { const why = refusesPromise(game, who, a.promise); if (why) return why; }
+  if (a.deal) { const why = whyNotShake(game, a.deal); if (why) return why; }
   const { house } = game, sent = a.away && send(house, a.away.who, { kind: 'court', id: 'court', title: a.away.title });
   if (-(a.crowns ?? 0) > house.crowns) return COURT_WORDS.costs(-a.crowns!, house.crowns);
   if (-(a.renown ?? 0) > house.renown) return COURT_WORDS.dull(-a.renown!);
@@ -120,10 +122,11 @@ export function cantSay(game: Game, a: Answer, who: string): string | null {
 
 /** Do it: the payment, the week away, the memories, and anything else. */
 function cameOf(game: Game, v: Visit, u: Upshot): Game {
-  const { crowns, renown, away, leaves, marks = [], promise } = u, sent = away && send(game.house, away.who, { kind: 'court', id: `court-${v.matter}`, title: away.title });
+  const { crowns, renown, away, leaves, marks = [], promise, deal } = u, sent = away && send(game.house, away.who, { kind: 'court', id: `court-${v.matter}`, title: away.title });
   let next: Game = { ...game, house: sent?.ok ? sent.house : game.house };
   if (crowns || renown) next = { ...next, house: change(next.house, { ...(crowns ? { crowns } : {}), ...(renown ? { renown } : {}) }, `At court: ${MATTER_NAMES[v.matter]}`) };
   if (leaves) next = letFollow(next, leaves.who, leaves.after);
+  if (deal) next = shake(next, deal);
   const given = promise && givePromise(next, v.who, promise);
   if (given?.ok) next = given.game;
   next = u.also?.(next) ?? next;
@@ -137,7 +140,7 @@ export function answerAtCourt(game: Game, v: Visit, choice: number): { ok: true;
   const here = seenToday(game).find((o) => same(o, v)), a = here && sceneAt(game, here).answers[choice];
   if (!here || !a) return { ok: false, message: COURT_WORDS.gone };
   const message = cantSay(game, a, v.who);
-  return message ? { ok: false, message } : { ok: true, game: goes(cameOf(game, here, a), here), then: a.then };
+  return message ? { ok: false, message } : { ok: true, game: a.back ? cameOf(game, here, a) : goes(cameOf(game, here, a), here), then: a.then };
 }
 
 /** Whoever has waited as long as they will goes home, and it says in the books what came of it. */

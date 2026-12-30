@@ -50,6 +50,10 @@ Twenty weeks of the wage. As the talks open in week 8, one house a season may me
 half that for somebody Loyal, never for somebody Devoted. The contract then ends with the season, so you have five weeks to talk them round
 with a new one. If you don't, that house pays and has them.
 
+## Somebody else feeding them
+
+A rival house may be [talking to a Restless knight](deals.md#poaching) in their last season. Until they are Content again they won't sign, and as the season ends they go to that house. They count as one of the two who can walk out.
+
 ## For other systems
 
 | Call | What it gives |

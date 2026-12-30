@@ -16,6 +16,11 @@ export const DEAL_WORDS = {
   unhappy: { paid: 'Paid less than they are worth, and has done the sums', bench: 'Always packed, never picked' },
   stays: 'They ride for the new house from the next stage. Nobody changes sides overnight.', breaksWord: (name: string) => `You told ${name} you wouldn’t sell them. This breaks your word.`, breaksPlace: (names: string) => `Better than ${names}, whom you promised nobody would take their place. This breaks your word.`,
   no: { nobody: 'Nobody is buying, and nobody is for sale', gone: 'That one has gone', full: 'Every bed in the house is taken', poor: (crowns: number) => `That takes ${crowns} crowns`, owing: 'Nobody sells to a house that owes wages', today: 'They ride for you from the next stage' },
+  /** On a button at the morning court. */
+  court: {
+    paid: (crowns: number) => `+${crowns} crowns`, pay: (crowns: number) => `\u2212${crowns} crowns`, leaves: (name: string) => `${name} leaves`, breaksWord: 'Breaks your word to them', breaksPlace: (names: string) => `Breaks your word to ${names}`,
+    terms: (name: string, wage: number, seasons: number) => `${name} is ${wage} crowns a week, ${seasons === 1 ? 'until the season ends' : `for ${seasons} seasons`}`,
+  },
   /** In the house's own diary. */
   diary: { sold: (name: string, house: string) => `Sold ${name} to ${house}`, bought: (title: string, house: string) => `${title} from ${house}`, news: (title: string, house: string) => `${title} has left ${house} and rides for you now.` },
   told: {

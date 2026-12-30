@@ -37,18 +37,18 @@ export function open(desk: Desk<Game>): OpenScreen {
   };
   const next = (): void => { at++; ask(); };
   const last = (): boolean => at >= queue.length - 1;
-  const onward = (): HTMLElement => (last() ? button('Back to work', () => desk.home(), { kind: 'main' }) : button('Next', next, { kind: 'main' })).node;
+  const onward = (more: boolean): HTMLElement => (more ? button('Hear them out', ask, { kind: 'main' }) : last() ? button('Back to work', () => desk.home(), { kind: 'main' }) : button('Next', next, { kind: 'main' })).node;
 
   function ask(): void {
     const game = desk.game(), v = queue[at];
     if (!v) { if (at) desk.home(); else show(null, [el('p', { text: 'Nobody is waiting to see you. Enjoy it. It won\u2019t last.' })], [], [button('Back to work', () => desk.home(), { kind: 'main' }).node]); return; }
     // Answering somebody else first can't send anybody home, but it can be out of date if the house has changed.
-    if (!waitingAtCourt(game).some((o) => o.matter === v.matter && o.who === v.who && o.since === v.since)) { next(); return; }
+    if (!waits(game, v)) { next(); return; }
     const { says, answers, never } = sceneAt(game, v);
     seen = game;
     show(v, [
       el('article', { class: 'kn-card kn-paper' }, el('p', { text: `\u201c${says}\u201d` })),
-      el('div', { class: 'kn-ct-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...answers.map((a, i) => {
+      el('div', { class: `kn-ct-answers${answers.length > 3 ? ' is-many' : ''}`, attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...answers.map((a, i) => {
         const { does, remembers } = priceOf(game, a), b = button(a.say, () => answer(v, i), { note: [...does, ...(remembers ? [remembers] : [])].join('. ') || 'Costs nothing' });
         b.block(cantSay(game, a, v.who));
         return b.node;
@@ -61,14 +61,17 @@ export function open(desk: Desk<Game>): OpenScreen {
     desk.set(done.game);
     // Nobody hears how it went until it can't be taken back.
     if (!desk.saveNow()) { desk.set(before); ask(); return; }
-    const { does, remembers } = priceOf(before, a);
+    // What might have happened is no use once it has.
+    const { does, remembers } = a.back || a.deal?.what === 'tempt' ? { does: [], remembers: null } : priceOf(before, a);
     show(v, [
       el('article', { class: 'kn-card kn-paper kn-ct-after' }, el('p', { class: 'kn-soft', text: `You said: \u201c${a.say}\u201d` }), el('p', { text: done.then })),
       ...(does.length || remembers ? [el('p', { class: 'kn-soft', text: `${[...does, ...(remembers ? [remembers] : [])].join('. ')}.` })] : []),
-    ], [], [onward()]);
+    ], [], [onward(!!a.back && waits(done.game, v))]);
   }
   ask();
   return { node: holder };
 }
+/** Whether they are still there. */
+const waits = (game: Game, v: Visit): boolean => waitingAtCourt(game).some((o) => o.matter === v.matter && o.who === v.who && o.since === v.since);
 /** To carry on a sentence, unless it starts with somebody's name. */
 const lower = (text: string): string => text.replace(/^(The|Everybody) /, (w) => w.toLowerCase());
