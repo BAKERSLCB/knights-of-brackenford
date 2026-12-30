@@ -14,7 +14,7 @@ import type { Vec } from '../../art/knights/brush';
 import { facing, HELMET_HEIGHT, motionTime, riderAt, type RiderAt, type Script } from './script';
 
 export const VIEWS = ['side', 'iso'] as const;
-/** Leon picked isometric for the game (23 December 2026). Side-on stays in the lab to compare against. */
+/** Leon picked isometric for the game (23 December 2026). The house cuts to the stands for a pass. */
 export const DEFAULT_VIEW = 'iso';
 export type ViewId = (typeof VIEWS)[number];
 
@@ -36,6 +36,8 @@ export interface Shot { x: number; y: number; tall: number }
 /** The world canvas: its size, and where the world's (0, 0) falls on it. */
 export interface Plate { ctx: CanvasRenderingContext2D; w: number; h: number; ox: number; oy: number; shot: Shot; hits: Contacts; alpha: number }
 export interface Moment {
+  /** The animation clock. Null while waiting for a call. */
+  motion: number | null;
   riders: Readonly<Record<Side, RiderAt>>;
   /** Time since the audible response. Negative keeps everyone seated. */
   cheer?: number;
@@ -51,9 +53,6 @@ export interface JoustView {
   dress(cast: Cast): void;
   /** Paint and keep one picture, so it is ready when the film needs it. */
   rider(side: Side, state: State, frame: number, worn: Worn): HTMLCanvasElement;
-  riderless(side: Side, state: State, frame: number, step?: number): HTMLCanvasElement;
-  faller(side: Side, frame: number): HTMLCanvasElement;
-  helmet(side: Side, turn: number): HTMLCanvasElement | null;
   /** Anything the yard needs painted for a fall on this side, a piece at a time. */
   aftermath?(fallen: Side): (() => void)[];
   shoot(s: Script, t: number): Shot;

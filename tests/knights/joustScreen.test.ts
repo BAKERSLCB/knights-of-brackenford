@@ -8,6 +8,9 @@ import { lesson, showing } from '../../src/knights/joust/tells';
 import { joustEffects, makeRecruit, moveEffects } from '../../src/knights/people';
 import { currentJoust, enter, makeCall, rivalHouses, type Competition, type Offer } from '../../src/knights/tourney';
 import { open as openContest } from '../../src/knights/ui/screens/contest';
+import { IsoView } from '../../src/knights/joust/isoView';
+import { SideView } from '../../src/knights/joust/sideView';
+import { soundtrackFor } from '../../src/knights/sound/joust';
 import { riderAt } from '../../src/knights/joust/script';
 import { filmTools } from '../../src/labs/knights/joust/film';
 import { matchFor } from '../../src/labs/knights/joust/state';
@@ -51,6 +54,37 @@ const run = (ms: number): void => { for (const end = now + ms; now < end;) { now
 const said = (s: JoustScreen): string => node(s).querySelector('.jl-caller')!.textContent;
 /** What a screen reader is told. */
 const heard = (s: JoustScreen): string => node(s).querySelectorAll('.jl-spoken').find((n) => n.getAttribute('aria-live'))!.textContent;
+
+describe('the house camera', () => {
+  it('shows the tell from the village, then rides and replays from the stands without a second call', () => {
+    const iso = vi.spyOn(IsoView.prototype, 'paint'), side = vi.spyOn(SideView.prototype, 'paint');
+    const onCall = vi.fn((left: Call, m: JoustMatch) => ridePass(m, { left }));
+    const s = show({ onCall });
+    run(200);
+    expect(iso).toHaveBeenCalled();
+    expect(side).not.toHaveBeenCalled();
+    call(s, 'spur'); run(7000);
+    const result = s.joust();
+    expect(result.passes[0]!.fallen).toBe('right');
+    expect(side.mock.calls.some(([, moment]) => moment.riders.right.fall?.landed)).toBe(true);
+    side.mockClear();
+    press(s, 'Replay'); run(3400);
+    expect(side).toHaveBeenCalled();
+    expect(onCall).toHaveBeenCalledOnce();
+    expect(s.joust()).toBe(result);
+  });
+
+  it.each([false, true])('plays only the sounds of gear that can come loose (fixed=%s)', fixed => {
+    const right: Figure = fixed ? { ...named.right, look: { ...named.right.look, keepsHat: true } } : named.right;
+    const play = vi.fn<JoustAudio['play']>();
+    const s = show({ figures: { ...named, right }, audio: { play, ready() {}, tick() {}, leave() {} } });
+    call(s, 'spur');
+    const cues = soundtrackFor(...play.mock.calls[0]!).cues;
+    expect(cues.filter(c => c.sound === 'helmet')).toHaveLength(fixed ? 0 : 2);
+    expect(cues.filter(c => c.sound === 'quack')).toHaveLength(fixed ? 0 : 2);
+    expect(cues.filter(c => c.sound === 'thud')).toHaveLength(1);
+  });
+});
 
 describe('what traits show', () => {
   const setup = (left: string[], right: string[] = []) => (seed: number): JoustMatch =>

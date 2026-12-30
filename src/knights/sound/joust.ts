@@ -4,11 +4,12 @@
 // the hit and a replay sounds the same. Plain data: no audio, no DOM.
 import { SIDES, type Outcome, type PassResult, type Side } from '../../match/joust';
 import { makeRng } from '../../utils/rng';
-import { CROWD_DELAY, filmTime, hoofPlants } from '../joust/script';
+import { CROWD_DELAY, filmTime, hoofPlants, type Script } from '../joust/script';
 import type { KnightSound } from './presets';
 
 /** What the sound needs to know about a pass on film. The joust view's `Script` is one. Times are film milliseconds. */
 export interface JoustFilm {
+  helmet?: Script['helmet'];
   pass: Pick<PassResult, 'outcome' | 'calls' | 'fallen'>;
   /** When the lances meet, and how long the picture holds there. */
   contact: number;
@@ -75,7 +76,15 @@ export function soundtrackFor(film: JoustFilm, seed: number): Soundtrack {
   if (pass.fallen) {
     // Nobody breathes until the body lands. Then everyone does, over the sound of armour.
     const lands = seen(film, contact + LANDS), last = clatter(lands, pass.fallen === 'left' ? -0.35 : 0.35);
-    HELMET_LANDS.forEach((t, i) => add(seen(film, contact + t), 'helmet', [1, 0.65, 0.4][i]!, 1 + i * 0.06, pass.fallen === 'left' ? -0.45 : 0.45));
+    const pan = pass.fallen === 'left' ? -0.45 : 0.45;
+    if (film.helmet !== 'fixed') {
+      const strikes = film.helmet === 'duck' ? HELMET_LANDS.slice(0, 2) : HELMET_LANDS;
+      strikes.forEach((t, i) => add(seen(film, contact + t), 'helmet', [1, 0.65, 0.4][i]!, 1 + i * 0.06, pan));
+      if (film.helmet === 'duck') {
+        add(seen(film, contact + 1310), 'quack', .9, 1, pan);
+        add(seen(film, contact + 1630), 'quack', .75, .86, pan);
+      }
+    }
     add(lands + 120, 'cheer', 1, wobble(0.04));
     crowd.push({ at: lands + CROWD_DELAY.landing, level: roar, over: 200 }, { at: lands + 1100, level: 0.12, over: 500 }, { at: last + 250, level: 0.6, over: 500 });
   } else {

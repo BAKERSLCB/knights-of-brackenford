@@ -6,7 +6,9 @@ import { makeRng } from '../../utils/rng';
 import { supporter } from '../../art/knights/iso';
 import { PixelBuffer } from '../../art/pixel';
 import { loadImage, toCanvas } from './canvas';
-import type { SideLook } from './fields/types';
+import { dressed, type Pattern } from '../../art/knights/arms';
+import { lists } from './lists';
+import type { Dressing, SideLook } from './fields/types';
 
 /** World pixels each side of the middle that have scenery, and the barrier's reach. */
 export const YARD = 620;
@@ -134,15 +136,31 @@ export class Backdrop {
   private ground: HTMLCanvasElement | null = null;
   private look: SideLook | null = null;
 
-  constructor() {
+  private scenery: ReturnType<typeof lists> | null = null;
+  private colours = '';
+
+  private loadFar(): void {
     for (const t of FAR) void loadImage(assetUrl('scenery', t)).then((img) => {
       // The prototype saved its scenery at double size; back to one pixel per pixel.
       if (img) this.far.set(t, sheet(img.width / 2, img.height / 2, (ctx) => ctx.drawImage(img, 0, 0, img.width / 2, img.height / 2)));
     });
   }
 
-  dress(left: HouseId, right: HouseId, look: SideLook): void {
-    if (look !== this.look) { this.ground = sheet(YARD * 2, 260, (ctx) => paintGround(ctx, 40, look)); this.look = look; }
+  dress(left: HouseId, right: HouseId, look: SideLook, emblems?: Dressing['emblems'], patterns?: { left: Pattern | undefined; right: Pattern | undefined }): void {
+    const colours = [left, right, emblems?.left, emblems?.right, patterns?.left, patterns?.right].join('/');
+    if (this.look === look && this.colours === colours) return;
+    if (emblems) {
+      const houses = { left: dressed(left, patterns?.left), right: dressed(right, patterns?.right) };
+      const ground = sheet(YARD * 2, 260, (ctx) => paintGround(ctx, 40, look));
+      this.scenery = lists({ houses, emblems }, look, ground, sheet, BARRIER);
+      this.look = look; this.colours = colours;
+      return;
+    }
+    // Melee and siege still have the original stands, without a tilt or two competing riders.
+    if (!this.ground) this.loadFar();
+    this.colours = colours;
+    if (this.scenery || !this.ground || look !== this.look) { this.ground = sheet(YARD * 2, 260, (ctx) => paintGround(ctx, 40, look)); this.look = look; }
+    this.scenery = null;
     const houses = { left, right }, stand = (beat: 0 | 1): HTMLCanvasElement => sheet(YARD * 2, STANDS_TALL + PORCH, (ctx) => {
       if (look.crowd === 'stands') paintStands(ctx, houses, beat); else paintFence(ctx, houses, beat, look.crowd);
       for (const { prop, x, up = 0 } of look.props(beat)) ctx.drawImage(toCanvas(prop.buf), YARD + x - prop.x, STANDS_TALL + 4 - up - prop.y);
@@ -152,7 +170,8 @@ export class Backdrop {
   }
 
   /** Everything behind the riders. (ox, foot) is where the world's (0, 0) falls on the canvas. */
-  behind(ctx: Ctx, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1): void {
+  behind(ctx: Ctx, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1, cheer = -1, ms = 0): void {
+    if (this.scenery) return this.scenery.behind(ctx, w, h, ox, foot, camera, beat, cheer, ms);
     const horizon = foot + STANDS_FOOT;
     const [high, mid, low] = this.look?.night ? ['#161c44', '#1e2856', '#2b3a6c'] : ['#7cc4ea', '#a3d8f0', '#c9eaf5'];
     ctx.fillStyle = high; ctx.fillRect(0, 0, w, h);
@@ -168,6 +187,7 @@ export class Backdrop {
   }
 
   tilt(ctx: Ctx, ox: number, foot: number): void {
+    if (this.scenery) return this.scenery.tilt(ctx, ox, foot + LANE.barrier);
     if (this.barrier) ctx.drawImage(this.barrier, ox - BARRIER, foot + LANE.barrier - FENCE_TALL);
   }
 

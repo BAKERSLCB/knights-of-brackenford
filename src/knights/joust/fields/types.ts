@@ -21,7 +21,7 @@ export interface Landing {
   wet: boolean;
 }
 
-/** The same place seen side-on: a plainer picture, since the game itself is ridden in isometric. */
+/** The same place seen from the stands during a pass. */
 export interface SideLook {
   /** Two bands of ground, and the flecks in it. */
   turf: readonly [number, number];
