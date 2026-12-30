@@ -77,7 +77,7 @@ export const DELVE_CSS = `
 @media (max-width: 700px) {
   .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
   .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 
-  .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; }
+  .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; } .jl.pf.dv .dv-dock .pf-buttons button.is-thing { flex: 0 1 auto; padding: 0 8px 0 4px; gap: 2px; }
   .dv .dv-q { font-size: 21px; } .dv .dv-q small { display: inline; margin-left: 8px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
 }
 @media (orientation: portrait) {

@@ -54,7 +54,7 @@ function bony(b: Brush, p: FoePose): void {
 }
 function big(b: Brush, p: FoePose): void {
   const s = p.snap, u = p.up * (1 - s), sway = p.amp ? Math.sin(p.gait * Math.PI * 2) * 6 * p.amp : 0;
-  b.at(0, bob(p) - 6 * p.dead, over(p) + 20 * s - 9 * u + sway + (p.hurt ? -8 : 0) + (p.held === 'meat' ? 26 : 0), () => troll(b, p.dead ? 'asleep' : p.hurt ? 'startled' : s > 0.4 ? 'cross' : p.held === 'meat' ? 'happy' : 'calm', u > 0.35 || p.held === 'net' ? 'up' : 'down'));
+  b.at(0, bob(p) - 10 * p.dead, over(p) + 20 * s - 9 * u + sway + (p.hurt ? -8 : 0) + (p.held === 'meat' ? 26 : 0), () => troll(b, p.dead ? 'asleep' : p.hurt ? 'startled' : s > 0.4 ? 'cross' : p.held === 'meat' ? 'happy' : 'calm', u > 0.35 || p.held === 'net' ? 'up' : 'down'));
 }
 function small(b: Brush, p: FoePose): void {
   const s = p.snap, u = p.up * (1 - s), k = 1.16;

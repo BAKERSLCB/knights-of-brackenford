@@ -51,6 +51,8 @@ export interface DelveFilm {
   pops: readonly DelvePop[]; lines: readonly DelveLine[]; cues: readonly DelveCue[]; loose: readonly Loose[]; stains: readonly Stain[];
   thrown: Thrown | null; torch: { at: number; x: number; y: number; minds: boolean } | null;
   slow: readonly { at: number; for: number; rate: number }[];
+  /** The longer it goes on the faster everybody goes, so a long fight gets frantic instead of dull. */
+  tempo: readonly { at: number; rate: number }[];
   /** When whatever was in there jumps on to the pile, and when it lands. Never, if they didn't get it. */
   won: { at: number; land: number } | null;
   bearers: readonly Bearers[];
@@ -67,6 +69,8 @@ const WAYS: Readonly<Record<Foe, Ways>> = {
   skeletons: { near: 42, body: 20, up: 40, ends: 'bits' }, troll: { near: 46, body: 38, up: 46, ends: 'topples' }, dragon: { near: 104, body: 38, up: 44, ends: 'leaves' },
   basilisk: { near: 52, body: 36, up: 52, ends: 'stone' }, ghost: { near: 34, body: 22, up: 46, ends: 'fades' }, goose: { near: 30, body: 18, up: 16, charges: true, ends: 'leaves' },
 };
+/** From this round on, by this much a round, and never more than this. */
+const QUICKER = { after: 3, each: 0.1, most: 1.7 } as const;
 const INTRO = 1500, HOME = -46, BACK = [[-134, -14], [-172, -4]] as const, IN = { from: -118, to: 96 } as const, FAR = { from: -120, to: 150 } as const, OFF = 340;
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
 const smooth = (p: number): number => { const t = clamp(p); return t * t * (3 - 2 * t); };
@@ -85,7 +89,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   const f = now.fight;
   if (before.at !== 'doors' || !f) throw new Error('There is nothing in there to film yet');
   const { foe, loot, crowns } = f.door, k = DELVE_TUNING.foes[foe], way = WAYS[foe], says = FOE_INFO[foe], many = k.pack > 1, rng = makeRng((before.seed * 31 + before.floor * 977) >>> 0);
-  const pops: DelvePop[] = [], lines: DelveLine[] = [], cues: DelveCue[] = [], loose: Loose[] = [], stains: Stain[] = [], slow: DelveFilm['slow'][number][] = [], bearers: Bearers[] = [];
+  const pops: DelvePop[] = [], lines: DelveLine[] = [], cues: DelveCue[] = [], loose: Loose[] = [], stains: Stain[] = [], slow: DelveFilm['slow'][number][] = [], bearers: Bearers[] = [], tempo: DelveFilm['tempo'][number][] = [];
   const first = f.rounds.flatMap((r) => r.acts).find((a) => a.is === 'swap' || a.is === 'step'), opener = first && 'from' in first ? first.from : f.front;
   const nameOf = (id: string): string => before.party.find((d) => d.who.id === id)!.who.name;
 
@@ -134,7 +138,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
 
   let t = INTRO;
   for (const r of f.rounds) {
-    let clock = t;
+    let clock = t; if (r.number > QUICKER.after) tempo.push({ at: t, rate: Math.min(QUICKER.most, 1 + (r.number - QUICKER.after) * QUICKER.each) });
     for (const a of r.acts) {
       if (a.is === 'swap' || a.is === 'step') {
         // ── Somebody else ──────────────────────────────────────────────────
@@ -142,15 +146,16 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
         if (a.is === 'swap') { face(front, at, -1); go(front, at, at + 560, slot[0], slot[1]); face(front, at + 570, 1); front.acts.push({ is: 'guard', at }); }
         setDown(next, at); go(next, at + 60, at + 520, a.is === 'step' ? clamp(endOf(front) + 34, IN.from, HOME) : HOME, 3); face(next, at, 1); next.acts.push({ is: 'guard', at });
         cue(at + 40, 'swap', a.to); say(at + 40, a.is === 'swap' ? `${nameOf(a.to)} goes in.` : `${nameOf(a.to)} steps over them.`);
+        next.wind.push([at, next.wind[next.wind.length - 1]![1]]);
         front = next; clock = at + (a.is === 'step' ? 560 : 200);
       } else if (a.is === 'use') {
         // ── Something from the shed ────────────────────────────────────────
         const { thing } = a, on = pack.findIndex((_, i) => live(i)), b = pack[on]!, s = side(on), kx = endOf(front);
-        if (thing === 'torch') { const at = clock + 240, x = kx + 28 * s; front.acts.push({ is: 'clash', at, move: 'bash', attacking: true }); torch = { at, x, y: 12, minds: a.works }; cues.push({ at, noise: 'torch', x, y: 12, up: 24, dir: s, on }); if (a.works) for (const [i, p] of pack.entries()) if (live(i)) go(p, at + 80, at + 420, clamp(endOf(p) + 24, FAR.from, FAR.to)); clock = at + 420; }
+        if (thing === 'torch') { const at = clock + 310, x = kx + 28 * s; front.acts.push({ is: 'clash', at, move: 'bash', attacking: true }); torch = { at, x, y: 12, minds: a.works }; cues.push({ at, noise: 'torch', x, y: 12, up: 24, dir: s, on }); if (a.works) for (const [i, p] of pack.entries()) if (live(i)) go(p, at + 80, at + 420, clamp(endOf(p) + 24, FAR.from, FAR.to)); clock = at + 420; }
         else {
           const what = thing as Thrown['what'], land = clock + 560, by = b.y[b.y.length - 1]![1], mid = kx + 62 * s;
-          face(front, clock, s); front.acts.push({ is: 'clash', at: clock + 260, move: 'bash', attacking: true });
-          thrown = { what, at: clock + 220, land, from: [kx + 14 * s, 2, 46], to: what === 'net' ? [endOf(b), by, 24] : [mid, 8, 4], until: what === 'net' && !a.works ? land + 700 : Infinity };
+          face(front, clock, s); front.acts.push({ is: 'clash', at: clock + 310, move: 'bash', attacking: true });
+          thrown = { what, at: clock + 270, land, from: [kx + 14 * s, 2, 46], to: what === 'net' ? [endOf(b), by, 24] : [mid, 8, 4], until: what === 'net' && !a.works ? land + 700 : Infinity };
           cue(land, what, on, 10);
           if (a.works) pack.forEach((p, i) => {
             if (!live(i)) return;
@@ -208,7 +213,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   if (last && last.until === Infinity) last.until = Math.max(last.land + 700, ...pack.flatMap((b) => b.held.map((h) => h.to)));
 
   // ── Afterwards ─────────────────────────────────────────────────────────────
-  let settled = t, length = t;
+  let settled = t, length = t; if (f.end) tempo.push({ at: t, rate: 1 });
   if (f.end === 'beaten') {
     settled = t + 420; const up = men.filter((m) => m.by === null && m.health[m.health.length - 1]![1] > 0);
     up.forEach((m, i) => { if (!m.carrying) m.acts.push({ is: 'cheer', at: settled + i * 120 }); });
@@ -258,7 +263,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   }
 
   const order = <T extends { at: number }>(all: T[]): T[] => all.sort((a, b) => a.at - b.at);
-  return { foe, loot, seed: before.seed, men, pack, full: k.health, pops: order(pops), lines: order(lines), cues: order(cues), loose, stains, thrown, torch, slow: order(slow), won, bearers, asks: f.asked === 'now' && !f.end ? t : null, settled, length };
+  return { foe, loot, seed: before.seed, men, pack, full: k.health, pops: order(pops), lines: order(lines), cues: order(cues), loose, stains, thrown, torch, slow: order(slow), tempo, won, bearers, asks: f.asked === 'now' && !f.end ? t : null, settled, length };
 }
 
 // ── Any moment of it ─────────────────────────────────────────────────────────
@@ -326,5 +331,5 @@ export function lootAt(f: DelveFilm, t: number, calm = false): { x: number; y: n
   if (off) { const at = along(off.x, t); return at > x - 20 ? { x: at + 20, y, up: 14, there: t < off.gone } : { x, y, up: 0, there: true }; }
   return { x, y, up: 0, there: true };
 }
-/** How fast the film should run at `t`. Slower where it hurts. */
-export const delvePace = (f: DelveFilm, t: number): number => f.slow.reduce((r, s) => (t >= s.at && t < s.at + s.for ? Math.min(r, s.rate) : r), 1);
+/** How fast the film should run at `t`: slower where it hurts, and faster the longer it has been going on. */
+export const delvePace = (f: DelveFilm, t: number): number => { const rate = f.slow.reduce((r, s) => (t >= s.at && t < s.at + s.for ? Math.min(r, s.rate) : r), 1); return rate < 1 ? rate : f.tempo.reduce((r, s) => (t >= s.at ? s.rate : r), 1); };

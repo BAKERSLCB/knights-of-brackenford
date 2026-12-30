@@ -90,12 +90,12 @@ export const LOOT_INFO: Readonly<Record<Loot, { name: string; about: string }>> 
   chest: { name: 'A chest', about: 'Better guarded.' },
   supper: { name: 'Supper', about: 'Still hot. Puts everybody right.' },
 };
-export const THING_INFO: Readonly<Record<Thing, { name: string; about: string; use: string; fails: string }>> = {
-  net: { name: 'Net', about: 'Holds most things. Not bones.', use: 'Throw the net', fails: 'It went straight through the net.' },
-  meat: { name: 'Raw meat', about: 'Some things would rather.', use: 'Throw the meat', fails: 'It isn’t hungry.' },
-  torch: { name: 'Spare torch', about: 'Some things mind.', use: 'Light the torch', fails: 'It doesn’t mind fire at all.' },
-  bread: { name: 'Stale bread', about: 'You never know.', use: 'Throw the bread', fails: 'It looked at the bread. It looked at them.' },
-  bandages: { name: 'Bandages', about: 'One lot. For the stairs.', use: 'Bandage', fails: '' },
+export const THING_INFO: Readonly<Record<Thing, { name: string; /** On a button, beside its picture. */ short: string; about: string; use: string; fails: string }>> = {
+  net: { name: 'Net', short: 'Net', about: 'Holds most things. Not bones.', use: 'Throw the net', fails: 'It went straight through the net.' },
+  meat: { name: 'Raw meat', short: 'Meat', about: 'Some things would rather.', use: 'Throw the meat', fails: 'It isn’t hungry.' },
+  torch: { name: 'Spare torch', short: 'Torch', about: 'Some things mind.', use: 'Light the torch', fails: 'It doesn’t mind fire at all.' },
+  bread: { name: 'Stale bread', short: 'Bread', about: 'You never know.', use: 'Throw the bread', fails: 'It looked at the bread. It looked at them.' },
+  bandages: { name: 'Bandages', short: 'Bandage', about: 'One lot. For the stairs.', use: 'Bandage', fails: '' },
 };
 
 /** What a choice did, in a few words. Null when it was only luck. */

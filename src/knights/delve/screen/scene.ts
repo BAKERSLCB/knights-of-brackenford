@@ -179,7 +179,13 @@ export class DelveScene {
     const men: ManNow[] = f ? f.men.map((m) => manAt(f, m.id, this.t, this.still, this.waited)) : this.waiting(p!), foes = f ? f.pack.map((_, i) => this.foe(i)) : [];
     // Whoever is walking takes the rest of them, and the pile, off to the left.
     const away = this.off ? (this.still ? 999 : Math.max(0, this.wall - this.off.at) ** 1.25 * 0.047) : 0;
-    if (away) men.forEach((m, i) => { const load = m.by ? men.find((o) => o.id === m.by) : null; if (m.down && !m.by) { m.x -= away; m.lift = 50; } else if (!load) { m.x -= away; m.dir = -1; m.as = { is: 'run', frame: ((Math.floor((-m.x + i * 20) / 6.5) % 8) + 8) % 8 }; } else { m.x -= away; m.dir = -1; } });
+    const borne: ManNow[] = [];
+    if (away) {
+      // Somebody with their hands free picks up whoever is on the floor. When nobody has, the skeletons do it.
+      const free = men.filter((m) => !m.down && !m.carrying);
+      for (const m of men) if (m.down && !m.by) { const c = free.shift(); if (c) { m.by = c.id; c.carrying = m.id; m.x = c.x; m.y = c.y; m.dir = 1; m.lift = 50; } else { m.lift = 40; borne.push(m); } }
+      men.forEach((m, i) => { m.x -= away; if (!m.down) { m.dir = -1; m.as = { is: 'run', frame: ((Math.floor((-m.x + i * 20) / 6.5) % 8) + 8) % 8 }; } });
+    }
     if (f && !this.still) {
       const xs = [...men.filter((m) => !m.by && m.x > -125).map((m) => m.x), ...foes.filter((b) => b.there && !b.down && b.x < 190).map((b) => b.x)], room = Math.max(0, HALL.half - 12 - this.w / this.view.zoom / 2), over = this.t > f.settled && f.won, want = over ? -room : xs.length ? Math.max(-room, Math.min(room, (Math.min(...xs) + Math.max(...xs)) / 2)) : 0;
       this.look += (want - this.look) * 0.05;
@@ -221,6 +227,7 @@ export class DelveScene {
       }
       for (const b of f.bearers) this.lift(all, ctx, b, men.find((m) => m.id === b.id)!, ox, oy);
     }
+    for (const m of borne) [-22, 22].forEach((dx, i) => all.push({ y: m.y + (i ? 4 : -12), draw: () => this.carrier(ctx, ox + m.x + dx, oy + m.y + (i ? 5 : -3), -1, true, i ? 1 : 0) }));
     // Whoever is in front has the light with them, and the question puts out most of the rest.
     const asking = f?.asks != null && this.t >= f.asks ? Math.min(1, this.still ? 1 : this.waited / 350) : 0;
     if (f) { for (const l of lights) l.of *= 1 - 0.45 * asking; for (const m of men) if (!m.by && (m.x > -122 || m.down)) lights.push({ x: m.x, y: m.y - (m.down ? 10 : 34), r: 74 * flick(3), of: m.down ? 0.6 : 0.9 }); for (const b of foes) if (b.there) lights.push({ x: b.x, y: -34, r: 80, of: (b.down ? 0.4 : 0.6) * (1 - 0.3 * asking) }); }
@@ -243,11 +250,14 @@ export class DelveScene {
 
   /** Words go on at full resolution, so they stay sharp. */
   private words(out: Ctx, f: DelveFilm | null, men: readonly ManNow[], foes: readonly FoeNow[], wantX: number, wantY: number): void {
-    if (!f) return;
+    if (!f || this.off) return;
     const { zoom } = this.view, s = this.canvas.width / this.w, spot = (x: number, y: number): [number, number] => [(x + wantX) * zoom * s, (y + wantY) * zoom * s];
-    const word = (text: string, x: number, y: number, size: number, color: string): void => {
+    const taken: { x: number; y: number; half: number }[] = [], word = (text: string, x: number, wanted: number, size: number, color: string): void => {
       out.font = `400 ${Math.round(size * s)}px "Jersey 10", "Inter", sans-serif`; out.textAlign = 'center'; out.lineJoin = 'round';
-      const half = out.measureText(text)?.width / 2 || 0, px = Math.max(half + 6 * s, Math.min(this.canvas.width - half - 6 * s, x));
+      const half = out.measureText(text)?.width / 2 || 0, px = Math.max(half + 6 * s, Math.min(this.canvas.width - half - 6 * s, x)); let y = wanted;
+      // Over the top of anything already there.
+      for (const o of taken) if (Math.abs(o.y - y) < 24 * s && Math.abs(o.x - px) < o.half + half) y = o.y - 24 * s;
+      taken.push({ x: px, y, half });
       out.lineWidth = 5 * s; out.strokeStyle = '#120c1e'; out.strokeText(text, px, y); out.fillStyle = color; out.fillText(text, px, y);
     };
     const over = new Map<string, number>();
@@ -256,7 +266,7 @@ export class DelveScene {
       const since = this.t - p.at, id = String(p.on), row = over.get(id) ?? 0;
       if (since < 0 || since > 1150 || row > 1) continue;
       over.set(id, row + 1);
-      const m = typeof p.on === 'string' ? men.find((o) => o.id === p.on) : null, b = typeof p.on === 'number' ? foes[p.on] : null, at = p.on === 'pile' ? { x: HALL.pile[0], y: HALL.pile[1] } : (m ?? b)!, up = p.on === 'pile' ? 44 : m ? (m.down ? 46 : 86) : FOE_SHAPE[FOE_ART[f.foe]].tall + 8, [x, y] = spot(at.x, at.y - up - (this.still ? 0 : Math.min(since, 500) / 60));
+      const m = typeof p.on === 'string' ? men.find((o) => o.id === p.on) : null, b = typeof p.on === 'number' ? foes[p.on] : null, at = p.on === 'pile' ? { x: HALL.pile[0] + 34, y: HALL.pile[1] } : (m ?? b)!, up = p.on === 'pile' ? 16 : m ? (m.down ? 46 : 86) : FOE_SHAPE[FOE_ART[f.foe]].tall + 8, [x, y] = spot(at.x, at.y - up - (this.still ? 0 : Math.min(since, 500) / 60));
       out.globalAlpha = Math.min(1, (1150 - since) / 250); word(p.text, x, Math.max(y - row * 24 * s, (this.top + 54) * s), p.on === 'pile' ? 34 : 26, p.on === 'pile' ? GOLDEN : TONE[p.tone]);
     }
     out.globalAlpha = 1;
