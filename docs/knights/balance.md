@@ -916,22 +916,22 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 
 ### After a right call was worth more
 
-30 December 2026. [Out-calling a rival](competitions.md#what-a-right-call-is-worth) is worth more, and nothing on the tour was changed to make up for it. The same 44 sensible houses, ten
+30 December 2026. [Out-calling a rival](competitions.md#what-a-right-call-is-worth) is worth more, and nothing on the tour was changed to make up for it. The same 48 sensible houses, ten
 seasons each, on the same code without and with it. The bots answer three tells in four.
 
 | | Without | With | Target |
 |---|---|---|---|
-| Titles in season ten | 23% | 43% | 25% to 35% |
-| Titles, seasons eight to ten | 25% | 39% | |
-| Titles in ten seasons | 1.4 | 2.1 | |
-| First places, seasons eight to ten | 18% | 20% | 15% to 20% |
+| Titles in season ten | 25% | 46% | 25% to 35% |
+| Titles, seasons eight to ten | 26% | 40% | |
+| Titles in ten seasons | 1.4 | 2.2 | |
+| First places, seasons eight to ten | 18% | 21% | 15% to 20% |
 | Jousts won | 50% | 55% | |
 | Joust days won, ten seasons | 15% | 19% | |
-| Joust days won, seasons eight to ten | 17% | 23% | |
+| Joust days won, seasons eight to ten | 18% | 24% | |
 | Weeks owing wages | 0.1% | 0.2% | up to 2% |
 
-- **Titles in season ten are now over the target.** 44 houses swing by about 7 points on their own, so the size of it is rough, but not the direction.
-- **The first season hardly moves:** joust days won go from 28% to 31%.
+- **Titles in season ten are now over the target,** and first places a little over. 48 houses swing by about 7 points on their own, so the size of it is rough, but not the direction.
+- **The first season hardly moves:** joust days won go from 27% to 30%.
 - **Only a house that makes its own calls gains.** Knights left to themselves still win half against an equal. A house that leaves every call to them wasn't run again.
 - **Not put right here.** The levers are `lift` and the `level` of the Champions' Joust, in `src/knights/tourney/tuning.ts`. It needs a decision first: good players winning more was the point.
 
