@@ -85,11 +85,13 @@ export function totals({ events }: Pick<StageResult, 'events'>): Record<string, 
   for (const e of events) for (const [house, n] of Object.entries(e.points)) out[house] = (out[house] ?? 0) + n;
   return out;
 }
-/** Houses in order, best first. More events won settles a tie, and after that it goes to whoever is first in the list. */
-function ranked(houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] {
+/** What each house has so far, in the order given. */
+export function banked(houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] {
   const events = results.flatMap((r) => r.events);
-  return houses.map((house) => ({ house, points: events.reduce((n, e) => n + (e.points[house] ?? 0), 0), won: events.filter((e) => e.house === house).length })).sort((a, b) => b.points - a.points || b.won - a.won);
+  return houses.map((house) => ({ house, points: events.reduce((n, e) => n + (e.points[house] ?? 0), 0), won: events.filter((e) => e.house === house).length }));
 }
+/** Houses in order, best first. More events won settles a tie, and after that it goes to whoever is first in the list. */
+const ranked = (houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] => banked(houses, results).sort((a, b) => b.points - a.points || b.won - a.won);
 /** How a stage went, best house first. */
 export const stageTable = (houses: readonly HouseId[], result: StageResult): { house: HouseId; points: number }[] => ranked(houses, [result]);
 
@@ -98,6 +100,13 @@ export interface TableRow { house: HouseId; place: number; points: number; /** S
 export function tableOf(houses: readonly HouseId[], results: readonly StageResult[]): TableRow[] {
   const best = results.filter((r) => r.done).map((r) => stageTable(houses, r)[0]!.house), last = results[results.length - 1];
   return ranked(houses, results).map(({ house, points }, i) => ({ house, place: i + 1, points, stages: best.filter((h) => h === house).length, last: last ? totals(last)[house] ?? 0 : 0 }));
+}
+
+/** How many places each house has gone up since the last stage, or down if it is less than nothing. Halfway through one, since the one before it. Nobody has moved until there have been two. */
+export function movedSince(houses: readonly HouseId[], results: readonly StageResult[]): Partial<Record<HouseId, number>> {
+  if (results.length < 2) return {};
+  const was = ranked(houses, results.slice(0, -1)).map((r) => r.house);
+  return Object.fromEntries(ranked(houses, results).map(({ house }, i) => [house, was.indexOf(house) - i]));
 }
 
 /** Write down an event. The same one twice changes nothing. */

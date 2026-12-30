@@ -325,6 +325,27 @@ in even jousts.
   adds up the rivals' in `rivalWays`, and `withMoves` hands theirs out.
 - The joust screen has a button for it. A knight you leave to ride alone uses theirs without being told.
 
+## Somebody new
+
+A knight who comes out of a competition with a signature move, or with [a name](house.md#names-they-earn) people have started using, gets a page to
+themselves before the money: their face, the name stamped on with a thump, and one line on what it does. **Draft.**
+
+- **A name is answered there.** Leave the page and it waits on the New names screen as before.
+- **The Postcard button** is there if there was something to draw: somebody on the ground, or the cup.
+- **Reduced motion:** the stamp is already on the page.
+- `honoursSince()` in `src/knights/game/honours.ts` compares the house before and after, so nothing is saved. The page is `src/knights/ui/honour.ts`.
+
+## What they say when they lose
+
+If nobody from the house won, one of them says something on the results page: "Somebody washed the socks." It goes by their traits and
+how it ended, with the competition's own seed, so it is the same every time you look. **Draft.**
+
+- **A reason comes after it, if there was one:** "They set the shield three times. I noticed after the third." `lessonOf()` in
+  `src/knights/tourney/lesson.ts` reads it off the passes when the joust ends, and `Bout.lesson` keeps it. If the other one was only better,
+  there is nothing to add. A bout from an older save has none.
+- **In a joust for two,** the loser isn’t told they came second.
+- The words are in `src/knights/people/excuses.ts`. Tests for this and the page above: `beaten.test.ts`.
+
 ## The tent between rounds
 
 Cracked shields and tired horses carry into a rider's next joust in the same competition. In between there
