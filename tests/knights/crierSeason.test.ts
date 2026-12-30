@@ -66,7 +66,7 @@ describe('the season is yours', () => {
 
   it('comes home to a parade with the cup, however the day went', () => {
     expect(stageNow(won)?.host).toBeNull();
-    expect(home(beaten(lost)).map((r) => r.party.mood)).toEqual(['lost']);
+    const sorry = home(beaten(lost)); expect(sorry.some((r) => r.party.mood === 'lost')).toBe(true); expect(sorry.some((r) => r.party.title)).toBe(false);
     const rides = home(beaten(won));
     expect(rides).toMatchObject([{ key: 'title/3', party: { mood: 'won', title: true, cargo: 'seasoncup' } }]);
     // The whole house, but for whoever is away on a quest.

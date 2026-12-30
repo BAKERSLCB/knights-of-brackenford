@@ -18,6 +18,7 @@ same event.
 | One of your horses died | 100, and it is the only story from that event |
 | A rival house [fell](land.md#houses-that-fall) | 95 |
 | Somebody else won the season | 86: under your own knight winning the Grand Tourney (91), over anything else there |
+| A knight of yours retired, which is only ever in that same week | 84 |
 | Your knight has the gold plume | 82 |
 | Yours was the best house at a stage | 76 |
 | A page became a knight | 75 |
