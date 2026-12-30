@@ -88,7 +88,7 @@ export function filmPairs(f: PairsFight, figures: Readonly<Record<string, Figure
   const rank = men.map((m, i) => men.slice(0, i).filter((k) => k.side === m.side).length);
 
   const tracks: Track[] = men.map((m, i) => {
-    const dir = facing(m.side), alone = sizes[m.side] === 1, x = -dir * (70 + rank[i]! * 46), y = alone ? 0 : rank[i] ? 13 : -8, left = clamp(PAIRS_TUNING.health - (m.who.hurt ?? 0), 1, m.full);
+    const dir = facing(m.side), alone = sizes[m.side] === 1, x = -dir * (70 + rank[i]! * 46), y = alone ? 0 : rank[i] ? 13 : -8, left = clamp(m.full - (m.who.hurt ?? 0), 1, m.full);
     return {
       moves: [{ from: 0, to: 1000 + rank[i]! * 120, ax: -dir * (250 + rank[i]! * 40), ay: y, bx: x, by: y, pushed: false }], faces: [{ at: 0, dir }], acts: [],
       health: [{ at: 0, left }], wind: [{ at: 0, left: PAIRS_TUNING.wind.full }], empty: [], bare: Infinity,
@@ -201,6 +201,13 @@ export function filmPairs(f: PairsFight, figures: Readonly<Record<string, Figure
     // ── Somebody has a friend on the floor ──────────────────────────────────
     for (const side of ['left', 'right'] as const) {
       const body = lost(side), [who] = ups(side);
+      // Nobody to look at but whoever is winning. They step back, drop what they're holding, and go down on one knee.
+      if (body === undefined && who !== undefined && x.did[side] === 'yield') {
+        const from = Math.max(begin, free[who]!), foe = ups(side === 'left' ? 'right' : 'left')[0]!, q = at(who, from), s = (Math.sign(at(foe, from).x - q.x) || 1) as Dir, k = tracks[who]!, drop = from + 560, back = clamp(q.x - s * 26, -EDGE, EDGE);
+        go(who, from, from + 460, back, q.y, true); face(who, from, s); k.empty.push({ from: drop, to: Infinity });
+        loose.push({ what: 'weapon', id: men[who]!.who.id, at: drop, until: Infinity, x: back + s * 12, y: q.y + 7, up: 26, vx: s * 9, high: 5, spin: s * 180, rest: 0, dir: s }); cue(drop + 430, 'drop', who, 2);
+        act(who, { is: 'yield', from: drop, to: Infinity }); free[who] = drop + 1100; ready = Math.max(ready, drop + 1100);
+      }
       if (body === undefined || who === undefined) continue;
       const p = at(body, begin), s = (Math.sign(p.x - at(who, begin).x) || 1) as Dir;
       if (x.did[side] === 'leave' && !lonely.has(body)) {
@@ -249,7 +256,7 @@ export function filmPairs(f: PairsFight, figures: Readonly<Record<string, Figure
       say(end - 250, told.long, told.good ? 'good' : 'bad');
       ready = Math.max(ready, end + 60);
     }
-    if (x.did.left === 'yield' || x.did.right === 'yield') { const side: Side = f.verdict.winner === 'left' ? 'right' : 'left'; say(begin + 700, `${men[ups(side)[0]!]!.who.name} throws it in.`, side === 'left' ? 'bad' : 'good'); t = ready + 100; continue; }
+    if (x.did.left === 'yield' || x.did.right === 'yield') { const side: Side = f.verdict.winner === 'left' ? 'right' : 'left'; say(begin + 700, `${men[ups(side)[0]!]!.who.name} ${men.length > 2 ? 'throws it in' : 'yields'}.`, side === 'left' ? 'bad' : 'good'); t = ready + 100; continue; }
 
     // ── Everybody finds their place ─────────────────────────────────────────
     const spots = places(x.did, x.blows, Math.max(begin, ...men.map((_, i) => (up[i] ? free[i]! : 0)))), busy = new Set(x.fetches.flatMap((g) => [I(g.by), I(g.on)]));

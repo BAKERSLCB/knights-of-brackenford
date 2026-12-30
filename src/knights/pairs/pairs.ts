@@ -5,9 +5,10 @@
 // them: a different weapon changes what the dice mean, never which dice come next.
 import { other, SIDES } from '../../match/joust';
 import { branch } from '../people/roll';
-import { PAIRS_TUNING as T } from './tuning';
+import { isSolo, soloExchange } from './solo';
+import { PAIRS_TUNING as T, SOLO_TUNING } from './tuning';
 import {
-  IF_DOWN, PAIR, PAIR_ARMOURS, PAIR_WEAPONS, WAYS_TO_FIGHT,
+  IF_DOWN, PAIR, PAIR_ARMOURS, PAIR_WEAPONS, STANCES, WAYS_TO_FIGHT,
   type Because, type Doing, type Exchange, type Fetch, type PairBlow, type PairFighter, type PairMan, type PairsFight, type PairsSetup, type PairsSide, type PairsVerdict, type Reason, type Side,
 } from './types';
 
@@ -25,12 +26,13 @@ export const stillHurt = ({ full, health }: Pick<PairMan, 'full' | 'health'>, he
 
 export function startPairs({ seed, left, right }: PairsSetup): PairsFight {
   if (!Number.isInteger(seed)) throw new Error('A pairs fight needs a whole-number seed');
+  const solo = isSolo({ orders: { left: left.orders, right: right.orders }, men: [...left.team, ...right.team] }), full = solo ? SOLO_TUNING.health : T.health;
   const line = ({ team, orders }: PairsSide, side: Side): PairMan[] => {
     if (team.length < 1 || team.length > PAIR) throw new Error(`A side is one or ${PAIR} knights`);
-    if (!WAYS_TO_FIGHT.includes(orders.way) || !IF_DOWN.includes(orders.down)) throw new Error('Not something you can tell a pair to do');
+    if (!WAYS_TO_FIGHT.includes(orders.way) || !IF_DOWN.includes(orders.down) || (orders.stance && !STANCES.includes(orders.stance))) throw new Error('Not something you can tell a pair to do');
     return team.map((who) => {
       if (!PAIR_WEAPONS.includes(who.weapon.kind) || !PAIR_ARMOURS.includes(who.armour.kind)) throw new Error(`${who.name} can’t fight on foot with that`);
-      return { who, side, health: clamp(T.health - (who.hurt ?? 0), 1, T.health), full: T.health, wind: T.wind.full, falls: 0, kicked: 0, fetchedBy: null, floored: 0 };
+      return { who, side, health: clamp(full - (who.hurt ?? 0), 1, full), full, wind: T.wind.full, falls: 0, kicked: 0, fetchedBy: null, floored: 0 };
     });
   };
   const men = [...line(left, 'left'), ...line(right, 'right')];
@@ -86,6 +88,7 @@ interface Dice { first: number; hit: number; hurt: number; hew: number }
 /** Fight one exchange. Throws if it is already decided. */
 export function fightExchange(f: PairsFight): PairsFight {
   if (f.verdict) throw new Error('This fight is over');
+  if (isSolo(f)) return soloExchange(f);
   const number = f.exchanges.length + 1, rng = branch(f.seed, `exchange ${number}`);
   const sides = { left: { obey: rng.next(), fetch: rng.next(), boot: rng.next() }, right: { obey: rng.next(), fetch: rng.next(), boot: rng.next() } }, coin = rng.next();
   const dice = f.men.map((): Dice => ({ first: rng.next(), hit: rng.next(), hurt: rng.next(), hew: rng.next() }));

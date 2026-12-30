@@ -45,6 +45,9 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 |---|---|
 | `lastSeason` | They have said this is their [last season](house.md#getting-older). They come on its first morning if they are at home, and go when it ends whatever you say |
 | `contract` | Their [contract](contracts.md) ends this season. Each comes once while the talks are open. Sign them there for one season or two, or see their page for the rest |
+| `bid` | A house has [offered to buy them](deals.md#bids-at-court). They bring the offer themselves |
+| `askedAbout` | Perkin is back with what a house said about [one of its riders](deals.md#asking-about-one-of-theirs) |
+| `whisper` | Your captain, or somebody who looks up to a knight, has seen a rival house [talking to them](deals.md#poaching) |
 | `follow` | Whoever they [looked up to](captain.md) has left, they aren't Loyal, and they would like to go too |
 | `leftAtHome` | You left them out of a main event |
 | `backPay` | A week of wages went unpaid. One knight speaks for everybody |
@@ -60,6 +63,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `oldHorse` | A horse that knows them is in its last season |
 | `turnip`, `snoring`, `bellRope` | One of your knights has annoyed the village: pay, make them put it right, or stand by them |
 | `askPage` | A child would like to be a [page](pages.md). Whoever it is waits in `game.pages.asking`, and comes as `page` |
+| `askBack` | Somebody who used to be yours, and left as a friend, would like to [finish where they started](competitions.md#coming-home) |
 | `askCoach` | One of yours in their last season would like to stay as [coach](pages.md#the-coach) |
 | `askCottage` | One of yours in their last season would like a [cottage](land.md#what-they-bring) to stop at |
 | `askHand` | A rival whose house has retired them is in Hobb's barley, and would teach for a roof |
@@ -83,7 +87,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 2. **A `Matter`** in a file in `src/knights/game/matters/`. `gooseBed` in `village.ts` is a short one to copy.
 3. **A line** in `matters/index.ts`.
 
-`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers. It is
+`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers (a bid has four, and so does a whisper). It is
 worked out again every time it is looked at, and never saved.
 
 | On an answer | What the court does with it |
@@ -93,6 +97,8 @@ worked out again every time it is looked at, and never saved.
 | `marks` | Says who will remember it, and writes the facts. `sided(winner, loser)` is one person getting their way over another |
 | `promise` | You give whoever came your word on it. Locked, with the reason, if you can't |
 | `leaves` | That knight goes for good. Shows what it costs with whoever looks up to them |
+| `deal` | Sells, buys or tempts a knight, as in [the deal tent](deals.md). Shows the crowns and everything else it does. Locked, with the reason, if it can't be done |
+| `back` | Whoever came goes off to ask, and stays waiting with something new to say |
 | `also(game)` | Anything else. Say what in `more`, because the court can't tell |
 
 - **`stands(game, visit)`** is for something that can be settled while they wait: if it says no, they go home.

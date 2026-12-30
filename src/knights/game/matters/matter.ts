@@ -5,6 +5,7 @@ import { HORSE_PRICES, PRICES, TEMPER } from '../../court/tuning';
 import { atHome, knightIn, turnOf, type HouseKnight } from '../../house';
 import { involving, type Fact, type FactKind } from '../../memory';
 import type { PromiseId } from '../../promises';
+import type { Handshake } from '../deals';
 import type { Game } from '../systems';
 
 /** Somebody who could come this morning. */
@@ -43,6 +44,8 @@ export interface Upshot {
   promise?: PromiseId;
   /** One of your knights who leaves the house for good, and whom they go after. */
   leaves?: { who: string; after: readonly string[] };
+  /** A knight is sold, bought or tempted. The court takes or pays the crowns, and says who comes, who goes and who minds. */
+  deal?: Handshake;
   /** Anything else it does. Say what in `more`. */
   also?(game: Game): Game;
 }
@@ -51,15 +54,17 @@ export interface Answer extends Upshot {
   say: string;
   /** Anything it does that the court can't work out from the rest, in a few words: "Pip learns a lot". */
   more?: string;
+  /** They don't go home: they come straight back with whatever came of it, and want another answer. */
+  back?: true;
 }
 
 export interface Scene {
   /** A line or two, in their own words. */
   says: string;
-  /** Two or three. Keep one that costs no crowns, so an empty purse still has a choice. */
+  /** Two or three, or four for a bid. Keep one that costs no crowns, so an empty purse still has a choice. */
   answers: readonly Answer[];
   /** What happens if you never answer. `warning` is shown before you put them off, `then` goes in the week's books. */
-  never: Omit<Upshot, 'away' | 'promise'> & { warning: string };
+  never: Omit<Upshot, 'away' | 'promise' | 'deal'> & { warning: string };
 }
 
 export interface Matter {

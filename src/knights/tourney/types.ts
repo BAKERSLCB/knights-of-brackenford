@@ -1,8 +1,10 @@
 // src/knights/tourney/types.ts — the shapes the competitions work in. Plain data only, so a save can hold it.
+import type { Former } from '../rivals/former';
 import type { StyleId } from '../rivals/styles';
 import type { Feeling } from '../bonds/types';
 import type { Build, Cart, Orders as RaceOrders } from '../chariots/types';
 import type { Kit, Piece, Slot } from '../../match/joust';
+import type { FootKit } from '../pairs/types';
 import type { HouseId } from '../../art/knights/palette';
 import type { StatId } from '../../art/knights/roster';
 import type { Order, Way, Ways } from '../people';
@@ -38,10 +40,14 @@ export interface Entrant {
   legs?: Legs;
   /** What they ride with. Only the joust reads it, and only when both riders have some. See src/knights/armoury/. */
   kit?: Kit;
+  /** What they fight with on foot. Only a fight on foot reads it. */
+  foot?: FootKit;
   /** Whoever holds the reins has the whole chariot: what it is made of, and how they get on with the knight behind them. */
   chariot?: { build: Build; bond?: Feeling };
   /** The one rider here they have come for: better against them, and worse against everybody else. See `facing` in stage.ts. */
   after?: string;
+  /** They used to be yours. Only against one of your knights does it change how they ride. See src/knights/rivals/former.ts. */
+  former?: Former;
   /** The one other thing they packed, to swap in between two jousts. */
   spare?: Spare;
 }
@@ -139,6 +145,10 @@ export interface Bout {
   toll?: Readonly<Record<string, Toll>>;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
+  /** On foot: what each of them still has to get over, by rider. */
+  sore?: Readonly<Record<string, number>>;
+  /** On foot: whose armour needs the smith. */
+  dented?: readonly string[];
   /** Whoever fell did it in the first pass. */
   early?: true;
   /** Whose horse went lame as they rode off. They won this one, and with no other horse they can't ride the next. */

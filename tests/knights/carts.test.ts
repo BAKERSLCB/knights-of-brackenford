@@ -176,7 +176,8 @@ describe('the shop', () => {
   it('has carts, parts and what a crew can use, once there are races', () => {
     expect(goodsFor(true).filter((g) => g.slot === 'weapon').map((g) => g.kind)).toEqual(['pole', 'axe', 'net']);
     const shop = page(start()); for (const { slot, kind } of goodsFor(true)) expect(shop).toContain((KIND_TEXT[slot] as Record<string, { name: string }>)[kind]!.name);
-    expect(no(buyThing(start(), 'weapon', 'sword'))).toBe('Nobody sells those yet');
+    // Swords are for fighting on foot, which is on the tour as well.
+    expect(shop).toContain('Sword'); expect(no(buyThing({ ...start(), house: { ...start().house, crowns: 0 } }, 'weapon', 'sword'))).toMatch(/more than you have/);
   });
   it('has none of it until then, and nor has anybody else', () => {
     races(false); let g = start(); expect(page(g)).not.toContain('Carts'); expect(no(buyThing(g, 'cart', 'war'))).toBe('Nobody sells those yet');

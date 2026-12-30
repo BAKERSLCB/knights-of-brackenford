@@ -1,11 +1,12 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
 import { el } from '../../../ui/dom';
-import { armouryOpen, betterArrows, chances, decreeNow, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, scoutText, tipFor, unfit, prizesFor, seatsFor, toMine, wantsGear, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { armouryOpen, betterArrows, chances, decreeNow, dressesFor, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, scoutText, tipFor, unfit, prizesFor, seatsFor, toMine, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
 import { CAMP_WORDS } from '../../camp';
 import { BRINGS_WORDS } from '../../families';
 import { turnOf, type HouseKnight } from '../../house';
 import { DECREES } from '../../liege';
+import { FORMER_WORDS } from '../../rivals';
 import { isStranger, numbersOf, shareOf, textOf, type Offer } from '../../tourney';
 import { crowns, face } from '../faces';
 import { openCrew } from '../crew';
@@ -33,10 +34,10 @@ const lowerFirst = (s: string): string => s[0]!.toLowerCase() + s.slice(1);
 const HEAVY = ['spent', 'tired'] as const;
 
 /** Somebody else who will be there. Their face shows their mood, so it is said as well for anybody who can't see it at this size. */
-function other(r: Rider, watched = false): HTMLElement {
+function other(r: Rider, watched = false, /** It is a joust at a stage, where somebody can ask for you. */ leads = false): HTMLElement {
   const temper = r.look.face?.temper;
   return el('li', {}, face(r, r.house, 52), el('div', {}, el('b', { text: r.name }),
-    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : []), ...(watched ? [toned('good', CAMP_WORDS.watched)] : [])));
+    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : []), ...(r.former ? [toned('mixed', leads && r.former.first ? FORMER_WORDS.seeks : FORMER_WORDS.tag)] : []), ...(watched ? [toned('good', CAMP_WORDS.watched)] : [])));
 }
 
 /** A house and everybody it is bringing, where they fight as one. */
@@ -50,7 +51,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   if (numbersOf(offer).races) return openCrew(desk, offer);
   const { house } = start, { title, pitch } = textOf(offer), seats = seatsFor(start, offer), [, most] = seats, fee = feeFor(start, offer), decree = decreeNow(start);
   const { shape, sport = 'joust', teams = false } = numbersOf(offer), onHorse = sport === 'joust';
-  const dresses = wantsGear(offer) && armouryOpen(start), root = el('div', { class: 'kh-fill' });
+  const dresses = dressesFor(offer) && armouryOpen(start), root = el('div', { class: 'kh-fill' });
   const seen = (r: Rider): boolean => youWatched(start, offer, r.id), night = start.stages.trip?.evening?.hint, spied = [night?.what === 'watched' && night.event === offer.id ? hintText(start) : null, scoutText(start, offer.id)].filter(Boolean).join(' ') || null;
   let picked = firstPick(start, offer), closed = false, asked: Asked = {};
 
@@ -68,7 +69,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     root.replaceChildren(readyPage({ desk, offer, ids: picked, others: othersAt(start, offer, picked), asked, onAsked: (now) => { asked = now; }, onBack: () => { root.replaceChildren(node); show(); rate(); }, onRide: enter }));
     desk.tell('ready');
   };
-  const ride = button(dresses ? 'Get ready' : onHorse ? 'Ride' : sport === 'melee' || sport === 'castle' ? 'March out' : 'Enter', dresses ? dress : enter, { kind: 'main' }), total = el('p', { class: 'kh-total', attrs: { role: 'status' } }), oaths = el('div', { class: 'kh-warned', attrs: { role: 'status' } }), weary = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), others = el('ul', { class: 'kh-others' });
+  const ride = button(dresses ? 'Get ready' : onHorse ? 'Ride' : sport === 'melee' || sport === 'castle' || sport === 'foot' ? 'March out' : 'Enter', dresses ? dress : enter, { kind: 'main' }), total = el('p', { class: 'kh-total', attrs: { role: 'status' } }), oaths = el('div', { class: 'kh-warned', attrs: { role: 'status' } }), weary = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), others = el('ul', { class: 'kh-others' });
 
   const cards = house.knights.map((k) => {
     const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', wanted = offer.stage ? grudgeNote(start, offer.stage.id, k.id) : null, odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
@@ -86,7 +87,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const why = whyNotEnter(desk.game(), offer!, picked), cost = fee * picked.length;
     ride.block(why);
     // Every knight you send takes somebody else's place.
-    others.replaceChildren(...(teams ? houseList(othersAt(start, offer!, picked), seen) : othersAt(start, offer!, picked).map((r) => other(r, seen(r)))));
+    others.replaceChildren(...(teams ? houseList(othersAt(start, offer!, picked), seen) : othersAt(start, offer!, picked).map((r) => other(r, seen(r), onHorse && !!offer!.stage))));
     const going = cards.filter((c) => picked.includes(c.k.id)).map((c) => c.k);
     weary.replaceChildren(...legsNow(going), ...(onHorse ? horseWarnings(desk.game(), offer!, picked, asked).map(({ tone, text }) => toned(tone, text)) : []), ...legsNext(going));
     oaths.replaceChildren(...unfit(desk.game(), picked).map((k) => toned('bad', BRINGS_WORDS.quinceWarns(k.name))), ...going.flatMap((k) => { const rule = wouldBreak(desk.game(), k.id, { competition: offer!.competition }); return rule ? [toned('bad', `Breaks your word to ${k.name}: ${rule}`)] : []; }),
@@ -114,7 +115,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.claim ? (offer.claim.seat ? 'seat' : 'claims') : offer.stage || offer.cup ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
     body: [el('div', { class: 'kh-split' },
       el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(spied ? [el('p', {}, el('b', { text: `${CAMP_WORDS.watched}. ` }), spied)] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
-      el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
+      el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' || sport === 'foot' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
     left: [el('div', {}, weary, total)], right: [ride.node],
   });
   show();
@@ -124,6 +125,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   else if (isBig(offer) && sport === 'joust') desk.tell('bigDay');
   else if (sport === 'melee') desk.tell('melee');
   else if (sport === 'castle') desk.tell('castle');
+  else if (sport === 'foot') desk.tell('foot');
   else if (shape === 'knockout') desk.tell('knockout');
   else if (shape === 'contest') desk.tell('odd');
 

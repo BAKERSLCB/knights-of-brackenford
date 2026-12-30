@@ -6,6 +6,7 @@ import {
   askFor, canTalk, CONTRACT_WORDS, CONTRACTS, lastSeasonOf, talksFrom, lengthsFor, newContract, releaseFor, signingFee, type Ask, type Contract, type Length,
 } from '../contracts';
 import { askingWage, change, freeNext, hiredKnight, knightIn, note, overallOf, resign, dayOf, endOf, startOf, walkOut, type HouseKnight, type HouseState, type WeekStep } from '../house';
+import { POACH_WORDS } from '../deals';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { makeRecruit } from '../people';
@@ -13,6 +14,7 @@ import type { PromiseId } from '../promises';
 import { diceFor } from '../quests/dice';
 import { retiring } from './ageing';
 import { joinRivals, rivalsOf } from './houses';
+import { knownPoacher, poacherOf, talkOver } from './poaching';
 import { ours, putOnRecord } from './memory';
 import { givePromise, promiseWorth, refusesPromise } from './promises';
 import { firstProblem, isRecord, type System } from './system';
@@ -32,8 +34,8 @@ export function wouldHave(game: Game, k: HouseKnight): number {
   const mine = overallOf(k);
   return rivalsOf(game).filter(({ riders }) => riders.reduce((n, r) => n + r.overall, 0) / riders.length < mine).length;
 }
-/** What they ask to stay, or null if they won't at any price. */
-export const askOf = (game: Game, k: HouseKnight): Ask | null => askFor(askingWage(k), loyaltyWord(k.loyalty.now), wouldHave(game, k));
+/** What they ask to stay, or null if they won't at any price. Nobody asks while another house is feeding them. */
+export const askOf = (game: Game, k: HouseKnight): Ask | null => (poacherOf(game, k) ? null : askFor(askingWage(k), loyaltyWord(k.loyalty.now), wouldHave(game, k)));
 
 /** Whether they are ready to talk about a new contract. They may still say no: see `whyNoTalk`. */
 export const inTalks = (game: Game, k: HouseKnight): boolean => canTalk(k.contract, dayOf(game.house)) && !retiring(game, k.id);
@@ -48,6 +50,8 @@ export function whyNoTalk(game: Game, k: HouseKnight): string | null {
   if (k.contract.over) return no.over(k.name);
   if (retiring(game, k.id)) return no.retiring(k.name);
   if (!inTalks(game, k)) return no.closed(k.name, talksFrom(dayOf(game.house)));
+  const by = knownPoacher(game, k);
+  if (by) return POACH_WORDS.no(k.name, houseName(game, by));
   if (!askOf(game, k)) return no.leaving(k.name);
   return game.house.owed > 0 ? no.owing : null;
 }
@@ -96,19 +100,20 @@ function meets(game: Game, turn: number): Game {
   return game;
 }
 
-/** They go: to whoever paid for them, or off to look for a house. */
+/** They go: to whoever paid for them or talked them round, or off to look for a house. */
 function goes(game: Game, k: HouseKnight, turn: number): Game {
-  const { met, release } = k.contract, to = met && isHouseId(met) ? met : undefined, text = to ? CONTRACT_WORDS.bought(k.title, houseName(game, to)) : CONTRACT_WORDS.walked(k.title);
-  let next: Game = { ...game, house: walkOut(game.house, k.id, text) };
-  if (to && release) next = { ...next, house: change(next.house, { crowns: release }, `${houseName(game, to)} paid for ${k.name}`) };
-  next = putOnRecord(next, [{ what: 'ranOut', by: ours(game), to: ours(game, k.id), ...(to ? { other: { house: to, people: [] } } : {}), weight: WEIGHTS.ranOut }], game);
-  const there = to ? joinRivals(next, k, to, release) : null;
+  const { met, release } = k.contract, by = poacherOf(game, k), to = by ?? (met && isHouseId(met) ? met : undefined), text = by ? POACH_WORDS.gone(k.title, houseName(game, by)) : to ? CONTRACT_WORDS.bought(k.title, houseName(game, to)) : CONTRACT_WORDS.walked(k.title);
+  let next: Game = { ...(by ? talkOver(game) : game), house: walkOut(game.house, k.id, text) };
+  if (to && !by && release) next = { ...next, house: change(next.house, { crowns: release }, `${houseName(game, to)} paid for ${k.name}`) };
+  next = putOnRecord(next, [{ what: 'ranOut', by: ours(game), to: ours(game, k.id), ...(to ? { other: { house: to, people: [] } } : {}), weight: WEIGHTS.ranOut },
+    ...(by ? [{ what: 'poached' as const, by: { house: by, people: [] }, to: ours(game), other: ours(game, k.id), weight: WEIGHTS.poached }] : [])], game);
+  const there = to ? joinRivals(next, k, to, by ? 0 : release) : null;
   return there ? there.game : { ...next, contracts: { free: [...next.contracts.free, { knight: k, since: turn }] } };
 }
 
-/** As a season ends: at most two of those with nothing signed go, whoever has been paid for first and then the least loyal. The rest stay a season more, for what they were asking. */
+/** As a season ends: at most two of those with nothing signed go, whoever has been paid for or talked round first and then the least loyal. The rest stay a season more, for what they were asking. */
 function runOut(game: Game, turn: number): Game {
-  const due = game.house.knights.filter((k) => k.contract.until <= turn && !k.contract.over && !retiring(game, k.id)).sort((a, b) => Number(!!b.contract.met) - Number(!!a.contract.met) || a.loyalty.now - b.loyalty.now);
+  const due = game.house.knights.filter((k) => k.contract.until <= turn && !k.contract.over && !retiring(game, k.id)).sort((a, b) => Number(!!b.contract.met || !!poacherOf(game, b)) - Number(!!a.contract.met || !!poacherOf(game, a)) || a.loyalty.now - b.loyalty.now);
   const lost = game.house.knights.filter((k) => k.contract.over).length, room = Math.max(0, CONTRACTS.mostWalk - lost);
   let next = game;
   for (const k of due.slice(0, room)) {

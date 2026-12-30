@@ -105,7 +105,7 @@ describe('making the calls', () => {
       const s = show({ placing: ['front', 'front', 'flank', 'banner'] });
       const pip = node(s).querySelectorAll('.ml-man')[2]!;
       press(s, 'Sound the horn');
-      run(1700); expect(pip.getAttribute('aria-label')).toContain('still going');
+      run(2100); expect(pip.getAttribute('aria-label')).toContain('still going');
       run(100); expect(pip.getAttribute('aria-label')).toContain('on the floor');
       run(900); expect(pip.getAttribute('aria-label')).toContain('on the floor');
       run(100); expect(pip.getAttribute('aria-label')).not.toContain('on the floor');

@@ -18,7 +18,7 @@ export interface CrierLine {
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
-  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS,
+  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS, flattens: RIDERS, flattened: RIDERS,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
   unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
 };
@@ -43,6 +43,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     dragons: { on: ['dragons'], head: 'Dragon and {name} come first', under: 'The dragon steered. {name} did the screaming, which the judges thought was excellent.' },
     poetry: { on: ['poetry'], head: 'Poem finishes, crowd weeps', under: '{name} rhymed "sword" with "sword" and brought the tent down. The tent is being put back up.' },
     hats: { on: ['hats'], head: 'Hats fear {name}', under: 'Most of them are now on a fence with an arrow in. Owners may collect them after lunch.' },
+    foot: { on: ['foot'], head: '{name} still standing', under: 'Nobody else is. Seven knights are being looked at by a man with a bucket.' },
     plain: { head: '{name} wins {event}', under: 'Witnesses confirm it was on purpose.' },
     speech: { head: 'Victory for {name}', under: 'The speech after {event} went on longer than {event}.' },
     smug: { head: '{name} wins, mentions it', under: 'Anyone who missed {event} may have it described to them at any hour.' },
@@ -60,6 +61,18 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     air: { head: '{name} seen above crowd', under: 'Several people waved. {rival} is thought to be responsible.' },
     teeth: { head: '{name} meets track', under: '{rival} introduced them, at some speed. Three teeth handed in at the gate. Two were {name}\'s.' },
     bucket: { head: 'Chariot returns without {name}', under: '{rival} was the last to see them, and says they looked surprised.' },
+  },
+  // On foot, and then not. {name} is yours in both.
+  flattens: {
+    down: { head: '{rival} lies down', under: 'It was {name}\'s idea. The judges waited a while, to be polite.' },
+    teeth: { head: '{name} wins argument', under: '{rival} had several good points. Two of them were found in the grass by a child.' },
+    nap: { head: '{rival} asleep by lunch', under: '{name} would like it known that they did ask first.' },
+  },
+  flattened: {
+    sky: { head: '{name} studies clouds', under: '{rival} had arranged the view. {name} says one of them looked like a mace.' },
+    helmet: { head: 'Helmet found, owner nearby', under: '{name} is being told the story in stages. {rival} is in all of them.' },
+    grass: { head: 'Grass wins at {event}', under: '{rival} introduced {name} to it. They were together for some time.' },
+    carried: { head: '{name} carried home on door', under: '{rival} has offered to pay for the door.' },
   },
   houseWin: {
     chariots: { on: ['chariots'], head: '{house} first past the post', under: 'The post has been put back up. The horses are signing nothing.' },

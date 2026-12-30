@@ -1,10 +1,10 @@
 // src/knights/game/rivalGear.ts — the seven rival houses' things in the house game: what they ride in this week, what an event does to
 // it, and what has changed since you last looked. The rules are in src/knights/houses/gear.ts, and their week in game/houses.ts.
 import type { HouseId } from '../../art/knights';
-import { EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
+import { afterFoot, EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
 import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
-import { chariotNow, gearAfter, kitsNow, likes, trackAfter, watched, type Books, type Got } from '../houses';
+import { chariotNow, footNow, gearAfter, kitsNow, likes, trackAfter, watched, type Books, type Got } from '../houses';
 import { lastCart, numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
 import { rivalHorsesDied } from './horses';
 import { houseOfRider, rivalsOf } from './houses';
@@ -13,7 +13,9 @@ import type { Game } from './systems';
 /** What the rivals ride with this week, out of what each house owns. */
 export const rivalsGeared = (game: Pick<Game, 'house' | 'houses'>, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => {
   const kits = kitsNow(game.houses.books[h.house]!.gear, h.riders, turnOf(game.house));
-  return { ...h, riders: h.riders.map((r) => ({ ...r, kit: kits[r.id]! })) };
+  const { armoury } = game.houses.books[h.house]!.gear, at = { ...dayOf(game.house), seed: game.house.seed };
+  // Only one of them goes to a fight on foot, so each has the pick of the weapons.
+  return { ...h, riders: h.riders.map((r) => ({ ...r, kit: kits[r.id]!, foot: footNow(armoury, h.style, kits[r.id], r.id, at) })) };
 });
 
 /** Everything the house this rival rides for owns. Nothing, for somebody passing through. */
@@ -25,13 +27,27 @@ export function afterThem(game: Game, c: Competition): Game {
     const yours = c.entrants.find((e) => c.mine.includes(e.id) && e.chariot)?.chariot?.build;
     return rivalsOf(game).reduce((g, { house }) => { const last = lastCart(c, house); return last ? rivalRaced(g, house, last, c.offer, yours) : g; }, game);
   }
-  if ((numbersOf(c.offer).sport ?? 'joust') !== 'joust') return game;
+  const sport = numbersOf(c.offer).sport ?? 'joust';
+  if (sport === 'foot') return rivalsFought(game, c);
+  if (sport !== 'joust') return game;
   const turn = turnOf(game.house), there = new Map<HouseId, string[]>(), died: HorseNews[] = [], yours = c.entrants.filter((e) => c.mine.includes(e.id));
   for (const { id } of c.entrants) { const house = c.mine.includes(id) ? null : houseOfRider(game, id); if (house) there.set(house, [...(there.get(house) ?? []), id]); }
   if (!there.size) return game;
   const books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
   for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, dayOf(game.house)); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
   return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
+}
+
+/** A day on foot is over for everybody who came: what was bent goes to their own smith. */
+function rivalsFought(game: Game, c: Competition): Game {
+  const turn = turnOf(game.house), books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
+  for (const { id, foot } of c.entrants) {
+    const house = c.mine.includes(id) ? null : houseOfRider(game, id), b = house && books[house];
+    if (!house || !b || !foot) continue;
+    const { armoury } = afterFoot(b.gear.armoury, c, { turn, at: '', won: [], mine: [id] }), out = [foot.weapon.id, foot.armour.id];
+    books[house] = { ...b, gear: { ...b.gear, armoury: { ...armoury, things: armoury.things.map((t) => (out.includes(t.id) ? { ...t, used: turn, outings: [] } : t)) } } };
+  }
+  return { ...game, houses: { ...game.houses, books } };
 }
 
 /** What this house turns up in for a race: `crew` is whoever it is sending, by id. */

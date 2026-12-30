@@ -84,5 +84,5 @@ describe('on the calendar', () => {
       const on = tourCalendar(seed, 2, { yours: YOU, rivals: styles(seed) }).filter((o) => o.competition === 'chariots'); expect(on.map((o) => styles(seed).find((r) => r.house === o.stage!.host)!.style).sort()).toEqual(['bills', 'blunt']);
     }
   });
-  it('is the last thing on the list of what you can hold', () => { expect(HOST_EVENTS[HOST_EVENTS.length - 1]).toBe('chariots'); expect(SPORT_IDS).toContain('chariots'); });
+  it('is near the end of the list of what you can hold, with only newer things after it', () => { expect(HOST_EVENTS.slice(HOST_EVENTS.indexOf('chariots'))).toEqual(['chariots', 'foot']); expect(SPORT_IDS).toContain('chariots'); });
 });

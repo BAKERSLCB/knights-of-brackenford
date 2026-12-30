@@ -17,7 +17,9 @@ describe('the whole game, played by bots', () => {
     // One champion a house, and all of them good: winning half your jousts is a fine season.
     expect(won).toBeGreaterThan(0.35); expect(won).toBeLessThan(0.65);
     // The armoury is for using: they buy, they make things better, and they dress for whoever is coming.
-    for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.5); }
+    for (const { game: { armoury }, sets } of all) { expect(armoury.things.length).toBeGreaterThan(4); expect(armoury.things.some((t) => t.step > 0)).toBe(true); expect(sets.changed / sets.of).toBeGreaterThan(0.4); }
+    // One house is only fifty sets, so one that owns the least can be near half. Between them they change four times in five.
+    expect(all.reduce((n, c) => n + c.sets.changed, 0) / all.reduce((n, c) => n + c.sets.of, 0)).toBeGreaterThan(0.7);
     // The aim is four pairs. The Hat Shoot suits nearly every house by season six, so it is three: see "Hosting properly" in docs/knights/balance.md.
     // No two events are the best for everybody. Asked of every house with somewhere to hold them all, because a young one has only built for two or three.
     const pairs = all.flatMap(({ game }) => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((season) => bestEvents({ ...game, house: { ...game.house, season }, grounds: { ...game.grounds, built: Object.fromEntries(SITE_IDS.map((id) => [id, 0])) } }).sort().join()));

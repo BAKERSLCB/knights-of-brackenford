@@ -23,6 +23,8 @@ export interface Aboard { driver: string; behind: string }
 
 /** Whether there are races to enter yet. Until there are, nobody sells a cart and no rival buys one. */
 export const racesOn = (): boolean => 'chariots' in COMPETITION_NUMBERS && playable('chariots' as CompetitionId);
+/** The same for fights on foot. */
+export const footOn = (): boolean => playable('foot');
 
 /** What they'd take today if you said nothing, or null without a cart that can go. */
 export const usualCrew = (game: Sees): Crew | null => crewFor(game.armoury, turnOf(game.house));

@@ -60,7 +60,7 @@ It comes near the end of yours, in the `season` steps. Each house is paid, pays 
   The one with [the gold plume](season.md#the-gold-plume) costs 1.2 times as much, and anybody with two [morning cups](season.md#the-morning-cup) this season 1.1 times. Letters offering for yours go up the same way for the cups.
 - **The safety rail:** if all the riders average more than three points from 55, the strangers these houses send for are the better or the worse of
   four. It never touches your board, or a rider who already exists. It is a nudge: after ten seasons they average about 62.
-- **They never look at you,** except at what your riders wore when theirs were there. Your results change nothing here. You can buy, sell and tempt at [the deal tent](deals.md); bids that come to you (#147) aren't built.
+- **They never look at you,** except at what your riders wore when theirs were there. Your results change nothing here. You can buy, sell and tempt at [the deal tent](deals.md), and in the weeks of a fair they [come to you](deals.md#bids-at-court).
 
 ## Comings and goings
 
@@ -73,6 +73,8 @@ who runs it, how its riders compare with the others', what it is after and how f
 `joinRivals(game, knight, to?, crowns?)` puts somebody who has just left your house into a rival's. They keep their id, name, face, traits,
 stats, byname and move, and `yours` on the rider holds what they did for you. Without `to`, the house that wants them most has them. If
 all seven are full, a house lets its least wanted go for somebody better. A knight you sell by [letter](letters.md) goes to whoever wrote.
+A knight you send away looks for a house too, as somebody whose contract has run out does. What happens when you meet them is in
+[Knights who used to be yours](competitions.md#knights-who-used-to-be-yours). If their house falls, they find another and don't come to your gate as a stranger.
 
 ## What the bots found
 

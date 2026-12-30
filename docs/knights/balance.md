@@ -230,7 +230,7 @@ anybody again. The rest sign whoever is worth it, and keep three weeks of wages 
 - **Loyalty is still high** in every house that tries.
 - **Dearer signing fees** (1.5, 3.5 and 5 weeks) were tried and not kept. They lost a sensible house 3.0 knights, but left too little for the keep's rooms.
 - **Nobody left without at least five weeks of warning,** in 100 houses over eight seasons.
-- **Few houses meet a former knight by the end of season three:** 2% of the sensible ones, where the target is 60%. That is for piece 15 (#150).
+- **Few houses meet a former knight by the end of season three:** 2% of the sensible ones, where the target is 60%. Piece 15 (#150) [took it to 92%](#knights-who-used-to-be-yours).
 
 ## After the armoury
 
@@ -766,7 +766,7 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 
 ## The whole tour
 
-30 December 2026, with every step in but [pairs](pairs.md), whose place on the tour waits for a choice of fight ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)).
+30 December 2026, with every step in but [pairs](pairs.md) ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)). [One against one](#with-one-against-one) joined the tour after these were measured.
 Sensible houses for ten seasons, without a player's calls. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
 
 | | Before, 48 houses | After, 96 houses | Target |
@@ -817,6 +817,70 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **Horses lost** is at the edge: 0.9 here, and 1.1 over 96 other houses with `reins` still at 25. Nothing was changed for it.
 - **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
 - **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
+
+### With one against one
+
+30 December 2026. [Last Knight Standing](pairs.md#one-against-one) took the melee's place at Lady Catchpole's and Lord Lull's. The same 96 houses, ten seasons, and nothing else changed.
+
+| | Before | With it | Target |
+|---|---|---|---|
+| Titles in season ten | 31% | 27% | 25% to 35% |
+| Titles, seasons eight to ten | 24% | 26% | |
+| Titles in ten seasons | 1.2 | 1.5 | |
+| First places, seasons eight to ten | 16% | 17% | 15% to 20% |
+| Weeks owing wages | 0.4% | 0.7% | up to 2% |
+| Rides on Tired legs in season ten | 25% | 21% | 20% to 35% |
+| Rooms in the keep | 2.1 | 2.3 | at least 1 |
+| Horses lost in ten seasons | 0.9 | 0.9 | 1 to 3 |
+
+- **It is won 23% of the time,** the same all career long, where an even share is 12.5%. Rivals keep their best rider for the joust, you can send your best fighter, and the page tells you
+  how each house fights. The bots always answer that, and take the best weapon the house has. A careful house ought to do well at it.
+- **In a second season** your best fighter wins 37 in 100, against rivals six points worse on average. The entry page says 33.
+- The rest of the events moved by less than their luck.
+- If the castle is made harder, this is the event that can pay for it.
+
+## Bids at court
+
+[Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):
+
+| | `sensible`: deals when it helps | `settled`: the same house, never at a fair | `trader`: sells and buys whatever it can |
+|---|---|---|---|
+| Titles in season ten | 29% | 29% | 2% |
+| Titles in ten seasons | 1.4 | 1.3 | 0.2 |
+| First places, seasons eight to ten | 17% | 16% | 11% |
+| Weeks owing wages | 0.0% | 0.1% | 7.9% |
+| Crowns after ten seasons | 2,821 | 2,766 | 1,641 |
+
+The first two are the same inside luck, so the fairs are a choice and not a chore. About two bids a season come, for 55 to 225 crowns early on.
+
+## Poaching
+
+[Poaching](deals.md#poaching), both ways, ten seasons. `sensible` is 96 houses and `tempter`, which goes to a rival's rider in the dark in the tent and at court whenever one would listen, is 48.
+
+| | Careful | Always poaches |
+|---|---|---|
+| Titles in season ten | 29% | 17% |
+| Titles in ten seasons | 1.2 | 1.0 |
+| First places, seasons eight to ten | 16% | 14% |
+| Weeks owing wages | 0.3% | 4.9% |
+| Crowns after ten seasons | 2,640 | 2,161 |
+
+**How often you lose somebody to it,** over 30 to 40 seasons each: never for a careful house, 2 for one that breaks its word (`liar`), and 23 for one that never answers anybody (`plain`), out of 56 who walked out of that one.
+
+## Knights who used to be yours
+
+30 December 2026, the same sensible houses with and without [#150](competitions.md#knights-who-used-to-be-yours). Nobody makes a call here, so this leaves out what they know about how you ride.
+
+| | Without | With | Target |
+|---|---|---|---|
+| Met a former knight by the end of season three, 64 houses | 14% | 92% | at least 60% |
+| Titles in season ten, 96 houses | 19% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 18% | 28% | |
+| Titles in ten seasons | 1.0 | 1.5 | |
+| First places, seasons eight to ten | 15% | 16% | 15% to 20% |
+
+- **"Without" is lower than the 31% under [The whole tour](#the-whole-tour),** measured the same day over the same 96 houses. Fixes to the rules went in between ([#333](https://github.com/ch-leon/knights-of-brackenford/pull/333)), and which of them did it, if any, wasn't traced.
+- **Why titles went up wasn't traced.** A likely part of it: knights you send away now fill beds in rival houses that would have gone to strangers, and some strangers are stars. 96 houses swing by 4 or 5 points on their own.
 
 ## Still out of line
 

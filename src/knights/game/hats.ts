@@ -5,8 +5,10 @@ import { HEADGEAR, METAL_TONES } from '../../art/knights/people/face';
 import { hatOf, wearing as inHat } from '../../art/knights/people/trophy';
 import { knightIn, note } from '../house';
 import { hatsAfter, hatsBefore, joustKey, newRack, onHead, onlyFor, type HatOwner, type HatRack, type HatTalk } from '../rivals';
-import { nextJoust } from '../tourney';
+import { nextJoust, numbersOf } from '../tourney';
 import { wearing } from './banner';
+import { freeKnights } from './contracts';
+import { formerKnights } from './former';
 import { lookUp, rivalsOf } from './houses';
 import { hasPlume } from './plume';
 import { firstProblem, isRecord, type System } from './system';
@@ -20,7 +22,8 @@ function ownerIn(game: Game, id: string): HatOwner | null {
 /** The joust you are about to ride or are riding, if it is with a rival. */
 function facing(game: Game): { joust: number; mine: HatOwner; them: HatOwner } | null {
   const c = game.competitions.running, next = c && nextJoust(c);
-  if (!next?.yours) return null;
+  // Nobody bets a hat on something that ends with one of them lying on it.
+  if (!c || !next?.yours || (numbersOf(c.offer).sport ?? 'joust') !== 'joust') return null;
   const mine = ownerIn(game, next.left), them = ownerIn(game, next.right);
   return mine && them ? { joust: c!.bouts.length, mine, them } : null;
 }
@@ -78,5 +81,5 @@ export const hats: System<Game, 'hats'> = {
   id: 'hats',
   fresh: newRack,
   check: (v) => (isRecord(v) ? firstProblem([Array.isArray(v.taken) && v.taken.every(isTaken), 'a hat has gone missing'], [v.dared === null || typeof v.dared === 'string', 'the dare is not a joust']) : 'not an object'),
-  morning: (game) => ({ ...game, hats: onlyFor(game.hats, game.house.knights.map((k) => k.id)) }),
+  morning: (game) => ({ ...game, hats: onlyFor(game.hats, game.house.knights.map((k) => k.id), [...formerKnights(game), ...freeKnights(game).map((f) => f.knight)].map((k) => k.id)) }),
 };

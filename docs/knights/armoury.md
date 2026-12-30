@@ -2,7 +2,7 @@
 
 What the whole thing is meant to be, and at the end what is built. Rules: `src/knights/armoury/`, numbers in `tuning.ts` there, words in
 `content.ts`. In the house game: `src/knights/game/armoury.ts`. What gear does in a joust: `src/match/joust/kit.ts`, numbers in `kitTuning.ts`.
-**Built:** all eight pieces, and [carts](#carts), for [the chariot race](chariots.md). Swords, spears and maces wait for an event that uses them (see [What is built](#what-is-built)). The bots have [checked the prices](balance.md#after-the-armoury).
+**Built:** all eight pieces, and [carts](#carts), for [the chariot race](chariots.md). Swords, axes, spears and maces are for [one against one](pairs.md#one-against-one). The bots have [checked the prices](balance.md#after-the-armoury).
 
 Your house owns horses, armour, shields, weapons, saddles and carts, and every event draws on them. You buy them, upgrade them, break them and mend them.
 
@@ -291,7 +291,10 @@ From week 4 (`ARMOURY_TUNING.opens`), the entry desk's gold button is **Get read
 - **`entrant.kit` is only what they arrived in.** Ask `kitOn(competition, id, bout)` what they had on in a joust. The bill does.
 - **The rivals are shown as you last saw them.** `armoury.seen` keeps what each named rival had on, whenever one of yours was there. Before that you see what their
   lord or lady likes (`TASTES`), which is right about two times in three. The odds at the entry desk go by the same guess (`asKnown()`), and only the day itself uses what they really bring.
-- **Not built:** anything for foot fights, since no event reads it yet. A chariot is got ready in [its own way](#carts).
+- **On foot** it is a weapon and some armour, and nothing else goes out. An old sword and the old coat are always there. `footHabit()` has what a rival's house usually brings and how it fights, and "Get them ready"
+  only takes something that has been made better, because no Plain weapon beats another. A bad hit dents armour, and the weapon of anybody who is floored needs the smith (`afterFoot()` in `src/knights/armoury/foot.ts`).
+  Armour can go out once a week, so armour that fought on foot can't joust at the same stage.
+- **A chariot** is got ready in [its own way](#carts).
 
 ### The Armoury page
 
@@ -311,7 +314,7 @@ Go to a thing with `desk.go('armoury', id)`, or to `lances`, `shop` or `dealer`.
   never paid for, so only their training is worth anything.
 - **The dealer** comes in week 7 and every four weeks after, with one fast, one steady and one heavy horse, and stays two weeks. They're the same
   three until he goes. Each may have up to three seasons behind it, and he asks a sixth less for each. A button on the village's notice says he's here until you've looked.
-- **What's on the shelves** is `goodsFor(races)`. Swords, spears and maces aren't there yet, because no event uses them. Add them with the first one that does.
+- **What's on the shelves** is `goodsFor(races, onFoot)`. Weapons are there while an event uses them: `footOn()` for swords, axes, spears and maces, and `racesOn()` for poles, axes and nets.
 - **The pictures** are `gearArt()` and `stallArt()` in `src/art/knights/armoury.ts`.
 
 **Feeding, on its own, changes little.** Measured before the bots could shop. 16 houses of each kind, ten seasons, before and after: a sensible house's first

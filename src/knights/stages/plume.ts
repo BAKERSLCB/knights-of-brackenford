@@ -13,8 +13,8 @@ export type Jousters = Readonly<Record<string, Jouster>>;
 /** `season` is the one it was won in. */
 export interface Plume { season: number; id: string; name: string; house: HouseId; points: number }
 
-/** Whether a joust here counts: only one between the champions of a stage. */
-export const countsForPlume = ({ offer }: Pick<Competition, 'offer'>): boolean => !!offer.stage && numbersOf(offer).shape === 'knockout';
+/** Whether a joust here counts: only one between the champions of a stage. A fight on foot is a knockout too, and nobody gets a plume for that. */
+export const countsForPlume = ({ offer }: Pick<Competition, 'offer'>): boolean => !!offer.stage && numbersOf(offer).shape === 'knockout' && (numbersOf(offer).sport ?? 'joust') === 'joust';
 
 /** Add up a finished knockout. Somebody passing through isn't in it, but beating them counts. A joust nobody rode, for want of a horse, does not. */
 export function withJousts(all: Jousters, c: Pick<Competition, 'offer' | 'entrants' | 'mine' | 'bouts'>): Jousters {

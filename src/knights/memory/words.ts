@@ -25,7 +25,8 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   served: ({ by }) => `${by} has given you another season.`,
   spent: ({ by, to, about }) => `${by} sent ${to} out exhausted${about ? `, to ${about}` : ''}.`,
   wish: ({ by, about }) => `${by} ${about}.`,
-  ranOut: ({ by, to, other }) => `${by} let the contract with ${to} run out${other ? `, and ${other} paid to have them` : ', and they left'}.`,
+  ranOut: ({ by, to, other }) => `${by} let the contract with ${to} run out${other ? `, and ${other} took them in` : ', and they left'}.`,
+  poached: ({ by, other }) => `${by} talked ${other ?? 'somebody'} into leaving you, over supper.`,
   noContract: ({ by, to }) => `${by} let the contract with ${to} run out, and kept them on without a word.`,
   underpaid: ({ by, to }) => `${by} paid ${to} much less than they are worth now, all season.`,
   promised: ({ by, to, about }) => `${by} gave ${to} your word${on(about)}.`,
@@ -69,6 +70,7 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   seatLost: ({ by, to }) => `${by} moved into the keep when ${to} lost it.`,
   seatBack: ({ by, to }) => `${by} got the keep back from ${to}.`,
   cameAlong: ({ by, to }) => `${to} went with ${by} to the barn, when the keep was lost.`,
+  cameHome: ({ by }) => `${by} came home, after riding for somebody else.`,
   newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
   // From a chariot. Both crews remember it, whichever was yours.
