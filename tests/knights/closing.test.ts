@@ -16,6 +16,7 @@ let left: Undone[] = [];
 vi.mock('../../src/knights/game/undone', () => ({ undone: () => left }));
 vi.mock('../../src/knights/ui/settings', () => ({ settings: () => ({ textSize: 'normal', muted: true }), changeSettings: () => {}, houseAudio: () => undefined, wordyTells: () => false }));
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
+vi.mock('../../src/knights/ui/fixture', () => ({ fixtureCard: () => new StubNode('button') }));
 
 /** A phone whose storage can be made to refuse every write. Slot 2 holds something that is nobody's business here. */
 const kept = new Map<string, string>();
