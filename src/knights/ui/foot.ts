@@ -25,6 +25,7 @@ export const FOOT_CSS = `
 .kh .kh-duel-told { display: grid; gap: 6px; min-width: 0; } .kh .kh-duel-told .kn-picker { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .kh .kh-duel-told .kn-btn { padding-inline: 6px; }
 .kh .kh-duel-side { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .kh .kh-duel.is-pairs { grid-template-columns: minmax(200px, 1.5fr) minmax(0, 2fr) minmax(200px, 1.5fr); } .kh .is-pairs .kh-duel-stand { height: 104px; } .kh .is-pairs .kh-duel-man { font-size: .92em; } .kh .is-pairs .kh-duel-told button { font-size: .88em; padding-inline: 6px; }
 @container kn-page (max-width: 700px) { .kh .kh-duel { grid-template-columns: minmax(96px, 1fr) minmax(0, 3.2fr) minmax(96px, 1fr); gap: 8px; } .kh .kh-duel.is-pairs { grid-template-columns: 1fr 1fr; } .kh .is-pairs .kh-duel-told { grid-column: 1 / -1; order: 2; } }
+@media (orientation: landscape) { @container kn-page (max-width: 700px) { .kh .is-pairs .kh-duel-told { order: -1; } } }
 @container kn-page (max-width: 480px) { .kh .kh-duel { grid-template-columns: 1fr 1fr; } .kh .kh-duel-told { grid-column: 1 / -1; order: 2; } }
 `;
 
