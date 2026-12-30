@@ -830,7 +830,7 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 | Titles in ten seasons | 1.0 | 1.5 | |
 | First places, seasons eight to ten | 15% | 16% | 15% to 20% |
 
-- **"Without" is lower than the 31% under [The whole tour](#the-whole-tour),** which was measured before the beasts joined.
+- **"Without" is lower than the 31% under [The whole tour](#the-whole-tour),** measured the same day over the same 96 houses. Fixes to the rules went in between ([#333](https://github.com/ch-leon/knights-of-brackenford/pull/333)), and which of them did it, if any, wasn't traced.
 - **Why titles went up wasn't traced.** A likely part of it: knights you send away now fill beds in rival houses that would have gone to strangers, and some strangers are stars. 96 houses swing by 4 or 5 points on their own.
 
 ## Still out of line
