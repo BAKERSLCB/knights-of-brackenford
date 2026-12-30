@@ -1,6 +1,6 @@
 // The joust as a game screen (src/knights/joust): who it takes, what it reports, and picking up part way.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TextSize } from '../../src/core/state';
+import type { TextSize } from '../../src/ui/textSize';
 import { KNIGHT_IDS, KNIGHTS, type Figure } from '../../src/art/knights';
 import { enterCompetition, finish, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, tentIn, toMine, whyNotEnter, type Desk, type Game } from '../../src/knights/game';
 import { openJoust, tellsInWords, type FilmControls, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';

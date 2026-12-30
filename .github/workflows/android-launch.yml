@@ -1,4 +1,4 @@
-name: Android launch and Continue
+name: Android launch and Carry on
 
 # Exercise a fresh test APK without signing a release or publishing a build.
 on:
@@ -44,7 +44,7 @@ jobs:
           ./android/gradlew -p android testDebugUnitTest assembleDebug assembleDebugAndroidTest
       - name: Allow this hosted runner to use hardware acceleration
         run: sudo chown "$(id -u)" /dev/kvm
-      - name: Launch, background and reopen the same club on Android 16
+      - name: Launch, background and reopen the same house on Android 16
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36

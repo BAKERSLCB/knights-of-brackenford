@@ -1,8 +1,4 @@
-// src/art/grounds/palette.ts — shared colours for the club grounds art.
-//
-// One cohesive, bright Kairosoft-ish palette used by tiles, the manager,
-// facilities and decor so everything on the grounds reads as one world.
-// Club colours default to the player club's gold/navy (src/systems/fixtures.ts).
+// src/art/grounds/palette.ts — the colours shared by the ground and the plain building parts.
 
 /** Soft near-black used for every sprite outline (warmer than pure black). */
 export const OUTLINE = 0x2a1d2b;
@@ -15,7 +11,7 @@ export const GRASS = {
   seam: 0x3d8a2b,
 } as const;
 
-/** The rough grass surrounding the club (darker, cooler than the lawn). */
+/** The rough grass surrounding the lawn (darker, cooler than the lawn). */
 export const ROUGH = {
   dark: 0x2f6a35,
   mid: 0x377a3a,
@@ -38,16 +34,4 @@ export const STONE = {
   mortar: 0x7a7266,
 } as const;
 
-export const CLUB = {
-  gold: 0xf4c430,
-  goldDark: 0xc9961c,
-  navy: 0x24346b,
-  navyDark: 0x18234a,
-} as const;
-
 export const WHITE = 0xf7f4ec;
-export const GLASS = { dark: 0x3c6c96, mid: 0x5a92c2, hi: 0xa9d6f2 } as const;
-export const WOOD = { dark: 0x6b4426, mid: 0x8c5a32, light: 0xad7745 } as const;
-export const METAL = { dark: 0x6d7682, mid: 0x9aa4b0, light: 0xc7cfd8 } as const;
-export const RED = { dark: 0xa8302c, mid: 0xd9483b, light: 0xf06f5c } as const;
-export const LEAF = { dark: 0x2c6b2f, mid: 0x3f8f3a, light: 0x5aae46, hi: 0x7cc95a } as const;

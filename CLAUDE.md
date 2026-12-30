@@ -1,18 +1,18 @@
 # Knights of Brackenford: notes for agents
 
 A pixel-art management sim for phones, played in landscape: run a house of knights, build
-the village around your keep, and send your knights to tourneys. Phaser 3 + TypeScript,
-with DOM menus over the top.
+the village around your keep, and send your knights to tourneys. TypeScript drawn on
+a canvas, no game engine, with DOM menus over the top. The name is a placeholder for now, so take it
+from `src/brand.ts` and never write it into a screen.
 
-The repo is a fork of [nrl-sim](https://github.com/ch-leon/nrl-sim), a rugby league club
-sim. **The rugby game is still here, still opens at the front page and still has to run**
-until stage C of the cut-over plan deletes it. New work is for Knights, whose game opens
-at `/#house`.
+The repo began as a fork of [nrl-sim](https://github.com/ch-leon/nrl-sim), a rugby league club
+sim. That game is gone from here: `bc31b1b1` is the last commit that has it. The house game opens
+at the plain address and at `/#house`.
 
 Read these before you build anything:
 
 1. [Game bible](docs/knights/bible.md): what the game is, and what Leon has decided.
-2. [Cut-over plan](docs/knights/cutover-plan.md): the steps from rugby to Knights, in order.
+2. [Cut-over plan](docs/knights/cutover-plan.md): how it got here from rugby, and the steps still to come.
 3. The page in `docs/knights/` for the part you are changing.
 
 `AGENTS.md` covers how work moves: issues, checks, play-testing and merging. `README.md`
@@ -79,34 +79,27 @@ pull request already touches them:
 - `src/match/joust/`: one pull request at a time.
 - `docs/knights/bible.md` and `docs/knights/cutover-plan.md`.
 
-**Everything else under `src/` belongs to the rugby game, or is shared with it.** Section 1
-of the plan marks each system Keep, Rename, Rebuild or Remove. Until stage C:
+The rest of `src/` is what the game stands on: `src/ui/` (page parts and turning the phone),
+`src/core/storage/` (saves on a phone), `src/fx/mixer.ts`, `src/world/`, `src/art/`, `src/utils/` and
+`src/brand.ts`. Every screen relies on it, so keep changes there small.
 
-- Edit an existing rugby or shared file only where you have to.
-- Use the "Keep" files where they are, such as `src/utils/`, `src/core/storage/` and
-  `src/ui/dom.ts`. Don't import the rugby state, week, save or economy into Knights code:
-  loading any one of them loads the whole rugby club.
-- Don't delete rugby code early. The stage C steps remove it in order.
-- NRL Sim is a separate game. Bring its work across only when Knights will use it (bible
-  section 5), and never push to it.
+NRL Sim is a separate game. Bring its work across only when Knights will use it (bible
+section 5), and never push to it.
 
 ## Checks
 
 ```bash
 npx vitest run tests/knights             # Knights tests: seconds, run them as you work
 npx tsc --noEmit -p tsconfig.tools.json  # Node scripts, Vite and Capacitor config
-npx vitest run                           # every unit test, rugby included: slow
+npx vitest run                           # every unit test
 npm run build                            # check the game and tests, then bundle
 ```
 
-A PR that only changes Knights code skips the rugby unit tests and WebKit. It runs the build and
-`npx vitest run $(node scripts/ci-scope.mjs --tests)`. The rule is in `scripts/ci-scope.mjs`. Anything
-else gets the full checks: rugby or shared code, `src/main.ts`, or Knights code the rugby game loads.
+Every PR runs the build, all the unit tests in three parts, and a walk through the first day of a
+house in Safari's engine (`webkit`).
 
-A few tests read every file in `src/`, Knights included. `tests/moneyGuard.test.ts`,
-`tests/ordinalGuard.test.ts`, `tests/brandGuard.test.ts` and `tests/layoutPrefGuard.test.ts`
-fail on hand-written `$` amounts, "1st" / "2nd" suffixes, the rugby game's name, and
-hand-rolled view preferences.
+A few tests read every file in `src/`. `tests/ordinalGuard.test.ts` fails on hand-written "1st" /
+"2nd" suffixes, and `tests/brandGuard.test.ts` on the game's name anywhere but `src/brand.ts`.
 
 ## Conventions
 
@@ -117,14 +110,15 @@ hand-rolled view preferences.
 - Everything random goes through `src/utils/rng.ts`, never `Math.random`: same seed, same
   result. Another dice roll can reshuffle every seed, so give a new decision its own dice
   (as `src/knights/quests/dice.ts` does) and compare averages over many seeds.
-- Save keys for Knights start with `brackenford-`. Never read or write a rugby save.
+- Save keys for Knights start with `brackenford-`. Never read or write any other key: NRL Sim can
+  share the same browser storage.
 - Measure balance with the bots in `tests/knights/` (`tourneyBots.ts`, `questBots.ts`,
   `contestBots.ts`, `houseBots.ts`), not a throwaway script. When a number changes, update the table in its `docs/knights/` page.
 - Labs never open in a release build.
 
 Game text is cheeky, in a medieval village with light fantasy (bible section 10). The limits in
-[docs/hub/tone.md](docs/hub/tone.md) still apply: about 12+, gambling stays flavour text only,
-and paid random rewards are never allowed. Its footy voice and examples are for the rugby game.
+[docs/hub/tone.md](docs/hub/tone.md) apply: about 12+, gambling stays flavour text only,
+and paid random rewards are never allowed.
 
 ## Where things are decided
 
@@ -134,22 +128,11 @@ and paid random rewards are never allowed. Its footy voice and examples are for 
   something is a first guess.
 - Update the `docs/knights/` page, and the plan if a step changes, in the pull request that
   changes the game.
-- `docs/hub/`, `docs/project/`, `docs/specs/`, `docs/status/`, `docs/plans/`,
-  `docs/ARCHITECTURE.md` and `docs/deployment.md` describe the rugby game. Use them to
-  understand code you are bringing across, not as direction for Knights.
 
 ## Screenshots
 
-Don't commit screenshots. Use the webkit job's per-shard `e2e-webkit-<group>` artifact
-(kept 7 days), or drag images into the PR description. Only the reference sets in
-`docs/screenshots/18/` and `docs/screenshots/broadcast-quiet/` live in the repo.
-
-## If you have to change the rugby match
-
-- Every number is listed in `docs/specs/BAK-208-tuning.md`. When one changes, update its
-  row and the spec section it came from.
-- Measure it with the balance harness (`balance/README.md` and the `balance-experiments`
-  skill), not a throwaway script. That harness knows only rugby.
+Don't commit screenshots. Use the webkit job's `e2e-webkit` artifact (kept 7 days), or drag
+images into the PR description.
 
 ## Cloud environment
 

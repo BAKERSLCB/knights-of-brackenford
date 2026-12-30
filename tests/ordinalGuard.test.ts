@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 // samwise's guard: one `ordinal` (src/utils/ordinal.ts) writes "1st", "2nd", "3rd",
-// "11th". Seven private copies of it had grown across hud, history, board (twice),
-// player, fixtures and commentary, each with its own suffix table and its own idea of
+// "11th". Private copies of it grow back in screens, each with its own suffix table and its own idea of
 // teens and negatives. A suffix literal ('st' / 'nd' / 'rd', or `${n}st` in a template)
 // anywhere else in src/**/*.ts fails CI. Comments are fine. tests/ and docs/ are not scanned.
 
@@ -19,7 +18,7 @@ function stripComments(src: string): string {
 }
 
 // `${n}st` in a template, or a suffix table: two or more of 'st' / 'nd' / 'rd' quoted in
-// one file (one alone is ordinary text, like 'st' for Saint in townSetup.ts). 'th' is left
+// one file (one alone is ordinary text, like 'st' for Saint). 'th' is left
 // out: it is also an HTML tag name (el('th')).
 const TEMPLATE_SUFFIX = /\}(?:st|nd|rd)(?![A-Za-z0-9_])/;
 const QUOTED_SUFFIX = /(['"`])(st|nd|rd)\1/g;
@@ -40,7 +39,7 @@ describe('the ordinal guard', () => {
   it('finds no hand-written ordinal suffix outside src/utils/ordinal.ts', () => {
     const files = SOURCES.filter(([p]) => p !== OWNER);
     expect(files.length).toBeGreaterThan(100);
-    expect(files.map(([p]) => p)).toEqual(expect.arrayContaining(['src/ui/hud.ts', 'src/systems/board.ts']));
+    expect(files.map(([p]) => p)).toEqual(expect.arrayContaining(['src/main.ts', 'src/knights/ui/shell.ts']));
     const hits = files.flatMap(([p, text]) => strayOrdinals(text).map((h) => `${p}:${h.line}: ${h.text}`));
     expect(hits, "import { ordinal } from 'utils/ordinal' (src/utils/ordinal.ts) instead of writing 1st/2nd/3rd/th again").toEqual([]);
   });

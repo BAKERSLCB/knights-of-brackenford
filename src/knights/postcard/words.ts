@@ -1,8 +1,9 @@
 // src/knights/postcard/words.ts — every word on a postcard that isn't the Crier's.
+import { BRAND } from '../../brand';
 import type { Landing } from '../../art/knights/moments';
 import { postcardAlt } from '../../art/knights/quests';
 
-export const PAPER_NAME = 'The Brackenford Crier', GAME_NAME = 'Knights of Brackenford', POST_TOWN = 'Brackenford';
+export const PAPER_NAME = 'The Brackenford Crier', GAME_NAME = BRAND.name, POST_TOWN = 'Brackenford';
 export const PRICE = 'One egg';
 
 const ONTO: Readonly<Record<Landing, string>> = { grass: 'the grass', mud: 'the mud, which two pigs were using', roses: 'the roses', river: 'the river' };

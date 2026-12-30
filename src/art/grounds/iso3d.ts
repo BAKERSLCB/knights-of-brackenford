@@ -1,6 +1,6 @@
-// src/art/grounds/iso3d.ts — iso "ground space" painter for grounds art.
+// src/art/grounds/iso3d.ts — iso "ground space" painter.
 //
-// All grounds art (tiles, facilities, decor) is painted in a shared iso frame:
+// Tiles, buildings and decor are painted in a shared iso frame:
 //   u — along grid +gx (screen right-down), v — along grid +gy (screen left-down),
 //   z — straight up. 32 ground units = one tile edge, so a w×h footprint spans
 //   u ∈ [0, 32w], v ∈ [0, 32h] and projects to exactly the 2:1 TILE_W×TILE_H
@@ -8,7 +8,7 @@
 //
 // Light comes from the top-left of the screen: +v faces (screen down-left walls)
 // are lit, +u faces (screen down-right walls) are in shade. Every helper here
-// is pure (no Phaser) so the generators that use it stay unit-testable.
+// is pure (no canvas) so the generators that use it stay unit-testable.
 import { PixelBuffer, noise2, mix } from '../pixel';
 
 export interface Pt {
@@ -164,11 +164,6 @@ export function ramp(tones: readonly number[], t: number): number {
   return tones[i]!;
 }
 
-/** Set a pixel only where the buffer is still transparent. */
-export function setUnder(buf: PixelBuffer, x: number, y: number, color: number, alpha = 1): void {
-  if (buf.get(x, y).alpha === 0) buf.set(x, y, color, alpha);
-}
-
 /** Tint every opaque pixel inside a polygon toward a colour (used for cast shadows). */
 export function tintPoly(buf: PixelBuffer, pts: readonly Pt[], color: number, t: number): void {
   const mask = new PixelBuffer(buf.w, buf.h);
@@ -181,14 +176,4 @@ export function tintPoly(buf: PixelBuffer, pts: readonly Pt[], color: number, t:
       buf.set(x, y, mix(px.color, color, t));
     }
   }
-}
-
-/**
- * Give a separately painted `layer` its 1px dark edge, then composite it onto
- * `base`. Lets props/buildings get the sticker outline while the ground base
- * beneath them (which must fill its footprint exactly) stays un-outlined.
- */
-export function stamp(base: PixelBuffer, layer: PixelBuffer, outlineColor: number): void {
-  layer.outline(outlineColor);
-  base.blit(layer);
 }

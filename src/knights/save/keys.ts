@@ -1,7 +1,7 @@
 // src/knights/save/keys.ts — every key the house save keeps in browser storage.
 //
 // Houses live under these, so they never change, even if the game is renamed. All of them
-// start `brackenford-`: rugby saves (`nrl-…`, `nrlsim.…`) can share the same browser storage
+// start `brackenford-`: NRL Sim's saves (`nrl-…`, `nrlsim.…`) can share the same browser storage
 // and are never read, changed or deleted. No imports: the iPhone backup reads from here too
 // (src/core/storage/nativeMirror.ts).
 
@@ -22,5 +22,5 @@ export function isHouseSaveKey(key: string): boolean {
   return HOUSE_SAVE_KEYS.has(key);
 }
 
-/** Keeps the two-tab lock on a house apart from the lock on the rugby slot of the same number. */
+/** Keeps the two-tab lock on a house apart from the lock on NRL Sim's slot of the same number. */
 export const HOUSE_LOCK_NAMESPACE = 'brackenford-house';

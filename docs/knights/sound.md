@@ -34,7 +34,7 @@ The next new call plays sound again. The house's normal replay still has sound.
 
 | File | What it holds |
 |---|---|
-| `src/fx/mixer.ts` | The mixer, shared with the rugby game: volume, limiter, waking on the first tap. Imports nothing |
+| `src/fx/mixer.ts` | The mixer: volume, limiter, waking on the first tap. Imports nothing |
 | `src/knights/sound/presets.ts` | Every sound, as numbers |
 | `src/knights/sound/joust.ts` | When each sound happens in a pass, worked out before it plays |
 | `src/knights/chariots/screen/sound.ts` | The same, for a chariot race |

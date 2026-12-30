@@ -14,7 +14,7 @@ const ASSETS: Record<string, string> = {
   'vendor-bbb.js': 'export const v = 1;\n'.repeat(300),
   'index-ccc.css': 'body { margin: 0 }\n'.repeat(50),
   'guide-ddd.js': 'export const g = 2;\n'.repeat(400),
-  'matchWorker-eee.js': 'self.onmessage = () => {};\n'.repeat(500),
+  'lab-eee.js': 'export const l = 3;\n'.repeat(500),
   'font-fff.woff2': 'not counted',
 };
 
@@ -31,7 +31,7 @@ let dist: string;
 const gz = (f: string): number => gzipSync(Buffer.from(ASSETS[f]!)).length;
 
 beforeAll(() => {
-  dist = mkdtempSync(join(tmpdir(), 'nrl-bundle-'));
+  dist = mkdtempSync(join(tmpdir(), 'bundle-'));
   mkdirSync(join(dist, 'assets'));
   for (const [f, body] of Object.entries(ASSETS)) writeFileSync(join(dist, 'assets', f), body);
   writeFileSync(join(dist, 'index.html'), html('/'));
@@ -44,19 +44,19 @@ describe('initialFiles', () => {
   });
 
   it('reads past a base path (the GitHub Pages build is under /<repo>/)', () => {
-    expect(initialFiles(html('/nrl-sim/')).sort()).toEqual(['index-aaa.js', 'index-ccc.css', 'vendor-bbb.js']);
+    expect(initialFiles(html('/some-game/')).sort()).toEqual(['index-aaa.js', 'index-ccc.css', 'vendor-bbb.js']);
   });
 });
 
 describe('bundleSize', () => {
-  it('the total is every js and css file gzipped one by one, the Worker and lazy chunks included', () => {
+  it('the total is every js and css file gzipped one by one, lazy chunks included', () => {
     const b = bundleSize(dist);
-    const all = ['index-aaa.js', 'vendor-bbb.js', 'index-ccc.css', 'guide-ddd.js', 'matchWorker-eee.js'];
+    const all = ['index-aaa.js', 'vendor-bbb.js', 'index-ccc.css', 'guide-ddd.js', 'lab-eee.js'];
     expect(b.files).toBe(5);
     expect(b.gzBytes).toBe(all.reduce((n, f) => n + gz(f), 0));
   });
 
-  it('the initial load is what index.html loads up front, and leaves the lazy chunk and the Worker out', () => {
+  it('the initial load is what index.html loads up front, and leaves the lazy chunks out', () => {
     const b = bundleSize(dist);
     expect(b.initial!.files).toBe(3);
     expect(b.initial!.gzBytes).toBe(gz('index-aaa.js') + gz('vendor-bbb.js') + gz('index-ccc.css'));

@@ -1,45 +1,18 @@
-// src/art/grounds/tiles.ts — ground tile textures for the club grounds.
+// src/art/grounds/tiles.ts — ground tile textures: lawn, dirt, paving, and the rough grass round about.
 //
-// Every tile is a TILE_W×TILE_H 2:1 diamond (top vertex at (TILE_W/2, 0), the
-// same anchor GroundsScene uses with origin (0.5, 0)). Base textures are
-// painted in iso ground space with noise whose lattice wraps every tile, so
-// neighbouring tiles of the same material join seamlessly; only a very faint
-// seam on each tile's two top edges keeps the grid readable for placement.
-// Lawn variants add tufts/flowers/patches inside the tile so the lawn doesn't
-// visibly repeat; GroundsScene picks one per cell via grassVariantKey().
+// Every tile is a TILE_W×TILE_H 2:1 diamond (top vertex at (TILE_W/2, 0)). Base
+// textures are painted in iso ground space with noise whose lattice wraps every
+// tile, so neighbouring tiles of the same material join seamlessly; only a very
+// faint seam on each tile's two top edges keeps the grid readable. Lawn variants
+// add tufts/flowers/patches inside the tile so the lawn doesn't visibly repeat.
 import { TILE_W, TILE_H } from '../../config';
 import { PixelBuffer, noise2, bayer, mix } from '../pixel';
 import { IsoPainter, UNIT, valueNoise, pmod, ramp } from './iso3d';
 import { GRASS, ROUGH, DIRT, STONE, WHITE } from './palette';
-import { COLOR_TOKENS } from '../../ui/tokens';
 
 /** Cell sides, named by grid direction: n = -gy, e = +gx, s = +gy, w = -gx. */
 export type Side = 'n' | 'e' | 's' | 'w';
 export const SIDES: readonly Side[] = ['n', 'e', 's', 'w'];
-
-/** Overlay key for a path tile's curb on `side` (drawn where the neighbour isn't path). */
-export function pathEdgeKey(side: Side): string {
-  return `tile-edge-path-${side}`;
-}
-
-/** Overlay key for a dirt tile's grass fringe on `side` (drawn where the neighbour is lawn). */
-export function dirtEdgeKey(side: Side): string {
-  return `tile-edge-dirt-${side}`;
-}
-
-/** Seamless rough-grass texture tiled behind the whole grounds. */
-export const SURROUND_KEY = 'tile-surround';
-
-/** Lawn texture keys, in variant order. */
-export const GRASS_KEYS = ['tile-grass', 'tile-grass-1', 'tile-grass-2'] as const;
-
-/** Deterministic lawn variant for a cell (mostly plain, some tufts/flowers). */
-export function grassVariantKey(gx: number, gy: number): (typeof GRASS_KEYS)[number] {
-  const n = noise2(gx, gy, 77);
-  if (n < 0.55) return GRASS_KEYS[0];
-  if (n < 0.82) return GRASS_KEYS[1];
-  return GRASS_KEYS[2];
-}
 
 // ── Shared tile plumbing ────────────────────────────────────────────────────
 
@@ -282,58 +255,6 @@ export function dirtEdge(side: Side): PixelBuffer {
   });
 }
 
-// ── Placement highlights ────────────────────────────────────────────────────
-
-/** Translucent ghost tile: dithered fill, bright 1px rim and corner ticks. */
-export function highlightTile(ok: boolean): PixelBuffer {
-  const fill = ok ? 0x5df07a : 0xff4a4a;
-  const rim = ok ? 0xc6ffb8 : 0xffc0b0;
-  const buf = new PixelBuffer(TILE_W, TILE_H);
-  const iso = new IsoPainter(buf, TILE_W / 2, 0);
-  const mask = tileMask();
-  for (let y = 0; y < TILE_H; y++) {
-    for (let x = 0; x < TILE_W; x++) {
-      if (mask.get(x, y).alpha === 0) continue;
-      const edge =
-        mask.get(x - 1, y).alpha === 0 ||
-        mask.get(x + 1, y).alpha === 0 ||
-        mask.get(x, y - 1).alpha === 0 ||
-        mask.get(x, y + 1).alpha === 0;
-      if (edge) buf.set(x, y, rim, 0.95);
-      else buf.set(x, y, fill, bayer(x, y) < 0.5 ? 0.5 : 0.32);
-    }
-  }
-  // Corner ticks just inside each vertex make the cell read as a target.
-  const ticks: [number, number][] = [
-    [3, 3],
-    [UNIT - 3, 3],
-    [UNIT - 3, UNIT - 3],
-    [3, UNIT - 3],
-  ];
-  for (const [u, v] of ticks) iso.dot(u, v, 0, WHITE, 0.9);
-  return buf;
-}
-
-/** The valid-spot tint colour (#395): the theme's positive token (src/ui/tokens.ts). */
-export const VALID_TINT = parseInt(COLOR_TOKENS.pos.slice(1), 16);
-
-/**
- * Soft tint on a cell where the footprint being placed fits (#395): a light
- * dithered wash with a faint rim, quiet enough that the ghost still reads first.
- */
-export function validTile(): PixelBuffer {
-  const buf = new PixelBuffer(TILE_W, TILE_H);
-  const mask = tileMask();
-  for (let y = 0; y < TILE_H; y++) {
-    for (let x = 0; x < TILE_W; x++) {
-      if (mask.get(x, y).alpha === 0) continue;
-      const edge = mask.get(x - 1, y).alpha === 0 || mask.get(x + 1, y).alpha === 0 || mask.get(x, y - 1).alpha === 0 || mask.get(x, y + 1).alpha === 0;
-      buf.set(x, y, VALID_TINT, edge ? 0.75 : bayer(x, y) < 0.5 ? 0.4 : 0.24);
-    }
-  }
-  return buf;
-}
-
 // ── Surround ────────────────────────────────────────────────────────────────
 
 /** Size of the seamless rough-grass texture tiled behind the whole grounds. */
@@ -399,21 +320,4 @@ export function surroundTexture(): PixelBuffer {
     at(1, -2, ROUGH.hi);
   }
   return buf;
-}
-
-/** Every tile texture as { key, buf } (§7 keys plus lawn variants and overlays). */
-export function tileTextures(): { key: string; buf: PixelBuffer }[] {
-  return [
-    { key: GRASS_KEYS[0], buf: grassTile(0) },
-    { key: GRASS_KEYS[1], buf: grassTile(1) },
-    { key: GRASS_KEYS[2], buf: grassTile(2) },
-    { key: 'tile-dirt', buf: dirtTile() },
-    { key: 'tile-path', buf: pathTile() },
-    { key: 'tile-highlight-ok', buf: highlightTile(true) },
-    { key: 'tile-highlight-bad', buf: highlightTile(false) },
-    { key: 'tile-valid', buf: validTile() },
-    { key: SURROUND_KEY, buf: surroundTexture() },
-    ...SIDES.map((s) => ({ key: pathEdgeKey(s), buf: pathEdge(s) })),
-    ...SIDES.map((s) => ({ key: dirtEdgeKey(s), buf: dirtEdge(s) })),
-  ];
 }

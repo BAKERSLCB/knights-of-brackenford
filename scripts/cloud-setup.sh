@@ -86,9 +86,8 @@ else
   log "node_modules matches package-lock.json"
 fi
 
-# e2e-season.mjs and e2e-perf.mjs launch this path directly. Playwright's own
-# tree is chromium-<revision>/ under the same directory; the name `chromium`
-# is the symlink those scripts exec.
+# Browser checks are pointed at this path (E2E_CHROMIUM_PATH). Playwright's own
+# tree is chromium-<revision>/ under the same directory; `chromium` is a symlink.
 browser_root="/opt/pw-browsers"
 link="$browser_root/chromium"
 export PLAYWRIGHT_BROWSERS_PATH="$browser_root"

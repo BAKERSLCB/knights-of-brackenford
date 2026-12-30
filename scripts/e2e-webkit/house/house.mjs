@@ -1,4 +1,4 @@
-// The house game (#house) as an iPhone has it: the first day at 844×390 with the notch's insets, then the same
+// The house game as an iPhone has it: the first day at 844×390 with the notch's insets, then the same
 // first pages at 568×320 with Larger text. Each check is something Safari's engine broke, or could.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { BASE, IPHONE_UA, NO_INSETS, OUT_ROOT, log } from '../common.mjs';
 
 const RUNS = [
-  { w: 844, h: 390, safe: { l: 47, t: 0, r: 47, b: 21 }, text: 'normal', whole: true },
-  { w: 568, h: 320, safe: NO_INSETS, text: 'larger', whole: false },
+  // One opens the plain address and one the #house link people already have. Both are the house.
+  { w: 844, h: 390, safe: { l: 47, t: 0, r: 47, b: 21 }, text: 'normal', whole: true, link: '' },
+  { w: 568, h: 320, safe: NO_INSETS, text: 'larger', whole: false, link: '#house' },
 ];
 
 /** Before the page's own code. */
@@ -53,7 +54,7 @@ const faults = (page, safe) => page.evaluate((safe) => {
 /** How many of the two failed. */
 export async function runHouse(browser) {
   let failed = 0;
-  for (const { w, h, safe, text, whole } of RUNS) {
+  for (const { w, h, safe, text, whole, link } of RUNS) {
     const tag = `house ${w}×${h} ${text}`, dir = join(OUT_ROOT, 'webkit', `house-${w}x${h}`);
     mkdirSync(dir, { recursive: true });
     const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IPHONE_UA });
@@ -73,8 +74,9 @@ export async function runHouse(browser) {
     };
     const sound = () => page.evaluate(() => window.__sounds.map((s) => s.state));
     try {
-      await page.goto(`${BASE}#house`);
+      await page.goto(`${BASE}${link}`);
       await page.locator('.kh-slots').waitFor();
+      assert.equal(new URL(page.url()).hash, '#house', `${tag}: the house is at #house, whichever link opened it`);
       await look('title');
       assert.deepEqual(await sound(), ['suspended'], `${tag}: one sound context, asleep until a tap`);
       await tap('New house');

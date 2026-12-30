@@ -1,12 +1,9 @@
-// src/ui/textSize.ts — the Settings popup's Text size (#371). The DOM UI's font sizes
-// are rem (1rem = 16px at Normal), and index.html sets the root's font-size from
-// --nrl-text-scale, so one property on <html> scales every screen, the dock, the
-// toasts, the tutorial bubble and the match overlay. Phaser-drawn text (the pop-ups
-// over players, the grounds' signs) keeps its size. The setting is per save and
-// optional: absent (every save from before it) reads as Normal, scale 1.
-import type { TextSize } from '../core/state';
+// src/ui/textSize.ts — the Text size setting (#371). Font sizes are rem (1rem = 16px at
+// Normal), and index.html sets the root's font-size from --nrl-text-scale, so one property
+// on <html> scales every screen. Pictures and text drawn on a canvas keep their size.
+export type TextSize = 'normal' | 'large' | 'larger';
 
-/** The three sizes, smallest first: the Settings popup's segments. */
+/** The three sizes, smallest first. */
 export const TEXT_SIZES: readonly { id: TextSize; label: string; scale: number }[] = [
   { id: 'normal', label: 'Normal', scale: 1 },
   { id: 'large', label: 'Large', scale: 1.15 },
@@ -37,8 +34,8 @@ export interface TextSizeRoot {
 }
 
 /**
- * Put the save's text size on the root: the scale property and the attribute, or
- * neither at Normal, which leaves the page as it was before the setting. Returns the scale.
+ * Put the text size on the root: the scale property and the attribute, or
+ * neither at Normal. Returns the scale.
  */
 export function applyTextSize(raw: unknown, root: TextSizeRoot | null = typeof document === 'undefined' ? null : document.documentElement): number {
   const id = textSizeOf(raw);
@@ -52,19 +49,4 @@ export function applyTextSize(raw: unknown, root: TextSizeRoot | null = typeof d
     root.setAttribute(TEXT_SIZE_ATTR, id);
   }
   return scale;
-}
-
-/**
- * Keep the root on the save's size: on load and on every state change after (the
- * Settings popup, an import). Re-applies only when the size moves. main.ts wires it.
- */
-export function textSizeSync(root?: TextSizeRoot | null): (settings: { textSize?: unknown }) => void {
-  let shown: TextSize | null = null;
-  return (settings) => {
-    const id = textSizeOf(settings.textSize);
-    if (id === shown) return;
-    shown = id;
-    if (root === undefined) applyTextSize(id);
-    else applyTextSize(id, root);
-  };
 }

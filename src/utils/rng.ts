@@ -1,5 +1,5 @@
 // src/utils/rng.ts — deterministic seeded RNG (mulberry32). See ARCHITECTURE §1.5.
-// All sim/system randomness MUST route through this. Pure TypeScript, no Phaser.
+// All sim/system randomness MUST route through this. Pure TypeScript.
 
 export interface Rng {
   /** Float in [0, 1). Mutates internal state. */
