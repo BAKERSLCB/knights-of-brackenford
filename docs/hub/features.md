@@ -72,6 +72,7 @@ What's in the game, with the PR that added each.
 ## Recently added
 
 - **Knights of Brackenford · 29 December 2026.** All eight knights and hired riders [charge down the lists](../knights/joust-screen.md#the-pass-from-the-stands) with their own horses and gear. Watch for the duck after an unhorsing. [#297](https://github.com/ch-leon/knights-of-brackenford/issues/297)
+- **Knights of Brackenford · 28 December 2026.** Named knights and generated recruits duck, parry, block and bash with their own gear in [house and practice melees](../knights/melee.md#close-combat). Compare moves in the [roster viewer](../../clashes/README.md).
 
 - **Knights of Brackenford · 27 December 2026.** All eight knights and generated recruits can lose a weapon arm, pick up their own weapon and [fight on in the melee](../knights/melee.md#fighting-on).
 - **Knights of Brackenford · 27 December 2026.** Melee knockdowns can send helmets tumbling across the turf, as in the joust. [How it plays](../knights/melee.md)
