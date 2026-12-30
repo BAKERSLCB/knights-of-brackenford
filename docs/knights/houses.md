@@ -59,7 +59,7 @@ It comes near the end of yours, in the `season` steps. Each house is paid, pays 
 - **A price** is the hiring fee times 1.2, and half that with one season left on the contract (`worthOf()`).
   The one with [the gold plume](season.md#the-gold-plume) costs 1.2 times as much, and anybody with two [morning cups](season.md#the-morning-cup) this season 1.1 times. Letters offering for yours go up the same way for the cups.
 - **The safety rail:** if all the riders average more than three points from 55, the strangers these houses send for are the better or the worse of
-  four. It never touches your board, or a rider who already exists. It is a nudge: after ten seasons they average about 62.
+  four. It never touches your board, or a rider who already exists. It is a nudge: after ten seasons they average about 65, up to 8 of it from [what the tour teaches everybody](season.md#rival-houses).
 - **They never look at you,** except at what your riders wore when theirs were there. Your results change nothing here. You can buy, sell and tempt at [the deal tent](deals.md), and in the weeks of a fair they [come to you](deals.md#bids-at-court).
 
 ## Comings and goings
