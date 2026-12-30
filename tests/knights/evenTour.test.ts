@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HOUSE_IDS } from '../../src/art/knights/palette';
 import { chances, CHECKS, enterCompetition, finish, gameFrom, isOver, leaveThemToIt, newGame, nextUp, nextWeek, saveOf, stageNow, type Desk, type Game } from '../../src/knights/game';
+import { HORSE_NOTES } from '../../src/knights/armoury';
 import { PAIRS_DAY } from '../../src/knights/pairs';
 import { currentPairs, dayNote, enter, HOLDING, numbersOf, outlook, PRACTISING, rideOut, rideWithout, rivalHouses, SHOOTING, skipToMine, stageDraw, stageOffers, TOUR, UNPRACTISED, type Competition, type CompetitionId, type Entrant, type Offer } from '../../src/knights/tourney';
 import { pairToPair } from '../../src/knights/ui/foot';
@@ -95,5 +96,17 @@ describe('a day already begun', () => {
     stubDocument(); const { g, offer } = there('pairs'), entered = enterCompetition(g, offer.id, ['torra', 'cael']); if (!entered.ok) throw new Error(entered.message);
     const says = (c: Competition): string => (pairToPair(entered.game, skipToMine(c), { way: 'both', down: 'fetch' }, () => {}) as unknown as StubNode).textContent, { terms: _, ...old } = running(entered.game);
     expect(says(running(entered.game))).toContain(`${PAIRS_DAY.drilled} points better`); expect(says(old)).toContain(`${PAIRS_DAY.before} points better`);
+  });
+});
+
+describe('a save with the terms of a day in it', () => {
+  it('is turned away if they make no sense, and is fine without any', () => {
+    const { g, offer } = there('pairs'), entered = enterCompetition(g, offer.id, ['torra', 'cael']); if (!entered.ok) throw new Error(entered.message);
+    const sections = saved(saveOf(entered.game)).sections, all = sections.competitions as Record<string, unknown>, run = all.running as Record<string, unknown>, check = (terms: unknown): string | null => CHECKS.competitions!({ ...all, running: { ...run, terms } });
+    expect(check(run.terms)).toBeNull(); expect(check(undefined)).toBeNull(); expect(check({})).toBeNull(); expect(check({ wreck: 1 / 14 })).toBeNull();
+    for (const bad of ['lots', 7, null, { drilled: 'five' }, { drilled: -1 }, { drilled: 500 }, { wreck: 2 }, { wreck: Number.NaN }, { wreck: -0.1 }]) expect(check(bad), JSON.stringify(bad)).not.toBeNull();
+  });
+  it('says what a wreck comes to in words that still make sense when it is nearly certain', () => {
+    expect(HORSE_NOTES.wreck(7)).toBe('If the cart is wrecked, there’s a 1 in 7 chance that a horse dies.'); expect(HORSE_NOTES.wreck(2)).toContain('1 in 2'); expect(HORSE_NOTES.wreck(1)).not.toContain('1 in 1');
   });
 });

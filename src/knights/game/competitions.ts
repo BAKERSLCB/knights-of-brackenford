@@ -344,6 +344,9 @@ export function othersAt(game: Game, offer: Offer, ids: readonly string[]): Ride
   return strangersAt(game, offer, asKnown(game, comers(game, offer, ids), tipFor(game, offer)?.id), ids, places).map((e) => riderAs(game, offer, e, false));
 }
 
+/** What a day was entered under: nothing, in a save from before there was any. A number out of range would turn up as nobody's stats, or a certain death. */
+const termsOk = (t: unknown): boolean => t === undefined || (isRecord(t) && ([['drilled', 99], ['wreck', 1]] as const).every(([k, most]) => { const n = t[k]; return n === undefined || (typeof n === 'number' && n >= 0 && n <= most); }));
+
 export function checkCompetitions(v: unknown): string | null {
   if (!isRecord(v)) return 'not an object';
   const offers = Array.isArray(v.calendar) ? v.calendar : [], known = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && Number.isInteger(o.week) && Number.isInteger(o.seed) && String(o.competition) in COMPETITION_NUMBERS;
@@ -353,6 +356,7 @@ export function checkCompetitions(v: unknown): string | null {
     [Array.isArray(v.ridden) && Array.isArray(v.finished), 'no results'],
     [v.rivalWays === undefined || (isRecord(v.rivalWays) && Object.values(v.rivalWays).every(isRecord)), 'the rivals\' wins are broken'],
     [c === null || (isRecord(c) && known(c.offer) && ['entrants', 'mine', 'bouts', 'calls'].every((k) => Array.isArray(c[k]))), 'the competition being ridden is broken'],
+    [c === null || !isRecord(c) || termsOk(c.terms), 'the terms of the competition being ridden are broken'],
   );
 }
 

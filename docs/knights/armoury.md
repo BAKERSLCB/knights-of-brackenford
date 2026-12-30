@@ -333,7 +333,7 @@ and the rivals' is `src/knights/houses/track.ts`. It is on sale, to you and to t
 - **The bill** comes from the chariot as it ended the last race it was in, and nothing in it is rolled. A cart with a fifth of itself gone costs 5 crowns
   and up to 15 more, 14 on average. In a wreck the cart and its part each drop a step and need mending (20 and 5), or are lost if they're Plain. Whatever the
   knight behind was holding when they were thrown out costs 5.
-- **The horses** tire as they would in a joust, and get to know the driver. In a wreck each has 1 chance in 24 of dying, four times that if it's Tired and twice
+- **The horses** tire as they would in a joust, and get to know the driver. In a wreck each has 1 chance in 14 of dying, four times that if it's Tired and twice
   if it's in its last season, and never both of them. The dice are the event's, so a reload changes nothing. A village horse always gets up.
 - **How often:** with everybody even, a chariot is wrecked on 40% of race days and needs the smith on another 50%. A Plain cart with a part costs about 55 crowns a day to race.
 

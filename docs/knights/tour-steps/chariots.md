@@ -54,7 +54,7 @@ Nobody lends a cart, so a house without one can't race.
 |---|---|
 | The cart is damaged | About 14 crowns, and a place at the smith's |
 | The cart is wrecked | It and its part each drop a step, or are lost if they're Plain |
-| The cart is wrecked | One in 12 that one of the two horses dies. Tired or old horses are warned about at the entry desk, as for a joust |
+| The cart is wrecked | One in 7 that one of the two horses dies, and the entry page says what it is for the two you have picked. Tired or old horses are warned about there too, as for a joust |
 
 Two horses go, so nobody can ride either of them that day. Rival houses buy, break and mend carts from their own purse, and one that lost its war cart turns up with something worse.
 
