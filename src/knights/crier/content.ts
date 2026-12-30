@@ -18,7 +18,7 @@ export interface CrierLine {
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
-  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS, flattens: RIDERS, flattened: RIDERS,
+  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS, flattens: RIDERS, flattened: RIDERS, mauled: RIDER,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
   unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
 };
@@ -44,6 +44,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     poetry: { on: ['poetry'], head: 'Poem finishes, crowd weeps', under: '{name} rhymed "sword" with "sword" and brought the tent down. The tent is being put back up.' },
     hats: { on: ['hats'], head: 'Hats fear {name}', under: 'Most of them are now on a fence with an arrow in. Owners may collect them after lunch.' },
     pairs: { on: ['pairs'], head: '{house} pair beat everybody', under: 'Asked how, they pointed at each other. Fourteen others are in the shade with their boots off.' },
+    beasts: { on: ['beasts'], head: '{name} tidies pen', under: 'Best of eight. The handlers have asked for a week off, and for a different animal.' },
     foot: { on: ['foot'], head: '{name} still standing', under: 'Nobody else is. Seven knights are being looked at by a man with a bucket.' },
     plain: { head: '{name} wins {event}', under: 'Witnesses confirm it was on purpose.' },
     speech: { head: 'Victory for {name}', under: 'The speech after {event} went on longer than {event}.' },
@@ -68,6 +69,12 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     down: { head: '{rival} lies down', under: 'It was {name}\'s idea. The judges waited a while, to be polite.' },
     teeth: { head: '{name} wins argument', under: '{rival} had several good points. Two of them were found in the grass by a child.' },
     nap: { head: '{rival} asleep by lunch', under: '{name} would like it known that they did ask first.' },
+  },
+  // In the pen with something that won.
+  mauled: {
+    gate: { head: '{name} pulled through gate', under: 'By the ankles, and by three handlers. The beast kept a sleeve.' },
+    teeth: { head: '{name} bitten in several places', under: 'One of them was the pen. The others will need stitches.' },
+    ropes: { head: 'Beast wins at {event}', under: 'It took four people and a rope to change its mind about {name}.' },
   },
   flattened: {
     sky: { head: '{name} studies clouds', under: '{rival} had arranged the view. {name} says one of them looked like a mace.' },

@@ -5,12 +5,13 @@ import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { footOf, footWords, kitWords } from '../armoury';
 import { CAMP_WORDS } from '../camp';
-import { asDressed, certainPieces, choicesFor, dressPlaces, footHabit, getReady, gotSince, habitSeen, horseWarnings, isOnFoot, isPairs, lastSeen, pairHabit, putOn, SCREENS, setsFor, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
+import { asDressed, certainPieces, choicesFor, dressPlaces, footHabit, getReady, gotSince, habitSeen, horseWarnings, isOnFoot, isPairs, isPen, lastSeen, pairHabit, putOn, SCREENS, setsFor, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
 import { toCanvas } from '../joust/canvas';
 import { isPassing, textOf, type Offer } from '../tourney';
+import { behindTheGate } from './beasts';
 import { face } from './faces';
 import { onFootStill } from './foot';
 import { eventGround } from './ground';
@@ -50,7 +51,7 @@ function picture({ slot, kind, coat, find, step }: Choice, house: HouseId, { emb
 }
 
 export function readyPage({ desk, offer, ids, others, asked: before, onAsked, onBack, onRide }: ReadyOpts): HTMLElement {
-  const game = desk.game(), { colours } = game.house, places = dressPlaces(game, offer), onFoot = isOnFoot(offer);
+  const game = desk.game(), { colours } = game.house, places = dressPlaces(game, offer), onFoot = isOnFoot(offer), pen = isPen(offer);
   /** With the house's own badge and pattern on. */
   const drawn = (c: Choice): HTMLElement => picture(c, colours, asDressed(game, offer, ids, {}, ids[0]!).look);
   let asked = before, rider = ids[0]!, place: Place | null = null;
@@ -101,7 +102,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
     const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
     return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...certainPieces(game, r.id).map((piece) => toned('good', CAMP_WORDS.sure(piece))), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
-  const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: onFoot ? 'What the others usually bring' : alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
+  const alone = others.length === 1, them = pen ? el('section', { class: 'kh-expected' }, el('h2', { text: 'Behind the gate' }), behindTheGate(offer)) : el('section', { class: 'kh-expected' }, el('h2', { text: onFoot ? 'What the others usually bring' : alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
 
   const squire = button('Get them ready', () => {
     // From what they usually wear, not from whatever has been tried on since.

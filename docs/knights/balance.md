@@ -839,6 +839,24 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - The rest of the events moved by less than their luck.
 - If the castle is made harder, this is the event that can pay for it.
 
+### With beasts
+
+30 December 2026. [The Beast Pen](beasts.md#on-the-tour) took the melee's place at Lady Blunt's and archery's at Lady Strake's. The same 96 houses, ten seasons.
+
+| | With one against one | With beasts too | Target |
+|---|---|---|---|
+| Titles in season ten | 27% | 30% | 25% to 35% |
+| Titles, seasons eight to ten | 26% | 26% | |
+| Titles in ten seasons | 1.5 | 1.6 | |
+| First places, seasons eight to ten | 17% | 17% | 15% to 20% |
+| Weeks owing wages | 0.7% | 0.5% | up to 2% |
+| Rides on Tired legs in season ten | 21% | 21% | 20% to 35% |
+| Rooms in the keep | 2.3 | 2.2 | at least 1 |
+| Horses lost in ten seasons | 0.9 | 0.9 | 1 to 3 |
+
+- **It is won 11% of the time,** and 12% as the seasons end, where an even share is 12.5%. The bots pick their weapon with care and then leave the rest to the knight, as the rivals do, so somebody who reads the beast should do better.
+- **It is a job for somebody else:** at 116 of 119 stages they sent a different knight to it than to the joust.
+
 ## Bids at court
 
 [Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):

@@ -11,6 +11,7 @@ export const POPINJAY_LAB_HASH = '#popinjaylab';
 export const LIEGE_LAB_HASH = '#liegelab';
 export const MELEE_LAB_HASH = '#meleelab';
 export const PAIRS_LAB_HASH = '#pairslab';
+export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
 export const CHARIOT_LAB_HASH = '#chariotlab';
 export const LETTER_LAB_HASH = '#letterlab';
@@ -60,6 +61,11 @@ export function meleeLabRequested(hash: string): boolean {
 /** `#pairslab`, with or without options (`#pairslab?seed=12`). Never in a release build. */
 export function pairsLabRequested(hash: string): boolean {
   return requested(hash, PAIRS_LAB_HASH);
+}
+
+/** `#beastlab`, with or without options (`#beastlab?beast=bear.hungry.55&seed=12`). Never in a release build. */
+export function beastLabRequested(hash: string): boolean {
+  return requested(hash, BEAST_LAB_HASH);
 }
 
 /** `#siegelab`, with or without options (`#siegelab?jobs=rrbaf&seed=12`). Never in a release build. */

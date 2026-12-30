@@ -24,7 +24,7 @@ neither of those for a young one.
 | How they fight | **Stand firm**, **keep moving** or **go at it** |
 | One thing to help | A **net**, a **torch** or **raw meat**. They cost nothing and aren't owned |
 
-The page says what each does to this beast before it's chosen, with the chance.
+The page says what each does to this beast before it's chosen, with the chance that a net or the meat works. The odds for each knight are on the page where you choose who goes.
 
 ## The fight
 
@@ -36,7 +36,7 @@ The page says what each does to this beast before it's chosen, with the chance.
 
 - **Everybody faces the same beast,** one knight from each house. Whoever kills it with most left in them comes top. After them, whoever hurt it most.
 - **How fierce it is** goes up with the season, so a better knight always has something to be better than.
-- **Hosts, prizes, hurts and points** are settled in the piece that adds it, once the one-on-one has its place on the tour.
+- **Hosts, prizes, hurts and points** are in [beasts.md](../beasts.md#on-the-tour).
 
 ## Done when
 

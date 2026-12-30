@@ -2,10 +2,10 @@
 // The rules are in src/knights/armoury/, and what gear does in a joust is in src/match/joust/kit.ts.
 import type { Figure } from '../../art/knights';
 import type { Kit } from '../../match/joust';
-import { afterEvent, afterFoot, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, footOf, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
+import { afterEvent, afterFoot, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, footOf, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type FootToll, type Seen, type Wearing } from '../armoury';
 import { feelingBetween } from '../bonds';
 import { change, knightIn, turnOf } from '../house';
-import { isPassing, numbersOf, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
+import { currentPen, isPassing, numbersOf, penToll, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
 import { horseWeek } from './horses';
 import { minded } from './minds';
 import { theirThings } from './rivalGear';
@@ -21,10 +21,14 @@ export const armouryOpen = (game: Pick<Game, 'house'>): boolean => turnOf(game.h
 /** A joust: everything they own but what they fight with on foot. */
 export const wantsGear = (offer: Offer): boolean => (numbersOf(offer).sport ?? 'joust') === 'joust';
 
-/** A fight on foot, which is a weapon and some armour. */
-export const isOnFoot = (offer: Offer): boolean => ['foot', 'pairs'].includes(numbersOf(offer).sport ?? 'joust');
+/** Whether what's behind the gate has teeth. */
+export const isPen = (offer: Offer): boolean => numbersOf(offer).sport === 'beasts';
+/** A fight on foot, with somebody or with something: a weapon and some armour. */
+export const isOnFoot = (offer: Offer): boolean => ['foot', 'pairs', 'beasts'].includes(numbersOf(offer).sport ?? 'joust');
 /** Two of yours, side by side. */
 export const isPairs = (offer: Offer): boolean => numbersOf(offer).sport === 'pairs';
+/** What a day on foot did to everybody's things. */
+export const footToll = (c: Competition): { toll?: FootToll } => { const day = currentPen(c); return day ? { toll: penToll(day) } : {}; };
 /** Whether anybody is asked what to wear to it. */
 export const dressesFor = (offer: Offer): boolean => wantsGear(offer) || isOnFoot(offer);
 
@@ -77,7 +81,7 @@ export function settleGear(game: Game, c: Competition, { finishes }: Pick<Compet
   // Cork lances, and the host's.
   if (c.offer.cup) return { game, bill: [] };
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
-  if (isOnFoot(c.offer)) { const { armoury, bill } = afterFoot(game.armoury, c, { turn: turnOf(game.house), at: title, won }); return { game: { ...game, armoury }, bill }; }
+  if (isOnFoot(c.offer)) { const { armoury, bill } = afterFoot(game.armoury, c, { turn: turnOf(game.house), at: title, won, ...footToll(c) }); return { game: { ...game, armoury }, bill }; }
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
   return { bill, game: { ...game, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
 }

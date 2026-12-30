@@ -20,7 +20,7 @@ export function storyFigure(game: Game, story: Story): HouseKnight | undefined {
   const who = asSeen(game, k);
   switch (story.kind) {
     case 'win': case 'questWon': case 'unhorsing': case 'ownSide': case 'smash': case 'flattens': return withReaction(who, 'victory');
-    case 'loss': case 'questLost': case 'fall': case 'crash': case 'flattened': case 'runnerUp': case 'held': return withReaction(who, 'defeat');
+    case 'loss': case 'questLost': case 'fall': case 'crash': case 'flattened': case 'mauled': case 'runnerUp': case 'held': return withReaction(who, 'defeat');
     default: return who;
   }
 }

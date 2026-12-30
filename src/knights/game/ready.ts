@@ -6,9 +6,10 @@ import { ARMOURY_TUNING, footOf, horseLegs, horseNotes, isForFoot, isHorse, kitO
 import { dayOf, knightIn, turnOf } from '../house';
 import { lordAt } from '../neighbours';
 import { kitted } from '../pairs/screen/figures';
+import { beastArmour, beastWeapon } from '../beasts';
 import { ARMOUR_INFO, FOOT_HABITS, OLD_FOOT, PAIR_HABITS, SOLO_WEAPON_INFO, WEAPON_INFO, type FootKit, type IfDown, type PairArmour, type PairWeapon, type Stance, type WayToFight } from '../pairs';
-import { GROUNDS, groundOf, numbersOf, suitsGround, type GroundId, type Offer, type RivalHouse } from '../tourney';
-import { inTheirGear, isOnFoot, isPairs, packsSpares, setsFor, type Asked } from './armoury';
+import { beastAt, GROUNDS, groundOf, numbersOf, suitsGround, type GroundId, type Offer, type RivalHouse } from '../tourney';
+import { inTheirGear, isOnFoot, isPairs, isPen, packsSpares, setsFor, type Asked } from './armoury';
 import { putRightKit } from './camp';
 import { asSeen } from './hats';
 import { givingText, mindsGiving } from './minds';
@@ -44,8 +45,11 @@ const nameFor = (game: Game, id: string): string => knightIn(game.house, id)?.na
 type Worn = Exclude<Slot, 'lance'>;
 const PLACED = [...SLOTS, 'weapon', 'treasure'] as const;
 const isWorn = (slot: Slot): slot is Worn => slot !== 'lance';
-/** On foot, armour is as good as it is at stopping an axe. */
-const onFootText = (offer: Offer, slot: 'weapon' | 'armour', kind: string): string => (slot === 'weapon' ? (isPairs(offer) ? WEAPON_INFO : SOLO_WEAPON_INFO)[kind as PairWeapon] : ARMOUR_INFO[kind as PairArmour]).about;
+/** On foot, armour is as good as it is at stopping an axe, or whatever is behind the gate. */
+const onFootText = (offer: Offer, slot: 'weapon' | 'armour', kind: string): string => {
+  if (isPen(offer)) return slot === 'weapon' ? beastWeapon(beastAt(offer), kind as PairWeapon) : beastArmour(beastAt(offer), kind as PairArmour);
+  return (slot === 'weapon' ? (isPairs(offer) ? WEAPON_INFO : SOLO_WEAPON_INFO)[kind as PairWeapon] : ARMOUR_INFO[kind as PairArmour]).about;
+};
 const aboutOf = (slot: Slot | 'treasure', kind: string, step: Step = 0, find?: FindId): string => textOf({ slot, kind, step, ...(find ? { find } : {}) }).about;
 
 /** One of yours as they would ride out now. */

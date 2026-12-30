@@ -52,6 +52,12 @@ export const BEASTS_TUNING = {
   /** Whether each wolf comes this round. One always does. */
   comes: { stand: 0.35, move: 0.5, at: 0.45, torch: -0.12 },
   wind: { full: 100, swing: 9, back: 3, rest: 3, piety: 0.06, low: 30, aim: 0.16, open: 0.12, axe: 1.35, move: 1.2, light: 0.85, plate: 1.25 },
+  /** A day of it. `guess` is the fights behind the chance on the page, and `look` behind a rival's own, which are for somebody this good (`usual`) against a beast as good as they are. `misjudge` is how far out a rival can be about each way of doing it: higher makes them choose worse. */
+  day: { guess: 60, look: 60, usual: 60, misjudge: 0.12 },
+  /** On the tour. `turns` is what a fight teaches, and `hurt` the chance that being mauled means a week in the infirmary. */
+  tour: { turns: 4, hurt: 0.35 },
+  /** How good the beast is in a house's second season, how much better each season after, and where it stops. The same scale as a knight's stats. */
+  fierce: { from: 52, each: 1, most: 62 },
   kinds: {
     boar: {
       pack: 1, health: 21, bite: 0.63, hurt: { low: 2.4, high: 5 },
