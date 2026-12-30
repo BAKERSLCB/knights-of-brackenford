@@ -69,6 +69,7 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   seatLost: ({ by, to }) => `${by} moved into the keep when ${to} lost it.`,
   seatBack: ({ by, to }) => `${by} got the keep back from ${to}.`,
   cameAlong: ({ by, to }) => `${to} went with ${by} to the barn, when the keep was lost.`,
+  cameHome: ({ by }) => `${by} came home, after riding for somebody else.`,
   newLord: ({ by, to }) => `${by} beat the lord ${to} had before.`,
   plume: ({ by }) => `${by} was the best jouster of the season, and had a gold plume to prove it.`,
   // From a chariot. Both crews remember it, whichever was yours.

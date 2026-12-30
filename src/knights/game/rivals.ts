@@ -2,9 +2,13 @@
 // each competition is paid out, so a result and what the rivals make of it are always saved together.
 import { change, note, type HouseState } from '../house';
 import { asOf, fightingTalk, GRUDGE_WORDS, newLedger, noteCompetition, type FightingTalk, type RivalLedger, type RivalNews } from '../rivals';
+import { isCall } from '../../match/joust';
 import { isStranger, nextJoust, type Competition } from '../tourney';
+import { tell } from '../memory';
+import { formerKnight, whyTheyLeft } from './former';
 import { forgetTheGone } from './grudges';
 import { lookUp } from './houses';
+import { usIn } from './memory';
 import { strangerTalk } from './stranger';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
@@ -20,7 +24,9 @@ export function remember(house: HouseState, ledger: RivalLedger, c: Competition)
 export function talkBefore(game: Game): FightingTalk | null {
   const c = game.competitions.running, next = c && nextJoust(c), them = next?.yours && c!.entrants.find((e) => e.id === next.right);
   if (them && isStranger(them)) return strangerTalk(game);
-  return them ? fightingTalk(game.rivals, c!.offer, them, lookUp(game), c!.entrants.find((e) => e.id === next.left)) : null;
+  if (!them) return null;
+  const rider = them.former && formerKnight(game, them.id), why = rider && whyTheyLeft(game, rider);
+  return fightingTalk(game.rivals, c!.offer, them, lookUp(game), c!.entrants.find((e) => e.id === next.left), why ? tell(game.memory, why, usIn(game), them.id) : undefined);
 }
 
 /** Whether you have ridden against any of the rivals yet. */
@@ -35,7 +41,7 @@ const isGrudge = (g: unknown): boolean => isRecord(g) && ['by', 'on', 'house', '
 export const rivals: System<Game, 'rivals'> = {
   id: 'rivals',
   fresh: (house) => newLedger(house.season),
-  check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.season), 'no season'], [Array.isArray(v.noted), 'nothing noted'], [v.grudges === undefined || (Array.isArray(v.grudges) && v.grudges.every(isGrudge)), 'a grudge has been smudged'], [isRecord(v.rivals) && Object.values(v.rivals).every(isRecordOfOne), 'a rival has been smudged']) : 'not an object'),
+  check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.season), 'no season'], [Array.isArray(v.noted), 'nothing noted'], [v.grudges === undefined || (Array.isArray(v.grudges) && v.grudges.every(isGrudge)), 'a grudge has been smudged'], [v.calls === undefined || (Array.isArray(v.calls) && v.calls.every(isCall)), 'nobody knows how you ride'], [isRecord(v.rivals) && Object.values(v.rivals).every(isRecordOfOne), 'a rival has been smudged']) : 'not an object'),
   // Opened from the calendar and the keep, once there is somebody to read about.
   screens: [{ id: 'rivals', label: 'Rivals', at: 'keep', when: metAnybody, load: () => import('../ui/screens/rivals') }],
   morning: (game) => forgetTheGone(game.rivals.season === game.house.season ? game : { ...game, rivals: asOf(game.rivals, game.house.season) }),

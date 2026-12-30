@@ -13,6 +13,7 @@ import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
 import { lineUp } from './races';
+import { formerEffects } from '../rivals/former';
 import { styleEffects } from '../rivals/styles';
 import { isFinal, kitOn, lasting, outOfTheTent } from './tent';
 import { groundEffects, groundOf, sunEffects, type GroundId } from './ground';
@@ -124,7 +125,7 @@ const joust: PairSport<JoustMatch, FullCall> = {
     const ready = ({ kit: came, ...rider }: Entrant): Jouster => {
       const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id), today !== undefined && isFinal(today));
       if (!today) return jouster;
-      const helped = tiltEffects(today, rider.id, rider.id === left!.id ? right!.id : left!.id), tipped = helped.length ? { ...jouster, effects: [...(jouster.effects ?? []), ...helped] } : jouster;
+      const foe = rider.id === left!.id ? right!.id : left!.id, helped = [...tiltEffects(today, rider.id, foe), ...(rider.former && today.mine.includes(foe) ? formerEffects(rider.former, today.watched === rider.id || today.scouted === rider.id) : [])], tipped = helped.length ? { ...jouster, effects: [...(jouster.effects ?? []), ...helped] } : jouster;
       return outOfTheTent(today, { left: left!.id, right: right!.id }, tipped);
     };
     return startJoust({ seed, left: ready(left!), right: ready(right!) });

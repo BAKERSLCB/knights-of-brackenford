@@ -67,7 +67,7 @@ export function whyNotDeal(game: Game, { what, id }: Deal): string | null {
 }
 
 /** One of theirs is yours: the same person, with everything they did for you if they have been here before. */
-function takeOver(game: Game, { id, rider, crowns, left, wage }: ToBuy | ToTempt, paid: boolean): Game | null {
+export function takeOver(game: Game, { id, rider, crowns, left, wage }: Pick<ToBuy, 'id' | 'rider' | 'crowns' | 'left' | 'wage'>, paid: boolean): Game | null {
   const { house } = game, out = takeOut(game.houses, id, turnOf(house), house.season, paid ? crowns : 0), ways = game.competitions.rivalWays?.[id];
   const came = out && hire(house, { ...rider, fee: crowns, wage } as Recruit, Math.min(3, left) as Length);
   if (!out || !came?.ok) return null;

@@ -6,6 +6,7 @@ import { CAMP_WORDS } from '../../camp';
 import { BRINGS_WORDS } from '../../families';
 import { turnOf, type HouseKnight } from '../../house';
 import { DECREES } from '../../liege';
+import { FORMER_WORDS } from '../../rivals';
 import { isStranger, numbersOf, shareOf, textOf, type Offer } from '../../tourney';
 import { crowns, face } from '../faces';
 import { openCrew } from '../crew';
@@ -33,10 +34,10 @@ const lowerFirst = (s: string): string => s[0]!.toLowerCase() + s.slice(1);
 const HEAVY = ['spent', 'tired'] as const;
 
 /** Somebody else who will be there. Their face shows their mood, so it is said as well for anybody who can't see it at this size. */
-function other(r: Rider, watched = false): HTMLElement {
+function other(r: Rider, watched = false, /** It is a joust at a stage, where somebody can ask for you. */ leads = false): HTMLElement {
   const temper = r.look.face?.temper;
   return el('li', {}, face(r, r.house, 52), el('div', {}, el('b', { text: r.name }),
-    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : []), ...(watched ? [toned('good', CAMP_WORDS.watched)] : [])));
+    ...(isStranger(r) ? [] : [el('small', { text: houseNamed(r.house) })]), ...(r.legs ? [el('small', { text: LEGS_WORDS[r.legs] })] : []), ...(temper ? [el('small', { class: 'kh-mood', text: MOOD_WORDS[temper] })] : []), ...(r.former ? [toned('mixed', leads && r.former.first ? FORMER_WORDS.seeks : FORMER_WORDS.tag)] : []), ...(watched ? [toned('good', CAMP_WORDS.watched)] : [])));
 }
 
 /** A house and everybody it is bringing, where they fight as one. */
@@ -86,7 +87,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const why = whyNotEnter(desk.game(), offer!, picked), cost = fee * picked.length;
     ride.block(why);
     // Every knight you send takes somebody else's place.
-    others.replaceChildren(...(teams ? houseList(othersAt(start, offer!, picked), seen) : othersAt(start, offer!, picked).map((r) => other(r, seen(r)))));
+    others.replaceChildren(...(teams ? houseList(othersAt(start, offer!, picked), seen) : othersAt(start, offer!, picked).map((r) => other(r, seen(r), onHorse && !!offer!.stage))));
     const going = cards.filter((c) => picked.includes(c.k.id)).map((c) => c.k);
     weary.replaceChildren(...legsNow(going), ...(onHorse ? horseWarnings(desk.game(), offer!, picked, asked).map(({ tone, text }) => toned(tone, text)) : []), ...legsNext(going));
     oaths.replaceChildren(...unfit(desk.game(), picked).map((k) => toned('bad', BRINGS_WORDS.quinceWarns(k.name))), ...going.flatMap((k) => { const rule = wouldBreak(desk.game(), k.id, { competition: offer!.competition }); return rule ? [toned('bad', `Breaks your word to ${k.name}: ${rule}`)] : []; }),

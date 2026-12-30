@@ -4,6 +4,8 @@ import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { answerAtCourt, asSeen, atCourt, cantSay, personAt, villagerAt, lastExile, priceOf, sceneAt, seenToday, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
 import { COURT_WORDS } from '../../court';
+import { FORMER_WORDS } from '../../rivals';
+import { houseNamed } from '../houseNames';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
 import { COURT_CSS } from '../courtStyle';
@@ -16,8 +18,8 @@ const FACE = 128;
 /** Somebody's portrait, name and what they do. */
 function who(game: Game, v: Visit): HTMLElement {
   const p = personAt(game, v), colours: HouseId = game.house.colours;
-  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'child' in p ? [p.child, p.child.name, `Aged ${p.child.age}, from the village`] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [p.villager === 'exile' ? lordLook(lastExile(game)!.who) : VILLAGER_LOOKS[p.villager], villagerAt(game, p.villager).name, villagerAt(game, p.villager).role] as const;
-  return el('div', { class: 'kn-ct-who' }, face(figure, colours, FACE), el('h2', { text: name }), el('small', { text: role }));
+  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'rider' in p ? [asSeen(game, p.rider), p.rider.name, FORMER_WORDS.back.role(p.rider.order, houseNamed(p.rider.house))] as const : 'child' in p ? [p.child, p.child.name, `Aged ${p.child.age}, from the village`] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [p.villager === 'exile' ? lordLook(lastExile(game)!.who) : VILLAGER_LOOKS[p.villager], villagerAt(game, p.villager).name, villagerAt(game, p.villager).role] as const;
+  return el('div', { class: 'kn-ct-who' }, face(figure, 'rider' in p ? p.rider.house : colours, FACE), el('h2', { text: name }), el('small', { text: role }));
 }
 
 export function open(desk: Desk<Game>): OpenScreen {

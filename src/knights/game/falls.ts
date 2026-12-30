@@ -93,8 +93,8 @@ export function topple(start: Game, house: HouseId): Game {
 
   // Nobody takes on somebody who is stopping, and whoever is under the Masked Stranger's mask can't be sent anywhere.
   const riders = rivalsOf(game).find((h) => h.house === house)!.riders, { who: masked } = game.stranger, { notices } = game.ageing, best = [...riders].filter((r) => r.id !== masked && !(r.id in notices)).sort((a, b) => b.overall - a.overall);
-  // The ones who started with you have a figure of their own and no face to put on the board, so they find somewhere else.
-  const asks = best.length > 1 ? best.find((r) => r.look.face) ?? null : null, stays = riders.find((r) => r.id === masked) ?? best.find((r) => r !== asks) ?? riders[0]!;
+  // Anybody who used to be yours finds another house instead, and takes what happened between you with them: the board would forget it.
+  const asks = best.length > 1 ? best.find((r) => r.look.face && !r.yours) ?? null : null, stays = riders.find((r) => r.id === masked) ?? best.find((r) => r !== asks) ?? riders[0]!;
   const { state, gone } = scatter(game.houses, house, { stays: stays.id, asks: asks?.id ?? null, purse: T.purse }, turn, game.house.season);
   game = farewell({ ...game, houses: state }, gone).game;
   if (!asks?.look.face) return game;

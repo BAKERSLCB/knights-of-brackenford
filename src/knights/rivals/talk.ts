@@ -5,6 +5,7 @@ import type { Entrant, Offer } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
 import { CARTS, GRUDGE_WORDS, SETTLED, STRANGERS, TAUNTS, type Standing } from './content';
+import { FORMER_TAUNTS, FORMER_WORDS } from './formerWords';
 import { grudgeBetween } from './grudges';
 import { asOf, feudOf, grudgePays, metHouse, recordOf, settlingPays } from './ledger';
 import { STYLES } from './styles';
@@ -27,6 +28,8 @@ export interface FightingTalk {
   temper: Temper | null;
   /** Extra renown for winning this one, in A Matter of Honour or when a grudge has come along from another stage. */
   renown: number;
+  /** They used to be yours: what each of you knows about the other, and that they asked for this. */
+  former?: { about: string; tells: string; pays: number };
   /** It is a grudge, so it is over after this whoever wins. */
   last?: true;
 }
@@ -61,18 +64,20 @@ export function ridingOf(ledger: RivalLedger, { id, style }: Pick<Entrant, 'id' 
 }
 
 /** Before a joust against this rival, or null if they are nobody you could know. The same joust always gets the same words. `yours` is who they are
- * up against, for a grudge between the two of them. */
-export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entrant, 'id' | 'name' | 'style'>, houseOf: HouseOf, yours?: Pick<Entrant, 'id' | 'name'>): FightingTalk | null {
+ * up against, for a grudge between the two of them. A grudge has the first word, even with somebody who used to be yours. */
+export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entrant, 'id' | 'name' | 'style' | 'former'>, houseOf: HouseOf, yours?: Pick<Entrant, 'id' | 'name'>, /** How they came to leave you, if they did. */ left = ''): FightingTalk | null {
   if (isPassing(rival) || offer.competition === 'stranger') return null;
   const now = asOf(ledger, offer.season), r = recordOf(now, rival.id), feud = feudOf(now, rival.id);
   const standing: Standing = r.won * 2 > r.met ? 'behind' : r.won * 2 < r.met ? 'ahead' : 'level';
   const lines = feud ? TAUNTS[feud][standing] : r.settled ? SETTLED : STRANGERS;
+  const { former } = rival, known = former && { former: { about: `${former.first && offer.stage ? `${FORMER_WORDS.asked} ` : ''}${former.knows ? FORMER_WORDS.knows(rival.name, former.knows.call, former.knows.times, former.knows.of) : FORMER_WORDS.mixed(rival.name)}`, tells: FORMER_WORDS.tells, pays: r.repaid ? 0 : former.renown ?? 0 } };
   const grudge = offer.stage && yours ? grudgeBetween(now, offer.stage.id, yours.id, rival.id) : null;
   if (grudge) {
     const mine = grudge.mine, line = branch(offer.seed, `grudge ${rival.id}`).pick(GRUDGE_WORDS.taunts[mine ? 'yours' : 'theirs']).replace(/{rival}/g, rival.name).replace(/{knight}/g, yours!.name);
     const why = mine ? GRUDGE_WORDS.why[grudge.why](rival.name, yours!.name) : GRUDGE_WORDS.why[grudge.why](yours!.name, rival.name);
-    return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true };
+    return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true, ...known };
   }
-  const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(lines).replace(/{rival}/g, rival.name);
-  return { feud, record: r.cart ? `${recordLine(r)} ${cartLine(r, offer.season)}` : recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
+  const own = former && FORMER_TAUNTS[former.how][former.first ? 'first' : 'again'];
+  const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(own ?? lines).replace(/{rival}/g, rival.name).replace(/{knight}/g, yours?.name ?? 'your knight');
+  return { ...known, feud, record: left ? `${left}${r.met ? ` ${recordLine(r)}` : ''}` : r.cart ? `${recordLine(r)} ${cartLine(r, offer.season)}` : recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
 }
