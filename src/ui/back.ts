@@ -4,15 +4,19 @@ import { APP_PLATFORM } from '../platform';
 
 type Action = () => void;
 let sync: Action | undefined;
-/** Everything Back can close. Each lives while its element is on the page. */
-const layers: { owner: Element; action: Action }[] = [];
+/** Everything Back can close. Each lives while its element is on the page. `seen`: it has been there. */
+let layers: { owner: Element; action: Action; seen: boolean }[] = [];
 
 /**
  * Give Back a custom action while the owner element stays in the page. The newest
  * attached, visible layer wins. Pass a no-op to keep a dialog that must not be dismissed.
  */
 export function setBackLayer(owner: Element, action: Action): void {
-  layers.push({ owner, action });
+  // What has gone from the page is let go here too: a website nobody presses Back on would keep every page it opened.
+  // One that was never there is still on its way.
+  for (const l of layers) l.seen ||= l.owner.isConnected;
+  layers = layers.filter((l) => l.owner !== owner && (l.owner.isConnected || !l.seen));
+  layers.push({ owner, action, seen: owner.isConnected });
   if (sync) queueMicrotask(sync);
 }
 

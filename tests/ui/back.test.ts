@@ -62,6 +62,21 @@ it('forgets a layer once its element leaves the page', () => {
   expect(closeTopMost()).toBe(false);
 });
 
+it('lets go of what has left the page without waiting for Back, and keeps what is still on its way', () => {
+  const root = el('main'), shut = vi.fn(), old = open();
+  setBackLayer(root, shut);
+  const alive = vi.spyOn(old, 'isConnected', 'get');
+  old.remove(); document.body.append(root);
+  open(root).remove();
+  alive.mockClear();
+  // Nothing asks about the old page any more, so nothing here holds it.
+  open(root).remove(); open(root).remove();
+  expect(alive).not.toHaveBeenCalled();
+  expect(closeTopMost()).toBe(true);
+  expect(shut).toHaveBeenCalledOnce();
+  root.remove();
+});
+
 it('gives Back to Android again once the last layer closes', async () => {
   await installAndroidBack();
   expect(app.addListener).toHaveBeenCalledWith('backButton', expect.any(Function));
