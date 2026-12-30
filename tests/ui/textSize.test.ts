@@ -1,8 +1,6 @@
-// Settings › Text size (#371): the save's size as a root scale on <html>.
+// Settings › Text size (#371): the chosen size as a root scale on <html>.
 import { describe, expect, it } from 'vitest';
-import { TEXT_SCALE_VAR, TEXT_SIZES, TEXT_SIZE_ATTR, applyTextSize, textScale, textSizeOf, textSizeSync, type TextSizeRoot } from '../../src/ui/textSize';
-import { CSS } from '../../src/ui/dom';
-import { createNewGame } from '../../src/core/state';
+import { TEXT_SCALE_VAR, TEXT_SIZES, TEXT_SIZE_ATTR, applyTextSize, textScale, textSizeOf, type TextSizeRoot } from '../../src/ui/textSize';
 
 /** A stand-in <html>: its custom properties and attributes. */
 function fakeRoot(): TextSizeRoot & { props: Map<string, string>; attrs: Map<string, string>; writes: number } {
@@ -35,8 +33,6 @@ describe('text size', () => {
     expect(textScale(undefined)).toBe(1);
     expect(textScale('huge')).toBe(1);
     expect(textScale(2)).toBe(1);
-    // A new game sets nothing: it reads as Normal, as every save from before the setting does.
-    expect(createNewGame('Text Size FC').settings.textSize).toBeUndefined();
   });
 
   it('puts the scale on the root, and takes it off again at Normal', () => {
@@ -47,21 +43,5 @@ describe('text size', () => {
     expect(applyTextSize(undefined, root)).toBe(1);
     expect(root.props.has(TEXT_SCALE_VAR)).toBe(false);
     expect(root.attrs.has(TEXT_SIZE_ATTR)).toBe(false);
-  });
-
-  it('is applied on load and follows the setting after, writing only when it moves', () => {
-    const root = fakeRoot();
-    const sync = textSizeSync(root);
-    sync({ textSize: 'large' }); // the save as it loads
-    expect(root.props.get(TEXT_SCALE_VAR)).toBe('1.15');
-    const writes = root.writes;
-    sync({ textSize: 'large' }); // any other state change
-    expect(root.writes).toBe(writes);
-    sync({}); // back to Normal
-    expect(root.props.has(TEXT_SCALE_VAR)).toBe(false);
-  });
-
-  it('the stylesheet sizes text in rem, so the root scale reaches every font size', () => {
-    expect(CSS).not.toMatch(/font-size:\s*[\d.]+px/);
   });
 });

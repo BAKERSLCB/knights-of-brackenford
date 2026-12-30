@@ -1,6 +1,6 @@
 // src/knights/ui/settings.ts — what this device remembers for every house: the text size, the sound, and whether tells are put in words.
 import { browserStorage } from '../../core/storage/local';
-import type { TextSize } from '../../core/state';
+import type { TextSize } from '../../ui/textSize';
 import { applyTextSize, textSizeOf } from '../../ui/textSize';
 import { tellsInWords } from '../joust/tells'; // Not the index: that would load the whole joust with the village.
 import { openKnightsAudio, type KnightsAudio } from '../sound';

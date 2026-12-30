@@ -1,6 +1,5 @@
 // src/platform.ts — which build this is: the website, the Android app or the iPhone app
-// (docs/specs/ios.md §2, "Platform"). The one answer analytics, entitlements and the
-// store rules read.
+// (docs/ios-test-build.md).
 //
 // Decided at build time. vite.config.ts calls platformFromEnv() and defines
 // __NRL_PLATFORM__ with the result: NRL_NATIVE=1 alone is the Android app (as it was
@@ -35,8 +34,8 @@ export const APP_PLATFORM: AppPlatform =
 
 /**
  * True only in the iPhone build. Written on the raw define (not APP_PLATFORM) so the
- * bundler folds it to a literal: code behind `IS_IOS_APP ? … : …` (the iOS save mirror
- * and share-sheet export, src/core/storage/native.ts) is dropped from web and Android builds.
+ * bundler folds it to a literal: code behind `IS_IOS_APP ? … : …` (the iOS save mirror,
+ * src/core/storage/native.ts) is dropped from web and Android builds.
  */
 export const IS_IOS_APP: boolean = typeof __NRL_PLATFORM__ !== 'undefined' && __NRL_PLATFORM__ === 'ios';
 

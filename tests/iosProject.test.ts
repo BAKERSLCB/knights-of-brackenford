@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
-// The iPhone app's Xcode settings (docs/specs/ios.md §1, §2, Phase 1; the widget
-// extension, App Group and Live Activity keys, Phase 3). Xcode rewrites these
+// The iPhone app's Xcode settings (docs/ios-test-build.md), with the widget extension,
+// App Group and Live Activity keys it still has from before the knights (#36). Xcode rewrites these
 // files when someone clicks through its settings, so a click that changes one fails here.
 // No Node types in the tsconfig: files come in as text through Vite's ?raw glob.
 const raw = (files: Record<string, unknown>): string => Object.values(files)[0] as string;
@@ -79,7 +79,7 @@ describe('iPhone Xcode project', () => {
 
   // Phase 2 (durable saves): `npx cap sync ios` links the save mirror's plugins; a sync
   // run without them installed would drop them and the app would lose its native saves.
-  it('links the Filesystem and Share plugins (the save mirror and the share-sheet export)', () => {
+  it('links the Filesystem and Share plugins (the save mirror and the postcards)', () => {
     expect(CAP_PACKAGE).toContain('.package(name: "CapacitorFilesystem", path: "../../../node_modules/@capacitor/filesystem")');
     expect(CAP_PACKAGE).toContain('.package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share")');
     expect(CAP_PACKAGE).toContain('.product(name: "CapacitorFilesystem", package: "CapacitorFilesystem")');

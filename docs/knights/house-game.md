@@ -76,8 +76,7 @@ and wearing their mood. The joust, the board, the dare and the other sports all 
 
 ## Playing it
 
-Open `#house`. Three slots, each with its own save. The file for each screen loads when it is first opened, and none of
-it is in the football game's first load.
+Open the game. The plain address and `#house` both lead here. Three slots, each with its own save. The file for each screen loads when it is first opened.
 
 - **The first day unfolds:** Build comes first, on a sparring ring already in its best place. The notice and Next week
   come after it, or after 20 seconds. After that, [one new thing a week](#one-new-thing-a-week).

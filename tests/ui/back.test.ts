@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { closeTopMost, installBack, setBackLayer, setMatchBack, setOfficeBack } from '../../src/ui/back';
-import { activeScreen, closeModal, closeScreen, dialogOpen, el, openModal, openScreen } from '../../src/ui/dom';
+import { closeTopMost, installAndroidBack, setBackLayer } from '../../src/ui/back';
+import { el } from '../../src/ui/dom';
 import { stubDocument } from './stubDom';
 
 vi.mock('../../src/platform', async (original) => ({
@@ -11,94 +11,62 @@ vi.mock('@capacitor/app', () => ({ App: app }));
 
 beforeEach(() => { stubDocument(); });
 afterEach(() => {
-  closeModal();
-  closeScreen();
-  setOfficeBack(null);
-  setMatchBack(null);
+  while (closeTopMost());
   vi.unstubAllGlobals();
 });
 
-it('closes one layer per Back, from dialog to sheet to Office', () => {
-  const office = vi.fn();
-  setOfficeBack(office);
-  const sheet = openScreen(el('div'));
-  openModal(el('div'));
-  expect(closeTopMost()).toBe(true);
-  expect(dialogOpen()).toBe(false);
-  expect(activeScreen()).toBe(sheet);
-  expect(closeTopMost()).toBe(true);
-  expect(activeScreen()).toBeNull();
-  expect(office).not.toHaveBeenCalled();
-  expect(closeTopMost()).toBe(true);
-  expect(office).toHaveBeenCalledOnce();
-});
+/** Something open on the page that Back takes away. */
+function open(inside: HTMLElement = document.body): HTMLElement {
+  const layer = el('div');
+  inside.append(layer);
+  setBackLayer(layer, () => layer.remove());
+  return layer;
+}
 
-it('closes a review nested in a dialog before the dialog itself', () => {
-  const parent = el('div');
-  openModal(parent);
-  const review = el('section');
-  parent.append(review);
-  setBackLayer(review, () => review.remove());
-  expect(closeTopMost()).toBe(true);
-  expect(review.isConnected).toBe(false);
-  expect(dialogOpen()).toBe(true);
-  expect(closeTopMost()).toBe(true);
-  expect(dialogOpen()).toBe(false);
+it('closes one layer per Back, the newest first', () => {
+  const page = open(), dialog = open(), review = open(dialog);
+  for (const top of [review, dialog, page]) {
+    expect(top.isConnected).toBe(true);
+    expect(closeTopMost()).toBe(true);
+    expect(top.isConnected).toBe(false);
+  }
+  expect(closeTopMost()).toBe(false);
 });
 
 it('keeps a dialog that Back must not dismiss', () => {
-  const backdrop = openModal(el('div'));
-  setBackLayer(backdrop, () => {});
+  const page = open(), dialog = el('div');
+  page.append(dialog);
+  setBackLayer(dialog, () => {});
   expect(closeTopMost()).toBe(true);
-  expect(dialogOpen()).toBe(true);
-  expect(backdrop.isConnected).toBe(true);
+  expect(dialog.isConnected && page.isConnected).toBe(true);
+  dialog.remove();
 });
 
 it('skips a hidden overlay until it is shown again', () => {
-  const shell = el('div');
-  openModal(shell);
-  const help = el('div');
+  const page = open(), help = el('div');
   help.setAttribute('hidden', '');
-  shell.append(help);
+  page.append(help);
   const dismiss = vi.fn(() => help.setAttribute('hidden', ''));
   setBackLayer(help, dismiss);
   help.removeAttribute('hidden');
   expect(closeTopMost()).toBe(true);
   expect(dismiss).toHaveBeenCalledOnce();
-  expect(dialogOpen()).toBe(true);
+  expect(page.isConnected).toBe(true);
   expect(closeTopMost()).toBe(true);
   expect(dismiss).toHaveBeenCalledOnce();
-  expect(dialogOpen()).toBe(false);
+  expect(page.isConnected).toBe(false);
 });
 
 it('forgets a layer once its element leaves the page', () => {
-  const backdrop = openModal(el('div'));
-  setBackLayer(backdrop, () => {});
-  closeModal();
+  open().remove();
   expect(closeTopMost()).toBe(false);
 });
 
-it('leaves Back to the system on the bare grounds', () => {
-  expect(closeTopMost()).toBe(false);
-});
-
-it('pauses a live match only after dismissing the dialog above it', () => {
-  const pause = vi.fn();
-  setMatchBack(pause);
-  openModal(el('div'));
-  closeTopMost();
-  expect(pause).not.toHaveBeenCalled();
-  expect(closeTopMost()).toBe(true);
-  expect(pause).toHaveBeenCalledOnce();
-});
-
-it('restores Android’s default Back action after the last layer closes', async () => {
-  installBack();
-  await vi.dynamicImportSettled();
+it('gives Back to Android again once the last layer closes', async () => {
+  await installAndroidBack();
   expect(app.addListener).toHaveBeenCalledWith('backButton', expect.any(Function));
   const back = app.addListener.mock.calls[0]![1];
-  openScreen(el('div'));
-  openModal(el('div'));
+  open(); open();
   await Promise.resolve();
   expect(app.toggleBackButtonHandler).toHaveBeenCalledWith({ enabled: true });
   back();

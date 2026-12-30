@@ -1,7 +1,7 @@
 // src/art/knights/sprite.ts — one finished frame: a knight, a house, a state, on foot or mounted.
 //
 // Every frame of a mode is the same size with the ground under the figure at the same pixel, so
-// frames can be swapped without anything jumping. Pure and Phaser-free, like the rest of src/art.
+// frames can be swapped without anything jumping. Pure, like the rest of src/art.
 import type { PixelBuffer } from '../pixel';
 import { Brush } from './brush';
 import { fieldMotion } from './movement';

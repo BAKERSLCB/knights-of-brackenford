@@ -1,17 +1,14 @@
-// src/art/pixel.ts — tiny pixel-art engine for generated textures.
+// src/art/pixel.ts — tiny pixel-art engine.
 //
-// ARCHITECTURE §1.4: no binary art in the repo. Instead of drawing vector shapes
-// with Phaser.Graphics (which antialiases and reads as "placeholder"), art is
-// authored as hard-edged pixels into a PixelBuffer, then uploaded once as a
-// canvas texture. Two authoring styles are supported:
+// No binary art in the repo: art is authored as hard-edged pixels into a
+// PixelBuffer, then drawn to a canvas. Two authoring styles are supported:
 //
 //   1. Sprite grids — rows of characters mapped through a Palette. Good for
 //      characters, props and icons where every pixel is hand-placed.
 //   2. Procedural painting — setPixel / fillRect / fillPoly / line on a buffer,
 //      with a seeded noise helper for dithered grass, brick, roof tiles etc.
 //
-// Everything except `toTexture` is pure and Phaser-free so it can be unit tested
-// under the node test environment.
+// Everything here is pure, so it can be unit tested under node.
 
 /** Character → colour (0xRRGGBB). `.` and space are always transparent. */
 export type Palette = Record<string, number>;
@@ -212,14 +209,6 @@ export function mix(a: number, b: number, t: number): number {
   );
 }
 
-/** Parse `#rrggbb` / `#rgb` to an int (invalid → white). */
-export function hexToInt(hex: string): number {
-  let h = hex.trim().replace(/^#/, '');
-  if (h.length === 3) h = h[0]! + h[0]! + h[1]! + h[1]! + h[2]! + h[2]!;
-  const n = Number.parseInt(h, 16);
-  return Number.isNaN(n) ? 0xffffff : n & 0xffffff;
-}
-
 /**
  * Deterministic 2D hash noise in [0,1). Same (x, y, seed) → same value, so
  * generated textures are stable across boots (no Math.random in art).
@@ -235,51 +224,4 @@ export function noise2(x: number, y: number, seed = 0): number {
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export function bayer(x: number, y: number): number {
   return (BAYER4[((y & 3) << 2) | (x & 3)] ?? 0) / 16;
-}
-
-// ── Iso geometry ────────────────────────────────────────────────────────────
-
-/** The 2:1 iso diamond for a w×h-tile footprint, top vertex at (cx, top). */
-export function isoDiamond(
-  cx: number,
-  top: number,
-  wTiles: number,
-  hTiles: number,
-  tileW: number,
-  tileH: number,
-): { top: { x: number; y: number }; right: { x: number; y: number }; bottom: { x: number; y: number }; left: { x: number; y: number } } {
-  const hw = tileW / 2;
-  const hh = tileH / 2;
-  return {
-    top: { x: cx, y: top },
-    right: { x: cx + wTiles * hw, y: top + wTiles * hh },
-    bottom: { x: cx + (wTiles - hTiles) * hw, y: top + (wTiles + hTiles) * hh },
-    left: { x: cx - hTiles * hw, y: top + hTiles * hh },
-  };
-}
-
-// ── Phaser upload (the only non-pure function) ──────────────────────────────
-
-/** Minimal structural view of Phaser's TextureManager used by toTexture. */
-export interface TextureHost {
-  textures: {
-    exists(key: string): boolean;
-    remove(key: string): unknown;
-    createCanvas(key: string, w: number, h: number): {
-      getContext(): CanvasRenderingContext2D;
-      refresh(): unknown;
-    } | null;
-  };
-}
-
-/** Upload a buffer as a canvas texture under `key` (replacing any existing). */
-export function toTexture(scene: TextureHost, key: string, buf: PixelBuffer): void {
-  if (scene.textures.exists(key)) scene.textures.remove(key);
-  const tex = scene.textures.createCanvas(key, buf.w, buf.h);
-  if (!tex) return;
-  const ctx = tex.getContext();
-  const img = ctx.createImageData(buf.w, buf.h);
-  img.data.set(buf.data);
-  ctx.putImageData(img, 0, 0);
-  tex.refresh();
 }
