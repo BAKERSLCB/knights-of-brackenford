@@ -40,8 +40,9 @@ export function answerDeal(start: G.Game, v: G.Visit, plan: FairPlan, swears: (i
 }
 function pick(game: G.Game, v: G.Visit, plan: FairPlan, all: readonly G.Answer[], swears: (id: PromiseId) => boolean): G.Answer | undefined {
   if (v.matter === 'whisper') {
-    // Keep whoever rides, and take what there is for anybody else.
+    // Keep whoever rides, and take what there is for anybody else. A house that keeps everybody means it.
     const about = knightIn(game.house, v.about[0]!)!, rides = overallOf(about) >= (ranked(game)[4] ?? 0), keep = all.find((a) => a.crowns && !a.deal), sell = all.find((a) => a.deal);
+    if (plan === 'never') return keep ?? all.find((a) => a.marks);
     return (rides ? keep : undefined) ?? sell ?? keep ?? all.find((a) => a.marks);
   }
   if (v.matter === 'askedAbout') {
