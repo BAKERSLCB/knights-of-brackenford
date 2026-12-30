@@ -1,5 +1,6 @@
 // src/knights/house/words.ts — everything the house rules say to the player.
 import { STAT_NAMES, type StatId } from '../../art/knights/roster';
+import { counted } from '../../utils/count';
 
 const weeks = (n: number): string => (n === 1 ? '1 week' : `${n} weeks`);
 
@@ -35,7 +36,7 @@ export const WORDS = {
   },
   wages: (n: number): string => `Wages for ${n === 1 ? '1 knight' : `${n} knights`}`,
   backPay: 'Back pay. The knights are speaking to you again.',
-  unpaid: (owed: number): string => `The purse is all but empty and ${owed} crowns of wages are owed. Word gets round.`,
+  unpaid: (owed: number): string => `The purse is all but empty and ${counted(owed, 'crown')} of wages ${owed === 1 ? 'is' : 'are'} owed. Word gets round.`,
   recalled: (names: string): string => `${names} came home early, in one piece and with nothing to show for it.`,
   hurt: (name: string, n: number, why: string): string => `${name} is hurt for ${weeks(n)} (${why})`,
   fit: (name: string): string => `${name} is out of the infirmary, and has been told not to do that again.`,
@@ -59,7 +60,7 @@ export const WORDS = {
     twice: 'A knight can only go once.',
     hurt: (name: string, n: number): string => `${name} is in the infirmary for another ${weeks(n)}.`,
     busy: (name: string, title: string): string => `${name} is already busy: ${title}.`,
-    poor: (cost: number, crowns: number): string => `That costs ${cost} crowns and you have ${crowns}.`,
+    poor: (cost: number, crowns: number): string => `That costs ${counted(cost, 'crown')} and you have ${crowns}.`,
     barn: (most: number): string => `The barn is full. There is only straw for ${most}.`,
     full: (most: number): string => `The house is full. There are only ${most} beds.`,
     already: (name: string): string => `${name} already lives here.`,

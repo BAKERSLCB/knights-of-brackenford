@@ -109,23 +109,26 @@ export async function momentCard(game: Game, m: Moment): Promise<HTMLCanvasEleme
 /** The front page, portrait and all. */
 export async function crierCard(game: Game, paper: Edition): Promise<HTMLCanvasElement> {
   const { lead, others, ads, season, week } = paper, { house } = game;
-  const portraits = new Map<Story, CanvasImageSource>();
+  const portraits = new Map<Story, CanvasImageSource[]>();
   await Promise.all([letters(), ...[lead, ...others].map(async (s) => {
     const k = storyFigure(game, s);
     if (!k) return;
     const face = likeness(k, house.colours);
     // If an image fails to load the story still stands.
     if (face instanceof HTMLImageElement) { try { await face.decode(); } catch { return; } }
-    portraits.set(s, face as HTMLImageElement | HTMLCanvasElement);
+    const layers = [face as HTMLImageElement | HTMLCanvasElement], src = /url\("(.+)"\)/.exec(face.style.backgroundImage)?.[1];
+    // Things worn over one of the first knights are a canvas with the face behind it in CSS, which a copy leaves out.
+    if (src) { const behind = new Image(); behind.src = src; try { await behind.decode(); } catch { return; } layers.unshift(behind); }
+    portraits.set(s, layers);
   })]);
   const arms = armsOf(game, lead.knightId), W = PICTURE.w;
   return paintCard((ctx) => {
     const measure = measureOn(ctx), rule = (y: number, thick = 3): void => { ctx.fillStyle = RULE; ctx.fillRect(EDGE, y, W, thick); };
     const portrait = (s: Story, x: number, y: number, size: number): boolean => {
-      const face = portraits.get(s);
-      if (!face) return false;
+      const layers = portraits.get(s);
+      if (!layers) return false;
       ctx.fillStyle = INK; ctx.fillRect(x, y, size, size); ctx.fillStyle = SHEET; ctx.fillRect(x + 4, y + 4, size - 8, size - 8);
-      pixels(ctx, face, x + 4, y + 4, size - 8, size - 8);
+      for (const face of layers) pixels(ctx, face, x + 4, y + 4, size - 8, size - 8);
       return true;
     };
     for (const x of [EDGE, CARD_W - EDGE - 80]) pixels(ctx, arms.badge, x, 24, 80, 96);

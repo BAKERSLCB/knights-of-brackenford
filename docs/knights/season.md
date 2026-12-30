@@ -92,6 +92,7 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
+[The Crier](crier.md) says who won each of them, and if the season is yours [the ride home](homecoming.md#coming-home) is the biggest of the year.
 
 ## The gold plume
 

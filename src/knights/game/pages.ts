@@ -81,7 +81,7 @@ function rides(game: Game, p: Page, from: number): Game {
   const raised: Raised = { id: joined.id, name: joined.name, by: by && { id: by.id, name: by.name }, turn: from, ...(got ? { trait: got } : {}) };
   const next = set({ ...game, house: { ...house, knights } }, { here: game.pages.here.filter((o) => o !== p), raised: [...game.pages.raised, raised] });
   const home = grewUpAs(joined.id);
-  return news(next, home ? W.ridesHome(joined.title, FAMILIES[home.family].name, by?.name ?? null) : W.rides(joined.name, by?.name ?? null, got && trait(got).name), joined.id);
+  return { ...next, house: note(next.house, { what: 'knighted', knightId: joined.id, text: home ? W.ridesHome(joined.title, FAMILIES[home.family].name, by?.name ?? null) : W.rides(joined.name, by?.name ?? null, got && trait(got).name) }) };
 }
 
 // ── The coach ──────────────────────────────────────────────────────────────

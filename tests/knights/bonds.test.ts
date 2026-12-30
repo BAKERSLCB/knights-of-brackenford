@@ -166,7 +166,7 @@ describe('quest odds', () => {
 });
 
 describe('in the house', () => {
-  const news = (h: HouseState): string[] => h.lastWeek!.lines.filter((l) => l.what === 'news').map((l) => l.text);
+  const news = (h: HouseState): string[] => h.lastWeek!.lines.filter((l) => l.what === 'news' || l.what === 'friends').map((l) => l.text);
 
   it('changes who gets on when a quest comes home, and tells the diary', () => {
     const made = { friends: 0, notSpeaking: 0 };
