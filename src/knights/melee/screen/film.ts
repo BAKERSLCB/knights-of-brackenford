@@ -3,6 +3,7 @@
 // The rules have already decided the beat. This turns it into positions and frames, all as plain
 // functions of time, so a replay is the same film run again. World units are art pixels: x runs right
 // from the middle of the field, and y is how near the front of the picture somebody stands.
+import { clashAt, stageClashes, type Clash } from './clashes';
 import { CLIPS, DRAWN, FALL_FRAMES, type ArcherSpec, type State } from '../../../art/knights';
 import { PULL } from '../../../art/knights/archer';
 import type { Vec } from '../../../art/knights/brush';
@@ -37,7 +38,7 @@ export function spotFor(men: readonly Man[], man: Man): Spot {
   return { x: dir * ((guarded ? 140 : POLE.x - 23) - odd * 37), y };
 }
 
-export interface Hit { at: number; start: number; blow: Blow; /** Nobody was left standing to feel it. */ late: boolean }
+export interface Hit { clash?: Clash; at: number; start: number; blow: Blow; /** Nobody was left standing to feel it. */ late: boolean }
 export interface Film {
   before: Melee;
   after: Melee;
@@ -55,7 +56,7 @@ export interface Film {
   length: number;
 }
 
-export function filmFor(before: Melee, after: Melee, finishWith?: number): Film {
+export function filmFor(before: Melee, after: Melee, finishWith?: number, clashes?: ReadonlyMap<Blow, Clash>): Film {
   const beat = after.beats[after.beats.length - 1];
   if (!beat) throw new Error('No beat to film');
   const mid = before.men.map((k, i) => {
@@ -73,7 +74,9 @@ export function filmFor(before: Melee, after: Melee, finishWith?: number): Film 
     if (blow.floored) gone.add(blow.on);
     return { start, at: start + (blow.kind === 'arrow' ? LOOSE + FLIGHT : STRIKE), blow, late };
   });
-  const windsAt = Math.max(swingFrom, ...hits.map((x) => x.at)) + TOPPLE + 160, end = Math.max(swingFrom + 300, ...hits.map((x) => x.start + SLASH));
+  if (clashes) stageClashes(hits, mid, clashes, finishWith !== undefined);
+  const windsAt = Math.max(swingFrom, ...hits.map((x) => x.at)) + TOPPLE + 160, end = Math.max(swingFrom + 300,
+    ...hits.map(x => x.clash ? x.at + 375 / x.clash.tempo : x.start + SLASH));
   // The last hit can be an arrow, well after the last sword swing.
   const settled = Math.max(0, ...hits.filter(dislodges).map((x) => x.at + ROLL));
   return { before, after, beat, mid, runFrom, swingFrom, hits, steps: exchanges(mid, hits), windsAt, toldAt: Math.max(swingFrom, ...hits.map((x) => x.at)) + 120, length: Math.max(settled, Math.max(end, beat.winds.length ? windsAt + GET_UP : 0) + SETTLE) + (after.verdict ? 900 : 0) };
@@ -91,6 +94,7 @@ export interface ManAt extends Spot {
   running: boolean;
   bow?: Omit<ArcherSpec, 'house'>;
   jolted?: boolean;
+  clash?: ReturnType<typeof clashAt>;
 }
 
 const smooth = (p: number): number => { const t = Math.min(1, Math.max(0, p)); return t * t * (3 - 2 * t); };
@@ -129,13 +133,17 @@ function exchanges(mid: readonly Man[], hits: readonly Hit[]): Map<string, Step[
       return steps;
     });
     const dir = facing(man.side);
-    for (const { blow, at, late } of hits) {
-      if (blow.kind !== 'blow') continue;
+    for (const { blow, at, late, clash } of hits) {
+      if (blow.kind !== 'blow' || late) continue;
       const leader = line.findIndex((k) => k.who.id === blow.by || (!late && k.who.id === blow.on));
       if (leader < 0) continue;
       pathsHere.forEach((path, i) => {
         const rank = i === leader ? 0 : i < leader ? i + 1 : i;
-        path.push({ at, ...contactSpot(man.at, dir, rank) });
+        const spot = contactSpot(man.at, dir, rank);
+        // Translate the whole rank together so a long weapon doesn't
+        // shove the leader into the knight waiting just behind them.
+        if (clash) spot.x -= dir * (clash.reach / 2 - 21);
+        path.push({ at, ...spot });
       });
     }
   }
@@ -198,12 +206,15 @@ export function manAt(f: Film, i: number, t: number): ManAt {
   }
   const since = last ? t - last.at : Infinity;
   const force = last ? Math.min(12, 4 + 16 * last.blow.hurt / was.full) : 0;
-  const kick = since < FLINCH ? force * Math.sin(Math.PI * Math.sqrt(since / FLINCH)) : 0;
+  const clash = clashAt(f.hits,id,t);
+  const delay = last?.clash ? 50 / last.clash.tempo : 0;
+  const kick = since > delay && since < FLINCH && (!clash || clash.ms > 50)
+    ? force * Math.sin(Math.PI * Math.sqrt((since-delay) / (FLINCH-delay))) : 0;
   const mine = f.hits.find((x) => x.blow.by === id);
   if (f.after.verdict?.winner === was.side && t > f.length - 900) return { ...base, state: 'cheer', frame: clipFrame('cheer', t - f.length + 900 + i * 90), wind };
-  const fighter = { ...base, ...feet, x: feet.x - home * kick, jolted: since < 90, wind };
+  const fighter = { ...base, ...feet, clash, x: feet.x - home * kick, jolted: since < 90, wind };
   if (mine?.blow.kind === 'arrow' && t >= f.swingFrom && t < mine.at + 100) return { ...fighter, bow: guardBow(f, mine, feet, t) };
-  if (mine?.blow.kind === 'blow' && t >= mine.start && t < mine.start + SLASH) {
+  if (mine?.blow.kind === 'blow' && !mine.clash && t >= mine.start && t < mine.start + SLASH) {
     const frame = clipFrame('slash', t - mine.start);
     // A blade that meets resistance holds for one more instant. Recover on the original clock.
     const caught = mine.blow.landed && !mine.late && frame === 5 && t < mine.at + 80;
@@ -258,10 +269,11 @@ export function shoutoutsAt(f: Film, t: number): Shoutout[] {
     if (age >= 0 && age < 1) out.set(id, { id, text, age, loud });
   };
   for (const r of f.beat.rises) say(r.id, GET_UP * 0.6, r.why === 'cleric' ? 'Blessed' : 'Up!', true);
-  for (const { blow, late, at } of f.hits) {
+  for (const { blow, late, at, clash } of f.hits) {
     if (late || t < at) continue;
     if (blow.floored) say(blow.on, at, 'Down!', true);
-    else if (!blow.landed) say(blow.on, at, 'Miss');
+    else if (!blow.landed) say(blow.on, at, clash?.move === 'block' ? 'Blocked!' : clash?.move === 'parry' ? 'Parry!' : clash?.move === 'duck' ? 'Duck!' : 'Miss');
+    else if (clash?.move === 'bash') say(blow.on, at, 'Bash!', true);
     else out.delete(blow.on);
   }
   for (const id of f.beat.wild) say(id, f.windsAt, 'RAAAGH!', true);

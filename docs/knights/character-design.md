@@ -121,6 +121,16 @@ Keep each knight’s own kit and tell. Give recruits the same joint movement and
 
 **Decided by Leon, 27 December 2026.** Keep the chunky boots, enormous eyes and tiny determined faces. Let combat be surprisingly brutal. Use exaggerated pixel-art violence and dark comedy. The joke comes from timing, absurd physics and a knight’s stubborn dignity. Give the audience a moment to see what happened before the next gag.
 
+### Read the exchange
+
+**Decided by Leon, 28 December 2026.** Use the [Bram and Torra study](https://fe381b18.brackenford-playtest.pages.dev/) for named knights and generated recruits. In the [roster viewer](../../clashes/README.md), hold a frame and change fighters to compare their silhouettes.
+
+- **Block.** Let the shoulder follow the grip. Catch the edge on the actual shield rim, hold it briefly, then let the defender yield.
+- **Parry.** Meet the point partway along the defending weapon. Measure both weapons from the painted grips. A short blade needs a closer step.
+- **Duck.** Widen the stance, sink the hips and tuck the chin under the arc. Keep the swing moving through empty air. The blade and haft pass **in front of the forearm**, with just the knuckles wrapping over the grip. The hips start to recover while the heavy blade is still coming round.
+- **Shield bash.** Coil behind the shield, push off the rear boot, then lead with the rim. Reserve this counter for a fighter carrying a shield.
+- **Strike.** Read the weapon in silhouette. An axe chops, a short blade thrusts and a long blade can cut up under the helmet. Let the recoil or fall carry the weight.
+
 ### A helmet gets the last word
 
 ![Bram braces, loses his horned helmet and lands before it settles](characters/loose-helm.png)
