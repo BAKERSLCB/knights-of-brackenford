@@ -12,6 +12,7 @@ import type { FootDay } from '../pairs';
 import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
+import type { PenDay } from './beasts';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
@@ -102,7 +103,7 @@ function replay(c: Competition, p: Pairing | null): unknown {
   if (rowOf(c).races) { if (!race) throw new Error('Everybody has raced'); return c.calls.reduce((m, call) => sport.play(m, call), sport.start(race.seed, [], c)); }
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
   const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
-  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right))) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants);
+  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right))) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants, c);
   return c.calls.reduce((m, call) => sport.play(m, call), start);
 }
 
@@ -133,6 +134,12 @@ export function currentPopinjay(c: Competition): { me: string; game: Popinjay } 
 export function currentFoot(c: Competition): FootDay | null {
   const bout = sportIn(c) === 'foot' ? currentBout(c) : null;
   return bout?.sport === 'foot' ? bout.match : null;
+}
+
+/** The beast pen, before the gate opens or after. Null if this isn't one. */
+export function currentPen(c: Competition): PenDay | null {
+  const bout = sportIn(c) === 'beasts' ? currentBout(c) : null;
+  return bout?.sport === 'beasts' ? bout.match : null;
 }
 
 /** The melee as it stands, or null if this isn't one. Until your four are placed, nobody has fought. */

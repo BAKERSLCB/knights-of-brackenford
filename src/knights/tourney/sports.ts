@@ -8,11 +8,13 @@ import { CALLS, fullCallOf, isCall, isSplit, OUTCOMES, other, ridePass, SIDES, s
 import { findEffects } from '../armoury/finds';
 import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type Popinjay, type Stand } from '../archery';
 import { asBehind, asDriver, ORDERS_GIVEN, runRace, type Entrant as Crew, type Orders, type Race } from '../chariots';
+import { BEASTS_TUNING } from '../beasts';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
 import { fightFoot, FOOT_TUNING, SOLO_CALLS, stillHurt, type FootDay, type SoloCall } from '../pairs';
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
+import { BEAST_CALLS, openGate, penDay, type BeastCall, type PenDay } from './beasts';
 import { lineUp } from './races';
 import { formerEffects } from '../rivals/former';
 import { styleEffects } from '../rivals/styles';
@@ -240,6 +242,20 @@ const foot: PairSport<FootDay, SoloCall> = {
   },
 };
 
+/** One knight from each house, alone with the same beast. There is one call, which is what yours is told, and then the gate opens. */
+const beasts: FieldSport<PenDay, BeastCall> = {
+  kind: 'field', noun: 'fight', calls: BEAST_CALLS,
+  rating: foot.rating,
+  start: (seed, _riders, today) => { if (!today) throw new Error('Nobody knows which beast'); return penDay(seed, today); },
+  play: openGate,
+  callsOf: ({ call }) => (call ? [call] : []),
+  result: ({ places, me }) => {
+    if (!places) return null;
+    const { turns, hurt } = BEASTS_TUNING.tour, mine = places.find((p) => p.id === me);
+    return { places, did: mine ? { [mine.id]: { turns, mishaps: mine.mauled ? 1 : 0 } } : {}, hurt };
+  },
+};
+
 /** Archers take turns in an order of their own, so this remembers which of them is yours. */
 interface MyPopinjay { me: string; game: Popinjay }
 const myShots = ({ me, game }: MyPopinjay): Popinjay['shots'] => game.shots.filter((s) => s.archer === me);
@@ -253,7 +269,7 @@ const popinjay: FieldSport<MyPopinjay, Stand> = {
   result: (m) => m.game.verdict && { places: m.game.verdict.places, did: { [m.me]: { turns: myShots(m).length, mishaps: 0 } }, hurt: 0 },
 };
 
-export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots, foot };
+export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots, foot, beasts };
 export type SportId = keyof typeof SPORTS;
 export const SPORT_IDS = Object.keys(SPORTS) as SportId[];
 

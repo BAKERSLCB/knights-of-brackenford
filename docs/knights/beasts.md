@@ -3,10 +3,11 @@
 One knight on foot against a boar, three wolves or a bear. You see what it is, choose who goes and with what, then you watch. Leon asked for it. The
 numbers and words are drafts.
 
-**Built so far:** the rules. The [spec](tour-steps/beasts.md) has the rest: the fight on screen (#335) and the tour (#336).
+**Built:** the rules, the fight on screen, and [the Beast Pen](#on-the-tour) on the tour. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) is what was planned.
 
 - Rules: `src/knights/beasts/`. Every number is in `tuning.ts` and every word in `words.ts`.
-- Tests: `tests/knights/beasts.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
+- Screen: `src/knights/beasts/screen/`. The animals: `src/art/knights/beasts/`. Lab: `src/labs/knights/beasts/`.
+- Tests: `tests/knights/beasts.test.ts`, `beastsDay.test.ts`, `beastsScreen.test.ts` and `beastsTour.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
 
 ## What you choose
 
@@ -42,6 +43,45 @@ measured against how `fierce` the beast is, on the same scale, so a fight for a 
 Up to 14 rounds, usually 8. In each, whatever is free comes at the knight, then the knight has one swing, at whatever is held or nearly done. After 14 the handlers rope it and nobody
 has won. That is one fight in forty, mostly bears. When two wolves are down the third runs, which is a win. Nobody dies but the beast.
 
+## A day of it
+
+`huntDay()` is one knight from each house, all against the same beast. Whoever beats it comes before whoever doesn't. Among the winners it is who has most left, and among the rest
+who hurt it most. Then it is whoever was quicker, or lasted longer, and then a coin.
+
+- **Each knight's fight has its own dice,** so who else turned up changes nothing but the places.
+- **Rivals choose for themselves.** `theirPlan()` is what looks best with what they're holding, and they can be up to 12 points out about each way of doing it.
+- With eight ordinary knights about four of them beat it. Against rivals who choose for themselves, a knight 10 points better comes first in about 25 days in 100, and 20 points better about 35 to 40.
+- **It leans a little towards not being bitten:** light armour comes first 14.6 times in 100 and an axe 14.0, where even would be 12.5. Nothing is under 11.
+
+## On the tour
+
+**The Beast Pen:** one knight from each house, each alone with the same beast, and [ranked points](season.md#points) for all eight. Nobody pays to come in.
+
+- **It's on show from the first day of the season.** What it is and what it's like are on the offer (`offer.beast`). How good it is goes by the season: 52 in the second, one more each
+  year after, up to 62 (`fierceIn()`), which keeps it level with the rivals.
+- **You choose** who goes, their weapon and armour, and then how they fight and one thing to take in. Each page says what every choice does to this beast. The odds for each knight are on the first of them.
+- **One call,** `stand.net` and the like, and it is saved before the gate opens. Left alone, your knight does what looks best to them, as the rivals do.
+- **What it costs.** Being mauled is a week in the infirmary about one time in three, more on Spent legs, and the weapon gets trodden on. A bad bite dents mail or plate. The smith mends both, for the rivals as well.
+- **Hosts:** Lady Blunt and Lady Strake, from the second season, and you if you like. It needs the armour on the wagon, and a ring at your own place.
+- **Afterwards** the page lists all eight: what each had on, how they went about it, and how it ended.
+
+`src/knights/tourney/beasts.ts` is the event, `src/knights/ui/beasts.ts` the pages, and `penToll()` what it did to their things.
+
+## Watching it
+
+About 20 seconds at normal speed, with 2× and 6× and nothing else to press.
+
+- **Each beast moves like itself.** The boar puts its head down and charges, and goes straight past if they step aside. Wolves jump, from both sides if you keep moving. The bear
+  stands up first, so you can see it coming.
+- **You can see what it's like:** ribs on a hungry one, white eyes on a jumpy one, old scars, and a young one is smaller.
+- **The net, the torch and the meat** are all there. A net that fails lies on the ground, and meat that fails is walked over.
+- **Your choices** are named over whoever they mattered to, green if it helped and red if it didn't, and listed at the end.
+- **When the knight goes down** their helmet and weapon come off, and the handlers haul the beast away on a rope. They are out of the picture.
+- **Calm motion** tells the same fight by cutting from one stance to the next: no shake, slow motion, flashes, or anything flying.
+
+`film.ts` stages the whole fight up front and everything after that is a plain function of time, so a replay is the same film. `scene.ts` paints it. The knight is posed and dressed as
+in a [pairs](pairs.md) fight, and the strips are its stylesheet.
+
 ## What the bots found
 
 Every build against every beast in every mood, 400 times each, with a knight of 55 against a beast of 55.
@@ -67,5 +107,6 @@ Rerun it, in about ten seconds, with `BEASTS_SURVEY=400 npx vite-node tests/knig
 
 ## For the other pieces
 
+- **The screen** is `openBeast(host, { fight, figure, endings })`. It plays a finished fight and decides nothing, and puts the weapon and armour on them itself. `host` is whose flags fly.
 - **A save** needs the seed, the beast, who, what they had and what they chose. The same ones always give the same fight, from `faceBeast()` or `faceRound()` one at a time.
 - **What decided it.** `because` is the choice a bite or a blow would have gone differently without. `actAtWork()` puts it in words and `beastAtWork()` is the whole list for the end.

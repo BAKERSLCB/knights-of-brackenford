@@ -80,6 +80,11 @@ type Sum = 'aim' | 'nerve' | 'force' | 'spur' | 'guard' | 'dodge' | 'slip';
 export const sum = (of: readonly GearKnobs[], what: Sum): number => { let n = 0; for (const k of of) n += k[what] ?? 0; return n; };
 export const times = (of: readonly GearKnobs[], what: 'seat' | 'high' | 'tire'): number => { let n = 1; for (const k of of) n *= k[what] ?? 1; return n; };
 export const strikes = (of: readonly GearKnobs[], what: 'shatter' | 'crack' | 'unhorse'): number => { let n = 1; for (const k of of) n *= k.strike?.[what] ?? 1; return n; };
+/** All of that added up into one, for whoever asks about the same rider many times over. It comes to exactly the same. */
+export const addedUp = (of: readonly GearKnobs[]): readonly GearKnobs[] => [{
+  aim: sum(of, 'aim'), nerve: sum(of, 'nerve'), force: sum(of, 'force'), spur: sum(of, 'spur'), guard: sum(of, 'guard'), dodge: sum(of, 'dodge'), slip: sum(of, 'slip'),
+  seat: times(of, 'seat'), high: times(of, 'high'), tire: times(of, 'tire'), strike: { shatter: strikes(of, 'shatter'), crack: strikes(of, 'crack'), unhorse: strikes(of, 'unhorse') },
+}];
 export const firstOf = (kit: Kit | undefined): number => (kit?.lance ? knobsOf('lance', kit.lance).first ?? 0 : 0);
 
 /** Whether their saddle stops the fall that is coming. A high one does it once a joust. */

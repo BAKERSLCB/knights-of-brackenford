@@ -3,7 +3,7 @@ import type { CargoId, CompetitionId } from '../tourney';
 
 export const CARGO: Readonly<Record<CargoId, { name: string; does: string; without: string }>> = {
   joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
-  armour: { name: 'Armour and clubs', does: 'For anything on foot: the melee, the castle, and one against one. It rattles the whole way.', without: 'Nobody can enter anything on foot.' },
+  armour: { name: 'Armour and clubs', does: 'For anything on foot: the melee, the castle, one against one, and anything with teeth. It rattles the whole way.', without: 'Nobody can enter anything on foot.' },
   bows: { name: 'Bows', does: 'For the parrot, and for hats.', without: 'Nobody can shoot at anything.' },
   smith: { name: 'The smith and anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
   healer: { name: 'A healer', does: 'Gets anybody who was only a bit hurt back on their feet the same day.', without: 'Whoever is hurt sits out the rest, and some of next week.' },
@@ -14,7 +14,7 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
 };
 
 /** An event in one word, for a line that adds up several. */
-export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots', foot: 'last one standing' };
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots', foot: 'last one standing', beasts: 'beasts' };
 
 export const STAGE_WORDS = {
   nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',

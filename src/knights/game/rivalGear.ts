@@ -6,6 +6,7 @@ import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
 import { chariotNow, footNow, gearAfter, kitsNow, likes, trackAfter, watched, type Books, type Got } from '../houses';
 import { lastCart, numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
+import { footToll, isOnFoot } from './armoury';
 import { rivalHorsesDied } from './horses';
 import { houseOfRider, rivalsOf } from './houses';
 import type { Game } from './systems';
@@ -28,7 +29,7 @@ export function afterThem(game: Game, c: Competition): Game {
     return rivalsOf(game).reduce((g, { house }) => { const last = lastCart(c, house); return last ? rivalRaced(g, house, last, c.offer, yours) : g; }, game);
   }
   const sport = numbersOf(c.offer).sport ?? 'joust';
-  if (sport === 'foot') return rivalsFought(game, c);
+  if (isOnFoot(c.offer)) return rivalsFought(game, c);
   if (sport !== 'joust') return game;
   const turn = turnOf(game.house), there = new Map<HouseId, string[]>(), died: HorseNews[] = [], yours = c.entrants.filter((e) => c.mine.includes(e.id));
   for (const { id } of c.entrants) { const house = c.mine.includes(id) ? null : houseOfRider(game, id); if (house) there.set(house, [...(there.get(house) ?? []), id]); }
@@ -40,11 +41,11 @@ export function afterThem(game: Game, c: Competition): Game {
 
 /** A day on foot is over for everybody who came: what was bent goes to their own smith. */
 function rivalsFought(game: Game, c: Competition): Game {
-  const turn = turnOf(game.house), books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
+  const turn = turnOf(game.house), books: Partial<Record<HouseId, Books>> = { ...game.houses.books }, toll = footToll(c);
   for (const { id, foot } of c.entrants) {
     const house = c.mine.includes(id) ? null : houseOfRider(game, id), b = house && books[house];
     if (!house || !b || !foot) continue;
-    const { armoury } = afterFoot(b.gear.armoury, c, { turn, at: '', won: [], mine: [id] }), out = [foot.weapon.id, foot.armour.id];
+    const { armoury } = afterFoot(b.gear.armoury, c, { turn, at: '', won: [], mine: [id], ...toll }), out = [foot.weapon.id, foot.armour.id];
     books[house] = { ...b, gear: { ...b.gear, armoury: { ...armoury, things: armoury.things.map((t) => (out.includes(t.id) ? { ...t, used: turn, outings: [] } : t)) } } };
   }
   return { ...game, houses: { ...game.houses, books } };

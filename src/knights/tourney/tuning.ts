@@ -79,6 +79,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   chariots: { shape: 'contest', sport: 'chariots', asHouse: true, races: true, riders: 16, enter: [2, 2], level: 50, fee: 5, prizes: [prize(1, 'First over the line', 300, 18), prize(2, 'Second over the line', 150, 9)] },
   // One against one on foot. What they carry, what they wear and how they are told to fight, and then it is up to them.
   foot: { shape: 'knockout', sport: 'foot', riders: 8, enter: [1, 1], level: 52, fee: 0, prizes: [prize(1, 'Was the last one standing', 300, 16), prize(2, 'Lost the final', 180, 8), prize(4, 'Reached the semi-finals', 110, 4), prize(8, 'Lay down early', 55, 1)] },
+  // One knight and something with teeth. Everybody faces the same one, so nobody meets anybody.
+  beasts: { shape: 'contest', sport: 'beasts', riders: 8, enter: [1, 1], level: 52, fee: 0, prizes: [prize(1, 'Came out best', 200, 10), prize(2, 'Came out second best', 130, 6), prize(3, 'Came out third', 95, 4)] },
   // Five against five, over a wall. A set piece: the biggest team, the biggest side prize, and only once a season.
   castle: { shape: 'contest', sport: 'castle', asHouse: true, yearly: true, riders: 10, enter: [5, 5], level: 52, fee: 5, prizes: [prize(1, 'Took the castle', 420, 28), prize(2, 'Left it standing', 50, 4)] },
 };
@@ -94,6 +96,7 @@ export const STAGE_NUMBERS: Readonly<Partial<Record<CompetitionId, Partial<Compe
   castle: { teams: true, riders: 40, enter: [3, 5], prizes: [prize(1, 'Took every castle', 340, 18), prize(2, 'Lost the final', 210, 10), prize(4, 'Reached the semi-finals', 130, 4), prize(8, 'Left it standing', 60, 1)] },
   popinjay: { riders: 8, prizes: ranked('Brought the parrot down', 'Took the most feathers after that', 'Took a good few feathers', 'Took a few feathers', 'Took a feather', 'Frightened the parrot') },
   chariots: { prizes: ranked('First over the line', 'Second over the line', 'Third in the final', 'Got as far as the final', 'Third in the heat', 'Brought most of it home') },
+  beasts: { prizes: ranked('Came out best', 'Came out second best', 'Came out third', 'Came out fourth', 'Came out eventually', 'Was helped out') },
   pies: { riders: 8, prizes: ranked('Ate the lot', 'Came second, slowly', 'Came third, greenly', 'Asked for custard', 'Left the crust', 'Left the pie') },
   dragons: { riders: 8, prizes: ranked('First over the line', 'Second over the line', 'Third over the line', 'Fourth, still on board', 'Finished', 'Walked back') },
   poetry: { riders: 8, prizes: ranked('Brought the tent down', 'Got an encore', 'Was warmly clapped', 'Was politely clapped', 'Was heard out', 'Met the vegetables') },
@@ -228,7 +231,7 @@ export const TOURNEY_TUNING = {
     /** Where each word starts. Riding every other week stays Fine, two weeks running is Tired and three is Spent. */
     from: { fine: 15, tired: 55, spent: 85 },
     /** What a joust or a fight adds, and which sports those are. Anything else is an odd contest. */
-    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots', 'foot'] as readonly SportId[], odd: 10,
+    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots', 'foot', 'beasts'] as readonly SportId[], odd: 10,
     /** What each week away on a quest adds. */
     quest: 15,
     /** What a week at home takes away, and what it takes away from anybody older than this. */

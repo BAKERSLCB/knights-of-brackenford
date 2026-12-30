@@ -3,7 +3,7 @@
 import { diceFor } from '../quests/dice';
 import { questDef, type News } from '../quests';
 import { weeksHurt } from '../house';
-import { blowsIn, isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
+import { blowsIn, currentPen, isOver, numbersOf, penToll, settle, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { ADS, HEADLINES, HURT_NOTES } from './content';
 import { CRIER, NEWSWORTHY } from './tuning';
@@ -60,6 +60,7 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
     const [first] = on.people;
     if (first && by && mine(by.who.id) !== mine(first.id)) add(mine(first.id) ? 'crash' : 'smash', mine(first.id) ? first.id : by.who.id, { rival: nameOf(mine(first.id) ? by.who.id : first.id) });
   }
+  for (const who of penToll(currentPen(c)).trodden) if (mine(who)) add('mauled', who);
   const onFoot = numbersOf(c.offer).sport === 'foot';
   for (const b of c.bouts) {
     const loser = b.winner === b.left ? b.right : b.left, words = { rival: nameOf(mine(b.winner) ? loser : b.winner) };

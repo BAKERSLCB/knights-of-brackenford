@@ -14,7 +14,7 @@ import {
 const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 const isUp = (a: Animal): boolean => a.health > 0 && !a.gone;
 /** Which of them are still coming. */
-export const prowling = (f: Pick<BeastFight, 'pack'>): number[] => f.pack.flatMap((a, i) => (isUp(a) ? [i] : []));
+export function prowling({ pack }: Pick<BeastFight, 'pack'>): number[] { const up: number[] = []; for (let i = 0; i < pack.length; i++) if (isUp(pack[i]!)) up.push(i); return up; }
 
 export function startBeast({ seed, beast, who, plan }: BeastSetup): BeastFight {
   if (!Number.isInteger(seed)) throw new Error('A beast fight needs a whole-number seed');
@@ -60,8 +60,17 @@ function blowOf(f: BeastFight, wind: number, held: boolean): { odds: number; pus
   return { odds: clamp(T.hit.base + total(pushes) + skill, T.hit.min, T.hit.max), pushes };
 }
 
+type Odds = ReturnType<typeof biteOf>;
+/** Neither chance changes in a fight except with their wind, and with whether it is held. So a whole fight works each of them out once. */
+interface Known { bite: (wind: number) => Odds; blow: (wind: number, held: boolean) => Odds }
+function knownIn(f: BeastFight): Known {
+  const bites: Odds[] = [], blows: Odds[] = [], low = (wind: number): number => (wind < T.wind.low ? 1 : 0);
+  return { bite: (wind) => (bites[low(wind)] ??= biteOf(f, wind)), blow: (wind, held) => (blows[low(wind) + (held ? 2 : 0)] ??= blowOf(f, wind, held)) };
+}
+
 /** One round. Throws if it is already decided. */
-export function faceRound(f: BeastFight): BeastFight {
+export const faceRound = (f: BeastFight): BeastFight => goRound(f, knownIn(f));
+function goRound(f: BeastFight, known: Known): BeastFight {
   if (f.verdict) throw new Error('This fight is over');
   const number = f.rounds.length + 1, rng = branch(f.seed, `beast round ${number}`), { who, plan, beast } = f, k = T.kinds[beast.kind], mood = T.moods[beast.mood], arm = who.weapon.kind, coat = who.armour.kind;
   const works = rng.next(), swing = { hit: rng.next(), hurt: rng.next() }, dice = f.pack.map(() => ({ comes: rng.next(), hit: rng.next(), hurt: rng.next(), set: rng.next() }));
@@ -69,7 +78,7 @@ export function faceRound(f: BeastFight): BeastFight {
   let { health, wind } = f;
 
   const strike = (on: number, set: boolean, d: { hit: number; hurt: number }): void => {
-    const a = pack[on]!, held = a.held > 0, { odds, pushes } = blowOf(f, wind, held);
+    const a = pack[on]!, held = a.held > 0, { odds, pushes } = known.blow(wind, held);
     if (!set) wind = Math.max(0, wind - T.wind.swing * (arm === 'axe' ? T.wind.axe : 1) * (coat === 'plate' ? T.wind.plate : coat === 'light' ? T.wind.light : 1) * (plan.stance === 'move' ? T.wind.move : 1));
     if (!set && d.hit >= odds) { acts.push({ is: 'strike', on, hurt: 0, left: a.health, hard: false, killed: false, set, because: most(pushes.filter((p) => p.by < 0 && d.hit < odds - p.by)) }); return; }
     const hide = arm === 'sword' || arm === 'spear' ? mood.hide ?? 0 : 0;
@@ -92,7 +101,7 @@ export function faceRound(f: BeastFight): BeastFight {
     if (!health) break;
     const d = dice[by]!;
     if (beast.kind === 'boar' && arm === 'spear' && plan.stance === 'stand' && d.set < T.set.chance) { strike(by, true, d); continue; }
-    const { odds, pushes } = biteOf(f, wind), base = { is: 'lunge', by } as const;
+    const { odds, pushes } = known.bite(wind), base = { is: 'lunge', by } as const;
     if (d.hit >= odds) { acts.push({ ...base, hurt: 0, left: health, hard: false, floored: false, turned: false, because: most(pushes.filter((p) => p.by < 0 && d.hit < odds - p.by)) }); continue; }
     const soak = k.soak[coat], hurt = Math.max(1, Math.round(k.hurt.low + d.hurt * (k.hurt.high - k.hurt.low) - soak)), turned = soak > 0.75 && hurt <= 2;
     health = Math.max(0, health - hurt);
@@ -117,6 +126,7 @@ export function faceRound(f: BeastFight): BeastFight {
 /** The whole fight. */
 export function faceBeast(setup: BeastSetup): BeastFight {
   let f = startBeast(setup);
-  while (!f.verdict) f = faceRound(f);
+  const known = knownIn(f);
+  while (!f.verdict) f = goRound(f, known);
   return f;
 }

@@ -150,6 +150,8 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     wall: { on: ['chariots'], say: '{other} asked how close the wall was. {name} has some of it in a jar.' },
     door: { on: ['foot'], say: '{name} has asked whose boot print this is. {other} has put their feet under the bench.' },
     stood: { on: ['foot'], say: '{name} ate supper standing up, to make a point. The point was made by the soup.' },
+    gate: { on: ['beasts'], say: '{name} jumps whenever a gate shuts. {other} has shut four.' },
+    chop: { on: ['beasts'], say: 'It was chops tonight. {name} looked at theirs for some time.' },
     hats: { on: ['hats'], say: 'Since {event}, {other} keeps a hand on their hat whenever {name} is mentioned.' },
   },
   questWon: {

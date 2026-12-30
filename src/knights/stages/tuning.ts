@@ -10,7 +10,7 @@ export const STAGES = {
   /** What goes on after the kits, if nobody says otherwise. */
   next: ['healer', 'smith', 'horse', 'goods'] as readonly CargoId[],
   /** What you can't do without. Pies need nothing but courage. */
-  needs: { joust: 'joust', melee: 'armour', castle: 'armour', popinjay: 'bows', hats: 'bows', chariots: 'chariot', foot: 'armour' } as Readonly<Partial<Record<SportId, CargoId>>>,
+  needs: { joust: 'joust', melee: 'armour', castle: 'armour', popinjay: 'bows', hats: 'bows', chariots: 'chariot', foot: 'armour', beasts: 'armour' } as Readonly<Partial<Record<SportId, CargoId>>>,
   /** What a stall sells away from home, and a supper laid for seven other houses. */
   goods: 55, feast: { crowns: 35, renown: 7 },
   /** Weeks a healer takes off anything that happens on the day. A week less than one is nothing at all. */

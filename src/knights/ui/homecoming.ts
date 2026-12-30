@@ -28,7 +28,7 @@ const IN_TOWN: Readonly<Record<KeepsakeId, Home>> = {
   // Along the back of the north road, out of the way of whoever is walking down the middle.
   bust: { gx: 1.9, gy: 4.25 }, roses: { gx: 3.3, gy: 4.25 }, plaque: { gx: 4.6, gy: 4.25 }, bigcup: { gx: 5.9, gy: 4.3 }, colours: { gx: 11.6, gy: 4.2 }, boots: { gx: 12.9, gy: 4.25 }, fort: { gx: 14.2, gy: 4.3 }, plank: { gx: 15.7, gy: 4.3 },
   // And of the main street.
-  scarecrow: { gx: 1.5, gy: 9.25 }, chair: { gx: 2.9, gy: 9.25 }, hedge: { gx: 4.2, gy: 9.25 }, pie: { gx: 6.8, gy: 9.25 }, egg: { gx: 11.6, gy: 9.3 }, mudflag: { gx: 13.3, gy: 9.3 }, parrot: { gx: 15.9, gy: 9.25 }, wheel: { gx: 14.6, gy: 9.25 }, loser: { gx: 8.05, gy: 9.25 },
+  scarecrow: { gx: 1.5, gy: 9.25 }, chair: { gx: 2.9, gy: 9.25 }, hedge: { gx: 4.2, gy: 9.25 }, pie: { gx: 6.8, gy: 9.25 }, egg: { gx: 11.6, gy: 9.3 }, mudflag: { gx: 13.3, gy: 9.3 }, parrot: { gx: 15.9, gy: 9.25 }, wheel: { gx: 14.6, gy: 9.25 }, loser: { gx: 8.05, gy: 9.25 }, tusks: { gx: 8.8, gy: 4.25 },
 };
 export const HOMES = Object.fromEntries(Object.entries(IN_TOWN).map(([id, at]) => [id, inTown(at)])) as Readonly<Record<KeepsakeId, Home>>;
 
