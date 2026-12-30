@@ -130,6 +130,8 @@ export const TOUR = {
   lent: 40, local: 42,
   /** How much better at everything the other houses are at the wooden castle, since holding one is easier than storming it. The page says so. Raise it and yours take fewer. */
   holds: 5,
+  /** The same for one against one on foot, which the other houses practise all year. The page says so. Raise it and yours win fewer. */
+  practised: 7,
   /** How far, in rating points, a rival house's choice of champion wanders. */
   whim: 5,
   /** The same, for each place in a chariot. High, because most lords think anybody can drive: it is what gives a house that chooses its crew with care a chance. */
@@ -197,7 +199,7 @@ export const TOURNEY_TUNING = {
     /** And three more in every house, for all the other things there are to win. */
     more: ['prospect', 'prospect', 'solid'] as readonly Tier[],
     /** Rival houses learn from the tour as well. Every season everybody in them gets this many points better at everything, whatever their ceiling was, and so does whoever they send for, until it is `most` in all. */
-    lift: { each: 0.9, most: 8 },
+    lift: { each: 0.85, most: 7 },
     /** Points a rival who is still learning (AGEING in src/knights/people/tuning.ts) gains in each stat every season, up to their own ceiling. A knight of yours at home learns about four. */
     learns: 4,
     /** The oldest somebody new can be, when they take a retired rider's place. */

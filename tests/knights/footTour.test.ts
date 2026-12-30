@@ -7,15 +7,16 @@ import {
   buyThing, callIn, chances, choicesFor, dressPlaces, enterCompetition, finish, footHabit, gameFrom, getReady, isOver, leaveThemToIt, newGame, nextUp, nextWeek, othersAt, putOn, rivalsOf, saveOf, stageNow, toMine, unready, type Asked, type Desk, type Game,
 } from '../../src/knights/game';
 import { comesIn, fightFoot, FOOT_HABITS, OLD_FOOT, SOLO_CALLS, soloCall, STANCES, told, type FootDay } from '../../src/knights/pairs';
-import { currentFoot, enter, housePoints, nextJoust, placings, playCall, rideOut, rideWithout, rivalHouses, settle, skipToMine, stageOffers, type Competition, type Entrant, type Offer } from '../../src/knights/tourney';
+import { currentFoot, enter, housePoints, nextJoust, placings, playCall, rideOut, rideWithout, outlook, PRACTISING, rivalHouses, settle, skipToMine, stageDraw, stageOffers, TOUR, type Competition, type Entrant, type Offer, type RivalHouse } from '../../src/knights/tourney';
 import { fightingTalk, newLedger } from '../../src/knights/rivals';
 import { faceToFace } from '../../src/knights/ui/foot';
 import { readyPage } from '../../src/knights/ui/ready';
+import { open as entryPage } from '../../src/knights/ui/screens/entry';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
 import { readyFor } from './onTour';
 
-vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
+vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), coin: () => new StubNode('i'), dressed: (n: unknown) => n, crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => { const c = new StubNode('canvas') as StubNode & { cloneNode?: unknown; getContext?: unknown }; c.cloneNode = () => { const d = new StubNode('canvas') as typeof c; d.getContext = () => ({ drawImage: () => {} }) as never; return d; }; return c; } }));
 
 const YOU = HOUSE_IDS[0]!, seeds = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -61,6 +62,54 @@ describe('a day on foot', () => {
     const habit = seeds.filter((seed) => fightFoot(day(seed, 'blunt'), 'wait.on').fight!.orders.right.stance === FOOT_HABITS.blunt!.stance).length; expect(habit).toBeGreaterThan(24);
     const many = Array.from({ length: 600 }, (_, i) => i), won = (call: (typeof SOLO_CALLS)[number]): number => many.filter((seed) => fightFoot(day(seed, 'blunt'), call).fight!.verdict!.winner === 'left').length;
     expect(won('wait.on')).toBeGreaterThan(won('wear.on') + 30);
+  });
+});
+
+/** Somebody some points better, or worse, at everything. */
+const by = (e: Entrant, points: number): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.min(99, n + points)])) as unknown as Entrant['stats'] });
+/** The same day with nobody having practised. */
+const unpractised = (c: Competition): Competition => ({ ...c, entrants: c.entrants.map((e) => (c.mine.includes(e.id) ? e : by(e, -TOUR.practised))) });
+
+describe('the other houses practise', () => {
+  it('and everybody they send is as much better as everybody else they send, but nobody of yours is, and no locals', () => {
+    let seen = 0, locals = 0;
+    for (const seed of seeds) {
+      const houses = rivals(seed), all = houses.flatMap((h) => h.riders);
+      for (const e of start(seed).entrants) { const born = all.find((r) => r.id === e.id); if (born) { seen++; expect(e.stats).toEqual(by(born as unknown as Entrant, TOUR.practised).stats); } }
+      expect(start(seed).entrants.find((e) => e.id === 'a')!.stats).toEqual(mine().stats);
+      // A house that left its weapons at home doesn't fight, so somebody local does, on no practice at all.
+      const without = houses.map((h, i): RivalHouse => (i ? h : { ...h, brought: [] })), names = new Set(all.map((r) => r.id)), drawn = stageDraw(offerFor(seed), [mine()], without, YOU);
+      for (const e of drawn.filter((x) => x.id !== 'a' && !names.has(x.id))) { locals++; expect((e.stats.strength + e.stats.melee + e.stats.defense + e.stats.speed) / 4).toBeLessThan(TOUR.local + TOUR.practised); }
+    }
+    expect(seen).toBeGreaterThan(200); expect(locals).toBeGreaterThan(0);
+  });
+  it('for this and not for anything else on foot', () => {
+    for (const seed of seeds.slice(0, 10)) for (const sport of ['beasts', 'melee'] as const) {
+      const houses = rivals(seed), all = houses.flatMap((h) => h.riders), o = { ...offerFor(seed), competition: sport };
+      for (const e of stageDraw(o, [], houses, YOU)) { const born = all.find((r) => r.id === e.id); if (born) expect(e.stats).toEqual(born.stats); }
+    }
+  });
+  it('and the odds you are shown have it in them', () => {
+    const { g, offer } = there(), shown = chances(g, offer, ['torra'], 400)!, entered = enterCompetition(g, offer.id, ['torra']); if (!entered.ok) throw new Error(entered.message);
+    const day = entered.game.competitions.running!; expect(outlook(unpractised(day), 400).points).toBeGreaterThan(outlook(day, 400).points + 0.5); expect(shown.points).toBeLessThan(outlook(unpractised(day), 400).points);
+  });
+  it('and the page says by how much before you choose who goes, from the number the day uses', () => {
+    stubDocument(); const { g, offer } = there(), desk = { game: () => g, set: () => {}, keep: () => {}, go: () => {}, say: () => {}, tell: () => {} } as unknown as Desk<Game>, page = entryPage(desk, offer.id);
+    expect(PRACTISING(TOUR.practised)).toContain(`${TOUR.practised} points better`); expect((page.node as unknown as StubNode).textContent).toContain(PRACTISING(TOUR.practised)); page.close?.();
+  });
+  it('but a day begun before they did is finished against the people it began with', () => {
+    let later = 0;
+    for (const id of ['torra', 'cael', 'pip', 'aldous']) {
+      const { g, offer } = there(), entered = enterCompetition(g, offer.id, [id]); if (!entered.ok) continue;
+      const old = unpractised(entered.game.competitions.running!), stats = new Map(old.entrants.map((e) => [e.id, e.stats]));
+      let back = gameFrom(saved(saveOf({ ...entered.game, competitions: { ...entered.game.competitions, running: old } }).sections))!; expect(back.competitions.running).toEqual(saved(old));
+      for (back = toMine(back); !isOver(back.competitions.running!); back = toMine(callIn(back, soloCall('wait', false)).game)) {
+        const them = currentFoot(back.competitions.running!)!.right, met = back.competitions.running!.entrants.find((e) => e.id === them.id)!;
+        if (!met.after) expect(them.stats).toEqual(saved(stats.get(them.id))); later++; back = gameFrom(saved(saveOf(back).sections))!;
+      }
+      expect(finish(back).game.competitions.running).toBeNull();
+    }
+    expect(later).toBeGreaterThan(3);
   });
 });
 
