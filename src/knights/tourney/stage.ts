@@ -113,10 +113,10 @@ export function housePoints(c: Pick<Competition, 'offer' | 'entrants'>, places: 
 type Pick_ = CompetitionId | 'odd' | 'secret';
 const ODD: readonly CompetitionId[] = ['pies', 'dragons', 'poetry', 'hats'];
 const LIKES: Readonly<Record<StyleId, readonly Pick_[] | 'last'>> = {
-  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'foot'], noon: ['popinjay', 'foot'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'pairs'],
+  soup: ['popinjay', 'pairs'], hedge: 'last', cows: ['castle', 'foot'], noon: ['popinjay', 'foot'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'melee'],
 };
-/** Nobody's first season has chariots in it, so these two hold something else until the next one. */
-const LIKES_FIRST: Readonly<Partial<Record<StyleId, readonly Pick_[]>>> = { bills: ['popinjay', 'castle'], blunt: ['melee', 'castle'] };
+/** Nobody's first season has chariots or pairs in it, so these three hold something else until the next one. */
+const LIKES_FIRST: Readonly<Partial<Record<StyleId, readonly Pick_[]>>> = { soup: ['popinjay', 'melee'], bills: ['popinjay', 'castle'], blunt: ['melee', 'castle'] };
 /** What you hold if you never choose, and what a copycat copies before there is anything to copy. */
 export const USUAL: readonly CompetitionId[] = ['popinjay', 'melee'];
 /** What can be held besides the joust. */

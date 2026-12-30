@@ -12,7 +12,7 @@ have more than six ties. It is kept on the knight (`bond`), so it saves with the
 
 | | Friends | Rivals | Not Speaking |
 |---|---|---|---|
-| Starts when | They win a quest together (50%), win a [chariot race](chariots.md#what-it-leaves-behind) together (60%), or both lose everything at the same competition (30%) | One does better than the other at the same competition (40%) | They fail a quest together (40%), crash a chariot together (40%), or one takes the other's pie (10% a week for the whole house) |
+| Starts when | They win a quest together (50%), win a [chariot race](chariots.md#what-it-leaves-behind) together (60%), win [pairs](pairs.md#pairs-on-the-tour) together (60%), one goes back for the other in it (50%), or both lose everything at the same competition (30%) | One does better than the other at the same competition (40%) | They fail a quest together (40%), crash a chariot together (40%), one leaves the other on the floor in pairs (50%), or one takes the other's pie (10% a week for the whole house) |
 | On a quest together | +5 points | +4 on wars and monsters, -4 on searches | -10 points |
 | Lasts | Until there is a pie | 12 weeks from the last time one beat the other | 4 weeks, or until they win a quest or a race together, which makes them friends |
 

@@ -45,6 +45,8 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `noRematch` | They were badly beaten, [wanted another go](season.md#grudges-that-travel) at whoever is in `other`, and were left out of the whole stage | −1 |
 | `thrown` | They were [knocked out of a chariot](chariots.md#what-it-leaves-behind) by whoever is in `by` | −1 |
 | `wrecked` | They were in a chariot that somebody wrecked | −2 |
+| `wentBack` | The other of a [pair](pairs.md#pairs-on-the-tour), in `by`, went back and got them off the floor | 1 |
+| `leftThere` | You told the other of a pair, in `other`, to leave them on the floor, and they were kicked there | −2 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |
 | `kept` | You kept it, or an [oath](recruits.md#oaths-with-small-print). `about` says which promise, and an oath has none | 2 |
