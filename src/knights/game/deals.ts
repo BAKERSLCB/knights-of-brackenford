@@ -1,18 +1,21 @@
 // src/knights/game/deals.ts — the deal tent in the house game: who would buy one of yours tonight, who is for sale, who is listening, and
-// what happens when hands are shaken. Who and how much is src/knights/deals/. It is one of the things to do with an evening (camp.ts).
+// what happens when hands are shaken. Who and how much is src/knights/deals/. It is one of the things to do with an evening (camp.ts), and
+// the morning court sells, buys and tempts by the same rules (bids.ts).
 import type { Length } from '../contracts';
 import { DEAL_WORDS as SAY, DEALS, forSale, haggled, listening, offerFor, type Deal, type ForSale, type Haggled, type Offer, type Offered, type Struck, type Tempted, type Tent } from '../deals';
 import { HOUSES_TUNING, takeOut } from '../houses';
-import { bedsIn, dayOf, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
+import { bedsIn, dayOf, knightIn, letGo, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { feelingOf, warm, houseName } from '../neighbours';
 import { AGEING, trait, weeklyWage, type Recruit } from '../people';
 import { branch } from '../people/roll';
+import type { HouseId } from '../../art/knights';
 import type { Rival } from '../tourney';
 import { retiring } from './ageing';
 import { inCamp } from './camp';
-import { between, type Ripple } from './captain';
+import { bidders } from './bids';
+import { between, rippleText, type Ripple } from './captain';
 import { farewell, rivalsOf, staying } from './houses';
 import { ours, putOnRecord, sellKnight } from './memory';
 import { isKnown } from './cup';
@@ -28,16 +31,17 @@ const no = (message: string): { ok: false; message: string } => ({ ok: false, me
 /** Knights change hands from the week the houses start trading among themselves. */
 export const dealsOpen = ({ house }: Pick<Game, 'house'>): boolean => turnOf(house) >= HOUSES_TUNING.starts;
 
-function tentOf(game: Game): Tent {
+/** The day as src/knights/deals/ wants it. `when` is the evening, or the morning. */
+export function tentOf(game: Game, when = stageNow(game)?.id ?? ''): Tent {
   return {
-    seed: game.house.seed, when: stageNow(game)?.id ?? '', season: game.house.season, houses: game.houses, stays: staying(game), plumed: (id) => hasPlume(game, id), known: (id) => isKnown(game, id),
+    seed: game.house.seed, when, season: game.house.season, houses: game.houses, stays: staying(game), plumed: (id) => hasPlume(game, id), known: (id) => isKnown(game, id), spent: bidders(game),
     feels: (house) => { const n = game.neighbours.neighbours.find((o) => o.house === house); return n ? feelingOf(n) : 'civil'; },
   };
 }
-/** Whoever a house could have: here, staying in the game, and yours long enough that you aren't just passing them on. */
-function couldGo(game: Game): (Offered & { left: number })[] {
+/** Whoever of these a house could have: staying in the game, and yours long enough that you aren't just passing them on. Your first four always have been. */
+export function couldGo(game: Game, from: readonly HouseKnight[] = inCamp(game)): (Offered & { left: number })[] {
   const day = dayOf(game.house), season = (turn: number): number => seasonAt({ ...day, turn });
-  return game.house.knights.length <= HOUSE.fewest ? [] : inCamp(game).filter((k) => !retiring(game, k.id) && !k.contract.over && !k.contract.met && game.house.season - season(k.joined) >= DEALS.settled)
+  return game.house.knights.length <= HOUSE.fewest ? [] : from.filter((k) => !retiring(game, k.id) && !k.contract.over && !k.contract.met && (k.joined <= 1 || game.house.season - season(k.joined) >= DEALS.settled))
     .map((k) => ({ id: k.id, stats: k.stats, ceilings: k.ceilings, order: k.order, overall: overallOf(k), age: k.age ?? AGEING.unknown, traits: k.traits, left: season(k.contract.until) - game.house.season + 1 }));
 }
 
@@ -91,9 +95,51 @@ export function strikeDeal(game: Game, deal: Deal, sure = false): Done {
   if (!came) return no(SAY.no.gone);
   const struck: Struck = { what, id, name: rider.name, house, crowns: went ? crowns : 0, went };
   if (what === 'buy') return { ok: true, deal: struck, game: came };
-  // Whatever comes of it, their lord hears.
-  const crossed: Game = { ...came, neighbours: warm(came.neighbours, house, DEALS.tempt.feeling) };
-  return { ok: true, deal: struck, game: putOnRecord(crossed, [{ what: 'tempted', by: ours(game), to: { house, people: [id] }, ...(went ? { about: 'came' } : {}), weight: WEIGHTS.tempted }], crossed) };
+  return { ok: true, deal: struck, game: heardOf(came, house, id, went) };
+}
+/** Whatever comes of going to somebody else's rider in the dark, their lord hears, and never forgets. */
+function heardOf(game: Game, house: HouseId, id: string, went: boolean): Game {
+  const crossed: Game = { ...game, neighbours: warm(game.neighbours, house, DEALS.tempt.feeling) };
+  return putOnRecord(crossed, [{ what: 'tempted', by: ours(game), to: { house, people: [id] }, ...(went ? { about: 'came' } : {}), weight: WEIGHTS.tempted }], crossed);
+}
+
+// ── At the morning court ───────────────────────────────────────────────────
+
+/** A deal somebody at court has brought you. `crowns` is the price: what you are paid, or what you pay. */
+export type Handshake = { what: 'sell'; id: string; house: HouseId; crowns: number } | { what: 'buy' | 'tempt'; id: string; crowns: number };
+
+function wanted(game: Game, { id, crowns, what }: Handshake): ToBuy | null {
+  const rider = rivalsOf(game).flatMap((h) => h.riders).find((r) => r.id === id);
+  return rider ? { id, rider, house: rider.house, crowns, left: Math.max(1, (game.houses.until[id] ?? game.house.season) - game.house.season + 1), wage: what === 'tempt' ? Math.max(rider.wage, weeklyWage(rider.overall, rider.traits)) : rider.wage } : null;
+}
+/** Whether somebody comes when you ask them after dark. It is the same however often you look. */
+export const comesAfterDark = (game: Game, id: string): boolean => !staying(game).has(id) && branch(game.house.seed, `court tempt ${turnOf(game.house)} ${id}`).next() < DEALS.tempt.works;
+
+/** Why you can't shake on this, or null. */
+export function whyNotShake(game: Game, deal: Handshake): string | null {
+  const { house } = game;
+  // They have to be here to be sold: nobody hands over somebody who is out on a quest.
+  if (deal.what === 'sell') { const gone = letGo(house, deal.id); return gone.ok ? null : gone.message; }
+  return !wanted(game, deal) ? SAY.no.gone : house.owed > 0 ? SAY.no.owing : house.knights.length >= bedsIn(house) ? SAY.no.full : house.crowns < deal.crowns ? SAY.no.poor(deal.crowns) : null;
+}
+/** Shake on it. `sure` is for working out what it would mean first: whoever is asked after dark comes. */
+export function shake(game: Game, deal: Handshake, sure = false): Game {
+  if (whyNotShake(game, deal)) return game;
+  if (deal.what === 'sell') {
+    const sold = sellKnight(game, deal.id, deal.house, deal.crowns, SAY.diary.sold(knightIn(game.house, deal.id)!.name, houseName(game, deal.house)));
+    return sold.ok ? sold.game : game;
+  }
+  const theirs = wanted(game, deal)!, went = deal.what === 'buy' || sure || comesAfterDark(game, deal.id), came = went ? takeOver(game, theirs, deal.what === 'buy') ?? game : game;
+  return deal.what === 'buy' ? came : heardOf(came, theirs.house, deal.id, went);
+}
+/** What it does, for the button: the crowns, who comes or goes, and everybody else who would feel it. */
+export function shakeText(game: Game, deal: Handshake): string[] {
+  const felt = rippleText(between(game, shake(game, deal, true))).replace(/\.$/, ''), end = felt ? [felt] : [], C = SAY.court;
+  if (deal.what === 'sell') { const { name } = knightIn(game.house, deal.id)!; return [C.paid(deal.crowns), C.leaves(name), ...(brokenBySale(game, deal.id) ? [C.breaksWord] : []), ...end]; }
+  const theirs = wanted(game, deal);
+  if (!theirs) return [];
+  const placed = takesPlaceOf(game, theirs.rider).map((o) => o.name), terms = C.terms(theirs.rider.name, theirs.wage, theirs.left);
+  return [...(deal.what === 'buy' ? [C.pay(deal.crowns)] : []), terms, ...(placed.length ? [C.breaksPlace(placed.join(' and '))] : []), ...end];
 }
 
 /** What everybody else in the house would feel about it, if it goes through. */

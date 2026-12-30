@@ -8,6 +8,8 @@ export const COURT_CSS = `
 .kn-ct-talk:focus { outline: none; }
 .kn-ct-answers { display: grid; gap: var(--kn-size-gap); }
 .kn .kn-ct-answers .kn-btn { align-items: flex-start; text-align: left; }
+/* Four answers, on a phone on its side. */
+@media (orientation: landscape) and (max-height: 430px) { .kn-ct-answers.is-many { gap: 5px; } .kn .kn-ct-answers.is-many .kn-btn { min-height: 44px; padding-block: 2px; } }
 .kn .kn-ct-answers .kn-label { justify-content: flex-start; }
 .kn .kn-ct-never { align-self: center; text-align: right; }
 .kn-ct .kn-ct-after { display: grid; gap: 6px; }
