@@ -43,7 +43,9 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
       // They asked to go and couldn't. Nobody is kept in a house because their phone is full.
       ...(leaving && !again ? [out] : []));
   }, undefined, () => { leaving = false; if (outOfDate) newer(); else trouble.hidden = true; });
-  const newer = (): void => warn('There is a newer edition.', button('Reload', () => { if (desk.saveNow()) location.reload(); }).node);
+  const reload = button('Reload', () => { if (desk.saveNow()) location.reload(); }).node;
+  /** It stays up until they reload. Put up again after every save, a screen reader would read it out each time. */
+  const newer = (): void => { if (!trouble.contains(reload)) warn('There is a newer edition.', reload); };
 
   /** A page's file didn't come. Once a new version is out the old files are gone for good, and only a reload finds the new ones. */
   async function missing(error: unknown, turn: number): Promise<void> {

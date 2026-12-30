@@ -206,8 +206,11 @@ describe('a page whose file is not there', () => {
     await vi.waitFor(() => expect(trouble.hidden).toBe(false));
     expect(trouble.textContent).toContain('There is a newer edition');
     expect(await storedNow()).toBe(3);
+    const up = find('Reload');
     await tap('Next week');
-    expect(find('Reload')).toBeTruthy();
+    expect(up).toBeTruthy();
+    // The same one: a new alert after every save would be read out every time.
+    expect(find('Reload')).toBe(up);
     // A reload would lose what can't be saved.
     full = true; await tap('Reload');
     expect(reload).not.toHaveBeenCalled();
