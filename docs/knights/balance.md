@@ -818,6 +818,20 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
 - **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
 
+## Bids at court
+
+[Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):
+
+| | `sensible`: deals when it helps | `settled`: the same house, never at a fair | `trader`: sells and buys whatever it can |
+|---|---|---|---|
+| Titles in season ten | 29% | 29% | 2% |
+| Titles in ten seasons | 1.4 | 1.3 | 0.2 |
+| First places, seasons eight to ten | 17% | 16% | 11% |
+| Weeks owing wages | 0.0% | 0.1% | 7.9% |
+| Crowns after ten seasons | 2,821 | 2,766 | 1,641 |
+
+The first two are the same inside luck, so the fairs are a choice and not a chore. About two bids a season come, for 55 to 225 crowns early on.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

@@ -30,4 +30,37 @@ Looking is free. The evening is gone once hands are shaken, or somebody walks of
 - A knight you buy is the same person: name, face, traits, move, and the seasons left on their contract. If they were yours once, their record with you comes back too. Buying somebody better breaks a promise that nobody would take a place.
 - The Crier prints it, whichever way they went.
 
-Bids at the morning court ([#147](https://github.com/ch-leon/knights-of-brackenford/issues/147)) can use the same folder: `offerFor()` says who wants whom and for how much, and `sellKnight()` does it.
+# Bids at court
+
+The other half of [#147](https://github.com/ch-leon/knights-of-brackenford/issues/147), and **Draft**. Houses also buy at home, at the two fairs each season: weeks 1 to 3, and weeks 7 to 10 (the
+same weeks they [trade with each other](houses.md), and later in a longer season). It is the same deal at the same price as in the tent, brought to the [morning court](court.md). Rules: `src/knights/game/bids.ts`. Words: `src/knights/deals/court.ts`.
+
+## Somebody wants one of yours
+
+The knight comes to court with the offer, and says what they think of it. You can:
+
+| Answer | What happens |
+|---|---|
+| Take the crowns | They ride for that house from now on, with their name, face and record |
+| Ask for a fifth more, once | The same odds as in the tent. They come straight back with the answer, unless the house walked off |
+| No | Somebody who wants to stay is pleased. Somebody Restless minds, as with any no |
+| No, and I won't sell you | The [promise](promises.md) as well. A Restless knight takes that far better |
+
+- **One in five fair mornings brings a bid,** and a quarter of those a second. Never more than two at once, counting [letters](letters.md) that offer for somebody, and never two from one house in a season, letters again included.
+- **Nobody bids** for somebody who is out, in their last season, new since last season, or already waiting to see you. Nobody bids while you are in camp, or when court is nearly full.
+- **What they think of you moves the price:** a tenth less if they are frosty, a twentieth more from a friend, and nothing at all in a feud.
+- **Lady Blunt's price is her price.** She can't be asked for more.
+- **No answer is a no,** and a Restless knight remembers that you didn't bother.
+
+## Asking about one of theirs
+
+**Ask about them** on a rider's card on the Rivals page says whether they would come, why, and about what they would cost. Sending Perkin is free. He is back at the next court with a price or a reason, and one question is out at a time.
+
+- **Anybody can be asked about,** unlike in the tent. A house that wasn't thinking of selling wants a fifth more, and about a third of the time it means to keep them whatever you pay. That is the same all season.
+- **Never:** the best rider Lady Marrowfat has, one of the best three of a house that is out to win, somebody in their last season, or anybody whose going would leave too few to ride.
+- **They have to want to.** What they want most, their pay, your captain, wages you owe, bad blood and whether you sent them away once all count (`comes` in `tuning.ts`).
+- **After a no** you can leave it, send a pie (30 crowns, and that lord thinks 1 more of you), or, if the rider is unhappy, ask them after dark. That is tempting, as in the tent: the same price, chance and cost.
+
+## Does it add up?
+
+48 bot houses each, ten seasons ([balance](balance.md#bids-at-court)). A careful house sells and buys when it makes sense, and ends up where it would have without fairs. **Nobody gets rich by passing knights on:** a house that takes every offer and buys whatever it can has fewer crowns than a careful one, wins almost nothing, and owes wages in one week of thirteen.

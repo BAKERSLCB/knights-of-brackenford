@@ -1,6 +1,6 @@
 // The Rivals page: the facts it is made of, where it opens, how it puts things, and what other systems can add to it.
 import { describe, expect, it } from 'vitest';
-import { newGame, nextWeek, openAt, raceIn, rivalBook, rivalsOf, SCREENS, type Game } from '../../src/knights/game';
+import { newGame, nextWeek, openAt, raceIn, rivalBook, rivalsOf, SCREENS, type Desk, type Game } from '../../src/knights/game';
 import { FEUD_NAMES, RIVALS_TUNING as T, STYLES, type RivalRecord } from '../../src/knights/rivals';
 import { PARTS, said, seenAs, type RivalPart } from '../../src/knights/ui/rivalParts';
 import { hatLines, hats } from '../../src/knights/ui/rivalHats';
@@ -11,6 +11,9 @@ import { recordText, ridingText } from '../../src/knights/ui/screens/rivals';
 
 const record = (r: Partial<RivalRecord>): RivalRecord => ({ met: 1, won: 0, metNow: 1, wonNow: 0, heat: 0, owed: false, settled: 0, last: { season: 1, week: 1 }, ...r });
 const start = (rivals: Record<string, RivalRecord> = {}, seed = 7): Game => { const g = newGame({ seed, name: 'House Test', colours: 'dragon' }); return { ...g, rivals: { ...g.rivals, rivals } }; };
+
+/** None of these ask it for anything. */
+const desk = {} as Desk<Game>;
 
 describe('what the page knows', () => {
   it('has all seven houses and 42 riders from the first day, in the order they always have', () => {
@@ -69,7 +72,7 @@ describe('the page', () => {
     const named = (add: string): RivalPart => ({ look: (_, r) => ({ ...r, name: r.name + add }) });
     expect(seenAs([named('a'), {}, named('b')], game, rider).name).toBe(`${rider.name}ab`);
     expect(seenAs(PARTS, game, rider).id).toBe(rider.id);
-    expect(said([{}, { rider: () => null }], (p) => p.rider?.(game, rider))).toEqual([]);
+    expect(said([{}, { rider: () => null }], (p) => p.rider?.(game, rider, desk))).toEqual([]);
   });
 });
 
@@ -77,7 +80,7 @@ describe('moods on the page', () => {
   it('puts a rival’s mood on their face, and leaves strangers as they are', () => {
     const game = start({ 'rival-0-0': record({ met: 3, won: 0, owed: true, heat: 6 }) }), [sore, stranger] = rivalsOf(game)[0]!.riders;
     expect(moods.look!(game, sore!).look).not.toEqual(sore!.look); expect(moods.look!(game, stranger!)).toEqual(stranger);
-    expect(moods.rider!(game, stranger!)).toBeNull();
+    expect(moods.rider!(game, stranger!, desk)).toBeNull();
     for (const words of Object.values(MOOD_WORDS)) expect(words).not.toMatch(/\.$/);
   });
 });
@@ -88,7 +91,7 @@ describe('hats on the page', () => {
   const out = (owner: string, by: string): Game => ({ ...plain, hats: { taken: [{ hat: theirs, owner, by }], dared: null } });
 
   it('says who has whose, and nothing when every hat is at home', () => {
-    expect(hats.rider!(plain, them!)).toBeNull();
+    expect(hats.rider!(plain, them!, desk)).toBeNull();
     expect(hatLines(out(them!.id, mine.id), them!)).toEqual([`${mine.name} has their saucepan, and wears it everywhere.`]);
     expect(hatLines(out(mine.id, them!.id), them!)).toEqual([`Wearing ${mine.name}’s saucepan. Beat them to get it back.`]);
     expect(hatLines(out(mine.id, them!.id), friend!)).toEqual([]);
@@ -116,7 +119,7 @@ describe('the race on the page', () => {
   it('starts with your knights and nobody through', () => {
     const { through, rest } = raceRows(game);
     expect(through).toEqual([]); expect(rest.map((r) => r.id).sort()).toEqual(game.house.knights.map((k) => k.id).sort());
-    expect(race.rider!(game, rivalsOf(game)[0]!.riders[0]!)).toBeNull();
+    expect(race.rider!(game, rivalsOf(game)[0]!.riders[0]!, desk)).toBeNull();
   });
   it('then has everybody who has scored, in order, with seven above the line', () => {
     for (let i = 0; i < 6; i++) game = nextWeek(game);

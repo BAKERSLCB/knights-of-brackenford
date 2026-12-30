@@ -1,5 +1,5 @@
 // src/knights/deals/deals.ts — who would buy one of yours, who is for sale, who is listening, and what for. Pure, and it never changes a house:
-// src/knights/game/deals.ts does that. Bids at the morning court (#147) can ask the same questions.
+// src/knights/game/deals.ts does that. The deal tent asks, and so do bids at the morning court and whoever you send to ask about a rider.
 import type { HouseId } from '../../art/knights/palette';
 import { billOf, carries } from '../houses/houses';
 import { HOUSES_TUNING as H, MANNERS, PLANS } from '../houses/tuning';
@@ -14,10 +14,10 @@ import { DEALS as T } from './tuning';
 const five = (crowns: number): number => Math.max(5, Math.round(crowns / 5) * 5);
 export const priceOf = (worth: number, share: number): number => five(worth * share);
 
-/** What the deal tent needs to know about the evening. */
+/** What there is to know about the day: an evening in the deal tent, or a morning at court. */
 export interface Tent {
   seed: number;
-  /** One for each evening, such as the stage's id. */
+  /** One for each evening or morning, such as the stage's id. */
   when: string;
   season: number;
   houses: HousesState;
@@ -28,6 +28,8 @@ export interface Tent {
   plumed(id: string): boolean;
   /** Whether they have won two morning cups this season. */
   known(id: string): boolean;
+  /** Houses that have made you their one bid of the season. */
+  spent?: ReadonlySet<HouseId>;
 }
 /** One of yours, as they'd look riding for somebody else. */
 export type Offered = Pick<Rival, 'id' | 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>;
@@ -43,9 +45,9 @@ export interface Offer { id: string; house: HouseId; crowns: number; /** What th
 export function offerFor(t: Tent, yours: readonly (Offered & { left: number })[]): Offer | null {
   const all = t.houses.houses.flatMap((h) => {
     const b = t.houses.books[h.house]!, m = MANNERS[h.style], p = PLANS[b.plan], worst = Math.min(...h.riders.map((r) => fancies(r, h.style, b.plan)));
-    if (h.riders.length >= H.riders.most || t.feels(h.house) === 'feud') return [];
+    if (h.riders.length >= H.riders.most || t.feels(h.house) === 'feud' || t.spent?.has(h.house)) return [];
     return yours.flatMap((k) => {
-      const likes = fancies(k, h.style, b.plan) - worst, crowns = priceOf(worth(t, k, k.left), Math.min(1, m.pays * p.pays) * T.pays), more = five(crowns * (1 + T.more.by));
+      const likes = fancies(k, h.style, b.plan) - worst, crowns = priceOf(worth(t, k, k.left), Math.min(1, m.pays * p.pays) * T.pays * T.offers[t.feels(h.house)]), more = five(crowns * (1 + T.more.by));
       return likes > 0 && b.purse >= more && carries(b.purse - more, billOf(h) + weeklyWage(k.overall, k.traits)) ? [{ id: k.id, house: h.house, crowns, more, likes }] : [];
     });
   }).sort((a, b) => b.likes - a.likes);
@@ -70,13 +72,33 @@ export function wouldSell(t: Tent, h: RivalHouse): Rival[] {
   const all = m.youngest ? free.filter((r) => r.age >= m.youngest!) : b.plan === 'sell' ? free : b.plan === 'again' ? free.filter((r) => !learns(r.age)) : h.riders.length > m.wants && worst ? [worst] : [];
   return m.keepsBest ? all.filter((r) => r !== top) : all;
 }
+/** What a house asks, as a share of what somebody is worth: whoever runs it, what it is after, and what it thinks of you. */
+const askedBy = (t: Tent, h: RivalHouse): number => Math.max(1, MANNERS[h.style].asks * PLANS[t.houses.books[h.house]!.plan].asks) * T.asks[t.feels(h.house)];
 /** Up to two riders, from two houses. */
 export const forSale = (t: Tent): ForSale[] => byDice(t, 'for sale', t.houses.houses.flatMap((h) => {
   const all = wouldSell(t, h), r = all.length ? byDice(t, `sells ${h.house}`, all)[0]! : null;
   if (!r) return [];
   const left = seasonsLeft(t, r.id);
-  return [{ id: r.id, house: h.house, left, crowns: priceOf(worth(t, r, left), Math.max(1, MANNERS[h.style].asks * PLANS[t.houses.books[h.house]!.plan].asks) * T.asks[t.feels(h.house)]) }];
+  return [{ id: r.id, house: h.house, left, crowns: priceOf(worth(t, r, left), askedBy(t, h)) }];
 })).slice(0, T.forSale);
+
+/** Why a house won't sell: too few riders, its best, its season, or because. */
+export const NO_IDS = ['few', 'best', 'glory', 'keeps', 'last'] as const;
+export type NoId = (typeof NO_IDS)[number];
+/** What a house says when you ask about one of its riders: a price, or no and why. `leaving` is anybody who has told everybody this is their last season. */
+export function answerFor(t: Tent, h: RivalHouse, r: Rival, leaving: boolean): { crowns: number } | { no: NoId } {
+  if (leaving) return { no: 'last' };
+  // Whoever has to stay for a reason nobody may know gets the answer that anybody might.
+  if (t.stays.has(r.id)) return { no: 'keeps' };
+  if (h.riders.length <= H.riders.least) return { no: 'few' };
+  const selling = wouldSell(t, h).includes(r), squad = [...h.riders].sort((a, b) => b.overall - a.overall), price = priceOf(worth(t, r, seasonsLeft(t, r.id)), askedBy(t, h) * (selling ? 1 : T.ask.settled));
+  if (selling) return { crowns: price };
+  if (MANNERS[h.style].keepsBest && squad[0] === r) return { no: 'best' };
+  if (t.houses.books[h.house]!.plan === 'glory' && squad.indexOf(r) < H.squad.counts) return { no: 'glory' };
+  return branch(t.seed, `keeps ${t.season} ${r.id}`).next() < T.ask.keeps ? { no: 'keeps' } : { crowns: price };
+}
+/** About what somebody would cost, for the page. It doesn't say whether they are for sale. */
+export const roughly = (t: Tent, h: RivalHouse, r: Rival): number => Math.max(T.ask.roughly, Math.round((worth(t, r, seasonsLeft(t, r.id)) * askedBy(t, h)) / T.ask.roughly) * T.ask.roughly);
 
 export type Unhappy = 'paid' | 'bench';
 /** Why somebody would listen, or null for anybody who is happy where they are. */
@@ -85,10 +107,12 @@ export function unhappy(h: RivalHouse, r: Rival): Unhappy | null {
   const squad = [...h.riders].sort((a, b) => b.overall - a.overall);
   return h.riders.length > H.riders.least + 1 && squad.indexOf(r) >= H.riders.least + 1 ? 'bench' : null;
 }
+/** What somebody costs if they come behind their lord's back. */
+export const afterDark = (t: Tent, r: Rival): number => priceOf(worth(t, r, seasonsLeft(t, r.id)), T.tempt.price);
 export interface Tempted extends ForSale { why: Unhappy }
 /** One rider who would listen, though their house isn't selling. */
 export function listening(t: Tent, not: readonly string[] = []): Tempted | null {
-  const all = t.houses.houses.flatMap((h) => canGo(t, h).filter((r) => !not.includes(r.id)).flatMap((r) => { const why = unhappy(h, r), left = seasonsLeft(t, r.id); return why ? [{ id: r.id, house: h.house, left, crowns: priceOf(worth(t, r, left), T.tempt.price), why }] : []; }));
+  const all = t.houses.houses.flatMap((h) => canGo(t, h).filter((r) => !not.includes(r.id)).flatMap((r) => { const why = unhappy(h, r), left = seasonsLeft(t, r.id); return why ? [{ id: r.id, house: h.house, left, crowns: afterDark(t, r), why }] : []; }));
   return byDice(t, 'listening', all)[0] ?? null;
 }
 

@@ -45,6 +45,8 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 |---|---|
 | `lastSeason` | They have said this is their [last season](house.md#getting-older). They come on its first morning if they are at home, and go when it ends whatever you say |
 | `contract` | Their [contract](contracts.md) ends this season. Each comes once while the talks are open. Sign them there for one season or two, or see their page for the rest |
+| `bid` | A house has [offered to buy them](deals.md#bids-at-court). They bring the offer themselves |
+| `askedAbout` | Perkin is back with what a house said about [one of its riders](deals.md#asking-about-one-of-theirs) |
 | `follow` | Whoever they [looked up to](captain.md) has left, they aren't Loyal, and they would like to go too |
 | `leftAtHome` | You left them out of a main event |
 | `backPay` | A week of wages went unpaid. One knight speaks for everybody |
@@ -83,7 +85,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 2. **A `Matter`** in a file in `src/knights/game/matters/`. `gooseBed` in `village.ts` is a short one to copy.
 3. **A line** in `matters/index.ts`.
 
-`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers. It is
+`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers (a bid has four). It is
 worked out again every time it is looked at, and never saved.
 
 | On an answer | What the court does with it |
@@ -93,6 +95,8 @@ worked out again every time it is looked at, and never saved.
 | `marks` | Says who will remember it, and writes the facts. `sided(winner, loser)` is one person getting their way over another |
 | `promise` | You give whoever came your word on it. Locked, with the reason, if you can't |
 | `leaves` | That knight goes for good. Shows what it costs with whoever looks up to them |
+| `deal` | Sells, buys or tempts a knight, as in [the deal tent](deals.md). Shows the crowns and everything else it does. Locked, with the reason, if it can't be done |
+| `back` | Whoever came goes off to ask, and stays waiting with something new to say |
 | `also(game)` | Anything else. Say what in `more`, because the court can't tell |
 
 - **`stands(game, visit)`** is for something that can be settled while they wait: if it says no, they go home.
