@@ -9,6 +9,7 @@ import { CUT, GRIP, ease, lerp, release, stagger } from '../../../art/knights/lo
 import type { HouseId } from '../../../art/knights/palette';
 import type { Figure } from '../../../art/knights/roster';
 import type { Beat, Melee, Place } from '..';
+import { clashesFor } from './clashes';
 import { contactSpot, facing, filmFor, type Film, type ManAt } from './film';
 
 type Figures = Readonly<Record<string, Figure>>;
@@ -48,7 +49,8 @@ function injuryOnBeat(m: Melee, figures: Figures, beat: Beat) {
 export function fightFilm(before: Melee, after: Melee, figures: Figures, still: boolean) {
   const event = injuryIn(after, figures);
   const last = event?.beat === after.beats.length ? event.index : undefined;
-  const film = filmFor(before,after,last);
+  const pairs = clashesFor(after,figures,last === undefined ? event?.id : undefined);
+  const film = filmFor(before,after,last,pairs);
   const wound = woundFor(after,figures,film,still);
   if (wound && !still) film.length = Math.max(film.length,wound.at + RECOVER);
   return {film,wound};
