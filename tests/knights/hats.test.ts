@@ -164,8 +164,9 @@ describe('in the house game', () => {
     expect(HOUSE_IDS).not.toContain('nobody');
   });
   it('never puts two hats on one head, or one hat on two', () => {
+    // A hat changes heads about once in five seasons, so it takes a good few houses to be sure of seeing one.
     let some = 0;
-    for (let seed = 1; seed <= 6; seed++) {
+    for (let seed = 1; seed <= 12; seed++) {
       const y = hatYears(seed, 3, (g) => { const ids = g.hats.taken.flatMap((t) => [t.owner, t.by]); expect(new Set(ids).size).toBe(ids.length); });
       some += y.won + y.lost;
     }
