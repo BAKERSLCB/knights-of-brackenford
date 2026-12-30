@@ -107,6 +107,9 @@ export function whyText(foe: Foe, why: DelveWhy | null, hit: boolean, on: 'bite'
   return hit ? { text: f.caught, good: false } : { text: f.safe, good: true };
 }
 
+/** Short, because three of them have to fit along the bottom of a phone. */
+export const ARM_NAME: Readonly<Record<PairWeapon, string>> = { sword: 'Sword', axe: 'Axe', spear: 'Spear', mace: 'Mace' }, COAT_NAME: Readonly<Record<PairArmour, string>> = { light: 'Coat', mail: 'Mail', plate: 'Plate' };
+
 // ── Afterwards ───────────────────────────────────────────────────────────────
 const HELD: Readonly<Record<PairWeapon, string>> = { sword: 'a sword', axe: 'an axe', spear: 'a spear', mace: 'a mace' }, COAT: Readonly<Record<PairArmour, string>> = { light: 'a padded coat', mail: 'mail', plate: 'plate' };
 export const carried = (weapon: PairWeapon, armour: PairArmour): string => `${HELD[weapon]} and ${COAT[armour]}`;

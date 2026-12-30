@@ -4,4 +4,4 @@ export { answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, fallen, 
 export { heard, holeOf } from './hole';
 export { DELVE_TUNING } from './tuning';
 export * from './types';
-export { ENDS, FOE_INFO, LOOT_INFO, story, tellOf, TELLS, THING_INFO, whyText, type FoeInfo, type Tell } from './words';
+export { ARM_NAME, carried, COAT_NAME, ENDS, floorLine, FOE_INFO, LOOT_INFO, story, tellOf, TELLS, THING_INFO, whyText, type FoeInfo, type Tell } from './words';

@@ -35,6 +35,8 @@ interface ManTrack extends Path {
   bare: number; empty: number;
   /** Over somebody's shoulder, from the start. */
   by: string | null; carrying: string | null;
+  /** When they are put down, because whoever had them is needed. */
+  put: number;
   /** From when the skeletons have hold of them. */
   lifted: number;
 }
@@ -91,7 +93,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   const lame = before.party.filter((d) => d.health <= 0).map((d) => d.who.id), rest = before.party.filter((d) => d.health > 0 && d.who.id !== opener).map((d) => d.who.id);
   const men: ManTrack[] = before.party.map(({ who: { id }, health, wind }) => {
     const slot = id === opener ? null : BACK[Math.max(0, rest.indexOf(id))]!, by = lame.includes(id) ? (rest[lame.indexOf(id)] ?? null) : null, late = slot ? 260 + rest.indexOf(id) * 160 : 0;
-    return { id, x: [[0, -262 - late * 0.12], [950 + late, slot ? slot[0] : HOME]], y: [[0, slot ? slot[1] : 2]], faces: [{ at: 0, dir: 1 }], health: [[0, health]], acts: [], wind: [[0, wind]], bare: by ? 0 : Infinity, empty: by ? 0 : Infinity, by, carrying: lame[rest.indexOf(id)] ?? null, lifted: Infinity };
+    return { id, x: [[0, -262 - late * 0.12], [950 + late, slot ? slot[0] : HOME]], y: [[0, slot ? slot[1] : 2]], faces: [{ at: 0, dir: 1 }], health: [[0, health]], acts: [], wind: [[0, wind]], bare: by ? 0 : Infinity, empty: by ? 0 : Infinity, by, carrying: lame[rest.indexOf(id)] ?? null, put: Infinity, lifted: Infinity };
   });
   const man = (id: string): ManTrack => men.find((m) => m.id === id)!;
   const stood = many ? [44, 80, 112] : [foe === 'dragon' ? 84 : 66];
@@ -112,14 +114,19 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   const face = (p: Path, at: number, dir: Dir): void => { if (p.faces[p.faces.length - 1]!.dir !== dir) p.faces.push({ at, dir }); };
   const pathOf = (on: Who): Path => (typeof on === 'string' ? man(on) : pack[on]!);
   const cue = (at: number, noise: DelveNoise, on: Who, up = 30, dir: Dir = 1): void => { const p = pathOf(on); cues.push({ at, noise, x: along(p.x, at), y: along(p.y, at), up, dir, on }); };
-  const say = (at: number, text: string, tone: Tone = 'plain'): void => { if (text) lines.push({ at, text, tone }); };
+  const heard = new Set<string>(), quiet = new Map<string, number>();
+  /** Nothing is funny twice in one fight. */
+  const say = (at: number, text: string, tone: Tone = 'plain'): void => { if (text && !heard.has(text)) { heard.add(text); lines.push({ at, text, tone }); } };
   /** What a choice did, over whoever it happened to, and the ordinary line along the top. */
   const tell = (at: number, a: Extract<DelveAct, { is: 'bite' | 'blow' }>, on: Who, line?: string, tone: Tone = 'plain'): void => {
     const why = whyText(foe, a.because, a.hurt > 0, a.is);
-    if (why) pops.push({ at: at + 30, on, text: why.text, tone: why.good ? 'good' : 'bad' });
+    // Once every few seconds is enough to have noticed.
+    if (why && !(at < (quiet.get(why.text) ?? 0))) { quiet.set(why.text, at + 4500); pops.push({ at: at + 30, on, text: why.text, tone: why.good ? 'good' : 'bad' }); }
     if (line) say(at + 30, line, tone);
   };
   const side = (i: number): Dir => (endOf(pack[i]!) < endOf(front) ? -1 : 1), back = (d: Dir): Dir => (d === 1 ? -1 : 1), live = (i: number): boolean => pack[i]!.dead === Infinity && pack[i]!.gone === Infinity;
+  /** Whoever they had over their shoulder goes on the floor, carefully. */
+  const setDown = (m: ManTrack, at: number): void => { if (!m.carrying) return; const load = man(m.carrying); if (load.put < Infinity) return; load.put = at; const x = endOf(m) - 8; load.x.push([at, x], [at + 1, x]); load.y.push([at, -16], [at + 1, -16]); };
   /** Out through the far wall, or wherever it goes. */
   const leave = (i: number, at: number, long: number): void => { const b = pack[i]!; face(b, at, 1); go(b, at + 60, at + 60 + long, OFF); b.gone = at + 60 + long; for (const h of b.held) h.to = Math.min(h.to, at); };
 
@@ -133,7 +140,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
         // ── Somebody else ──────────────────────────────────────────────────
         const next = man(a.to), slot = [endOf(next), next.y[next.y.length - 1]![1]] as const, at = clock + (a.is === 'step' ? 380 : 40);
         if (a.is === 'swap') { face(front, at, -1); go(front, at, at + 560, slot[0], slot[1]); face(front, at + 570, 1); front.acts.push({ is: 'guard', at }); }
-        go(next, at + 60, at + 520, a.is === 'step' ? clamp(endOf(front) + 34, IN.from, HOME) : HOME, 3); face(next, at, 1); next.acts.push({ is: 'guard', at });
+        setDown(next, at); go(next, at + 60, at + 520, a.is === 'step' ? clamp(endOf(front) + 34, IN.from, HOME) : HOME, 3); face(next, at, 1); next.acts.push({ is: 'guard', at });
         cue(at + 40, 'swap', a.to); say(at + 40, a.is === 'swap' ? `${nameOf(a.to)} goes in.` : `${nameOf(a.to)} steps over them.`);
         front = next; clock = at + (a.is === 'step' ? 560 : 200);
       } else if (a.is === 'use') {
@@ -216,8 +223,9 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
     // Quite gently.
     settled = t + 900; say(settled + 200, ENDS.carriedAbout); cues.push({ at: settled, noise: 'clap', x: 0, y: 0, up: 0, dir: 1, on: 0 });
     pack.forEach((b, i) => { if (live(i)) go(b, t + 500, t + 1500, 120 + i * 30, -18 + i * 5); });
+    men.forEach((m) => setDown(m, t));
     men.forEach((m, i) => {
-      const at = settled + 300 + i * 420, there = at + 1150, x = endOf(m), y = m.y[m.y.length - 1]![1]; m.lifted = there; m.by = null; m.carrying = null;
+      const at = settled + 300 + i * 420, there = at + 1150, x = endOf(m), y = m.y[m.y.length - 1]![1]; m.lifted = there;
       go(m, there + 420, there + 2700, x - 330, y); bearers.push({ id: m.id, at, there, off: there + 2700, x, y }); cues.push({ at: there + 60, noise: 'lift', x, y, up: 12, dir: -1, on: m.id });
     });
     length = settled + 4700;
@@ -264,16 +272,18 @@ export interface FoeNow { x: number; y: number; dir: Dir; pose: FoePose; health:
 
 export const stateOf = (health: number, wind: number): State => ({ tired: wind < DELVE_TUNING.wind.low, hurt: health <= DELVE_TUNING.health * 0.25 ? 2 : health <= DELVE_TUNING.health * 0.55 ? 1 : 0 });
 
-/** `calm` is the same moment with nothing moving: everybody cuts from one stance to the next as things happen. */
-export function manAt(f: DelveFilm, id: string, t: number, calm = false): ManNow {
+/** `calm` is the same moment with nothing moving: everybody cuts from one stance to the next as things happen. `waited` is how long it has
+ *  been stopped for, so that they still breathe. */
+export function manAt(f: DelveFilm, id: string, t: number, calm = false, waited = 0): ManNow {
   const k = f.men.find((m) => m.id === id)!;
-  if (k.by) { const c = manAt(f, k.by, t, calm); return { ...c, id, lift: 50, as: { is: 'fallen', frame: 6 }, health: 0, wind: 0, down: true, bare: true, by: k.by, carrying: null }; }
+  if (k.by && t < k.put) { const c = manAt(f, k.by, t, calm); return { ...c, id, lift: 50, as: { is: 'fallen', frame: 6 }, health: 0, wind: 0, down: true, bare: true, by: k.by, carrying: null }; }
   const at = <K>(moves: (keys: readonly Key[], t: number) => K, keys: readonly Key[]): K => moves(keys, t), x = at(calm ? bound : along, k.x), y = at(calm ? bound : along, k.y), health = stepAt(k.health, t), wind = at(calm ? stepAt : along, k.wind), state = stateOf(health, wind);
-  const base = { id, x, y, dir: dirAt(k, t), lift: 0, health, wind, down: false, bare: t >= k.bare, state, by: null, carrying: k.carrying }, beat = calm ? 3 : Math.floor(t / (state.tired ? 105 : 190) + id.length) % 8;
+  const base = { id, x, y, dir: dirAt(k, t), lift: 0, health, wind, down: false, bare: t >= k.bare, state, by: null, carrying: k.carrying && t < f.men.find((m) => m.id === k.carrying)!.put ? k.carrying : null }, beat = calm ? 3 : Math.floor((t + waited) / (state.tired ? 105 : 190) + id.length) % 8;
   let clash: Extract<ManAct, { is: 'clash' }> | undefined, last: ManAct | undefined;
   for (const a of k.acts) { if (a.is === 'clash') { if (t >= a.at - 300 && t < a.at + 375 && (!clash || Math.abs(t - a.at) < Math.abs(t - clash.at))) clash = a; } else if (a.at <= t) last = a; }
-  if (last?.is === 'fall' || t >= k.lifted) {
+  if (last?.is === 'fall' || t >= k.put || t >= k.lifted) {
     if (t >= k.lifted) { const u = calm ? 1 : smooth((t - k.lifted - 60) / 360); return { ...base, down: true, lift: lerp(12, 40, u) + (calm || u < 1 ? 0 : Math.abs(Math.sin(t / 150)) * 2), as: { is: 'fallen', frame: 6 } }; }
+    if (last?.is !== 'fall') return { ...base, down: true, lift: 12, as: { is: 'fallen', frame: 6 } };
     const fall = last as Extract<ManAct, { is: 'fall' }>, fly = fall.land - fall.at, ms = t - fall.at, since = ms - fly;
     if (calm) return { ...base, down: true, lift: 12, as: { is: 'fallen', frame: 6 } };
     if (since < 0) return { ...base, down: true, lift: lerp(26, 12, ms / fly) + hop(ms / fly, 26), as: { is: 'fallen', frame: Math.min(3, Math.floor((ms / fly) * 4)) } };
@@ -283,13 +293,13 @@ export function manAt(f: DelveFilm, id: string, t: number, calm = false): ManNow
   if (clash) return { ...base, as: { is: 'clash', move: clash.move, attacking: clash.attacking, ms: calm ? 0 : Math.round((t - clash.at) / 25) * 25 || 0 } };
   const speed = calm ? 0 : along(k.x, t + 20) - along(k.x, t - 20);
   if (speed * base.dir > 2) return { ...base, as: { is: 'run', frame: ((Math.floor((x * base.dir) / 6.5) % 8) + 8) % 8 } };
-  return { ...base, as: k.carrying ? { is: 'rise', up: 0.92 } : { is: 'guard', beat, ...state } };
+  return { ...base, as: base.carrying ? { is: 'rise', up: 0.92 } : { is: 'guard', beat, ...state } };
 }
 
-export function foeAt(f: DelveFilm, i: number, t: number, calm = false): FoeNow {
+export function foeAt(f: DelveFilm, i: number, t: number, calm = false, waited = 0): FoeNow {
   const b = f.pack[i]!, kind = FOE_ART[f.foe], ends = WAYS[f.foe].ends, x = calm ? bound(b.x, t) : along(b.x, t), y = calm ? bound(b.y, t) : along(b.y, t), dir = dirAt(b, t), health = stepAt(b.health, t), down = t >= b.dead;
   const rush = b.lunges.reduce<number | null>((n, at) => (t >= at - 460 && t < at + 400 && (n === null || Math.abs(t - at) < Math.abs(n)) ? t - at : n), null), since = b.hits.reduce((n, at) => (at <= t ? t - at : n), Infinity);
-  const v = calm ? 0 : along(b.x, t + 20) - along(b.x, t - 20), idle = calm ? 0 : Math.sin(t / 380 + i * 2);
+  const v = calm ? 0 : along(b.x, t + 20) - along(b.x, t - 20), idle = calm ? 0 : Math.sin((t + waited) / 380 + i * 2);
   const p: FoePose = { ...FOE_STILL, gait: (x * dir) / FOE_SHAPE[kind].stride, amp: clamp(Math.abs(v) / 2.4), idle, hurt: since < 260, blink: !calm && Math.floor(t / 170 + i * 7) % 19 === 0, bloody: 1 - health / f.full, held: b.held.find((h) => t >= h.from && t < h.to)?.by ?? null };
   const out = { x, y, dir, health, down, there: t < b.gone, fade: 1 };
   if (down) {

@@ -65,11 +65,11 @@ function goRound(t: Trip, answer: Answer | null): Trip {
   const f = t.fight!, { foe } = f.door, k = T.foes[foe], number = f.rounds.length + 1, rng = branch(t.seed, `floor ${t.floor} round ${number}`);
   const swing = { hit: rng.next(), hurt: rng.next() }, dice = f.pack.map(() => ({ comes: rng.next(), hit: rng.next(), hurt: rng.next() }));
   const pack = f.pack.map((a) => ({ ...a })), party = t.party.map((d) => ({ ...d })), acts: DelveAct[] = [], one = (id: string): Delver => party.find((d) => d.who.id === id)!;
-  let { front, from, lit, asked } = f, end: DelveFight['end'] = null, bag = t.bag, late = false;
+  let { front, from, lit, asked } = f, end: DelveFight['end'] = null, bag = t.bag;
   const next = (to: string, is: 'swap' | 'step'): void => { acts.push({ is, from: front, to }); front = to; from = one(to).health; };
 
-  // Whoever runs in is met on the way: it gets its go, and they don't.
-  if (answer?.is === 'swap') { next(answer.to, 'swap'); late = true; }
+  // Whoever runs in is met on the way, by whatever was coming.
+  if (answer?.is === 'swap') next(answer.to, 'swap');
   if (answer?.is === 'use') {
     const { thing } = answer, rounds = k.stops[thing] ?? 0, fed = thing === 'bread' && foe === 'goose';
     bag = bag.filter((b) => b !== thing); acts.push({ is: 'use', thing, works: rounds > 0 || fed });
@@ -89,7 +89,7 @@ function goRound(t: Trip, answer: Answer | null): Trip {
   }
 
   const d = one(front), up = pack.flatMap((a, i) => (isUp(a) ? [i] : []));
-  if (d.health > 0 && !late && up.length && !end) {
+  if (d.health > 0 && up.length && !end) {
     const on = up.reduce((a, b) => (pack[b]!.health < pack[a]!.health ? b : a)), a = pack[on]!, { odds, pushes } = blowOf(f, d, a.held > 0), arm = d.who.weapon.kind, coat = d.who.armour.kind;
     if (swing.hit >= odds) acts.push({ is: 'blow', by: front, on, hurt: 0, left: a.health, hard: false, killed: false, because: most(pushes.filter((p) => p.by < 0 && swing.hit < odds - p.by)) });
     else {
