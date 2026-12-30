@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { LODGER_ART, lodgerArt, LODGER_FRAMES } from '../../src/art/knights';
 import { atGate, CHECKS, findHome, gameFrom, livingHere, newGame, nextWeek, saveOf, SCREENS, sendOn, takeIn, turnUp, type Game } from '../../src/knights/game';
-import { buildAt, passTime, sendTo, turnOf, villageOf } from '../../src/knights/house';
+import { buildAt, passTime, sendTo, turnOf, villageOf, type HouseKnight } from '../../src/knights/house';
 import { ADVICE, FINDS, LODGER_IDS, LODGER_TEXT, LODGERS, QUIRKS, type LodgerId } from '../../src/knights/lodgers';
 import { effectWords, offerOf, openSpots, TRADES } from '../../src/knights/village';
 import type { BuildingId } from '../../src/art/knights';
@@ -116,6 +116,22 @@ describe('living here', () => {
       if (shut) { locked++; expect(xp(with_, shut)).toBeLessThanOrEqual(xp(without, shut)); }
     }
     expect(told).toBe(60); expect(locked).toBeGreaterThan(8); expect(locked).toBeLessThan(30);
+  });
+  it.each([
+    ['a quick learner', () => ({ traits: ['perfectionist'] })],
+    // Kept as the week ends, after the door has shut: from here on they learn at the full rate again.
+    ['somebody cheered up by a promise', (k: HouseKnight, g: Game) => ({ traits: [], loyalty: { ...k.loyalty, now: 38 }, promise: { id: 'stay' as const, since: 1, until: turnOf(g.house) } })],
+  ])('with a key teaches nothing to whoever it locks up: %s', (_, as) => {
+    let locked = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const g = house(start(seed), 'key'), quick: Game = { ...g, village: { ...g.village, buildings: [] }, house: { ...g.house, knights: g.house.knights.map((k) => ({ ...k, ...as(k, g) })) } };
+      const next = nextWeek(quick), shut = next.house.lastWeek!.lines.find((l) => l.text.startsWith('The key locked'))?.knightId;
+      if (!shut) continue;
+      locked++;
+      const [was, is] = [quick, next].map((at) => at.house.knights.find((k) => k.id === shut)!);
+      expect([is!.xp, is!.stats]).toEqual([was!.xp, was!.stats]);
+    }
+    expect(locked).toBeGreaterThan(8);
   });
 });
 

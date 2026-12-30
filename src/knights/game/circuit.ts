@@ -1,17 +1,18 @@
 // src/knights/game/circuit.ts — the race to the Grand Tourney in the house game. As each week ends, the
 // competitions nobody here entered are ridden without you, and the whole week goes on the table.
-import { HOUSES } from '../../art/knights/palette';
 import { note, type HouseState, type Line } from '../house';
 import { ordinal } from '../../utils/ordinal';
 import { finishWeek, invite, newCircuit, placings, pointsShort, TOURNEY_TUNING, type Circuit, type Competition } from '../tourney';
 import { afterTheWeek } from './legs';
 import { drilling } from './stages';
+import { scouting, tentsBy } from './onward';
 import { onTour } from './tour';
 import { onThisWeek, raceIn, ridersNow } from './competitions';
 import { prizesWon } from './houses';
 import { afterThem } from './rivalGear';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 const { circuit: T, season: { weeks } } = TOURNEY_TUNING;
 
@@ -36,17 +37,17 @@ function standingNews(before: Game, after: Game): Line[] {
 }
 
 /** Who won the Grand Tourney, if you weren't there to see it. */
-function champion(c: Competition): Line[] {
+function champion(game: Game, c: Competition): Line[] {
   if (c.offer.competition !== 'grand') return [];
   const { id } = placings(c).find((p) => p.place === 1)!, e = c.entrants.find((o) => o.id === id)!;
-  return [news(`${e.name} of ${HOUSES[e.house].name} won the Grand Tourney. You heard the cheering from here.`)];
+  return [news(`${e.name} of ${houseName(game, e.house)} won the Grand Tourney. You heard the cheering from here.`)];
 }
 
 function addUp(game: Game): Game {
   const { house, competitions: { ridden } } = game, all = onThisWeek(game), offers = all.filter((o) => !o.stage), held = game.stages.missed, tour = onTour(game), rivals = ridersNow(game), grand = offers.some((o) => o.competition === 'grand');
   const { circuit, missed, elsewhere } = finishWeek(game.circuit, { seed: house.seed, number: house.week, offers, ridden: [...ridden, ...held], quiet: tour, rivals: grand ? invite(rivals, raceIn(game), []) : rivals, yours: house.colours });
   // The next county pays nobody. A tourney of your own is yours to pay for, whoever wins it.
-  const after = { ...[...held, ...missed].reduce(afterThem, prizesWon(game, [...ridden, ...held, ...missed])), circuit, legs: afterTheWeek(game.legs, house, rivals, [...ridden, ...held], elsewhere ? [...missed, elsewhere] : missed, new Set(drilling(game))) }, lines = [...(tour ? [] : standingNews(game, after)), ...missed.flatMap(champion)];
+  const after = { ...[...held, ...missed].reduce(afterThem, prizesWon(game, [...ridden, ...held, ...missed])), circuit, legs: afterTheWeek(game.legs, house, rivals, [...ridden, ...held], elsewhere ? [...missed, elsewhere] : missed, new Set(drilling(game)), new Set(tentsBy(game) ? game.stages.trip!.party : []), scouting(game)) }, lines = [...(tour ? [] : standingNews(game, after)), ...missed.flatMap((c) => champion(game, c))];
   return lines.length ? { ...after, house: note(house, ...lines) } : after;
 }
 

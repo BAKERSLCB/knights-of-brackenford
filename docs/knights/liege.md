@@ -71,7 +71,7 @@ He is a system in the [house game](house-game.md): `src/knights/game/liege.ts`, 
   decree lasts the rest of the season. Later ones are read out in week 1. A house saved before he existed gets one at once.
 - **The competitions ask him about everything:** who may enter, the fee, the odds shown and what is paid.
   `src/knights/game/competitions.ts` does it, so a screen only has to show `feeFor`, `prizesFor` and `seatsFor`, not the numbers in the tuning file.
-- **His page is in the post bag.** The Post button is the letters screen's, and his row comes from `post` in his `ScreenDef`.
+- **His page is in the post bag.** Letters in the menu is the letters screen's, and his row comes from `post` in his `ScreenDef`.
 - **`mustAnswer(game)`** is true while he waits for an answer: use it for a red dot, or to ask before the week ends.
 - **When quests join the game,** hand `liegeQuestsStep()` over after `questsStep()`, and his quests start to count.
 - **To add a decree,** write its words in `content.ts` and its numbers in `tuning.ts`. The plain line about what it does is made from the numbers.

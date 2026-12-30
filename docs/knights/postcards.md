@@ -5,11 +5,12 @@ reviewed the look or the choice of moments yet.
 
 | Where the button is | What is on the card |
 |---|---|
-| A competition's prize-giving | The Crier's headline over the moment itself: the cup, or whoever left their horse |
+| A competition's prize-giving | The Crier's headline over the moment itself: the cup, whoever left their horse, or a chariot coming to bits |
 | A quest, the week they come home | The quest's own painted scene, won or lost |
+| The Grand Tourney's page, if the best jouster is yours | They stand on the top step in [the gold plume](season.md#the-gold-plume) |
 | The Brackenford Crier | The front page |
 
-A competition gets one for a win, a fall, an unhorsing, second place in a final, or two of your own meeting. Anything duller
+A competition gets one for a win, a fall, an unhorsing, second place in a final, two of your own meeting, or a crash in a chariot race. Anything duller
 has no button: `competitionMoment()` in `src/knights/postcard/moments.ts` decides.
 
 - **The words are the Crier's.** It is asked what it would print if nothing else had happened that week, with the same dice as

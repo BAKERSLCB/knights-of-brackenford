@@ -19,6 +19,12 @@ const start = (seed = 7): Game => newGame({ seed, name: 'House Test', colours: '
 
 describe('the look', () => {
   it('keeps the phone comfort rules', () => expect(comfortProblems(GAME_CSS + ARMOURY_CSS)).toEqual([]));
+  // WebKit 26.0 crashed when a page opened and moved the steward's strip while its transform was still sliding.
+  it('only ever slides the steward up and down, so moving the strip starts no slide', () => {
+    const slides = [...GAME_CSS.matchAll(/([^{}]*\.kh-(?:steward|say)[^{}]*)\{([^{}]*)\}/g)].flatMap(([, , rule]) => [...rule!.matchAll(/(?:^|[;\s])transform:\s*([^;]+)/g)].map((m) => m[1]!.trim()));
+    expect(slides.length).toBeGreaterThan(1);
+    expect(slides.filter((t) => !t.startsWith('translateY('))).toEqual([]);
+  });
   it('keeps every line of the steward short enough for the strip', () => {
     for (const line of Object.values(LINES)) expect(line.length, line).toBeLessThanOrEqual(90);
   });
@@ -29,23 +35,21 @@ describe('the list of screens', () => {
     expect(new Set(SCREENS.map((s) => s.id)).size).toBe(SCREENS.length);
     for (const s of SCREENS) expect(typeof (await s.load()).open, s.id).toBe('function');
   }, 30_000);
-  it('shows a new player nothing but the village', () => {
-    expect(SCREENS.filter((s) => s.place === 'home' && s.when?.(start()) !== false)).toEqual([]);
-  });
   it('brings in one new thing at a time, and says hello for each', () => {
     const weeks = [...Object.values(OPENS), FAVOUR.firstWeek, LODGERS.first + 1];
     expect(new Set(weeks).size).toBe(weeks.length);
     for (const big of [4, 12]) expect(weeks).not.toContain(big);
     // The armoury is the one thing that opens on a big day: the first Quarter-Day is when anybody first asks what to wear.
     expect(ARMOURY_TUNING.opens).toBe(4);
-    // A button that comes and goes with somebody hurt or renamed is not one of them.
-    const corner = (g: Game): string[] => SCREENS.filter((s) => s.place === 'home' && s.hello && s.when?.(g) !== false).map((s) => s.id);
-    let game = start(), was = corner(game);
+    // Only what unlocks for good. Whoever turns up at court comes and goes. The showground is where a tourney of your own is held, and arrives with it.
+    const there = (g: Game): string[] => SCREENS.filter((s) => s.hello && s.id !== 'court' && s.id !== 'grounds' && s.when && s.when(g)).map((s) => s.id);
+    let game = start(), was = there(game);
+    expect(was).toEqual([]);
     while (game.house.season === 1) {
-      game = nextWeek(game); const now = corner(game);
+      game = nextWeek(game); const now = there(game);
       expect(now.length - was.length, `week ${game.house.week}`).toBeLessThanOrEqual(1); was = now;
     }
-    expect(was.sort()).toEqual(['armoury', 'calendar', 'knights', 'land', 'letters', 'quests']);
+    expect(was.sort()).toEqual(['armoury', 'calendar', 'feast', 'hiring', 'hosting', 'knights', 'land', 'letters', 'quests']);
   });
 });
 

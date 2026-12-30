@@ -18,9 +18,9 @@ export interface CrierLine {
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
-  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS,
+  win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
-  unpaid: ['house', 'owed'], horse: NOTE, feast: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
+  unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -48,7 +48,21 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     smug: { head: '{name} wins, mentions it', under: 'Anyone who missed {event} may have it described to them at any hour.' },
     pie: { head: 'Winner!', under: '{event} goes to {name}. The pie stall has named a pie after them. It is not the best pie.' },
   },
+  // Out of a chariot at full speed, whether they were knocked over the side or the whole cart went. {name} is yours in both.
+  smash: {
+    door: { head: '{rival} leaves chariot early', under: 'There is no door. {name} was holding something heavy at the time.' },
+    lap: { head: '{name} clears a lane', under: '{rival} had been using it. The crowd asked for it again, and was told that would be up to {rival}.' },
+    sorry: { head: '"I barely touched them"', under: 'So says {name}, of {rival}, who was found by the pie stall. The race went on around it.' },
+    wood: { head: 'Free firewood at chariot race', under: '{name} supplied it. {rival} was sitting in it at the time.' },
+  },
+  crash: {
+    wall: { head: '{name} finishes race on foot', under: '{rival} saw to that. Judges had to be asked whether feet count.' },
+    air: { head: '{name} seen above crowd', under: 'Several people waved. {rival} is thought to be responsible.' },
+    teeth: { head: '{name} meets track', under: '{rival} introduced them, at some speed. Three teeth handed in at the gate. Two were {name}\'s.' },
+    bucket: { head: 'Chariot returns without {name}', under: '{rival} was the last to see them, and says they looked surprised.' },
+  },
   houseWin: {
+    chariots: { on: ['chariots'], head: '{house} first past the post', under: 'The post has been put back up. The horses are signing nothing.' },
     neighbours: { on: ['neighbours'], head: 'Hedge is ours', under: '{house} won the argument three a side. The hedge looks smug.' },
     banners: { on: ['banners'], head: '{house} wins Clash of Banners', under: 'Important people clapped. One stood up, though he may have been leaving.' },
     plain: { head: 'Honours go to {house}', under: '{event} was won as a team, and will be retold as individuals.' },
@@ -87,6 +101,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     seat: { head: 'Saddle empty after {name} calls', under: '{rival} had been using it.' },
   },
   houseLoss: {
+    chariots: { on: ['chariots'], head: 'Chariot home, mostly', under: '{house} would like it known that the rest of it is on its way.' },
     neighbours: { on: ['neighbours'], head: 'Hedge lost', under: '{house} is said to have never liked it anyway.' },
     banners: { on: ['banners'], head: 'Banner looked lovely', under: 'That is the kindest thing the Crier can say about {house} at the Clash of Banners.' },
     plain: { head: 'Bad day for {house}', under: '{event} went to the other lot, who were very nice about it, which was worse.' },
@@ -123,6 +138,15 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     purse: { head: 'Moth found in purse', under: 'It had the place nearly to itself. {house} owes its knights {owed} crowns.' },
     steward: { head: 'Steward hides behind door', under: 'The knights of {house} are on the other side of it, asking about {owed} crowns.' },
   },
+  feud: {
+    over: { head: 'Grudge ends, handshake lasts ages', under: '{note} The Crier had a whole page ready.' },
+    peace: { head: 'Peace breaks out', under: '{note} {house} is said to be at a loose end.' },
+  },
+  scandal: {
+    hat: { head: 'Hat was not a fair hat', under: '{note}, the herald has found. {house} says the hat acted alone.' },
+    judge: { head: 'Judge has lovely new roof', under: '{note}. Nobody at {house} could say who paid the roofer.' },
+    puddle: { head: 'Seven houses, one complaint', under: '{note}. All seven have written in, and the Crier has never seen them agree before.' },
+  },
   feast: {
     mop: { head: 'Feast held, mop sent for', under: '{note}. The mop has declined to comment.' },
     invite: { head: 'Crier not invited to feast', under: '{note}. The Crier watched through the window, and has views on the ham.' },
@@ -142,6 +166,11 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     lance: { head: 'Lance hung up at {house}', under: '{note}. There was a supper, and a speech, and more speech.' },
     knees: { head: 'Two knees celebrate', under: '{note}. The knees have asked for years.' },
     horse: { head: 'Horse to live by the sea', under: '{note}. The horse chose the house.' },
+  },
+  fell: {
+    keys: { head: 'House falls, keys found in vase', under: '{note} The vase was not included.' },
+    seven: { head: 'Still seven houses, says man who counted', under: '{note} The count was checked twice.' },
+    chairs: { head: 'Everything must go, and did', under: '{note} The chairs are being bought back by the people who sold them.' },
   },
   retiring: {
     last: { head: '{name}: one more year', under: '{note}. The stairs were mentioned.' },

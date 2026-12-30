@@ -2,6 +2,9 @@
 // table. Pure. The events themselves are ordinary competitions (src/knights/tourney/stage.ts), and src/knights/game/stages.ts joins the two.
 import { isHouseId, type HouseId } from '../../art/knights/palette';
 import { CARGO_IDS, type CargoId, type Competition, type CompetitionId, type HousePoints } from '../tourney';
+import { isEvening } from '../camp/camp';
+import type { Evening, Hint } from '../camp/types';
+import { checkPlume, type Jousters, type Plume } from './plume';
 import type { FamilyId } from '../families';
 import { isConcern, isFight, isTrouble, type ConcernId, type MeetId } from '../road/content';
 import { STAGES as T } from './tuning';
@@ -16,6 +19,16 @@ export interface Trip {
   party?: readonly string[];
   /** What is on the road, with the wagon, and how it went once you have dealt with it. */
   road?: { what: MeetId; /** Whose wagon it is, or whose mother. */ house?: HouseId; done?: RoadDone };
+  /** What you did with the evening before it, once you have chosen. */
+  evening?: Evening;
+  /** Whoever is going straight on to the next stage once this one is over. Missing if everybody is going home. */
+  on?: readonly string[];
+  /** They came the week before, and slept in tents by the host's wall. */
+  camped?: true;
+  /** What everybody in tents is doing with the week, but for training: who is on which of the host's quests, and who is watching for which event. */
+  week?: { quests: Readonly<Record<string, readonly string[]>>; scout?: { who: string; event: string } };
+  /** What came of the watching, by the day of the stage. */
+  scouted?: Hint;
   /** What needs watching at home, and how that went once you are back. */
   home?: { concern: ConcernId; done?: { good: boolean; who: string | null; family?: FamilyId } };
 }
@@ -44,7 +57,17 @@ export interface StagesState {
   past: readonly SeasonResult[];
   /** Whoever is training hard this week. */
   drill: readonly string[];
+  /** How the season's champions have jousted, by rider. Missing until somebody has, and in a season from before anybody counted. */
+  jousters?: Jousters;
+  /** Weeks in a row with nobody at home. Missing when there is somebody. */
+  empty?: number;
+  /** Whoever was the best jouster last time a season ended. They wear it until the next one is given out. */
+  plume?: Plume;
+  /** Morning cups won this season, by rider. Missing until somebody has. */
+  cups?: Readonly<Record<string, number>>;
 }
+/** Whether somebody has won enough morning cups this season for everybody to have heard of them. */
+export const cupTaken = ({ cups }: Pick<StagesState, 'cups'>, id: string): boolean => (cups?.[id] ?? 0) >= T.cup.known;
 export const newStages = (season: number): StagesState => ({ season, trip: null, missed: [], results: [], past: [], drill: [] });
 
 export const spaceFor = (cargo: readonly CargoId[]): number => cargo.reduce((n, c) => n + T.spaces[c], 0);
@@ -88,6 +111,7 @@ export function withEvent(s: StagesState, stage: Pick<StageResult, 'id' | 'week'
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const names = (v: unknown): boolean => Array.isArray(v) && v.every((id) => typeof id === 'string');
 const isRoad = (v: unknown): boolean => v === undefined || (isRecord(v) && (v.what === 'quiet' || isTrouble(v.what) || isFight(v.what)) && (v.house === undefined || (typeof v.house === 'string' && isHouseId(v.house))) && (v.done === undefined || (isRecord(v.done) && typeof v.done.way === 'string')));
+const isWeek = (v: unknown): boolean => v === undefined || (isRecord(v) && isRecord(v.quests) && Object.values(v.quests).every(names) && (v.scout === undefined || (isRecord(v.scout) && typeof v.scout.who === 'string' && typeof v.scout.event === 'string')));
 const isHome = (v: unknown): boolean => v === undefined || (isRecord(v) && isConcern(v.concern) && (v.done === undefined || (isRecord(v.done) && typeof v.done.good === 'boolean')));
 const isPoints = (v: unknown): boolean => isRecord(v) && Object.entries(v).every(([h, n]) => isHouseId(h) && Number.isInteger(n) && (n as number) >= 0);
 /** What is wrong with a saved one, or null. */
@@ -95,9 +119,12 @@ export function checkStages(v: unknown): string | null {
   if (!isRecord(v) || !Number.isInteger(v.season)) return 'no season';
   const { trip } = v;
   if (trip !== null && !(isRecord(trip) && typeof trip.stage === 'string' && WAYS_THERE.some((w) => w === trip.how) && Array.isArray(trip.cargo) && trip.cargo.every((c) => CARGO_IDS.some((id) => id === c)))) return 'the wagon is on the wrong road';
-  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home))) return 'nobody knows what happened on the road';
+  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home) && (trip.evening === undefined || isEvening(trip.evening)) && (trip.on === undefined || names(trip.on)) && (trip.camped === undefined || trip.camped === true) && isWeek(trip.week) && (trip.scouted === undefined || (isRecord(trip.scouted) && typeof trip.scouted.what === 'string')))) return 'nobody knows what happened on the road';
   if (!Array.isArray(v.missed) || !v.missed.every((c) => isRecord(c) && isRecord(c.offer) && Array.isArray(c.entrants))) return 'nobody knows what was held without you';
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';
-  return Array.isArray(v.drill) && v.drill.every((id) => typeof id === 'string') ? null : 'nobody knows who is training';
+  if (!(Array.isArray(v.drill) && v.drill.every((id) => typeof id === 'string'))) return 'nobody knows who is training';
+  if (v.cups !== undefined && !(isRecord(v.cups) && Object.values(v.cups).every((n) => Number.isInteger(n)))) return 'nobody knows who won the boots';
+  if (v.empty !== undefined && !Number.isInteger(v.empty)) return 'nobody knows how long the house has been empty';
+  return checkPlume(v.jousters, v.plume);
 }

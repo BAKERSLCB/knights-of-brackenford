@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { fieldOf } from '../../src/knights/joust/fields';
+import { LOOKS, sideIn } from '../../src/knights/joust/fields/underfoot';
 import { applause } from '../../src/knights/joust/lists';
 
 describe('the side-on gallery', () => {
@@ -11,5 +13,15 @@ describe('the side-on gallery', () => {
     expect(pose(200)).toEqual([0, 1, 2, 2, 1, 0]);
     expect(pose(530)).toEqual([2, 2, 2, 2, 2, 2]);
     expect(pose(1800)).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('the ground from the stands', () => {
+  it('lays the day\'s ground, and hands back the same picture so the stands are painted once', () => {
+    const { side } = fieldOf('quarterday');
+    expect(sideIn(side)).toBe(side);
+    expect(sideIn(side, 'mud').lane).toEqual(LOOKS.mud.lane);
+    expect(sideIn(side, 'mud')).toBe(sideIn(side, 'mud'));
+    expect(sideIn(side, 'sun')).not.toBe(sideIn(side, 'mud'));
   });
 });

@@ -3,7 +3,7 @@
 //
 // Some of it happens here as a week ends. The rest is asked for where it is used: `helps(game, 'pike')` at the smith's, and so on.
 // Either way it goes through `helps`, so a family in the barn, or one that is Grumbling, brings nothing at all.
-import { HOUSES, type Figure, type HouseId } from '../../art/knights';
+import { type Figure, type HouseId } from '../../art/knights';
 import { isHouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { add, COAT_KIND, isHorse, ready, rollHorse, roomFor, type HorseSelf } from '../armoury';
@@ -17,13 +17,15 @@ import { WEIGHTS } from '../memory';
 import { learns } from '../people';
 import { diceFor } from '../quests/dice';
 import { isPassing, tireBy, type Rival } from '../tourney';
-import { familyOn, freePlots, homeOf, settlerIn } from './families';
+import { familyOn, freePlots, homeOf, onRaw, rawUntil, settlerIn } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
+import { soulsOf } from './souls';
 import { yardOf } from './smith';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 /** Somebody too old to ride, with a cottage of their own. */
 export interface OldHand {
@@ -75,6 +77,7 @@ export const livesHere = (game: Game, id: FamilyId): boolean => isOpen(game, 'co
 export function whyNoHelp(game: Game, id: FamilyId): string | null {
   if (!homeOf(game, id)) return W.noHome;
   if (!livesHere(game, id)) return W.building;
+  if (onRaw(game, id)) return W.raw(rawUntil(game, homeOf(game, id)!));
   return ['furious', 'grumbling'].includes(moodOf(game, id).word) ? W.unhappy : null;
 }
 /** Whether this family does what it does for you today. Ask it before anything a family brings. */
@@ -108,7 +111,7 @@ export const inTheCrowd = (game: Game): FamilyId[] => game.families.here.map((s)
 /** What the families beside them get from Widow Crabb's bees. */
 export const beesHelp = (game: Game): readonly FamilyId[] => (helps(game, 'crabb') ? nextTo(game, 'crabb') : []);
 /** Families who eat no grain in winter, because nobody asks. */
-export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook')] : []);
+export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook').filter((id) => !onRaw(game, id))] : []);
 /** Whether there is wool for grain, and mutton for a supper. */
 export const hasMutton = (game: Game): boolean => helps(game, 'sallow');
 
@@ -221,7 +224,7 @@ function broughtIn(start: Game, last: boolean): Game {
     const near = beesHelp(game);
     if (near.length) game = did(game, 'crabb', W.crabbHelped(near.map((id) => FAMILIES[id].name)), { pop: 'A better harvest' });
   }
-  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + FAMILIES[id].souls.length, 0)), { pop: 'Supper' }) : game;
+  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + soulsOf(game, id).length, 0)), { pop: 'Supper' }) : game;
 }
 
 /** Once everything else in the week has happened: the pie, the foal, what Cael hears, and who has moved in or out. */
@@ -233,7 +236,7 @@ function weekOver(start: Game, turn: number, last: boolean): Game {
   }
   game = nuisances(broughtIn(foaling(game, turn, last), last), turn, last);
   const cael = FAMILIES.reed.kin!;
-  if (last && livesHere(game, 'reed') && knightIn(game.house, cael)) {
+  if (last && livesHere(game, 'reed') && !onRaw(game, 'reed') && knightIn(game.house, cael)) {
     const what = helps(game, 'reed') ? 'wellKept' : 'badlyKept';
     game = did(putOnRecord(game, [{ what, by: ours(game, 'reed'), to: ours(game, cael), weight: WEIGHTS[what] }]), 'reed', what === 'wellKept' ? W.reedGood : W.reedBad, what === 'wellKept' ? { pop: 'Cael is pleased' } : {});
   }
@@ -291,4 +294,4 @@ export const brings: System<Game, 'brings'> = {
 };
 /** Whose name to put over something they did. */
 export const whoDid = (game: Game, who: string): string => (isFamilyId(who) ? FAMILY_WORDS.up(FAMILIES[who].name) : game.brings.old.find((o) => o.id === who)?.name ?? '');
-export const rodeFor = ({ from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(HOUSES[from].name) : W.hand.retired);
+export const rodeFor = (game: Game, { from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(houseName(game, from)) : W.hand.retired);

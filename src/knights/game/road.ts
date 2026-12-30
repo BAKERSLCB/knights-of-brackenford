@@ -1,20 +1,22 @@
 // src/knights/game/road.ts — the road to a stage in the house game: who goes, what they meet, what it does, and who minds the land. What
 // can happen, and every number, is in src/knights/road/. A joust on the road is a competition like any other, and comes back through `roadRidden`.
-import { HOUSES, type HouseId } from '../../art/knights';
+import { type HouseId } from '../../art/knights';
 import { FAMILIES, type FamilyId } from '../families';
 import { atHome, change, hurt, knightIn, note, send, spend, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
 import { warm } from '../neighbours';
 import { branch, chance } from '../people/roll';
 import { chanceAt, CONCERNS, concernFor, farBetween, farTo, FIGHTS, fightOffer, houseIn, isFight, meetOn, quietText, ROAD, ROAD_WORDS as SAY, thingName, tiringRoad, TROUBLES, waysOut, withCare, type Concern, type ConcernId, type Far, type FightId, type HomeOutcome, type Outcome, type Way } from '../road';
-import type { RoadDone, Trip } from '../stages';
-import { legsFor, numbersOf, tireBy, type CargoId, type Competition, type Legs, type Offer, type Stop } from '../tourney';
+import { STAGES, type RoadDone, type Trip } from '../stages';
+import { legsFor, numbersOf, PLACE_NUMBERS, tireBy, type CargoId, type Competition, type Legs, type Offer, type Stop } from '../tourney';
 import { ratedFor } from './competitions';
 import { rivalsOf } from './houses';
 import { ours, putOnRecord } from './memory';
-import { sitOut } from './stages';
-import { kitFor, stageNow, tourOf } from './tour';
+import { goesBy } from './stages';
+import { kitFor, roadTo, stageNow, tourOf } from './tour';
+import { raidToday } from './troubled';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
@@ -27,11 +29,19 @@ export const howFar = (game: Pick<Game, 'house' | 'houses'>, { host }: Pick<Stop
 /** The legs somebody would have when they got there, if nothing happened on the way. */
 export const legsThere = (game: Game, stop: Pick<Stop, 'host'>, id: string): Legs => legsFor(tireBy(game.legs.tiredness[id], tiringRoad(howFar(game, stop))));
 
-const tired = (game: Game, ids: readonly string[], by: number): Game => (by && ids.length ? { ...game, legs: { tiredness: { ...game.legs.tiredness, ...Object.fromEntries(ids.map((id) => [id, tireBy(game.legs.tiredness[id], by)])) } } } : game);
+/** These are this much more tired. */
+export const tired = (game: Game, ids: readonly string[], by: number): Game => (by && ids.length ? { ...game, legs: { tiredness: { ...game.legs.tiredness, ...Object.fromEntries(ids.map((id) => [id, tireBy(game.legs.tiredness[id], by)])) } } } : game);
 /** The first morning of a stage's week: every other house has come by road too, but for whoever holds it. */
 export function theyArrive(game: Game): Game {
   const stop = stageNow(game), all = theirs(game);
-  return stop ? rivalsOf(game).filter((h) => h.house !== stop.host).reduce((g, h) => tired(g, h.riders.map((r) => r.id), tiringRoad(farBetween(game.house.seed, all, h.house, stop.host))), game) : game;
+  return stop ? stabled(rivalsOf(game).filter((h) => h.house !== stop.host).reduce((g, h) => tired(g, h.riders.map((r) => r.id), tiringRoad(farBetween(game.house.seed, all, h.house, stop.host))), game), stop) : game;
+}
+/** They pay for their stabling as well, if there is a bill for it, as far as the purse goes. */
+function stabled(game: Game, { host, events }: Stop): Game {
+  if (events[0]?.stage?.quirk !== 'stabling') return game;
+  const books = { ...game.houses.books };
+  for (const { house, riders } of rivalsOf(game)) if (house !== host) { const b = books[house]!; books[house] = { ...b, purse: Math.max(0, b.purse - PLACE_NUMBERS.stabling * riders.length) }; }
+  return { ...game, houses: { ...game.houses, books } };
 }
 
 /** Who to take if nobody says otherwise: the best for everything you have the kit for, and somebody left at home if that can be helped. */
@@ -64,8 +74,13 @@ export function takeTheRoad(game: Game, stop: Stop, title: string, party: readon
   if (!sent.ok || !trip) return sent.ok ? no(SAY.no.none) : sent;
   const g = tired({ ...game, house: sent.house }, party, tiringRoad(howFar(game, stop)));
   if (trip.how !== 'wagon') return { ok: true, game: withTrip(g, { party: [...party] }) };
-  const { seed, season, colours, renown } = house, what = meetOn({ seed, season, stops: tourOf(game), yours: colours, renown, cargo: trip.cargo }, stop.id), about = houseIn(seed, what, stop, colours, theirs(game)), concern = concernThisWeek(game);
-  return { ok: true, game: withTrip(g, { party: [...party], road: { what, ...(about ? { house: about } : {}), ...(what === 'quiet' ? { done: { way: 'on', good: true } } : {}) }, ...(concern ? { home: { concern } } : {}) }) };
+  const concern = concernThisWeek(game);
+  return { ok: true, game: withTrip(g, { party: [...party], road: roadFor(game, stop, trip.cargo), ...(concern ? { home: { concern } } : {}) }) };
+}
+/** What is on the road there for a wagon with this on it. */
+export function roadFor(game: Pick<Game, 'house' | 'houses' | 'competitions'>, stop: Stop, cargo: readonly CargoId[]): NonNullable<Trip['road']> {
+  const { seed, season, colours, renown } = game.house, what = meetOn({ seed, season, stops: tourOf(game), yours: colours, renown, cargo }, stop.id), about = houseIn(seed, what, stop, colours, theirs(game));
+  return { what, ...(about ? { house: about } : {}), ...(what === 'quiet' ? { done: { way: 'on', good: true } } : {}) };
 }
 
 /** Something is in the way, and nothing has been done about it. */
@@ -77,20 +92,23 @@ export const neverArrived = (game: Game, place: string): Game => (onTheRoad(game
 
 /** The joust in the way, or null if it isn't one. */
 export function roadOffer(game: Pick<Game, 'stages' | 'house' | 'competitions'>): Offer | null {
-  const { trip } = game.stages, stop = stageNow(game), what = trip?.road?.what;
-  return stop && trip?.stage === stop.id && isFight(what) ? fightOffer(game.house.seed, game.house.season, stop, what) : null;
+  const { trip } = game.stages, stop = roadTo(game), what = trip?.road?.what;
+  // It is ridden the week they meet it, which for whoever goes straight on is the week before.
+  return stop && isFight(what) ? fightOffer(game.house.seed, game.house.season, { id: stop.id, week: game.house.week }, what) : null;
 }
 export const roadFight = (game: Pick<Game, 'stages'>): FightId | null => { const what = game.stages.trip?.road?.what; return isFight(what) ? what : null; };
 /** Everybody who came and is still on their feet. */
 export const partyNow = (game: Pick<Game, 'stages' | 'house'>): HouseKnight[] => (game.stages.trip?.party ?? []).flatMap((id) => knightIn(game.house, id) ?? []);
 
+/** On the way to a camp and not to a stage, so there is nothing to be late for but supper. */
+export const aWeekEarly = (game: Pick<Game, 'stages' | 'house' | 'competitions'>): boolean => !!game.stages.trip?.camped && !stageNow(game);
 /** Why this can't be done, or null. */
 export function whyNotWay(game: Game, way: Way): string | null {
-  const { trip } = game.stages, stop = stageNow(game), late = way.waits || way.good.late || way.bad?.late;
+  const { trip } = game.stages, stop = roadTo(game), late = way.waits || way.good.late || way.bad?.late;
   if (!onTheRoad(game) || !trip || !stop) return trip?.road ? SAY.no.arrived : SAY.no.none;
   if (way.with && !trip.cargo.includes(way.with)) return SAY.no.with(thingName(way.with));
   if (way.picks && !trip.cargo.length) return SAY.no.picks;
-  if (late && stop.events.length < 2) return SAY.no.late;
+  if (late && !aWeekEarly(game) && stop.events.length < 2) return SAY.no.late;
   return way.costs && way.costs > game.house.crowns ? SAY.no.poor(way.costs) : null;
 }
 export interface WayWith { /** Whoever does it. */ who?: string; /** Whatever goes. */ thing?: CargoId }
@@ -116,7 +134,7 @@ export function takeWay(game: Game, id: string, { who, thing }: WayWith = {}): D
   g = tired(g, party.map((k) => k.id), out.tires ?? 0);
   if (out.tiresOne && who) g = tired(g, [who], out.tiresOne);
   g = withTrip(g, { cargo: trip.cargo.filter((c) => c !== lost), road: { ...road, done: { way: id, good, ...(unlucky ? { who: unlucky } : {}), ...(lost ? { lost } : {}) } } });
-  return { ok: true, game: out.late ? sitOut(g) : g };
+  return { ok: true, game: !out.late ? g : aWeekEarly(g) ? tired(g, party.map((k) => k.id), STAGES.tents.late) : goesBy(g) };
 }
 
 /** Go round. It costs what the page says it costs, or whatever is in the purse. */
@@ -135,7 +153,7 @@ export function roadRidden(game: Game, c: Competition): Game {
 }
 
 const fill = (game: Game, says: string, { who, house, thing, family }: { who?: string | null | undefined; house?: HouseId | undefined; thing?: CargoId | undefined; family?: FamilyId | undefined }): string => {
-  const text = says.split('{who}').join((who && knightIn(game.house, who)?.name) || 'Somebody').split('{house}').join(house ? HOUSES[house].name : 'They').split('{thing}').join(thing ? thingName(thing) : 'nothing much').split('{family}').join(family ? FAMILIES[family].name : 'They');
+  const text = says.split('{who}').join((who && knightIn(game.house, who)?.name) || 'Somebody').split('{house}').join(house ? houseName(game, house) : 'They').split('{thing}').join(thing ? thingName(thing) : 'nothing much').split('{family}').join(family ? FAMILIES[family].name : 'They');
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 /** The river found nothing it liked. */
@@ -153,8 +171,9 @@ export function roadStory(game: Game): { title: string; pitch: string; /** Once 
 
 // ── At home ────────────────────────────────────────────────────────────────
 
-/** What needs watching there this week, or null. */
-export function concernThisWeek(game: Pick<Game, 'house' | 'families'>): ConcernId | null {
+/** What needs watching there this week, or null. Raiders are quite enough by themselves. */
+export function concernThisWeek(game: Pick<Game, 'house' | 'families' | 'trouble'>): ConcernId | null {
+  if (raidToday(game)) return null;
   const { seed, season, week } = game.house, id = concernFor(seed, season, week);
   // It takes two families to fall out.
   return id === 'hedge' && game.families.here.length < 2 ? 'fox' : id;
@@ -169,7 +188,7 @@ export function mindedBy(game: Game, id: ConcernId, party: readonly string[] = [
 export function backHome(game: Game): Game {
   const { trip } = game.stages, home = trip?.home;
   if (!trip || !home || home.done) return game;
-  const { concern, who, chance: odds } = mindedBy(game, home.concern), dice = branch(game.house.seed, `${trip.stage} at home`), good = chance(dice, odds), out: HomeOutcome = good ? concern.good : concern.bad;
+  const { concern, who, chance: odds } = mindedBy(game, home.concern), dice = branch(game.house.seed, `${trip.stage} at home${aWeekEarly(game) ? ' before' : ''}`), good = chance(dice, odds), out: HomeOutcome = good ? concern.good : concern.bad;
   const here = game.families.here.map((s) => s.id), family = out.family && here.length ? dice.pick(here) : undefined, text = homeStory(game, home.concern, { good, who: who?.id ?? null, ...(family ? { family } : {}) });
   let g: Game = withTrip(game, { home: { ...home, done: { good, who: who?.id ?? null, ...(family ? { family } : {}) } } });
   g = { ...g, house: out.crowns || out.renown ? change(g.house, { ...(out.crowns ? { crowns: out.crowns } : {}), ...(out.renown ? { renown: out.renown } : {}) }, text) : note(g.house, { what: 'news', text }) };

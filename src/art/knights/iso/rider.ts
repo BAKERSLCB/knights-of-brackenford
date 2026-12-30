@@ -9,6 +9,7 @@ import { drawAimedLance, drawBanner, drawEmblem, drawLance, drawPennon, drawShie
 import { drawHead } from '../heads';
 import { FUR, GOLD, LEATHER, WOOD, type Livery } from '../palette';
 import type { Pose } from '../pose';
+import { drawPlume } from '../plume';
 import { drawFaceBack } from '../people/back';
 import { drawFace } from '../people/head';
 import type { Figure } from '../roster';
@@ -101,7 +102,7 @@ export function drawIsoRider(b: Brush, heading: Heading, knight: Figure, c: Live
     const guard: Vec = look.shield ? [shieldHand[0] + 1, shieldHand[1] - 12] : chest(0, -up + 6);
     if (look.shield) { const s = look.shield; b.at(guard[0], guard[1], lean * 0.5, () => drawShield(b, s, c, look.emblem, look.made?.shield, pose.cracked)); }
     const mood = look.reaction ? { ...pose, reaction: look.reaction } : pose;
-    b.at(Math.round(head[0]), Math.round(head[1]), nod, () => (look.face ? drawFace(b, look.face, look.metal, c, mood) : drawHead(b, look.head, c, mood)));
+    b.at(Math.round(head[0]), Math.round(head[1]), nod, () => { if (look.face) drawFace(b, look.face, look.metal, c, mood); else drawHead(b, look.head, c, mood); if (look.plume) drawPlume(b, pose.sway); });
     if (!pose.behind) held(b, k, pose, lanceHand, false);
     const shoulder = arm(b, k, right, lanceHand, false);
     carried(b, knight, [shoulder[0] - f.pauldron, shoulder[1]], [hip[0] - f.wide * 0.8, hip[1] + 4]);
@@ -118,7 +119,7 @@ export function drawIsoRider(b: Brush, heading: Heading, knight: Figure, c: Live
   b.at(hip[0], hip[1], lean, () => b.at(0, pose.sink, 0, () => backplate(b, k)));
   if (look.cape) capeBack(b, k, neck, hip, pose.sway);
   if (look.quiver) quiver(b, [neck[0] + 11, neck[1] + 1]);
-  b.at(Math.round(head[0]), Math.round(head[1]), nod, () => (look.face ? drawFaceBack(b, look.face, look.metal, c, pose) : drawHeadBack(b, look.head, c, pose)));
+  b.at(Math.round(head[0]), Math.round(head[1]), nod, () => { if (look.face) drawFaceBack(b, look.face, look.metal, c, pose); else drawHeadBack(b, look.head, c, pose); if (look.plume) drawPlume(b, -pose.sway, -1); });
   const shoulder = arm(b, k, left, shieldHand, false);
   const guard: Vec = look.shield ? [shieldHand[0] - 1, shieldHand[1]] : chest(0, -up + 6);
   if (look.shield) { const s = look.shield; b.at(guard[0], guard[1], lean * 0.5, () => drawShield(b, s, c, look.emblem, look.made?.shield, pose.cracked)); }

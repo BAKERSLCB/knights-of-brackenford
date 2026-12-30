@@ -3,7 +3,7 @@
 // src/knights/house/questing.ts. The stories' memory is part of this section, so it is saved with it.
 import { callOffQuest, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
 import {
-  answerLetter, chanceAfter, fitOf, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
+  answerLetter, chanceAfter, fitOf, isFarOff, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
 } from '../quests';
 import { bringHome } from './finds';
 import { legsIn } from './legs';
@@ -26,7 +26,7 @@ export const questOffer = (game: Game, offerId: string): QuestOffer | undefined 
 /** The pitch, and how the story's last part went if it follows one. */
 export const questWords = (game: Game, offer: QuestOffer): { pitch: string; recall: string | null } => ({ pitch: pitchFor(game.quests, offer.questId), recall: recallFor(game.quests, offer.questId) });
 
-export const outOnQuests = (game: Game): number => game.quests.out.reduce((n, e) => n + e.party.length, 0);
+export const outOnQuests = (game: Game): number => game.quests.out.reduce((n, e) => n + (isFarOff(e.offer.questId) ? 0 : e.party.length), 0);
 /** How many can go on this one now: what it asks for, less whoever is out already. */
 export const mostFor = (game: Game, offer: QuestOffer): number => Math.max(0, Math.min(questDef(offer.questId).party[1], QUESTING.mostAway - outOnQuests(game)));
 
@@ -106,5 +106,5 @@ export const quests: System<Game, 'quests'> = {
     // Some of what they meet out there follows them home.
     { id: 'quests-followed', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success).reduce((now, n) => turnUp(now, n.questId), game) },
   ],
-  screens: [{ id: 'quests', label: 'Quests', place: 'home', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
+  screens: [{ id: 'quests', label: 'Quests', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
 };

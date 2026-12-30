@@ -2,32 +2,34 @@
 // with this morning's people, and from the village's notice with everybody still waiting.
 import type { HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
-import { answerAtCourt, asSeen, atCourt, cantSay, personAt, priceOf, sceneAt, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
-import { COURT_WORDS, VILLAGERS } from '../../court';
+import { answerAtCourt, asSeen, atCourt, cantSay, personAt, villagerAt, lastExile, priceOf, sceneAt, seenToday, waitingAtCourt, type Desk, type Game, type OpenScreen, type Visit } from '../../game';
+import { COURT_WORDS } from '../../court';
 import { FAMILIES } from '../../families';
 import { turnOf } from '../../house';
 import { COURT_CSS } from '../courtStyle';
 import { face } from '../faces';
 import { button, screen } from '../parts';
+import { lordLook } from '../lordFaces';
 import { familyLook, VILLAGER_LOOKS } from '../villagers';
 
 const FACE = 128;
 /** Somebody's portrait, name and what they do. */
 function who(game: Game, v: Visit): HTMLElement {
   const p = personAt(game, v), colours: HouseId = game.house.colours;
-  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [VILLAGER_LOOKS[p.villager], VILLAGERS[p.villager].name, VILLAGERS[p.villager].role] as const;
+  const [figure, name, role] = 'knight' in p ? [asSeen(game, p.knight), p.knight.name, p.knight.order] as const : 'child' in p ? [p.child, p.child.name, `Aged ${p.child.age}, from the village`] as const : 'family' in p ? [familyLook(p.family), FAMILIES[p.family].head, FAMILIES[p.family].role] as const : [p.villager === 'exile' ? lordLook(lastExile(game)!.who) : VILLAGER_LOOKS[p.villager], villagerAt(game, p.villager).name, villagerAt(game, p.villager).role] as const;
   return el('div', { class: 'kn-ct-who' }, face(figure, colours, FACE), el('h2', { text: name }), el('small', { text: role }));
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : waitingAtCourt(desk.game()), holder = el('div', { class: 'kh-fill' });
-  let at = 0;
+  const morning = atCourt(desk.game()), queue: Visit[] = morning.length ? morning : seenToday(desk.game()), holder = el('div', { class: 'kh-fill' });
+  /** As it was when they came in: an answer can send them away, and their face stays until you have read how it went. */
+  let at = 0, seen = desk.game();
 
   const show = (v: Visit | null, talk: HTMLElement[], left: HTMLElement[], right: HTMLElement[]): void => {
     const page = el('div', { class: 'kn-ct-talk', attrs: { tabindex: '-1' } }, ...talk);
     holder.replaceChildren(screen({
-      title: 'Morning court', back: { name: 'Back to the village', go: () => desk.home() }, status: queue.length > 1 && v ? [el('span', { text: `${at + 1} of ${queue.length}` })] : [],
-      body: [el('style', { text: COURT_CSS }), v ? el('div', { class: 'kn-ct' }, who(desk.game(), v), page) : page], left, right,
+      title: 'Morning court', status: queue.length > 1 && v ? [el('span', { text: `${at + 1} of ${queue.length}` })] : [],
+      body: [el('style', { text: COURT_CSS }), v ? el('div', { class: 'kn-ct' }, who(seen, v), page) : page], left, right,
     }));
     page.focus({ preventScroll: true });
   };
@@ -41,6 +43,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     // Answering somebody else first can't send anybody home, but it can be out of date if the house has changed.
     if (!waitingAtCourt(game).some((o) => o.matter === v.matter && o.who === v.who && o.since === v.since)) { next(); return; }
     const { says, answers, never } = sceneAt(game, v);
+    seen = game;
     show(v, [
       el('article', { class: 'kn-card kn-paper' }, el('p', { text: `\u201c${says}\u201d` })),
       el('div', { class: 'kn-ct-answers', attrs: { role: 'group', 'aria-label': 'Your answer' } }, ...answers.map((a, i) => {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { drillThem, givePromise, holdTheRest, newGame, nextWeek, onThisWeek, SCREENS, setOffWith, sitOut, stageNow, undone, waitingAtCourt, yourStage, type Game } from '../../src/knights/game';
 import { send, turnOf } from '../../src/knights/house';
-import { goThere } from './onTour';
+import { goThere, withSites } from './onTour';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'House Test', colours: 'lastlight-teal' });
 const until = (g: Game, stop: (g: Game) => boolean): Game => { for (let i = 0; i < 80; i++) { if (stop(g)) return g; g = nextWeek(g); } throw new Error('It never came'); };
@@ -27,7 +27,7 @@ describe('what is still undone', () => {
 
   it('leaves out a stage nobody is there to go to, but never your own', () => {
     const away = (g: Game): Game => { const sent = send(g.house, g.house.knights.map((k) => k.id), { kind: 'court', id: 'x', title: 'Out' }); if (!sent.ok) throw new Error(sent.message); return { ...g, house: sent.house }; };
-    const theirs = until(start(), (o) => stageNow(o) !== null && stageNow(o)!.host !== o.house.colours), yours = until(start(), (o) => yourStage(o)?.week === o.house.week);
+    const theirs = until(start(), (o) => stageNow(o) !== null && stageNow(o)!.host !== o.house.colours), yours = until(withSites(until(start(), (o) => o.house.season === 2)), (o) => yourStage(o)?.week === o.house.week);
     expect(on(away(theirs), 'stage')).toEqual([]);
     expect(on(away(yours), 'stage')[0]).toContain('gates');
   });

@@ -13,7 +13,7 @@ export const LETTERS_TUNING = {
   /** How much likelier a feuding or friendly letter is than an ordinary one, when a neighbour has one to send. */
   moodWeight: 3,
   /** Weeks before the same letter can come again. Quiet ones are long, so their jokes have time to be forgotten. */
-  rest: { quiet: 36, gloat: 12, sulk: 12, feud: 18, friend: 18 } as Readonly<Record<Occasion, number>>,
+  rest: { quiet: 36, gloat: 12, sulk: 12, wreck: 12, feud: 18, friend: 18 } as Readonly<Record<Occasion, number>>,
   /** An offer for your best knight is this many weeks of their wages. A stranger as good costs at least 8 to hire. */
   offerWeeks: 10,
   /** Nobody makes an offer to a house with fewer knights than this. */

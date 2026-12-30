@@ -8,10 +8,10 @@ import { BRINGS_WORDS } from '../../families';
 import { knightIn } from '../../house';
 import { toCanvas } from '../../joust/canvas';
 import type { LodgerId } from '../../lodgers';
-import type { NeighbourId } from '../../neighbours';
-import { makeRecruit, type Order } from '../../people';
+import type { Order } from '../../people';
 import { crowns, face } from '../faces';
 import { lodgerFrame } from '../haunts';
+import { likenessOf, lordLook } from '../lordFaces';
 import { button, change, screen, toned } from '../parts';
 import { plural } from '../words';
 
@@ -38,27 +38,17 @@ export const FEAST_CSS = `
 .kn .ft-sums { display: grid; gap: 6px; } .kn .ft-sums .ft-close { margin-top: 6px; }
 /* On a short screen the table would cover its own guests, so it scrolls away with them. */
 @media (max-height: 350px) { .kn .ft-hall { position: static; } }
-@media (max-width: 640px) { .kn .ft-after { grid-template-columns: minmax(0, 1fr); } .kn .ft-guests { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@container kn-page (max-width: 640px) { .kn .ft-after { grid-template-columns: minmax(0, 1fr); } .kn .ft-guests { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 `;
 const STYLE_ID = 'kn-feast-styles';
 
-/** The neighbours have never had portraits. Each gets one from the same dice as everybody else, and keeps it. */
-const LORD_FACES: Readonly<Record<NeighbourId, readonly [seed: number, order: Order]>> = {
-  soup: [147, 'Cleric'], hedge: [1108, 'Archer'], cows: [2114, 'Squire'], noon: [3153, 'Paladin'], bills: [4118, 'Templar'], moon: [5134, 'Cleric'], blunt: [6136, 'Berserker'],
-};
-const lordly = new Map<string, ReturnType<typeof makeRecruit>>();
-function likenessOf([seed, order]: readonly [number, Order]): ReturnType<typeof makeRecruit> {
-  const key = `${seed}/${order}`, known = lordly.get(key) ?? makeRecruit(seed, { order });
-  lordly.set(key, known);
-  return known;
-}
 const LIEGE: { face: readonly [number, Order]; house: HouseId } = { face: [7170, 'Commander'], house: 'royal-guard' };
 
 /** Whoever this is, or nothing if they have left since. */
 function pictureOf(game: Game, id: string, size: number): HTMLElement | null {
   const [kind, who = ''] = id.split(':');
   if (kind === 'knight') { const k = knightIn(game.house, who); return k ? face(asSeen(game, k), game.house.colours, size) : null; }
-  if (kind === 'lord') { const n = game.neighbours.neighbours.find((o) => o.who === who); return n ? face(likenessOf(LORD_FACES[n.who]), n.house, size) : null; }
+  if (kind === 'lord') { const n = game.neighbours.neighbours.find((o) => o.who === who); return n ? face(lordLook(n.who), n.house, size) : null; }
   if (kind === 'liege') return face(likenessOf(LIEGE.face), LIEGE.house, size);
   const from = lodgerFrame(who as LodgerId, 0), c = el('canvas', { class: 'ft-beast', attrs: { width: String(from.width), height: String(from.height), 'aria-hidden': 'true' } });
   c.getContext('2d')!.drawImage(from, 0, 0);
@@ -86,7 +76,7 @@ function ruleOf(id: SpreadId): string {
 
 export function open(desk: Desk<Game>): OpenScreen {
   if (!document.getElementById(STYLE_ID)) document.head.append(el('style', { text: FEAST_CSS, attrs: { id: STYLE_ID } }));
-  const node = el('div', { attrs: { style: 'display:contents' } }), colours = livery(desk.game().house.colours), back = { name: 'Back to the village', go: () => desk.home() };
+  const node = el('div', { attrs: { style: 'display:contents' } }), colours = livery(desk.game().house.colours);
   let chosen: number | null = null, page = '';
   const art = (id: SpreadId): HTMLCanvasElement => { const c = toCanvas(feastArt(id, colours)); c.setAttribute('aria-hidden', 'true'); return c; };
 
@@ -108,7 +98,7 @@ export function open(desk: Desk<Game>): OpenScreen {
         art(id), el('span', { class: 'kn-label', text: name }), crowns(spreadCost(game, id)), el('small', { text: about }),
         el('small', { class: 'ft-rule', text: `${ruleOf(id)} Up to ${SPREADS[id].renown} renown.${short > 0 && !why ? ` You are ${short} crowns short.` : ''}` }));
     });
-    put('food', screen({ title: 'What shall we eat?', back, status: [crowns(game.house.crowns)], body: [
+    put('food', screen({ title: 'What shall we eat?', status: [crowns(game.house.crowns)], body: [
       el('p', { class: 'ft-why' }, why ? toned('bad', why) : helps(game, 'mossop') ? toned('good', BRINGS_WORDS.mossopFeast) : 'Once a season. You pay when you ring the bell, not before.'), el('div', { class: 'ft-foods' }, ...cards)] }));
   }
 
@@ -151,7 +141,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const bell = button('Ring the bell', ring, { kind: 'main', note: `${spreadCost(game, spread)} crowns` });
     bell.block(whyNotRing(game));
     put('table', screen({
-      title: SPREAD_TEXT[spread].name, back, status: [crowns(game.house.crowns)],
+      title: SPREAD_TEXT[spread].name, status: [crowns(game.house.crowns)],
       body: [el('div', { class: 'ft-hall' }, el('div', { class: 'ft-table', attrs: { role: 'group', 'aria-label': 'The table' } }, art(spread), ...chairs), el('div', { class: 'ft-says', attrs: { role: 'status' } }, ...says(now, spread))),
         el('div', { class: 'ft-guests', attrs: { role: 'group', 'aria-label': 'Who could come' } }, ...guests)],
       left: [button('Change the food', () => { chosen = null; desk.set(chooseFood(desk.game(), null)); }).node, ...(empty ? [empty.node] : [])], right: [bell.node],
@@ -170,7 +160,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const row = ({ guest, text, tone, came }: Beat): HTMLElement => guest === null ? el('li', {}, el('p', { class: 'ft-plain', text }))
       : el('li', {}, pictureOf(game, guest, 44) ?? el('span'), el('div', {}, el('p', { text }), ...(came ? [tone ? toned(tone, came) : el('span', { text: came })] : [])));
     put('after', screen({
-      title: 'The feast', back, status: [crowns(game.house.crowns)],
+      title: 'The feast', status: [crowns(game.house.crowns)],
       body: [el('div', { class: 'ft-after' }, el('ul', { class: 'kn-card kn-paper ft-story' }, ...r.beats.map(row)),
         el('div', { class: 'kn-card ft-sums' }, el('h2', { text: SPREAD_TEXT[r.spread].name }), el('p', { text: `Week ${r.week}. ${plural(r.seated, 'guest')}.` }), ...(r.happy ? [el('p', {}, toned('good', `${r.happy} happy`))] : []), ...(r.cross ? [el('p', {}, toned('bad', `${r.cross} cross`))] : []), el('p', {}, change(r.renown, 'renown')),
           el('small', { class: 'ft-close', text: 'You can hold another next season.' })))],

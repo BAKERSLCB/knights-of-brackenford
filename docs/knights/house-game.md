@@ -18,7 +18,7 @@ A game is one plain object: the house, plus one field for each system that has j
 | `check(value)` | What is wrong with a saved section, or `null`. Runs on every load and save |
 | `steps` | Its share of the week, placed by `WEEK_ORDER` in `src/knights/house/week.ts` |
 | `morning(game)` | Once the new week has begun. The last system in the list goes first |
-| `screens` | Its screens. `home` ones get a button beside the village. Each file loads when first opened |
+| `screens` | Its screens. Each has a place in [the menu](#the-menu). Each file loads when first opened |
 
 Everything but a screen is pure: take a game, give back a new one. Add new fields so that an older save can miss
 them, or raise `SAVE_VERSION` ([save.md](save.md)).
@@ -31,12 +31,12 @@ Anything a knight or a house should still hold against you next season goes in t
 A screen is a file in `src/knights/ui/screens/` that exports `open(desk, about?)` and gives back `{ node, changed?, close? }`.
 `settings.ts` is the smallest, `knights.ts` is a list with details. List it under your system's `screens`.
 
-- **`place: 'home'`** gives it a button in the village's bottom left corner. There is room for about five at 844 wide.
-  Use `when` to keep it away until it is needed.
+- **Give it a place in [the menu](#the-menu),** in `src/knights/game/menu.ts`: a row in one of the four groups, or a step if you only get to it
+  from another page. `when` says whether there is anything to open yet. A test fails for a screen that was left out.
 - **Pick it a week** in `opening.ts`, and give it a `hello` ([one new thing a week](#one-new-thing-a-week)).
-- **`at: 'keep'`** gives it a button when that building is tapped, which takes no room in the corner.
+- **`at: 'keep'`** gives it a button when that building is tapped, as well as its row in the menu.
 - **`post(game)`** instead gives an `inside` screen a row at the top of the Post page, for anyone who writes to you.
-  `waiting(game)` puts a dot on a `home` button.
+  `waiting(game)` puts a dot on its place in the menu.
 - **`notice(game)`** puts a button on the village's notice while something there is waiting for an answer. The
   [lodgers](lodgers.md) use it.
 - **Build it from `screen()`, `button()` and `picker()`** in `src/knights/ui/`. One gold button at most, in the bottom right.
@@ -45,16 +45,29 @@ A screen is a file in `src/knights/ui/screens/` that exports `open(desk, about?)
 - **After sending knights off, or after a competition, just go `home()`.** The village sees it and plays the ride out or home ([homecoming.md](homecoming.md)).
 - **The village is always underneath,** and stops while another screen is up.
 
+## The menu
+
+Six buttons down the left (`src/knights/ui/rail.ts`), on every page and always in the same order: Village, Season, Knights, Keep, Post and Settings.
+The middle four open a list. **Nothing in it comes or goes:**
+
+- **Not yet:** the row has a padlock and the week it opens. Tapping it says so.
+- **Empty:** the row says why, such as "Nobody hurt".
+- **A dot** means something there wants an answer, or has never been looked at. Its group has one too.
+- **The way back to the village is the Village button,** so a page only has a Back of its own when it goes back a step somewhere else.
+- **A contest being fought has the whole screen.** The menu goes while one is up, and is back on the pages between.
+  `gameStyle.ts` knows a contest by its outer class (`jl`, `oc` or `pj`), so a new sport's screen needs one of those or a line there.
+- **Pages are narrower than the phone** by the menu's width, so a page's styles ask `@container kn-page (max-width: …)`, never `@media`.
+
 ## The Rivals page
 
 `src/knights/ui/screens/rivals.ts` is the one page about the seven rival houses: riders, records, feuds and how
-each house rides. It opens from the calendar and the keep once you have met a rival. `rivalBook(game)` holds the facts, and it opens at
+each house rides. It opens from the menu, the calendar and the keep once you have met a rival. `rivalBook(game)` holds the facts, and it opens at
 the rival a Matter of Honour would be with, or the house you have met most. `desk.go('rivals', id)` opens it at a
 house or a rider.
 
 Anything else about rivals joins it as a `RivalPart` in `src/knights/ui/rivalParts.ts`, so nobody needs a second page:
 how they look today, a line under a rider or a house, a page of its own beside the houses, or a button to another screen.
-So far: hats won and lost (`rivalHats.ts`), moods (`rivalMoods.ts`), the race to the Grand Tourney (`rivalRace.ts`, opened by
+So far: hats won and lost (`rivalHats.ts`), moods (`rivalMoods.ts`), the race to the Grand Tourney (`rivalRace.ts`, not there on the tour, opened by
 `desk.go('rivals', 'race')`), and a button to the Masked Stranger's case once you have met them (`rivalStranger.ts`).
 
 Everywhere else, `riderIn(game, competition, id)` gives back anyone at a competition ready to draw: in the hat they won,
@@ -82,7 +95,11 @@ it is in the football game's first load.
   Crier has a button to the ending when somebody comes home, or to a letter that wants an answer.
 - **Postcards** of a win, a quest or the front page are made by a button on that page ([Postcards](postcards.md)).
 - **Hiring** is reached from the barracks' panel or from Your knights ([Knights for hire](recruits.md)).
-- **[A tourney of your own](hosting.md),** once a season, is behind the keep from the second season.
+- **[A tourney of your own](hosting.md),** once a season, is behind the keep from the second season. [The showground](hosting.md#the-showground) it is held on is a page
+  you get to from there, from the keep and from the plot it stands on.
+- **[Claims on land](land.md#claims)** are behind Your land, from the third season. In the weeks something can be done, the village's notice goes there too.
+- **[Houses that fall](land.md#houses-that-fall)** show how safely they stand on Your rivals, with the button to lend them money. A part of that page gets the desk for its `house`, and can add a word to the list with `brief`.
+- **[Losing your own house](land.md#losing-your-own-house)** is behind Your land. While somebody else has the keep it is the borrowed barn, and the village's notice goes there.
 - **[The Armoury](armoury.md#the-armoury-page)** is where horses and gear are bought, mended and made better.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
@@ -97,6 +114,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 | What | When it is on the list |
 |---|---|
 | A competition | You are halfway through one, or could still enter one |
+| A claim on your land | It is ridden this week, nobody has, and somebody could |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |
 | The road | Something is in your way, and nothing has been done about it |
 | Promises and oaths | They break as the week ends |
@@ -106,6 +124,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 | Grain | There isn't enough for this week of winter, and you could buy it |
 | Your invitations | Your own stage is next week, they haven't gone out, and you could afford the smallest purse |
 | The gate | A lodger is about to give up |
+| Your people | They are at the gate today, and nobody has been out to them |
 
 - **Only what can't wait.** Somebody at court with another week to wait stays on the village's notice and is not on the card. Nor
   is anything you are free to ignore, such as the quest board, the horse dealer, building or hard training.
@@ -134,11 +153,12 @@ liege's and the lodgers' own tuning files. A test keeps any two from landing in 
 | 13 | A tourney of your own: the first week of the second season |
 | 14 | Strangers who want an oath ([small print](recruits.md#oaths-with-small-print)) |
 | 15 | Rooms in the keep |
+| 16 | [Pages and a coach](pages.md) |
 
-- **A new button has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
+- **A new place in the menu has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
   says it as the screen first opens, and the dot goes. Something new inside a building has a row on the village's notice instead.
 - **The steward's line goes at the next tap or when the page changes,** and on a page it lies over the title bar.
-- **The Crier has no button in the village.** It comes to you every week, and the calendar has a button to read it again.
+- **The Crier comes to you every week.** To read it again, it is under Post.
 - **A second house starts the same gentle way.** The storyboard wanted everything there from the start for that one. Not built.
 
 ## The banner

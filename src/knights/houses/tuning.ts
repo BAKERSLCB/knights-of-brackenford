@@ -23,6 +23,10 @@ export const HOUSES_TUNING = {
   left: [0.5, 1, 1.25] as readonly number[],
   /** A price is their hiring fee times this: somebody in a job costs more than somebody at the gate. */
   price: 1.2,
+  /** And times this for whoever wears the gold plume, as last season's best jouster. */
+  plume: 1.2,
+  /** And this for whoever has won two morning cups this season. The neighbours who write to buy one of yours go by it too. */
+  cups: 1.1,
   /** A house only takes on a wage it could carry for this many weeks, prizes or no prizes. */
   carries: 10,
   /** A house that would run dry within this many weeks sells its best while there is a fair. */
@@ -34,9 +38,9 @@ export const HOUSES_TUNING = {
   /** How far a price wanders on the day, either way. */
   haggle: 0.1,
   /** Who turns up when a house sends for a stranger, and how many it looks at. */
-  strangers: { tiers: { prospect: 10, solid: 10, star: 3 } as Readonly<Record<Tier, number>>, looksAt: 3 },
+  strangers: { tiers: { prospect: 10, solid: 10, star: 1 } as Readonly<Record<Tier, number>>, looksAt: 3 },
   /** Where all the riders should be on average, and how far they may drift before the strangers who turn up are better or worse than usual. */
-  rail: { should: 59, drift: 5 },
+  rail: { should: 55, drift: 3 },
   /** What a house does about its horses and gear. Prices, the smith and the breakages are the ones you have (src/knights/armoury/tuning.ts). */
   gear: {
     /** Weeks of wages a house keeps back before it buys or upgrades anything, by its plan. Lower any of it and that house arms itself faster. */
@@ -54,7 +58,7 @@ export const HOUSES_TUNING = {
     /** Weeks until it stops worrying about a set it saw, how many of your riders it remembers, and how many it answers at once. */
     forgets: 12, remembers: 6, answers: 3,
     /** What makes somebody pick one thing over another when they aren't thinking about you: their own taste, each step, and having had it on last time. */
-    fancy: { kind: 2, step: 2.5, used: 0.5 },
+    fancy: { kind: 2, step: 2.5, used: 0.5, /** A horse the ground suits, and as much off one it doesn't: worth leaving a better horse at home for, unless it is a Master one. */ ground: 3 },
     /** How many purchases a house is known for. */
     tells: 6,
   },

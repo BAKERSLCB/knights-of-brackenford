@@ -31,7 +31,7 @@ export function makeCaptain(game: Game, id: string): { ok: true; game: Game } | 
 /** What something does to one knight's loyalty. `turns` is the word they would drop to, if it is a bad one. */
 export interface Ripple { id: string; name: string; points: number; turns?: LoyaltyWord }
 /** Everybody still here whose loyalty is not what it was. It is worked out by doing it, so it is never wrong about what is about to happen. */
-const between = (before: Game, after: Game): Ripple[] => after.house.knights.flatMap((k): Ripple[] => {
+export const between = (before: Game, after: Game): Ripple[] => after.house.knights.flatMap((k): Ripple[] => {
   const was = knightIn(before.house, k.id)?.loyalty.now ?? k.loyalty.now, points = k.loyalty.now - was, word = loyaltyWord(k.loyalty.now);
   return points ? [{ id: k.id, name: k.name, points, ...(points < 0 && TURNED[word] && word !== loyaltyWord(was) ? { turns: word } : {}) }] : [];
 }).sort((a, b) => a.points - b.points);

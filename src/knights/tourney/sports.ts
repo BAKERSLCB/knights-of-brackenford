@@ -7,12 +7,16 @@ import { STAT_IDS } from '../../art/knights/roster';
 import { CALLS, fullCallOf, isCall, isSplit, OUTCOMES, other, ridePass, SIDES, startJoust, type FullCall, type Jouster, type JoustMatch, type Side } from '../../match/joust';
 import { findEffects } from '../armoury/finds';
 import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type Popinjay, type Stand } from '../archery';
+import { asBehind, asDriver, ORDERS_GIVEN, runRace, type Entrant as Crew, type Orders, type Race } from '../chariots';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
+import { lineUp } from './races';
 import { styleEffects } from '../rivals/styles';
-import { kitOn, lasting, outOfTheTent } from './tent';
+import { isFinal, kitOn, lasting, outOfTheTent } from './tent';
+import { groundEffects, groundOf, sunEffects, type GroundId } from './ground';
+import { tiltEffects } from './tilt';
 import { twistEffects } from './twists';
 import type { Bout, Competition, Entrant, Feat, Offer, Standing, Toll } from './types';
 
@@ -53,12 +57,14 @@ export interface PairResult {
   /** How the winner did it, in a joust: what earns a signature move. */
   way?: Way;
   /** What goes down with the bout for the rest of the day. */
-  after?: Pick<Bout, 'used' | 'worn' | 'toll'>;
+  after?: Pick<Bout, 'used' | 'worn' | 'toll' | 'early'>;
 }
 
 /** Everybody in one bout. Runs in the `contest` shape, with your knights first: a side is everyone in the same colours. */
 export interface FieldSport<M = unknown, C extends string = string> extends Rules<M, C> {
   kind: 'field';
+  /** `today` is for a sport that runs more than once in a day. */
+  start(seed: number, riders: readonly Entrant[], today?: Competition): M;
   /** Null until it is over. */
   result(m: M): FieldResult | null;
 }
@@ -75,11 +81,11 @@ export interface FieldResult {
 }
 export type Sport<M = unknown, C extends string = string> = PairSport<M, C> | FieldSport<M, C>;
 
-/** A rider as the joust knows them, on this day and with this much already spent. Archery stays at home. */
-export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twist'>> = {}, used: readonly string[] = []): Jouster {
+/** A rider as the joust knows them, on this day and with this much already spent. `final` is the last joust of a knockout. Archery stays at home. */
+export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twist' | 'ground' | 'stage'>> = {}, used: readonly string[] = [], final = false): Jouster {
   const { id, name, house, stats: s, traits = [], move, style, kit } = rider;
   // The move goes first: a knight who has asked for it shouldn't use up Iron Seat on the same lance.
-  const effects = [...moveEffects(move), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...styleEffects(style), ...findEffects(kit)];
+  const effects = [...moveEffects(move), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...groundEffects(day, rider), ...sunEffects(day, final), ...styleEffects(style), ...findEffects(kit)];
   return {
     id, name, house, stats: { strength: s.strength, speed: s.speed, defense: s.defense, melee: s.melee, nerve: s.piety },
     ...(effects.length ? { effects } : {}), ...(kit ? { kit } : {}), ...(used.length ? { start: { used } } : {}),
@@ -97,11 +103,11 @@ function tollOf(m: JoustMatch, side: Side): Toll {
   };
 }
 /** What each of them has spent, and the state their kit is in. */
-function joustAfter(m: JoustMatch): Pick<Bout, 'used' | 'worn' | 'toll'> {
+function joustAfter(m: JoustMatch): NonNullable<PairResult['after']> {
   const used = SIDES.flatMap((side) => { const spent = m.condition[side].used?.filter(lasting); return spent?.length ? [[m.riders[side].id, spent] as const] : []; });
   const worn = SIDES.flatMap((side) => { const { cracks, spurs } = m.condition[side]; return cracks || spurs ? [[m.riders[side].id, { cracks, spurs }] as const] : []; });
   const toll = m.riders.left.kit ? { toll: Object.fromEntries(SIDES.map((side) => [m.riders[side].id, tollOf(m, side)])) } : {};
-  return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll };
+  return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll, ...(m.passes.length === 1 && m.passes[0]!.fallen ? { early: true as const } : {}) };
 }
 
 /** How good a jouster is, in one number: the average of the five stats the joust reads. */
@@ -116,8 +122,10 @@ const joust: PairSport<JoustMatch, FullCall> = {
     // Gear against none would be no contest, so an entrant from before there was any takes it off both.
     const geared = left!.kit !== undefined && right!.kit !== undefined;
     const ready = ({ kit: came, ...rider }: Entrant): Jouster => {
-      const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id));
-      return today ? outOfTheTent(today, { left: left!.id, right: right!.id }, jouster) : jouster;
+      const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id), today !== undefined && isFinal(today));
+      if (!today) return jouster;
+      const helped = tiltEffects(today, rider.id, rider.id === left!.id ? right!.id : left!.id), tipped = helped.length ? { ...jouster, effects: [...(jouster.effects ?? []), ...helped] } : jouster;
+      return outOfTheTent(today, { left: left!.id, right: right!.id }, tipped);
     };
     return startJoust({ seed, left: ready(left!), right: ready(right!) });
   },
@@ -185,6 +193,22 @@ const castle: FieldSport<Storm> = {
   },
 };
 
+/** One chariot race, before it is run or after. There is one call in it, which is what your crew are told. */
+export interface RaceDay { seed: number; ground: GroundId; crews: readonly Crew[]; final: boolean; /** Your house, if it is in this one. */ me: string | null; race: Race | null }
+const chariots: FieldSport<RaceDay, Orders> = {
+  kind: 'field', noun: 'race', calls: ORDERS_GIVEN,
+  // There are two jobs, so a knight is as much use as the one they do best.
+  rating: ({ stats }) => Math.round(Math.max(asDriver({ stats }), asBehind({ stats }))),
+  start: (seed, _riders, today) => { if (!today) throw new Error('Chariots race all day'); return { seed, race: null, ground: groundOf(today.offer), ...lineUp(today) }; },
+  play: (m, orders) => {
+    const crews = orders ? m.crews.map((c) => (c.id === m.me ? { ...c, build: { ...c.build, orders } } : c)) : m.crews;
+    return { ...m, crews, race: runRace({ seed: m.seed, entrants: crews, ground: m.ground, final: m.final }) };
+  },
+  callsOf: ({ race, crews, me }) => (race ? crews.filter((c) => c.id === me).map((c) => c.build.orders) : []),
+  // Places go to houses, and it takes both of them: see races.ts.
+  result: ({ race }) => race && { places: race.places!.flatMap((i, n) => { const { driver, behind } = race.carts[i]!.who; return [{ id: driver.id, place: n + 1 }, { id: behind.id, place: n + 1 }]; }), did: {}, hurt: 0 },
+};
+
 /** Archers take turns in an order of their own, so this remembers which of them is yours. */
 interface MyPopinjay { me: string; game: Popinjay }
 const myShots = ({ me, game }: MyPopinjay): Popinjay['shots'] => game.shots.filter((s) => s.archer === me);
@@ -198,7 +222,7 @@ const popinjay: FieldSport<MyPopinjay, Stand> = {
   result: (m) => m.game.verdict && { places: m.game.verdict.places, did: { [m.me]: { turns: myShots(m).length, mishaps: 0 } }, hurt: 0 },
 };
 
-export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle };
+export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots };
 export type SportId = keyof typeof SPORTS;
 export const SPORT_IDS = Object.keys(SPORTS) as SportId[];
 

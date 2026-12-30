@@ -81,6 +81,22 @@ export const KNIGHT_SOUNDS = {
     })),
     noises: [{ filter: 'bandpass', freqStart: 1280, freqEnd: 650, Q: 2, start: 0, duration: 0.26, gain: 0.17, attack: 0.032 }],
   },
+  // The chariots.
+  horn: {
+    tones: [[294, 0, 0.22], [294, 0.26, 0.12], [440, 0.42, 0.7]].flatMap(([freq, start, duration]): SfxTone[] => [
+      { type: 'sawtooth', freq: freq!, start: start!, duration: duration!, gain: 0.13, attack: 0.02 }, { type: 'triangle', freq: freq! * 2, start: start!, duration: duration!, gain: 0.1, attack: 0.02 }]),
+    noises: [],
+  },
+  whip: { tones: [], noises: [{ filter: 'bandpass', freqStart: 900, freqEnd: 4200, Q: 1.5, start: 0, duration: 0.09, gain: 0.25, attack: 0.05 }, knock(3800, 0.8, 0.09, 0.04, 0.7)] },
+  // She is not upset. She would just like it noted.
+  moo: {
+    tones: [
+      { type: 'sawtooth', freq: 165, freqEnd: 196, start: 0, duration: 0.35, gain: 0.13, attack: 0.08 }, { type: 'sawtooth', freq: 196, freqEnd: 131, start: 0.32, duration: 0.85, gain: 0.15, attack: 0.05 },
+      { type: 'triangle', freq: 392, freqEnd: 262, start: 0.3, duration: 0.8, gain: 0.16, attack: 0.08 },
+    ],
+    noises: [{ filter: 'bandpass', freqStart: 520, freqEnd: 380, Q: 2, start: 0.05, duration: 1, gain: 0.12, attack: 0.1 }],
+  },
+  honk: { tones: [{ type: 'square', freq: 520, freqEnd: 410, start: 0, duration: 0.13, gain: 0.12, attack: 0.008 }, { type: 'square', freq: 540, freqEnd: 400, start: 0.2, duration: 0.18, gain: 0.13, attack: 0.008 }], noises: [knock(1200, 1.4, 0, 0.1, 0.15)] },
   // The village.
   smithy: {
     tones: [...metal([2140, 3370, 5230], 0.2, 0.55), ...metal([2140, 3370], 0.07, 0.3, 0.19)],

@@ -61,8 +61,8 @@ function subjects(h: HouseState, lines: readonly Line[], table: readonly HouseKn
     const k = l.knightId ? knightIn(h, l.knightId) : undefined;
     if (l.what === 'result' && !l.knightId) {
       title = l.text;
-      // An odd contest has no jousts to its name. What it taught them, or did to them, says who went.
-      const id = COMPETITION_IDS.find((c) => COMPETITIONS[c].title === title && COMPETITION_NUMBERS[c].shape === 'contest');
+      // Anything but jousting has no jousts to its name. What it taught them, or did to them, says who went.
+      const id = COMPETITION_IDS.find((c) => COMPETITIONS[c].title === title && (COMPETITION_NUMBERS[c].sport ?? 'joust') !== 'joust');
       const went = id && lines.find((o) => o.knightId && (o.what === 'stat' || o.what === 'hurt') && o.text.endsWith(`(${title})`));
       const who = went && knightIn(h, went.knightId!);
       if (who) out.push(about('contest', who, { on: [id], words: { event: inPassing(title) } }));
@@ -72,8 +72,10 @@ function subjects(h: HouseState, lines: readonly Line[], table: readonly HouseKn
       const [, ridden, won] = (/ rode (\d+) and won (\d+)$/.exec(l.text) ?? []).map(Number);
       if (!ridden || won === undefined) continue;
       const id = COMPETITION_IDS.find((c) => COMPETITIONS[c].title === title), event = title === WORDS.result ? 'the competition' : inPassing(title);
+      // Nobody goes out of a knockout unbeaten unless their horse went lame.
+      const row = id && COMPETITION_NUMBERS[id], short = row && row.shape === 'knockout' && won < Math.log2(row.riders);
       // The only way to be hurt at a competition is to come off the horse.
-      out.push(about(hurt.has(k.id) ? 'fell' : won === ridden ? 'won' : won ? 'mixed' : 'lost', k, { on: id ? [id] : [], words: { event } }));
+      out.push(about(hurt.has(k.id) ? 'fell' : won === ridden ? (short ? 'lame' : 'won') : won ? 'mixed' : 'lost', k, { on: id ? [id] : [], words: { event } }));
     } else if (l.what === 'news') {
       const quest = questIn(l.text), party = quest ? h.knights.filter((o) => quest.names.includes(o.name)) : [];
       if (!quest || !party.length) continue;

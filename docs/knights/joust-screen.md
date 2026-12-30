@@ -58,6 +58,8 @@ const screen = openJoust(document.body, {
   goes with the next call, as the third thing `onCall` is given. Pass it on: a pass ridden without it is refused.
 - **Resuming.** Open it with the saved joust. The pass, score and tell are the same as before. A
   joust that is already decided has nothing to ride, so the screen refuses it: show the result instead.
+- **The ground.** Pass `under` with `field` to colour it: `underfoot(offer, final)` says what it is. In the lab, `#joustlab?gear=heavy.plate.tower.oak.low~fast.light.small.long.high&ground=mud`
+  (or `fast`, or `soft`) also does to the horses what it does in the game. `&ground=sun` is only the look.
 - **Salutes.** The player’s [preparation](recruits.md#how-they-salute) appears below
   the scoreboard for the first 1.1 seconds or until a call is made. The rival gives only
   the existing tell. At the final verdict both riders react below their gear and trait
@@ -73,6 +75,8 @@ const screen = openJoust(document.body, {
 - **Tells in words.** `words: true` prints the tell too, and `screen.words(on)` changes it live. Pass
   `tellsInWords(choice, textSize)`: the player's own choice, or on for Large and Larger text. A
   screen reader always hears the words, whatever is printed.
+- **A spy.** Pass `scout`, from `scoutOf(competition)`, and the first pass opens with the rival's call in plain words,
+  whatever `words` is. From the second pass the player is back to watching.
 - **Camera.** Omit `view` for the house sequence. The lab locks to `iso` or `side` for direct comparison.
 - **Contact.** At 2.700 s each successful lance meets the other rider's shield or, without one,
   their chest. The two cameras read the actual hands and guards from the dressed contact drawings.
@@ -223,7 +227,7 @@ A competition with no field of its own gets the ordinary tiltyard too.
 
 To add one, write a `Field` (`types.ts`) from the parts in `kit.ts` and list it in `index.ts`. Keep
 anything in `near` low or well off to the side, so it never hides a rider: a test checks this. A field changes
-nothing about the joust itself. The view from the stands uses the same field’s ground, spectators, props and light. To look at one, open `#joustlab?field=pigfair&view=side` or tap Riders in the lab.
+nothing about the joust itself. The view from the stands uses the same field’s ground, spectators, props and light. It also shows what the day has done to the ground: mud, soft or fast going in the lanes and the dust, and a low sun over everything. To look at one, open `#joustlab?field=pigfair&view=side` or tap Riders in the lab.
 
 ## For step A6
 

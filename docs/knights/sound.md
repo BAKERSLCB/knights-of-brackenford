@@ -38,6 +38,7 @@ The next new call plays sound again. The house's normal replay still has sound.
 | `src/fx/mixer.ts` | The mixer, shared with the rugby game: volume, limiter, waking on the first tap. Imports nothing |
 | `src/knights/sound/presets.ts` | Every sound, as numbers |
 | `src/knights/sound/joust.ts` | When each sound happens in a pass, worked out before it plays |
+| `src/knights/chariots/screen/sound.ts` | The same, for a chariot race |
 | `src/knights/sound/engine.ts` | Plays them in step with the film, and the crowd's murmur |
 
 ## Connecting a screen
@@ -45,6 +46,7 @@ The next new call plays sound again. The house's normal replay still has sound.
 ```ts
 const screen = openJoust(host, { ...options, audio: houseAudio() }); // the screen does the rest
 houseAudio().playSfx('smithy');                                      // a one-off, anywhere
+houseAudio().follow(raceSoundtrack(film));                           // any other list of sounds with a film of its own
 ```
 
 `houseAudio()` in `src/knights/ui/settings.ts` is the one lot of sound, and `changeSettings({ muted })` is

@@ -30,10 +30,10 @@ export class KnightsAudio extends Mixer<KnightSound> {
   ready(): void { this.cut(); this.murmur(CROWD_WAITING, 600); }
 
   /** A pass begins, or is replayed. The same seed sounds the same. */
-  play(film: JoustFilm, seed: number): void {
-    this.cut();
-    this.track = soundtrackFor(film, seed); this.nextCue = 0; this.nextCrowd = 0;
-  }
+  play(film: JoustFilm, seed: number): void { this.follow(soundtrackFor(film, seed)); }
+
+  /** Anything else with a film of its own, such as a chariot race. */
+  follow(track: Soundtrack): void { this.cut(); this.track = track; this.nextCue = 0; this.nextCrowd = 0; }
 
   /** The film has reached `time` and is running at `rate` times normal speed. */
   tick(time: number, rate = 1): void {

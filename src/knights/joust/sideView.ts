@@ -8,6 +8,7 @@ import { Backdrop, css, LANE } from './backdrop';
 import { FrameCache } from './canvas';
 import { crossing } from './crossing';
 import { fieldOf } from './fields';
+import { landingIn, lightOf, LOOKS, sideIn } from './fields/underfoot';
 import type { Contacts } from './impact';
 import { empty, MOUNT, mounted, mountedPose } from './mounted';
 import type { Particles } from './particles';
@@ -38,7 +39,7 @@ export class SideView implements JoustView {
     if (cast !== this.cast) { this.frames.clear(); this.moving.clear(); delete this.take; }
     this.cast = cast;
     const a = cast.figures.left.look, b = cast.figures.right.look;
-    this.yard.dress(cast.houses.left, cast.houses.right, fieldOf(cast.field).side,
+    this.yard.dress(cast.houses.left, cast.houses.right, sideIn(fieldOf(cast.field).side, cast.under),
       { left: a.emblem, right: b.emblem }, { left: a.pattern, right: b.pattern });
   }
 
@@ -81,11 +82,12 @@ export class SideView implements JoustView {
   }
 
   kickUp(bits: Particles, side: Side, r: RiderAt, landing: boolean): void {
+    const { field, under } = this.cast, dust = under && LOOKS[under].dust;
     const force = Math.min(1.25, r.speed / 0.14);
     const hoof = force > 0.18 && plantedHind(side, r);
-    if (hoof && this.take) bits.dust(this.take.along(side, hoof.along), LANE[side], facing(side), force);
+    if (hoof && this.take) bits.dust(this.take.along(side, hoof.along), LANE[side], facing(side), force, dust);
     if (r.fall && landing && this.take?.spill) {
-      const { splash } = fieldOf(this.cast.field).landing, [x, y] = this.take.spill.landing;
+      const { splash } = landingIn(fieldOf(field).landing, under), [x, y] = this.take.spill.landing;
       if (splash) bits.splinters(x, y - 4, facing(side), splash, 6, y + 4);
       else bits.dust(x, y, facing(side), 1.3);
     }
@@ -132,6 +134,8 @@ export class SideView implements JoustView {
     bits.draw(ctx, ox, oy, ['dust'], [LANE.barrier, Infinity]);
     lane('left');
     if (ms <= 600) take?.pieces?.(ctx, ox, oy, ms);
+    const light = lightOf(this.cast.under);
+    if (light) { ctx.fillStyle = light; ctx.fillRect(0, 0, w, h); }
     bits.draw(ctx, ox, oy, ['splinter', 'spark', 'confetti']);
     drawBurst(ctx, ox, oy, hits, alpha);
   }

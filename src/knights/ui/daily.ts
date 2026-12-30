@@ -10,11 +10,12 @@ import { reduce } from '../../labs/art/chibi/scale';
 import { toCanvas } from '../../labs/knights/canvas';
 import { frameAt, standing } from '../../labs/knights/villageCast';
 import { roam } from '../../labs/knights/villageCritters';
-import type { Home } from '../../labs/knights/villageHomes';
+import type { GroundsPlot, Home } from '../../labs/knights/villageHomes';
 import type { Guest } from '../../labs/knights/villageStage';
 import { findPath, WalkGrid } from '../../world/path';
 import { FAMILIES, FAMILY_IDS, isFamilyId, type FamilyId, type Soul } from '../families';
-import { homeOf, oldHands, waitingAtCourt, type Game, type OldHand } from '../game';
+import { atTheGate, homeOf, oldHands, soreNow, soulsOf, waitingAtCourt, type Game, type OldHand } from '../game';
+import { isBuilt, isReady, SITE_IDS } from '../grounds';
 import { timeOfYear, turnOf } from '../house';
 import { groundOf } from '../land';
 import { planOf } from '../village';
@@ -59,11 +60,21 @@ export const OLD = 'old:';
 /** What the stage should build on each plot. */
 export function homesIn(game: Game): Home[] {
   const old = oldHands(game).map(({ id, plot, since }): Home => ({ plot, family: `${OLD}${id}`, look: { shape: 0, door: 0x7a3b3b, yard: 'drill' }, building: since === turnOf(game.house) }));
-  return [...old, ...game.families.here.flatMap(({ id, settled }) => { const plot = homeOf(game, id); return plot ? [{ plot, family: id, look: FAMILIES[id].home, building: id !== 'hobb' && settled === turnOf(game.house) }] : []; })];
+  return [...old, ...game.families.here.flatMap(({ id, settled }) => { const plot = homeOf(game, id); return plot ? [{ plot, family: id, look: FAMILIES[id].home, building: id !== 'hobb' && settled === turnOf(game.house) }] : []; }),
+    // While somebody else has your land, everybody on it stays where they are.
+    ...(game.seat.away?.families ?? []).flatMap(({ id, plot }) => (plot ? [{ plot, family: id, look: FAMILIES[id].home, building: false }] : []))];
 }
 
-/** Everybody waiting at court who belongs to a family. */
-const callers = (game: Game): FamilyId[] => waitingAtCourt(game).flatMap(({ who }) => (isFamilyId(who) ? [who] : []));
+/** What of your showground stands where. Everything but the track is on the field. */
+export function groundsIn({ grounds, house }: Game): GroundsPlot[] {
+  const { at } = grounds, turn = turnOf(house), up = SITE_IDS.filter((id) => id !== 'track' && isBuilt(grounds, id) && !(id === 'castle' && grounds.fallen)).map((site) => ({ site, building: !isReady(grounds, site, turn) }));
+  return [...(at.field ? [{ plot: at.field, sites: up, house: house.colours }] : []), ...(at.track ? [{ plot: at.track, sites: [{ site: 'track' as const, building: !isReady(grounds, 'track', turn) }], house: house.colours }] : [])];
+}
+
+/** Most families in the lane at once, on the day everybody marches. The rest are at the back, out of sight, saying the same thing. */
+const CROWD = 5;
+/** Everybody waiting at court who belongs to a family, or everybody with a pitchfork. */
+const callers = (game: Game): FamilyId[] => (atTheGate(game) ? soreNow(game).slice(0, CROWD) : waitingAtCourt(game).flatMap(({ who }) => (isFamilyId(who) ? [who] : [])));
 
 // ── Pictures ───────────────────────────────────────────────────────────────
 
@@ -104,7 +115,7 @@ export class Daily {
 
   /** Catch up with the game. `still` is when nothing on the map moves, so that everybody has to be somewhere already. */
   follow(game: Game, still = false): void {
-    const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game);
+    const turn = turnOf(game.house), first = !this.turn, morning = turn !== this.turn, court = callers(game), march = atTheGate(game) !== null;
     this.homes = new Map(game.families.here.map(({ id }) => [id, homeOf(game, id)]));
     this.old = oldHands(game); this.colours = game.house.colours; this.foal = game.brings.foal?.horse.coat ?? null;
     this.snow = seasonOf(timeOfYear(game.house)) === 'snow';
@@ -119,17 +130,20 @@ export class Daily {
     for (const id of FAMILY_IDS) {
       const part = parts.get(id);
       if (!part) continue;
-      FAMILIES[id].souls.forEach((soul, n) => {
+      // Whoever has gone to live in the keep, or has died, isn't out in the lanes.
+      const home = soulsOf(game, id);
+      for (let i = this.walkers.length - 1; i >= 0; i--) { const w = this.walkers[i]!; if (w.family === id && !home.some((s) => s.n === w.n)) this.walkers.splice(i, 1); }
+      home.forEach(({ soul, n }) => {
         let w = this.walkers.find((o) => o.family === id && o.n === n);
         const fresh = !w, was = w?.part;
         if (!w) this.walkers.push(w = { family: id, n, soul, part, gx: 0, gy: 0, right: true, inside: false, way: [], gait: 'walk', act: 'idle', left: 0, goingIn: false, did: turn * 7 + n * 3 });
-        w.part = part;
+        w.part = part; w.soul = soul;
         if (part === 'home') {
           if (fresh || morning) { this.wake(w); if (first || still) this.settleIn(w); } else if (was !== 'home') { w.way = []; w.left = 300 * n; }
         } else if (part === 'court') {
           const lives = this.homes.has(id);
           if (fresh) Object.assign(w, lives ? this.doorOf(id) : middle(WEST));
-          if (fresh || was !== 'court') { w.inside = false; this.walkTo(w, this.waitingSpot(court.indexOf(id), n), WAIT); w.act = 'idle'; w.left = Infinity; w.goingIn = false; if (fresh && !lives) w.gx -= n * 0.55; if (first || still) this.arrive(w); }
+          if (fresh || was !== 'court') { w.inside = false; this.walkTo(w, this.waitingSpot(court.indexOf(id), n), WAIT); w.act = march ? 'cheer' : 'idle'; w.left = Infinity; w.goingIn = false; if (fresh && !lives) w.gx -= n * 0.55; if (first || still) this.arrive(w); }
         } else if (was !== 'leaving') { w.inside = false; w.goingIn = false; this.walkTo(w, middle(SOUTH), SOUTH); w.left = Infinity; if (still) w.way = []; }
       });
       if (part !== 'home' && !this.trailers.has(id) && !this.homes.has(id)) { const head = this.walkers.find((w) => w.family === id && w.n === 0)!; this.trailers.set(id, [1, 2].map((k) => ({ gx: head.gx - k * 1.1, gy: head.gy, right: true, moving: false }))); }

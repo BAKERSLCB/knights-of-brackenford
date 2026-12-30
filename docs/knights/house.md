@@ -27,7 +27,7 @@ A second knock never makes it shorter. Nobody dies.
 | Coach a beginner | One more point that week for a knight who is at home and at least 10 overall below the coach |
 | Write their memoirs | 1 renown |
 
-In the game, an Infirmary button appears beside the village while somebody is hurt, and on the infirmary if there is one.
+In the game, the Infirmary opens from the menu while somebody is hurt, and from the infirmary if there is one.
 
 Each is less than a fit knight's week, and none of them slows the healing. The job is paid when the week ends. If the pupil
 rides out in the meantime, the lesson is lost. While wages are owed there are no lessons.
@@ -98,8 +98,7 @@ of it, and a point earned in the pell yard is on the knight who rides. One villa
 - **An older save** starts with nobody going, so everyone in it has at least a season left. Ages count from the day it is opened.
 - **Other systems** ask `retiring(game, id)`, and `saidSo(game)` for who gave notice as the last week ended.
 
-A retired knight just goes home for now. Keeping one as a coach is a later piece
-([#148](https://github.com/ch-leon/knights-of-brackenford/issues/148)).
+A retired knight goes home, unless you keep a [cottage](land.md#what-they-bring) for them or they stay as [your coach](pages.md#the-coach).
 
 ## What quests bring home
 

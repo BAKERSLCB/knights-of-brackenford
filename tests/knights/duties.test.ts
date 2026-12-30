@@ -118,7 +118,7 @@ describe('the save', () => {
 describe('the infirmary screen', () => {
   it('has a button only while somebody is in bed', () => {
     const def = SCREENS.find((s) => s.id === 'infirmary')!, g = inBed(start(), 'torra', 1);
-    expect(def).toMatchObject({ place: 'home', at: 'infirmary' });
+    expect(def).toMatchObject({ at: 'infirmary' });
     expect([def.when!(start()), def.when!(g), def.when!(nextWeek(g))]).toEqual([false, true, false]);
   });
 

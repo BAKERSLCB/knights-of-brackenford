@@ -2,7 +2,7 @@
 // function takes a house and gives back a new one. Every change leaves a line in the diary saying why.
 import type { HouseId } from '../../art/knights/palette';
 import type { KnightId, StatId } from '../../art/knights/roster';
-import { afterCompetition, forget, type Changed } from '../bonds';
+import { afterCompetition, afterRace, forget, type Changed } from '../bonds';
 import type { Contract, Length } from '../contracts';
 import { addWays, knownAs, learns, moveEarned, moveOf, type Deed, type EarnedNameId, type Recruit, type Ways } from '../people';
 import { hurtWeeksFor, renownHabit, sulkingHabit } from '../people/habits';
@@ -155,7 +155,7 @@ export function answerName(h: HouseState, id: string, nameId: EarnedNameId, stic
 
 /** Take somebody on, for the fee they are asking. It is two seasons if nobody says. */
 export function hire(h: HouseState, r: Recruit, seasons?: Length): Outcome {
-  if (h.knights.length >= HOUSE.most) return no(WORDS.no.full(HOUSE.most));
+  if (h.knights.length >= bedsIn(h)) return no((h.turnedOut ? WORDS.no.barn : WORDS.no.full)(bedsIn(h)));
   if (knightIn(h, r.id)) return no(WORDS.no.already(r.name));
   if (h.owed > 0) return no(WORDS.no.owing);
   if (r.fee > h.crowns) return no(WORDS.no.poor(r.fee, h.crowns));
@@ -164,9 +164,12 @@ export function hire(h: HouseState, r: Recruit, seasons?: Length): Outcome {
 
 /** A knight a quest promised. No fee, and they come even to a house that owes wages. With no bed free they wait for one. */
 export function welcome(h: HouseState, r: Recruit): HouseState {
-  if (h.knights.length >= HOUSE.most) return note({ ...h, waiting: [...h.waiting, r] }, { what: 'news', text: WORDS.waiting(r.title) });
+  if (h.knights.length >= bedsIn(h)) return note({ ...h, waiting: [...h.waiting, r] }, { what: 'news', text: WORDS.waiting(r.title) });
   return note({ ...h, knights: [...h.knights, hiredKnight(r, dayOf(h))] }, { what: 'joined', knightId: r.id, text: WORDS.joined(r.title) });
 }
+
+/** How many knights there is room for. */
+export const bedsIn = (h: Pick<HouseState, 'turnedOut'>): number => (h.turnedOut ? HOUSE.barn : HOUSE.most);
 
 /** Send a knight on their way, which is how a house that has grown too fast gets its wages down. They must be at home. */
 export function letGo(h: HouseState, id: string): Outcome {
@@ -225,6 +228,7 @@ export function applyResult(h: HouseState, r: CompetitionResult, title: string =
   }
   for (const { knightId, weeks } of r.hurts) next = hurt(next, knightId, weeks, title);
   next = bonded(next, afterCompetition(next.knights, r.record, turnOf(next), diceFor(next.seed, turnOf(next), `bonds:${r.id}`)));
+  if (r.shared) next = bonded(next, afterRace(next.knights, r.shared.ids, r.shared.how, turnOf(next), diceFor(next.seed, turnOf(next), `shared a chariot:${r.id}`)));
   return countWays(next, r.ways ?? {});
 }
 

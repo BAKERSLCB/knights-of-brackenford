@@ -3,6 +3,7 @@
 // Each neighbour has one strong opinion, and it is the clue to answering them: side with it and they warm
 // to you. A letter can use {knight} and {rider} (yours and theirs, in the joust it is about), {title} (the
 // competition) and, in an offer, {knight} and {price}. Every letter has one answer that costs nothing.
+import { HEIR_LETTERS } from './heirs';
 import type { Feeling, Letter } from './types';
 
 export const NEIGHBOURS = {
@@ -48,6 +49,13 @@ export const LETTERS = {
       { say: 'A fair win. Better leeks next time.', then: 'She has sacked the leeks.', feeling: 0 },
       { say: '{knight} doesn\'t even like soup.', then: 'You could hear the ladle hit the floor from here.', feeling: -2 },
     ] },
+  'soup-wreck': { from: 'soup', on: 'wreck',
+    text: '{rider} has been brought home in the cart. I should say, with the cart. It\'s in a sack. There was a flask of my soup on board and I\'m told it went everywhere. Your {knight} is wearing some of it.',
+    answers: [
+      { say: '{knight} says it was the best part of the day.', then: 'She has asked which part of {knight} it landed on, for the recipe.', feeling: 2 },
+      { say: 'Sorry about the cart. And the flask.', then: 'She says carts can be mended. She\'s still looking for the lid.', feeling: 1 },
+      { say: 'It put out the wheel, which was on fire.', then: 'She did not make that soup to be useful.', feeling: -2 },
+    ] },
   'soup-feud': { from: 'soup', on: 'feud',
     text: 'I have told every inn on the north road that your house eats cold gravy with a fork. I will take it back when you eat a bowl of my soup, in public, and make the noise.',
     answers: [
@@ -89,6 +97,13 @@ export const LETTERS = {
       { say: 'Please find one wave enclosed.', then: 'He opened it, nodded, and has filed it under Waves.', feeling: 2 },
       { say: 'Keep the wave. Call it a gift.', then: 'He doesn\'t like gifts. He likes boundaries.', feeling: 0 },
       { say: '{knight} was waving at the hedge.', then: 'He has moved the hedge somewhere it feels safe.', feeling: -2 },
+    ] },
+  'hedge-wreck': { from: 'hedge', on: 'wreck',
+    text: '{title}. Your {knight} went through {rider}\'s cart. A piece of it is in my hedge. I\'ve left it there, because of where it\'s pointing. It\'s pointing at you.',
+    answers: [
+      { say: 'Keep it there. It suits the hedge.', then: 'He has put a small fence round it, and a sign with an arrow.', feeling: 2 },
+      { say: 'We\'ll pay for a wheel.', then: 'He bought a wheel, and a hedge for it.', feeling: 1, crowns: -15 },
+      { say: 'Could you point it somewhere else?', then: 'He tried. It creaked. He took that as a no.', feeling: -1 },
     ] },
   'hedge-feud': { from: 'hedge', on: 'feud',
     text: 'You will have noticed that your left gatepost is missing. I have it. It is well. It says it prefers it here. You may have it back when you admit whose hedge that is.',
@@ -133,6 +148,13 @@ export const LETTERS = {
       { say: 'Bad luck. A close thing.', then: 'She thanks you, stiffly, on behalf of the herd.', feeling: 1 },
       { say: 'The cow would have lost too.', then: 'She covered the cow\'s ears. It took two people.', feeling: -2 },
     ] },
+  'cows-wreck': { from: 'cows', on: 'wreck',
+    text: 'I have spoken to {rider}, who can speak again. I hear your {knight} hit them on purpose, and that there was no cow on the track to calm everybody down. I blame the second thing.',
+    answers: [
+      { say: 'Next time we\'ll ask for a cow.', then: 'She has sent three names. They are all excellent cows.', feeling: 2 },
+      { say: 'It was a race. Carts break.', then: 'She says a cow has never broken. She has checked them all.', feeling: 0 },
+      { say: 'There was a cow. That\'s how it started.', then: 'She is taking statements. The cow has said nothing.', feeling: -2 },
+    ] },
   'cows-feud': { from: 'cows', on: 'feud',
     text: 'There are nineteen cows in your orchard. They are not lost. They are making a point. They will leave when you say something nice about them, by name.',
     answers: [
@@ -174,6 +196,13 @@ export const LETTERS = {
       { say: 'Next time we\'ll win quietly.', then: 'He has framed it and hung it over the bed, facing the bed.', feeling: 2 },
       { say: 'Good news can wait. So can bad.', then: 'He has made this a rule of the house.', feeling: 1 },
       { say: 'We\'ll send a trumpeter next time.', then: 'He has bricked up a window.', feeling: -2 },
+    ] },
+  'noon-wreck': { from: 'noon', on: 'wreck',
+    text: 'There was a dreadful bang, and then {rider}\'s wheel came past my tent, on its own, going rather well. I\'d only just lain down. Would {knight} please wreck people more softly?',
+    answers: [
+      { say: 'We\'ll put cushions on the front.', then: 'He has sent the cushions. They are very good cushions.', feeling: 2 },
+      { say: 'We\'ll send your wheel back.', then: 'It came by itself in the end. He watched it from the bed.', feeling: 1 },
+      { say: 'You slept through the first two.', then: 'He has just been told about the first two.', feeling: -2 },
     ] },
   'noon-feud': { from: 'noon', on: 'feud',
     text: 'I have bought eleven cockerels and pointed them at your house. I don\'t like doing this. I have had to be told about it, by someone who was awake.',
@@ -218,6 +247,13 @@ export const LETTERS = {
       { say: 'It\'s right. Sorry about the beans.', then: 'She is cross, but tidily.', feeling: 0 },
       { say: 'Count it again, we enjoyed it.', then: 'She did. It cost her a Sunday, and will cost you one too.', feeling: -2 },
     ] },
+  'bills-wreck': { from: 'bills', on: 'wreck',
+    text: 'One chariot, wrecked, by your {knight}. I enclose the pieces, numbered. There are 212. There were 211 before you hit it. Please explain piece 88.',
+    answers: [
+      { say: 'Piece 88 is ours. Keep it, with our thanks.', then: 'She has filed it under Income. {rider} has been filed under Repairs.', feeling: 2 },
+      { say: 'Here\'s something towards the glue.', then: 'She has used every crown of it, and has the receipts.', feeling: 2, crowns: -20 },
+      { say: 'We make it 213.', then: 'She has started again from piece 1. So has everybody in her house.', feeling: -2 },
+    ] },
   'bills-feud': { from: 'bills', on: 'feud',
     text: 'FINAL NOTICE. You owe: for looking at my tower, 6 crowns. For your tone, 9. For weather that came from your side, 15. If it isn\'t settled, I\'ll read the whole list out at the fair.',
     answers: [
@@ -259,6 +295,13 @@ export const LETTERS = {
       { say: 'Nothing. It approached us.', then: 'He knew it. He\'s on your side now, in a cupboard, with a lamp.', feeling: 2 },
       { say: 'It was a fair joust, honestly.', then: 'He wants to believe you. He has made a note of "honestly".', feeling: 0 },
       { say: 'Cheese.', then: 'He has not slept. He has crossed the road from every dairy since.', feeling: -2 },
+    ] },
+  'moon-wreck': { from: 'moon', on: 'wreck',
+    text: '{knight} broke {rider}\'s cart, and one wheel rolled away uphill. I have measured the hill. Wheels don\'t do that by themselves. Somebody was pulling it, and they were very high up.',
+    answers: [
+      { say: 'We saw it too. We looked away.', then: 'He says that\'s the only safe thing to do. You are on the list of good people.', feeling: 2 },
+      { say: 'It was going quite fast, to be fair.', then: 'That is what they told his grandfather.', feeling: 0 },
+      { say: 'It\'s a round thing. They stick together.', then: 'He has taken every wheel off everything he owns.', feeling: -2 },
     ] },
   'moon-feud': { from: 'moon', on: 'feud',
     text: 'I know what you are now. I have painted a warning on my barn, facing the road: THEY WORK FOR THE MOON. If you want it gone, tell me something the moon wouldn\'t want me to know.',
@@ -303,6 +346,13 @@ export const LETTERS = {
       { say: 'Wardrobes are harder to knock over.', then: '{rider} has been called Wardrobe ever since. It\'s on the shield.', feeling: 1 },
       { say: '{rider} was very unlucky.', then: 'She says luck has done nothing wrong and you should apologise to it.', feeling: -1 },
     ] },
+  'blunt-wreck': { from: 'blunt', on: 'wreck',
+    text: 'Your {knight} smashed {rider}\'s cart to kindling. I was right by the rail. I had a bit of axle in my drink. If you write back to say how sorry you are, I\'ll know what you are.',
+    answers: [
+      { say: 'We\'re not sorry. It was wonderful.', then: 'She says it was, wasn\'t it. She has kept the axle.', feeling: 2 },
+      { say: 'Good drink?', then: 'It was better with the axle. She\'d have it that way again.', feeling: 1 },
+      { say: 'We are so terribly sorry.', then: 'She has written LIAR on it and nailed it to a tree, with your name on.', feeling: -2 },
+    ] },
   'blunt-feud': { from: 'blunt', on: 'feud',
     text: 'I\'ve been polite to you for a month, and I hope it hurt. I shall go on being charming until you say what you really think of me. Warmest wishes. Lovely weather. How are your mother\'s knees?',
     answers: [
@@ -315,6 +365,8 @@ export const LETTERS = {
       { say: 'Half the portrait money, you old goat.', then: 'She kissed the letter. She\'d deny it.', feeling: 1, crowns: 32 },
       { say: 'Insult everyone. Start with Hubert.', then: 'It took her a day and a half. There was applause.', feeling: 1, renown: 6 },
     ] },
+  // Whoever takes a house over writes their own.
+  ...HEIR_LETTERS,
 } as const satisfies Record<string, Letter>;
 
 export type LetterId = keyof typeof LETTERS;

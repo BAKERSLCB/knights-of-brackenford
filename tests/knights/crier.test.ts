@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ADS, CRIER, HEADLINES, printCrier, rankStories, STORY_KINDS, type CrierHouse, type CrierWeek, type Edition, type StoryKind, type WeekLine } from '../../src/knights/crier';
 import { HURT_NOTES, TOKENS } from '../../src/knights/crier/content';
 import { QUESTS, type News, type QuestId } from '../../src/knights/quests';
-import { COMPETITION_IDS, COMPETITION_NUMBERS, enter, rideOut, rivalHouses, settle, type Competition, type CompetitionId } from '../../src/knights/tourney';
+import { ANYWHERE_IDS, COMPETITION_NUMBERS, enter, rideOut, rivalHouses, settle, type Competition, type CompetitionId } from '../../src/knights/tourney';
 import { flat, RICH } from './tourneyBots';
 
 const KNIGHTS = [{ id: 'torra', name: 'Torra', title: 'Dame Torra Flint' }, { id: 'pip', name: 'Pip', title: 'Pip Underhill' }, { id: 'cael', name: 'Cael', title: 'Sir Cael Reed' }, { id: 'osric', name: 'Osric', title: 'Brother Osric Bell' }, { id: 'bram', name: 'Bram', title: 'Bram Holt' }];
@@ -121,7 +121,7 @@ describe('the editor', () => {
 describe('week after week', () => {
   const season = (seed: number): Edition[] => {
     const back: Edition[] = [];
-    for (let week = 1; week <= 36; week++) back.push(print({ house: house({ seed }, [], week), competitions: week % 3 ? [ride(COMPETITION_IDS[(week + seed) % COMPETITION_IDS.length]!, seed * 100 + week)] : [], back: [...back] }));
+    for (let week = 1; week <= 36; week++) back.push(print({ house: house({ seed }, [], week), competitions: week % 3 ? [ride(ANYWHERE_IDS[(week + seed) % ANYWHERE_IDS.length]!, seed * 100 + week)] : [], back: [...back] }));
     return back;
   };
   const papers = [1, 2, 3].map(season);

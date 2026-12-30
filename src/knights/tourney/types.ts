@@ -1,15 +1,19 @@
 // src/knights/tourney/types.ts — the shapes the competitions work in. Plain data only, so a save can hold it.
 import type { StyleId } from '../rivals/styles';
+import type { Feeling } from '../bonds/types';
+import type { Build, Cart, Orders as RaceOrders } from '../chariots/types';
 import type { Kit, Piece, Slot } from '../../match/joust';
 import type { HouseId } from '../../art/knights/palette';
 import type { StatId } from '../../art/knights/roster';
 import type { Order, Way, Ways } from '../people';
 import type { CompetitionId } from './content';
+import type { GroundId, QuirkId } from './ground';
 import type { Legs } from './legs';
+import type { TiltId } from './tilt';
 import type { TwistId } from './twists';
 
 /** What a wagon can carry. */
-export const CARGO_IDS = ['joust', 'armour', 'bows', 'smith', 'healer', 'horse', 'feast', 'goods'] as const;
+export const CARGO_IDS = ['joust', 'armour', 'bows', 'smith', 'healer', 'horse', 'feast', 'goods', 'chariot'] as const;
 export type CargoId = (typeof CARGO_IDS)[number];
 
 /** How a competition is run: who meets whom. All but `contest` are bouts of two, a few lines each in shapes.ts. A `contest` is one bout with everybody in it. */
@@ -34,6 +38,10 @@ export interface Entrant {
   legs?: Legs;
   /** What they ride with. Only the joust reads it, and only when both riders have some. See src/knights/armoury/. */
   kit?: Kit;
+  /** Whoever holds the reins has the whole chariot: what it is made of, and how they get on with the knight behind them. */
+  chariot?: { build: Build; bond?: Feeling };
+  /** The one rider here they have come for: better against them, and worse against everybody else. See `facing` in stage.ts. */
+  after?: string;
   /** The one other thing they packed, to swap in between two jousts. */
   spare?: Spare;
 }
@@ -79,13 +87,21 @@ export interface Offer {
   seed: number;
   /** The twist of the day, if it has one. See twists.ts. */
   twist?: TwistId;
+  /** What it is ridden on. Firm, if it doesn't say. See ground.ts. */
+  ground?: GroundId;
   /** Held at your own place: what it is called there, and what it pays. Read it through offer.ts. */
   hosted?: HostedTerms;
   /** One event of a stage of the tour. See stage.ts. */
   stage?: StageTerms;
   /** Met on the way to a stage, and this is which. It is on no calendar until it has been ridden. See src/knights/road/. */
   road?: string;
+  /** The morning cup of a stage, and this is which. It is on no calendar and pays no points. See `cupOffer` in src/knights/game/tour.ts. */
+  cup?: string;
+  /** For a plot of land, between two houses. It is on no calendar either. See src/knights/claims/. */
+  claim?: ClaimTerms;
 }
+/** What is ridden for, and against whom. */
+export interface ClaimTerms { /** The other house, whose best rested jouster comes. */ house: HouseId; /** Whose claim it is. */ by: 'you' | 'them'; /** It is for your own keep, not for a plot. See src/knights/seat/. */ seat?: true; title: string; pitch: string; fee: number; prizes: readonly Prize[] }
 /** Where an event stands in the season's tour. */
 export interface StageTerms {
   /** The stage's own id, which all its events share: "s2-w4". */
@@ -97,8 +113,10 @@ export interface StageTerms {
   of: number;
   /** Nobody is told what this one is until they get there. */
   secret?: true;
+  /** Whatever is odd about the host's place, all day. See ground.ts. */
+  quirk?: QuirkId;
 }
-export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[] }
+export interface HostedTerms { title: string; pitch: string; level: number; prizes: readonly Prize[]; /** What the host has done to help their own. See tilt.ts. */ tilts?: readonly TiltId[] }
 
 export interface Bout {
   /** "Semi-final", "Third challenger". */
@@ -121,6 +139,8 @@ export interface Bout {
   toll?: Readonly<Record<string, Toll>>;
   /** Who swapped their spare in just before it. They keep it on until they swap again. */
   swapped?: string;
+  /** Whoever fell did it in the first pass. */
+  early?: true;
   /** Whose horse went lame as they rode off. They won this one, and with no other horse they can't ride the next. */
   lame?: string;
 }
@@ -138,6 +158,13 @@ export interface Tie {
   did?: Readonly<Record<string, Feat>>;
 }
 
+/** One chariot as a race left it. Who was in it is in the entrants, where the driver comes before the knight behind. */
+export interface RanCart extends Omit<Cart, 'who'> { house: HouseId; /** What its crew were told. */ orders: RaceOrders }
+/** Somebody knocked out of a cart, or a cart that came to bits. By their places on the grid. `by` is missing if they managed it on their own. */
+export interface RaceHit { what: 'thrown' | 'wrecked'; on: number; by?: number }
+/** One race of a day of chariots: a heat, or the final. */
+export interface RaceDone { label: string; /** By their places on the grid. */ carts: readonly RanCart[]; /** Grid places, best first. */ places: readonly number[]; /** The worst of what happened, in order. Missing if nothing was that bad. */ hits?: readonly RaceHit[] }
+
 /** A competition being ridden. Saving this, before each pass plays, is all it takes to pick it up again. */
 export interface Competition {
   offer: Offer;
@@ -149,8 +176,16 @@ export interface Competition {
   bouts: readonly Bout[];
   /** The fights so far, in a knockout between houses. */
   ties?: readonly Tie[];
+  /** The races so far, on a day of chariots: two heats and a final. */
+  races?: readonly RaceDone[];
   /** What came on the wagon, away from home. Missing when everything is to hand. See stage.ts. */
   camp?: readonly CargoId[];
+  /** A rival somebody of yours watched practising last night, so they give more away. See src/knights/camp/. */
+  watched?: string;
+  /** The same, for whoever one of yours saw practise in the week before it. */
+  scouted?: string;
+  /** Riders whose girth was loosened last night. They start their first joust of the day with one crack in the shield. */
+  loosened?: readonly string[];
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */
@@ -176,4 +211,6 @@ export interface CompetitionResult {
   ways: Readonly<Record<string, Ways>>;
   /** Your knights only, best first. */
   finishes: readonly { knightId: string; place: number; for: string }[];
+  /** Two of yours who shared a chariot, if they won in it or were in it when it came to bits. */
+  shared?: { ids: readonly string[]; how: 'won' | 'crashed' };
 }

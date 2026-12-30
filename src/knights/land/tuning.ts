@@ -1,5 +1,5 @@
 // src/knights/land/tuning.ts — the numbers for land. All drafts.
-import type { PlotId } from './types';
+import type { LandWhy, PlotId } from './types';
 
 export const LAND = {
   /** Yours from the first day. */
@@ -10,4 +10,6 @@ export const LAND = {
   rivals: 5,
   /** Crowns paid for land won when there is none left here to have. The upgrade for old saves pays the same, so change it only for new land. */
   full: 72,
-} as const satisfies { start: readonly PlotId[]; order: readonly PlotId[]; rivals: number; full: number };
+  /** Seasons land brings nothing after it was taken from somebody else, and the ways of winning it that count as that. */
+  raw: 2, taken: ['claim', 'fall'],
+} as const satisfies { start: readonly PlotId[]; order: readonly PlotId[]; rivals: number; full: number; raw: number; taken: readonly LandWhy[] };

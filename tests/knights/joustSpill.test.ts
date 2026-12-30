@@ -4,6 +4,7 @@ import { drawKnight, kit, torsoAt } from '../../src/art/knights/body';
 import { Brush, type Vec } from '../../src/art/knights/brush';
 import { bareheaded } from '../../src/art/knights/helmet';
 import { seatAt } from '../../src/art/knights/horse';
+import { withPlume } from '../../src/art/knights/plume';
 import { poseAt } from '../../src/art/knights/pose';
 import { KNIGHTS, type Figure } from '../../src/art/knights/roster';
 import { unseat } from '../../src/art/knights/unseat';
@@ -83,5 +84,16 @@ describe('the side-on unhorsing', () => {
     } finally {
       get.mockRestore();
     }
+  });
+
+  it('keeps the gold plume on until the hat goes, and all the way down on a hat that stays', () => {
+    const gold = (rider: Figure, t: number) => {
+      const k = kit(rider, dressed('dragon', rider.look.pattern), true);
+      return unseat(k, t, lift(rider)).pixels.data;
+    };
+    const masked: Figure = { ...KNIGHTS.hesper, look: { ...KNIGHTS.hesper.look, keepsHat: true } };
+    for (const rider of [KNIGHTS.bram, masked]) expect(gold(withPlume(rider), LIFT)).not.toEqual(gold(rider, LIFT));
+    expect(gold(withPlume(KNIGHTS.bram), LAND)).toEqual(gold(KNIGHTS.bram, LAND));
+    expect(gold(withPlume(masked), LAND)).not.toEqual(gold(masked, LAND));
   });
 });

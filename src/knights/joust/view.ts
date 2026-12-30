@@ -2,6 +2,7 @@
 // clock; a view only turns a moment of that film into pixels, so any view can take over mid-pass.
 import { isHouseId, type Fidget, type Figure, type HouseId, type Nerves, type State } from '../../art/knights';
 import type { CompetitionId } from '../tourney/content';
+import type { Underfoot } from '../tourney/ground';
 import type { JoustMatch, Side } from '../../match/joust';
 import { css } from './backdrop';
 import { GOLD } from '../../art/knights/palette';
@@ -17,16 +18,16 @@ export const VIEWS = ['side', 'iso'] as const;
 export const DEFAULT_VIEW = 'iso';
 export type ViewId = (typeof VIEWS)[number];
 
-/** Who is on each side as the painter needs them: a look and a horse, and the colours they ride in. And whose field it is. */
-export interface Cast { figures: Readonly<Record<Side, Figure>>; houses: Readonly<Record<Side, HouseId>>; field: CompetitionId }
+/** Who is on each side as the painter needs them: a look and a horse, and the colours they ride in. Whose field it is, and what it is like underfoot if it isn't firm. */
+export interface Cast { figures: Readonly<Record<Side, Figure>>; houses: Readonly<Record<Side, HouseId>>; field: CompetitionId; under?: Underfoot }
 /** Anyone can ride: the match brings the colours and `figures` brings the looks. */
-export function castOf({ riders }: JoustMatch, figures: Cast['figures'], field: CompetitionId = 'quarterday'): Cast {
+export function castOf({ riders }: JoustMatch, figures: Cast['figures'], field: CompetitionId = 'quarterday', under?: Underfoot): Cast {
   const house = (side: Side): HouseId => {
     const { name, house: id } = riders[side];
     if (!isHouseId(id)) throw new Error(`${name} rides in no known colours: ${id}`);
     return id;
   };
-  return { figures, field, houses: { left: house('left'), right: house('right') } };
+  return { figures, field, ...(under ? { under } : {}), houses: { left: house('left'), right: house('right') } };
 }
 /** How the lance and the rider are after the hit, or what they give away before it. */
 export interface Worn extends ContactPose { step?: number; snapped?: boolean; jolted?: boolean; fidget?: Fidget; nerves?: Nerves }

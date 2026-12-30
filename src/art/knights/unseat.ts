@@ -4,6 +4,7 @@ import { drawHead } from './heads';
 import { bareheaded } from './helmet';
 import { GOLD, IRON, STEEL } from './palette';
 import { drawFace } from './people/head';
+import { drawPlume } from './plume';
 import type { Pose } from './pose';
 import { ease, lerp as mix } from './looseKit';
 
@@ -111,6 +112,7 @@ export function unseat(k: Kit, t: number, { pose, seat }: { pose: Pose; seat: Se
         : { ...look.face, expression: 'sleepy' as const };
       drawFace(b, face, look.metal, k.c, mood);
     } else drawHead(b, look.head, k.c, mood);
+    if (look.plume) drawPlume(b, sway);
   });
   const pauldron = arm(b, k, shoulder, hand, false);
   carried(b, k.knight, [pauldron[0] - k.f.pauldron, pauldron[1]], body.chest(-k.f.wide * .8, 4));

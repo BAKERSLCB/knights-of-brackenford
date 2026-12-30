@@ -8,6 +8,7 @@ import { branch, chance, weighted } from '../people/roll';
 import { diceFor } from '../quests/dice';
 import type { StyleId } from '../rivals/styles';
 import { joins, liftBy, sentFor, type Rival, type RivalHouse } from '../tourney/field';
+import type { GroundId } from '../tourney/ground';
 import { timeOfYear, type Date } from '../house/time';
 import type { Rng } from '../../utils/rng';
 import { billOf, carries, planFor, rail, signsUntil, squadOf, standings } from './houses';
@@ -24,6 +25,14 @@ export interface HousesWeek {
   retiring: ReadonlySet<string>;
   /** Somebody who has to stay where they are: whoever is under the Masked Stranger's mask. */
   stays: string | null;
+  /** What next week's stage is on, if there is one and the host has said. */
+  ground?: GroundId;
+  /** Whether there are chariot races to buy a cart for. */
+  races?: boolean;
+  /** Whoever wears the gold plume, if anybody does. */
+  plume?: string | null;
+  /** Whoever has made a name at the morning cups this season. */
+  cups?: ReadonlySet<string>;
   /** Names nobody new may have. */
   known: readonly string[];
 }
@@ -33,10 +42,10 @@ const steps = (crowns: number): number => Math.max(5, Math.round(crowns / 5) * 5
 export const inFair = (d: Date): boolean => { const now = timeOfYear(d); return T.fairs.some(([from, to]) => now >= from && now <= to); };
 const lastOfFair = (d: Date): boolean => inFair(d) && !inFair({ ...d, week: d.week + 1 });
 
-/** What somebody with a contract is worth, before anybody haggles: how good they are, how good they could be, their age, and the seasons left. */
-export function worthOf(r: Pick<Rival, 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>, seasonsLeft: number): number {
+/** What somebody with a contract is worth, before anybody haggles: how good they are, how good they could be, their age, the seasons left, whether they wear the gold plume, and whether they have won two morning cups this season. */
+export function worthOf(r: Pick<Rival, 'stats' | 'ceilings' | 'order' | 'overall' | 'age' | 'traits'>, seasonsLeft: number, plumed = false, cups = false): number {
   const potential = overallAs(reachOf(r), r.order);
-  return hiringFee({ overall: r.overall, potential, age: r.age, traits: r.traits }) * T.price * T.left[Math.max(1, Math.min(T.left.length, seasonsLeft)) - 1]!;
+  return hiringFee({ overall: r.overall, potential, age: r.age, traits: r.traits }) * T.price * T.left[Math.max(1, Math.min(T.left.length, seasonsLeft)) - 1]! * (plumed ? T.plume : 1) * (cups ? T.cups : 1);
 }
 
 /** How much a house would like to have somebody: about their rating, bent by its plan and by whoever runs it. */
@@ -50,7 +59,7 @@ export function fancies(r: Pick<Rival, 'id' | 'stats' | 'ceilings' | 'order' | '
 /** The seven houses in the middle of a week, changed as it goes. Nothing outside this file ever sees one. */
 class Valley {
   houses: RivalHouse[]; books: Record<string, Books>; until: Record<string, number>; moves: Move[] = []; gone: Rival[] = [];
-  constructor(s: HousesState, readonly turn: number, readonly season: number) { this.houses = [...s.houses]; this.books = { ...s.books } as Record<string, Books>; this.until = { ...s.until }; }
+  constructor(s: HousesState, readonly turn: number, readonly season: number, private readonly plume: string | null = null, private readonly cups: ReadonlySet<string> = new Set()) { this.houses = [...s.houses]; this.books = { ...s.books } as Record<string, Books>; this.until = { ...s.until }; }
   at = (house: HouseId): RivalHouse => this.houses.find((h) => h.house === house)!;
   riders = (): Rival[] => this.houses.flatMap((h) => h.riders);
   pay(house: HouseId, crowns: number): void { const b = this.books[house]!; this.books[house] = { ...b, purse: Math.max(0, b.purse + crowns) }; }
@@ -59,6 +68,7 @@ class Valley {
   add(house: HouseId, r: Rival, until: number): void { const h = this.at(house); this.put(house, [...h.riders, { ...r, house, style: h.style }]); this.until[r.id] = until; }
   tell(what: Move['what'], house: HouseId, more: Omit<Move, 'turn' | 'what' | 'house'> = {}): void { this.moves.push({ turn: this.turn, what, house, ...more }); }
   left = (id: string): number => this.until[id]! - this.season + 1;
+  worth = (r: Rival): number => worthOf(r, this.left(r.id), r.id === this.plume, this.cups.has(r.id));
   wanted(house: HouseId): number { const { least, most } = T.riders; return Math.max(least, Math.min(most, MANNERS[this.at(house).style].wants + PLANS[this.books[house]!.plan].wants)); }
   likes(house: HouseId, r: Rival): number { return fancies(r, this.at(house).style, this.books[house]!.plan); }
   /** Whoever this house would miss least, of those who can go. */
@@ -98,7 +108,7 @@ function findWork(v: Valley, r: Rival): void {
 
 /** Sell somebody: to whoever would gain most from them and will pay what is asked. `mustGo` is a house that takes what it can get. */
 function sellFrom(v: Valley, seller: HouseId, r: Rival, dice: Rng, late: boolean, stays: ReadonlySet<string>, mustGo: boolean): boolean {
-  const s = v.at(seller), manner: Manner = MANNERS[s.style], worth = worthOf(r, v.left(r.id)), ask = worth * (mustGo ? 0.6 : manner.asks * PLANS[v.books[seller]!.plan].asks) * wander(dice);
+  const s = v.at(seller), manner: Manner = MANNERS[s.style], worth = v.worth(r), ask = worth * (mustGo ? 0.6 : manner.asks * PLANS[v.books[seller]!.plan].asks) * wander(dice);
   const offers = v.houses.filter((h) => h.house !== seller).flatMap((h) => {
     const m: Manner = MANNERS[h.style], crowns = steps(Math.max(ask, Math.min(worth, ask * 1.1))), most = worth * m.pays * PLANS[v.books[h.house]!.plan].pays * (late ? m.late ?? 1 : 1), likes = gain(v, h.house, r, stays);
     if ((m.late && !late) || likes === null || most < ask || !v.affords(h.house, crowns, asks(r))) return [];
@@ -126,7 +136,7 @@ function buy(v: Valley, house: HouseId, dice: Rng, late: boolean, stays: Readonl
     const from = v.at(r.house), seller: Manner = MANNERS[from.style], likes = gain(v, house, r, stays);
     if (likes === null || from.riders.length <= T.riders.least || (seller.keepsBest && from.riders.every((o) => o.overall <= r.overall))) return [];
     // Nobody breaks up a good squad for the price of an ordinary one.
-    const worth = worthOf(r, v.left(r.id)), short = from.riders.length <= v.wanted(r.house) ? 1.1 : 0.9;
+    const worth = v.worth(r), short = from.riders.length <= v.wanted(r.house) ? 1.1 : 0.9;
     const ask = worth * seller.asks * PLANS[v.books[r.house]!.plan].asks * short, crowns = steps(ask * wander(dice));
     return crowns <= worth * budget && v.affords(house, crowns, asks(r)) ? [{ r, crowns, likes }] : [];
   }).sort((a, b) => b.likes - a.likes);
@@ -169,7 +179,7 @@ function keeps(v: Valley, house: HouseId, r: Rival): boolean {
 function act(v: Valley, house: HouseId, at: HousesWeek, pool: Recruit[], taken: string[], stays: ReadonlySet<string>): void {
   const dice = diceFor(at.seed, at.turn, `house:${house}`), { purse, plan } = v.books[house]!, h = v.at(house), manner: Manner = MANNERS[h.style], fair = inFair(at), late = lastOfFair(at);
   if (h.riders.length < T.riders.least) { volunteer(v, house, at); return; }
-  const free = h.riders.filter((r) => !stays.has(r.id)), dearest = [...free].sort((a, b) => worthOf(b, v.left(b.id)) - worthOf(a, v.left(a.id)));
+  const free = h.riders.filter((r) => !stays.has(r.id)), dearest = [...free].sort((a, b) => v.worth(b) - v.worth(a));
   // Money troubles come first, and there is only one way out of them.
   if (fair && purse + (T.purse.income - billOf(h)) * T.worries < 0) {
     for (const r of dearest) if (sellFrom(v, house, r, dice, late, stays, true)) { v.tell('broke', house, { who: whoIs(r) }); return; }
@@ -203,7 +213,7 @@ function contractsEnd(v: Valley, at: HousesWeek, stays: ReadonlySet<string>): vo
 
 /** A whole week for all seven, the poorest served no sooner than the richest: the order is the dice's. */
 export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
-  const v = new Valley(s, at.turn, at.season), taken: string[] = [], pool = [...at.leaving], before = standings(s.houses), stays = new Set([...at.retiring, ...(at.stays ? [at.stays] : [])]);
+  const v = new Valley(s, at.turn, at.season, at.plume, at.cups), taken: string[] = [], pool = [...at.leaving], before = standings(s.houses), stays = new Set([...at.retiring, ...(at.stays ? [at.stays] : [])]);
   // Nobody's purse goes below nothing: a house that can't pay everybody pays what it has.
   for (const h of s.houses) v.pay(h.house, (v.books[h.house]!.purse < T.purse.full ? T.purse.income : 0) - billOf(h));
   if (at.turn >= T.starts) {
@@ -213,7 +223,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, races: at.races ?? false, ground: at.ground });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;
@@ -248,6 +258,28 @@ export function whoWants(s: HousesState, r: Rival): HouseId | null {
     return [{ house: h.house, score: likes - worst + (h.riders.length < T.riders.usual ? 20 : -5 * (h.riders.length - T.riders.usual)) + (carries(b.purse, billOf(h) + wage) ? 25 : 0) }];
   });
   return rows.sort((a, b) => b.score - a.score)[0]?.house ?? null;
+}
+
+/** One of theirs rides for you now, and this is what you paid the house for them, if you did. Hand back what `farewell` in game/houses.ts wants. */
+export function takeOut(s: HousesState, id: string, turn: number, season: number, crowns = 0): { state: HousesState; rider: Rival } | null {
+  const v = new Valley(s, turn, season), rider = v.riders().find((r) => r.id === id);
+  if (!rider) return null;
+  v.drop(rider); delete v.until[id];
+  if (crowns) v.pay(rider.house, crowns);
+  v.tell('toYours', rider.house, { who: whoIs(rider), ...(crowns ? { crowns } : {}) });
+  return { state: v.after(s), rider };
+}
+
+/** A house changes hands: everybody but `stays` looks for work, and whoever `asks` you is left to you. The new lord starts with this much, and starts again. `gone` is everybody no house has now. */
+export function scatter(s: HousesState, house: HouseId, { stays, asks, purse }: { stays: string; asks: string | null; purse: number }, turn: number, season: number): { state: HousesState; gone: readonly Rival[] } {
+  const v = new Valley(s, turn, season);
+  for (const r of [...v.at(house).riders].sort((a, b) => b.overall - a.overall)) {
+    if (r.id === asks) { v.drop(r); delete v.until[r.id]; v.gone.push(r); } else if (r.id !== stays) findWork(v, r);
+  }
+  // Whoever stays signs for one more season at least.
+  v.until[stays] = Math.max(v.until[stays] ?? 0, season + 1);
+  v.books[house] = { ...v.books[house]!, purse, plan: 'again', won: 0, lastWon: 0 };
+  return { state: v.after(s), gone: v.gone };
 }
 
 /** They ride for this house now, for no fee. If it has no bed left, whoever it would miss least goes. */

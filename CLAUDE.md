@@ -27,10 +27,14 @@ several usually work at once.
 |---|---|
 | `src/knights/game/` | The house game's rules put together: one game, one week, one save |
 | `src/knights/house/` | The house, its knights, money, healing, the week and the season (plan step A1) |
+| `src/knights/stages/`, `src/knights/road/`, `src/knights/camp/` | A stage of the tour: the wagon, the way there, and the evening before. Going straight on to the next one is `src/knights/game/onward.ts` |
+| `src/knights/deals/` | Knights changing hands between houses: who would buy, who is for sale, who could be tempted. The rules are `src/knights/game/deals.ts` |
 | `src/knights/tourney/` | Competitions, the season calendar, rival houses, prizes (A2) |
 | `src/knights/contest/` | The odd contests that aren't jousts, such as the pie-off |
 | `src/knights/archery/`, `src/knights/melee/` | The rules of archery, and of the four-a-side melee |
+| `src/knights/pairs/` | Pairs: two against two on foot, chosen first and then watched, and the screen that plays it. Not on the tour yet |
 | `src/knights/siege/` | The Wooden Castle: its rules and its screen |
+| `src/knights/chariots/` | The chariot race: its rules, what each house turns up with, and its screen |
 | `src/knights/houses/` | The seven rival houses and their riders, as the save keeps them |
 | `src/knights/rivals/` | Rival riders who remember you, and feuds with them |
 | `src/knights/neighbours/` | The lords and ladies of the rival houses, and their letters |
@@ -42,6 +46,7 @@ several usually work at once.
 | `src/knights/armoury/` | The horses and gear the house owns, who wears what, what events break, and how horses tire, age and die. What gear does in a joust is `src/match/joust/kit.ts` |
 | `src/knights/contracts/` | How long each knight is yours for, and what they ask to stay |
 | `src/knights/captain/` | Your captain, and which of your knights look up to which |
+| `src/knights/pages/` | Children who learn to be knights, who teaches them, and the coach. Their weeks are `src/knights/game/pages.ts`; who still lives in each cottage is `soulsOf` in `src/knights/game/souls.ts` |
 | `src/knights/promises/` | The six things you can promise a knight. Giving, keeping and breaking them is `src/knights/game/promises.ts` |
 | `src/knights/feast/` | The feast: who sits beside whom, and what comes of it |
 | `src/knights/save/` | The house save (A3) |
@@ -50,6 +55,7 @@ several usually work at once.
 | `src/knights/land/` | The plots round the village and who holds them. Moving one is `movePlot` in `src/knights/house/holdings.ts` |
 | `src/knights/estate/` | Dues, the harvest, the winter store and work in town: numbers, words and sums. The weekly rules are `src/knights/game/estate.ts` |
 | `src/knights/families/` | The families on your land: who each is, in `content.ts`, and their words and numbers. Who comes and who gets a plot is `src/knights/game/families.ts` |
+| `src/knights/grounds/` | Your showground: what there is to build for your own stage, what each part allows and which plots it takes. Buying and moving it is `src/knights/game/grounds.ts` |
 | `src/knights/village/` | Village rules: land, buildings, what knights do there |
 | `src/knights/quests/` | Quests |
 | `src/knights/people/` | Knights for hire: names, looks, traits, the hiring board |

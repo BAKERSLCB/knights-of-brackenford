@@ -94,6 +94,15 @@ export function afterCompetition<K extends Bonded>(knights: readonly K[], record
   return bothLost ? starts(now, bothLost, 'friends', 'bothLost', turn, dice) : nothing(now);
 }
 
+/** Two who shared a chariot. Winning in one ends any quarrel. Being in one when it comes apart may start one, but never between friends. */
+export function afterRace<K extends Bonded>(knights: readonly K[], ids: readonly string[], how: 'won' | 'crashed', turn: number, dice: Rng): Changed<K> {
+  const pair = pairsOf(knights.filter((k) => ids.includes(k.id))), feel = pair[0] && feelingBetween(...pair[0]);
+  if (how === 'won' && pair[0] && feel === 'notSpeaking') return starts(knights, pair[0], 'friends', 'madeUp', turn, dice);
+  const does = happens(pair.filter((p) => free(p) || feel === 'rivals'), BONDS.chance[how === 'won' ? 'raceWon' : 'crashed'], dice);
+  if (does) return how === 'won' ? starts(knights, does, 'friends', 'raceWon', turn, dice) : starts(knights, does, 'notSpeaking', 'crashed', turn, dice);
+  return nothing(how === 'crashed' ? renew(knights, pair, 'notSpeaking', turn) : knights);
+}
+
 /** A week under one roof: old quarrels wear off, and now and then there is a pie. `home` is whoever was in to eat it. */
 export function afterWeek<K extends Bonded>(before: readonly K[], home: readonly string[], turn: number, dice: Rng): Changed<K> {
   const known = new Set(before.map((k) => k.id)), lines: { knightId: string; text: string }[] = [];
@@ -119,6 +128,8 @@ export function atTheTable<K extends Bonded>(knights: readonly K[], { mended, fr
     return { ...next, lines: [...c.lines, ...next.lines] };
   }, nothing(knights));
 }
+/** Two who aren't speaking have been over it all again, and start their weeks from the beginning. */
+export const stillNot = <K extends Bonded>(knights: readonly K[], ids: readonly [string, string], turn: number): readonly K[] => renew(knights, pairsOf(knights.filter((k) => ids.includes(k.id))), 'notSpeaking', turn);
 /** An oath has been broken, and it was about somebody. Nothing new starts if either already has a tie. */
 export function overAnOath<K extends Bonded>(knights: readonly K[], sworn: string, other: string, turn: number, dice: Rng): Changed<K> {
   const a = knights.find((k) => k.id === sworn), b = knights.find((k) => k.id === other);

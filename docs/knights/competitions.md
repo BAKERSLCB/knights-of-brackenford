@@ -16,7 +16,7 @@ and mix are drafts. Nothing here is connected to the main game. The four odd one
 ## How a season works
 
 **Since 29 December 2026 a season is a tour of the eight houses: see [season.md](season.md).** It holds the joust, the melee, the castle,
-archery and the four odd ones. The bridge, the ogre and the Masked Stranger are met [on the road](road.md) there. Everything else on this page is off the calendar until the side shows are built, but the rules
+archery, [the chariot race](chariots.md) and the four odd ones. The bridge, the ogre and the Masked Stranger are met [on the road](road.md) there. Everything else on this page is off the calendar until the side shows are built, but the rules
 still work, and a house saved in the middle of an old season finishes it as it was:
 
 Twelve weeks, all announced on the first day. Weeks 4 and 8 have a Quarter-Day Tourney and week 12 has the Grand Tourney. An ordinary
@@ -149,6 +149,7 @@ of the eight in each row is in bold, and so is anyone level with them.
   the twist already.
 - The house game shows it on the calendar and the entry page (`src/knights/ui/twist.ts`).
 - Twists only go on jousts. The other sports have no hook for them yet.
+- [The ground a stage is ridden on](season.md#the-ground) uses the same hook, but does something different to each kind of horse.
 - Horses drawn from a hat is left out until horses have stats.
 
 ## The melee
@@ -275,6 +276,8 @@ the day and the tent between rounds later. The joust never asks where an effect 
 | `bar` | Which calls they can make |
 | `edge` | What out-calling the rival, or being out-called, is worth |
 | `tire` | How fast spurring tires the horse |
+| `dodge` | How much harder they are to hit, in the same units as a fast horse |
+| `level` | A pass that would be level is theirs by this many points |
 | `gap` | How much of a better rival's lead counts |
 | `tell` | How often their tell is true |
 | `guess` | Their tell points anywhere, and means nothing |
@@ -332,7 +335,7 @@ is time for **one job**. Everything is as good as new again at the next competit
 | Mend the shield | Every crack goes | It is cracked |
 | Rest the horse | It is fresh again, and in the next joust one scrape on a spur breaks the lance | It has been spurred a lot, and you mean to spur again |
 | Calm the knight | In the next joust, the first time being out-called would change the hit, less than half of it counts | You don't trust yourself to read the rival |
-| Send Pip to spy | The rival's tell in the first pass is certain to be true | You read tells and the rival is hard to read |
+| Send Pip to spy | The rival's tell in the first pass is certain to be true, and the joust opens with it in words: "Pip says Adelind will aim high." | You read tells and the rival is hard to read |
 | Swap to the spare | Whatever they packed goes on, and what it replaces goes in the bag ([armoury.md](armoury.md#getting-ready)) | They packed the answer to this rival |
 
 Wins in a hundred in the next joust, both riders at 50 in every stat, 10,000 jousts each. "Reads" is a
@@ -365,6 +368,10 @@ rider who answers the tell.
   const tent = tentIn(game);
   if (tent) root.append(tentScreen({ tent, onJob: (job) => { save(game = doJob(game, job)); return tentIn(game); }, onRide: openTheJoust }));
   ```
+- **What it shows.** Both riders side by side, marked as yours and the rival, and one row of jobs under "Torra has
+  time for one job". A job there is no call for isn't a button: a line under the row says why.
+- **The spy** is Pip, or the cook when Pip is riding (`spyFor()`). `scoutOf(competition)` names whoever was sent, for
+  `openJoust()` to pass on. In fog what you see means nothing, so there is no spying.
 - **The spare** is only offered to somebody who packed one. A swap is written on the `Bout` as `swapped`, and `kitOn()` works out what they have on from that.
 - The odds in the table further down hardly moved: at most two wins in a hundred either way.
 
@@ -388,7 +395,7 @@ win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
   That holds however good they are, so its difficulty changes as your grudges do. With no such feud, the
   opponent is picked as before.
 - **Winning it settles the feud,** pays the extra renown and starts them again at 0. Losing makes it worse.
-  Beating them anywhere else doesn't settle it.
+  Beating them anywhere else doesn't settle it, unless it is [a grudge that has come along](season.md#grudges-that-travel) on the tour. That ends it whoever wins, and is how feuds end now.
 - **Their face says it first.** `fightingTalk` also gives the rival's temper, and `inTemper(rival, temper)` draws it:
 
   | Temper | When | What you see |
@@ -455,7 +462,7 @@ It wins 6 and loses 3, and ends each season with one to three hats on the wrong 
 
 ## The race to the Grand Tourney
 
-**On tour this only finds the season's best jouster.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
+**On tour nobody sees this table: [the gold plume](season.md#the-gold-plume) finds the best jouster instead.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
 
 Rules in `src/knights/tourney/circuit.ts`, tests in `circuit.test.ts` and `gameCircuit.test.ts`. The numbers are drafts.
 
@@ -631,4 +638,4 @@ there to 41%.
 - A knight keeps the first signature move they earn. Should a later one be able to replace it?
 - Are twists on a third of jousts the right amount, and may the Grand Tourney have one? It can now.
 - Is seven places and a local hero the right split, and should the hero be your choice or the best of yours?
-- Should beating a rival in a big final settle a feud too, or only A Matter of Honour?
+- Should beating a rival in a big final settle a feud too, or only A Matter of Honour and a grudge on the tour?

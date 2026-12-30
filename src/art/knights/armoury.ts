@@ -59,11 +59,41 @@ const saddle: Paint = (b, kind, made, c) => {
   if (made) trimmed(b, c, made, [-3, -3], [-12, -4, 9, -4], [-4, 9, 0, 12, 4, 9], ...(made === 2 ? [[-10, back + 1, -10, -4], [-2, 3, 2, 3], [0, 1, 0, 5]] : []));
 };
 
-const wheel: Paint = (b, _kind, made, c) => {
-  b.ball(WOOD, 0, 0, 16); b.stamp(); b.ball(LEATHER, 0, 0, 12.5); b.stamp(null);
-  for (const a of [0, 45, 90, 135]) b.at(0, 0, a, () => { b.limb(WOOD, [-13, 0], [13, 0], 1.3); b.stamp(); });
-  b.ball(IRON, 0, 0, 3.4); b.stamp();
-  if (made) trimmed(b, c, made, [-6, -10], [-14, -6, -6, -14, 6, -14, 14, -6]);
+/** A wheel with six spokes, from the side. */
+const wheel = (b: Brush, x: number, y: number, r: number): void => {
+  b.ball(WOOD, x, y, r); b.stamp(); b.ball(LEATHER, x, y, r - 2.4); b.stamp(null);
+  for (const a of [0, 60, 120]) b.at(x, y, a, () => { b.limb(WOOD, [1 - r, 0], [r - 1, 0], 1); b.stamp(null); });
+  b.ball(IRON, x, y, 2.4); b.stamp();
+};
+/** Side on, with the pole for the horses to the right. The body is what tells them apart: low and open, long and swept, or a box. */
+const cart: Paint = (b, kind, made, c) => {
+  b.limb(WOOD, [4, 6], [22, 3], 1.3); b.stamp();
+  const [body, wheels, r] = ({ light: [[-11, -5, 6, -10, 10, 5, -10, 5], [[-2, 9]], 8], racer: [[-17, 1, -8, -2, 2, -12, 13, -7, 12, 5, -16, 5], [[-3, 9]], 9], war: [[-16, -12, 12, -14, 13, 6, -16, 6], [[-9, 11], [6, 11]], 7] } as Record<string, [number[], [number, number][], number]>)[kind]!;
+  b.poly(c.cloth, (x) => (x < -6 ? 3 : x < 6 ? 2 : 1), ...body); b.stamp();
+  if (kind === 'war') { for (const y of [-7, -1]) b.line(IRON[1], -15, y, 12, y); for (const x of [-12, -3, 6]) b.line(IRON[1], x, -12, x, 5); b.stamp(null); }
+  b.limb(WOOD, [body[0]!, body[1]!], [body[2]!, body[3]!], 1.2); b.stamp();
+  if (kind !== 'war') b.line(c.trim[2], body[0]! + 2, 3, 10, 3);
+  if (made) trimmed(b, c, made, kind === 'war' ? [-3, -4] : [2, -3], body.slice(0, 4), [-10, 4, 10, 4], ...(made === 2 && kind === 'war' ? [[-16, -12, -16, 5], [12, -13, 13, 5]] : []));
+  for (const [x, y] of wheels) wheel(b, x, y, r);
+};
+const part: Paint = (b, kind, made, c) => {
+  if (kind === 'ram') {
+    b.limb(WOOD, [-20, 5], [6, -1], 4.2); b.stamp(); for (const x of [-14, -5]) { b.limb(IRON, [x, 0.6 - x * 0.23], [x + 1.6, 7 - x * 0.23], 1.3); b.stamp(); }
+    b.poly(IRON, (_, y) => (y < -4 ? 3 : y < 1 ? 2 : 1), 4, -8, 13, -9, 20, -4, 13, 5, 5, 5); b.stamp();
+    if (made) trimmed(b, c, made, [10, -2], [5, -7, 13, -8]);
+  } else if (kind === 'hubs') {
+    for (const a of [0, 45, 90, 135, 180, 225, 270, 315]) b.at(0, 0, a, () => { b.poly(STEEL, (_, y) => (y < 0 ? 3 : 1), 6, -3, 19, 0, 6, 3); b.stamp(); });
+    b.ball(IRON, 0, 0, 9); b.stamp(); b.ball(STEEL, 0, 0, 3.6); b.stamp();
+    if (made) trimmed(b, c, made, [0, 0], [-6, -6, 0, -8, 6, -6]);
+  } else if (kind === 'sides') {
+    for (const x of [-15, -5, 5, 15]) { b.poly(WOOD, (px) => (px < x - 1 ? 3 : px < x + 3 ? 2 : 1), x - 4.6, x % 10 ? -13 : -15, x + 4.6, -13, x + 4.6, 14, x - 4.6, 14); b.stamp(); }
+    for (const y of [-6, 8]) { b.limb(IRON, [-19, y], [19, y], 1.5); b.stamp(); }
+    if (made) trimmed(b, c, made, [0, 1], [-19, -11, 19, -11]);
+  } else {
+    b.limb(IRON, [-19, 0], [19, 0], 2.4); b.stamp();
+    for (const x of [-16, 16]) { b.ball(WOOD, x, 0, 5, 15); b.stamp(); b.ball(LEATHER, x, 0, 2.6, 11); b.stamp(null); b.ball(IRON, x, 0, 2.2); b.stamp(); }
+    if (made) trimmed(b, c, made, [0, 0], [-8, -2, 8, -2]);
+  }
 };
 
 const PAINT: Readonly<Record<string, Paint>> = {
@@ -79,7 +109,7 @@ const PAINT: Readonly<Record<string, Paint>> = {
     if (kind === 'pole') { b.limb(WOOD, [-16, 0], [36, 0], 1.7); b.stamp(); b.ball(LEATHER, 35, 0, 3.6); b.stamp(); } else { drawWeapon(b, WEAPONS[kind] ?? 'broadsword', c); b.stamp(); }
     if (made) trimmed(b, c, made, [9, -1], [4, -2, 4, 2], ...(made === 2 ? [[-2, -2, -2, 2], [7, -2, 7, 2]] : []));
   }),
-  cart: wheel, part: wheel,
+  cart, part,
 };
 
 /** One thing by itself, with nothing behind it. `kind` is the kind it is sold as; a horse can also be asked for by its coat, and a find by its own id. */

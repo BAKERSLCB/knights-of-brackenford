@@ -1,5 +1,6 @@
 // src/knights/game/matters/knights.ts — what your own knights come to court about. Most of it is something you did,
 // read from the long memory, and all of it goes back in.
+import { usIn } from '../memory';
 import { feelingBetween, settled, tiesAmong } from '../../bonds';
 import { taughtBy } from '../../captain';
 import { atHome, giveXp, knightIn, overallOf, dayOf, weeksIn, turnOf, wageBill, type HouseKnight, type HouseState } from '../../house';
@@ -138,7 +139,7 @@ export const enough: Matter = {
   }),
   scene(game, { who }) {
     const k = the(game, who), friend = game.house.knights.find((o) => feelingBetween(k, o) === 'friends');
-    const kept = why({ ...game.memory, facts: game.memory.facts.filter((f) => f.weight < 0) }, who, { house: game.house.colours }, turnOf(game.house), game.house);
+    const kept = why({ ...game.memory, facts: game.memory.facts.filter((f) => f.weight < 0) }, who, { house: game.house.colours }, turnOf(game.house), usIn(game));
     return {
       says: `I\u2019ve kept a list. ${kept[0] ?? ''} That\u2019s only the top one. I\u2019m not angry. I\u2019m just reading it out.`,
       answers: [

@@ -24,6 +24,14 @@ export const NEWS: Readonly<Record<Cause | 'thawed' | 'cooled', readonly string[
     '{a} and {b} both lost, and agree that the judges were blind. They are friends now.',
     '{a} and {b} compared bruises all the way home, and came back friends.',
   ],
+  raceWon: [
+    '{a} and {b} won a chariot race and have stopped finishing their own sentences. They are friends now.',
+    '{a} and {b} came home friends. They still lean the same way on corners, including indoors.',
+  ],
+  crashed: [
+    '{a} says left. {b} says the other left. The cart agreed with neither. They are Not Speaking.',
+    '{a} and {b} are Not Speaking. Each has kept a wheel, as evidence.',
+  ],
   pie: [
     '{a} ate {b}\'s pie. It had a name on it. They are Not Speaking.',
     '{a} says the pie was already open. {b} says pies do not open. They are Not Speaking.',
@@ -50,7 +58,7 @@ export const NEWS: Readonly<Record<Cause | 'thawed' | 'cooled', readonly string[
 /** On a knight's card: "Not Speaking to Bram, over a pie." */
 export const OVER: Readonly<Record<Cause, string>> = {
   questWon: 'since a quest that went well', questLost: 'over a quest that went badly', beaten: 'over who rides better',
-  bothLost: 'since they both lost', pie: 'over a pie', madeUp: 'since they made up',
+  bothLost: 'since they both lost', raceWon: 'since they won a chariot race', crashed: 'over a crash', pie: 'over a pie', madeUp: 'since they made up',
   feast: 'since the feast', bun: 'over a bun at the feast', pudding: 'since they shared a pudding',
   oath: 'over an oath',
 };

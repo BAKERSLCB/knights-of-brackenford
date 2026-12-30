@@ -7,8 +7,8 @@ import type { AmbitionId, LoyaltyWord } from './types';
 export const LOYALTY = {
   /** The least each word takes. */
   from: { leaving: 0, restless: 20, content: 40, loyal: 60, devoted: 80 } satisfies Readonly<Record<LoyaltyWord, number>>,
-  /** Where everybody starts: your first four, anybody hired since, and everyone in a save from before there was any loyalty. */
-  start: { named: 60, hired: 50, olderSave: 55 },
+  /** Where everybody starts: your first four, anybody hired since, anybody who was a page here, and everyone in a save from before there was any loyalty. */
+  start: { named: 60, hired: 50, raised: 70, olderSave: 55 },
   /** What a week's training is multiplied by for anybody Restless or worse. */
   restlessTraining: 0.75,
   /** Anything about what they want most counts this many times. */
@@ -28,6 +28,7 @@ export const LOYALTY = {
 export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by' | 'to'; about?: string; each?: true; given?: true }>>> = {
   won: { points: 5, who: 'by', about: 'grand' },
   lost: { points: 5, who: 'by', about: 'grand' },
+  plume: { points: 5, who: 'by' },
   leftOut: { points: -6, who: 'to' },
   unpaid: { points: -5, who: 'to' },
   spent: { points: -5, who: 'to' },
@@ -46,6 +47,8 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // What reaches them from the captain, or from whoever they look up to (src/knights/captain/).
   felt: { points: 1, who: 'to', given: true },
   heroLeft: { points: -10, who: 'to' },
+  // Sent out in the dark to do something low. Most mind, and two sorts don't (src/knights/camp/underhand.ts).
+  askedLow: { points: 1, who: 'to', given: true },
   stoodDown: { points: -15, who: 'to' },
   // For everybody the horse knew.
   horseDied: { points: -6, who: 'to' },
@@ -53,7 +56,11 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   // For everybody it knew, and for whoever was promised it.
   horseGiven: { points: -3, who: 'to' },
   horseSold: { points: -8, who: 'to' },
+  // Their own bread, for people they had never met.
+  halfBread: { points: -4, who: 'to' },
   // Next to somebody they can't stand.
+  cups: { points: 4, who: 'by' },
+  noRematch: { points: -2, who: 'to' },
   worseGear: { points: -2, who: 'to' },
   // Cael, about his mother. Whoever an old rival used to unhorse, about their new neighbour.
   wellKept: { points: 5, who: 'to' },
@@ -78,8 +85,7 @@ export const LEANINGS: Readonly<Record<AmbitionId, Leaning>> = {
   name: { ready: true, likes: ['show-off', 'crowd-darling'], not: ['no-fuss'], orders: ['Archer', 'Squire'], ages: { to: 30 }, cares: (f) => f.what === 'leftOut' },
   company: { ready: true, likes: ['team-player', 'sunny', 'mother-hen', 'homebody'], not: ['lone-wolf'], orders: ['Cleric', 'Templar'], cares: (f) => f.what === 'served' },
   captaincy: { ready: true, likes: ['cool-head', 'old-campaigner'], orders: ['Commander', 'Paladin'], ages: { from: 30 }, cares: (f) => f.what === 'served' || f.about === 'promise:captain' },
-  // This one waits for pages (#148).
-  pupil: { ready: false, likes: ['mother-hen', 'takes-notes'], orders: ['Cleric', 'Templar'], ages: { from: 35 }, cares: (f) => f.what === 'served' || f.about === 'promise:pupil' },
+  pupil: { ready: true, likes: ['mother-hen', 'takes-notes'], orders: ['Cleric', 'Templar'], ages: { from: 35 }, cares: (f) => f.what === 'served' || f.about === 'promise:pupil' },
 };
 /** How many times as likely each thing that suits them makes it. They multiply. */
 export const LEANS = { trait: 3, order: 2, age: 2 } as const;

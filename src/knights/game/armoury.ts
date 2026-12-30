@@ -59,6 +59,8 @@ function nowSeen(game: Game, c: Competition): Readonly<Record<string, Seen>> {
 
 /** The event is over: break what broke, and pay for the lances as far as the purse goes. */
 export function settleGear(game: Game, c: Competition, { finishes }: Pick<CompetitionResult, 'finishes'>): { game: Game; bill: Bill } {
+  // Cork lances, and the host's.
+  if (c.offer.cup) return { game, bill: [] };
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
   return { bill, game: { ...game, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
@@ -72,7 +74,7 @@ export const armoury: System<Game, 'armoury'> = {
   steps: [horseWeek, armouryStep],
   morning: (game) => ({ ...game, armoury: workDone(onlyFor(game.armoury, game.house.knights.map((k) => k.id)), turnOf(game.house)) }),
   screens: [{
-    id: 'armoury', label: 'Armoury', place: 'home', at: ['armoury', 'stables', 'smithy', 'fletcher'], when: armouryOpen, hello: 'armoury',
+    id: 'armoury', label: 'Armoury', at: ['armoury', 'stables', 'smithy', 'fletcher'], when: armouryOpen, hello: 'armoury',
     // Only until you have been to look at them.
     notice: (game) => (armouryOpen(game) && dealerAt(turnOf(game.house)) !== null && game.armoury.dealt?.visit !== dealerAt(turnOf(game.house)) ? 'Horses for sale' : null),
     load: () => import('../ui/screens/armoury'),

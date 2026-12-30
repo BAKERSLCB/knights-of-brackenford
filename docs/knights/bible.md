@@ -274,3 +274,5 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-28 | A season is a tour of stages, each held by a house, with a week at home before every one. Skip whenever you like. Replaces the knockout every fourth week | Leon |
 | 2026-12-29 | Eighteen weeks, with a stage at all eight houses, yours included. Built in steps, and played before the next one starts ([season.md](season.md)) | Leon |
 | 2026-12-29 | On with the second step, the road: distances, things to meet on the way, and who minds the land ([road.md](road.md)) | Leon |
+| 2026-12-29 | Write up the rest of the season for building: hosting properly, chariots and pairs, evenings in camp, and camping by the next host ([specs](tour-steps/README.md), [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272)). How each works is still a draft | Leon |
+| 2026-12-29 | One fixed menu down the left of every page. Nothing in it moves or disappears: what isn't ready is greyed out and says when ([house-game.md](house-game.md#the-menu)) | Leon |

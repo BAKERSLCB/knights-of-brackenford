@@ -1,20 +1,22 @@
 // src/knights/game/memory.ts — what the house game writes in the long memory: main events, wages, exhaustion, promises, wishes
 // granted, and knights who go. Writing a fact is also the only thing that moves a knight's loyalty, so every change has a reason.
 // The record itself, and how to ask it things, is src/knights/memory/. What each fact does to loyalty is src/knights/loyalty/.
-import { isHouseId } from '../../art/knights';
+import { houseThen } from './falls';
+import { isHouseId, type HouseId } from '../../art/knights';
 import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
-import { atHome, bonded, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
+import { atHome, bonded, change, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
-import { MAIN_EVENTS, newMemory, record, tell, WEIGHTS, type Fact, type Party } from '../memory';
+import { involving, MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
 import { FAMILIES, FAMILY_IDS } from '../families';
 import { EARNED_NAMES } from '../people';
-import type { Competition, CompetitionResult, Offer } from '../tourney';
+import { blowsIn, isPassing, type Competition, type CompetitionResult, type Offer } from '../tourney';
 import { canEnter, finishedIn, onThisWeek, ratedFor, whyNot } from './competitions';
 import { joinRivals, rivalsOf } from './houses';
 import { heavy } from './legs';
 import { brokenNews, brokenWord } from './promises';
+import { raisedWell } from './pages';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -49,10 +51,13 @@ export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], we
   return { ...game, house: note({ ...house, knights }, ...lines), memory: record(game.memory, turn, [...first, ...then], [...FAMILY_NAMES, ...rivalsOf(game).flatMap((h) => h.riders), ...were.house.knights]) };
 }
 
+/** Whose house it is, and what every house was called when, for telling anything in the long memory. */
+export const usIn = (game: Pick<Game, 'house' | 'falls' | 'neighbours'>): Us => ({ ...game.house, called: (house, turn) => houseThen(game, house, turn) });
+
 export interface Reason { text: string; points: number; /** It was about what they wanted most, so it counted twice. */ double: boolean }
 /** Why this knight is as loyal as they are, whatever moved it most first. */
 export const whyLoyal = (game: Game, k: HouseKnight): Reason[] => because(game.memory, k.id, k.loyalty, game.house.colours)
-  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, game.house, k.id), points, double }));
+  .map(({ fact, points, double }) => ({ text: tell(game.memory, fact, usIn(game), k.id), points, double }));
 
 /** What this matters as a main event, or undefined if it isn't one. One held at your own place never is. */
 const mainEvent = (o: Offer): (typeof MAIN_EVENTS)[Offer['competition']] => (o.hosted ? undefined : MAIN_EVENTS[o.competition]);
@@ -71,6 +76,17 @@ export function rememberResult(before: Game, { offer, entrants, mine }: Pick<Com
     const what = place === 1 ? 'won' : 'lost';
     return { what, by: ours(game, knightId), to: ours(game), about: offer.competition, weight: main[what] };
   })) : game;
+}
+
+/** Everybody who went over the side of a chariot because of somebody else, if either of them was yours. Both crews remember it. `finish` calls this too. */
+export function rememberCrashes(game: Game, c: Competition): Game {
+  return putOnRecord(game, blowsIn(c).flatMap(({ what, on, by }): Omit<Fact, 'turn'>[] => (by && by.house !== on.house && [on.people[0]!, by.who].some((e) => c.mine.includes(e.id)) && ![on.people[0]!, by.who].some(isPassing)
+    ? [{ what, by: { house: by.house, people: [by.who.id] }, to: { house: on.house, people: on.people.map((e) => e.id) }, about: c.offer.competition, weight: WEIGHTS[what] }] : [])));
+}
+/** The last time this knight went over the side because of somebody, in words, or null. */
+export function crashOf(game: Game, id: string): string | null {
+  const f = involving(game.memory, { person: id }).filter((x) => (x.what === 'thrown' || x.what === 'wrecked') && x.to.people.includes(id)).pop();
+  return f ? tell(game.memory, f, usIn(game), id) : null;
 }
 
 /** The house before these knights set off, because who has a place in the Grand Tourney depends on who was there to take it. */
@@ -121,6 +137,7 @@ const served: WeekStep<Game> = {
 const STANDING: Readonly<Partial<Record<AmbitionId, (game: Game, k: HouseKnight) => boolean>>> = {
   money: ({ house }, k) => house.knights.length > 1 && house.knights.every((o) => o === k || o.wage < k.wage),
   captaincy: ({ house }, k) => captainOf(house.knights) === k,
+  pupil: raisedWell,
   name: (_, k) => EARNED_NAMES.some((n) => n.name === k.byname && k.namesAnswered?.includes(n.id)),
 };
 /** Things that happen, looked for as the week they happened in ends. */
@@ -157,6 +174,15 @@ function wentAway(gone: Game, were: Game, id: string, fact: Omit<Fact, 'turn'>):
 export function sendAway(game: Game, id: string): { ok: true; game: Game } | { ok: false; message: string } {
   const gone = letGo(game.house, id);
   return gone.ok ? { ok: true, game: wentAway({ ...game, house: gone.house }, game, id, { what: 'letGo', by: ours(game), to: ours(game, id), weight: WEIGHTS.letGo }) } : gone;
+}
+
+/** Sell a knight to this house, there and then, wherever they are. The deal tent uses this, and so should anybody else who takes a bid. */
+export function sellKnight(game: Game, id: string, to: HouseId, crowns: number, text: string): { ok: true; game: Game } | { ok: false; message: string } {
+  // At a stage they are busy being there, and a sale is the one thing that gets them out of it.
+  const { [id]: _, ...busy } = game.house.busy, k = knightIn(game.house, id), gone = letGo({ ...game.house, busy }, id);
+  if (!gone.ok || !k) return gone.ok ? { ok: false, message: 'They don’t live here any more.' } : gone;
+  const joined = joinRivals({ ...game, house: change(gone.house, { crowns }, text) }, k, to, crowns);
+  return joined ? { ok: true, game: wentAway(joined.game, game, id, { what: 'sold', by: ours(game), to: ours(game, id), other: { house: to, people: [] }, weight: WEIGHTS.sold }) } : { ok: false, message: 'They have nowhere to put them.' };
 }
 
 /** Let a knight go after somebody they looked up to, because they asked to. They stay if they can't leave today. */

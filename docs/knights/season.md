@@ -2,14 +2,14 @@
 
 **Decided** by Leon, 28 and 29 December 2026: a season is made of stages, each held by one house, with a week at home before every
 one. You take a wagon, you may skip any stage you like, and you hold one yourself. The names, numbers and jokes are **drafts**.
-Steps 1 and 2 of six are built: the tour, and [the road](road.md). What is left for later is [at the end](#not-here-yet).
+Steps 1 and 2 of six are built: the tour, and [the road](road.md). [The evening before a stage](camp.md) and [going straight on](onward.md) are in too. The rest is [written up for building](tour-steps/README.md), and what isn't here yet is [at the end](#not-here-yet).
 
 - Who comes, what is held and what it is worth: `src/knights/tourney/stage.ts`. Numbers: `TOUR` and `STAGE_NUMBERS` in `tuning.ts` there.
 - What your house remembers: `src/knights/stages/`. Numbers in `tuning.ts`, words in `content.ts`.
 - In the house game: `src/knights/game/stages.ts` (going, sitting out, settling up) and `tour.ts` (questions only).
 - Screens: `src/knights/ui/screens/stage.ts`, with `wagon.ts`, `tourTable.ts` and `ties.ts` in `src/knights/ui/`.
 - How long a season is: `src/knights/house/time.ts`. **Never divide a turn by a number of weeks. Ask there.**
-- Tests: `tour.test.ts` and `time.test.ts` in `tests/knights/`. `onTour.ts` beside them gets a test to a stage.
+- Tests: `tour.test.ts`, `ground.test.ts` and `time.test.ts` in `tests/knights/`. `onTour.ts` beside them gets a test to a stage.
 
 ## The year
 
@@ -29,8 +29,9 @@ Three events in one day, the joust always last. Every house sends one entry to e
 | Host | Holds, besides the joust |
 |---|---|
 | Lady Marrowfat, Lord Lull | Archery and the melee |
-| Lady Catchpole, Lady Blunt | The castle and the melee |
-| Lady Strake | Archery and the castle |
+| Lady Catchpole | The castle and the melee |
+| Lady Blunt | [The chariots](chariots.md#on-the-tour) and the melee. In a first season, the castle and the melee |
+| Lady Strake | The chariots and archery. In a first season, archery and the castle |
 | Lord Grubb | Whatever you held last time |
 | Lord Oddwick | An odd contest, and another that is a secret until you are there |
 | You | Your choice of two ([hosting](hosting.md)) |
@@ -38,27 +39,121 @@ Three events in one day, the joust always last. Every house sends one entry to e
 
 - **The joust** is a knockout for eight champions, so three jousts win it.
 - **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
+- **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
   (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
 - **Sit any event out** and it goes ahead with some locals in your place, who score for nobody.
 
+## The ground
+
+Every stage is ridden on something, the same for all eight houses. It is kept on each offer (`Offer.ground`, left out when it is firm), so the odds you are shown count
+it already. The rules and words are in `src/knights/tourney/ground.ts`, and the numbers are `GROUND_NUMBERS` and `PLACE_NUMBERS` in `tuning.ts` there. All of them are **drafts**.
+
+| Ground | What it does to a joust | The right horse wins | The wrong one |
+|---|---|---:|---:|
+| Firm | Nothing | | |
+| Fast | Fast horses are harder to hit. Spurring tires heavy ones twice as much | 52.2 in 100 | 49.9 |
+| Soft | Fast horses are no harder to hit than any other. Heavy ones hit as hard as ever | 51.6 | 48.7 |
+| Deep mud | The same as soft, and spurring tires fast horses twice as much | 51.7 | 48.8 |
+
+Those are Plain sets picked at random, equal knights, 8,000 jousts each: `GROUND_RIDES=8000 npx vite-node tests/knights/groundBots.ts`. The most the ground moves any pairing
+is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never wears it out, whatever it stands in.
+
+| Host | Their place |
+|---|---|
+| Lady Marrowfat, the Grand Tourney | Firm |
+| Lord Grubb | Whatever yours was last time |
+| Lady Catchpole | Deep mud |
+| Lord Lull | Firm. The final joust is ridden into **a low sun,** so nobody can read a tell, and there is nothing to spy on |
+| Lady Strake | Fast. **Stabling is 4 crowns** for each horse you bring, one for each knight and one for the spare. If you can't pay all of it she takes what you have. The other houses pay too |
+| Lord Oddwick | A new one every year, and **he doesn't say** until you are there. His own riders don't know either |
+| Lady Blunt | Fast. **The crowd is rough:** a hurt lasts a week longer, one time in four |
+| You | Firm, until you can [choose it](tour-steps/hosting.md) |
+
+- **Where it is said:** the calendar, the stage before you go, the week at home before it, the entry page, and beside each horse when you get ready (`src/knights/ui/ground.ts`).
+  Every one of them asks `placeNotes()`, which is what keeps Lord Oddwick's to itself. **Never show `offer.ground` without it.**
+- **Only the joust takes any notice.** The melee, the castle and archery ignore the ground and don't mention it. A rough crowd counts for all of them.
+- **Rival houses choose horses for it,** as soon as they know it: [their things](armoury.md#the-rivals-things).
+- **It colours the field** (`src/knights/joust/fields/underfoot.ts`): dust, damp, puddles or a low sun. It is painted once, before anybody rides.
+- **In an old save** there is no ground on this season's calendar, so all of it is firm and every joust goes as it would have. The next season has it.
+
 ## Points
 
 | Finished | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
 |---|---|---|---|---|---|---|---|---|
-| Archery and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
+| Archery, the chariots and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
 | The joust, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
 
+## The gold plume
+
+Every joust on the tour counts for whoever won it: **a point for the joust, two at the Grand Tourney, and one more for putting somebody on
+the grass.** Whoever has the most after the Grand Tourney wears a gold plume all next season, in every drawing of them.
+
+- **The table** ("The best jouster") shows the first five and your own best, on the stage page and the calendar. It says how the points were made.
+- **Fewest falls** settles a tie, then yours goes first.
+- **Winning by default is worth nothing,** and a passing stranger can be beaten for a point but isn't listed.
+- **If it is yours:** 20 renown for the house, they [like you better for it](loyalty.md), and there is a [postcard](postcards.md).
+- **It goes with the knight.** Sell them and the plume leaves too. A rival who wears one costs [a fifth more](houses.md).
+- **The race to the Grand Tourney** is hidden on the Rivals page while there is a tour: it was the old calendar's table.
+- Counting: `src/knights/stages/plume.ts`. In the game: `src/knights/game/plume.ts`, where `hasPlume(game, id)` says who wears it.
+  The feather: `src/art/knights/plume.ts`. Numbers: `STAGES.plume`. Tests: `plume.test.ts`. A save from before it starts counting from its next joust.
+
+## Grudges that travel
+
+Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.
+
+- **Badly** is on the grass in the first pass, or beaten by five points or more. So is being knocked out of a chariot, or being in one that somebody wrecked. Only what happens at a stage counts.
+- **At the next stage** the two of them end up in the same event: the rival's house enters them in whatever your knight enters, even if
+  somebody else would be better. The page says so before anybody packs, on the card, on each knight's button and on the Rivals page.
+- **Whoever is sore** is 3 better at everything against the other, and 3 worse against everybody else. Archery and the odd contests have
+  everybody in at once, so it makes no difference there.
+- **Whoever finishes ahead settles it,** in a joust, a fight between their houses, or by a better place. The feud is over either way, and
+  it pays you what [a settled feud](competitions.md#rivals-who-remember-you) pays (4 renown at least) if you won. The Crier says so.
+- **If they never meet,** it is carried to one more stage and then forgotten, and the week's news says which. Staying at home uses a stage up.
+- **Your own knight asks once.** Fit and left out of everything at that stage, they [mind a little](loyalty.md).
+- **One at a time for each house, and three begin in a season.** Nobody forgets over the winter. If either of them leaves, it goes too.
+- Rules: `src/knights/rivals/grudges.ts`, with the list in the ledger (`grudges`). In the game: `src/knights/game/grudges.ts`. Who turns up:
+  `sends` in `stage.ts`, and `facing` there does the 3. Numbers: `grudge` in `src/knights/rivals/tuning.ts` and `TOUR.spite`. Tests: `grudges.test.ts`.
+- **A new event at a stage** works by itself if it has bouts, ties or places. Something new that counts as badly goes in `badly()`.
+
+| 96 houses, by season | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Feuds going, before | 1.4 | 2.9 | 3.9 | 4.6 | 4.7 | 4.8 | 4.9 | 4.9 | 4.8 | 4.9 |
+| Feuds going, with grudges | 1.1 | 2.5 | 3.2 | 3.5 | 3.9 | 3.9 | 3.9 | 4.0 | 3.9 | 3.7 |
+
+About two and a half begin in a season, and nearly two in five of them are settled.
+
+## The morning cup
+
+Every stage but the Grand Tourney opens with the Squeaky Boots Cup: **four riders under twenty, two rounds, and no points for any house.** It
+starts in the second season.
+
+- **You may enter one knight** under twenty who came with you, until the first event starts. It needs the jousting kit, like any joust.
+  One jouster sent alone rides in the joust only. Three other houses each send their youngest under twenty, and locals fill the gaps.
+- **Each joust teaches as much as any other** and tires them, and the horse, a third as much. It is one of the two things they can do that day. Winning pays 3 renown.
+- **The lances are cork, and the host's,** and everybody lands on a quilt: nothing to pay for and nobody hurt. The quilts make any [ground](#the-ground) ride as firm. With real falls and real lances it cost
+  a house that raises beginners more training than it gave.
+- **Ride it, or send somebody** and hear how it went in two lines on the stage page. Starting the first event is how to say no.
+  It is held in the morning, so [the evening in camp](camp.md) is gone once somebody goes in.
+- **You see the others.** Any rival your knight met is on their house's page from then on with how good they could become. It starts no feud.
+- **Two wins in a season** are news: yours [likes you better for it](loyalty.md), and anybody who has done it costs [a tenth more](houses.md) until the season ends.
+- **It isn't on the calendar.** The offer has `cup` where a stage's event has `stage`, so points, results, the plume and grudges never see it.
+- In the game: `src/knights/game/cup.ts`, where `isKnown(game, id)` says who has won two. Who turns up: `cupDraw` in `stage.ts`. Its row: `CUP_NUMBERS`.
+  Numbers: `TOUR.cup`, `STAGES.cup`. Tests: `cup.test.ts`. A season already on the calendar when a save opens has none. The next one does.
+
+Measured with the cup off and on, over ten seasons: houses run sensibly win 5.5% and 5.1% of titles (96 houses), and houses that raise beginners 8.2%
+and 7.8% (192 houses). Both are inside the noise.
+
 ## Going, or not
 
 | Choice | What it means |
 |---|---|
-| Take the wagon | Eight spaces, and the whole lot would fill twelve. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
+| Take the wagon | Eight spaces, and the whole lot would fill fifteen. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
 | Send one jouster | The joust only. Ten points at most, and no camp |
 | Stay at home | Nothing but the points is lost, as often as you like |
 
@@ -66,6 +161,7 @@ Double at the Grand Tourney. The best house at a stage gets 12 renown. After the
 |---|---|---|
 | The jousting kit | 2 | No joust |
 | Armour for the melee and the castle | 2 | Neither of them |
+| Your chariot | 3 | No chariot race. It's a big thing to put on a wagon |
 | The bows | 1 | No archery, and no hat shoot |
 | The smith and anvil | 2 | Nothing is mended between jousts |
 | The healer | 1 | Hurts last a week longer |
@@ -80,7 +176,7 @@ and it tires them instead of resting them.
 
 ## Rival houses
 
-Six knights each, not three. Every season everybody in them gets 0.5 points better at everything, up to 4 in all, on top of what the young learn.
+Six knights each, not three. Every season everybody in them gets 0.2 points better at everything, up to 4 in all, on top of what the young learn.
 See [the seven houses](houses.md).
 
 ## Saves
@@ -91,21 +187,18 @@ stages may have a few borrowed ones.
 
 ## What the bots found
 
-48 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#on-the-road)):
+96 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#the-whole-tour)):
 
 | | Target | Came to |
 |---|---|---|
-| Season titles in season ten | About 30% | 27% |
-| First places in season ten | 15% to 20% | 17% |
-| Weeks owing wages | Few | 1.7% |
-
-It wins no titles in the first two seasons and about one in fifteen in the next three.
+| Season titles in season ten | 25% to 35% | 31% |
+| First places, seasons eight to ten | 15% to 20% | 16% |
+| Weeks owing wages | Up to 2% | 0.4% |
 
 ## Not here yet
 
-These come in the later steps, and are off the calendar until then:
+These come in [the later steps](tour-steps/README.md), and are off the calendar until then:
 
-- **A Matter of Honour.** Feuds still grow, but nothing settles one for now.
-- **The other old jousts:** the Squeaky Boots Cup, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
+- **A Matter of Honour.** [A grudge](#grudges-that-travel) is what settles a feud now.
+- **The other old jousts:** the full Squeaky Boots Cup with eight riders, the Immovable Cup, the Cheese Round, the Duke's Garden Party, A Neighbourly
   Disagreement and the Clash of Banners. Quarter-Days are gone for good.
-- **Everything else about travelling:** the camp, grounds that differ, and the morning cup.
