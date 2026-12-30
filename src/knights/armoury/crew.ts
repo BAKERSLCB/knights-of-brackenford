@@ -84,8 +84,11 @@ export function pullNotes(t: Thing | undefined, d: Day): string[] {
   return tired && old ? [NOTES.pullsTiredAndOld(t.horse.name)] : tired ? [NOTES.pullsTired(t.horse.name)] : old ? [NOTES.pullsOld(t.horse.name)] : [];
 }
 
-/** The chance that this horse dies if its cart is wrecked. */
-export const wreckKills = (t: HorseThing, d: Day): number => HORSE_TUNING.wreck * (isWorn(t) ? HORSE_TUNING.dies.tired / HORSE_TUNING.dies.rested : 1) * (inLastSeason(t.horse, d) ? HORSE_TUNING.lastSeason : 1);
+/** The chance that this horse dies if its cart is wrecked. `wreck` is for a day that was entered when it was something else. */
+export const wreckKills = (t: HorseThing, d: Day, wreck: number = HORSE_TUNING.wreck): number => wreck * (isWorn(t) ? HORSE_TUNING.dies.tired / HORSE_TUNING.dies.rested : 1) * (inLastSeason(t.horse, d) ? HORSE_TUNING.lastSeason : 1);
+
+/** The chance that one of these horses dies if the cart is wrecked. The village's own never do. */
+export const wreckRisk = (horses: readonly (Thing | undefined)[], d: Day): number => 1 - horses.reduce((safe, t) => safe * (isHorse(t) ? 1 - wreckKills(t, d) : 1), 1);
 
 /** A chariot as it ended a race: who was on it, what it was made of, and what was left. A race's own `Cart` is one. */
 export interface Ended { who: { id: string; driver: { id: string; name: string }; behind: { name: string }; build: Build }; hull: number; full: number; alone: boolean; /** When it was wrecked, or null. */ out: number | null }
@@ -94,7 +97,7 @@ export interface Raced { armoury: Armoury; bill: Bill; news: readonly HorseNews[
  * The race is over: what it broke, what became of the horses, and the bill, worked out once. `last` is the chariot as it ended the last race
  * it was in, heat or final: anything patched up on the day has been seen to. `seed` is the event's.
  */
-export function afterRace(start: Armoury, last: Ended, { seed, at, won, turn, short }: Day & { seed: number; at: string; won: boolean }): Raced {
+export function afterRace(start: Armoury, last: Ended, { seed, at, won, wreck: kills, turn, short }: Day & { seed: number; at: string; won: boolean; /** The day's own chance for each horse in a wreck. What it is now, if it doesn't say. */ wreck?: number | undefined }): Raced {
   const { build, driver, behind } = last.who, wrecked = last.out !== null, lost = 1 - last.hull / last.full, bill: Cost[] = [], news: HorseNews[] = [];
   let a = start;
   const home = (id: string | undefined, what: Cost['what'], broke: Damage | null, mend: number): void => {
@@ -120,7 +123,7 @@ export function afterRace(start: Armoury, last: Ended, { seed, at, won, turn, sh
     if (!isHorse(t)) return;
     const { horse } = t, tired = isWorn(t), old = inLastSeason(horse, { turn, short }), about = { horse: horse.name, coat: horse.coat, rider: { id: driver.id, name: driver.name }, at };
     // One of the two at most.
-    if (wrecked && !dead && rolls[i]! < wreckKills(t, { turn, short })) {
+    if (wrecked && !dead && rolls[i]! < wreckKills(t, { turn, short }, kills)) {
       dead = true;
       news.push({ ...about, what: 'died', pulling: true, knew: Object.keys(horse.together ?? {}).filter((o) => knowsRider(t, o)), ...(tired || old ? { risked: tired && old ? 'both' as const : tired ? 'tired' as const : 'old' as const } : {}) });
       a = loseHorse(a, t, turn, true);

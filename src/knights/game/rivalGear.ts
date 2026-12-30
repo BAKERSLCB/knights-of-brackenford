@@ -1,7 +1,7 @@
 // src/knights/game/rivalGear.ts — the seven rival houses' things in the house game: what they ride in this week, what an event does to
 // it, and what has changed since you last looked. The rules are in src/knights/houses/gear.ts, and their week in game/houses.ts.
 import type { HouseId } from '../../art/knights';
-import { afterFoot, EMPTY, type Armoury, type Ended, type HorseNews } from '../armoury';
+import { afterFoot, EMPTY, HORSE_TUNING, type Armoury, type Ended, type HorseNews } from '../armoury';
 import type { Build } from '../chariots/types';
 import { dayOf, turnOf } from '../house';
 import { chariotNow, footNow, gearAfter, kitsNow, likes, trackAfter, watched, type Books, type Got } from '../houses';
@@ -26,7 +26,7 @@ export const theirThings = (game: Pick<Game, 'houses'>, riderId: string): Armour
 export function afterThem(game: Game, c: Competition): Game {
   if (numbersOf(c.offer).races) {
     const yours = c.entrants.find((e) => c.mine.includes(e.id) && e.chariot)?.chariot?.build;
-    return rivalsOf(game).reduce((g, { house }) => { const last = lastCart(c, house); return last ? rivalRaced(g, house, last, c.offer, yours) : g; }, game);
+    return rivalsOf(game).reduce((g, { house }) => { const last = lastCart(c, house); return last ? rivalRaced(g, house, last, c.offer, yours, c.terms?.wreck ?? HORSE_TUNING.wreckBefore) : g; }, game);
   }
   const sport = numbersOf(c.offer).sport ?? 'joust';
   if (isOnFoot(c.offer)) return rivalsFought(game, c);
@@ -56,8 +56,8 @@ export const rivalChariot = (game: Pick<Game, 'house' | 'houses'>, h: RivalHouse
 /** What everybody expects them to turn up in. Null for Lord Oddwick, who doesn't know either. */
 export const rivalUsual = (game: Pick<Game, 'house' | 'houses'>, h: Pick<RivalHouse, 'house' | 'style'>): Build | null => (h.style === 'moon' ? null : likes(game.house.seed, h.style, game.houses.books[h.house]!.gear, dayOf(game.house)));
 /** The day is over for this house's chariot. `last` is it as it ended the last race it was in, and `yours` is what you brought, if you did. */
-export function rivalRaced(game: Game, house: HouseId, last: Ended, offer: Offer, yours?: Build): Game {
-  const b = game.houses.books[house]!, { gear } = trackAfter(b.gear, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title }, yours);
+export function rivalRaced(game: Game, house: HouseId, last: Ended, offer: Offer, yours?: Build, wreck?: number): Game {
+  const b = game.houses.books[house]!, { gear } = trackAfter(b.gear, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title, wreck }, yours);
   return { ...game, houses: { ...game.houses, books: { ...game.houses.books, [house]: { ...b, gear } } } };
 }
 

@@ -5,6 +5,10 @@ export interface CompetitionText { title: string; pitch: string }
 export const HOLDING = (by: number): string => `Holding a castle is easier than storming one. Whoever is inside fights ${by} points better at everything.`;
 /** The same before one against one at a stage. The points are TOUR.practised. */
 export const PRACTISING = (by: number): string => `The other houses practise this all year. Whoever they send fights ${by} points better at everything.`;
+/** The same before the Hat Shoot at a stage. The points are TOUR.shoots. */
+export const SHOOTING = (by: number): string => `The other houses have been shooting at hats all winter. Whoever they send is ${by} points better at everything.`;
+/** The other way round, before anything they never practise. The points are TOUR.worse. */
+export const UNPRACTISED = (by: number): string => `The other houses never practise this. Whoever they send is ${by} points worse at everything.`;
 
 export const COMPETITIONS = {
   quarterday: { title: 'The Quarter-Day Tourney', pitch: 'Eight riders, one cup, and a pie stall that runs out by noon. The one everybody turns up for.' },

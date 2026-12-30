@@ -205,7 +205,7 @@ and it tires them instead of resting them.
 
 ## Rival houses
 
-Six knights each, not three. Every season everybody in them gets 0.85 points better at everything, up to 7 in all, on top of what the young learn.
+Six knights each, not three. Every season everybody in them gets 0.8 points better at everything, up to 6 in all, on top of what the young learn.
 See [the seven houses](houses.md).
 
 ## Saves
@@ -216,13 +216,28 @@ stages may have a few borrowed ones.
 
 ## What the bots found
 
-144 houses for ten seasons, run sensibly and answering three tells in four ([balance](balance.md#after-the-other-houses-practised)):
+144 houses for ten seasons, run sensibly and answering three tells in four ([balance](balance.md#after-the-events-were-evened-out)):
 
 | | Target | Came to |
 |---|---|---|
-| Season titles in season ten | 25% to 35% | 25% |
+| Season titles in season ten | 25% to 35% | 30% |
 | First places, seasons eight to ten | 15% to 20% | 16% |
 | Weeks owing wages | Up to 2% | 0.2% |
+| Horses lost in ten seasons | 1 to 3 | 1.5 |
+| The most won event against the least | Up to twice as often | 1.6 times |
+
+**What the other houses are better and worse at.** For one day, at everything, and the page says so before you choose who goes (`dayNote` in `src/knights/tourney/stage.ts`). Draft.
+
+| Event | Whoever they send |
+|---|---|
+| [One against one](pairs.md#one-against-one) | 7 points better |
+| [The castle](siege.md), if they hold it | 5 better |
+| [Pairs](pairs.md#pairs-on-the-tour) | 5 better |
+| The Hat Shoot | 5 better |
+| The Pie-Off | 5 worse |
+| The Poetry Slam, the Dragon Dash and [the chariots](chariots.md#on-the-tour) | 3 worse |
+
+It is written down as you enter, so a day saved halfway finishes as it began, whatever has changed since.
 
 ## Not here yet
 

@@ -7,10 +7,13 @@
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { anyBuild, asBehind, asDriver, turnout, type Build } from '../chariots';
 import { beastFor } from '../beasts';
+import { HORSE_TUNING } from '../armoury/tuning';
 import { anyFoot } from '../pairs/foot';
+import { PAIRS_DAY } from '../pairs/tuning';
+import { PRACTISED } from '../pairs/words';
 import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
-import type { CompetitionId } from './content';
+import { HOLDING, PRACTISING, SHOOTING, UNPRACTISED, type CompetitionId } from './content';
 import { drawFor, turnsUp, wanderer, type Rival, type RivalHouse } from './field';
 import { placeOf, type GroundId, type HostPlace } from './ground';
 import { LEGS, onTheirLegs, type Legs } from './legs';
@@ -66,9 +69,20 @@ export function facing(e: Entrant, them: readonly Entrant[]): Entrant {
 
 /** Two of a house can't both have the same axe. */
 const oneEach = ([a, b]: readonly Entrant[], { riders }: RivalHouse): Entrant[] => { const has = a!.foot?.weapon.id, other = riders.find((r) => r.id === b!.id)?.footToo; return [a!, has && other && b!.foot?.weapon.id === has ? { ...b!, foot: other } : b!]; };
-/** What the other houses are better at than on any other day: holding a castle, and fighting one against one. It goes on as they enter, so a day already begun stays as it was. */
-const BETTER_AT: Readonly<Partial<Record<SportId, number>>> = { castle: T.holds, foot: T.practised };
-const betterBy = (points: number) => (e: Entrant): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.min(99, n + points)])) as unknown as Entrant['stats'] });
+/** What the other houses are better at than on any other day, or worse. It goes on as they enter, so a day already begun stays as it was. */
+const BETTER_AT: Readonly<Partial<Record<SportId, number>>> = { castle: T.holds, foot: T.practised, hats: T.shoots, ...Object.fromEntries(Object.entries(T.worse).map(([s, n]) => [s, -n])) };
+/** What the page says about it before you choose who goes, or null where there is nothing to say. */
+export function dayNote(offer: Offer): string | null {
+  const { sport = 'joust' } = numbersOf(offer), by = sport === 'pairs' ? PAIRS_DAY.drilled : BETTER_AT[sport];
+  if (!offer.stage || !by) return null;
+  return by < 0 ? UNPRACTISED(-by) : sport === 'castle' ? HOLDING(by) : sport === 'pairs' ? PRACTISED(by) : sport === 'hats' ? SHOOTING(by) : PRACTISING(by);
+}
+/** What else a day is held to from the moment it is entered: how much pairs have practised, and how dangerous a wreck is for the horses. */
+export function termsFor(offer: Offer): Pick<Competition, 'terms'> {
+  const { sport } = numbersOf(offer);
+  return sport === 'pairs' ? { terms: { drilled: PAIRS_DAY.drilled } } : sport === 'chariots' ? { terms: { wreck: HORSE_TUNING.wreck } } : {};
+}
+const betterBy = (points: number) => (e: Entrant): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.max(1, Math.min(99, n + points))])) as unknown as Entrant['stats'] });
 /** Whether a house has the kit for this with it. One that nobody has asked has everything. */
 const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit = STAGES.needs[numbersOf(offer).sport ?? 'joust']; return !brought || !kit || brought.includes(kit); };
 
@@ -83,8 +97,7 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   const theirs = rivals.map((h, i) => {
     const at = absent.indexOf(h), from = (i + 1) * each;
     if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
-    if (races) return crewOf(offer, h, house, from, yours);
-    const sent = sends(offer, h, each, house, from, yours), better = BETTER_AT[sport ?? 'joust'];
+    const sent = races ? crewOf(offer, h, house, from, yours) : sends(offer, h, each, house, from, yours), better = BETTER_AT[sport ?? 'joust'];
     return sport === 'pairs' ? oneEach(sent, h) : better ? sent.map(betterBy(better)) : sent;
   });
   const all = inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
