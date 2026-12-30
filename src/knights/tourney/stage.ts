@@ -33,7 +33,7 @@ const asTheyStand = (r: Rival): Rival => { const legs = againToday(r.legs, r.tod
  */
 function sends(offer: Offer, { house, riders }: RivalHouse, places: number, yours: HouseId, from: number, there: readonly Entrant[]): Entrant[] {
   const numbers = numbersOf(offer), able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand), jousts = (numbers.sport ?? 'joust') === 'joust', dice = branch(offer.seed, `sends ${house}`);
-  const best = jousts || able.length <= places ? null : able.reduce((a, b) => (rating(onTheirLegs(b)) > rating(onTheirLegs(a)) ? b : a));
+  const best = jousts || able.length <= places + 1 ? null : able.reduce((a, b) => (rating(onTheirLegs(b)) > rating(onTheirLegs(a)) ? b : a));
   const looking = able.find((r) => r.seeks !== undefined && there.some((e) => e.id === r.seeks)) ?? (jousts && there.length ? able.find((r) => r.former?.first) : undefined);
   const chosen = able.filter((r) => r !== best && r !== looking).map((r) => ({ r, good: suitability(numbers, onTheirLegs(r)) + dice.next() * T.whim })).sort((a, b) => b.good - a.good).map(({ r }) => r), going = [...(looking ? [looking] : []), ...chosen].slice(0, places).map(turnsUp);
   while (going.length < places) going.push(wanderer(offer, from + going.length, yours, house, T.lent));
@@ -66,6 +66,8 @@ export function facing(e: Entrant, them: readonly Entrant[]): Entrant {
 
 /** Two of a house can't both have the same axe. */
 const oneEach = ([a, b]: readonly Entrant[], { riders }: RivalHouse): Entrant[] => { const has = a!.foot?.weapon.id, other = riders.find((r) => r.id === b!.id)?.footToo; return [a!, has && other && b!.foot?.weapon.id === has ? { ...b!, foot: other } : b!]; };
+/** Whoever has a castle to hold has practised holding it. It goes on as they enter, so a day already begun stays as it was. */
+const dugIn = (e: Entrant): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.min(99, n + T.holds)])) as unknown as Entrant['stats'] });
 /** Whether a house has the kit for this with it. One that nobody has asked has everything. */
 const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit = STAGES.needs[numbersOf(offer).sport ?? 'joust']; return !brought || !kit || brought.includes(kit); };
 
@@ -80,7 +82,7 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   const theirs = rivals.map((h, i) => {
     const at = absent.indexOf(h), from = (i + 1) * each;
     if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
-    return races ? crewOf(offer, h, house, from, yours) : sport === 'pairs' ? oneEach(sends(offer, h, each, house, from, yours), h) : sends(offer, h, each, house, from, yours);
+    return races ? crewOf(offer, h, house, from, yours) : sport === 'pairs' ? oneEach(sends(offer, h, each, house, from, yours), h) : sport === 'castle' ? sends(offer, h, each, house, from, yours).map(dugIn) : sends(offer, h, each, house, from, yours);
   });
   const all = inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
   // Locals and anybody lent bring whatever was behind the door.

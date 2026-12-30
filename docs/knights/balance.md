@@ -880,6 +880,40 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **It was 30% at first.** Lord Lull's and Lady Strake's pairs threw the fight in whenever somebody fell, which loses seven in ten. Now they don't, and that made it 26%. Then every
   house's pairs were given 3 points for practising (`PAIRS_DAY.drilled`).
 
+### After everything met
+
+30 December 2026. Bids, poaching, former knights, one against one, beasts and pairs were each measured alone and were fine. Together they made it too easy. 96 houses before, 192 after.
+
+| | Before | After | Target |
+|---|---|---|---|
+| Titles in season ten | 42% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 38% | 25% | |
+| Titles in ten seasons | 2.1 | 1.3 | |
+| First places, seasons eight to ten | 19% | 18% | 15% to 20% |
+| Weeks owing wages | 0.2% | 0.2% | up to 2% |
+| Rides on Tired legs in season ten | 20% | 20% | 20% to 35% |
+| Rooms in the keep | 2.5 | 2.2 | at least 1 |
+| Horses lost in ten seasons | 1.0 | 1.1 | 1 to 3 |
+
+**Days won at each event.** An even share is 12.5%.
+
+| | One against one | Pairs | Castle | Hats | Popinjay | Joust | Chariots | Melee | Beasts | Poetry | Dragons | Pies |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ten seasons | 23% | 20% | 17% | 18% | 16% | 14% | 13% | 12% | 11% | 11% | 11% | 10% |
+| Seasons eight to ten | 27% | 27% | 28% | 18% | 16% | 17% | 18% | 15% | 10% | 14% | 13% | 13% |
+
+**What changed:**
+
+- `lift` 0.2 to 0.45 a season, still up to 4 in all, so rivals get better faster.
+- `TOUR.holds`: whoever holds a castle at a stage is 5 points better at everything for the day. The entry page says so. Castles went from 40% of days won to 28% in the last three seasons, and from 29% to 17% over ten.
+- A house with six riders sends its best jouster to the castle as well, instead of leaving them at home.
+
+**Tried first:** `lift` at 0.35 and the best jouster, without `holds`. Titles in season ten came to 39%, and castles to 38%.
+
+**Why it got easy** is a guess: knights you send away fill beds in rival houses that would have gone to strangers, and one against one is won nearly twice as often as an even share. Neither was taken out to check.
+
+**Still off:** one against one is won a little more than twice as often as the pies, the dragons and the beasts.
+
 ## Bids at court
 
 [Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):

@@ -4,7 +4,7 @@ export { BEAST_CALLS, beastAt, beastCall, fierceIn, hunterOf, penDay, penToll, p
 export { ANYWHERE_IDS, seasonCalendar } from './calendar';
 export * from './circuit';
 export * from './competition';
-export { COMPETITION_IDS, COMPETITIONS, SHAPE_NAMES, type CompetitionId, type CompetitionText } from './content';
+export { COMPETITION_IDS, COMPETITIONS, HOLDING, SHAPE_NAMES, type CompetitionId, type CompetitionText } from './content';
 export { barred, fieldFor, lifted, isPassing, isStranger, joins, newcomer, rivalHouses, sentFor, withMoves, yearOlder, type Rival, type RivalHouse, type Wanted } from './field';
 export { GROUND_IDS, GROUNDS, groundOf, groundOn, placeNotes, QUIRKS, suitsGround, underfoot, type GroundId, type HostPlace, type QuirkId, type Underfoot } from './ground';
 export * from './legs';

@@ -106,6 +106,8 @@ shot passes without another hit, and the duck leaves the wall looking the wrong 
 Try `#siegelab?jobs=rrbaf&seed=12` for a slip, a crest and a breach, `bbfff` for a contested ladder, or
 `rrrrr` with Heave queued during the first beat for the log at full strength.
 
+**At a stage of the tour,** whoever holds the castle is 5 points better at everything for the day (`TOUR.holds`), and the entry page says so. Locals aren't.
+
 ## Not here yet
 
 - Sound of its own.

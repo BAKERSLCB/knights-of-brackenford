@@ -1,6 +1,9 @@
 // src/knights/tourney/content.ts — what each competition is called and how it is sold. The numbers are in tuning.ts.
 export interface CompetitionText { title: string; pitch: string }
 
+/** Said before a castle at a stage, so that nobody wonders why it was hard. The points are TOUR.holds. */
+export const HOLDING = (by: number): string => `Holding a castle is easier than storming one. Whoever is inside fights ${by} points better at everything.`;
+
 export const COMPETITIONS = {
   quarterday: { title: 'The Quarter-Day Tourney', pitch: 'Eight riders, one cup, and a pie stall that runs out by noon. The one everybody turns up for.' },
   grand: { title: 'The Grand Tourney', pitch: 'The best eight riders in the land. Win this and strangers will name their goats after you.' },
