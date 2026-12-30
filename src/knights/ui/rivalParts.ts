@@ -3,6 +3,7 @@
 //
 // To add yours, write a RivalPart and put it in PARTS. The page works with none of them.
 import type { Desk, Game, HousePage } from '../game';
+import { asking } from './asking';
 import { cups } from './cup';
 import { falls } from './rivalFalls';
 import { fortunes } from './rivalFortunes';
@@ -17,7 +18,7 @@ export interface RivalPart {
   /** Change how they are drawn: another hat, a black eye. Parts run in order, each on what the last gave back. */
   look?(game: Game, rider: Rival): Rival;
   /** Something about one rider, under their record. Null for nothing to say. */
-  rider?(game: Game, rider: Rival): Node | null;
+  rider?(game: Game, rider: Rival, desk: Desk<Game>): Node | null;
   /** Something about the whole house, under how it rides. */
   house?(game: Game, house: HousePage, desk: Desk<Game>): Node | null;
   /** A word or two about the house, in the list of all seven. */
@@ -29,7 +30,7 @@ export interface RivalPart {
 }
 
 /** Hats before moods, so that a bandage goes on the hat they are really wearing. */
-export const PARTS: readonly RivalPart[] = [falls, fortunes, hats, moods, cups, grudges, race, strangers];
+export const PARTS: readonly RivalPart[] = [falls, fortunes, hats, moods, cups, grudges, asking, race, strangers];
 
 export const seenAs = (parts: readonly RivalPart[], game: Game, rider: Rival): Rival => parts.reduce((r, p) => p.look?.(game, r) ?? r, rider);
 /** What every part has to say, leaving out those with nothing. */

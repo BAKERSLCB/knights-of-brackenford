@@ -32,6 +32,8 @@ export { chooseWeek, goesElsewhere, mayChoose, nowhereYet, whoMinds, afterSupper
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { campOpen, camps, certainOf, certainPieces, habitSeen, hadText, ordersSeen, toWatch, watchedKit, youWatched, type Watchable, eveningRows, housesFor, eveningStory, expectedBy, scoutText, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
 export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, strikeDeal, whyNotDeal, type Deal, type DealsTonight, type ToBuy, type ToSell, type ToTempt } from './deals';
+export { knownPoacher, nowFor, poacherOf, whoTells, type PoachingState, type Talk } from './poaching';
+export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wouldJoin, wouldListen, type Bid, type BidsState } from './bids';
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';

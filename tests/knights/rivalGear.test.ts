@@ -48,19 +48,18 @@ describe('what each house owns', () => {
     const [first] = rivalsOf(g); expect(CHECKS['houses']!({ ...g.houses, books: { ...g.houses.books, [first!.house]: { ...g.houses.books[first!.house]!, gear: { armoury: {}, got: [], saw: {} } } } })).not.toBeNull();
   });
   it('never puts one thing on two riders, or sends out anything broken', () => {
-    // A house only remembers the last few things it got, so they are noted down as they happen.
-    const got = new Set<string>();
-    let g = start(5);
+    let g = start(5); const did = new Set<string>();
     for (let i = 0; i < 40; i++) {
       g = nextWeek(g);
-      for (const h of rivalsOf(g)) for (const x of gearOf(g, h).got) got.add(x.how);
+      // Only the last few are kept, so look every week.
+      for (const h of rivalsOf(g)) for (const { how } of gearOf(g, h).got) did.add(how);
       for (const h of rivalsOf(g)) {
         const { armoury } = gearOf(g, h), kits = Object.values(kitsNow(gearOf(g, h), h.riders, turnOf(g.house))), ids = kits.flatMap((k) => SLOTS.flatMap((s) => k[s]!.id ?? []));
         expect(new Set(ids).size).toBe(ids.length); for (const id of ids) expect(whyNotUse(armoury.things.find((t) => t.id === id)!, turnOf(g.house))).toBeNull();
       }
     }
     // Three seasons in, they have been to the shop and the smith, and all of it still fits in the save.
-    expect(got.has('bought')).toBe(true); expect(got.has('improved')).toBe(true);
+    expect(did).toContain('bought'); expect(did).toContain('improved');
     expect(JSON.stringify(rivalsOf(g).map((h) => gearOf(g, h))).length).toBeLessThan(40_000);
   });
 });
