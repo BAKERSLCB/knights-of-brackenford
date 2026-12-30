@@ -7,10 +7,10 @@ import type { HouseId } from '../../art/knights/palette';
 import { withAsk, type Call, type JoustMatch } from '../../match/joust';
 import type { Popinjay, Stand } from '../archery';
 import { CONTEST_IDS, type Contest, type Move } from '../contest';
-import { MELEE_TUNING, type Muster } from '../melee';
-import type { FootDay } from '../pairs';
+import type { Muster } from '../melee';
+import type { FootDay, PairsDay } from '../pairs';
 import { addWays, type Ways } from '../people/moves';
-import { SIEGE_TUNING, type Storm } from '../siege';
+import type { Storm } from '../siege';
 import { branch, chance } from '../people/roll';
 import type { PenDay } from './beasts';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
@@ -20,7 +20,7 @@ import { numbersOf } from './offer';
 import { CHARIOT_TUNING } from '../chariots';
 import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
 import { knockout, RUNNING, type Pairing } from './shapes';
-import { sportOf, type FieldResult, type PairSport, type RaceDay, type SportId, type SPORTS } from './sports';
+import { sportOf, type FieldResult, type FieldSport, type PairSport, type RaceDay, type SportId, type SPORTS } from './sports';
 import { bagOf, blindDay, pointless, smithless, squiresJob, wearOf } from './tent';
 import { PLACE_NUMBERS, TOUR, TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Bout, Competition, CompetitionResult, Entrant, JoustRecord, Offer, Prize, Spare, Standing, TentJob, Tie, Wear } from './types';
@@ -103,7 +103,7 @@ function replay(c: Competition, p: Pairing | null): unknown {
   if (rowOf(c).races) { if (!race) throw new Error('Everybody has raced'); return c.calls.reduce((m, call) => sport.play(m, call), sport.start(race.seed, [], c)); }
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
   const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
-  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right))) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants, c);
+  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right)), c) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants, c);
   return c.calls.reduce((m, call) => sport.play(m, call), start);
 }
 
@@ -136,6 +136,12 @@ export function currentFoot(c: Competition): FootDay | null {
   return bout?.sport === 'foot' ? bout.match : null;
 }
 
+/** The fight between two pairs you are next in, before it has been fought. Null if this isn't one. */
+export function currentPairs(c: Competition): PairsDay | null {
+  const bout = sportIn(c) === 'pairs' ? currentBout(c) : null;
+  return bout?.sport === 'pairs' ? bout.match : null;
+}
+
 /** The beast pen, before the gate opens or after. Null if this isn't one. */
 export function currentPen(c: Competition): PenDay | null {
   const bout = sportIn(c) === 'beasts' ? currentBout(c) : null;
@@ -164,7 +170,7 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   if (tie && fought) {
     const first = teamOf(c, tie.left)[0]!.id, won = fought.places.find((x) => x.id === first)!.place === 1;
     const did = tie.yours ? { did: Object.fromEntries(Object.entries(fought.feats ?? {}).filter(([id]) => c.mine.includes(id))) } : {};
-    const done: Tie = { label: tie.label, left: tie.left, right: tie.right, winner: won ? tie.left : tie.right, score: fought.standing!, ...did };
+    const { aid, ...after } = fought.after ?? {}, done: Tie = { label: tie.label, left: tie.left, right: tie.right, winner: won ? tie.left : tie.right, score: fought.standing!, ...did, ...after, ...(aid && tie.yours ? { aid } : {}) };
     return { ...c, ties: [...(c.ties ?? []), done], calls: [] };
   }
   const sport = pairSport(c), done = p && sport?.result(match);
@@ -295,7 +301,7 @@ function tiePlaces(c: Competition): Standing[] {
 function tieResult(c: Competition): FieldResult {
   const did: Record<string, { turns: number; mishaps: number }> = Object.fromEntries(c.mine.map((id) => [id, { turns: 0, mishaps: 0 }]));
   for (const t of c.ties ?? []) for (const [id, f] of Object.entries(t.did ?? {})) did[id] = { turns: did[id]!.turns + f.turns, mishaps: did[id]!.mishaps + f.mishaps };
-  return { places: tiePlaces(c), did, hurt: rowOf(c).sport === 'castle' ? SIEGE_TUNING.calendar.hurt : MELEE_TUNING.calendar.hurt };
+  return { places: tiePlaces(c), did, hurt: (sportOf(rowOf(c)) as FieldSport).hurt ?? 0 };
 }
 
 interface Tally { places: readonly Standing[]; record: Record<string, JoustRecord>; xp: Record<string, number>; hurts: { knightId: string; weeks: number }[] }
@@ -326,6 +332,12 @@ function raceTally(c: Competition): Tally {
 function sharedCart(c: Competition, won: boolean): Pick<CompetitionResult, 'shared'> {
   const crashed = blowsIn(c).some(({ what, on }) => what === 'wrecked' && on.people.length > 1 && on.people.every((e) => c.mine.includes(e.id)));
   return won || crashed ? { shared: { ids: c.mine, how: won ? 'won' : 'crashed' } } : {};
+}
+
+/** The same for a pair on foot. Being left there to be kicked is remembered over anything else that day. */
+function sharedFight(c: Competition, won: boolean): Pick<CompetitionResult, 'shared'> {
+  const aid = (c.ties ?? []).flatMap((t) => (t.aid ? [t.aid.how] : [])), how = aid.includes('left') ? 'left' : aid.includes('fetched') ? 'fetched' : won ? 'pairWon' : null;
+  return how ? { shared: { ids: c.mine, how } } : {};
 }
 
 function pairTally(c: Competition): Tally {
@@ -364,7 +376,7 @@ export function settle(c: Competition): CompetitionResult {
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
-  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes, ...(rowOf(c).races ? sharedCart(c, finishes[0]?.place === 1) : {}) };
+  return { id: c.offer.id, competition: c.offer.competition, week: c.offer.week, crowns: total('crowns'), renown: total('renown'), xp, hurts: jostled(c, hurts), record, ways: waysIn(c), finishes, ...(rowOf(c).races ? sharedCart(c, finishes[0]?.place === 1) : sportIn(c) === 'pairs' ? sharedFight(c, finishes[0]?.place === 1) : {}) };
 }
 
 export interface Outlook {

@@ -19,6 +19,7 @@ export const LINES = {
   knockout: "Win and you go again. That's the catch.",
   melee: 'Everybody in, on foot. Guard the flag, mind your toes.',
   chariots: 'You can’t help them once it starts. I have always found that relaxing.',
+  pairs: 'Two people who would go back for each other. Failing that, two people with axes.',
   foot: 'One of theirs, one of ours, no horse to blame. Look at what they’re holding first.',
   beasts: 'It was quite happy in the forest. I did say.',
   castle: 'It took a month to build. Try to leave some of it.',

@@ -25,6 +25,8 @@ export const BONDS = {
     bothLost: 0.3,
     /** Two in one chariot who won, and two who crashed it together. */
     raceWon: 0.6, crashed: 0.4,
+    /** Two who fought as a pair: they won, one went back and got the other up, or one was left there to be kicked. */
+    pairWon: 0.6, fetched: 0.5, left: 0.5,
     /** Each week, somebody at home takes somebody's pie. */
     pie: 0.1,
   },

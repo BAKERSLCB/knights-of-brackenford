@@ -14,7 +14,7 @@ const LEAF: Ramp = [0x1f5230, 0x2f7238, 0x48953f, 0x72b94d, 0xa9dc6c], EARTH: Ra
 const SCALE: Ramp = [0x4a2560, 0x6e3a8c, 0x9556b4, 0xbd82d6, 0xe6bdf2], TURNIP = 0xb05a8c;
 
 /** The ones that only stand there. */
-type Plain = 'mask' | 'cup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'wheel' | 'loser' | 'tusks' | 'luggage' | 'turf' | 'scroll' | 'gear';
+type Plain = 'mask' | 'cup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'wheel' | 'loser' | 'props' | 'tusks' | 'luggage' | 'turf' | 'scroll' | 'gear';
 export type KeepsakePose =
   | { id: 'goose'; honk: boolean } | { id: 'pig'; step: number } | { id: 'goat'; chew: boolean } | { id: Plain }
   /** The egg rocks from side to side: -1, 0 or 1. */
@@ -156,6 +156,11 @@ export function keepsakeArt(k: KeepsakePose): PixelBuffer {
       b.limb(CRUST, [5, -11], [8, -17], 1.7); b.limb(CRUST, [8, -17], [11, -17], 1.5); b.limb(CRUST, [4, -9], [11, -9], 1.5); b.stamp(); b.limb(CRUST, [-2, -11], [1, -16], 1.3); b.stamp();
       // A very small flag, since somebody insisted.
       b.line(WOOD[2], 1, -16, 1, -24); b.poly(CREAM, 3, 2, -24, 7, -22, 2, -20); b.stamp(null); break;
+    case 'props':
+      // Two bronze knights holding each other up. Take one away and it isn't a trophy.
+      b.poly(STONE, (x) => (x < -4 ? 3 : 2), -13, -6, 13, -6, 13, 0, -13, 0); b.stamp(); b.poly(STONE, 4, -14, -8, 14, -8, 14, -6, -14, -6); b.stamp(); b.line(GOLD[1], -4, -3, 4, -3);
+      for (const s of [-1, 1]) { b.limb(CRUST, [s * 10, -8], [s * 6, -15], 1.7); b.limb(CRUST, [s * 6, -8], [s * 5, -15], 1.6); b.stamp(); b.limb(CRUST, [s * 5.5, -15], [s * 3, -22], 3); b.stamp(); b.ball(CRUST, s * 2.8, -27, 3.4); b.stamp(); b.line(INK, s * 4, -28, s * 5, -28); b.limb(CRUST, [s * 5, -20], [s * 10, -16], 1.2); b.stamp(); }
+      b.line(CRUST[4], -4, -29, -3, -30); b.line(CRUST[4], 2, -29, 3, -30); b.stamp(null); break;
     case 'luggage':
       for (const [x, y, w, h, r] of [[-11, 0, 20, 9, LEATHER], [-8, -9, 15, 7, RIND], [-4, -16, 9, 5, WOOD]] as const) { b.poly(r, (_x, py) => (py < y - h + 2 ? 3 : 2), x, y - h, x + w, y - h, x + w, y, x, y); b.stamp(); b.line(GOLD[3], x + 3, y - h, x + 3, y - 1); b.line(GOLD[3], x + w - 3, y - h, x + w - 3, y - 1); b.stamp(null); }
       break;

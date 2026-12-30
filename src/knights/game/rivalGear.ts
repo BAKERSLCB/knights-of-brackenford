@@ -15,8 +15,8 @@ import type { Game } from './systems';
 export const rivalsGeared = (game: Pick<Game, 'house' | 'houses'>, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => {
   const kits = kitsNow(game.houses.books[h.house]!.gear, h.riders, turnOf(game.house));
   const { armoury } = game.houses.books[h.house]!.gear, at = { ...dayOf(game.house), seed: game.house.seed };
-  // Only one of them goes to a fight on foot, so each has the pick of the weapons.
-  return { ...h, riders: h.riders.map((r) => ({ ...r, kit: kits[r.id]!, foot: footNow(armoury, h.style, kits[r.id], r.id, at) })) };
+  // Each has the pick of the weapons, and something else in mind for when two of them go together.
+  return { ...h, riders: h.riders.map((r) => { const foot = footNow(armoury, h.style, kits[r.id], r.id, at), { id } = foot.weapon; return { ...r, kit: kits[r.id]!, foot, ...(id ? { footToo: footNow(armoury, h.style, kits[r.id], r.id, at, [id]) } : {}) }; }) };
 });
 
 /** Everything the house this rival rides for owns. Nothing, for somebody passing through. */

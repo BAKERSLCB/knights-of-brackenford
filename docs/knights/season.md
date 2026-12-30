@@ -28,7 +28,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 
 | Host | Holds, besides the joust |
 |---|---|
-| Lady Marrowfat | Archery and the melee |
+| Lady Marrowfat | Archery and [pairs](pairs.md#pairs-on-the-tour). In a first season, archery and the melee |
 | Lord Lull | Archery and one against one |
 | Lady Catchpole | The castle and one against one |
 | Lady Blunt | [The chariots](chariots.md#on-the-tour) and [beasts](beasts.md#on-the-tour). In a first season, the castle and the melee |
@@ -41,6 +41,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **The joust** is a knockout for eight champions, so three jousts win it.
 - **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
 - **One against one** is a knockout on foot, [Last Knight Standing](pairs.md#one-against-one), for one knight a house. A first season has it once, in week 10.
+- **Pairs** is the same for two knights a house, side by side, [once a season](pairs.md#pairs-on-the-tour).
 - **Beasts** are the Beast Pen: one knight a house, each alone with the same boar, wolves or bear. The best of the eight wins. There are none in a first season.
 - **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
@@ -87,7 +88,7 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 | Finished | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
 |---|---|---|---|---|---|---|---|---|
 | Archery, beasts, the chariots and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
-| The joust, one against one, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
+| The joust, one against one, pairs, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.

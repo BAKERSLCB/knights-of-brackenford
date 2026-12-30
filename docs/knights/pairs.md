@@ -3,12 +3,12 @@
 Two against two on foot, and the most brutal event there is. You choose who goes, what they carry and what they've been told, then you
 watch. Leon asked for it, and for choosing before instead of calling during. The numbers and words are drafts.
 
-**Built so far:** the rules, the fight on screen and the shop. Try any two pairs at `#pairslab`. [One against one](#one-against-one) is on the tour, and pairs
-are next ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286), and the [spec](tour-steps/pairs.md)). Everything above that part is about two against two.
+**Built:** the rules, the fight on screen, the shop, and both kinds [on the tour](#pairs-on-the-tour), with [one against one](#one-against-one) as the commoner. Try any two
+pairs at `#pairslab`. Everything above those two parts is about the rules of two against two. The [spec](tour-steps/pairs.md) is what it was built from.
 
 - Rules: `src/knights/pairs/`. Every number is in `tuning.ts` and every word in `words.ts`.
 - Screen: `src/knights/pairs/screen/`. Lab: `src/labs/knights/pairs/`.
-- Tests: `tests/knights/pairs.test.ts` and `pairsScreen.test.ts`. The bots that check the balance are in `pairsBots.ts` beside it.
+- Tests: `tests/knights/pairs.test.ts`, `pairsScreen.test.ts` and `pairsTour.test.ts`. The bots that check the balance are in `pairsBots.ts` beside it.
 
 ## What you choose
 
@@ -104,6 +104,43 @@ it. The swings, parries and shield blocks are the art kit's (`combatPose.ts`), m
 Rerun it, in about a minute, with `PAIRS_SURVEY=40000 npx vite-node tests/knights/pairsBots.ts`.
 
 "Throw it in" is outside the 46% to 54% the other choices are kept in, because it's for saving your knights and not for winning.
+
+## Pairs on the tour
+
+**The Pairs** is a knockout for eight houses, two knights from each, once a season at Lady Marrowfat's. Three fights win it. It pays points like the melee, and is rarer than
+one against one on purpose. A first season has none. The numbers and words are drafts.
+
+- **Who goes.** The page says how your two get on, because it matters here more than anywhere. Two Not Speaking are a worse pair than their ratings.
+- **What they carry.** Both can take a weapon and armour the house owns, and one axe is only one axe. The old sword and the old padded coat are always there.
+- **Before each fight** you see all four of them, what they hold, how sore they are, and how that house was taught to fight. Then you choose how yours fight and what happens
+  if one goes down. Nothing can be told once it starts.
+- **Each house has a habit** (`PAIR_HABITS` in `day.ts`) and keeps to it seven times in ten or a little more, though its knights only do as they're told six times in ten. None of them throws it in, which loses seven fights in ten:
+
+| House | How its pairs fight | If one goes down |
+|---|---|---|
+| Lady Marrowfat | Back to back | Go back for them |
+| Lord Grubb | One each | Leave them |
+| Lady Catchpole | Two on one | Go back for them |
+| Lord Lull | Back to back | Leave them |
+| Lady Strake | One each | Go back for them |
+| Lady Blunt | Two on one | Leave them |
+| Lord Oddwick | Nobody has asked | Nobody has asked |
+
+- **The other houses practise:** their pairs are 3 points better at everything for the day (`PAIRS_DAY.drilled`), and the page says so.
+- **Knowing is worth something:** the answer to a house's habit wins 16 fights in 100 more than the way that loses to it.
+- **Left alone,** yours do whatever beats that habit, and go back for each other.
+- **Everybody stays sore.** Half the hurt goes between fights, or all but one point of it with a healer. The house you meet next has had a fight too.
+- **What it leaves behind.** Dents and broken weapons, as in one against one, and what they think of each other:
+
+| What happened | Loyalty | Between the two of them |
+|---|---|---|
+| One was dragged up by the other | +4 for whoever was dragged up | Half the time they become friends |
+| One was left on the floor and kicked | -7 for whoever was left | Half the time they stop speaking. Old friends stay friends |
+| They won it | As for any win | Three times in five they become friends |
+
+  "Why?" on the knight's page says which. The memory keeps `wentBack` and `leftThere`, once a competition, whichever was worse.
+- Rules: `day.ts` and `PAIRS_DAY`. What it means to a house: `rememberPair()` in `src/knights/game/memory.ts`, `afterRace()` in `src/knights/bonds/`. Page: `pairToPair()` in
+  `src/knights/ui/foot.ts`. The bots' choice of two is `bestTwo()` in `tests/knights/armouryBots.ts`: of 45 seasons with both, they sent a different two to the pairs than to the chariots in 25.
 
 ## One against one
 

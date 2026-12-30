@@ -90,6 +90,16 @@ export const SOLO_TUNING = {
   wind: { full: 100, swing: 12.056, back: 3.102, piety: 0.04, low: 30 },
 } as const;
 
+/** A day of pairs (day.ts). */
+export const PAIRS_DAY = {
+  /** The other houses' pairs practise together all year: this much better at everything for the day. The page says so. Raise it and yours win less. */
+  drilled: 3,
+  /** How many exchanges a knight learns as much from as one turn of anything else. */
+  perTurn: 3,
+  /** The chance that each time they went down, or were kicked there, means a week in the infirmary. */
+  hurt: 0.12,
+} as const;
+
 /** A day on foot (foot.ts). */
 export const FOOT_TUNING = {
   /** How often a rival fights the way their house is known for, and how often they carry what it likes. Raise it and looking first is worth more. */

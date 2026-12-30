@@ -2,7 +2,7 @@
 
 What the whole thing is meant to be, and at the end what is built. Rules: `src/knights/armoury/`, numbers in `tuning.ts` there, words in
 `content.ts`. In the house game: `src/knights/game/armoury.ts`. What gear does in a joust: `src/match/joust/kit.ts`, numbers in `kitTuning.ts`.
-**Built:** all eight pieces, and [carts](#carts), for [the chariot race](chariots.md). Swords, axes, spears and maces are for [one against one](pairs.md#one-against-one). The bots have [checked the prices](balance.md#after-the-armoury).
+**Built:** all eight pieces, and [carts](#carts), for [the chariot race](chariots.md). Swords, axes, spears and maces are for [one against one](pairs.md#one-against-one) and [pairs](pairs.md#pairs-on-the-tour). The bots have [checked the prices](balance.md#after-the-armoury).
 
 Your house owns horses, armour, shields, weapons, saddles and carts, and every event draws on them. You buy them, upgrade them, break them and mend them.
 

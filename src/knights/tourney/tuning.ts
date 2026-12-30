@@ -79,6 +79,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   chariots: { shape: 'contest', sport: 'chariots', asHouse: true, races: true, riders: 16, enter: [2, 2], level: 50, fee: 5, prizes: [prize(1, 'First over the line', 300, 18), prize(2, 'Second over the line', 150, 9)] },
   // One against one on foot. What they carry, what they wear and how they are told to fight, and then it is up to them.
   foot: { shape: 'knockout', sport: 'foot', riders: 8, enter: [1, 1], level: 52, fee: 0, prizes: [prize(1, 'Was the last one standing', 300, 16), prize(2, 'Lost the final', 180, 8), prize(4, 'Reached the semi-finals', 110, 4), prize(8, 'Lay down early', 55, 1)] },
+  // Two against two on foot, three times if you keep winning, and new orders before each. The house is paid once.
+  pairs: { shape: 'contest', sport: 'pairs', asHouse: true, teams: true, riders: 16, enter: [2, 2], level: 52, fee: 0, prizes: [prize(1, 'Won every fight', 320, 17), prize(2, 'Lost the final', 200, 9), prize(4, 'Reached the semi-finals', 120, 4), prize(8, 'Held each other up on the way home', 60, 1)] },
   // One knight and something with teeth. Everybody faces the same one, so nobody meets anybody.
   beasts: { shape: 'contest', sport: 'beasts', riders: 8, enter: [1, 1], level: 52, fee: 0, prizes: [prize(1, 'Came out best', 200, 10), prize(2, 'Came out second best', 130, 6), prize(3, 'Came out third', 95, 4)] },
   // Five against five, over a wall. A set piece: the biggest team, the biggest side prize, and only once a season.
@@ -231,7 +233,7 @@ export const TOURNEY_TUNING = {
     /** Where each word starts. Riding every other week stays Fine, two weeks running is Tired and three is Spent. */
     from: { fine: 15, tired: 55, spent: 85 },
     /** What a joust or a fight adds, and which sports those are. Anything else is an odd contest. */
-    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots', 'foot', 'beasts'] as readonly SportId[], odd: 10,
+    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots', 'foot', 'pairs', 'beasts'] as readonly SportId[], odd: 10,
     /** What each week away on a quest adds. */
     quest: 15,
     /** What a week at home takes away, and what it takes away from anybody older than this. */

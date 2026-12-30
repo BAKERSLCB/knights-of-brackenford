@@ -5,6 +5,7 @@ import type { Feeling } from '../bonds/types';
 import type { Beast } from '../beasts/types';
 import type { Build, Cart, Orders as RaceOrders } from '../chariots/types';
 import type { Kit, Piece, Slot } from '../../match/joust';
+import type { Aid } from '../pairs/day';
 import type { FootKit } from '../pairs/types';
 import type { HouseId } from '../../art/knights/palette';
 import type { StatId } from '../../art/knights/roster';
@@ -43,6 +44,8 @@ export interface Entrant {
   kit?: Kit;
   /** What they fight with on foot. Only a fight on foot reads it. */
   foot?: FootKit;
+  /** How they get on with whoever is beside them. Only pairs read it. */
+  beside?: Feeling;
   /** Whoever holds the reins has the whole chariot: what it is made of, and how they get on with the knight behind them. */
   chariot?: { build: Build; bond?: Feeling };
   /** The one rider here they have come for: better against them, and worse against everybody else. See `facing` in stage.ts. */
@@ -159,7 +162,7 @@ export interface Bout {
 }
 /** What one of yours did in a fight between houses. */
 export interface Feat { turns: number; mishaps: number; floored: number; tended: number; up: boolean }
-/** One fight in a knockout between houses: a whole melee, or a whole castle. */
+/** One fight in a knockout between houses: a whole melee, a whole castle, or two against two. */
 export interface Tie {
   label: string;
   left: HouseId;
@@ -169,6 +172,13 @@ export interface Tie {
   score: Readonly<{ left: number; right: number }>;
   /** What yours did, if it was yours. */
   did?: Readonly<Record<string, Feat>>;
+  /** In pairs: how it was won, what each of the four still has to get over, whose armour needs the smith, and who ended up on the floor. */
+  by?: string;
+  sore?: Readonly<Record<string, number>>;
+  dented?: readonly string[];
+  floored?: readonly string[];
+  /** In pairs: what one of yours did for the other, if anything. */
+  aid?: Aid;
 }
 
 /** One chariot as a race left it. Who was in it is in the entrants, where the driver comes before the knight behind. */
@@ -224,6 +234,6 @@ export interface CompetitionResult {
   ways: Readonly<Record<string, Ways>>;
   /** Your knights only, best first. */
   finishes: readonly { knightId: string; place: number; for: string }[];
-  /** Two of yours who shared a chariot, if they won in it or were in it when it came to bits. */
-  shared?: { ids: readonly string[]; how: 'won' | 'crashed' };
+  /** Two of yours who shared a chariot, if they won in it or were in it when it came to bits. Or who fought as a pair, and won, went back for each other or didn't. */
+  shared?: { ids: readonly string[]; how: 'won' | 'crashed' | 'fetched' | 'left' | 'pairWon' };
 }

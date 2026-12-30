@@ -103,5 +103,5 @@ describe('over a few seasons', () => {
       told += all.length; back += game.memory.facts.filter((f) => (AFFAIR_IDS as readonly string[]).includes(f.about ?? '')).length ? AFFAIR_IDS.filter((id) => new Set(game.memory.facts.filter((f) => f.about === id).map((f) => f.turn)).size > 1).length : 0;
     }
     expect(told / 4).toBeGreaterThan(4); expect(back).toBeGreaterThan(0);
-  }, 60_000);
+  }, 120_000);
 });

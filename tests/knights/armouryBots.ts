@@ -72,16 +72,21 @@ export function harnessed(game: Game, offer: Offer, ids: readonly string[]): G.R
   for (const place of ['part', 'held'] as const) { const other = owned(place).filter((id) => id !== racing.crew[place]); if (other.length) racing = best([racing, ...other.map((id) => ({ ...racing, crew: { ...racing.crew, [place]: id } }))]); }
   return racing;
 }
-/** The same for a fight on foot: whatever the house has that looks best against these rivals, weapon first. */
-export function armed(game: Game, offer: Offer, id: string): G.Asked {
-  const points = (asked: G.Asked): number => G.chances(game, offer, [id], 12, asked)?.points ?? 0;
+/** The same for a fight on foot: whatever the house has that looks best against these rivals, weapon first. Two of them go one after the other, and share. */
+export function armed(game: Game, offer: Offer, ids: readonly string[]): G.Asked {
+  const points = (asked: G.Asked): number => G.chances(game, offer, ids, 12, asked)?.points ?? 0;
   let best: { asked: G.Asked; at: number } = { asked: {}, at: points({}) };
-  for (const place of ['weapon', 'armour'] as const) for (const c of G.choicesFor(game, offer, [id], best.asked, id, place)) {
+  for (const id of ids) for (const place of ['weapon', 'armour'] as const) for (const c of G.choicesFor(game, offer, ids, best.asked, id, place)) {
     if (c.why || c.chosen) continue;
-    const asked = G.putOn(game, offer, [id], best.asked, id, place, c), at = points(asked);
+    const asked = G.putOn(game, offer, ids, best.asked, id, place, c), at = points(asked);
     if (at > best.at) best = { asked, at };
   }
   return best.asked;
+}
+/** Which two to send to a fight in pairs, out of the best three at it: friends can be worth more than somebody better. */
+export function bestTwo(game: Game, offer: Offer, ranked: readonly { id: string }[]): string[] {
+  const [a, b, c] = ranked.map((k) => k.id), twos = c === undefined ? [[a, b]] : [[a, b], [a, c], [b, c]];
+  return b === undefined ? [] : twos.map((ids) => ({ ids: ids as string[], at: G.chances(game, offer, ids as string[], 24)?.points ?? 0 })).sort((x, y) => y.at - x.at)[0]!.ids;
 }
 /**
  * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes, on this ground.

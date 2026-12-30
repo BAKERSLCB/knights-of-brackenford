@@ -1,7 +1,9 @@
 // src/knights/pairs/words.ts — what everything in a pairs fight is called, and which choice did what.
 // Knights are they/them throughout. Hits are said straight: the joke is never that somebody got hurt.
+import type { Feeling } from '../bonds';
 import { SIDES } from '../../match/joust';
 import { isSolo } from './solo';
+import { PAIRS_DAY } from './tuning';
 import type { Exchange, Fetch, IfDown, PairArmour, PairBlow, PairMan, PairsFight, PairWeapon, Side, Stance, WayToFight } from './types';
 
 export interface Choice { name: string; about: string }
@@ -27,6 +29,16 @@ export const DOWN_INFO: Readonly<Record<IfDown, Choice>> = {
   leave: { name: 'Leave them', about: 'Hit much harder alone. They may get kicked while they’re down.' },
   yield: { name: 'Throw it in', about: 'You lose, and nobody gets hurt any worse.' },
 };
+/** What there is to say about the same thing on the tour, where they all go home together afterwards. */
+export const DOWN_AFTER: Readonly<Record<IfDown, string>> = {
+  fetch: 'Whoever is dragged up is more loyal for it, and they may end up friends.', leave: 'If they’re kicked, they’ll be less loyal to you, and may stop speaking to the other one.', yield: 'You’re out. Nobody holds it against anybody.',
+};
+/** What it means that two of yours feel like this. */
+export const PAIR_FEELING: Readonly<Record<Feeling, string>> = {
+  friends: 'Friends. They hit a bit better, and are good at getting each other up.', rivals: 'Rivals. They hit a bit better, to show the other one.', notSpeaking: 'Not Speaking. They fight worse, and are bad at getting each other up.',
+};
+/** Every house but yours does this for fun. */
+export const PRACTISED = `The other houses’ pairs practise together all year. They fight ${PAIRS_DAY.drilled} points better at everything.`;
 /** One against one: how somebody fights. */
 export const STANCE_INFO: Readonly<Record<Stance, Choice>> = {
   rush: { name: 'Go at them', about: 'Beats somebody wearing you down. Loses to somebody waiting for it.' },
@@ -50,6 +62,12 @@ export const HABIT_SAYS: Readonly<Record<Stance, (lord: string) => string>> = {
   rush: (lord) => `${lord} teaches one thing, which is running at people. They mostly do it.`,
   wait: (lord) => `${lord}’s people mostly wait for you to miss. They’re told it’s manners.`,
   wear: (lord) => `${lord}’s people mostly keep going until you can’t.`,
+};
+/** The same for a pair. */
+export const WAY_SAYS: Readonly<Record<WayToFight, (lord: string) => string>> = {
+  both: (lord) => `${lord}’s pairs mostly pick one of you and both go for them. It saves arguing.`,
+  each: (lord) => `${lord}’s pairs mostly take one each. Then they can see whose fault it was.`,
+  backs: (lord) => `${lord}’s pairs mostly stand back to back. They lean, a bit.`,
 };
 const HELD: Readonly<Record<PairWeapon, string>> = { sword: 'sword', axe: 'great axe', spear: 'spear', mace: 'mace' };
 

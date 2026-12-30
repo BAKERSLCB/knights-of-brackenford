@@ -8,7 +8,7 @@ import type { Offer } from './types';
 
 const BACKBONE = new Set(Object.values(T.season.backbone));
 /** What can be held by itself, away from the tour. Chariots need all eight houses, and fights on foot and with beasts came in with the tour. */
-export const ANYWHERE_IDS: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].races && !['foot', 'beasts'].includes(COMPETITION_NUMBERS[id].sport ?? 'joust'));
+export const ANYWHERE_IDS: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => { const { races, teams, sport = 'joust' } = COMPETITION_NUMBERS[id]; return !races && !teams && !['foot', 'beasts'].includes(sport); });
 const SIDESHOWS = ANYWHERE_IDS.filter((id) => !BACKBONE.has(id));
 /** Open to one knight of any class from a house nobody has heard of. */
 const openToAll = (id: CompetitionId): boolean => {

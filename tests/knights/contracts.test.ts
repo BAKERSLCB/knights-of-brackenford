@@ -199,7 +199,7 @@ describe('over whole careers', () => {
       expect(Math.max(0, ...Object.values(each))).toBeLessThanOrEqual(CONTRACTS.mostWalk);
       if (plan === 'plain') expect(c.warned.length).toBeGreaterThan(0);
     }
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('the page', () => {

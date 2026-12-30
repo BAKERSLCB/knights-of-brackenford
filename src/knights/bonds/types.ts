@@ -3,7 +3,7 @@ export const FEELINGS = ['friends', 'rivals', 'notSpeaking'] as const;
 export type Feeling = (typeof FEELINGS)[number];
 
 /** What started it. */
-export type Cause = 'questWon' | 'questLost' | 'beaten' | 'bothLost' | 'raceWon' | 'crashed' | 'pie' | 'madeUp' | 'feast' | 'bun' | 'pudding' | 'oath';
+export type Cause = 'questWon' | 'questLost' | 'beaten' | 'bothLost' | 'raceWon' | 'crashed' | 'pairWon' | 'fetched' | 'left' | 'pie' | 'madeUp' | 'feast' | 'bun' | 'pudding' | 'oath';
 
 /**
  * A knight has one of these at most, and whoever it is with has the matching one. So a house of twelve

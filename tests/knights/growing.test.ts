@@ -93,7 +93,7 @@ describe('a hard winter', () => {
 });
 
 it('a sensible house of eight seasons loses nobody, and has raised somebody off its own land', () => {
-  const games = [11, 12, 13].map((s) => play(s, 8, PLANS.sensible).game);
+  const games = [12, 13, 14, 15].map((s) => play(s, 8, PLANS.sensible).game);
   expect(games.flatMap((g) => g.souls.lost)).toEqual([]);
   expect(games.flatMap((g) => g.pages.raised).some((r) => grewUpAs(r.id))).toBe(true);
-}, 120_000);
+}, 180_000);

@@ -28,6 +28,8 @@ export interface Rival extends Omit<Recruit, 'look'> {
   look: Look;
   /** What they fight with on foot. */
   foot?: FootKit;
+  /** The same, if whoever is beside them has that weapon already. */
+  footToo?: FootKit;
   /** They used to be yours. */
   yours?: WasYours;
   house: HouseId;
@@ -138,8 +140,8 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, spare, after, former }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
+const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, beside, spare, after, former }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(beside ? { beside } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
 /** A rival as they turn up on the day, tired or not. */
 export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
 /** How much further down the queue a rival's legs put them. */

@@ -7,9 +7,9 @@ import { dayOf, knightIn, turnOf } from '../house';
 import { lordAt } from '../neighbours';
 import { kitted } from '../pairs/screen/figures';
 import { beastArmour, beastWeapon } from '../beasts';
-import { ARMOUR_INFO, FOOT_HABITS, OLD_FOOT, SOLO_WEAPON_INFO, type FootKit, type PairArmour, type PairWeapon, type Stance } from '../pairs';
+import { ARMOUR_INFO, FOOT_HABITS, OLD_FOOT, PAIR_HABITS, SOLO_WEAPON_INFO, WEAPON_INFO, type FootKit, type IfDown, type PairArmour, type PairWeapon, type Stance, type WayToFight } from '../pairs';
 import { beastAt, GROUNDS, groundOf, numbersOf, suitsGround, type GroundId, type Offer, type RivalHouse } from '../tourney';
-import { inTheirGear, isOnFoot, isPen, packsSpares, setsFor, type Asked } from './armoury';
+import { inTheirGear, isOnFoot, isPairs, isPen, packsSpares, setsFor, type Asked } from './armoury';
 import { putRightKit } from './camp';
 import { asSeen } from './hats';
 import { givingText, mindsGiving } from './minds';
@@ -48,7 +48,7 @@ const isWorn = (slot: Slot): slot is Worn => slot !== 'lance';
 /** On foot, armour is as good as it is at stopping an axe, or whatever is behind the gate. */
 const onFootText = (offer: Offer, slot: 'weapon' | 'armour', kind: string): string => {
   if (isPen(offer)) return slot === 'weapon' ? beastWeapon(beastAt(offer), kind as PairWeapon) : beastArmour(beastAt(offer), kind as PairArmour);
-  return (slot === 'weapon' ? SOLO_WEAPON_INFO[kind as PairWeapon] : ARMOUR_INFO[kind as PairArmour]).about;
+  return (slot === 'weapon' ? (isPairs(offer) ? WEAPON_INFO : SOLO_WEAPON_INFO)[kind as PairWeapon] : ARMOUR_INFO[kind as PairArmour]).about;
 };
 const aboutOf = (slot: Slot | 'treasure', kind: string, step: Step = 0, find?: FindId): string => textOf({ slot, kind, step, ...(find ? { find } : {}) }).about;
 
@@ -72,18 +72,18 @@ export function notesOn(game: Game, thing: Thing, rider: string, ground: GroundI
   return other ? [...notes, { text: `${nameFor(game, other)} usually rides this one` }] : notes;
 }
 
-/** The same for a fight on foot, where there is only one of yours and so nobody to share with. */
-function forFoot(game: Game, offer: Offer, slot: 'weapon' | 'armour', on: Wearing, rider: string): Choice[] {
+/** The same for a fight on foot. `holder` is who has each thing today. */
+function forFoot(game: Game, offer: Offer, slot: 'weapon' | 'armour', on: Wearing, rider: string, holder: ReadonlyMap<string, string>): Choice[] {
   const turn = turnOf(game.house), { kind } = OLD_FOOT[slot];
-  const mine = game.armoury.things.filter((t) => t.slot === slot && (slot === 'armour' || isForFoot(t))).map((t): Choice => ({ slot, id: t.id, kind: t.kind, ...(t.find ? { find: t.find } : {}), step: t.step, name: nameOf(t), about: onFootText(offer, slot, t.kind), notes: notesOn(game, t, rider), chosen: on[slot] === t.id, why: whyNotUse(t, turn) }));
+  const mine = game.armoury.things.filter((t) => t.slot === slot && (slot === 'armour' || isForFoot(t))).map((t): Choice => ({ slot, id: t.id, kind: t.kind, ...(t.find ? { find: t.find } : {}), step: t.step, name: nameOf(t), about: onFootText(offer, slot, t.kind), notes: notesOn(game, t, rider), chosen: on[slot] === t.id, why: whyNotUse(t, turn) ?? (holder.has(t.id) && holder.get(t.id) !== rider ? `${nameFor(game, holder.get(t.id)!)} has this one` : null) }));
   return [...mine.sort((x, y) => Number(x.why !== null) - Number(y.why !== null) || y.step - x.step), { slot, kind, step: 0, name: `Old ${nameOf({ slot, kind, step: 0 }).toLowerCase()}`, about: onFootText(offer, slot, kind), why: null, chosen: on[slot] === undefined, notes: [{ text: 'Never breaks, and there is always another' }] }];
 }
 
 /** Everything that could go in one place on one rider, best first, with the reason beside whatever can't. */
 export function choicesFor(game: Game, offer: Offer, ids: readonly string[], asked: Asked, rider: string, place: Place): Choice[] {
   const { armoury: a } = game, sets = setsFor(game, ids, asked, packsSpares(offer)), on = sets[rider] ?? {}, turn = turnOf(game.house), bag = place === 'spare', ground = rodeOn(offer);
-  const holder = new Map(ids.flatMap((id) => { const { spare, lance: _, ...worn } = sets[id]!; return [...Object.values(worn), spare?.id].flatMap((t) => (t ? [[t, id] as const] : [])); }));
-  if (isOnFoot(offer)) return place === 'weapon' || place === 'armour' ? forFoot(game, offer, place, on, rider) : [];
+  const holder = new Map(ids.flatMap((id) => { const { spare, lance: _, ...worn } = sets[id]!; return [...Object.values(worn), spare?.id].flatMap((t) => (typeof t === 'string' ? [[t, id] as const] : [])); }));
+  if (isOnFoot(offer)) return place === 'weapon' || place === 'armour' ? forFoot(game, offer, place, on, rider, holder) : [];
   return PLACED.filter((s): s is Exclude<typeof s, 'weapon'> => s !== 'weapon' && (bag ? s !== 'treasure' : s === place)).flatMap((slot): Choice[] => {
     const packed = bag && on.spare?.slot === slot ? on.spare : null;
     if (slot === 'lance') {
@@ -142,10 +142,11 @@ export function unready(game: Game, offer: Offer, ids: readonly string[], asked:
 
 /** On foot everything is as good as everything else until the smith has been at it, so they take whatever has been made best, and otherwise what they know. */
 function readyOnFoot(game: Game, ids: readonly string[]): Asked {
-  const { armoury: a } = game, turn = turnOf(game.house), sets = setsFor(game, ids);
+  const { armoury: a } = game, turn = turnOf(game.house), sets = setsFor(game, ids), taken = new Set(ids.flatMap((id) => [sets[id]!.weapon, sets[id]!.armour]));
   return Object.fromEntries(ids.flatMap((id) => {
     const was = wishFor(game, sets, {}, id), better = (['weapon', 'armour'] as const).flatMap((slot) => {
-      const now = thingIn(a, sets[id]![slot])?.step ?? 0, t = a.things.filter((o) => o.slot === slot && (slot === 'armour' || isForFoot(o)) && ready(o, turn) && o.step > now).sort((x, y) => y.step - x.step)[0];
+      const now = thingIn(a, sets[id]![slot])?.step ?? 0, t = a.things.filter((o) => o.slot === slot && (slot === 'armour' || isForFoot(o)) && ready(o, turn) && !taken.has(o.id) && o.step > now).sort((x, y) => y.step - x.step)[0];
+      if (t) taken.add(t.id);
       return t ? [[slot, t.id] as const] : [];
     });
     return better.length ? [[id, { ...was, ...Object.fromEntries(better) }]] : [];
@@ -209,4 +210,9 @@ const usualFoot = ({ style }: Pick<RivalHouse, 'style'>, { armour }: Kit): FootK
 export function footHabit(game: Game, rider: string): { foot: FootKit; stance: Stance; lord: string } | null {
   const home = game.houses.houses.find((h) => h.riders.some((r) => r.id === rider)), habit = home?.style && FOOT_HABITS[home.style];
   return home && habit ? { foot: usualFoot(home, lastSeen(game, rider)?.kit ?? {}), stance: habit.stance, lord: lordAt(game, home.house)!.name } : null;
+}
+/** The same for two of them side by side. */
+export function pairHabit(game: Game, rider: string): { foot: FootKit; way: WayToFight; down: IfDown; lord: string } | null {
+  const home = game.houses.houses.find((h) => h.riders.some((r) => r.id === rider)), habit = home?.style && PAIR_HABITS[home.style];
+  return home && habit ? { foot: usualFoot(home, lastSeen(game, rider)?.kit ?? {}), ...habit, lord: lordAt(game, home.house)!.name } : null;
 }

@@ -43,6 +43,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     dragons: { on: ['dragons'], head: 'Dragon and {name} come first', under: 'The dragon steered. {name} did the screaming, which the judges thought was excellent.' },
     poetry: { on: ['poetry'], head: 'Poem finishes, crowd weeps', under: '{name} rhymed "sword" with "sword" and brought the tent down. The tent is being put back up.' },
     hats: { on: ['hats'], head: 'Hats fear {name}', under: 'Most of them are now on a fence with an arrow in. Owners may collect them after lunch.' },
+    pairs: { on: ['pairs'], head: '{house} pair beat everybody', under: 'Asked how, they pointed at each other. Fourteen others are in the shade with their boots off.' },
     beasts: { on: ['beasts'], head: '{name} tidies pen', under: 'Best of eight. The handlers have asked for a week off, and for a different animal.' },
     foot: { on: ['foot'], head: '{name} still standing', under: 'Nobody else is. Seven knights are being looked at by a man with a bucket.' },
     plain: { head: '{name} wins {event}', under: 'Witnesses confirm it was on purpose.' },

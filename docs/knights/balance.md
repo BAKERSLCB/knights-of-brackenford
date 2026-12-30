@@ -857,6 +857,29 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **It is won 11% of the time,** and 12% as the seasons end, where an even share is 12.5%. The bots pick their weapon with care and then leave the rest to the knight, as the rivals do, so somebody who reads the beast should do better.
 - **It is a job for somebody else:** at 116 of 119 stages they sent a different knight to it than to the joust.
 
+### With pairs
+
+30 December 2026. [The Pairs](pairs.md#pairs-on-the-tour) took the melee's place at Lady Marrowfat's. The same 96 houses, ten seasons, and the same code with and without it.
+
+| | Without | With pairs | Target |
+|---|---|---|---|
+| Titles in season ten | 43% | 42% | 25% to 35% |
+| Titles, seasons eight to ten | 35% | 38% | |
+| Titles in ten seasons | 2.0 | 2.1 | |
+| First places, seasons eight to ten | 18% | 19% | 15% to 20% |
+| Weeks owing wages | 0.1% | 0.2% | up to 2% |
+| Rides on Tired legs in season ten | 21% | 20% | 20% to 35% |
+| Rooms in the keep | 2.6 | 2.5 | at least 1 |
+| Horses lost in ten seasons | 1.0 | 1.0 | 1 to 3 |
+
+- **Pairs change little.** Every difference is inside luck, which is about 5 points of titles either way at 96 houses.
+- **Titles were too common before pairs came.** 43% in season ten is well over the 30% measured [with beasts](#with-beasts), on the code as it was before everything met. Pairs aren't
+  the reason, and nothing outside pairs was changed here. It belongs to [the whole tour](#the-whole-tour).
+- **It is won 19% of the time,** and 23% as the seasons end. An even share is 12.5%, and one against one is won 24%. The bots answer each house's habit, choose the best two of three and arm
+  them with care.
+- **It was 30% at first.** Lord Lull's and Lady Strake's pairs threw the fight in whenever somebody fell, which loses seven in ten. Now they don't, and that made it 26%. Then every
+  house's pairs were given 3 points for practising (`PAIRS_DAY.drilled`).
+
 ## Bids at court
 
 [Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):

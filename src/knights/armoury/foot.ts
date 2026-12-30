@@ -21,7 +21,7 @@ export const footWords = ({ weapon, armour }: FootKit): string => [nameOf({ slot
 
 /** What a day did to people's things, by who they are: a weapon `trodden` on, and armour `dented`. */
 export interface FootToll { trodden: readonly string[]; dented: readonly string[] }
-const tollOf = ({ bouts }: Pick<Competition, 'bouts'>): FootToll => ({ trodden: bouts.flatMap((b) => (b.fallen ? [b.fallen] : [])), dented: bouts.flatMap((b) => b.dented ?? []) });
+const tollOf = ({ bouts, ties = [] }: Pick<Competition, 'bouts' | 'ties'>): FootToll => ({ trodden: [...bouts.flatMap((b) => (b.fallen ? [b.fallen] : [])), ...ties.flatMap((t) => t.floored ?? [])], dented: [...bouts, ...ties].flatMap((b) => b.dented ?? []) });
 /** Everybody home: a bad hit dents good armour, and whoever ends up on the floor has their weapon trodden on. Nothing is ever lost. */
 export function afterFoot(a: Armoury, c: Competition, { turn, at, won, mine = c.mine, toll = tollOf(c) }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[]; /** For a day with no bouts in it. */ toll?: FootToll }): { armoury: Armoury; bill: Bill } {
   const bill: Cost[] = [];
