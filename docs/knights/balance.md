@@ -832,6 +832,20 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 
 The first two are the same inside luck, so the fairs are a choice and not a chore. About two bids a season come, for 55 to 225 crowns early on.
 
+## Poaching
+
+[Poaching](deals.md#poaching), both ways, ten seasons. `sensible` is 96 houses and `tempter`, which goes to a rival's rider in the dark in the tent and at court whenever one would listen, is 48.
+
+| | Careful | Always poaches |
+|---|---|---|
+| Titles in season ten | 29% | 17% |
+| Titles in ten seasons | 1.2 | 1.0 |
+| First places, seasons eight to ten | 16% | 14% |
+| Weeks owing wages | 0.3% | 4.9% |
+| Crowns after ten seasons | 2,640 | 2,161 |
+
+**How often you lose somebody to it,** over 30 to 40 seasons each: never for a careful house, 2 for one that breaks its word (`liar`), and 23 for one that never answers anybody (`plain`), out of 56 who walked out of that one.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

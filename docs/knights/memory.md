@@ -57,6 +57,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `refused` | You said no | −1 |
 | `unanswered` | You never answered | −1 |
 | `ranOut` (scar) | Their [contract](contracts.md) ran out and they left | −2 |
+| `poached` (scar) | A rival house talked the knight in `other` into [leaving you](deals.md#poaching). It is done to your house, and not to them | −3 |
 | `noContract` | It ran out, and they stayed a season more | −2 |
 | `underpaid` | A season ended, and they are worth 1.4 times their wage | −1 |
 | `felt` | Something moved their captain, or whoever they [look up to](captain.md). It carries its own `points` | 1 or −1 |

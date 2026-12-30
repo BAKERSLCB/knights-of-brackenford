@@ -37,6 +37,15 @@ export const DEALS = {
     /** A pie, to show there are no hard feelings, and what it does. */
     pie: { crowns: 30, feeling: 1 },
   },
+  /** A house talking to one of yours behind your back. Only ever somebody Restless in the last season of their contract, and once a season. */
+  poach: {
+    /** The chance in a week for each house that would have them, times what it thinks of you, and the most it can be. */
+    each: 0.04, most: 0.35, feels: { feud: 3, frosty: 1.5, civil: 1, friendly: 0.5, friend: 0 } as Readonly<Record<Feeling, number>>,
+    /** And times this for a lord whose rider you ever went to in the dark. */
+    crossed: 3,
+    /** Once you know: what it takes to keep them, over what they'd usually ask, the chance that asking them in front of everybody ends it, and what the house pays to have them today. */
+    more: 1.15, stops: 0.5, pays: 0.5,
+  },
   /** Whether somebody would come to you: they do if it adds up to `least` or more. */
   comes: { least: 1, paid: 2, wants: 2, not: -1, captain: 1, sour: -1, feud: -2, sold: -4, owing: -3 },
 } as const;

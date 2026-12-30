@@ -138,7 +138,7 @@ export const PLANS = {
   /** Does something underhand at every stage. */
   low: { ...SENSIBLE, camp: 'low' },
   /** Goes after somebody else's rider every time one would listen. */
-  tempter: { ...SENSIBLE, camp: 'tempts' },
+  tempter: { ...SENSIBLE, camp: 'tempts', fairs: 'tempts' },
   /** The same, but never claims anybody's land, or claims all of it that can be had. */
   content: { ...SENSIBLE, claims: 'never' }, grabs: { ...SENSIBLE, claims: 'all' },
   /** Never hires. */
@@ -414,7 +414,7 @@ function holdCourt(game: Game, plan: Plan): Game {
   if (plan.court === 'ignores') return game;
   return G.atCourt(game).reduce((g, v) => {
     if (!G.waitingAtCourt(g).includes(v) || (isFamilyId(v.who) && plan.land !== 'welcomes' && !(plan.land === 'neglects' && ARRIVING.includes(v.matter)))) return g;
-    if (v.matter === 'bid' || v.matter === 'askedAbout') return answerDeal(g, v, plan.fairs, (id) => swears(g, plan, v.who, id));
+    if (v.matter === 'bid' || v.matter === 'askedAbout' || v.matter === 'whisper') return answerDeal(g, v, plan.fairs, (id) => swears(g, plan, v.who, id));
     // A family is worth more than what it costs to talk them round, unless this is a house that means its heavy dues.
     const keeps = (a: G.Answer): number => (plan.hosts !== 'never' && G.openGrazing(g).some((p) => G.isLastField(g, p) && a.say === FAMILY_WORDS.plot(p)) ? -200 : 0);
     const value = (a: G.Answer): number => (v.matter === 'askPage' && !plan.pages && a.also === G.turnAwayPage ? 100 : 0) + worthSaying(a) + keeps(a) - (v.matter !== 'askLeave' ? 0 : plan.dues === 'heavy' ? (a.marks ? 100 : 0) : plan.feeds && !a.marks ? 100 : 0);

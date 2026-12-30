@@ -47,6 +47,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `contract` | Their [contract](contracts.md) ends this season. Each comes once while the talks are open. Sign them there for one season or two, or see their page for the rest |
 | `bid` | A house has [offered to buy them](deals.md#bids-at-court). They bring the offer themselves |
 | `askedAbout` | Perkin is back with what a house said about [one of its riders](deals.md#asking-about-one-of-theirs) |
+| `whisper` | Your captain, or somebody who looks up to a knight, has seen a rival house [talking to them](deals.md#poaching) |
 | `follow` | Whoever they [looked up to](captain.md) has left, they aren't Loyal, and they would like to go too |
 | `leftAtHome` | You left them out of a main event |
 | `backPay` | A week of wages went unpaid. One knight speaks for everybody |
@@ -85,7 +86,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 2. **A `Matter`** in a file in `src/knights/game/matters/`. `gooseBed` in `village.ts` is a short one to copy.
 3. **A line** in `matters/index.ts`.
 
-`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers (a bid has four). It is
+`callers(game)` gives whoever could come this morning, and the court picks. `scene(game, visit)` gives what they say and two or three answers (a bid has four, and so does a whisper). It is
 worked out again every time it is looked at, and never saved.
 
 | On an answer | What the court does with it |

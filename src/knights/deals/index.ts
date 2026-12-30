@@ -3,3 +3,4 @@ export { DEAL_WORDS } from './content';
 export { ASK_WORDS, BID_WORDS } from './court';
 export * from './deals';
 export { DEALS } from './tuning';
+export { POACH_WORDS } from './poaching';

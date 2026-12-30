@@ -6,7 +6,7 @@
  * The long memory keeps the id, so never change one or use it again. None can be the id of a competition.
  */
 export const MATTER_NAMES = {
-  leftAtHome: 'being left at home', backPay: 'the wages', quarrel: 'the quarrel', tiredLegs: 'a week off', plaque: 'the plaque', enough: 'how things have been', thanks: 'returning a favour', lastSeason: 'the last season', contract: 'a new contract', bid: 'the offer for them', askedAbout: 'somebody else\u2019s rider', follow: 'going after them', askWord: 'a promise',
+  leftAtHome: 'being left at home', backPay: 'the wages', quarrel: 'the quarrel', tiredLegs: 'a week off', plaque: 'the plaque', enough: 'how things have been', thanks: 'returning a favour', lastSeason: 'the last season', contract: 'a new contract', bid: 'the offer for them', askedAbout: 'somebody else\u2019s rider', whisper: 'who has been talking to them', follow: 'going after them', askWord: 'a promise',
   sameHorse: 'the horse', smithsTime: 'the smith\u2019s time', horseOffer: 'the offer for a horse', oldHorse: 'an old horse',
   askWork: 'work on your land', askPlot: 'a plot of land', askShelter: 'shelter from the snow', askLeave: 'how they are treated', demands: 'how everybody is treated', askCottage: 'a cottage of their own', askHand: 'the old rider in the barley', landClaim: 'a claim on your land',
   askPage: 'being a page', askCoach: 'staying on as coach',

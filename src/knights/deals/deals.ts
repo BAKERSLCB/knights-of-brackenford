@@ -60,6 +60,26 @@ export function offerFor(t: Tent, yours: readonly (Offered & { left: number })[]
 export type Haggled = 'more' | 'less' | 'walked';
 export const haggled = (roll: number): Haggled => (roll < T.more.pays ? 'more' : roll < 1 - T.more.walks ? 'less' : 'walked');
 
+// ── Behind your back ───────────────────────────────────────────────────────
+
+/** Whether this house would like them, has a bed, and could pay the wage. */
+function wouldTake(t: Tent, h: RivalHouse, k: Offered): boolean {
+  const { purse, plan } = t.houses.books[h.house]!, worst = Math.min(...h.riders.map((r) => fancies(r, h.style, plan)));
+  return h.riders.length < H.riders.most && fancies(k, h.style, plan) > worst && carries(purse, billOf(h) + weeklyWage(k.overall, k.traits));
+}
+/** The house that starts talking to this knight this week, or null. Friends never do, and whoever has been crossed is keenest. */
+export function poacher(t: Tent, k: Offered, crossed: ReadonlySet<HouseId>, roll: number, pick: number): HouseId | null {
+  const P = T.poach, all = t.houses.houses.flatMap((h) => { const keen = P.feels[t.feels(h.house)] * (crossed.has(h.house) ? P.crossed : 1); return keen && wouldTake(t, h, k) ? [{ house: h.house, keen }] : []; }), sum = all.reduce((n, o) => n + o.keen, 0);
+  if (roll >= Math.min(P.most, P.each * sum)) return null;
+  let at = pick * sum;
+  return (all.find((o) => (at -= o.keen) < 0) ?? all[0])?.house ?? null;
+}
+/** What it would pay to have them today and not at the end of the season, or 0. */
+export function poachedFor(t: Tent, house: HouseId, k: Offered): number {
+  const h = t.houses.houses.find((o) => o.house === house), crowns = priceOf(worth(t, k, 1), T.poach.pays);
+  return h && wouldTake(t, h, k) && t.houses.books[house]!.purse >= crowns ? crowns : 0;
+}
+
 // ── One of theirs ──────────────────────────────────────────────────────────
 
 export interface ForSale { id: string; house: HouseId; crowns: number; /** Seasons left on their contract, this one included. */ left: number }

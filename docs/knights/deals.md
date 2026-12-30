@@ -64,3 +64,28 @@ The knight comes to court with the offer, and says what they think of it. You ca
 ## Does it add up?
 
 48 bot houses each, ten seasons ([balance](balance.md#bids-at-court)). A careful house sells and buys when it makes sense, and ends up where it would have without fairs. **Nobody gets rich by passing knights on:** a house that takes every offer and buys whatever it can has fewer crowns than a careful one, wins almost nothing, and owes wages in one week of thirteen.
+
+# Poaching
+
+A house can also talk to one of yours behind your back ([#149](https://github.com/ch-leon/knights-of-brackenford/issues/149), **Draft**). Rules: `src/knights/game/poaching.ts`. Words: `src/knights/deals/poaching.ts`. Numbers: `poach` in `tuning.ts`.
+
+- **Who:** only somebody Restless or Leaving, in the last season of their contract. At most once a season, from week 8.
+- **By whom:** a house with a bed that would like them and could pay them. A feud makes it three times likelier, and so does ever having gone to one of its riders in the dark. Friends never do it.
+- **While it goes on they won't sign,** and as the season ends they go to that house for nothing. It stops the moment they are Content again.
+
+**Somebody may tell you.** Your captain, or anybody who looks up to that knight, comes to [court](court.md) if they are Loyal and at home. Then you can:
+
+| Answer | What happens |
+|---|---|
+| Offer more | They sign for up to two seasons, at 15% over what they'd usually ask. A house that owes wages can't, and somebody Leaving won't |
+| Ask them in front of everybody | Half the time it ends there. They mind it either way |
+| Sell them now | That house pays half what they are worth, if it can |
+| Say you didn't hear | Nothing. They go as the season ends, unless they cheer up |
+
+**If nobody tells you,** it isn't out of nowhere: the village's notice and their page still say that the contract is ending, they come to court to say that they won't sign, and their loyalty says why.
+
+Whoever goes this way leaves two scars in [the long memory](memory.md): `ranOut` for them, and `poached` for that house against you.
+
+**You can do it too.** Ask after dark in the tent, or at court when a lord says no. It costs half what a purchase does. That lord thinks 3 less of you, and is three times as keen on yours for ever after.
+
+**It pays now and costs later.** Houses that go after somebody else's rider at every chance win [fewer titles than careful ones](balance.md#poaching), and owe wages more often. A careful house hardly ever has anybody Restless, so it is hardly ever poached from. A house that opens nothing but the first screens loses about three knights in four seasons this way.
