@@ -1,7 +1,10 @@
 // src/knights/game/stages.ts — a stage of the tour in the house game: setting off, sitting an event out, and the points. An event you enter
 // is a competition like any other (competitions.ts), and comes back through `eventOver`. The rules are in src/knights/stages/.
+import { counted } from '../../utils/count';
 import { ordinal } from '../../utils/ordinal';
+import type { HouseId } from '../../art/knights';
 import { CAMP_WORDS } from '../camp';
+import { captainOf } from '../captain';
 import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
 import { checkStages, newStages, ONWARD_WORDS as ONWARD, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
 import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
@@ -13,7 +16,7 @@ import { meetRaid } from './raids';
 import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, theyArrive, whyNotParty } from './road';
 import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from './onward';
 import { dayAfter } from './grudges';
-import { countJousts, giveThePlume } from './plume';
+import { bestJousters, countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
 import { houseName } from '../neighbours';
@@ -89,7 +92,7 @@ export function eventOver(game: Game, c: Competition): Game {
 function settleUp(game: Game, id: string): Game {
   const { stages, house: { colours } } = game, result = stages.results.find((r) => r.id === id)!, { trip } = stages, table = tableAt(game, result), at = table.findIndex((r) => r.house === colours), { points } = table[at]!;
   const place = placeName(game, result), best = table[0]!.house, there = trip?.stage === id && trip.how !== 'home';
-  let h = note(game.house, { what: 'news', text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, houseName(game, best), ordinal(at + 1), points) : SAY.missed(place, houseName(game, best)) });
+  let h = note(game.house, { what: best === colours ? 'stageWon' : 'stage', told: { best: houseName(game, best), place: result.host ? SAY.at(result.host === colours ? game.house.name : houseName(game, result.host)) : place.replace(/^The /, 'the ') }, text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, houseName(game, best), ordinal(at + 1), points) : SAY.missed(place, houseName(game, best)) });
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
@@ -99,7 +102,9 @@ function settleUp(game: Game, id: string): Game {
 
 function endOfSeason(game: Game): Game {
   const { stages, house } = game, table = seasonTable(game), mine = table.find((r) => r.house === house.colours)!, prize = T.season[mine.place - 1], top = table[0]!;
-  const h = note(house, { what: 'news', text: mine.place === 1 ? SAY.champion(mine.points) : SAY.season(houseName(game, top.house), top.points, ordinal(mine.place)) });
+  // Whoever leads the house gets their picture in the paper, or its best jouster.
+  const face = mine.place === 1 ? captainOf(house.knights)?.id ?? bestJousters(game).find((r) => knightIn(house, r.id))?.id : undefined;
+  const h = note(house, { what: mine.place === 1 ? 'champions' : 'season', ...(face ? { knightId: face } : {}), told: { champion: houseName(game, top.house), points: counted(top.points, 'point'), place: ordinal(mine.place) }, text: mine.place === 1 ? SAY.champion(mine.points) : SAY.season(houseName(game, top.house), top.points, ordinal(mine.place)) });
   return { ...game, house: prize && mine.points ? change(h, prize, SAY.prize) : h, stages: { ...stages, past: [...stages.past, { season: house.season, table: table.map((r) => ({ house: r.house, points: r.points })) }].slice(-T.keeps) } };
 }
 
@@ -110,6 +115,11 @@ export function holdTheRest(game: Game): Game {
   return g;
 }
 
+/** How a season ended: who won it and where you came, or null if it hasn't, or it was before anybody counted. */
+export function seasonEnd({ stages, house }: Pick<Game, 'stages' | 'house'>, season = house.season): { champion: HouseId; place: number; points: number } | null {
+  const table = stages.past.find((p) => p.season === season)?.table ?? [], at = table.findIndex((r) => r.house === house.colours);
+  return at < 0 ? null : { champion: table[0]!.house, place: at + 1, points: table[at]!.points };
+}
 /** Seasons this house has won. */
 export const titles = ({ stages, house }: Pick<Game, 'stages' | 'house'>): number => stages.past.filter((p) => p.table[0]?.house === house.colours).length;
 

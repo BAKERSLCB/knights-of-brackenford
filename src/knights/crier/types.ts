@@ -3,7 +3,7 @@ import type { Competition } from '../tourney';
 import type { News } from '../quests';
 
 /** One line of the house's week, as src/knights/house writes them. Only the parts the Crier reads. */
-export interface WeekLine { what: string; text: string; crowns?: number; renown?: number; knightId?: string; weeks?: number; at?: string }
+export interface WeekLine { what: string; text: string; crowns?: number; renown?: number; knightId?: string; weeks?: number; at?: string; told?: Readonly<Record<string, string>> }
 interface Change { from: number; to: number }
 
 /** The parts of the house the Crier reads. A whole `HouseState` fits as it is. */
@@ -32,7 +32,9 @@ export interface CrierWeek {
 
 export const STORY_KINDS = [
   'win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'flattened', 'mauled', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
-  'horse', 'fell', 'questWon', 'questLost', 'unpaid', 'feud', 'feast', 'scandal', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'quiet',
+  'horse', 'fell', 'questWon', 'questLost', 'unpaid', 'feud', 'feast', 'scandal', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit',
+  // The season: yours, then somebody else's.
+  'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'quiet',
 ] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 

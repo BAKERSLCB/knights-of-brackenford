@@ -36,7 +36,7 @@ export { knownPoacher, nowFor, poacherOf, whoTells, type PoachingState, type Tal
 export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wouldJoin, wouldListen, type Bid, type BidsState } from './bids';
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
-export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
+export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, seasonEnd, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
 export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
 export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';

@@ -20,7 +20,9 @@ const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = 
 export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   win: RIDER, runnerUp: RIDER, loss: RIDER, held: [...RIDER, 'count'], fall: RIDERS, unhorsing: RIDERS, ownSide: RIDERS, smash: RIDERS, crash: RIDERS, flattens: RIDERS, flattened: RIDERS, mauled: RIDER,
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
-  unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'], quiet: ['house'],
+  unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'],
+  champions: ['house', 'points'], season: ['house', 'champion', 'points', 'place'], stageWon: ['house', 'place'], stage: ['house', 'best', 'place'], plumeWon: ['name', 'house', 'points'], plume: ['name', 'house', 'best', 'points'],
+  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -43,7 +45,6 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     dragons: { on: ['dragons'], head: 'Dragon and {name} come first', under: 'The dragon steered. {name} did the screaming, which the judges thought was excellent.' },
     poetry: { on: ['poetry'], head: 'Poem finishes, crowd weeps', under: '{name} rhymed "sword" with "sword" and brought the tent down. The tent is being put back up.' },
     hats: { on: ['hats'], head: 'Hats fear {name}', under: 'Most of them are now on a fence with an arrow in. Owners may collect them after lunch.' },
-    pairs: { on: ['pairs'], head: '{house} pair beat everybody', under: 'Asked how, they pointed at each other. Fourteen others are in the shade with their boots off.' },
     beasts: { on: ['beasts'], head: '{name} tidies pen', under: 'Best of eight. The handlers have asked for a week off, and for a different animal.' },
     foot: { on: ['foot'], head: '{name} still standing', under: 'Nobody else is. Seven knights are being looked at by a man with a bucket.' },
     plain: { head: '{name} wins {event}', under: 'Witnesses confirm it was on purpose.' },
@@ -86,7 +87,18 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     chariots: { on: ['chariots'], head: '{house} first past the post', under: 'The post has been put back up. The horses are signing nothing.' },
     neighbours: { on: ['neighbours'], head: 'Hedge is ours', under: '{house} won the argument three a side. The hedge looks smug.' },
     banners: { on: ['banners'], head: '{house} wins Clash of Banners', under: 'Important people clapped. One stood up, though he may have been leaving.' },
+    upright: { on: ['melee'], head: '{house} last ones upright', under: 'The field lost too, but nobody gives a field a cup.' },
+    question: { on: ['melee'], head: 'Big row settled', under: '{house} won the Great Muddy Melee. Nobody can remember the question.' },
+    mud: { on: ['melee'], head: 'Mud has a favourite', under: 'It is {house}. It let go of everybody else at about supper time.' },
+    wash: { on: ['melee'], head: 'Winners wash, river complains', under: '{house} won the melee, and most of it came home on them.' },
+    splinters: { on: ['castle'], head: '{house} takes castle', under: 'It is mostly splinters now, and one very proud cabbage.' },
+    storm: { on: ['castle'], head: 'Castle stormed before lunch', under: 'It was made of wood, and {house} had asked nicely first.' },
+    turnips: { on: ['castle'], head: 'Turnips no match for {house}', under: 'They were thrown from the top of the Wooden Castle, with feeling.' },
+    kings: { on: ['castle'], head: 'King of the castle found', under: 'It is {house}, who are sharing.' },
+    pairs: { on: ['pairs'], head: '{house} pair beat everybody', under: 'Asked how, they pointed at each other. Fourteen others are in the shade with their boots off.' },
     plain: { head: 'Honours go to {house}', under: '{event} was won as a team, and will be retold as individuals.' },
+    hug: { head: '{house} hugs, briefly', under: '{event} was theirs. Everybody has agreed not to bring the hug up again.' },
+    list: { head: 'Cup to be shared, somehow', under: '{house} won {event}. There is a list on the wall of whose week it is, and it has been altered.' },
   },
   fall: {
     pigfair: { on: ['pigfair'], head: 'Local knight falls in pigs', under: 'Pigs unhurt.' },
@@ -125,9 +137,21 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     chariots: { on: ['chariots'], head: 'Chariot home, mostly', under: '{house} would like it known that the rest of it is on its way.' },
     neighbours: { on: ['neighbours'], head: 'Hedge lost', under: '{house} is said to have never liked it anyway.' },
     banners: { on: ['banners'], head: 'Banner looked lovely', under: 'That is the kindest thing the Crier can say about {house} at the Clash of Banners.' },
+    nil: { on: ['melee'], head: 'Mud one, {house} nil', under: 'The melee went to somebody else. Boots are still being handed in.' },
+    brown: { on: ['melee'], head: '{house} comes home brown', under: 'It was the melee. They were asked to wait outside.' },
+    argument: { on: ['melee'], head: '{house} loses large argument', under: 'It was held in a field, with clubs. Both sides say they were about to win.' },
+    dents: { on: ['melee'], head: 'Field remembers {house}', under: 'There are dents. The melee carried on round them.' },
+    ladders: { on: ['castle'], head: 'Castle says no', under: '{house} had asked at the Wooden Castle, with ladders.' },
+    cabbage: { on: ['castle'], head: '{house} sent home by cabbage', under: 'It came from the top of the Wooden Castle, and it was a good shot.' },
+    splinters: { on: ['castle'], head: 'Splinters for {house}', under: 'It is all they got out of the Wooden Castle, and it had to be got out of them.' },
+    rascals: { on: ['castle'], head: '{house} not king of the castle', under: 'They have been called the other thing all week.' },
     plain: { head: 'Bad day for {house}', under: '{event} went to the other lot, who were very nice about it, which was worse.' },
+    blame: { head: 'Nobody at {house} to blame', under: 'They have each said so, about {event}, and then about each other.' },
+    spirit: { head: 'Team spirit still missing', under: '{house} was seen looking for it after {event}.' },
+    walk: { head: '{house} wins walk home', under: 'It was the only thing left to win. {event} had gone by then.' },
   },
   loss: {
+    bridge: { on: ['bridge', 'ogre'], head: 'Bridge changes hands', under: '{name} was asked to hold it, and put it down for a moment.' },
     plain: { head: '{name} home in time for tea', under: 'Earlier than planned, after {event}.' },
     part: { head: 'Taking part is what counts', under: 'So says {name}, who took part in {event}.' },
     weather: { head: '{name} blames sun', under: 'It was cloudy at {event}. The Crier checked.' },
@@ -155,9 +179,9 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     walk: { head: 'The long walk home', under: '{note}. The saddle came back on a cart.' },
   },
   unpaid: {
-    fence: { head: 'Knights not paid', under: '{house} owes {owed} crowns. The fence is full of people sitting on it.' },
-    purse: { head: 'Moth found in purse', under: 'It had the place nearly to itself. {house} owes its knights {owed} crowns.' },
-    steward: { head: 'Steward hides behind door', under: 'The knights of {house} are on the other side of it, asking about {owed} crowns.' },
+    fence: { head: 'Knights not paid', under: '{house} owes {owed}. The fence is full of people sitting on it.' },
+    purse: { head: 'Moth found in purse', under: 'It had the place nearly to itself. {house} owes its knights {owed}.' },
+    steward: { head: 'Steward hides behind door', under: 'The knights of {house} are on the other side of it, asking about {owed}.' },
   },
   feud: {
     over: { head: 'Grudge ends, handshake lasts ages', under: '{note} The Crier had a whole page ready.' },
@@ -204,6 +228,53 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
   fit: {
     plain: { head: '{name} back on feet', under: 'The infirmary has asked for its blanket back.' },
     soup: { head: 'Soup supplies recover', under: '{name} is out of the infirmary.' },
+  },
+  champions: {
+    did: { head: 'They only went and did it', under: '{house} won the season, with {points}. The Crier has hugged a man it did not know.' },
+    bell: { head: '{house} wins the whole season', under: 'The bell was rung until it came off. It is being treated as a second trophy.' },
+    dent: { head: 'The cup comes home', under: '{house} won the season. The cup has a dent already, and nobody will say whose head.' },
+    seven: { head: 'Seven houses told to look pleased', under: '{house} won the season. The other seven managed it until about teatime.' },
+  },
+  season: {
+    clapped: { head: '{champion} wins the season', under: 'It took {points}. {house} came {place}, and clapped with one hand.' },
+    recount: { head: 'Wrong house wins season', under: 'It was {champion}, with {points}. {house} came {place}, and has asked for a recount.' },
+    along: { head: 'It was {champion} all along', under: 'The season is theirs, and the speech was very long. {house} came {place}, and sat through it.' },
+    shelf: { head: 'Season over, somebody won', under: 'It was {champion}. A shelf had been put up at {house}, who came {place}. It will do for cheese.' },
+  },
+  stageWon: {
+    ugly: { head: 'Ugly trophy comes to {house}', under: 'They were the best house at {place}. It will be kept facing the wall.' },
+    day: { head: '{house} best on the day', under: 'The day was {place}. Every other house has said the ground was damp.' },
+    again: { head: 'Everybody else packs early', under: '{house} was the best house at {place}, and would like that read out again.' },
+  },
+  stage: {
+    rules: { head: '{best} takes ugly trophy', under: 'Best house at {place}. It has to go home with them. Those are the rules.' },
+    weather: { head: '{best} has a lovely day', under: 'It was {place}. Everybody else had the weather.' },
+    behind: { head: 'Trophy leaves with {best}', under: 'Best house at {place}. Somebody checked behind it for a nicer one.' },
+  },
+  plumeWon: {
+    breakfast: { head: 'Gold plume for {name}', under: 'Best jouster of the season, with {points}. It is already hard to talk to them at breakfast.' },
+    door: { head: '{name} wears feather, means it', under: 'It is the gold plume, for the best jouster in the land. It does not fit through the door.' },
+    geese: { head: 'Hat of the year', under: '{name} has the gold plume. The geese are counting.' },
+  },
+  plume: {
+    behind: { head: 'Gold plume goes to {name}', under: 'Best jouster of the season, and rides for {best}. Somebody has to sit behind that.' },
+    hats: { head: 'Large feather awarded', under: '{name} of {best} has the gold plume, and {points}. {house} has some nice hats too.' },
+    pleased: { head: 'Best jouster in the land found', under: 'It was {name}, of {best}. People at {house} were asked to look pleased.' },
+  },
+  knighted: {
+    bucket: { head: '{name} puts down bucket', under: 'They are a knight of {house} now. The bucket is looking for somebody.' },
+    trousers: { head: 'Small person becomes knight', under: '{name} grew up at {house}, mostly out of their trousers.' },
+    helmet: { head: 'Helmet nearly fits {name}', under: 'It is a hand-me-down, from {house}. There is straw in it until spring.' },
+  },
+  land: {
+    nodding: { head: '{house} gets bigger', under: 'It has {plot} now. Somebody has walked round it twice, nodding.' },
+    mud: { head: 'Mud changes hands', under: '{plot} belongs to {house}. The mud has not been told.' },
+    fence: { head: 'New fence goes up', under: 'It is round {plot}, which is news to the rabbits.' },
+  },
+  friends: {
+    two: { head: 'Two knights get on', under: '{note}.' },
+    good: { head: 'Friends, apparently for good', under: '{note}.' },
+    cross: { head: 'Nobody cross at {house}', under: '{note} The Crier has checked the other rooms too.' },
   },
   quiet: {
     nothing: { head: 'Nothing happens', under: 'Full story on every page.' },

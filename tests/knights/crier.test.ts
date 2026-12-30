@@ -86,6 +86,38 @@ describe('the editor', () => {
     expect(one(find('cheese', (c) => place(c) > 1 && !c.bouts.some((b) => c.mine.includes(b.fallen ?? '')), 40, 2))).toEqual(['ownSide']);
   });
 
+  it('leads with a season won over a horse, a house and the Grand Tourney', () => {
+    const lines = [{ what: 'horse', text: 'Biscuit has died' }, { what: 'fell', text: 'A house fell.' }, { what: 'champions', text: 'x', told: { points: '142 points' } }];
+    expect(kinds({ house: house({}, lines), competitions: [find('grand', (c) => place(c) === 1, 75)] }).slice(0, 4)).toEqual(['champions', 'horse', 'fell', 'win']);
+  });
+
+  it('writes up the season, a stage, the plume, a new knight, some land and a friendship', () => {
+    const told = { champion: 'Grubb Hall', best: 'Grubb Hall', points: '9 points', place: '6th', plot: 'Damp Meadow', name: 'Sir Bad' };
+    for (const what of ['champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends'] as const) {
+      const { lead } = print({ house: house({}, [{ what, text: 'Torra and Pip are friends now.', knightId: 'torra', told: what === 'plumeWon' ? { points: '9 points' } : what === 'knighted' ? {} : told }]) });
+      expect(lead.kind).toBe(what); expect(`${lead.headline} ${lead.under}`).not.toMatch(/[{}]|\.\./);
+    }
+  });
+
+  it('loses the melee and the castle on one day without saying it twice, or leaves one out', () => {
+    const lost = (id: 'melee' | 'castle' | 'chariots', seed: number): Competition => { for (let s = seed; ; s++) { const c = ride(id, s, 20); if (place(c) > 1) return c; } };
+    for (let seed = 1; seed <= 12; seed++) {
+      const { lead, others } = print({ house: house({ seed }), competitions: [lost('melee', seed), lost('castle', seed)] });
+      expect(lead.kind).toBe('houseLoss'); expect(others).toHaveLength(1); expect(others[0]!.headline).not.toBe(lead.headline);
+    }
+    // Nothing left to say but the same thing: say it once.
+    const twice = [{ what: 'raise', knightId: 'torra', text: 'Torra asks more', at: 'a' }, { what: 'raise', knightId: 'pip', text: 'Pip asks more', at: 'b' }, { what: 'raise', knightId: 'cael', text: 'Cael asks more', at: 'c' }];
+    const { lead, others } = print({ house: house({}, twice) });
+    expect(new Set([lead, ...others].map((s) => s.line)).size).toBe(1 + others.length); expect(others).toHaveLength(1);
+  });
+
+  it('owes one crown and not 1 crowns, and never stops twice', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      expect(print({ house: house({ seed, owed: 1 }) }).lead.under).toMatch(/\b1 crown\b/);
+      expect(print({ house: house({ seed }, [{ what: 'left', text: 'Sir Cael Reed came as far as the gate, and then went to look for a house with a roof.' }]) }).lead.under).not.toContain('..');
+    }
+  });
+
   it('says so when a fall hurt, and only then', () => {
     const hurts = (c: Competition): boolean => settle(c).hurts.length > 0, lost = (c: Competition): boolean => fell(c) && place(c) > 1;
     expect(print({ house: house({}, [{ what: 'hurt', knightId: 'torra', weeks: 1, text: 'x' }]), competitions: [find('grudge', (c) => lost(c) && hurts(c))] }).lead.under).toMatch(/Torra is in the infirmary for a week\.$/);

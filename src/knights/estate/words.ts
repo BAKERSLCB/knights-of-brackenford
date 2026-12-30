@@ -1,4 +1,5 @@
 // src/knights/estate/words.ts — everything the Land page and the week's books say about dues, grain and leaving. Drafts.
+import { counted } from '../../utils/count';
 import type { MoodWord } from '../families';
 import type { DuesId, WeatherId } from './types';
 
@@ -29,7 +30,7 @@ export const ESTATE_WORDS = {
   town: 'Families at work in the town',
   runs: (name: string, crowns: number): string => `${name} ${crowns === 1 ? 'makes 1 crown' : `make ${crowns} crowns`} a week here, so your knights are free to train.`,
   runsOne: (name: string, crowns: number): string => `${name} ${crowns === 1 ? 'makes 1 crown' : `makes ${crowns} crowns`} a week here, so your knights are free to train.`,
-  at: (place: string, crowns: number): string => `Runs the ${place}: ${crowns} crowns a week`,
+  at: (place: string, crowns: number): string => `Runs the ${place}: ${counted(crowns, 'crown')} a week`,
   // The harvest and the winter.
   weather: { ruined: 'It never really came up.', wet: 'It rained on all of it.', usual: 'The weather behaved.', golden: 'It was golden from end to end.' } satisfies Readonly<Record<WeatherId, string>>,
   harvest: (n: number, w: WeatherId): string => `The harvest is in: ${sacks(n)}. ${ESTATE_WORDS.weather[w]}`,
@@ -41,9 +42,9 @@ export const ESTATE_WORDS = {
   buy: (n: number): string => `Buy ${sacks(n)}`,
   short: 'The grain ran out, so what was left was shared. Every family went hungry, and every family noticed.',
   through: 'Everybody got through the winter with something in the bowl.',
-  mice: (n: number): string => `There are ${sacks(n)} left over. The mice have been told about the rest.`,
-  bought: (n: number): string => `${n} sacks of grain`,
-  poor: (crowns: number, has: number): string => `Costs ${crowns} crowns and you have ${has}`,
+  mice: (n: number): string => `There ${n === 1 ? 'is' : 'are'} ${sacks(n)} left over. The mice have been told about the rest.`,
+  bought: (n: number): string => `${sacks(n)} of grain`,
+  poor: (crowns: number, has: number): string => `Costs ${counted(crowns, 'crown')} and you have ${has}`,
   enough: 'There is enough already',
   supper: 'Harvest supper',
   supperMore: (n: number): string => `Uses ${sacks(n)}. Every family will remember it`,

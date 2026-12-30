@@ -1,15 +1,17 @@
 // src/knights/ui/screens/crier.ts — the week's paper, what was said about it at supper, and the week's books.
 import { el } from '../../../ui/dom';
+import { ordinal } from '../../../utils/ordinal';
 import type { Story } from '../../crier';
-import { atCourt, atSupper, homeThisWeek, latest, mail, type Desk, type Game, type OpenScreen } from '../../game';
+import { atCourt, atSupper, homeThisWeek, latest, mail, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
 import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
 import { crierPostcard } from '../../postcard';
 import { storyFigure } from '../../postcard/moments';
 import { crowns, face } from '../faces';
+import { houseNamed } from '../houseNames';
 import { button, change, screen, toned } from '../parts';
 import { plural } from '../words';
 
-const TONES: Partial<Readonly<Record<Line['what'], 'good' | 'bad'>>> = { hurt: 'bad', fit: 'good', left: 'bad', joined: 'good' };
+const TONES: Partial<Readonly<Record<Line['what'], 'good' | 'bad'>>> = { hurt: 'bad', fit: 'good', left: 'bad', joined: 'good', champions: 'good', stageWon: 'good', plumeWon: 'good', knighted: 'good' };
 
 /** Every line of the week, except each point gained, which are added up for each knight. */
 function books(game: Game): HTMLElement[] {
@@ -52,8 +54,9 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   // Season's end: the week printed is the last one, and the house has a finished season with that number.
   const year = house.week === 1 ? house.seasons.find((s) => s.season === paper.season) : undefined;
+  const end = year && seasonEnd(start, year.season), won = end?.place === 1;
   const summary = year && el('section', { class: 'kn-card kn-paper kh-year' }, el('h2', { text: `Season ${year.season}, all told` }),
-    el('dl', {}, ...([['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
+    el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
       .flatMap(([dt, dd]) => [el('dt', { text: dt }), el('dd', { text: dd })])));
   const { crowns: c, renown: r } = paper;
   const node = screen({

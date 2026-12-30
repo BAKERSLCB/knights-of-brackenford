@@ -16,7 +16,9 @@ export const PRIZE_OF: Partial<Readonly<Record<CompetitionId, KeepsakeId>>> = {
 };
 /** What a quest sends home on the cart. None of it stays: the house has already put it to use. */
 export const QUEST_CARGO = ['luggage', 'turf', 'scroll', 'gear', 'chest'] as const;
-export type Cargo = KeepsakeId | (typeof QUEST_CARGO)[number];
+/** The season's cup. It is only seen on the day: nobody can agree whose turn it is to have it. */
+export const SEASON_CUP = 'seasoncup';
+export type Cargo = KeepsakeId | (typeof QUEST_CARGO)[number] | typeof SEASON_CUP;
 
 /** Follows the winner's name, or several names, so no "is" or "was" about them. 70 characters at most. */
 export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
@@ -49,6 +51,9 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
 };
 /** For a competition nobody has written a line for yet. */
 export const ANY_WIN = 'won, and will be telling everybody.';
+
+/** The season is yours. All of it: this one goes under no names. */
+export const TITLE_WIN = 'The season is yours. Nobody is going to bed.';
 
 /** After a quest that went well, by what is on the cart. */
 export const QUEST_WINS: Readonly<Record<(typeof QUEST_CARGO)[number] | 'nothing', string>> = {

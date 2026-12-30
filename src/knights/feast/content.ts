@@ -2,6 +2,7 @@
 //
 // {name} is whoever the line is about and {other} is who they sat beside. Any knight can be dropped in, so
 // call them "they". Each list is used in turn, a season at a time, so nothing is heard twice running.
+import { counted } from '../../utils/count';
 import type { Feeling } from '../bonds';
 import type { LodgerId } from '../lodgers';
 import type { LordId } from '../neighbours';
@@ -164,7 +165,7 @@ export const WORDS = {
   no: {
     again: 'One a season. The cook is still lying down.', owing: 'Pay your knights first. They would notice the ham.',
     hosting: 'Not this week. The kitchen is busy with your own tourney.', food: 'Choose what to eat first.',
-    poor: (n: number): string => `You are ${n} crowns short`, few: (n: number): string => `Seat ${n} more`,
+    poor: (n: number): string => `You are ${counted(n, 'crown')} short`, few: (n: number): string => `Seat ${n} more`,
     feud: 'Still cross with you. Would come for a roast', liege: 'Only gets up for the works', quest: 'Away on a quest', stranger: 'Somebody at the table has gone home. Look again.',
   },
 } as const;

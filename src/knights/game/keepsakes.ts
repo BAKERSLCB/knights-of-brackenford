@@ -1,11 +1,13 @@
 // src/knights/game/keepsakes.ts — the prizes that have moved into the village, and the week each was last won.
 // This season's are read from the results, so a goose is home the moment it is won. Mornings write them down,
 // because the results are cleared at the end of a season.
+import { captainOf } from '../captain';
 import { turnOf } from '../house';
-import { homecomingOf, KEEPSAKES, offQuesting, offTo, PRIZE_OF, questHomecoming, type Homecoming, type KeepsakeId } from '../homecoming';
+import { homecomingOf, KEEPSAKES, offQuesting, offTo, PRIZE_OF, questHomecoming, titleHomecoming, type Homecoming, type KeepsakeId } from '../homecoming';
 import { textOf, type Competition } from '../tourney';
 import { offerIn, type Finished } from './competitions';
 import { homeThisWeek } from './quests';
+import { seasonEnd } from './stages';
 import { isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -35,10 +37,20 @@ export function comingHome(game: Game, f: Finished): Homecoming | null {
 
 /** One outing or return, and a name for it that no other has. `next` is set when they are off to a competition, which opens once they are gone. */
 export interface Ride { key: string; party: Homecoming; next?: 'contest'; competition?: Competition }
+/** The day the season is won, everybody rides in behind the captain: whoever went, and then whoever has a horse and an excuse. Not anybody who lost one that day. */
+function titleRide(game: Game): Ride | null {
+  const { house, stages: { trip } } = game;
+  if (seasonEnd(game)?.place !== 1) return null;
+  const sad = new Set(house.diary.lines.filter((l) => l.what === 'horse').map((l) => l.knightId)), first = captainOf(house.knights)?.id;
+  const rank = (id: string): number => (id === first ? 0 : trip?.party?.includes(id) ? 1 : 2);
+  const ids = house.knights.map((k) => k.id).filter((id) => !sad.has(id)).sort((a, b) => rank(a) - rank(b));
+  return { key: `title/${house.season}`, party: titleHomecoming(ids.length ? ids : house.knights.map((k) => k.id)) };
+}
 /** Everybody who has come home lately or is on the way out. The village shows each once. */
 export function ridesIn(game: Game): Ride[] {
-  const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house);
-  const back = finished.flatMap((f): Ride[] => {
+  const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house), title = titleRide(game);
+  // Nobody walks home on that day, whatever happened in the joust.
+  const back = title ? [title] : finished.flatMap((f): Ride[] => {
     const party = comingHome(game, f);
     if (!party) return [];
     const competition = game.competitions.ridden.find((c) => c.offer.id === f.id);

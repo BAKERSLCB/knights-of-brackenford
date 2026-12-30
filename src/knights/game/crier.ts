@@ -9,9 +9,9 @@ export interface CrierState { /** The last few editions, oldest first. */ back: 
 /** This week's paper, or null before there has been one. */
 export const latest = (game: Game): Edition | null => game.crier.back[game.crier.back.length - 1] ?? null;
 
-/** Hand it the week's competitions before they are cleared away. */
+/** Hand it the week's competitions before they are cleared away. Who came home from a quest is still in its news. */
 export function printed(game: Game): Game {
-  const { back } = game.crier, edition = printCrier({ house: game.house, competitions: game.competitions.ridden, back, elsewhere: elsewhere(game) });
+  const { back } = game.crier, edition = printCrier({ house: game.house, competitions: game.competitions.ridden, quests: game.quests.news, back, elsewhere: elsewhere(game) });
   return edition ? { ...game, crier: { back: [...back, edition].slice(-CRIER.memory) } } : game;
 }
 
