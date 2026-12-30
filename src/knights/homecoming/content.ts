@@ -42,7 +42,7 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
   melee: 'won the field, and brought most of it home.',
   castle: 'took the castle, and quite a lot of it is stuck in their hair.',
   chariots: 'won the chariots. One of the wheels came home by itself.',
-  pairs: 'won the pairs. They held each other up for it, and have not let go yet.',
+  pairs: 'won the pairs. They are still holding each other up.',
   foot: 'finished on their feet. The trophy is of the other one.',
   popinjay: 'won the Popinjay. The parrot is taking it badly.',
 };
