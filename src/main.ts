@@ -104,7 +104,7 @@ import { announcePlaytest, applyPlaytestPreset, bootCareerNamespace, freshPlayte
 import { currentCareerMode } from './labs/coordinateSwitch';
 import { syncDevMarker } from './labs/marker';
 import { devBootTarget, e2eHooksOn } from './labs/flags';
-import { chariotLabRequested, contestLabRequested, joustLabRequested, knightsLabRequested, letterLabRequested, liegeLabRequested, popinjayLabRequested, questLabRequested, recruitLabRequested, meleeLabRequested, pairsLabRequested, siegeLabRequested } from './labs/knights/route';
+import { chariotLabRequested, contestLabRequested, joustLabRequested, knightsLabRequested, letterLabRequested, liegeLabRequested, popinjayLabRequested, questLabRequested, recruitLabRequested, meleeLabRequested, pairsLabRequested, beastLabRequested, siegeLabRequested } from './labs/knights/route';
 import { loadPlayerArt, loadPortraitArt } from './labs/playerArt';
 import { startAnalytics, track } from './analytics';
 import { dockTab } from './analytics/events';
@@ -175,6 +175,11 @@ async function boot(): Promise<void> {
   // Two against two, in its own chunk (src/labs/knights/pairs/).
   if (pairsLabRequested(location.hash)) {
     (await import('./labs/knights/pairs/boot')).bootPairsLab();
+    return;
+  }
+  // One knight against a beast, in its own chunk (src/labs/knights/beasts/).
+  if (beastLabRequested(location.hash)) {
+    (await import('./labs/knights/beasts/boot')).bootBeastLab();
     return;
   }
   // The wooden castle, in its own chunk (src/labs/knights/siege/).

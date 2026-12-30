@@ -3,10 +3,11 @@
 One knight on foot against a boar, three wolves or a bear. You see what it is, choose who goes and with what, then you watch. Leon asked for it. The
 numbers and words are drafts.
 
-**Built so far:** the rules. The [spec](tour-steps/beasts.md) has the rest: the fight on screen (#335) and the tour (#336).
+**Built so far:** the rules and the fight on screen. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) has the rest: the tour (#336).
 
 - Rules: `src/knights/beasts/`. Every number is in `tuning.ts` and every word in `words.ts`.
-- Tests: `tests/knights/beasts.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
+- Screen: `src/knights/beasts/screen/`. The animals: `src/art/knights/beasts/`. Lab: `src/labs/knights/beasts/`.
+- Tests: `tests/knights/beasts.test.ts` and `beastsScreen.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
 
 ## What you choose
 
@@ -42,6 +43,21 @@ measured against how `fierce` the beast is, on the same scale, so a fight for a 
 Up to 14 rounds, usually 8. In each, whatever is free comes at the knight, then the knight has one swing, at whatever is held or nearly done. After 14 the handlers rope it and nobody
 has won. That is one fight in forty, mostly bears. When two wolves are down the third runs, which is a win. Nobody dies but the beast.
 
+## Watching it
+
+About 20 seconds at normal speed, with 2× and 6× and nothing else to press.
+
+- **Each beast moves like itself.** The boar puts its head down and charges, and goes straight past if they step aside. Wolves jump, from both sides if you keep moving. The bear
+  stands up first, so you can see it coming.
+- **You can see what it's like:** ribs on a hungry one, white eyes on a jumpy one, old scars, and a young one is smaller.
+- **The net, the torch and the meat** are all there. A net that fails lies on the ground, and meat that fails is walked over.
+- **Your choices** are named over whoever they mattered to, green if it helped and red if it didn't, and listed at the end.
+- **When the knight goes down** their helmet and weapon come off, and the handlers haul the beast away on a rope. They are out of the picture.
+- **Calm motion** tells the same fight by cutting from one stance to the next: no shake, slow motion, flashes, or anything flying.
+
+`film.ts` stages the whole fight up front and everything after that is a plain function of time, so a replay is the same film. `scene.ts` paints it. The knight is posed and dressed as
+in a [pairs](pairs.md) fight, and the strips are its stylesheet.
+
 ## What the bots found
 
 Every build against every beast in every mood, 400 times each, with a knight of 55 against a beast of 55.
@@ -67,5 +83,6 @@ Rerun it, in about ten seconds, with `BEASTS_SURVEY=400 npx vite-node tests/knig
 
 ## For the other pieces
 
+- **The screen** is `openBeast(host, { fight, figure, endings })`. It plays a finished fight and decides nothing, and puts the weapon and armour on them itself. `host` is whose flags fly.
 - **A save** needs the seed, the beast, who, what they had and what they chose. The same ones always give the same fight, from `faceBeast()` or `faceRound()` one at a time.
 - **What decided it.** `because` is the choice a bite or a blow would have gone differently without. `actAtWork()` puts it in words and `beastAtWork()` is the whole list for the end.
