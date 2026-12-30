@@ -3,7 +3,7 @@
 // because the results are cleared at the end of a season.
 import { turnOf } from '../house';
 import { homecomingOf, KEEPSAKES, offQuesting, offTo, PRIZE_OF, questHomecoming, type Homecoming, type KeepsakeId } from '../homecoming';
-import { textOf, type Competition } from '../tourney';
+import { textOf, type Competition, type Offer } from '../tourney';
 import { offerIn, type Finished } from './competitions';
 import { homeThisWeek } from './quests';
 import { isRecord, type System } from './system';
@@ -35,6 +35,7 @@ export function comingHome(game: Game, f: Finished): Homecoming | null {
 
 /** One outing or return, and a name for it that no other has. `next` is set when they are off to a competition, which opens once they are gone. */
 export interface Ride { key: string; party: Homecoming; next?: 'contest'; competition?: Competition }
+const atIt = ({ hosted, stage, road, cup }: Offer): boolean => !!(hosted || stage || road || cup);
 /** Everybody who has come home lately or is on the way out. The village shows each once. */
 export function ridesIn(game: Game): Ride[] {
   const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house);
@@ -47,8 +48,8 @@ export function ridesIn(game: Game): Ride[] {
   return [
     ...homeThisWeek(game).map((n): Ride => ({ key: `quest/${turn}/${n.questId}`, party: questHomecoming(n, turn) })), ...back,
     ...quests.out.map((trip): Ride => ({ key: `out/${trip.offer.id}`, party: offQuesting(trip) })),
-    // Nobody rides out to a tourney in their own yard.
-    ...(running && !running.offer.hosted ? [{ key: `out/${running.offer.id}`, party: offTo(textOf(running.offer).title, running.mine), next: 'contest' as const, competition: running }] : []),
+    // Nobody rides out to a tourney in their own yard, or to one they are at already.
+    ...(running && !atIt(running.offer) ? [{ key: `out/${running.offer.id}`, party: offTo(textOf(running.offer).title, running.mine), next: 'contest' as const, competition: running }] : []),
   ];
 }
 

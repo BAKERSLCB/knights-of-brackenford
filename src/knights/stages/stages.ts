@@ -29,6 +29,8 @@ export interface Trip {
   week?: { quests: Readonly<Record<string, readonly string[]>>; scout?: { who: string; event: string } };
   /** What came of the watching, by the day of the stage. */
   scouted?: Hint;
+  /** You have been to look at how it ended. Missing until then, and in a week from before anybody kept count. */
+  seen?: true;
   /** What needs watching at home, and how that went once you are back. */
   home?: { concern: ConcernId; done?: { good: boolean; who: string | null; family?: FamilyId } };
 }
@@ -119,7 +121,7 @@ export function checkStages(v: unknown): string | null {
   if (!isRecord(v) || !Number.isInteger(v.season)) return 'no season';
   const { trip } = v;
   if (trip !== null && !(isRecord(trip) && typeof trip.stage === 'string' && WAYS_THERE.some((w) => w === trip.how) && Array.isArray(trip.cargo) && trip.cargo.every((c) => CARGO_IDS.some((id) => id === c)))) return 'the wagon is on the wrong road';
-  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home) && (trip.evening === undefined || isEvening(trip.evening)) && (trip.on === undefined || names(trip.on)) && (trip.camped === undefined || trip.camped === true) && isWeek(trip.week) && (trip.scouted === undefined || (isRecord(trip.scouted) && typeof trip.scouted.what === 'string')))) return 'nobody knows what happened on the road';
+  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home) && (trip.evening === undefined || isEvening(trip.evening)) && (trip.on === undefined || names(trip.on)) && (trip.camped === undefined || trip.camped === true) && (trip.seen === undefined || trip.seen === true) && isWeek(trip.week) && (trip.scouted === undefined || (isRecord(trip.scouted) && typeof trip.scouted.what === 'string')))) return 'nobody knows what happened on the road';
   if (!Array.isArray(v.missed) || !v.missed.every((c) => isRecord(c) && isRecord(c.offer) && Array.isArray(c.entrants))) return 'nobody knows what was held without you';
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';

@@ -5,7 +5,8 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
 ## Riding out
 
 - **To a competition:** press Ride and they leave by the keep's gate, behind the banner, and away down the south road. The competition opens
-  by itself after about 3 seconds, or at once with Skip. A tourney in your own yard opens straight away.
+  by itself after about 3 seconds, or at once with Skip. A tourney in your own yard opens straight away,
+  and so does anything at a stage or on the road to one: they left home when they set off.
 - **On a quest:** the same ride, the next time you look at the village, with how long they will be gone.
 
 ## Coming home

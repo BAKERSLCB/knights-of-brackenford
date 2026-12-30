@@ -43,6 +43,11 @@ export const GAME_CSS = `
 .kh .kn-btn.is-waiting::after { content: ""; position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border: 2px solid var(--kn-ink); border-radius: 50%; background: var(--kn-gold); }
 .kh .kh-board-notice { position: absolute; top: calc(66px + env(safe-area-inset-top, 0px)); right: var(--kn-side-r); width: 212px; max-height: calc(100% - 138px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: hidden auto; overscroll-behavior: contain; display: grid; gap: 8px; box-shadow: 0 3px 0 rgb(20 26 44 / .5); }
 .kh .kh-board-notice.nrl-scroll-more, .kh .kh-hiring > .nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+/* This week's stage: in the host's colours, or black and gold where there is no host. */
+.kh .kh-fixture { --cloth: #141a2c; --trim: #f4c653; --on: #f5ecd7; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; min-height: 72px; padding: 8px 8px 12px; border: 2px solid var(--kn-text); background: linear-gradient(to top, var(--trim) 5px, var(--kn-text) 5px 7px, var(--cloth) 7px); color: var(--on); text-align: left; }
+.kh .kh-fixture > :only-child { grid-column: 1 / -1; } .kh .kh-fixture .kn-label { display: block; font: 400 var(--kn-text-name)/1 var(--kn-pixel); overflow-wrap: anywhere; } .kh .kh-fixture small { display: block; margin-top: 3px; color: inherit; }
+.kh .kh-fixture-art { display: grid; place-items: center; width: 40px; } .kh .kh-fixture-art canvas { max-width: 100%; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.kh .kh-later { padding: 6px 4px; border-style: dashed; background: none; }
 /* Build and Next week stay side by side, so the notice always ends above them. The pages' buttons wrap instead. */
 .kh .kh-village > .kn-thumbs > div:last-child { flex: none; flex-wrap: nowrap; }
 @media (max-height: 340px) { .kh .kh-board-notice { padding: 6px; gap: 4px; } }
@@ -122,10 +127,10 @@ export const GAME_CSS = `
 
 /* Lists of people */
 .kh .kh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; } .kh .kh-split.is-list { grid-template-columns: 220px minmax(0, 1fr); }
-@container kn-page (max-width: 560px) { .kh .kh-split.is-list { grid-template-columns: 172px minmax(0, 1fr); } }
+@container kn-page (max-width: 560px) { .kh .kh-split.is-list { grid-template-columns: 172px minmax(0, 1fr); } .kh .kh-roster .kh-pick { gap: 7px; padding-right: 7px; } }
 .kh :is(.kh-picks, .kh-roster) { display: grid; gap: 8px; } .kh .kh-picks { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
 .kh .kh-pick { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 10px 5px 5px; text-align: left; } .kh .kh-pick-words { display: grid; justify-items: start; min-width: 0; } .kh .kh-pick-words .kn-toned { font-size: var(--kn-text-small); } .kh .kh-pick .kh-odds { color: inherit; font-weight: 600; }
-.kh .kh-pick[aria-pressed="true"] small, .kh .kh-pick[aria-pressed="true"] [data-tone] { color: inherit; }
+.kh .kh-rated { margin-left: auto; font-size: var(--kn-text-title); } .kh .kh-pick[aria-pressed="true"] small, .kh .kh-pick[aria-pressed="true"] [data-tone] { color: inherit; }
 .kh .kh-weary { display: grid; justify-items: start; }
 .kh .kh-prizes { margin-top: 8px; display: grid; gap: 4px; } .kh .kh-prizes li { display: flex; justify-content: space-between; gap: 10px; }
 .kh .kh-pay { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }

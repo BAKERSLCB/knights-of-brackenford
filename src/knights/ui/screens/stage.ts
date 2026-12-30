@@ -2,7 +2,7 @@
 // In a week at home: where the tour goes next, and who trains hard.
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, cupOffer, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, setOffWith, sitOut, stablingFor, stageNow, tableAt, tentsBy, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, cupOffer, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, seeEnd, setOffWith, sitOut, stablingFor, stageNow, tableAt, tentsBy, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
 import { FAMILY_WORDS } from '../../families';
 import { atHome, knightIn, turnOf, whereabouts } from '../../house';
@@ -174,7 +174,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!game.stages.trip) setting(game, stop);
     else if (onTheRoad(game)) onTheWay(game, stop);
     else if (game.competitions.running || nextUp(game)) during(game, stop);
-    else after(game, stop);
+    else { after(game, stop); desk.set(seeEnd(game)); }
   }
   show();
   return { node };

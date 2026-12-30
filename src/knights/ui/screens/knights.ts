@@ -155,7 +155,8 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     purse.replaceChildren(`${house.knights.length} knights, `, crowns(wageBill(house)), ' a week');
     rows.replaceChildren(...house.knights.map((o) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(o === k) }, onClick: () => { shown = o.id; sure = false; leading = false; asked = 'nothing'; draw(); } },
       face(asSeen(game, o), house.colours, 44), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: o.name }), el('small', { text: `${o.captain ? 'Captain' : o.order}, ${whereabouts(house, o.id).at === 'hurt' ? 'hurt' : sulking(o, turnOf(house)) ? 'sulking' : inShort(game, o.id)}` }),
-        isRestless(o.loyalty) ? toned('bad', LOYALTY_NAMES[loyaltyWord(o.loyalty.now)]) : el('small', { text: LOYALTY_NAMES[loyaltyWord(o.loyalty.now)] })))));
+        isRestless(o.loyalty) ? toned('bad', LOYALTY_NAMES[loyaltyWord(o.loyalty.now)]) : el('small', { text: LOYALTY_NAMES[loyaltyWord(o.loyalty.now)] })),
+      el('b', { class: 'kn-big kh-rated' }, el('span', { class: 'kn-spoken', text: 'Rated ' }), String(overallOf(o))))));
     const go = button(sure ? 'Sure? They won’t be back' : 'Send them away', () => {
       if (!sure) { sure = true; leading = false; draw(); card.querySelector('.kh-go')?.scrollIntoView({ block: 'end' }); return; }
       const done = sendAway(desk.game(), k.id), next = house.waiting[0]; sure = false;

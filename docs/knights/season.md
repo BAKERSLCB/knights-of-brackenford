@@ -45,6 +45,10 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **Beasts** are the Beast Pen: one knight a house, each alone with the same boar, wolves or bear. The best of the eight wins. There are none in a first season.
 - **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
+- **The entry page picks for you** (`src/knights/game/picks.ts`, a **draft**): a full team for the melee and the castle, as far as the purse goes, and as few as it takes for anything else.
+  It leaves out anybody Spent, and anybody it would break your word to, unless it can't make up the number. Somebody is kept back for the last event if nobody else could ride it.
+- **A long shot is put another way.** Where winning a whole knockout is under 10% likely, a knight's button says how the first one looks, such as "About even against Fenella".
+  The number is at the foot of the page. The 10% and the four ways of putting it are first guesses (`oddsText` in `src/knights/ui/words.ts`).
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
   (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.

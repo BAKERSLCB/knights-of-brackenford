@@ -612,7 +612,7 @@ the road does. They let the bridge and the ogre go unless they have a fair chanc
 The first column is 32 houses and the second is 12, so read the second as "far too hard" and no closer.
 
 - **What was wrong first was the bots' party,** which the game suggests to you as well. It took the fewest people an event allows, so walls were stormed three
-  against five. Now it takes full sides, and castles went from 10% of firsts back to 22%.
+  against five. Now it takes full sides (and so, since 30 December, does [the entry page](season.md#a-stage)), and castles went from 10% of firsts back to 22%.
 - **Then two numbers.** A day's road tires 4 and a long one 8 (they were 5 and 10), and rivals get 0.5 better a season, up to 4 (it was 0.7, up to 6).
 - **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
 - **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.

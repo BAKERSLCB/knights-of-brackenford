@@ -372,7 +372,7 @@ export function settle(c: Competition): CompetitionResult {
   if (!isOver(c)) throw new Error('This competition is still going');
   const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = rowOf(c).races ? raceTally(c) : sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : sport.result(replay(c, null))!) : pairTally(c);
   const finishes = places.filter((s) => c.mine.includes(s.id)).sort((a, b) => a.place - b.place)
-    .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? 'Went home early' }));
+    .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? (rowOf(c).shape === 'bridge' ? 'Held off nobody' : 'Went home early') }));
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
@@ -389,15 +389,21 @@ export interface Outlook {
   hurt: number;
   /** Points for the house on average, at a stage of the tour. */
   points: number;
+  /** In a knockout or on a bridge: who the first of these knights meets first, and the chance of getting past them. */
+  first?: { name: string; win: number };
 }
 /** An honest guess before you enter: the same riders, over and over, with other dice than the real ones. */
 export function outlook(competition: Competition, tries = 200): Outlook {
-  const { offer, mine } = competition, { tent: _none, ties: _ties, races: _races, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house;
+  const { offer, mine } = competition, { tent: _none, ties: _ties, races: _races, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house, { shape } = rowOf(competition), them = (b: Bout): string => (b.left === mine[0] ? b.right : b.left);
+  let past = 0, first: string | undefined;
   for (let i = 0; i < tries; i++) {
     const over = rideOut({ ...fresh, offer: { ...offer, seed: branch(offer.seed, `outlook ${i}`).int(0, 0x7fffffff) } }), r = settle(over);
     if (offer.stage) sum.points += housePoints(over, placings(over))[house] ?? 0;
     sum.win += r.finishes[0]!.place === 1 ? 1 : 0; sum.crowns += r.crowns; sum.renown += r.renown; sum.hurt += r.hurts.length ? 1 : 0;
+    // The draw is the same every time, so it is always the same rival.
+    const met = shape === 'knockout' || shape === 'bridge' ? over.bouts.find((b) => b.left === mine[0] || b.right === mine[0]) : undefined;
+    if (met) { first = them(met); past += met.winner === mine[0] ? 1 : 0; }
   }
   const fee = numbersOf(offer).fee * mine.length;
-  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries, points: sum.points / tries };
+  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries, points: sum.points / tries, ...(first ? { first: { name: find(competition, first).name, win: past / tries } } : {}) };
 }

@@ -14,7 +14,7 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
 };
 
 /** An event in one word, for a line that adds up several. */
-export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots', foot: 'last one standing', pairs: 'pairs', beasts: 'beasts' };
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', grand: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots', foot: 'last one standing', pairs: 'pairs', beasts: 'beasts' };
 
 export const STAGE_WORDS = {
   nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',
