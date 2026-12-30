@@ -130,6 +130,8 @@ export const TOUR = {
   lent: 40, local: 42,
   /** How much better at everything the other houses are at the wooden castle, since holding one is easier than storming it. The page says so. Raise it and yours take fewer. */
   holds: 5,
+  /** The same for one against one on foot, which the other houses practise all year. The page says so. Raise it and yours win fewer. */
+  practised: 7,
   /** How far, in rating points, a rival house's choice of champion wanders. */
   whim: 5,
   /** The same, for each place in a chariot. High, because most lords think anybody can drive: it is what gives a house that chooses its crew with care a chance. */

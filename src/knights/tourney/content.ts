@@ -3,6 +3,8 @@ export interface CompetitionText { title: string; pitch: string }
 
 /** Said before a castle at a stage, so that nobody wonders why it was hard. The points are TOUR.holds. */
 export const HOLDING = (by: number): string => `Holding a castle is easier than storming one. Whoever is inside fights ${by} points better at everything.`;
+/** The same before one against one at a stage. The points are TOUR.practised. */
+export const PRACTISING = (by: number): string => `The other houses practise this all year. Whoever they send fights ${by} points better at everything.`;
 
 export const COMPETITIONS = {
   quarterday: { title: 'The Quarter-Day Tourney', pitch: 'Eight riders, one cup, and a pie stall that runs out by noon. The one everybody turns up for.' },
