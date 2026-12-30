@@ -21,6 +21,7 @@ import { whatTheyDo, whatTheyTeach } from '../brings';
 import { Daily, groundsIn, homesIn, OLD } from '../daily';
 import { homecomings } from '../homecoming';
 import { moodOfThem, type Asked } from '../moods';
+import { hammered } from '../chimes';
 import { button, iconButton, picker, thumbs, toned } from '../parts';
 import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
@@ -199,7 +200,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     if (!g) return;
     const before = villageOf(desk.game()).buildings, done = g.moving === undefined ? buildAt(desk.game(), g.id, g.gx, g.gy) : moveBuilding(desk.game(), g.moving, g.gx, g.gy);
     if (!done.ok) { desk.say(done.message); aim(g.gx, g.gy); return; }
-    cancel(); desk.set(done.game); desk.say(`${nameOf(g.id)} ${g.moving === undefined ? 'built' : 'moved'}.`);
+    cancel(); desk.set(done.game); hammered(); desk.say(`${nameOf(g.id)} ${g.moving === undefined ? 'built' : 'moved'}.`);
     if (g.moving !== undefined || built) return;
     built = true;
     // Pip can't wait to see the first one.

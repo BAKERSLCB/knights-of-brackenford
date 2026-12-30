@@ -27,10 +27,10 @@ const config: CapacitorConfig = {
   // white (#622). A literal because the Capacitor CLI loads this file without the app's
   // TypeScript; tests/brand.test.ts pins it to the brand.
   backgroundColor: '#05070d',
-  // Android links system Back and the share sheet, for postcards
-  // (src/knights/postcard/native.ts). The save mirror is iOS-only.
+  // Android links system Back, the share sheet for postcards (src/knights/postcard/native.ts),
+  // and the buzz (src/fx/buzzNative.ts). The save mirror is iOS-only.
   android: {
-    includePlugins: ['@capacitor/app', '@capacitor/filesystem', '@capacitor/share'],
+    includePlugins: ['@capacitor/app', '@capacitor/filesystem', '@capacitor/haptics', '@capacitor/share'],
   },
   plugins: {
     App: { disableBackButtonHandler: true }, // enabled while the game can handle Back
@@ -47,7 +47,7 @@ const config: CapacitorConfig = {
     },
   },
   ios: {
-    includePlugins: ['@capacitor/filesystem', '@capacitor/share'],
+    includePlugins: ['@capacitor/filesystem', '@capacitor/haptics', '@capacitor/share'],
     // The game is one screen that never scrolls: no rubber-band bounce in the web view.
     scrollEnabled: false,
   },

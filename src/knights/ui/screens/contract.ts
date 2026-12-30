@@ -7,6 +7,7 @@ import { dayOf, knightIn, overallOf, seasonAt, wageBill, weeksIn, type HouseKnig
 import { LOYALTY_NAMES, loyaltyWord } from '../../loyalty';
 import type { PromiseId } from '../../promises';
 import { crowns, face } from '../faces';
+import { stamped } from '../chimes';
 import { button, picker, screen, toned } from '../parts';
 import { promiseWords } from '../people';
 import { percent, plural } from '../words';
@@ -62,7 +63,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       desk.set(done.game);
       // Not saved, not signed.
       if (!desk.saveNow()) { desk.set(before); draw(); return; }
-      desk.say(`${k.name} is yours for ${plural(seasons, 'more season')}.`);
+      stamped(); desk.say(`${k.name} is yours for ${plural(seasons, 'more season')}.`);
       const more = contractsEnding(desk.game())[0];
       if (more) { who = more.id; seasons = 2; word = undefined; draw(); } else desk.go('knights', k.id);
     }, { kind: 'main', note: `${terms.fee} crowns now, ${terms.wage} a week` });

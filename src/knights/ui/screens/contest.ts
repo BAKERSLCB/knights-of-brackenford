@@ -174,6 +174,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     // Not saved, not played: otherwise closing the game would be a second go.
     if (!desk.saveNow()) { desk.keep(old); return null; }
     hats.push(...hatStory(old, game));
+    houseAudio().feel('tick');
     return bout;
   }
   const back = (): HTMLElement => iconButton('‹', 'Back to the village', () => desk.home());

@@ -17,6 +17,7 @@ The labs keep their own styles.
 | **A button you can't press says why** | `hire.block('Needs 40 more crowns')`. It gets a padlock and stays readable |
 | **Every shake and flash has a calm version** | `shake` and `flash` for part of a page, `shakeAt` and `flashAt` for a canvas. Calm follows the phone's Reduce motion setting: a gold edge replaces a shake, a faint tint replaces a flash |
 | **Never more than three flashes a second,** calm or not | `flash` sees to it. On a canvas, ask the same `pageGate(performance.now())` from `ui/motion.ts` first |
+| **A buzz is never the only sign of anything** | It comes [with a sound](sound.md#the-buzz-draft), from the same cue, and has its own switch in Settings. Plenty of phones can't do it |
 | **Words read at 4.5:1 or better** | Use the `--kn-…` colours. Add `kn-paper` to a card for parchment, and the same names change to suit |
 
 ## Checking a joust hit

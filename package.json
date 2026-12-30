@@ -27,6 +27,7 @@
     "@capacitor/cli": "^8.7.2",
     "@capacitor/core": "^8.5.3",
     "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/haptics": "^8.0.3",
     "@capacitor/ios": "^8.5.3",
     "@capacitor/share": "^8.0.3",
     "javascript-obfuscator": "^4.1.1",

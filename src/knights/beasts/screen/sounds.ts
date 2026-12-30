@@ -21,7 +21,7 @@ export function hearBeast(audio: KnightsAudio | undefined, c: BeastCue, f: Beast
   if (!audio) return;
   // Sped up, only what matters.
   if (speed > 3 && !['maul', 'floor', 'deep', 'kill', 'thud', 'cheer', 'groan'].includes(c.noise)) return;
-  const { kind } = f.fight.beast, play = (all: Says): void => { for (const [sound, gain, pitch] of all) audio.playSfx(sound, { gain, pitch }); };
+  const { kind } = f.fight.beast, play = (all: Says): void => { for (const [sound, gain, pitch] of all) audio.playSfx(sound, { gain, pitch, ...(c.noise === 'cheer' ? { buzz: 'win' as const } : {}) }); };
   play(c.noise === 'charge' ? VOICE[kind].charge : SAYS[c.noise]);
   if (c.noise === 'gate' && kind === 'wolves') play([['howl', 0.8, 1]]);
   if (c.noise === 'deep' || c.noise === 'kill') play(VOICE[kind].hurt);

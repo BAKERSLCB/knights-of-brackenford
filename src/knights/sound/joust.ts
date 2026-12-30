@@ -2,6 +2,7 @@
 //
 // Worked out in full before the pass plays, from the same film the picture runs on, so the crack is on
 // the hit and a replay sounds the same. Plain data: no audio, no DOM.
+import type { Strength } from '../../fx/mixer';
 import { SIDES, type Outcome, type PassResult, type Side } from '../../match/joust';
 import { makeRng } from '../../utils/rng';
 import { CROWD_DELAY, filmTime, hoofPlants, type Script } from '../joust/script';
@@ -28,6 +29,8 @@ export interface Cue {
   pitch: number;
   /** -1 left to 1 right. */
   pan: number;
+  /** How it is felt, if not as its preset says. Null for not at all. */
+  buzz?: Strength | null;
 }
 /** The murmur moves towards `level` (0 to 1), taking about `over` milliseconds. */
 export interface CrowdCue { at: number; level: number; over: number }
@@ -53,6 +56,8 @@ export function soundtrackFor(film: JoustFilm, seed: number): Soundtrack {
   const { contact, pass, winner } = film, rng = makeRng(seed), cues: Cue[] = [];
   const wobble = (by: number): number => 1 - by + rng.next() * by * 2;
   const add = (at: number, sound: KnightSound, gain = 1, pitch = 1, pan = 0): void => { cues.push({ at, sound, gain, pitch, pan }); };
+  /** The crowd's last word. The left is yours, and that one is felt. */
+  const won = (at: number, pan = 0): void => { cues.push({ at, sound: 'cheer', gain: 1, pitch: wobble(0.04), pan, ...(winner === 'left' ? { buzz: 'win' as const } : {}) }); };
 
   for (const side of SIDES) {
     const from = side === 'left' ? -0.7 : 0.7, weight = side === 'left' ? 1 : 0.9;
@@ -85,14 +90,14 @@ export function soundtrackFor(film: JoustFilm, seed: number): Soundtrack {
         add(seen(film, contact + 1630), 'quack', .75, .86, pan);
       }
     }
-    add(lands + 120, 'cheer', 1, wobble(0.04));
+    won(lands + 120);
     crowd.push({ at: lands + CROWD_DELAY.landing, level: roar, over: 200 }, { at: lands + 1100, level: 0.12, over: 500 }, { at: last + 250, level: 0.6, over: 500 });
   } else {
     const well = pass.outcome === 'shatter' || pass.outcome === 'crack';
     const after = seen(film, contact + 1);
     add(after + 90, well ? 'cheer' : 'ooh', well ? 0.75 : 0.8, wobble(0.04));
     crowd.push({ at: after + CROWD_DELAY.strike, level: roar, over: 200 }, { at: after + 1500, level: winner ? 0.6 : CROWD_WAITING, over: 1200 });
-    if (winner) add(seen(film, contact + PULLED_UP - 300), 'cheer', 1, wobble(0.04), winner === 'left' ? 0.2 : -0.2);
+    if (winner) won(seen(film, contact + PULLED_UP - 300), winner === 'left' ? 0.2 : -0.2);
   }
 
   /** Armour coming down, thinning out, then after a pause one piece that rolls, quickens and settles. Returns when it does. */
