@@ -26,8 +26,8 @@ describe('what a house is called', () => {
   it('is never a name that the dice could give you', () => {
     for (const who of NEIGHBOUR_IDS) expect(SURNAMES as readonly string[]).not.toContain(lordOf(who).name.split(' ').pop());
   });
-  it('loses its first word where there isn\u2019t room, unless that is all there is', () => {
-    expect(['House Marrowfat', 'Plumb Keep', 'House', 'Household Mud'].map(shortHouse)).toEqual(['Marrowfat', 'Plumb Keep', 'House', 'Household Mud']);
+  it('loses its first word where there isn\u2019t room, unless that is all there is or what is left would make no sense', () => {
+    expect(['House Marrowfat', 'Plumb Keep', 'House', 'Household Mud', 'House of Pies'].map(shortHouse)).toEqual(['Marrowfat', 'Plumb Keep', 'House', 'Household Mud', 'House of Pies']);
   });
 });
 

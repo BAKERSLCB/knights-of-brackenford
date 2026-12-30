@@ -4,6 +4,7 @@ import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import { toCanvas } from '../joust/canvas';
 import { bestJousters, heldToday, seasonTable, tableAt, type Game } from '../game';
+import { SPARE_HOUSE } from '../neighbours';
 import { jousterRows, SHORT, STAGE_WORDS as SAY, type EventResult, type StageResult } from '../stages';
 import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, type Offer, type Stop } from '../tourney';
 import { dressed } from './faces';
@@ -28,7 +29,7 @@ function inTwo(text: string, spare: RegExp): (Node | string)[] {
 export function houseTable(game: Game, rows: readonly { house: HouseId; points: number; note?: string }[], told = false): HTMLElement {
   const yours = game.house.colours;
   return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }), lordFace(game, r.house, FACE) ?? yourCrest(game),
-    el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), /^House (?=\S)/)), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
+    el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), SPARE_HOUSE)), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
 }
 /** The season so far. */
 export const seasonHouses = (game: Game): HTMLElement => houseTable(game, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));

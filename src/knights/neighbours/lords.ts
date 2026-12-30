@@ -29,5 +29,7 @@ export function houseName(game: Known, house: HouseId): string {
   const lord = lordAt(game, house);
   return lord ? lord.house ?? `House ${surname(lord)}` : HOUSES[house].name;
 }
+/** The part of a name that can go where there isn't room. "House of Pies" keeps all of it. */
+export const SPARE_HOUSE = /^House (?!of )(?=\S)/;
 /** The same where there isn't room: "Marrowfat". */
-export const shortHouse = (name: string): string => name.replace(/^House (?=\S)/, '');
+export const shortHouse = (name: string): string => name.replace(SPARE_HOUSE, '');
