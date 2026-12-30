@@ -1,7 +1,9 @@
 // A day at the races in the house game: choosing the crew, the bill afterwards, and closing the game anywhere on the way.
 import { describe, expect, it, vi } from 'vitest';
-import { bestCrew, buyThing, callIn, canEnter, chances, CHECKS, enterCompetition, finish, finishedIn, gameFrom, heatFor, isOver, isOut, leaveThemToIt, legsIn, newGame, nextUp, nextWeek, saveOf, sitOut, stageNow, toMine, usualCrew, whyNot, whyNotEnter, type Desk, type Game, type Racing } from '../../src/knights/game';
-import type { Offer } from '../../src/knights/tourney';
+import { bestCrew, buyThing, callIn, canEnter, chances, CHECKS, enterCompetition, finish, finishedIn, gameFrom, heatFor, isOver, isOut, leaveThemToIt, legsIn, newGame, nextUp, nextWeek, saveOf, sitOut, stageNow, toMine, usualCrew, whyNot, whyNotEnter, wreckNote, type Desk, type Game, type Racing } from '../../src/knights/game';
+import { turnOf } from '../../src/knights/house';
+import { HORSE_TUNING } from '../../src/knights/armoury';
+import { dayNote, type Competition, type Offer } from '../../src/knights/tourney';
 import { openCrew } from '../../src/knights/ui/crew';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
@@ -78,6 +80,21 @@ describe('entering the chariots', () => {
   });
 });
 
+describe('a wreck', () => {
+  /** The same day, but yours came to bits at the end of it, under these terms. */
+  const wrecked = (terms?: Competition['terms'], at = 0): { died: number; game: Game } => {
+    const { g, offer, ids, racing } = ready(), bess = g.armoury.things.find((t) => t.slot === 'horse')!.id, over = through(must(enterCompetition(g, offer.id, ids, undefined, { ...racing, crew: { ...racing.crew, horses: [bess, null] } }))), c = over.competitions.running!, { terms: _, ...rest } = c;
+    const day: Competition = { ...rest, offer: { ...c.offer, seed: c.offer.seed + at }, ...(terms ? { terms } : {}), races: c.races!.map((r) => ({ ...r, carts: r.carts.map((x) => (x.house === g.house.colours ? { ...x, hull: 0, out: 3 } : x)) })) };
+    const done = finish(saved({ ...over, competitions: { ...over.competitions, running: day } })); return { died: done.horses.filter((h) => h.what === 'died').length, game: done.game };
+  };
+  it('is as dangerous for the horses as it was when they entered, however long ago that was', () => {
+    const { g, offer, ids, racing } = ready(); expect(must(enterCompetition(g, offer.id, ids, undefined, racing)).competitions.running!.terms).toEqual({ wreck: HORSE_TUNING.wreck });
+    expect(wrecked({ wreck: 1 }).died).toBe(1); expect(wrecked({ wreck: 0 }).died).toBe(0);
+    // One from before it was written down goes by what it was then.
+    const deaths = (terms?: Competition['terms']): number[] => Array.from({ length: 60 }, (_, at) => wrecked(terms, at).died), old = deaths(); expect(old).toEqual(deaths({ wreck: HORSE_TUNING.wreckBefore })); expect(old).not.toEqual(deaths({ wreck: HORSE_TUNING.wreck }));
+  });
+});
+
 describe('the page before a race', () => {
   const page = (game: Game, offer: Offer): { root: StubNode; at: () => Game; went: string[]; close: () => void } => {
     stubDocument(); let now = game; const went: string[] = [];
@@ -89,6 +106,12 @@ describe('the page before a race', () => {
     const { g, offer, ids } = ready(), { root, at, went, close } = page(g, offer), names = ids.map((id) => g.house.knights.find((k) => k.id === id)!.name), words = root.textContent;
     for (const x of [...names, 'War cart', 'Spiked hubs', 'Drives', 'Fights from a cart']) expect(words.toLowerCase()).toContain(x.toLowerCase());
     press(root, 'To the start'); expect(at().competitions.running!.mine).toEqual([...ids]); expect(went).toEqual(['contest']); close();
+  });
+  it('says how the other houses are at this, and what a wreck could cost whichever horses are going', () => {
+    const { g, offer } = ready(), { root, close } = page(g, offer), horses = usualCrew(g)!.horses.filter((h) => h !== null).length;
+    expect(root.textContent).toContain(dayNote(offer)!); expect(horses).toBeGreaterThan(0); expect(root.textContent).toContain(wreckNote(g, usualCrew(g)!)!); close();
+    const odds = (n: number, tired?: number): string | null => { const own = g.armoury.things.filter((t) => t.slot === 'horse').slice(0, n), ids = own.map((t) => t.id); return wreckNote({ ...g, armoury: { ...g.armoury, things: g.armoury.things.map((t) => (ids.includes(t.id) ? { ...t, horse: { ...t.horse!, since: turnOf(g.house), ...(tired ? { tired } : {}) } } : t)) } }, { ...usualCrew(g)!, horses: [ids[0] ?? null, ids[1] ?? null] }); };
+    expect(odds(0)).toBeNull(); expect(odds(1)).toContain('1 in 14 '); expect(odds(2)).toContain('1 in 7 '); expect(odds(2, 60)).toContain('1 in 2 ');
   });
   it('sends you to the Armoury if you have no cart', () => {
     const g = readyFor(early(), 'chariots'), { root, went, close } = page(g, nextUp(g)!);

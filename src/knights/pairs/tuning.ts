@@ -93,7 +93,9 @@ export const SOLO_TUNING = {
 /** A day of pairs (day.ts). */
 export const PAIRS_DAY = {
   /** The other houses' pairs practise together all year: this much better at everything for the day. The page says so. Raise it and yours win less. */
-  drilled: 3,
+  drilled: 5,
+  /** What it was on a day that was entered before it went up. */
+  before: 3,
   /** How many exchanges a knight learns as much from as one turn of anything else. */
   perTurn: 3,
   /** The chance that each time they went down, or were kicked there, means a week in the infirmary. */

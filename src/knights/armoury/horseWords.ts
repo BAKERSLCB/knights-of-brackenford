@@ -29,6 +29,8 @@ export const NOTES = {
   pullsTired: (horse: string): string => `${horse} is Tired: it starts the race with less to give, and is four times likelier to die if the cart is wrecked.`,
   pullsOld: (horse: string): string => `${horse} is in its last season, and twice as likely to die if the cart is wrecked.`,
   pullsTiredAndOld: (horse: string): string => `${horse} is Tired and in its last season. If the cart is wrecked it is eight times likelier to die.`,
+  /** `n` is from `wreckRisk` for whichever two are in harness. */
+  wreck: (n: number): string => `If the cart is wrecked, there’s a 1 in ${n} chance that a horse dies.`,
   knows: (horse: string, rider: string): string => `${horse} knows ${rider}.`,
 } as const;
 

@@ -50,7 +50,7 @@ export function chariotNow({ armoury, track }: Pick<HouseGear, 'armoury' | 'trac
 }
 
 /** A race is over: what it broke of theirs. `yours` is your chariot as they saw it, if you were there. */
-export function trackAfter(gear: HouseGear, last: Ended, on: Day & { seed: number; at: string }, yours?: Build): { gear: HouseGear; news: readonly HorseNews[] } {
+export function trackAfter(gear: HouseGear, last: Ended, on: Day & { seed: number; at: string; wreck?: number | undefined }, yours?: Build): { gear: HouseGear; news: readonly HorseNews[] } {
   const out = new Set(last.who.build.horses.map((h) => h.id).concat(last.who.build.cart.id, last.who.build.part?.id, last.who.build.weapon?.id));
   const { armoury: { field: _, ...rest }, news } = afterRace(gear.armoury, last, { ...on, won: false });
   return { news, gear: { ...gear, ...(yours ? { track: seenAs(yours) } : {}), armoury: { ...rest, things: rest.things.map((t) => (out.has(t.id) ? { ...t, used: on.turn, outings: [] } : t)) } } };

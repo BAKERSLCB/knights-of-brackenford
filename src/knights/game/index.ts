@@ -2,7 +2,7 @@
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
 export { armouryOpen, dressesFor, isOnFoot, isPairs, isPen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
 export { asDressed, choicesFor, dressPlaces, footHabit, getReady, lastSeen, notesOn, pairHabit, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
-export { chariotOf, crewChoices, crewWarnings, drawnAs, footOn, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
+export { chariotOf, crewChoices, crewWarnings, drawnAs, footOn, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, wreckNote, type Aboard } from './chariots';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';

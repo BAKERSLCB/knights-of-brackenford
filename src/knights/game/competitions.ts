@@ -13,7 +13,7 @@ import {
   COMPETITION_NUMBERS, chooseJob, crewIn, crewOf, cupDraw, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lastCart, lifted, makeCall, nextJoust, nextRace, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob, type Tour,
 } from '../tourney';
-import type { Bill, Crew, HorseNews } from '../armoury';
+import { HORSE_TUNING, type Bill, type Crew, type HorseNews } from '../armoury';
 import { feelingBetween } from '../bonds';
 import { asBehind, asDriver } from '../chariots';
 import type { Build, Entrant as Crewed, Orders } from '../chariots/types';
@@ -300,7 +300,7 @@ const patchedUp = (c: Competition, r: CompetitionResult): CompetitionResult => (
 function afterRacing(was: ReturnType<typeof settleHorses>, bill: Bill, c: Competition, { finishes }: CompetitionResult): { game: Game; horses: readonly HorseNews[]; bill: Bill } {
   const last = lastCart(c, was.game.house.colours);
   if (!last) return { ...was, bill };
-  const after = settleChariot(was.game, c.offer, last, finishes[0]?.place === 1);
+  const after = settleChariot(was.game, c.offer, last, finishes[0]?.place === 1, c.terms?.wreck ?? HORSE_TUNING.wreckBefore);
   return { game: after.game, horses: [...was.horses, ...after.horses], bill: [...bill, ...after.bill] };
 }
 

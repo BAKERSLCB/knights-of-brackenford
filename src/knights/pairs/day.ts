@@ -25,7 +25,7 @@ export const ANSWER_TO: Readonly<Record<WayToFight, WayToFight>> = { both: 'back
 
 export interface PairSide { team: readonly FootEntrant[]; /** How the two of them get on. */ feeling?: Feeling | null }
 /** One fight of the day. `call` is what yours were told, once they have been. */
-export interface PairsDay { seed: number; left: PairSide; right: PairSide; fight: PairsFight | null; call: PairCall | null }
+export interface PairsDay { seed: number; left: PairSide; right: PairSide; /** How many points better anybody from another house fights. What it is now, if it doesn't say. */ drilled?: number; fight: PairsFight | null; call: PairCall | null }
 
 const styleOf = ({ team }: PairSide): StyleId | undefined => team.find((e) => e.style)?.style;
 /** What two people do with nobody to tell them: their house's habit more often than not, or, with no habit, whatever beats what the others are known for. */
@@ -36,17 +36,17 @@ function ownCall(us: PairSide, them: PairSide, dice: Rng): PairCall {
 /** What the ones on the right have made up their minds to do, for somebody who has watched them. */
 export const theirCall = ({ seed, left, right }: Pick<PairsDay, 'seed' | 'left' | 'right'>): PairCall => ownCall(right, left, branch(seed, 'right decides'));
 
-const drilled = (stats: FootEntrant['stats']): FootEntrant['stats'] => Object.fromEntries(Object.entries(stats).map(([s, n]) => [s, Math.min(99, n + PAIRS_DAY.drilled)])) as FootEntrant['stats'];
-const fighter = ({ id, name, house, stats, style, foot = OLD_FOOT, hurt }: FootEntrant): PairFighter => ({ id, name, house, stats: style ? drilled(stats) : stats, ...foot, ...(hurt ? { hurt } : {}) });
-const sideOf = ({ team, feeling }: PairSide, call: PairCall): PairsSide => ({ team: team.map(fighter), orders: pairTold(call), ...(feeling ? { feeling } : {}) });
+const better = (stats: FootEntrant['stats'], by: number): FootEntrant['stats'] => Object.fromEntries(Object.entries(stats).map(([s, n]) => [s, Math.min(99, n + by)])) as FootEntrant['stats'];
+const fighter = (by: number) => ({ id, name, house, stats, style, foot = OLD_FOOT, hurt }: FootEntrant): PairFighter => ({ id, name, house, stats: style ? better(stats, by) : stats, ...foot, ...(hurt ? { hurt } : {}) });
+const sideOf = ({ team, feeling }: PairSide, call: PairCall, by: number = PAIRS_DAY.drilled): PairsSide => ({ team: team.map(fighter(by)), orders: pairTold(call), ...(feeling ? { feeling } : {}) });
 /** Tell the two on the left, or let them decide, and fight it to the finish. */
 export function fightDay(d: PairsDay, call?: PairCall): PairsDay {
   const { seed, left, right } = d, said = call ?? ownCall(left, right, branch(seed, 'left decides'));
-  return { ...d, call: said, fight: fightPairs({ seed, left: sideOf(left, said), right: sideOf(right, theirCall(d)) }) };
+  return { ...d, call: said, fight: fightPairs({ seed, left: sideOf(left, said, d.drilled), right: sideOf(right, theirCall(d), d.drilled) }) };
 }
 /** What each of the four has left before it starts, out of what they would have fresh, by id. */
-export function pairsComeIn({ seed, left, right }: PairsDay): Record<string, { full: number; health: number }> {
-  return Object.fromEntries(startPairs({ seed, left: sideOf(left, 'each.yield'), right: sideOf(right, 'each.yield') }).men.map(({ who, full, health }) => [who.id, { full, health }]));
+export function pairsComeIn({ seed, left, right, drilled }: PairsDay): Record<string, { full: number; health: number }> {
+  return Object.fromEntries(startPairs({ seed, left: sideOf(left, 'each.yield', drilled), right: sideOf(right, 'each.yield', drilled) }).men.map(({ who, full, health }) => [who.id, { full, health }]));
 }
 
 /** The worst or the best one of a pair did for the other: went back and got them up, or left them there to be kicked. */

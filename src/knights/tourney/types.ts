@@ -212,6 +212,8 @@ export interface Competition {
   scouted?: string;
   /** Riders whose girth was loosened last night. They start their first joust of the day with one crack in the shield. */
   loosened?: readonly string[];
+  /** What this day was entered under, for the numbers that aren't in anybody's stats. A day from before there were any goes by the old ones. See `termsFor` in stage.ts. */
+  terms?: Readonly<{ /** Points better the other houses' pairs fight. */ drilled?: number; /** The chance that one horse dies if its cart is wrecked. */ wreck?: number }>;
   /** Your calls so far in the bout being played now. Which ones there are is up to the sport; in a joust, one can carry the move spent on it: `high+long-goodbye`. */
   calls: readonly string[];
   /** The job you chose for your knight before the joust being ridden now. Without one, their squire chooses. */
