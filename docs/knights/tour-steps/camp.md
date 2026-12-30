@@ -47,7 +47,7 @@ Every house is in one field, so this is where knights change hands away from hom
 - **Prices** are `worthOf()` in `src/knights/houses/week.ts`, a fifth less from a friend and a third more from a feud.
 - A knight who changes houses rides for the new one from the next stage. Nobody changes sides overnight.
 - **The house limits hold:** never below four riders for them, never more than your beds, and nobody in their last season.
-- This is half of [#147](https://github.com/ch-leon/knights-of-brackenford/issues/147). Bids at the morning court are the other half, and use the same rules folder.
+- This is half of [#147](https://github.com/ch-leon/knights-of-brackenford/issues/147). [Bids at the morning court](../deals.md#bids-at-court) are the other half, and use the same rules folder.
 
 ## Something underhand
 

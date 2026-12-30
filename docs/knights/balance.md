@@ -839,6 +839,34 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - The rest of the events moved by less than their luck.
 - If the castle is made harder, this is the event that can pay for it.
 
+## Bids at court
+
+[Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):
+
+| | `sensible`: deals when it helps | `settled`: the same house, never at a fair | `trader`: sells and buys whatever it can |
+|---|---|---|---|
+| Titles in season ten | 29% | 29% | 2% |
+| Titles in ten seasons | 1.4 | 1.3 | 0.2 |
+| First places, seasons eight to ten | 17% | 16% | 11% |
+| Weeks owing wages | 0.0% | 0.1% | 7.9% |
+| Crowns after ten seasons | 2,821 | 2,766 | 1,641 |
+
+The first two are the same inside luck, so the fairs are a choice and not a chore. About two bids a season come, for 55 to 225 crowns early on.
+
+## Poaching
+
+[Poaching](deals.md#poaching), both ways, ten seasons. `sensible` is 96 houses and `tempter`, which goes to a rival's rider in the dark in the tent and at court whenever one would listen, is 48.
+
+| | Careful | Always poaches |
+|---|---|---|
+| Titles in season ten | 29% | 17% |
+| Titles in ten seasons | 1.2 | 1.0 |
+| First places, seasons eight to ten | 16% | 14% |
+| Weeks owing wages | 0.3% | 4.9% |
+| Crowns after ten seasons | 2,640 | 2,161 |
+
+**How often you lose somebody to it,** over 30 to 40 seasons each: never for a careful house, 2 for one that breaks its word (`liar`), and 23 for one that never answers anybody (`plain`), out of 56 who walked out of that one.
+
 ## Knights who used to be yours
 
 30 December 2026, the same sensible houses with and without [#150](competitions.md#knights-who-used-to-be-yours). Nobody makes a call here, so this leaves out what they know about how you ride.

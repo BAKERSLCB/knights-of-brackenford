@@ -67,7 +67,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 - **Oaths count as promises,** as the spec has them. A knight whose oath is broken still sulks for three weeks as well: sulking
   stops their training altogether, and being Restless slows it for as long as it lasts.
 - **Friends and rivals** move nobody's loyalty by themselves. A friend matters to a knight who wants good company.
-- **Not here yet:** bids turned down (#147).
+- **A [bid](deals.md#bids-at-court) turned down** is a yes to somebody who wanted to stay, and a no to somebody Restless.
 
 ## What they want most
 

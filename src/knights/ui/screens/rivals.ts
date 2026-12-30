@@ -36,7 +36,7 @@ export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: 
     return el('li', { class: 'kn-card' }, face(seenAs(parts, game, r), r.house, 64), el('div', {},
       el('h3', { text: r.title }), el('p', { class: 'kn-soft', text: `${r.order}, rated ${r.overall}, aged ${r.age}` }), ...(retiring(game, r.id) ? [el('p', {}, toned('mixed', 'Riding their last season'))] : []), el('p', { text: record.cart ? `${recordText(record)} ${cartLine(record, game.house.season)}` : recordText(record) }),
       ...(feud ? [el('p', {}, toned('mixed', honour ? `${FEUD_NAMES[feud]}. A Matter of Honour would be with them.` : FEUD_NAMES[feud]))] : record.settled ? [el('p', {}, toned('good', 'Settled, and no hard feelings'))] : []),
-      ...said(parts, (p) => p.rider?.(game, r))));
+      ...said(parts, (p) => p.rider?.(game, r, desk))));
   }
   function draw(): void {
     const game = desk.game(), book = rivalBook(game), at = openAt(book, shown), extra = pages.find((p) => p.id === page);
