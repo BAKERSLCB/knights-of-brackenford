@@ -97,6 +97,21 @@ export const KNIGHT_SOUNDS = {
     noises: [{ filter: 'bandpass', freqStart: 520, freqEnd: 380, Q: 2, start: 0.05, duration: 1, gain: 0.12, attack: 0.1 }],
   },
   honk: { tones: [{ type: 'square', freq: 520, freqEnd: 410, start: 0, duration: 0.13, gain: 0.12, attack: 0.008 }, { type: 'square', freq: 540, freqEnd: 400, start: 0.2, duration: 0.18, gain: 0.13, attack: 0.008 }], noises: [knock(1200, 1.4, 0, 0.1, 0.15)] },
+  // The beasts.
+  growl: {
+    tones: [[92, 0], [97, 0.02], [184, 0.01]].map(([freq, start]): SfxTone => ({ type: 'sawtooth', freq: freq!, freqEnd: freq! * 0.8, start: start!, duration: 0.6, gain: 0.13, attack: 0.1 })),
+    noises: [0, 0.09, 0.18, 0.27, 0.36].map((at): SfxNoise => ({ filter: 'bandpass', freqStart: 640, freqEnd: 420, Q: 2.2, start: at, duration: 0.1, gain: 0.4, attack: 0.02 })),
+  },
+  roar: {
+    tones: [[150, 118], [158, 96], [304, 210]].map(([freq, freqEnd]): SfxTone => ({ type: 'sawtooth', freq: freq!, freqEnd: freqEnd!, start: 0, duration: 1, gain: 0.17, attack: 0.09 })),
+    noises: [{ filter: 'bandpass', freqStart: 900, freqEnd: 480, Q: 0.9, start: 0, duration: 1.05, gain: 0.75, attack: 0.1 }],
+  },
+  howl: {
+    tones: [{ type: 'triangle', freq: 330, freqEnd: 560, start: 0, duration: 0.4, gain: 0.14, attack: 0.1 }, { type: 'triangle', freq: 560, freqEnd: 420, start: 0.36, duration: 0.95, gain: 0.16, attack: 0.05 }, { type: 'triangle', freq: 415, freqEnd: 640, start: 0.5, duration: 0.8, gain: 0.08, attack: 0.2 }],
+    noises: [],
+  },
+  yelp: { tones: [{ type: 'triangle', freq: 1150, freqEnd: 620, start: 0, duration: 0.13, gain: 0.26, attack: 0.004 }, { type: 'triangle', freq: 900, freqEnd: 540, start: 0.16, duration: 0.12, gain: 0.16, attack: 0.006 }], noises: [] },
+  squeal: { tones: [{ type: 'sawtooth', freq: 880, freqEnd: 1320, start: 0, duration: 0.16, gain: 0.1, attack: 0.01 }, { type: 'sawtooth', freq: 1320, freqEnd: 640, start: 0.14, duration: 0.4, gain: 0.11, attack: 0.01 }], noises: [{ filter: 'bandpass', freqStart: 2100, freqEnd: 1200, Q: 2, start: 0, duration: 0.45, gain: 0.2, attack: 0.02 }] },
   // The village.
   smithy: {
     tones: [...metal([2140, 3370, 5230], 0.2, 0.55), ...metal([2140, 3370], 0.07, 0.3, 0.19)],
