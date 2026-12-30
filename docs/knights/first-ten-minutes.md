@@ -96,15 +96,15 @@ Trial by Joust in week 1:
 
 | Rider | Answers the tell | Picks calls at random |
 |---|---:|---:|
-| Aldous | 74% | 65% |
-| Torra | 72% | 61% |
-| Cael | 65% | 54% |
-| Pip | 46% | 35% |
+| Aldous | 80% | 59% |
+| Torra | 92% | 76% |
+| Cael | 75% | 50% |
+| Pip | 68% | 41% |
 
-- **Torra is picked first** to win about two in three while leaving the first joust worth watching.
+- **Torra is picked first,** and wins nine in ten if you answer every tell. It was about two in three when this was designed, so the first joust may now be too safe.
   Against the Masked Stranger, Torra wins 26% even when you answer every tell.
 - **The Pig Fair second** because it teaches the bracket with four riders before the Quarter-Day has eight.
-- **The first tell is a bluff about one time in five,** so the steward has to say "mostly".
+- **The first tell is true,** in a new house's first joust only, and in words as well as the picture. Bluffs start with the second pass, about one in five, so the steward still says "mostly". Draft.
 - **The purse holds.** A player who builds only the ring and loses everything still reaches week 4 with about 150 crowns.
   A second 120-crown building on that path means unpaid wages in week 3, hence the warning line.
 
@@ -128,5 +128,6 @@ Hand the phone to somebody who hasn't seen the game, say nothing, and time them.
 
 The real rules, with PRs 17, 18 and 19 put together in a throwaway copy on 23 December 2026: 2,000 jousts a cell for
 answering the tell, 1,500 for random calls, and 300 to 500 villages. The fixed opening was tried on 2,000 calendars, and the
-existing competition tests passed with it. The times in the storyboard are estimates from the length of a
+existing competition tests passed with it. The table of wins was redone on 30 December 2026,
+in the game itself: the first joust of 500 new houses a cell. The times in the storyboard are estimates from the length of a
 pass, not from a play-test, because these screens don't exist yet.

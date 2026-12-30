@@ -8,5 +8,5 @@ export { gearCredits, gearStory, type GearCredit } from './kitCredit';
 export { attack, chanceOf, outcomeAt, type Attack, type Rider } from './odds';
 export { fullCallOf, passInfo, ridePass, simulateJoust, startJoust, withAsk, type CallPlan, type FullCall, type JoustSetup, type PassCalls, type PassInfo } from './match';
 export { awayColours, jouster, rivalHouse } from './roster';
-export { habitsOf, honesty, SIGNS, tellOf, type Habits, type Sign, type Tell } from './tells';
+export { habitsOf, honesty, SIGNS, tellOf, tellsTrue, type Habits, type Sign, type Tell } from './tells';
 export { JOUST_TUNING } from './tuning';
