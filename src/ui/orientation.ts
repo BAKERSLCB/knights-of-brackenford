@@ -1,12 +1,10 @@
 // src/ui/orientation.ts — a phone held upright is blocked, everywhere.
 //
-// On a touch device in portrait the whole game is covered: the title, every
-// menu and sheet, the match report, the grounds and the live match. The Phaser
-// loop sleeps until the phone is sideways again. iOS Safari will not let a page
-// lock orientation, so the card asks, and where the browser allows it (an
-// installed app, mostly Android) we also ask for a landscape lock. Desktop
-// windows are never blocked, however narrow: the gate and the CSS both need a
-// coarse (touch) pointer.
+// On a touch device in portrait a card covers the whole game until the phone is sideways.
+// iOS Safari will not let a page lock orientation, so the card asks, and where the browser
+// allows it (an installed app, mostly Android) we also ask for a landscape lock. Desktop
+// windows are never blocked, however narrow: the gate and the CSS both need a coarse
+// (touch) pointer.
 
 import { BRAND, type Brand } from '../brand';
 import { COLOR_TOKENS as C } from './tokens';
@@ -38,9 +36,9 @@ export const ROTATE_ON_CLASS = 'nrl-rotate-on';
 type MatchMediaFn = (query: string) => Pick<MediaQueryList, 'matches' | 'addEventListener'>;
 
 export interface LandscapeGuardHooks {
-  /** Called when the phone is turned upright: the loop must sleep. */
+  /** Called when the phone is turned upright. */
   onBlock: () => void;
-  /** Called when it is turned sideways again: the loop may wake. */
+  /** Called when it is turned sideways again. */
   onUnblock: () => void;
 }
 
@@ -79,8 +77,7 @@ function ensureRotateStyles(): void {
     background: ${C.ink}; font-family: "Inter", system-ui, sans-serif;
   }
 }
-/* SuperCOOKED's rotate card (01-more-shared-parts): ink, a 1px edge, the phone outline in white,
-   the title in Oswald, the line, and the wordmark at its foot. */
+/* Ink, a 1px edge, the phone's outline in white, the title, the line, and the wordmark at its foot. */
 .nrl-rotate-card {
   background: ${C.ink}; color: ${C.text}; border-radius: 16px; border: 1px solid ${C.line};
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); padding: 20px 22px; max-width: 18rem;
@@ -111,7 +108,7 @@ function ensureRotateStyles(): void {
 
 /** Options for {@link initLandscapeGuard}. */
 export interface LandscapeGuardOpts extends LandscapeGuardHooks {
-  /** Whose name the card carries. The house game opens on this same page under its own. */
+  /** Whose name the card carries. */
   brand?: Brand;
 }
 
@@ -124,9 +121,8 @@ export interface LandscapeGuard {
 }
 
 /**
- * Mount the rotate card and pause / resume through the hooks. The loop sleeps,
- * and the card covers the game, whenever a touch device is held upright. Call
- * once at boot, before the title screen. A coarse-pointer device is also asked
+ * Mount the rotate card, which covers the game whenever a touch device is held
+ * upright. Call once at boot, before the title screen. A coarse-pointer device is also asked
  * to lock landscape; that fails on iOS Safari and the failure is ignored.
  */
 export function initLandscapeGuard(opts: LandscapeGuardOpts): LandscapeGuard {
@@ -143,7 +139,7 @@ export function initLandscapeGuard(opts: LandscapeGuardOpts): LandscapeGuard {
   text.className = 'nrl-rotate-text';
   text.textContent = rotateText(brand);
   card.firstElementChild?.append(text);
-  // The wordmark at the card's foot (SuperCOOKED §4); the card's label already names it.
+  // The wordmark at the card's foot; the card's label already names it.
   const mark = fillWordmark(document.createElement('p'), brand);
   mark.className = 'nrl-rotate-mark';
   mark.setAttribute('aria-hidden', 'true');
@@ -186,31 +182,4 @@ export function initLandscapeGuard(opts: LandscapeGuardOpts): LandscapeGuard {
     refresh,
     upright: () => upright,
   };
-}
-
-/**
- * The bit of a Phaser game this pause needs. Kept narrow so the boot sites and
- * the unit test don't pull the whole engine in.
- */
-export interface PortraitLoop {
-  loop: { running: boolean; sleep: () => void };
-  events: { once: (event: string, fn: () => void) => void };
-}
-
-/**
- * Sleep the loop when the phone is already upright (#315).
- *
- * Phaser emits `ready` and only then starts the loop. `TimeStep.sleep` does
- * nothing until `running` is true, so a listener that sleeps on `ready` never
- * pauses a game created in portrait. A microtask runs after `start` returns
- * and before the first frame. If the textures are not ready yet, `ready` is
- * still to come: sleep again on the microtask after it, once the loop is up.
- * `blocked` is read at sleep time, so a rotate to landscape in between is kept.
- */
-export function sleepLoopIfPortrait(game: PortraitLoop, blocked: () => boolean): void {
-  const sleep = (): void => {
-    if (blocked() && game.loop.running) game.loop.sleep();
-  };
-  queueMicrotask(sleep);
-  game.events.once('ready', () => queueMicrotask(sleep));
 }

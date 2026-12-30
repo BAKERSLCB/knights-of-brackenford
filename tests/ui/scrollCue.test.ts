@@ -1,11 +1,11 @@
-// #610: a list that ended on a whole row looked complete (192px of a 900px squad:
+// #610: a list that ended on a whole row looked complete (192px of a 900px list:
 // four rows, and a phone draws no scrollbar until a finger moves). hintScroll in
 // ui/dom.ts puts a class on the list while there is more below, and the
 // stylesheet fades its foot. What the fade looks like is checked in the browser;
 // this pins when the class is on, on a stand-in list (vitest env is 'node': no
 // layout, no ResizeObserver, no MutationObserver unless the test supplies one).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CSS, SCROLL_MORE_CLASS, hintScroll, moreBelow } from '../../src/ui/dom';
+import { SCROLL_MORE_CLASS, hintScroll, moreBelow } from '../../src/ui/dom';
 
 /** A list 192px tall holding `scrollHeight` of rows, with the listeners hintScroll gave it. */
 function list(scrollHeight: number): {
@@ -34,7 +34,7 @@ function list(scrollHeight: number): {
   };
 }
 
-// hintScroll keeps one ResizeObserver for every list (as watchSeg does), made the first time
+// hintScroll keeps one ResizeObserver for every list, made the first time
 // one is there to make: so the stand-in's record is the file's, not a test's.
 const sized = { fn: (_entries: { target: unknown }[]): void => {}, boxes: new Set<unknown>() };
 
@@ -63,7 +63,7 @@ describe('moreBelow (#610)', () => {
     expect(moreBelow({ scrollTop: 0, clientHeight: 192, scrollHeight: 900 })).toBe(true);
     expect(moreBelow({ scrollTop: 400, clientHeight: 192, scrollHeight: 900 })).toBe(true);
     expect(moreBelow({ scrollTop: 708, clientHeight: 192, scrollHeight: 900 })).toBe(false);
-    expect(moreBelow({ scrollTop: 0, clientHeight: 192, scrollHeight: 192 })).toBe(false); // a three-man squad
+    expect(moreBelow({ scrollTop: 0, clientHeight: 192, scrollHeight: 192 })).toBe(false); // three rows
   });
 
   it('gives a pixel of slack: a scroll that stops half a pixel short is the end', () => {
@@ -116,15 +116,15 @@ describe('hintScroll (#610)', () => {
 
   it('one size observer serves every list, and is told which list changed', () => {
     const o = stubObservers();
-    const squad = list(900);
-    const ladder = list(729);
-    hintScroll(squad.box);
-    hintScroll(ladder.box);
-    squad.set({ scrollHeight: 135 });
-    ladder.set({ scrollHeight: 100 });
-    o.resize(ladder.box);
-    expect(ladder.on()).toBe(false);
-    expect(squad.on()).toBe(true); // not looked at: its box did not change
+    const long = list(900);
+    const other = list(729);
+    hintScroll(long.box);
+    hintScroll(other.box);
+    long.set({ scrollHeight: 135 });
+    other.set({ scrollHeight: 100 });
+    o.resize(other.box);
+    expect(other.on()).toBe(false);
+    expect(long.on()).toBe(true); // not looked at: its box did not change
   });
 
   it('looks again when the rows are redrawn or a toast reserves room at the foot (class and style on the list itself)', () => {
@@ -132,7 +132,7 @@ describe('hintScroll (#610)', () => {
     const l = list(900);
     hintScroll(l.box);
     expect(o.watching()).toEqual({ childList: true, attributes: true, attributeFilter: ['class', 'style'] });
-    // Sold down to three: the list fits.
+    // Down to three rows: the list fits.
     l.set({ scrollHeight: 135 });
     o.mutate();
     expect(l.on()).toBe(false);
@@ -160,19 +160,5 @@ describe('hintScroll (#610)', () => {
     l.set({ scrollHeight: 900 });
     o.resize(l.box);
     expect(l.on()).toBe(false);
-  });
-});
-
-describe('the fade (#610)', () => {
-  const rule = CSS.slice(CSS.indexOf(`.${SCROLL_MORE_CLASS} {`), CSS.indexOf('}', CSS.indexOf(`.${SCROLL_MORE_CLASS} {`)));
-
-  it('masks the foot only: opaque down to the fade, for Safari (-webkit-) and the rest', () => {
-    const fade = 'linear-gradient(to bottom, #000 calc(100% - min(var(--nrl-scroll-fade, 44px), 30%)), transparent)';
-    expect(rule).toContain(`-webkit-mask-image: ${fade};`);
-    expect(rule).toContain(`mask-image: ${fade};`);
-  });
-
-  it('is a still cue: nothing animates it', () => {
-    expect(rule).not.toMatch(/transition|animation/);
   });
 });

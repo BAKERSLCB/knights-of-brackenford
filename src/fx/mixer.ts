@@ -1,6 +1,6 @@
 // src/fx/mixer.ts — the WebAudio mixer: one context, a master gain, a limiter, one-shot sounds from
 // tables of tones and noise, and the listeners that wake it on the first tap. It knows no game: the
-// rugby sounds (audio.ts) and the Knights sounds (src/knights/sound/) both sit on top of it.
+// Knights sounds (src/knights/sound/) sit on top of it.
 // Keep it free of imports, so loading it loads nothing else.
 
 export interface MixerSettings { muted: boolean; volume: number }

@@ -11,7 +11,7 @@ Step A3 of the [cut-over plan](cutover-plan.md). Code: `src/knights/save/`. Test
   `recovered` is true. If both are damaged, nothing opens and nothing is changed.
 - **A save from a newer game is refused,** and left as it is.
 - **One tab at a time.** A second tab can look at a house but not open or delete it.
-- **Rugby saves are never touched.** Every key starts `brackenford-save-`.
+- **Nothing else in the browser's storage is touched,** such as a save from NRL Sim. Every key starts `brackenford-save-`.
 - **Nothing throws** for bad saves or bad storage. Each call returns `ok`, or a `reason` and a
   `message` to show the player.
 
@@ -52,8 +52,6 @@ plots of land ([land.md](land.md#saves)) and for longer seasons ([season.md](sea
 
 - **A phone that dies suddenly can lose the last few seconds.** The browser takes a moment to put
   a save on disk. Killing Chromium 1 second after a save lost that save; after 6 seconds it was
-  kept. The earlier save opened cleanly each time. Closing the browser normally lost nothing. The
-  rugby game has the same limit.
-- **iPhone:** both saves in each slot are also copied to the phone's own files, by the rugby
-  game's backup (`src/core/storage/nativeMirror.ts`). Android has no such copy.
+  kept. The earlier save opened cleanly each time. Closing the browser normally lost nothing.
+- **iPhone:** both saves in each slot are also copied to the phone's own files (`src/core/storage/nativeMirror.ts`). Android has no such copy.
 - Only the fields in the slot summary show before a house is opened.

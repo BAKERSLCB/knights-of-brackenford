@@ -9,8 +9,8 @@ This file covers how work moves through the repo. [CLAUDE.md](CLAUDE.md) covers 
 which folder, the conventions, and where decisions live: read it too, whichever tool you are.
 The cloud setup below is the full version; `CLAUDE.md` only points here.
 
-The repo is a fork of NRL Sim, and the rugby game still has to run until stage C of the plan.
-NRL Sim's own issues, sites and releases are not part of this project.
+The repo began as a fork of NRL Sim. That game is gone from here, and its issues, sites and
+releases are not part of this project.
 
 ## Development process
 
@@ -25,20 +25,18 @@ NRL Sim's own issues, sites and releases are not part of this project.
 3. **Check.** Always a different tool from the one that built it. The checker
    reviews against the issue's "done when" line and the diff, and lists problems
    rather than rewriting.
-4. **Prove.** CI must be green: the `check` and `webkit` results on the PR (Knights-only PRs
-   get a shorter run, see **Checks**). Nothing is
-   done on an agent's say-so. The browser checks play the rugby game until plan step B1, so
-   for Knights work also open the lab or screen at phone size (844×390) and say in the PR
+4. **Prove.** CI must be green: the `check` and `webkit` results on the PR. Nothing is
+   done on an agent's say-so. The browser walk covers only the first day of a house, so
+   also open the lab or screen you changed at phone size (844×390) and say in the PR
    what you tried and what you didn't. Screenshots go in the PR or the CI artifact, never
    in a commit (`CLAUDE.md`, **Screenshots**).
 5. **Play-test.** `main` publishes itself to https://ch-leon.github.io/knights-of-brackenford/,
-   which opens straight on the house game. Once your change is there, give Leon that link and
+   Once your change is there, give Leon that link and
    one line on what to try. Before that, the address after `npm run dev` is
-   `http://localhost:5173/#house`. Bugs he finds are batched into one fix-up PR.
+   `http://localhost:5173/`. Bugs he finds are batched into one fix-up PR.
 6. **Merge.** Merge a PR once its checks pass, without waiting for Leon (his decision,
    24 December 2026). Tell him only if a merge breaks something. Before you merge:
-   - Go by a finished, successful `check` on the newest commit. `webkit` must have passed too,
-     or show as skipped, which is normal on a Knights-only PR. "No conflicts" alone can mean
+   - Go by a finished, successful `check` on the newest commit. `webkit` must have passed too. "No conflicts" alone can mean
      that no checks have started.
    - Read the PR's description for anything it has to wait for, and leave it if Leon has asked
      to look first.
@@ -47,9 +45,8 @@ NRL Sim's own issues, sites and releases are not part of this project.
      something, fix or revert it straight away.
 
    This covers merging only. Something the bible marks Decided still needs Leon's say-so to change.
-7. **Release.** Knights has no releases yet. Of the workflows that came with the fork, only CI
-   and the GitHub Pages one (`pages.yml`) are on. Leave the others off and never push a `vX.Y.Z`
-   tag: the rest of `docs/deployment.md` is about NRL Sim's sites.
+7. **Release.** Knights has no releases yet. Never push a `vX.Y.Z` tag: it builds a bundle for the
+   Play Store.
 
 In every PR that changes the game, update the `docs/knights/` page for that system, and the
 cut-over plan when a step is finished or changes. A new product decision goes in the
@@ -63,13 +60,11 @@ Save playtest findings and delivery evidence in the PR.
 ```bash
 npx vitest run tests/knights             # Knights tests, as you work
 npx tsc --noEmit -p tsconfig.tools.json
-npx vitest run                           # every unit test, rugby included
+npx vitest run                           # every unit test
 npm run build                            # checks the game and tests before bundling
 ```
 
-A PR that only changes Knights code skips the rugby unit tests and WebKit. It runs the build and
-`npx vitest run $(node scripts/ci-scope.mjs --tests)`. The rule is in `scripts/ci-scope.mjs`. Anything
-else gets the full checks: rugby or shared code, `src/main.ts`, or Knights code the rugby game loads.
+Every PR gets all of it, with the unit tests split over three runners.
 
 ## Cursor Cloud specific instructions
 
@@ -84,9 +79,8 @@ matches `playwright-core` at `/opt/pw-browsers/chromium`.
 - If the network blocks the Chromium download, `npm ci` has usually finished already. Use a
   browser the image has, such as `/usr/bin/google-chrome`.
 
-`npm run e2e:season` and `npm run e2e:perf` play the rugby game in that Chromium
-(`CHROMIUM_PATH` overrides the path). `npm run e2e:webkit` needs WebKit, which setup does
-not install:
+`npm run e2e:webkit` walks the first day of a house. It needs WebKit, which setup does not install
+(`E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium` runs the same walk in Chromium instead):
 
 ```bash
 npx playwright-core install --with-deps webkit
