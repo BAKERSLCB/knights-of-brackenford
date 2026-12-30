@@ -31,6 +31,8 @@ export const DELVE_TUNING = {
   loot: { coins: { pay: 1, fierce: 0 }, chest: { pay: 1.6, fierce: 7 }, supper: { pay: 0.5, fierce: 0 } } satisfies Record<Loot, { pay: number; fierce: number }>,
   /** What a hot supper puts back for everybody standing, and a bandage for one of them. */
   supper: { health: 3, wind: 40 }, bandages: 6,
+  /** How many more there are of the two that can be heard from the top. */
+  local: 7,
   health: 14,
   /** It loses interest after this many rounds. */
   rounds: 14,
@@ -39,24 +41,24 @@ export const DELVE_TUNING = {
   stat: 130,
   step: 2.5,
   hurt: { low: 2, high: 4.4, hard: 4 },
-  force: { sword: 1, axe: 1.3, spear: 1.02, mace: 1.08 } satisfies Record<PairWeapon, number>,
+  force: { sword: 1, axe: 1.14, spear: 1.02, mace: 1.08 } satisfies Record<PairWeapon, number>,
   shield: 0.05,
   /** The right weapon and the wrong one, and the same for what they have on. This is what reading the clue is worth. */
-  weapon: { good: 0.2, bad: -0.24 }, armour: { good: -0.2, bad: 0.18 },
+  weapon: { good: 0.24, bad: -0.28 }, armour: { good: -0.24, bad: 0.2 },
   /** Hitting something in a net, and how much less it bites with a torch in its face. */
   held: 0.2, lit: 0.22,
   /** Whether each of a pack comes this round. One always does. */
   comes: 0.45,
   wind: { full: 100, swing: 9, back: 3, low: 30, aim: 0.16, open: 0.12, axe: 1.35, light: 0.85, plate: 1.25, /** Between floors, for whoever was in front and for the others. */ front: 14, rest: 32 },
   foes: {
-    boar: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'light', bad: 'plate' }, stops: { net: 2, torch: 1 }, from: 1, often: 3 },
+    boar: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 2, torch: 1 }, from: 1, often: 3 },
     wolves: { pack: 3, health: 7, bite: 0.55, hurt: { low: 1.2, high: 3 }, weapon: { good: 'sword', bad: 'axe' }, armour: { good: 'mail', bad: 'light' }, stops: { meat: 3, torch: 1 }, runs: true, from: 1, often: 3 },
     skeletons: { pack: 3, health: 7, bite: 0.5, hurt: { low: 1.2, high: 3 }, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'mail', bad: 'light' }, stops: {}, from: 1, often: 3 },
-    bear: { pack: 1, health: 21, bite: 0.48, hurt: { low: 3, high: 5.6 }, weapon: { good: 'axe', bad: 'sword' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 2, meat: 3 }, from: 1, often: 3 },
+    bear: { pack: 1, health: 21, bite: 0.48, hurt: { low: 3, high: 5.6 }, weapon: { good: 'axe', bad: 'mace' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 2, meat: 3 }, from: 1, often: 3 },
     troll: { pack: 1, health: 24, bite: 0.45, hurt: { low: 3, high: 5.6 }, weapon: { good: 'axe', bad: 'mace' }, armour: { good: 'plate', bad: 'light' }, stops: { meat: 3 }, from: 2, often: 3 },
-    basilisk: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'sword', bad: 'mace' }, armour: { good: 'light', bad: 'plate' }, stops: { net: 2, torch: 1 }, from: 2, often: 3 },
-    ghost: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'plate', bad: 'mail' }, stops: { torch: 1 }, holy: true, from: 2, often: 3 },
-    dragon: { pack: 1, health: 22, bite: 0.5, hurt: { low: 2.8, high: 5.4 }, weapon: { good: 'spear', bad: 'mace' }, armour: { good: 'mail', bad: 'plate' }, stops: { meat: 3 }, from: 3, often: 3 },
-    goose: { pack: 1, health: 20, bite: 0.6, hurt: { low: 2.6, high: 5.4 }, weapon: { good: 'spear', bad: 'axe' }, armour: { good: 'plate', bad: 'mail' }, stops: { net: 2 }, from: 3, often: 2 },
+    basilisk: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'light', bad: 'plate' }, stops: { net: 2, torch: 1 }, from: 2, often: 3 },
+    ghost: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'sword', bad: 'axe' }, armour: { good: 'light', bad: 'mail' }, stops: { torch: 1 }, holy: true, from: 2, often: 3 },
+    dragon: { pack: 1, health: 22, bite: 0.5, hurt: { low: 2.8, high: 5.4 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'mail', bad: 'plate' }, stops: { meat: 3 }, from: 3, often: 3 },
+    goose: { pack: 1, health: 20, bite: 0.6, hurt: { low: 2.6, high: 5.4 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'plate', bad: 'mail' }, stops: { net: 2 }, from: 3, often: 2 },
   } as Readonly<Record<Foe, FoeNumbers>>,
 } as const;

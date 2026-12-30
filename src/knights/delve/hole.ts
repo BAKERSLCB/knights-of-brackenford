@@ -9,11 +9,15 @@ const holes = new Map<number, readonly Doors[]>();
 export function holeOf(seed: number): readonly Doors[] {
   const had = holes.get(seed);
   if (had) return had;
-  const out: Doors[] = [], told = new Set<string>(); let last: readonly Foe[] = [];
+  const out: Doors[] = [], told = new Set<string>(), loud = locals(seed); let last: readonly Foe[] = [];
   for (let n = 1; n <= T.floors; n++) {
     const rng = branch(seed, `floor ${n}`), foes: Foe[] = [], sorts = rng.shuffle(LOOTS), { fierce, pay } = T.floor[n - 1]!;
-    // Never the same thing behind both doors, nor what was on the last floor.
-    for (let i = 0; i < 2; i++) foes.push(weighted<Foe>(rng, Object.fromEntries(FOES.filter((f) => T.foes[f].from <= n && !last.includes(f) && !foes.includes(f)).map((f) => [f, T.foes[f].often]))));
+    // Never the same thing behind both doors, nor what was on the last floor. The two you can hear are always behind one on floors two and
+    // three, and like as not again further down.
+    const kept = n < 2 ? loud : n === 2 ? [loud[1]] : [], could = FOES.filter((f) => T.foes[f].from <= n && !last.includes(f) && !kept.includes(f)), must = n === 2 ? loud[0] : n === 3 ? loud[1] : null;
+    if (must) foes.push(must);
+    while (foes.length < 2) foes.push(weighted<Foe>(rng, Object.fromEntries(could.filter((f) => !foes.includes(f)).map((f) => [f, T.foes[f].often * (loud.includes(f) ? T.local : 1)]))));
+    if (rng.next() < 0.5) foes.reverse();
     const door = (i: 0 | 1): Door => {
       const foe = foes[i]!, loot = sorts[i]!, all = TELLS.filter((t) => t.of.includes(foe)), fresh = all.filter((t) => !told.has(t.id)), tell = rng.pick(fresh.length ? fresh : all).id;
       told.add(tell);
@@ -26,8 +30,13 @@ export function holeOf(seed: number): readonly Doors[] {
   return out;
 }
 
-/** What you can tell from the top, before anybody has packed: two clues that are true of something down there. Not the clues on its doors. */
+/** The two you can hear from the top, because there are more of them than of anything else. */
+function locals(seed: number): readonly [Foe, Foe] {
+  const rng = branch(seed, 'locals'), one = rng.pick(FOES.filter((f) => T.foes[f].from <= 2));
+  return [one, rng.pick(FOES.filter((f) => T.foes[f].from <= 3 && f !== one))];
+}
+/** What can be told from the top, before anybody has packed: a clue to each of those two. Not the clues on its doors. */
 export function heard(seed: number): readonly string[] {
-  const rng = branch(seed, 'heard'), doors = holeOf(seed).slice(0, T.black).flat(), used = new Set(doors.map((d) => d.tell)), foes = rng.shuffle([...new Set(doors.map((d) => d.foe))]).slice(0, 2);
-  return foes.map((foe) => { const own = TELLS.filter((t) => t.of.length === 1 && t.of[0] === foe), fresh = own.filter((t) => !used.has(t.id)); return rng.pick(fresh.length ? fresh : own).id; });
+  const rng = branch(seed, 'heard'), used = new Set(holeOf(seed).flat().map((d) => d.tell));
+  return locals(seed).map((foe) => { const own = TELLS.filter((t) => t.of.length === 1 && t.of[0] === foe), fresh = own.filter((t) => !used.has(t.id)); return rng.pick(fresh.length ? fresh : own).id; });
 }

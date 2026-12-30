@@ -41,7 +41,7 @@ export const FOE_INFO: Readonly<Record<Foe, FoeInfo>> = {
   boar: {
     name: 'Boar', shows: 'A boar. It has been waiting.', weapon: 'It runs on to a spear.', armour: 'Wear something you can jump in.',
     hard: 'Tusk.', down: (n) => `${n} goes up. ${n} comes down.`, deep: 'Bacon.', done: () => 'Over it goes.',
-    good: 'Straight on to the spear', bad: 'The sword doesn’t reach', safe: 'Out of the way', caught: 'Can’t jump in plate',
+    good: 'Straight on to the spear', bad: 'The sword doesn’t reach', safe: 'Out of the way', caught: 'Can’t jump in mail',
   },
   wolves: {
     name: 'Wolves', shows: 'Three wolves. They’ve laid a place.', weapon: 'A sword is quick enough.', armour: 'Teeth don’t like mail.',
@@ -51,7 +51,7 @@ export const FOE_INFO: Readonly<Record<Foe, FoeInfo>> = {
   bear: {
     name: 'Bear', shows: 'A bear. You’ve woken it.', weapon: 'It takes an axe.', armour: 'Best not to be there. Wear a padded coat.',
     hard: 'Claws.', down: (n) => `One swipe. That was ${n}.`, deep: 'Now it’s properly awake.', done: () => 'It’s gone back to sleep. For good.',
-    good: 'That’s an axe’s job', bad: 'The sword tickles it', safe: 'Under the paw', caught: 'Claws, through the rings',
+    good: 'That’s an axe’s job', bad: 'The mace tickles it', safe: 'Under the paw', caught: 'Claws, through the rings',
   },
   skeletons: {
     name: 'Skeletons', shows: 'Three skeletons. Away supporters.', weapon: 'Bones want a mace.', armour: 'Old blunt swords. Mail will do.',
@@ -66,22 +66,22 @@ export const FOE_INFO: Readonly<Record<Foe, FoeInfo>> = {
   dragon: {
     name: 'Dragon', shows: 'A dragon. Small, and knows it.', weapon: 'A spear, from over there.', armour: 'Mail. Padding burns, and plate’s an oven.',
     hard: 'Well done. Both sides.', down: (n) => `${n} is lightly smoked.`, deep: 'It’s going to tell its mother.', done: () => 'It’s crying. It has gone to get somebody.',
-    good: 'From a safe distance', bad: 'Too close to the hot end', safe: 'Only singed', caught: 'Plate is an oven',
+    good: 'From a safe distance', bad: 'A sword’s too short for this', safe: 'Only singed', caught: 'Plate is an oven',
   },
   basilisk: {
-    name: 'Basilisk', shows: 'A basilisk. Don’t look.', weapon: 'It can’t stand its own face. Bring a shield.', armour: 'Turn round fast. Nothing heavy.',
-    hard: 'Peck.', down: (n) => `${n} looked.`, deep: 'It has seen itself.', done: () => 'It saw itself in the shield. Lovely statue.',
-    good: 'It saw itself', bad: 'You have to look, to hit it', safe: 'Didn’t look', caught: 'Too slow to look away',
+    name: 'Basilisk', shows: 'A basilisk. Don’t look.', weapon: 'You can swing a mace with your eyes shut.', armour: 'Turn round fast. Nothing heavy.',
+    hard: 'Peck.', down: (n) => `${n} looked.`, deep: 'It didn’t see that coming.', done: () => 'It’s seen itself in a puddle. Lovely statue.',
+    good: 'Eyes shut, and swing', bad: 'You have to look, to aim', safe: 'Didn’t look', caught: 'Too slow to look away',
   },
   ghost: {
-    name: 'Ghost', shows: 'A ghost. It’s late for a wedding.', weapon: 'Iron. A great lump of it.', armour: 'Plate, and somebody who prays.',
+    name: 'Ghost', shows: 'A ghost. It’s late for a wedding.', weapon: 'A sword, upside down. It’s a cross now.', armour: 'Iron’s freezing. Wrap up warm.',
     hard: 'Cold hands.', down: (n) => `${n} has seen the seating plan.`, deep: 'It felt that. It’s been years.', done: () => 'It’s gone. It left a present.',
-    good: 'Iron', bad: 'Straight through', safe: 'Too much iron', caught: 'The cold gets into the rings',
+    good: 'Upside down, it’s a cross', bad: 'Straight through', safe: 'Warm as toast', caught: 'The cold gets into the rings',
   },
   goose: {
     name: 'The goose', shows: 'Oh no.', weapon: 'Keep it at the far end of a spear.', armour: 'Plate. It goes for the ankles.',
     hard: 'It has them by the ankle.', down: (n) => `${n} has met the goose.`, deep: 'It’s only made it angry.', done: () => 'It’s leaving. It won.',
-    good: 'At arm’s length', bad: 'Nobody has ever hit it with an axe', safe: 'Bent its beak', caught: 'It has hold of a ring',
+    good: 'At arm’s length', bad: 'Nobody gets that close twice', safe: 'Bent its beak', caught: 'It has hold of a ring',
   },
 };
 

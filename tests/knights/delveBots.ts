@@ -30,7 +30,7 @@ export interface Habit {
 }
 export const THINKS: Habit = { door: 'think', front: 'think', answer: 'think', stop: 'think' };
 export const BLIND: Habit = { door: 'any', front: 'fresh', answer: 'think', stop: 'think' };
-export const USUAL: Packing = [['spear', 'light'], ['sword', 'mail'], ['mace', 'plate']];
+export const USUAL: Packing = [['sword', 'mail'], ['axe', 'plate'], ['mace', 'light']];
 const USUAL_BAG: readonly Thing[] = ['net', 'bandages'];
 
 /** What going through a door ought to cost somebody, from the clue alone: whatever it could be, on average. */
@@ -93,11 +93,19 @@ function choose(t: Trip, h: Habit, dice: Rng): [Which, string] {
   return [which, front(doors[which]!).id];
 }
 
-/** Whatever answers the two things heard from the top, and one that covers the rest. */
-export function packFor(seed: number): Packing {
-  const kits: Kit[] = heard(seed).map((id) => { const f = T.foes[tellOf(id).of[0]!]; return [f.weapon.good, f.armour.good]; });
-  const w = PAIR_WEAPONS.filter((x) => !kits.some((k) => k[0] === x)), a = PAIR_ARMOURS.filter((x) => !kits.some((k) => k[1] === x));
-  return [kits[0]!, kits[1]!, [w[0]!, a[0] ?? 'mail']];
+/** Whichever set does best against everything down there, minding most about what can be heard from the top. */
+const packs = new Map<string, Packing>();
+export function packFor(seed: number, listen: number = T.local + 2): Packing {
+  const loud = heard(seed).map((id) => tellOf(id).of[0]!), key = `${loud.join(' ')} ${listen}`, had = packs.get(key);
+  if (had) return had;
+  const often = (foe: Foe): number => T.foes[foe].often * (loud.includes(foe) ? listen : 1) * (T.foes[foe].from > 2 ? 0.7 : 1);
+  // There are two doors, so what counts is the easier of any two things.
+  const cost = (p: Packing): number => {
+    const all = party(p).map((who) => ({ who, health: T.health, wind: T.wind.full })), each = FOES.map((foe) => ({ often: often(foe), cost: Math.min(...all.map((d) => costOf({ door: { foe, tell: '', loot: 'coins', crowns: 1, fierce: 55 }, lit: false }, d).health)) }));
+    return each.reduce((n, a) => n + each.reduce((m, b) => m + (a === b ? 0 : a.often * b.often * Math.min(a.cost, b.cost)), 0), 0);
+  };
+  const found = PACKINGS.reduce((a, b) => (cost(b) < cost(a) ? b : a)); packs.set(key, found);
+  return found;
 }
 export function bagFor(seed: number): readonly Thing[] { return heard(seed).some((id) => tellOf(id).of[0] === 'goose') ? ['bread', 'bandages'] : USUAL_BAG; }
 
