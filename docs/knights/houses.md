@@ -26,6 +26,22 @@ without you. Every number is a first guess that the bots have corrected.
 | Start again | The riders are 38 or older on average | Sells anybody past learning, and wants the young |
 | Build | Anything else | Wants one more rider, and looks mostly at how good somebody could be |
 
+## What it is called
+
+**Draft, for Leon:** the seven names are a first go, and so is naming houses this way.
+
+- **A rival is named after whoever runs it:** House Marrowfat, House Grubb, House Catchpole, House Lull, House Strake, House Oddwick and House Blunt.
+  The name is the lord's own surname (`src/knights/neighbours/content.ts`), so changing the lord changes the house.
+- **When one [changes hands](land.md#houses-that-fall)** the new lord's own name for it takes over, such as Plumb Keep or Crumb Hall.
+- **Yours is called what you typed,** on the scoreboard, in the draws, in every table and by the caller.
+- **The names of the colours,** such as Lastlight Azure, are only for choosing your colours by.
+- **A stage goes by its host:** "Lady Marrowfat's stage". A Sir or a Dame goes by their first name, as knights do: "Sir Percival's stage".
+- **Faces:** each rival's lord or lady is beside their house in the tables, and beside the title of their stage. Your row has your crest.
+- **Where it is tight,** "House" goes: in the draws, on a chariot, and in a table under 340 pixels wide, which also drops "points". A screen reader still hears both
+  in the tables. Your name can be 24 characters: it wraps in a table, and ends in dots on the scoreboard and in a draw.
+
+`houseName(game, house)` is the name, and `houseNamed(house)` the same on a page.
+
 ## Who runs it
 
 A house in trouble for long enough [changes hands](land.md#houses-that-fall). The manners below stay with the seat.

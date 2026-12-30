@@ -9,10 +9,10 @@ import { claimRidden } from '../../src/knights/game/claims';
 import { movePlot, startOf, turnOf } from '../../src/knights/house';
 import { LAND, plotsHeld, plotsOf, type PlotId } from '../../src/knights/land';
 import { involving } from '../../src/knights/memory';
-import { neighbourAt } from '../../src/knights/neighbours';
+import { houseName, neighbourAt } from '../../src/knights/neighbours';
 import { numbersOf, rating, textOf, type Competition } from '../../src/knights/tourney';
 import { fortunesOf } from '../../src/knights/ui/rivalFortunes';
-import { HOUSES, type HouseId } from '../../src/art/knights/palette';
+import type { HouseId } from '../../src/art/knights/palette';
 
 const YOURS = 'lastlight-teal';
 const skipTo = (seed: number, season: number, week = 1): Game => { let g = newGame({ seed, name: 'Brackenford', colours: YOURS }); while (g.house.season < season || g.house.week < week) g = nextWeek(g); return g; };
@@ -60,7 +60,7 @@ describe('claiming land', () => {
   });
   it('says at the prize-giving who has the land, and what it did to your renown', () => {
     const offer = claimOn(ready, HOUSE)!, c = (won_: boolean): Competition => ({ offer, mine: [ME], bouts: [{ winner: won_ ? ME : 'x' }] } as unknown as Competition);
-    expect(cameOf(won, c(true))).toEqual({ won: true, says: CLAIM_WORDS.mine.won(HOUSES[HOUSE].name, 'the Long Rows'), renown: 0 });
+    expect(cameOf(won, c(true))).toEqual({ won: true, says: CLAIM_WORDS.mine.won(houseName(won, HOUSE), 'the Long Rows'), renown: 0 });
     expect(cameOf(result(ready, HOUSE, false), c(false))).toMatchObject({ won: false, renown: CLAIMS.lost });
   });
   it('is refused when you have all twelve and they have none of yours', () => {
@@ -93,7 +93,7 @@ describe('claiming land', () => {
     expect(facts(won)).toContain('landTaken'); expect(neighbourAt(won.neighbours, HOUSE)!.feeling).toBeLessThan(neighbourAt(ready.neighbours, HOUSE)!.feeling);
     // As long as that lord is still there: a house that falls gets a new one, who starts afresh.
     let old = won; for (let i = 0; i < 60; i++) old = nextWeek({ ...old, falls: { ...old.falls, at: {}, woes: [] } });
-    expect(facts(old)).toContain('landTaken'); expect(fortunesOf(old, { house: HOUSE }).sore).toBe('Not forgotten: you took the Long Rows from the house of ' + rivalName(old) + ', in one joust. Season 3, week 1.');
+    expect(facts(old)).toContain('landTaken'); expect(fortunesOf(old, { house: HOUSE }).sore).toBe('Not forgotten: you took the Long Rows from ' + rivalName(old) + ', in one joust. Season 3, week 1.');
     expect(fortunesOf(old, { house: rivalsOf(old)[0]!.house }).sore).toBeNull();
   });
 });

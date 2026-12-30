@@ -12,7 +12,7 @@ import { plotsHeld, plotsOf } from '../../src/knights/land';
 import { houseName, letterOf, lordOf, neighbourAt } from '../../src/knights/neighbours';
 import { safetyOf } from '../../src/knights/ui/rivalFalls';
 import { fortunesOf } from '../../src/knights/ui/rivalFortunes';
-import { HOUSES, type HouseId } from '../../src/art/knights/palette';
+import type { HouseId } from '../../src/art/knights/palette';
 
 const YOURS = 'lastlight-teal';
 const rich = (g: Game): Game => ({ ...g, house: { ...g.house, crowns: 5000, owed: 0 } });
@@ -120,7 +120,7 @@ describe('whoever lost it', () => {
     for (let i = 0; i < T.exile.until + 2; i++) {
       g = nextWeek(rich(g));
       const v = atCourt(g).find((o) => o.matter === 'exile'); if (!v) continue;
-      seen++; expect(villagerAt(g, 'exile').name).toBe(lordOf(who).name); expect(sceneAt(g, v).says).toContain(HOUSES[A].name.replace(/^The /, ''));
+      seen++; expect(villagerAt(g, 'exile').name).toBe(lordOf(who).name); expect(sceneAt(g, v).says).toContain(houseName(eve, A));
       g = must(answerAtCourt(g, v, 0)); expect(fallOf(g, A)!.came).toBe(true); saved(g);
     }
     expect(seen).toBe(1); expect(exileNow(g)).toBeNull();
@@ -131,6 +131,6 @@ describe('what a house is called', () => {
   it('is never read from its colours, because it can change', () => {
     const allowed = ['neighbours/lords.ts', 'ui/houseNames.ts', 'ui/banner.ts', 'joust/screen.ts', 'rivals/stranger.ts', 'memory/memory.ts'];
     const files = (readdirSync('src/knights', { recursive: true }) as string[]).filter((f) => f.endsWith('.ts'));
-    expect(files.filter((f) => /HOUSES\[[^\]]+\]!?\.name/.test(readFileSync(join('src/knights', f), 'utf8'))).map((f) => f.replace(/\\/g, '/')).filter((f) => !allowed.includes(f))).toEqual([]);
+    expect(files.filter((f) => /HOUSES\[[^\]]+\][!?]*\.name/.test(readFileSync(join('src/knights', f), 'utf8'))).map((f) => f.replace(/\\/g, '/')).filter((f) => !allowed.includes(f))).toEqual([]);
   });
 });

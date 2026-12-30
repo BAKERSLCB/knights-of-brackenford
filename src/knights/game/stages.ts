@@ -16,7 +16,7 @@ import { dayAfter } from './grudges';
 import { countJousts, giveThePlume } from './plume';
 import type { System } from './system';
 import type { Game } from './systems';
-import { houseName } from '../neighbours';
+import { calledFor, houseName, lordAt } from '../neighbours';
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
@@ -25,7 +25,11 @@ const no = (message: string): Done => ({ ok: false, message });
 const toDo = (game: Game): boolean => onTheRoad(game) || stageNow(game) !== null && (!game.stages.trip || game.competitions.running !== null || nextUp(game) !== null);
 
 /** What a stage is called. */
-export const placeName = (game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string => (!host ? SAY.nobody : host === game.house.colours ? SAY.yours : SAY.at(houseName(game, host)));
+export function placeName(game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string {
+  if (!host) return SAY.nobody;
+  const lord = lordAt(game, host);
+  return host === game.house.colours ? SAY.yours : SAY.at(lord ? calledFor(lord) : houseName(game, host));
+}
 
 /** Why you can't go like this, or null. */
 export function whyNotGo(game: Game, how: Trip['how'], cargo: readonly CargoId[] = []): string | null {
