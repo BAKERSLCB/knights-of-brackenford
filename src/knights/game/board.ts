@@ -7,6 +7,7 @@ import { SHORT, STAGE_WORDS as SAY } from '../stages';
 import { textOf, type Offer } from '../tourney';
 import { canEnter, finishedIn, onThisWeek } from './competitions';
 import { mayChoose } from './hosting';
+import { tentsBy } from './onward';
 import { OPENS } from './opening';
 import { onTheRoad, roadStory } from './road';
 import { placeName, unseenEnd } from './stages';
@@ -41,8 +42,9 @@ function fixtureNow(game: Game): Fixture | null {
 export function boardNow(game: Game): Board {
   const turn = turnOf(game.house), fixture = fixtureNow(game), ends = new Set(undone(game).map((u) => u.screen));
   const calls = SCREENS.flatMap((s): Notice[] => { const text = s.notice?.(game); return text && !(DAY.includes(s.id) && stageNow(game)) ? [{ screen: s.id, text }] : []; });
-  // Choosing the week of your own stage is only for now, unlike being able to hold one.
-  const keeps = ({ screen }: Notice): boolean => !ends.has(screen) && !!KEEPS[screen] && !KEEPS[screen].includes(turn) && !(screen === 'hosting' && mayChoose(game).length);
+  // Choosing the week of your own stage is only for now, unlike being able to hold one. So is a week in tents, unlike one at home.
+  const onlyNow = (screen: string): boolean => (screen === 'hosting' && mayChoose(game).length > 0) || (screen === 'stage' && tentsBy(game) !== null);
+  const keeps = ({ screen }: Notice): boolean => !ends.has(screen) && !!KEEPS[screen] && !KEEPS[screen].includes(turn) && !onlyNow(screen);
   const offers = fixture?.on ? [] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o));
   const last = calls.filter((c) => ends.has(c.screen)), fresh = calls.filter((c) => !ends.has(c.screen) && !keeps(c)), room = Math.max(0, BOARD_ROWS - (fixture ? 1 : 0) - offers.length - last.length);
   const later = [...fresh.slice(room), ...calls.filter(keeps)], rows = [...last, ...fresh.slice(0, room)];
