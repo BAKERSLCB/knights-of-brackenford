@@ -2,7 +2,7 @@
 // a pile that is only yours outside, and nobody dying. And what it is all for: reading a clue is worth at least half as much again.
 import { describe, expect, it } from 'vitest';
 import {
-  answer, answers, canGoDeeper, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOE_INFO, FOES, floorLine, goHome, heard, holeOf, openDoor, patchUp, spare, standing, startTrip, story, tellOf, TELLS, THINGS,
+  answer, answers, canGoDeeper, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOE_INFO, FOES, floorLine, goHome, heard, holeOf, openDoor, patchUp, spare, standing, startTrip, story, tellOf, TELLS, THING_INFO, THINGS,
   type Trip, type Which,
 } from '../../src/knights/delve';
 import { best, BLIND, packFor, PACKINGS, party, tally, THINKS, trip, USUAL } from './delveBots';
@@ -90,6 +90,12 @@ describe('a trip', () => {
   it('pays nothing when it gets bored and leaves', () => {
     const bored = Array.from({ length: 900 }, (_, i) => played(i + 1, 40)).flat().flatMap((t) => t.log).find((l) => l.end === 'bored')!; expect(bored.crowns).toBe(0);
   });
+  it('tells it as it was: who went down before it got bored, and no crowns kept when there were none', () => {
+    const t = start(1), door = doorsOf(t)[0], log = { floor: 1, door: { ...door, foe: 'ghost' as const }, front: 'k0', end: 'bored' as const, crowns: 0, down: ['k1'], answer: null, hurt: 9, last: 'k2' }, name = (id: string): string => delver(t, id).who.name;
+    expect(floorLine(log, name)).toBe('Bo went down. Then the ghost got bored.'); expect(floorLine({ ...log, down: [] }, name)).toBe('The ghost got bored of Ash.');
+    expect(story({ ...t, at: 'over', out: 'carried', log: [log] })).not.toContain('kept'); expect(story({ ...t, at: 'over', out: 'carried', log: [{ ...log, crowns: 12 }] })).toContain('kept');
+  });
+  it('says what a net holds, and means it', () => { expect(THING_INFO.net.about).toBe('Holds boars, bears and anything with a beak.'); expect(FOES.filter((f) => T.foes[f].stops.net)).toEqual(['boar', 'bear', 'basilisk', 'goose']); });
   it('sends the goose away at once, for bread', () => {
     let gone = 0;
     for (let s = 1; s < 1500 && gone < 5; s++) {

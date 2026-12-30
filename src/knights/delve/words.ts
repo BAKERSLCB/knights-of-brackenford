@@ -91,7 +91,7 @@ export const LOOT_INFO: Readonly<Record<Loot, { name: string; about: string }>> 
   supper: { name: 'Supper', about: 'Still hot. Puts everybody right.' },
 };
 export const THING_INFO: Readonly<Record<Thing, { name: string; /** On a button, beside its picture. */ short: string; about: string; use: string; fails: string }>> = {
-  net: { name: 'Net', short: 'Net', about: 'Holds most things. Not bones.', use: 'Throw the net', fails: 'It went straight through the net.' },
+  net: { name: 'Net', short: 'Net', about: 'Holds boars, bears and anything with a beak.', use: 'Throw the net', fails: 'It went straight through the net.' },
   meat: { name: 'Raw meat', short: 'Meat', about: 'Some things would rather.', use: 'Throw the meat', fails: 'It isn’t hungry.' },
   torch: { name: 'Spare torch', short: 'Torch', about: 'Some things mind.', use: 'Light the torch', fails: 'It doesn’t mind fire at all.' },
   bread: { name: 'Stale bread', short: 'Bread', about: 'You never know.', use: 'Throw the bread', fails: 'It looked at the bread. It looked at them.' },
@@ -117,7 +117,7 @@ export const carried = (weapon: PairWeapon, armour: PairArmour): string => `${HE
 export function floorLine(l: FloorLog, name: (id: string) => string): string {
   const it = FOE_INFO[l.door.foe].name.toLowerCase(), who = name(l.front), last = name(l.last);
   if (l.end === 'lost') return `${who} met the ${it.replace('the ', '')}. So did everybody else.`;
-  if (l.end === 'bored') return `The ${it.replace('the ', '')} got bored of ${who}.`;
+  if (l.end === 'bored') return l.down.length ? `${l.down.map(name).join(' and ')} went down. Then the ${it.replace('the ', '')} got bored.` : `The ${it.replace('the ', '')} got bored of ${who}.`;
   if (l.door.foe === 'goose' && l.answer?.is === 'use' && l.answer.thing === 'bread') return `${who} had bread.`;
   if (l.down.length) return `${l.down.map(name).join(' and ')} went down. ${last} finished it.`;
   if (l.last !== l.front) return `${who} started it. ${last} finished it.`;
@@ -126,12 +126,12 @@ export function floorLine(l: FloorLog, name: (id: string) => string): string {
 /** Everybody's line at the end. */
 export const ENDS = {
   home: 'Home', carried: 'Carried out',
-  carriedAbout: 'By skeletons, quite gently. They kept the crowns.',
+  carriedAbout: 'By skeletons, quite gently. They kept the crowns.', carriedEmpty: 'By skeletons, quite gently. There were no crowns to keep.',
   black: 'Behind here the clapping stops.',
 } as const;
 export function story(t: Trip): string {
   const deep = t.log.length, down = t.party.filter((d) => d.health <= 0), up = t.party.filter((d) => d.health > 0);
-  if (t.out === 'carried') return ENDS.carriedAbout;
+  if (t.out === 'carried') return t.log.some((l) => l.crowns) ? ENDS.carriedAbout : ENDS.carriedEmpty;
   if (down.length === 2) return `${up[0]!.who.name} carried one of them. A skeleton did the other, and won’t hear of being paid.`;
   if (down.length === 1) return `${up[0]!.who.name} carried ${down[0]!.who.name}, and says ${down[0]!.who.name} is heavier than they look.`;
   if (deep === 1) return 'One floor. The skeletons had only just sat down.';

@@ -226,7 +226,7 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
     settled = t + 1300; length = settled + 1200; cues.push({ at: settled, noise: 'clap', x: 0, y: 0, up: 0, dir: 1, on: 0 });
   } else if (f.end === 'lost') {
     // Quite gently.
-    settled = t + 900; say(settled + 200, ENDS.carriedAbout); cues.push({ at: settled, noise: 'clap', x: 0, y: 0, up: 0, dir: 1, on: 0 });
+    settled = t + 900; say(settled + 200, before.pile ? ENDS.carriedAbout : ENDS.carriedEmpty); cues.push({ at: settled, noise: 'clap', x: 0, y: 0, up: 0, dir: 1, on: 0 });
     pack.forEach((b, i) => { if (live(i)) go(b, t + 500, t + 1500, 120 + i * 30, -18 + i * 5); });
     men.forEach((m) => setDown(m, t));
     men.forEach((m, i) => {

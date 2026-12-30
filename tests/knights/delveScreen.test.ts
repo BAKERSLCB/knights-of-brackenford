@@ -3,7 +3,7 @@
 // Also the address of `#delvelab`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crowdArt, doorArt, FOE_SIZE, FOE_STILL, foeArt, lootArt, passageArt, pileArt, roomArt, type FoeArtKind } from '../../src/art/knights/delve';
-import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, LOOTS, openDoor, standing, startTrip, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, LOOTS, openDoor, standing, startTrip, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
 import { foeAt, delvePace, filmFloor, FOE_ART, HALL, lootAt, manAt, type DelveFilm } from '../../src/knights/delve/screen/film';
 import { newLore, openDelve, type DelveScreen, type DelveScreenOptions } from '../../src/knights/delve/screen';
 import { hashForPacking, nextSeed, packingFromHash, someone } from '../../src/labs/knights/delve/state';
@@ -152,6 +152,25 @@ describe('the screen', () => {
     const lore = newLore(), s = show(12, { lore }); go(s); expect(node(s).words()).not.toMatch(/▲|▼/); expect(lore.met.size).toBe(0);
     floor(s); const { foe, tell } = s.trip()!.log[0]!.door; expect([...lore.met]).toEqual([foe]); expect([...lore.tells]).toEqual([tell]); expect(lore.trips).toBe(1);
     s.load({ ...s.packing() }); go(s); expect(buttons(s, 'dv-door')[0]!.words()).toMatch(new RegExp(foe.slice(0, 4), 'i'));
+  });
+  it('says when a clue could be something they have not met as well', () => {
+    let seed = 1; while (!holeOf(seed)[0]!.some((d) => d.tell === 'grunt')) seed++;
+    const lore = newLore(), s = show(seed, { lore }), board = (): string => buttons(s, 'dv-door')[holeOf(seed)[0]!.findIndex((d) => d.tell === 'grunt')]!.words(); lore.tells.add('grunt'); lore.met.add('troll');
+    go(s); expect(board()).toMatch(/Troll.*or not/s);
+    lore.met.add('boar'); s.load(s.packing()); go(s); expect(board()).toMatch(/Boar/); expect(board()).toMatch(/Troll/); expect(board()).not.toMatch(/or not/);
+  });
+  it('only asks about swapping when there is somebody to swap to', () => {
+    const asked = new Set<boolean>();
+    for (let seed = 1; seed < 40 && asked.size < 2; seed++) {
+      const s = show(seed); go(s);
+      while (s.stage() === 'doors') {
+        const up = s.trip()!.party.findIndex((d) => d.health > 0); buttons(s, 'dv-door')[0]!.click(); buttons(s, 'dv-first')[up]!.click(); until(s, 'ask', 'stairs', 'end');
+        if (s.stage() === 'ask') { const can = answers(s.trip()!).some((a) => a.is === 'swap'), words = node(s).querySelector('.dv-q')!.words(); asked.add(can); expect(words.includes('or swap?')).toBe(can); dock(s)[0]!.click(); until(s, 'stairs', 'end'); }
+        if (s.stage() === 'stairs') buttons(s, 'dv-deeper')[0]?.click();
+      }
+      s.close(); open = [];
+    }
+    expect(asked.size).toBe(2);
   });
   it('takes away the way down once two of them have to be carried', () => {
     for (let seed = 1; seed < 40; seed++) {

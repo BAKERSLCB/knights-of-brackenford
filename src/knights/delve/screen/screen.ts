@@ -80,10 +80,10 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const nameOf = (id: string): string => person(id).name;
   const fighter = ({ who, weapon, armour }: Kit): PairFighter => { const { id, name, stats } = person(who); return { id, name, stats, house: o.house, weapon: { kind: weapon }, armour: { kind: armour } }; };
   /** What they've got, and whether it is any good against something you have met. */
-  const kitLine = ({ weapon, armour }: Pick<PairFighter, 'weapon' | 'armour'>, foe: Foe | null): Node[] => { const s = foe ? suits(foe, { weapon, armour }) : { weapon: 0 as const, armour: 0 as const }; return [document.createTextNode(ARM_NAME[weapon.kind]), ...mark(s.weapon), document.createTextNode(' · '), document.createTextNode(COAT_NAME[armour.kind]), ...mark(s.armour)]; };
-  /** What a clue could be, once you have found out. */
+  const kitLine = ({ weapon, armour }: Pick<PairFighter, 'weapon' | 'armour'>, foe: Foe | null): Node[] => { const s = foe ? suits(foe, { weapon, armour }) : { weapon: 0 as const, armour: 0 as const }; return [el('em', {}, ARM_NAME[weapon.kind], ...mark(s.weapon)), el('em', { class: 'dv-dot', text: ' · ' }), el('em', {}, COAT_NAME[armour.kind], ...mark(s.armour))]; };
+  /** What a clue could be, once you have found out. If it could be something they haven't met as well, it says so. */
   const could = (tell: string): readonly Foe[] => (lore.tells.has(tell) ? tellOf(tell).of.filter((f) => lore.met.has(f)) : []);
-  const chalk = (tell: string): HTMLElement[] => { const all = could(tell); return all.length ? [el('span', { class: 'dv-could' }, ...all.map((f) => el('span', {}, foeLikeness(f), FOE_INFO[f].name)))] : []; };
+  const chalk = (tell: string): HTMLElement[] => { const all = could(tell); return all.length ? [el('span', { class: 'dv-could' }, ...all.map((f) => el('span', {}, foeLikeness(f), FOE_INFO[f].name)), ...(all.length < tellOf(tell).of.length ? [el('span', { text: 'or not' })] : []))] : []; };
 
   /** Everything you have met, and what it doesn't like. */
   function drawNotes(): void {
@@ -128,7 +128,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     const t = trip!, doors = doorsOf(t), foe = chosen === null ? null : (could(doors[chosen].tell).length === 1 && tellOf(doors[chosen].tell).of.length === 1 ? could(doors[chosen].tell)[0]! : null);
     doorsAt = doors.map((d, i) => ({ which: i as Which, node: tap(el('span', { class: 'dv-board' }, d.tell ? tellOf(d.tell).text : '', ...chalk(d.tell)), () => { chosen = i as Which; scene.choose(chosen); o.audio?.playSfx('hoof', { gain: 0.4, pitch: 0.7 }); drawHall(); }, { class: 'dv-door', attrs: { 'aria-pressed': String(chosen === i), 'aria-label': `${i ? 'Right' : 'Left'} door. ${tellOf(d.tell).text} ${LOOT_INFO[d.loot].name}, ${d.crowns} crowns.` } }) }));
     doorsAt.forEach(({ node }, i) => node.append(el('span', { class: 'dv-prize' }, String(doors[i]!.crowns), ...(doors[i]!.loot === 'supper' ? [el('small', { text: ' and supper' })] : []))));
-    firstAt = t.party.map((d, i) => { const b = tap(el('span', {}, el('b', { text: d.who.name }), el('em', { attrs: { style: 'font-style:normal' } }, ...(d.health > 0 ? kitLine(d.who, foe) : [document.createTextNode('Carried')]))), () => { if (chosen !== null) send(d.who.id); }, { class: 'dv-first', attrs: { 'aria-label': `${d.who.name} goes first` } }); b.disabled = d.health <= 0 || chosen === null; return { node: b, i }; });
+    firstAt = t.party.map((d, i) => { const b = tap(el('span', {}, el('b', { text: d.who.name }), el('em', {}, ...(d.health > 0 ? kitLine(d.who, foe) : [document.createTextNode('Carried')]))), () => { if (chosen !== null) send(d.who.id); }, { class: 'dv-first', attrs: { 'aria-label': `${d.who.name} goes first` } }); b.disabled = d.health <= 0 || chosen === null; return { node: b, i }; });
     const black = t.floor > DELVE_TUNING.black; sign = el('p', { class: 'dv-ask', attrs: { 'aria-live': 'polite' } }, chosen === null ? 'Which door?' : 'Who goes first?', ...(black && chosen === null ? [el('small', { text: ENDS.black })] : []));
     hall.classList.toggle('is-who', chosen !== null); hall.replaceChildren(sign, ...firstAt.map((f) => f.node), ...doorsAt.map((d) => d.node)); place();
   }
@@ -156,7 +156,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
       const helps = (thing: Thing): -1 | 1 => (DELVE_TUNING.foes[foe].stops[thing] || (thing === 'bread' && foe === 'goose') ? 1 : -1), words = a.is === 'use' ? [el('b', {}, THING_INFO[a.thing].short, ...(met ? mark(helps(a.thing)) : []))] : [el('b', { text: a.is === 'hold' ? 'Hold' : d.who.name }), el('small', {}, ...(a.is === 'hold' ? kitLine(me.who, met) : kitLine(d.who, met)))];
       return also(tap(el('span', {}, ...words), () => reply(a), { attrs: { 'aria-label': a.is === 'hold' ? `${d.who.name} holds` : a.is === 'swap' ? `Swap to ${d.who.name}, ${d.health} left` : THING_INFO[a.thing].use } }), (b) => { b.prepend(face); b.classList.toggle('is-thing', a.is === 'use'); });
     };
-    dock.replaceChildren(el('p', { class: 'dv-q' }, `${me.who.name} has ${me.health} left`, el('small', { text: 'Hold, or swap?' })), el('div', { class: 'pf-buttons' }, ...answers(t).map(button))); raise();
+    dock.replaceChildren(el('p', { class: 'dv-q' }, `${me.who.name} has ${me.health} left`, el('small', { text: answers(t).some((a) => a.is === 'swap') ? 'Hold, or swap?' : 'No swapping. The other one has their hands full.' })), el('div', { class: 'pf-buttons' }, ...answers(t).map(button))); raise();
   }
   function reply(a: Answer): void { trip = answer(trip!, a); film = filmFloor(before!, trip, (x) => figures.get(x)!); go('fight'); scene.raise(0); scene.more(film); }
 
@@ -169,7 +169,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     if (t.bag.includes('bandages') && worst) buttons.push(also(tap(el('span', {}, el('b', { text: THING_INFO.bandages.short }), el('small', { text: worst.who.name })), () => { trip = patchUp(t, worst.who.id); o.audio?.playSfx('settle', { gain: 0.6, pitch: 1.3 }); stairs(); }), (b) => b.prepend(thingArt('bandages'))));
     if (on) buttons.push(tap(el('span', {}, el('b', { text: black ? 'The Black Door' : 'Deeper' }), el('small', { text: `Up to ${most} more` })), () => { trip = deeper(t); atDoors(); }, { class: 'dv-deeper' }));
     buttons.push(tap(el('span', {}, el('b', { text: t.pile ? `Home, with ${t.pile} crowns` : 'Home, with nothing' }), el('small', { text: on ? 'All of it' : down.length > 1 ? 'Two to carry. No further' : 'That’s the bottom' })), () => { trip = goHome(t); dock.hidden = true; scene.raise(0); scene.leave(finish); }, { class: 'pf-go' }));
-    dock.replaceChildren(el('div', { class: 'dv-meant' }, foeLikeness(foe), el('div', {}, el('b', { text: `“${tellOf(tell).text.replace(/[“”]/g, '')}”` }), el('p', { text: `${info.name}. ${info.weapon} ${info.armour}` }))), el('div', { class: 'pf-buttons' }, ...buttons)); raise(); show();
+    dock.replaceChildren(el('div', { class: 'dv-meant' }, foeLikeness(foe), el('div', {}, el('b', { text: `“${tellOf(tell).text.replace(/[“”]/g, '')}”` }), el('p', { text: `${info.name}${tellOf(tell).of.length > 1 ? ', this time' : ''}. ${info.weapon} ${info.armour}` }))), el('div', { class: 'pf-buttons' }, ...buttons)); raise(); show();
   }
   /** Room for the dock, less the bit of floor there is nothing on. */
   function raise(): void { scene.raise((dock.getBoundingClientRect().height || 0) - 26); }

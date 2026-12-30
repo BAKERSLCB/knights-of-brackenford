@@ -54,7 +54,7 @@ export const DELVE_CSS = `
 .dv .dv-hall.is-who .dv-first span { background: var(--gold); color: #2a1c10; } .dv .dv-hall.is-who .dv-first b { color: #2a1c10; }
 .dv .dv-first:disabled { opacity: 1 !important; } .dv .dv-hall.is-who .dv-first:disabled span { background: #120c1ecc; color: var(--soft); } .dv .dv-hall.is-who .dv-first:disabled b { color: var(--soft); }
 .dv .dv-ask { font: 400 26px/1 "Jersey 10", "Inter", sans-serif; text-shadow: 0 2px 0 #120c1e; text-align: center; } .dv .dv-ask small { display: block; margin-top: 3px; font: 500 12px/15px "Inter", system-ui, sans-serif; color: var(--soft); }
-.dv .up { color: #6fcf4a; font-style: normal; } .dv .dn { color: #ff7a5c; font-style: normal; } .dv .is-who .up { color: #1f6a1c; } .dv .is-who .dn { color: #a3241a; }
+.dv em { font-style: normal; } .dv .up { color: #6fcf4a; font-style: normal; } .dv .dn { color: #ff7a5c; font-style: normal; } .dv .is-who .up { color: #1f6a1c; } .dv .is-who .dn { color: #a3241a; }
 
 /* ── Hold, or swap. Deeper, or home. ── */
 .jl.pf.dv .dv-dock { background: #0b0714e6; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 6px; }
@@ -78,6 +78,7 @@ export const DELVE_CSS = `
   .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
   .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 
   .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; } .jl.pf.dv .dv-dock .pf-buttons button.is-thing { flex: 0 1 auto; padding: 0 8px 0 4px; gap: 2px; }
+  .dv .dv-first { transform: translateY(9px); }   .dv .dv-first em em { display: block; line-height: 12px; } .dv .dv-first .dv-dot { display: none; }
   .dv .dv-q { font-size: 21px; } .dv .dv-q small { display: inline; margin-left: 8px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
 }
 @media (orientation: portrait) {

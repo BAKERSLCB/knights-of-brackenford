@@ -49,7 +49,7 @@ These are not the answers from the [Beast Pen](beasts.md), which has a stance as
 should have to learn a boar twice.
 
 - **Three clues each, and five that could be either of two.** “One white feather.” is the basilisk or the goose.
-- **You learn it by playing.** Once met, its face is chalked on any clue you've had before, green and red marks show on everybody's kit, and Notes has the lot. That lasts until the page is closed.
+- **You learn it by playing.** Once met, its face is chalked on any clue you've had before (with “or not” if it could be something you haven't met), green and red marks show on everybody's kit, and Notes has the lot. That lasts until the page is closed.
 - **The right weapon** adds 24 in 100 to every swing and the wrong one takes off 28. Armour moves every bite by 24 and 20 the same way.
 - **The creatures** are the ones from the quests, made to walk, bite, flinch and fall over. The griffin, the serpent and the giant are left. Each would take its drawing cut into about six joints, a
   room, three clues and a row in the table. The griffin is the easy one. The other two are only heads so far, so somebody has to draw the rest.
