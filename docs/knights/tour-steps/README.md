@@ -89,12 +89,12 @@ Built in pull requests #265 (the tour), #266 (where points came from) and #271 (
 
 ## Targets for the whole season
 
-96 sensible houses for ten seasons, without a player's calls. Where it stands now is in [balance.md](../balance.md#after-everything-met).
+96 sensible houses for ten seasons, answering three tells in four. Where it stands now is in [balance.md](../balance.md#after-a-right-call-was-worth-more).
 
 | | Now | Keep it between |
 |---|---|---|
-| Season titles in season ten | 29% | 25% and 35% |
-| First places (now: seasons eight to ten) | 18% | 15% and 20% |
+| Season titles in season ten | 30% | 25% and 35% |
+| First places (now: seasons eight to ten) | 17% | 15% and 20% |
 | Weeks owing wages | 0.2% | 0% and 2% |
 | Rides on Tired legs in season ten | 20% | 20% and 35% |
 
