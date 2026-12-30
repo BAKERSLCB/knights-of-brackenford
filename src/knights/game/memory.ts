@@ -173,7 +173,9 @@ function wentAway(gone: Game, were: Game, id: string, fact: Omit<Fact, 'turn'>):
 /** Send a knight on their way, and remember that you did. Screens use this, never `letGo`. */
 export function sendAway(game: Game, id: string): { ok: true; game: Game } | { ok: false; message: string } {
   const gone = letGo(game.house, id);
-  return gone.ok ? { ok: true, game: wentAway({ ...game, house: gone.house }, game, id, { what: 'letGo', by: ours(game), to: ours(game, id), weight: WEIGHTS.letGo }) } : gone;
+  const knight = knightIn(game.house, id)!;
+  // They look for another house, like anybody whose contract has run out, so you will meet most of them again.
+  return gone.ok ? { ok: true, game: wentAway({ ...game, house: gone.house, contracts: { free: [...game.contracts.free, { knight, since: turnOf(game.house) }] } }, game, id, { what: 'letGo', by: ours(game), to: ours(game, id), weight: WEIGHTS.letGo }) } : gone;
 }
 
 /** Sell a knight to this house, there and then, wherever they are. The deal tent uses this, and so should anybody else who takes a bid. */

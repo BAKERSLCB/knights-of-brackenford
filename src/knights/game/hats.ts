@@ -7,6 +7,8 @@ import { knightIn, note } from '../house';
 import { hatsAfter, hatsBefore, joustKey, newRack, onHead, onlyFor, type HatOwner, type HatRack, type HatTalk } from '../rivals';
 import { nextJoust } from '../tourney';
 import { wearing } from './banner';
+import { freeKnights } from './contracts';
+import { formerKnights } from './former';
 import { lookUp, rivalsOf } from './houses';
 import { hasPlume } from './plume';
 import { firstProblem, isRecord, type System } from './system';
@@ -78,5 +80,5 @@ export const hats: System<Game, 'hats'> = {
   id: 'hats',
   fresh: newRack,
   check: (v) => (isRecord(v) ? firstProblem([Array.isArray(v.taken) && v.taken.every(isTaken), 'a hat has gone missing'], [v.dared === null || typeof v.dared === 'string', 'the dare is not a joust']) : 'not an object'),
-  morning: (game) => ({ ...game, hats: onlyFor(game.hats, game.house.knights.map((k) => k.id)) }),
+  morning: (game) => ({ ...game, hats: onlyFor(game.hats, game.house.knights.map((k) => k.id), [...formerKnights(game), ...freeKnights(game).map((f) => f.knight)].map((k) => k.id)) }),
 };

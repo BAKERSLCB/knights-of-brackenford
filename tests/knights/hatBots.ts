@@ -21,8 +21,8 @@ export function hatYears(seed: number, seasons: number, each: (game: Game) => vo
         if (talk?.kind === 'dare') { years.dares++; game = takeDare(game); }
         game = toMine(leaveThemToIt(game));
         const now = game.hats.taken;
-        for (const t of now) if (!before.includes(t)) years[t.by.startsWith('rival-') ? 'lost' : 'won']++;
-        for (const t of before) if (!now.includes(t)) years[t.by.startsWith('rival-') ? 'home' : 'returned']++;
+        for (const t of now) if (!before.includes(t)) years[ids.includes(t.by) ? 'won' : 'lost']++;
+        for (const t of before) if (!now.includes(t)) years[ids.includes(t.by) ? 'returned' : 'home']++;
         each(game);
       }
       game = finish(game).game;

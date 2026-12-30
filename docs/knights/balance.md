@@ -230,7 +230,7 @@ anybody again. The rest sign whoever is worth it, and keep three weeks of wages 
 - **Loyalty is still high** in every house that tries.
 - **Dearer signing fees** (1.5, 3.5 and 5 weeks) were tried and not kept. They lost a sensible house 3.0 knights, but left too little for the keep's rooms.
 - **Nobody left without at least five weeks of warning,** in 100 houses over eight seasons.
-- **Few houses meet a former knight by the end of season three:** 2% of the sensible ones, where the target is 60%. That is for piece 15 (#150).
+- **Few houses meet a former knight by the end of season three:** 2% of the sensible ones, where the target is 60%. Piece 15 (#150) [took it to 92%](#knights-who-used-to-be-yours).
 
 ## After the armoury
 
@@ -817,6 +817,21 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **Horses lost** is at the edge: 0.9 here, and 1.1 over 96 other houses with `reins` still at 25. Nothing was changed for it.
 - **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
 - **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
+
+## Knights who used to be yours
+
+30 December 2026, the same sensible houses with and without [#150](competitions.md#knights-who-used-to-be-yours). Nobody makes a call here, so this leaves out what they know about how you ride.
+
+| | Without | With | Target |
+|---|---|---|---|
+| Met a former knight by the end of season three, 64 houses | 14% | 92% | at least 60% |
+| Titles in season ten, 96 houses | 19% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 18% | 28% | |
+| Titles in ten seasons | 1.0 | 1.5 | |
+| First places, seasons eight to ten | 15% | 16% | 15% to 20% |
+
+- **"Without" is lower than the 31% under [The whole tour](#the-whole-tour),** measured the same day over the same 96 houses. Fixes to the rules went in between ([#333](https://github.com/ch-leon/knights-of-brackenford/pull/333)), and which of them did it, if any, wasn't traced.
+- **Why titles went up wasn't traced.** A likely part of it: knights you send away now fill beds in rival houses that would have gone to strangers, and some strangers are stars. 96 houses swing by 4 or 5 points on their own.
 
 ## Still out of line
 

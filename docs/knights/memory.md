@@ -79,6 +79,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `scandal` (scar) | You were [caught tilting](hosting.md#tilting-it-your-way) your own stage. One for each house, in `to` | −2 |
 | `newLord` | A family came with land you won. You beat the lord they had | −3 |
 | `sold` (scar) | You sold them to a neighbour who wrote | −3 |
+| `cameHome` | They used to be yours, and [asked to come back](competitions.md#coming-home) | 2 |
 
 - **Being left out counts when you sent nobody,** unless the house couldn't have entered. A knight who was hurt, away, Tired,
   Spent, riding in something else or without a place in the Grand Tourney wasn't left out.
