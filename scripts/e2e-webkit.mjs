@@ -13,13 +13,17 @@ import { chromium, webkit } from 'playwright-core';
 import { log, startServer, stopServer } from './e2e-webkit/common.mjs';
 import { runHouse } from './e2e-webkit/house/house.mjs';
 
+// WebKit on Linux draws with Skia, and now and then its graphics-card code (Ganesh) gives up and takes the
+// page down with it. Apple's Safari has no Skia, so draw on the processor here and leave that code out.
+const env = { ...process.env, WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1' };
+
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
 let failed = 0;
 try {
   await startServer();
   const browser = chromiumPath
     ? await chromium.launch({ executablePath: chromiumPath, args: ['--no-sandbox'] })
-    : await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {});
+    : await webkit.launch({ env, ...(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) });
   failed = await runHouse(browser);
   await browser.close();
 } catch (err) {

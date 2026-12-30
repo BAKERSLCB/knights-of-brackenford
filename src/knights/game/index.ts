@@ -1,8 +1,8 @@
 // src/knights/game — the house game's rules put together: one game, one week, one save. No drawing and no DOM.
 export { armsFrom, banner, MOTTO_MOST, MOTTOES, raise, rollBanner, tidyMotto, wearing, type Banner } from './banner';
-export { armouryOpen, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
-export { asDressed, choicesFor, dressPlaces, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
-export { chariotOf, crewChoices, crewWarnings, drawnAs, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
+export { armouryOpen, dressesFor, isOnFoot, packsSpares, setsFor, wantsGear, type Asked } from './armoury';
+export { asDressed, choicesFor, dressPlaces, footHabit, getReady, lastSeen, notesOn, putOn, unready, type Choice, type LastSeen, type Note, type Place } from './ready';
+export { chariotOf, crewChoices, crewWarnings, drawnAs, footOn, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, type Aboard } from './chariots';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
 export { alreadyHas } from './finds';
@@ -32,6 +32,8 @@ export { chooseWeek, goesElsewhere, mayChoose, nowhereYet, whoMinds, afterSupper
 export { boardIsUp, candidates, homeThisWeek, mostFor, outing, outOnQuests, QUESTING, questOffer, questWords, sendParty, whyNotSend, type Candidate, type Homecoming, type Outing, mail, reply, type Mail } from './quests';
 export { campOpen, camps, certainOf, certainPieces, habitSeen, hadText, ordersSeen, toWatch, watchedKit, youWatched, type Watchable, eveningRows, housesFor, eveningStory, expectedBy, scoutText, hintText, inCamp, spendEvening, whyNotEvening, yourOwn, type Camp, type EveningWith, type Row, type Target } from './camp';
 export { dealsOpen, dealStory, dealText, dealsTonight, ifDealt, ridesFromNext, strikeDeal, whyNotDeal, type Deal, type DealsTonight, type ToBuy, type ToSell, type ToTempt } from './deals';
+export { knownPoacher, nowFor, poacherOf, whoTells, type PoachingState, type Talk } from './poaching';
+export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wouldJoin, wouldListen, type Bid, type BidsState } from './bids';
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
@@ -52,6 +54,7 @@ export type { Circuit, RaceRow } from '../tourney';
 export { houseOfRider, joinRivals, rivalsOf, toldOf } from './houses';
 export { gotSince, rivalChariot, rivalRaced, rivalUsual } from './rivalGear';
 export { grudgesNow } from './grudges';
+export { formerKnight, formerKnights, partingOf, returnTerms, welcomeBack, whyTheyLeft, wouldComeBack } from './former';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
 export { groupOf, MENU, menuNow, type GroupId, type MenuPlace } from './menu';

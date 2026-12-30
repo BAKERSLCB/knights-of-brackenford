@@ -16,7 +16,8 @@ import { facing, filmTime, landingTime, riderAt, scriptFor } from '../../src/kni
 import { SideView } from '../../src/knights/joust/sideView';
 import { boutFromHash, hashFor, kitsFrom, matchFor } from '../../src/labs/knights/joust/state';
 import { measuredIso } from '../../src/art/knights/iso/sprite';
-import { measuredFigure } from '../../src/art/knights/sprite';
+import { mounted } from '../../src/knights/joust/mounted';
+import { crossing } from '../../src/knights/joust/crossing';
 import { strikePose } from '../../src/knights/joust/impact';
 import { Particles } from '../../src/knights/joust/particles';
 import * as motion from '../../src/knights/ui/motion';
@@ -28,7 +29,7 @@ const bout = { left: 'torra', right: 'bram', seed: 2 } as const;
 /** Seed 2, spurring: Bram is unhorsed on the first pass, so the film has a hit, a fall and a cheer in it. */
 const fall = (): JoustMatch => ridePass(matchFor(bout), { left: 'spur' });
 
-type Seen = Omit<Moment, 'bits'>;
+type Seen = Omit<Moment, 'bits' | 'motion'>;
 /** A canvas that takes every call and draws nothing. */
 function fakeCanvas(): unknown {
   const ctx = new Proxy({}, { get: (_t, k) => (k === 'createImageData' ? (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => undefined), set: () => true });
@@ -190,6 +191,7 @@ describe('one film, two cameras', () => {
     const b = { ...bout, gear: gear.join('~'), seed: swap ? 43 : 7 }, kits = kitsFrom(b.gear)!;
     const m = ridePass(matchFor(b), { left: 'high' }), s = scriptFor(m, false);
     const cast = castOf(m, { left: dressed(KNIGHTS.torra, kits.left), right: dressed(KNIGHTS.bram, kits.right) });
+    const marks = crossing(cast, s);
     for (const view of [new IsoView(), new SideView()]) {
       view.dress(cast);
       const hits = view.contacts(s);
@@ -200,10 +202,10 @@ describe('one film, two cameras', () => {
         const iso = view.id === 'iso';
         const { anchors: { guard } } = iso
           ? measuredIso({ knight, house, heading: target === 'left' ? 'toward' : 'away', state, frame })
-          : measuredFigure(knight, { house, state, frame, mode: 'mounted' });
+          : mounted(cast, target, rider, 0, s.pass, hits[target]?.tip);
         const ground = (who: typeof side) => {
           const along = riderAt(s, who, s.contact).x;
-          return iso ? isoSpot(along, ISO_LANE[who]) : { x: along, y: LANE[who] };
+          return iso ? isoSpot(along, ISO_LANE[who]) : { x: marks.along(who, along), y: LANE[who] };
         };
         const a = ground(side), z = ground(target);
         expect(outcome).toBe('crack');

@@ -12,6 +12,7 @@ import { rivalPosts } from '../siege';
 import { atHome, bonded, knightIn, turnOf, type HouseKnight } from '../house';
 import { warm, houseName, lordAt } from '../neighbours';
 import { branch } from '../people/roll';
+import { FORMER_WORDS, habitIn } from '../rivals';
 import { STYLES } from '../rivals/styles';
 import { currentMelee, currentStorm, numbersOf, suitability, textOf, type CargoId, type Competition, type Entrant, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { whoComes } from './competitions';
@@ -209,8 +210,13 @@ export function certainPieces(game: Game, rider: string): string[] {
 }
 /** Whether this rival is somebody you watched, for this event. */
 export const youWatched = (game: Pick<Game, 'stages'>, offer: Offer, rider: string): boolean => watchedOf(game).some((h) => h.event === offer.id && h.rider === rider);
-/** How everybody in the house of somebody you watched rides. */
-export const habitSeen = (game: Game, rider: string): string => { const style = watchedOf(game).some((h) => isRiding(h, rider)) && rivalsOf(game).find((h) => h.riders.some((r) => r.id === rider))?.style; return style ? STYLES[style].habit : ''; };
+/** How somebody you watched rides: like everybody in their house, unless they used to be yours and know how you do. */
+export function habitSeen(game: Game, id: string): string {
+  const home = watchedOf(game).some((h) => isRiding(h, id)) && rivalsOf(game).find((h) => h.riders.some((r) => r.id === id));
+  if (!home) return '';
+  const today = game.competitions.running?.entrants.find((e) => e.id === id), knows = today ? today.former?.knows : home.riders.find((r) => r.id === id)!.yours && habitIn(game.rivals.calls);
+  return knows ? FORMER_WORDS.seen : STYLES[home.style].habit;
+}
 
 const placed = (places: readonly (keyof typeof SAY.places)[]): string => [...new Set(places)].map((p) => `${SAY.many[places.filter((o) => o === p).length]} ${SAY.places[p]}`).join(', ');
 /** How the side you watched will line up against yours in the fight that is about to start, or null if you watched somebody else. */

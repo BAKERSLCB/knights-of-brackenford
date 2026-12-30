@@ -80,6 +80,7 @@ const COSTS: Readonly<Record<Cost['what'], (x: Cost) => string>> = {
   dented: ({ rider, thing }) => `${rider} dented the ${lower(thing)}`,
   cart: ({ rider, thing, lost, dropped }) => (lost ? `The ${lower(thing)} is firewood` : dropped ? `The ${lower(thing)} came home on another cart. It won’t be as good again` : `${rider} brought the ${lower(thing)} home with bits missing`),
   part: ({ thing, lost }) => (lost ? `Nobody could find all of the ${lower(thing)}` : `The ${lower(thing)} went with the cart. It won’t be as good again`),
+  trodden: ({ rider, thing }) => `${rider} went down, and somebody stood on the ${lower(thing)}`,
   held: ({ rider, thing }) => `${rider} dropped the ${lower(thing)}, and somebody drove over it`,
 };
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);

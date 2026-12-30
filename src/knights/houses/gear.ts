@@ -14,6 +14,7 @@ import { suitsGround, type GroundId } from '../tourney/ground';
 import { textOf } from '../tourney/offer';
 import type { Competition } from '../tourney/types';
 import { GEAR_HABITS, HOUSES_TUNING } from './tuning';
+import { footWants } from './foot';
 import { trackThings, trackWants } from './track';
 import type { HouseGear, PlanId, Seen } from './types';
 
@@ -114,7 +115,7 @@ const isFull = ({ things }: Armoury, slot: ThingSlot): boolean => { const horses
  * One house's week with its things, once its riders are paid: mend what broke, then perhaps buy something, and perhaps have something made
  * better, out of whatever `spare` crowns are in the purse beyond the wages it keeps back. Then everybody is told what to wear next week.
  */
-export function gearWeek(gear: HouseGear, h: Pick<RivalHouse, 'house' | 'style' | 'riders'>, { purse, bill, plan, seed, turn, short, lastOfSeason, buys, races = false, ground }: Day & { purse: number; bill: number; plan: PlanId; seed: number; lastOfSeason: boolean; /** Whether anybody is dealing yet. */ buys: boolean; /** Whether there are chariot races to buy a cart for. */ races?: boolean; /** What next week's stage is on. */ ground?: GroundId | undefined }): { gear: HouseGear; crowns: number } {
+export function gearWeek(gear: HouseGear, h: Pick<RivalHouse, 'house' | 'style' | 'riders'>, { purse, bill, plan, seed, turn, short, lastOfSeason, buys, races = false, onFoot = false, ground }: Day & { purse: number; bill: number; plan: PlanId; seed: number; lastOfSeason: boolean; /** Whether anybody is dealing yet. */ buys: boolean; /** Whether there are chariot races to buy a cart for. */ races?: boolean; /** Whether there are fights on foot to buy a weapon for. */ onFoot?: boolean; /** What next week's stage is on. */ ground?: GroundId | undefined }): { gear: HouseGear; crowns: number } {
   const dice = diceFor(seed, turn, `gear ${h.house}`), got = [...gear.got], ids = h.riders.map((r) => r.id);
   let a = onlyFor(gear.armoury, ids), left = purse;
   // The horses rest, and as a season ends the old ones go out to grass. A rival's field is nobody's business, so the save doesn't keep it.
@@ -128,7 +129,7 @@ export function gearWeek(gear: HouseGear, h: Pick<RivalHouse, 'house' | 'style' 
   const spare = (weeks: number = T.keeps[plan]): number => left - Math.max(bill * weeks, (bill - HOUSES_TUNING.purse.income) * HOUSES_TUNING.carries);
   if (buys && dice.next() < T.busy.buys) {
     const price = dice.int(ARMOURY_TUNING.horse.from, ARMOURY_TUNING.horse.to), track = races ? trackWants({ ...gear, armoury: a }, h.style, seed, { turn, short }) : [];
-    const wants = [...track, ...shopping({ ...gear, armoury: a }, h, plan, seed, turn)].filter(({ slot }) => !isFull(a, slot));
+    const wants = [...track, ...(onFoot ? footWants(a, h.style, seed, { turn, short }) : []), ...shopping({ ...gear, armoury: a }, h, plan, seed, turn)].filter(({ slot }) => !isFull(a, slot));
     // If the first thing on the list is too dear, they come home with the next. For a horse, or the cart, they dig deeper into the purse than for anything else.
     for (const { slot, kind } of wants) {
       const horse = slot === 'horse', weeks = horse || slot === 'cart' ? Math.min(T.horseKeeps, T.keeps[plan]) : T.keeps[plan];

@@ -6,7 +6,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import { change, knightIn, letGo, note, overallOf, turnOf, whereabouts, type HouseState, type WeekStep } from '../house';
 import { branch, chance } from '../people/roll';
-import { blowsIn, isPassing, rivalHouses, textOf, type Competition } from '../tourney';
+import { blowsIn, isPassing, numbersOf, rivalHouses, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, type LetterId } from './content';
 import { lordOf, type LordId } from './lords';
@@ -40,27 +40,28 @@ function bestOffer(h: HouseState, spoken: readonly string[], dearer: Dearer): { 
   return { knightId: best.id, crowns: Math.round((best.wage * T.offerWeeks * dearer(best.id)) / 5) * 5, name: best.name };
 }
 
-function draftsFor(s: NeighboursState, h: HouseState, n: Neighbour, occasions: readonly Occasion[], turn: number, spoken: readonly string[], met?: Meeting, dearer: Dearer = usual): Draft[] {
+function draftsFor(s: NeighboursState, h: HouseState, n: Neighbour, occasions: readonly Occasion[], turn: number, spoken: readonly string[], met?: Meeting, dearer: Dearer = usual, spent: ReadonlySet<HouseId> = new Set()): Draft[] {
   if (s.post.some((p) => p.house === n.house)) return [];
   return LETTER_IDS.flatMap((id): Draft[] => {
     const l = letterOf(id), last = s.past[id];
     if (l.from !== n.who || !occasions.includes(l.on) || (last && turn - last.turn < T.rest[l.on])) return [];
     if (l.after && typeof s.past[l.after as LetterId]?.answer !== 'number') return [];
     if (!l.offer) return [{ id, house: n.house, details: met ? { knight: met.knight, rider: met.rider, title: met.title } : {} }];
+    if (spent.has(n.house)) return [];
     const o = bestOffer(h, spoken, dearer);
     return o ? [{ id, house: n.house, details: { knight: o.name, price: String(o.crowns) }, offer: { knightId: o.knightId, crowns: o.crowns } }] : [];
   });
 }
 
 /** This week's letter, if there is one. A house you met this week goes first. */
-function write(s: NeighboursState, h: HouseState, turn: number, spoken: readonly string[], rng: Rng, dearer: Dearer): Draft | null {
+function write(s: NeighboursState, h: HouseState, turn: number, spoken: readonly string[], rng: Rng, dearer: Dearer, spent: ReadonlySet<HouseId>): Draft | null {
   if (s.post.length >= T.most) return null;
-  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.wrecked ? 'wreck' : m.youWon ? 'sulk' : 'gloat'], turn, spoken, m, dearer) : []; });
+  const after = s.met.flatMap((m) => { const n = neighbourAt(s, m.house); return n ? draftsFor(s, h, n, [m.wrecked ? 'wreck' : m.youWon ? 'sulk' : 'gloat'], turn, spoken, m, dearer, spent) : []; });
   if (after.length && chance(rng, T.chance.met)) return rng.pick(after);
   if (!chance(rng, T.chance.quiet)) return null;
   const others = s.neighbours.flatMap((n) => {
-    const mood = feelingOf(n), strong = mood === 'feud' || mood === 'friend' ? draftsFor(s, h, n, [mood], turn, spoken, undefined, dearer) : [];
-    return [...draftsFor(s, h, n, ['quiet'], turn, spoken, undefined, dearer), ...Array.from({ length: T.moodWeight }, () => strong).flat()];
+    const mood = feelingOf(n), strong = mood === 'feud' || mood === 'friend' ? draftsFor(s, h, n, [mood], turn, spoken, undefined, dearer, spent) : [];
+    return [...draftsFor(s, h, n, ['quiet'], turn, spoken, undefined, dearer, spent), ...Array.from({ length: T.moodWeight }, () => strong).flat()];
   });
   return others.length ? rng.pick(others) : null;
 }
@@ -85,7 +86,8 @@ export function startNeighbours(h: HouseState, turn = turnOf(h)): NeighboursStat
 export function hearResult(s: NeighboursState, c: Competition): NeighboursState {
   const met = new Map(s.met.map((m) => [m.house, m] as const)), title = textOf(c.offer).title;
   for (const { house } of s.neighbours) {
-    const faced = c.bouts.flatMap((b) => {
+    // Their letters are all about jousts, so nobody writes about a fight on foot.
+    const faced = numbersOf(c.offer).sport === 'foot' ? [] : c.bouts.flatMap((b) => {
       const mine = c.mine.find((id) => id === b.left || id === b.right), other = c.entrants.find((e) => e.id === (mine === b.left ? b.right : b.left));
       const me = c.entrants.find((e) => e.id === mine);
       return me && other && other.house === house && !isPassing(other) ? [{ house, youWon: b.winner === me.id, knight: me.name, rider: other.name, title }] : [];
@@ -108,8 +110,8 @@ const moved = (s: NeighboursState, house: HouseId, by: number): NeighboursState 
 /** Something other than a letter has moved how a house feels, such as who it sat beside at your feast. Never a result. */
 export const warm = moved;
 
-/** The letters' week: the unanswered give up on you, and somebody may write. Hand it to `endWeek()`. Nobody offers to buy anybody in `spoken`, who are going anyway, and some are `dearer` than usual. */
-export function neighboursStep<G extends HasNeighbours>(spoken: (game: G) => readonly string[] = () => [], dearer: (game: G, id: string) => number = () => 1): WeekStep<G> {
+/** The letters' week: the unanswered give up on you, and somebody may write. Hand it to `endWeek()`. Nobody offers to buy anybody in `spoken`, who are going anyway, some are `dearer` than usual, and a house in `spent` has made its one offer of the season already. */
+export function neighboursStep<G extends HasNeighbours>(spoken: (game: G) => readonly string[] = () => [], dearer: (game: G, id: string) => number = () => 1, spent: (game: G) => ReadonlySet<HouseId> = () => new Set()): WeekStep<G> {
   return { id: 'neighbours', when: 'season', run: (game, at) => {
     const next = at.turn + 1, stale = game.neighbours.post.filter((p) => p.turn + T.open <= next);
     let { house, neighbours: s } = game;
@@ -118,7 +120,7 @@ export function neighboursStep<G extends HasNeighbours>(spoken: (game: G) => rea
       house = note(house, { what: 'news', text: `${nameOf(letterOf(p.letter).from)} has stopped waiting for your answer.` });
     }
     s = { ...s, post: s.post.filter((p) => !stale.includes(p)) };
-    const draft = write(s, house, next, spoken(game), at.dice, (id) => dearer(game, id));
+    const draft = write(s, house, next, spoken(game), at.dice, (id) => dearer(game, id), spent(game));
     if (draft) {
       s = deliver(s, draft, next);
       house = note(house, { what: 'news', text: `A letter has come from ${nameOf(letterOf(draft.id).from)}.` });

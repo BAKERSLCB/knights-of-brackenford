@@ -117,7 +117,7 @@ export interface Armoury {
 
 /** One line of what an event cost. */
 export interface Cost {
-  what: 'lances' | 'cracked' | 'split' | 'saddle' | 'dented' | 'treasure' | 'cart' | 'part' | 'held';
+  what: 'lances' | 'cracked' | 'split' | 'saddle' | 'dented' | 'treasure' | 'cart' | 'part' | 'held' | 'trodden';
   /** The rider it happened to. */
   rider: string;
   /** What it happened to, by name: "Fine curved shield", "Oak lances". */

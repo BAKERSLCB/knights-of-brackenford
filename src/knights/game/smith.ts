@@ -6,7 +6,7 @@ import {
 } from '../armoury';
 import { change, dayOf, spend, turnOf, WAGES, type WeekStep } from '../house';
 import { WORDS } from '../house/words';
-import { racesOn } from './chariots';
+import { footOn, racesOn } from './chariots';
 import { pikeDid, pikeIsFree, pikePrice, smithyWeeks } from './brings';
 import { soldTheirs } from './minds';
 import type { Game } from './systems';
@@ -24,7 +24,7 @@ export const yardOf = ({ village: { buildings } }: Pick<Game, 'village'>): Yard 
 };
 /** It has gone to an event that isn't over: worn, packed, or on the chariot. */
 export const isOut = ({ competitions: { running } }: Pick<Game, 'competitions'>, id: string): boolean =>
-  !!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
+  !!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), ...Object.values(e.foot ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
 const isAway = ({ away }: Thing, turn: number): boolean => !!away && away.until > turn;
 const poor = (g: Pick<Game, 'house'>, crowns: number): string | null => (crowns > g.house.crowns ? `Costs ${crowns - g.house.crowns} more than you have` : null);
 
@@ -90,7 +90,7 @@ function settle(game: Game, why: string | null, deal: () => Deal, text: string):
 const GONE: Done = { ok: false, message: 'That has gone.' };
 
 /** What the shop has out today. */
-export const onSale = (): ReturnType<typeof goodsFor> => goodsFor(racesOn());
+export const onSale = (): ReturnType<typeof goodsFor> => goodsFor(racesOn(), footOn());
 export function buyThing<S extends Sold>(game: Game, slot: S, kind: Kinds[S], goods = onSale()): Done {
   if (!goods.some((g) => g.slot === slot && g.kind === kind)) return { ok: false, message: 'Nobody sells those yet' };
   return settle(game, whyNotBuy(game, slot, priceOf(slot, kind)), () => buy(game.armoury, { slot, kind }), `Bought: ${lower(nameOf({ slot, kind, step: 0 }))}`);

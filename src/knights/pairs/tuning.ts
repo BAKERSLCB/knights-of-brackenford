@@ -60,3 +60,40 @@ export const PAIRS_TUNING = {
   /** Between rounds: the share of the hurt that stays, and the most that stays with a healer on the wagon. Breath all comes back. */
   between: { stays: 0.5, healed: 1 },
 } as const;
+
+/**
+ * One against one, where both have been told how to fight (solo.ts). It has numbers of its own because nothing about two on one carries over.
+ * Found by the survey in tests/knights/soloBots.ts, which is what to run after moving any of them.
+ */
+export const SOLO_TUNING = {
+  exchanges: 16, health: 14, hit: 0.622, stat: 150,
+  hurt: { low: 2, high: 4.788 },
+  /** Told to give up: they do with this much left. */
+  yields: 3,
+  /** Who swings: each has a share of the chance. Out of breath, it is this much smaller. */
+  first: { rush: 1.471, wait: 0.729, wear: 1, spear: 2.036, axe: 1.146, puffed: 0.7 },
+  /** The chance that somebody who has just been missed hits straight back, and what moves it. */
+  counter: { chance: 0.356, wait: 0.514, rushed: 0.224, wear: -0.328, spear: -0.089, axe: 0.042, hit: 0.048, /** Too tired to. */ spent: 12 },
+  rush: { hit: 0.038, force: 1.174, wind: 1.613 },
+  wait: { /** How hard they hit back. */ force: 1.578, rest: 1.067 },
+  wear: { force: 0.95, /** Breath it takes out of the other one, whether they swing or are swung at. */ drain: 8.069 },
+  /** What each way of fighting lands more of against the one it beats, on top of everything else it does. */
+  beats: { rush: 0.11, wait: 0.066, wear: 0.01 },
+  puffed: 0.135,
+  shield: 0.109,
+  axe: { hit: -0.109, force: 1.769, wind: 1.393 },
+  spear: { hit: 0.031, force: 1.086, shield: 0.156 },
+  mace: { force: 1.31, wind: 1.6, dent: 1 },
+  mail: { soak: 0.882 },
+  plate: { soak: 1.526, wind: 1.512 },
+  light: { dodge: 0.081, puffed: 0.346, wind: 1.017 },
+  wind: { full: 100, swing: 12.056, back: 3.102, piety: 0.04, low: 30 },
+} as const;
+
+/** A day on foot (foot.ts). */
+export const FOOT_TUNING = {
+  /** How often a rival fights the way their house is known for, and how often they carry what it likes. Raise it and looking first is worth more. */
+  loyal: 0.7,
+  /** Hits as hard as this on somebody in mail or plate leave a dent for the smith. */
+  dents: 5,
+} as const;

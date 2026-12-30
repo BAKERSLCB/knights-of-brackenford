@@ -410,6 +410,48 @@ win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
 - **Between seasons** bad blood halves. The record is kept for good.
 - **Not remembered:** the odd contests, which have no jousts in them, wandering knights, and the Masked Stranger, because that would give the game away.
 
+### Knights who used to be yours
+
+Rules in `src/knights/rivals/former.ts` and `src/knights/game/former.ts`, words in `src/knights/rivals/formerWords.ts`, tests in
+`tests/knights/former.test.ts`. The numbers are drafts, in `RIVALS_TUNING.former`.
+
+A knight who leaves you for a rival house can turn up against you. `partingOf(game, rider)` says how they went, from the [long memory](memory.md),
+and what they say before the joust depends on it. The first of these that fits wins:
+
+| Parting | When |
+|---|---|
+| `wronged` | You broke your word to them |
+| `sold` | You sold them |
+| `poached` | A rival talked them round |
+| `friends` | You let them follow somebody, or their contract ran out and they were still fond of you (60 loyalty or more) |
+| `walked` | Their contract ran out |
+| `letGo` | You sent them away |
+
+- **They ask for you.** Until you have jousted once, their house sends them to any joust you have entered at a stage, and they are drawn against you first.
+- **They know how you ride.** The game counts your last 30 calls. If more than half were the same one, a former knight is six times as likely to
+  make the call that beats it. The screen tells you which call, and how often you made it. Mix your calls and they have nothing.
+  Knowing you comes before [how their new house rides](#every-house-rides-its-own-way), so that isn't used or shown when they have an answer ready.
+- **You know them too.** What they give away is true more often, by 0.12. If you have already spied on them, that counts instead.
+- **Beating somebody who walked out on you, or was talked into it, pays 8 more renown,** once.
+- **Everything goes with them:** name, face, traits, byname, record with you, bad blood, grudges and any hat they won.
+- **It is settled as you enter** and kept on the entrant (`former`), so a day played again comes out the same. The Masked Stranger and the morning cup leave it out.
+
+What it is worth, against a rider exactly as good (4,800 jousts each, `FORMER_SURVEY=600 npx vite-node tests/knights/formerBots.ts`):
+
+| You | Win against anybody else | Win against a former knight |
+|---|---:|---:|
+| Always aim high | 48% | 39% |
+| Always set the shield | 50% | 38% |
+| Always spur on | 47% | 34% |
+| Mix them | 50% | 49% |
+| Answer what they give away | 61% | 65% |
+
+#### Coming home
+
+Somebody who left as a friend, or whom you sold or sent away while they were fond of you, comes to the [morning court](court.md) once they are 35 or stopping soon,
+and have been gone 12 weeks. You need a free bed and nothing owing. They ask three quarters of the usual wage and no fee, and come back with the record
+and byname they left with. Saying no costs a renown.
+
 ### Who is the Masked Stranger?
 
 **Draft.** The rules are in [`rivals/stranger.ts`](../../src/knights/rivals/stranger.ts) and the words in `strangerWords.ts`.

@@ -6,14 +6,14 @@
  * The long memory keeps the id, so never change one or use it again. None can be the id of a competition.
  */
 export const MATTER_NAMES = {
-  leftAtHome: 'being left at home', backPay: 'the wages', quarrel: 'the quarrel', tiredLegs: 'a week off', plaque: 'the plaque', enough: 'how things have been', thanks: 'returning a favour', lastSeason: 'the last season', contract: 'a new contract', follow: 'going after them', askWord: 'a promise',
+  leftAtHome: 'being left at home', backPay: 'the wages', quarrel: 'the quarrel', tiredLegs: 'a week off', plaque: 'the plaque', enough: 'how things have been', thanks: 'returning a favour', lastSeason: 'the last season', contract: 'a new contract', bid: 'the offer for them', askedAbout: 'somebody else\u2019s rider', whisper: 'who has been talking to them', follow: 'going after them', askWord: 'a promise',
   sameHorse: 'the horse', smithsTime: 'the smith\u2019s time', horseOffer: 'the offer for a horse', oldHorse: 'an old horse',
   askWork: 'work on your land', askPlot: 'a plot of land', askShelter: 'shelter from the snow', askLeave: 'how they are treated', demands: 'how everybody is treated', askCottage: 'a cottage of their own', askHand: 'the old rider in the barley', landClaim: 'a claim on your land',
   askPage: 'being a page', askCoach: 'staying on as coach',
   barley: 'the sheep in the barley', millstream: 'the dam', bees: 'the bees and the mare', oldSoldier: 'the play about the soldier', smoke: 'the smoke', hammer: 'the hammer', ropes: 'the ropes in the wood', truth: 'who tells the truth',
   seedlings: 'the seedlings', tam: 'Tam Tull', mare: 'the mare', drillYard: 'a yard to drill in', midwinter: 'Cael at midwinter', buckles: 'the buckles', gate: 'a gate that shuts', questions: 'not asking', bill: 'Lady Strake\u2019s bill',
   oak: 'the old oak', flowers: 'the flowers', shed: 'the shed', debt: 'the debt', firstSack: 'the first of the barley', shoulder: 'doing as Orla says', frontRow: 'the play', deer: 'the deer', comeHome: 'letting somebody come home',
-  exile: 'a chair by the fire',
+  exile: 'a chair by the fire', askBack: 'coming home',
   turnip: 'the turnip', snoring: 'the snoring', bellRope: 'the bell rope', portrait: 'the portrait', wedding: 'the wedding', gooseBed: 'the goose',
 } as const;
 export type MatterId = keyof typeof MATTER_NAMES;

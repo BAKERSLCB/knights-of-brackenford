@@ -16,7 +16,8 @@ export const grudgeBetween = (ledger: Pick<RivalLedger, 'grudges'>, stage: strin
 
 /** Whether somebody was beaten so badly that they will want another go: on the grass in the first pass, or a long way behind. */
 export function badly({ by, fallen, winner, early, score }: Bout): Grudge['why'] | null {
-  if (by === 'walkover') return null;
+  // On foot, whoever gave up or was told they had lost has had enough of it already.
+  if (by === 'walkover' || by === 'yield' || by === 'judges' || by === 'floored') return null;
   if (early && fallen && fallen !== winner) return 'grass';
   return !fallen && Math.abs(score.left - score.right) >= T.grudge.points ? 'points' : null;
 }

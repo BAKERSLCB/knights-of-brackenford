@@ -4,7 +4,7 @@ import type { HouseId } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import type { Orders } from '../../chariots';
 import { openChariots, type Speed as RaceSpeed } from '../../chariots/screen';
 import { openContest } from '../../contest/screen';
@@ -15,11 +15,14 @@ import { afterBaths } from '../../keep';
 import type { RivalNews } from '../../rivals';
 import { openJoust, type Speed } from '../../joust';
 import { openMelee } from '../../melee/screen';
+import { soloCall } from '../../pairs';
+import { openPairs, type Speed as FootSpeed } from '../../pairs/screen';
 import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
 import { CREW_CSS } from '../crewStyle';
+import { endedAs, faceToFace, FOOT_CSS, foughtOnFoot, type ToldOnFoot } from '../foot';
 import { competitionPostcard } from '../../postcard';
 import { blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
@@ -69,7 +72,7 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
     contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, tools: { start: [back] },
     onCall: (move) => {
       const bout = call(move);
-      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' ? bout.match : null;
+      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' ? bout.match : null;
     },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -109,8 +112,17 @@ const chariots: Opener = ({ game, host, competition, call, back, after }) => {
   const rigs = race.grid.map(({ who }) => rigOf(game(), who.id as HouseId, crewOn(game(), c, who.id as HouseId), who.build));
   return openChariots(host, { race, rigs, me: race.grid.findIndex((x) => x.who.id === day!.me), occasion: label, speed: raceSpeed, onSpeed: (s) => { raceSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
 };
+/** What yours was told last time. They will be told it again unless you think of something better. */
+let told: ToldOnFoot = { stance: 'wait', yields: false };
+let footSpeed: FootSpeed = 1;
+/** Like a race: they are told as the page opens, and the fight is saved before anybody sees it. Finals, and anybody with something to settle, get no geese. */
+const foot: Opener = ({ game, host, competition, rider, call, back, after }) => {
+  const c = competition(), next = nextJoust(c)!, straight = isFinal(c) || !!talkBefore(game())?.renown, bout = call(soloCall(told.stance, told.yields)), fight = bout?.sport === 'foot' ? bout.match.fight : null;
+  if (!fight) { queueMicrotask(after); return { close: () => {} }; }
+  return openPairs(host, { fight, figures: { [next.left]: rider(next.left), [next.right]: rider(next.right) }, occasion: next.label, straight, speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
+};
 /** One for each sport that isn't a joust and is `playable()` (src/knights/game/competitions.ts). */
-export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, pies: odd, dragons: odd, poetry: odd, hats: odd };
+export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, pies: odd, dragons: odd, poetry: odd, hats: odd };
 
 export function open(desk: Desk<Game>): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
@@ -126,13 +138,13 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** Every joust so far, a column for each round. */
   function board(c: Competition): HTMLElement {
-    const rounds = new Map<string, Bout[]>(), single = numbersOf(c.offer).shape !== 'knockout';
+    const rounds = new Map<string, Bout[]>(), single = numbersOf(c.offer).shape !== 'knockout', onFoot = numbersOf(c.offer).sport === 'foot';
     for (const b of c.bouts) { const at = single ? 'So far' : b.label; rounds.set(at, [...(rounds.get(at) ?? []), b]); }
     const next = nextJoust(c), later = single ? [] : laterToday(c);
     if (next && !single && !rounds.has(next.label)) rounds.set(next.label, []);
     const waiting = (label: string): HTMLElement[] => (next && !single && next.label === label ? [el('div', { class: 'kh-bout is-next' }, el('p', {}, name(c, next.left)), el('p', {}, name(c, next.right))), ...later.map((p) => el('div', { class: 'kh-bout' }, el('p', {}, name(c, p.left)), el('p', {}, name(c, p.right))))] : []);
     return el('div', { class: 'kh-board' }, ...[...rounds].map(([label, bouts]) => el('section', {}, el('h3', { text: label }), ...bouts.map((b) => el('div', { class: 'kh-bout' },
-      ...([[b.left, b.score.left], [b.right, b.score.right]] as const).map(([id, score]) => el('p', { class: b.winner === id ? 'is-through' : 'is-out' }, name(c, id, b.winner), el('b', { text: b.by === 'walkover' ? (b.winner === id ? 'Rode over' : 'No horse') : b.fallen === id ? 'Fell off' : String(score) }), el('span', { class: 'kn-spoken', text: b.winner === id ? 'won' : 'lost' }))))), ...waiting(label))),
+      ...([[b.left, b.score.left], [b.right, b.score.right]] as const).map(([id, score]) => el('p', { class: b.winner === id ? 'is-through' : 'is-out' }, name(c, id, b.winner), el('b', { text: onFoot ? endedAs(b, id) : b.by === 'walkover' ? (b.winner === id ? 'Rode over' : 'No horse') : b.fallen === id ? 'Fell off' : String(score) }), el('span', { class: 'kn-spoken', text: b.winner === id ? 'won' : 'lost' }))))), ...waiting(label))),
     ...(next && single ? [el('section', {}, el('h3', { text: 'Next' }), el('div', { class: 'kh-bout is-next' }, el('p', {}, name(c, next.left)), el('p', {}, name(c, next.right))))] : []));
   }
 
@@ -210,12 +222,24 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (tie) { between(c, tie); return; }
     if (numbersOf(c.offer).races) { races(c); return; }
     if (numbersOf(c.offer).shape === 'contest') { play(c); return; }
+    if (numbersOf(c.offer).sport === 'foot') { onFoot(c); return; }
     const next = nextJoust(c)!, them = rider(c, next.right), tent = tentIn(desk.game()) !== null, talk = talkCard(desk.game());
     node.replaceChildren(screen({
       title, status: [el('span', { text: next.label })],
       body: [...hatNews(), ...ahead(c), ...(talk ? [talk] : []), board(c)],
       left: [button('Let them ride without me', () => { const old = desk.game(); desk.set(leaveThemToIt(old)); hats.push(...hatStory(old, desk.game())); show(); }).node],
       right: [button(tent ? 'To the tent' : 'Ride', getReady, { kind: 'main', note: `${tent ? 'before' : 'against'} ${them.name}` }).node],
+    }));
+  }
+
+  /** Before one against one: the two of them, and what to tell yours. */
+  function onFoot(c: Competition): void {
+    const next = nextJoust(c)!, talk = talkCard(desk.game());
+    node.replaceChildren(screen({
+      title: textOf(c.offer).title, status: [el('span', { text: next.label })],
+      body: [el('style', { text: FOOT_CSS }), ...hatNews(), faceToFace(desk.game(), c, told, (now) => { told = now; }), ...ahead(c), ...(talk ? [talk] : []), board(c)],
+      left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
+      right: [button('Fight', () => play(running()), { kind: 'main', note: `against ${rider(c, next.right).name}` }).node],
     }));
   }
 
@@ -284,6 +308,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
   /** What one of yours did in the melee, at the castle, or in a race. */
   function fought(c: Competition, id: string): string | null {
+    if (numbersOf(c.offer).sport === 'foot') return foughtOnFoot(c, id);
     if (c.ties) {
       const all = c.ties.flatMap((t) => (t.did?.[id] ? [{ t, d: t.did[id] }] : [])), house = c.entrants.find((e) => e.id === id)!.house, sum = (of: 'floored' | 'tended'): number => all.reduce((n, { d }) => n + d[of], 0), up = all[all.length - 1]?.d.up;
       return all.length ? `Won ${all.filter(({ t }) => t.winner === house).length} of ${plural(all.length, 'fight')}. Floored ${plural(sum('floored'), 'rival')}${sum('tended') ? `, picked up ${plural(sum('tended'), 'friend')}` : ''}, and ended ${up ? 'on their feet' : 'on the floor'}.` : null;

@@ -98,8 +98,8 @@ export function hatsAfter(rack: HatRack, offer: Offer, joust: number, mine: HatO
 export const sentHome = (rack: HatRack, rival: string): { rack: HatRack; home: TakenHat[] } =>
   ({ rack: { ...rack, taken: rack.taken.filter((t) => t.by !== rival) }, home: rack.taken.filter((t) => t.by === rival) });
 
-/** Forget the hats of knights who have left. Anything they had won goes back where it came from. */
-export function onlyFor(rack: HatRack, knights: readonly string[]): HatRack {
-  const taken = rack.taken.filter((t) => knights.includes(t.owner) || knights.includes(t.by));
+/** Forget the hats of knights who have gone for good. `former` is anybody who has left you and is still about: they keep whatever hat they won. */
+export function onlyFor(rack: HatRack, knights: readonly string[], former: readonly string[] = []): HatRack {
+  const taken = rack.taken.filter((t) => knights.includes(t.owner) || knights.includes(t.by) || former.includes(t.by));
   return taken.length === rack.taken.length ? rack : { ...rack, taken };
 }

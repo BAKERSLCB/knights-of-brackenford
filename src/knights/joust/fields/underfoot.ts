@@ -36,5 +36,11 @@ export function churn(ctx: Ctx, x: number, y: number, under: Underfoot): void {
 }
 /** Somebody coming off in deep mud lands in it, unless this field already has something worse. */
 export const landingIn = (landing: Landing, under?: Underfoot): Landing => (under === 'mud' && !landing.splash ? { ...landing, splash: DAMP.map(css) } : landing);
-/** Side-on, which only the lab uses. */
-export const sideIn = (look: SideLook, under?: Underfoot): SideLook => (under ? { ...look, turf: LOOKS[under].turf, lane: LOOKS[under].lane, grit: LOOKS[under].lane } : look);
+const seen = new WeakMap<SideLook, Partial<Record<Underfoot, SideLook>>>();
+/** The same field from the stands. The same object each time, so the stands are painted again only when something has changed. */
+export function sideIn(look: SideLook, under?: Underfoot): SideLook {
+  if (!under) return look;
+  let kept = seen.get(look);
+  if (!kept) seen.set(look, kept = {});
+  return kept[under] ??= { ...look, turf: LOOKS[under].turf, lane: LOOKS[under].lane, grit: LOOKS[under].lane };
+}
