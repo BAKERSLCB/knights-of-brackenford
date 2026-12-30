@@ -10,7 +10,7 @@ import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type Popi
 import { asBehind, asDriver, ORDERS_GIVEN, runRace, type Entrant as Crew, type Orders, type Race } from '../chariots';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
-import { fightFoot, FOOT_TUNING, SOLO_CALLS, stillHurt, type FootDay, type SoloCall } from '../pairs';
+import { aidIn, fightDay, fightFoot, FOOT_TUNING, lessonsIn, PAIR, PAIR_CALLS, PAIRS_DAY, SOLO_CALLS, stillHurt, type FootDay, type PairCall, type PairsDay, type PairsFight, type SoloCall } from '../pairs';
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
 import { lineUp } from './races';
@@ -20,7 +20,7 @@ import { isFinal, kitOn, lasting, outOfTheTent } from './tent';
 import { groundEffects, groundOf, sunEffects, type GroundId } from './ground';
 import { tiltEffects } from './tilt';
 import { twistEffects } from './twists';
-import type { Bout, Competition, Entrant, Feat, Offer, Standing, Toll } from './types';
+import type { Bout, Competition, Entrant, Feat, Offer, Standing, Tie, Toll } from './types';
 
 type Rated = Pick<Entrant, 'stats'>;
 
@@ -67,6 +67,8 @@ export interface FieldSport<M = unknown, C extends string = string> extends Rule
   kind: 'field';
   /** `today` is for a sport that runs more than once in a day. */
   start(seed: number, riders: readonly Entrant[], today?: Competition): M;
+  /** The chance that each mishap means a week in the infirmary, for one that houses can fight more than once in a day. */
+  hurt?: number;
   /** Null until it is over. */
   result(m: M): FieldResult | null;
 }
@@ -80,6 +82,8 @@ export interface FieldResult {
   /** In a fight between two sides: how many of each were still on their feet, and what your side did. */
   standing?: Readonly<{ left: number; right: number }>;
   feats?: Readonly<Record<string, Feat>>;
+  /** What goes down with the fight for the rest of the day. */
+  after?: Pick<Tie, 'by' | 'sore' | 'dented' | 'floored' | 'aid'>;
 }
 export type Sport<M = unknown, C extends string = string> = PairSport<M, C> | FieldSport<M, C>;
 
@@ -158,7 +162,7 @@ const odd = (id: ContestId): FieldSport<Contest, Move> => ({
 
 /** Four of yours against four of one other house. The first call is where yours stand, then there is one for every beat. */
 const melee: FieldSport<Muster> = {
-  kind: 'field', noun: 'beat', calls: MUSTER_CALLS,
+  kind: 'field', noun: 'beat', calls: MUSTER_CALLS, hurt: MELEE_TUNING.calendar.hurt,
   // Every stat is worth about the same in a melee.
   rating: ({ stats }) => Math.round(STAT_IDS.reduce((n, s) => n + stats[s], 0) / STAT_IDS.length),
   start: (seed, riders) => muster(seed, riders.slice(0, TEAM), riders.slice(TEAM)),
@@ -179,7 +183,7 @@ const melee: FieldSport<Muster> = {
 
 /** Five of yours storm a wooden castle and five of one other house hold it. The first call is who does what, then there is one for every beat. */
 const castle: FieldSport<Storm> = {
-  kind: 'field', noun: 'beat', calls: STORM_CALLS,
+  kind: 'field', noun: 'beat', calls: STORM_CALLS, hurt: SIEGE_TUNING.calendar.hurt,
   // There is a job for everybody, so a knight is as much use as the job they do best.
   rating: ({ stats }) => Math.round(siegecraft({ stats })),
   start: (seed, riders) => storm(seed, riders.slice(0, STORMERS), riders.slice(STORMERS)),
@@ -216,26 +220,53 @@ const chariots: FieldSport<RaceDay, Orders> = {
 
 /** What the last fight today left somebody with, once whoever is looking after them has had a go. Yours have a healer if the wagon did. */
 function soreIn(today: Competition | undefined, id: string): number {
-  const sore = [...(today?.bouts ?? [])].reverse().find((b) => b.sore?.[id] !== undefined)?.sore![id] ?? 0, healer = !!today?.mine.includes(id) && (!today.camp || today.camp.includes('healer'));
+  const sore = [...(today?.bouts ?? []), ...(today?.ties ?? [])].reverse().find((b) => b.sore?.[id] !== undefined)?.sore![id] ?? 0, healer = !!today?.mine.includes(id) && (!today.camp || today.camp.includes('healer'));
   return stillHurt({ full: sore, health: 0 }, healer);
 }
+/** Somebody as they come to a fight on foot, sore from the last one. */
+const onFoot = ({ id, name, house, stats, style, foot: kit }: Entrant, today: Competition | undefined): FootDay['left'] => { const hurt = soreIn(today, id); return { id, name, house, stats, ...(style ? { style } : {}), ...(kit ? { foot: kit } : {}), ...(hurt ? { hurt } : {}) }; };
+/** What a fight on foot leaves behind it: how sore everybody is, and whose armour needs the smith. */
+function footAfter({ men, exchanges }: PairsFight): { sore: Record<string, number>; dented: string[] } {
+  const hard = exchanges.flatMap((x) => x.blows).filter((b) => b.hurt >= FOOT_TUNING.dents);
+  return { sore: Object.fromEntries(men.map((m) => [m.who.id, m.full - m.health])), dented: men.filter((m) => m.who.armour.kind !== 'light' && hard.some((b) => b.on === m.who.id)).map((m) => m.who.id) };
+}
+/** Hitting, and not being hit. */
+const onFootRating = ({ stats: s }: Rated): number => (s.strength + s.melee + s.defense + s.speed) / 4;
 /** One against one on foot. There is one call, which is what they are told, and then it is up to them. */
 const foot: PairSport<FootDay, SoloCall> = {
   kind: 'pair', noun: 'fight', calls: SOLO_CALLS,
-  // Hitting, and not being hit.
-  rating: ({ stats: s }) => Math.round((s.strength + s.melee + s.defense + s.speed) / 4),
-  start: (seed, [left, right], today) => {
-    const ready = ({ id, name, house, stats, style, foot: kit }: Entrant): FootDay['left'] => { const hurt = soreIn(today, id); return { id, name, house, stats, ...(style ? { style } : {}), ...(kit ? { foot: kit } : {}), ...(hurt ? { hurt } : {}) }; };
-    return { seed, left: ready(left!), right: ready(right!), fight: null, call: null };
-  },
+  rating: (rider) => Math.round(onFootRating(rider)),
+  start: (seed, [left, right], today) => ({ seed, left: onFoot(left!, today), right: onFoot(right!, today), fight: null, call: null }),
   play: fightFoot,
   callsOf: ({ call }) => (call ? [call] : []),
   result: ({ fight }) => {
     if (!fight?.verdict) return null;
-    const { men, verdict: { winner, by }, exchanges } = fight, [left, right] = men, hard = exchanges.flatMap((x) => x.blows).filter((b) => b.hurt >= FOOT_TUNING.dents);
+    const { men, verdict: { winner, by } } = fight, [left, right] = men;
     return {
       winner, by, score: { left: left!.health, right: right!.health }, fallen: by === 'floored' ? other(winner) : null,
-      after: { sore: Object.fromEntries(men.map((m) => [m.who.id, m.full - m.health])), dented: men.filter((m) => m.who.armour.kind !== 'light' && hard.some((b) => b.on === m.who.id)).map((m) => m.who.id) },
+      after: footAfter(fight),
+    };
+  },
+};
+
+/** Two against two on foot, house against house. One call again: what the two of them are told. */
+const pairs: FieldSport<PairsDay, PairCall> = {
+  kind: 'field', noun: 'fight', calls: PAIR_CALLS, hurt: PAIRS_DAY.hurt,
+  // The same as for one, and a little for the nerve to go back for somebody.
+  rating: (rider) => Math.round(onFootRating(rider) * 0.85 + rider.stats.piety * 0.15),
+  start: (seed, riders, today) => {
+    const side = (two: readonly Entrant[]): PairsDay['left'] => ({ team: two.map((e) => onFoot(e, today)), ...(two[0]!.beside ? { feeling: two[0]!.beside } : {}) });
+    return { seed, left: side(riders.slice(0, PAIR)), right: side(riders.slice(PAIR)), fight: null, call: null };
+  },
+  play: fightDay,
+  callsOf: ({ call }) => (call ? [call] : []),
+  result: ({ fight }) => {
+    if (!fight?.verdict) return null;
+    const { men, verdict: { winner, by } } = fight, turns = lessonsIn(fight), aid = aidIn(fight, 'left'), up = (side: Side): number => men.filter((m) => m.side === side && m.health > 0).length;
+    const feats = Object.fromEntries(men.filter((m) => m.side === 'left').map((m) => [m.who.id, { turns, mishaps: m.falls + (m.kicked ? 1 : 0), floored: m.floored, tended: men.filter((o) => o.fetchedBy === m.who.id).length, up: m.health > 0 }]));
+    return {
+      places: men.map((m) => ({ id: m.who.id, place: m.side === winner ? 1 : 2 })).sort((a, b) => a.place - b.place), did: feats, hurt: PAIRS_DAY.hurt, standing: { left: up('left'), right: up('right') }, feats,
+      after: { by, ...footAfter(fight), floored: men.filter((m) => m.health <= 0).map((m) => m.who.id), ...(aid ? { aid } : {}) },
     };
   },
 };
@@ -253,7 +284,7 @@ const popinjay: FieldSport<MyPopinjay, Stand> = {
   result: (m) => m.game.verdict && { places: m.game.verdict.places, did: { [m.me]: { turns: myShots(m).length, mishaps: 0 } }, hurt: 0 },
 };
 
-export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots, foot };
+export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots, foot, pairs };
 export type SportId = keyof typeof SPORTS;
 export const SPORT_IDS = Object.keys(SPORTS) as SportId[];
 

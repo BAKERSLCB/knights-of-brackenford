@@ -3,7 +3,8 @@
 import type { Figure } from '../../art/knights';
 import type { Kit } from '../../match/joust';
 import { afterEvent, afterFoot, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, footOf, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
-import { change, turnOf } from '../house';
+import { feelingBetween } from '../bonds';
+import { change, knightIn, turnOf } from '../house';
 import { isPassing, numbersOf, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
 import { horseWeek } from './horses';
 import { minded } from './minds';
@@ -21,7 +22,9 @@ export const armouryOpen = (game: Pick<Game, 'house'>): boolean => turnOf(game.h
 export const wantsGear = (offer: Offer): boolean => (numbersOf(offer).sport ?? 'joust') === 'joust';
 
 /** A fight on foot, which is a weapon and some armour. */
-export const isOnFoot = (offer: Offer): boolean => numbersOf(offer).sport === 'foot';
+export const isOnFoot = (offer: Offer): boolean => ['foot', 'pairs'].includes(numbersOf(offer).sport ?? 'joust');
+/** Two of yours, side by side. */
+export const isPairs = (offer: Offer): boolean => numbersOf(offer).sport === 'pairs';
 /** Whether anybody is asked what to wear to it. */
 export const dressesFor = (offer: Offer): boolean => wantsGear(offer) || isOnFoot(offer);
 
@@ -34,7 +37,7 @@ export const setsFor = (game: Pick<Game, 'armoury' | 'house'>, ids: readonly str
 
 /** Your riders with their gear on, for the entry desk's odds and for the day itself. */
 export function geared(game: Game, offer: Offer, riders: readonly Entrant[], asked?: Asked): Entrant[] {
-  if (isOnFoot(offer)) { const sets = setsFor(game, riders.map((r) => r.id), asked); return riders.map((r) => ({ ...r, foot: footOf(game.armoury, sets[r.id]) })); }
+  if (isOnFoot(offer)) { const sets = setsFor(game, riders.map((r) => r.id), asked); const [a, b] = riders.map((r) => knightIn(game.house, r.id)), beside = isPairs(offer) && a && b ? feelingBetween(a, b) : null; return riders.map((r) => ({ ...r, foot: footOf(game.armoury, sets[r.id]), ...(beside ? { beside } : {}) })); }
   if (!wantsGear(offer)) return [...riders];
   const sets = setsFor(game, riders.map((r) => r.id), asked, packsSpares(offer));
   return riders.map((r) => { const spare = spareOf(game.armoury, sets[r.id], r.id); return { ...r, kit: kitOf(game.armoury, sets[r.id], r.id), ...(spare ? { spare } : {}) }; });

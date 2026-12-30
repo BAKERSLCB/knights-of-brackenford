@@ -15,14 +15,14 @@ import { afterBaths } from '../../keep';
 import type { RivalNews } from '../../rivals';
 import { openJoust, type Speed } from '../../joust';
 import { openMelee } from '../../melee/screen';
-import { soloCall } from '../../pairs';
+import { pairCall, soloCall } from '../../pairs';
 import { openPairs, type Speed as FootSpeed } from '../../pairs/screen';
 import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
 import { CREW_CSS } from '../crewStyle';
-import { endedAs, faceToFace, FOOT_CSS, foughtOnFoot, type ToldOnFoot } from '../foot';
+import { endedAs, faceToFace, FOOT_CSS, foughtAsPair, foughtOnFoot, pairToPair, type ToldOnFoot, type ToldPair } from '../foot';
 import { competitionPostcard } from '../../postcard';
 import { blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
@@ -72,7 +72,7 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
     contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, tools: { start: [back] },
     onCall: (move) => {
       const bout = call(move);
-      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' ? bout.match : null;
+      return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' && bout.sport !== 'pairs' ? bout.match : null;
     },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -121,8 +121,15 @@ const foot: Opener = ({ game, host, competition, rider, call, back, after }) => 
   if (!fight) { queueMicrotask(after); return { close: () => {} }; }
   return openPairs(host, { fight, figures: { [next.left]: rider(next.left), [next.right]: rider(next.right) }, occasion: next.label, straight, speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
 };
+/** The same for a pair. */
+let toldPair: ToldPair = { way: 'each', down: 'fetch' };
+const pairs: Opener = ({ host, competition, rider, call, back, after }) => {
+  const { label } = nextTie(competition())!, bout = call(pairCall(toldPair.way, toldPair.down)), fight = bout?.sport === 'pairs' ? bout.match.fight : null;
+  if (!fight) { queueMicrotask(after); return { close: () => {} }; }
+  return openPairs(host, { fight, figures: Object.fromEntries(fight.men.map((m) => [m.who.id, rider(m.who.id)])), occasion: label, straight: label === 'Final', speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
+};
 /** One for each sport that isn't a joust and is `playable()` (src/knights/game/competitions.ts). */
-export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, pies: odd, dragons: odd, poetry: odd, hats: odd };
+export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, pairs, pies: odd, dragons: odd, poetry: odd, hats: odd };
 
 export function open(desk: Desk<Game>): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
@@ -245,10 +252,11 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** Before one of your house's fights: who is left, and who is next. */
   function between(c: Competition, tie: NextTie): void {
+    const pair = numbersOf(c.offer).sport === 'pairs' ? [el('style', { text: FOOT_CSS }), pairToPair(desk.game(), c, toldPair, (now) => { toldPair = now; })] : [];
     node.replaceChildren(screen({
-      title: textOf(c.offer).title, status: [el('span', { text: tie.label })], body: [...hatNews(), ...ahead(c), tieBoard(c)],
+      title: textOf(c.offer).title, status: [el('span', { text: tie.label })], body: [...hatNews(), ...pair, ...ahead(c), tieBoard(c)],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
-      right: [button('To the field', () => play(running()), { kind: 'main', note: `against ${houseNamed(tie.right)}` }).node],
+      right: [button(pair.length ? 'Fight' : 'To the field', () => play(running()), { kind: 'main', note: `against ${houseNamed(tie.right)}` }).node],
     }));
   }
 
@@ -309,6 +317,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   /** What one of yours did in the melee, at the castle, or in a race. */
   function fought(c: Competition, id: string): string | null {
     if (numbersOf(c.offer).sport === 'foot') return foughtOnFoot(c, id);
+    if (numbersOf(c.offer).sport === 'pairs') return foughtAsPair(c, id);
     if (c.ties) {
       const all = c.ties.flatMap((t) => (t.did?.[id] ? [{ t, d: t.did[id] }] : [])), house = c.entrants.find((e) => e.id === id)!.house, sum = (of: 'floored' | 'tended'): number => all.reduce((n, { d }) => n + d[of], 0), up = all[all.length - 1]?.d.up;
       return all.length ? `Won ${all.filter(({ t }) => t.winner === house).length} of ${plural(all.length, 'fight')}. Floored ${plural(sum('floored'), 'rival')}${sum('tended') ? `, picked up ${plural(sum('tended'), 'friend')}` : ''}, and ended ${up ? 'on their feet' : 'on the floor'}.` : null;

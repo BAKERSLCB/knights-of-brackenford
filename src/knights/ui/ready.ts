@@ -5,7 +5,7 @@ import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
 import { footOf, footWords, kitWords } from '../armoury';
 import { CAMP_WORDS } from '../camp';
-import { asDressed, certainPieces, choicesFor, dressPlaces, footHabit, getReady, gotSince, habitSeen, horseWarnings, isOnFoot, lastSeen, putOn, SCREENS, setsFor, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
+import { asDressed, certainPieces, choicesFor, dressPlaces, footHabit, getReady, gotSince, habitSeen, horseWarnings, isOnFoot, isPairs, lastSeen, pairHabit, putOn, SCREENS, setsFor, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
@@ -91,7 +91,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   /** What there is to answer. */
   function expected(r: Rider): HTMLElement {
     if (onFoot) {
-      const habit = footHabit(game, r.id);
+      const habit = (isPairs(offer) ? pairHabit : footHabit)(game, r.id);
       return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...(habit ? [el('span', { text: `${footWords(habit.foot)}.` }), el('small', { text: `Not promised, but ${habit.lord} likes these` })] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
     }
     const tip = tipFor(game, offer);

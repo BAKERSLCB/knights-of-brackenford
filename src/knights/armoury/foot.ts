@@ -21,12 +21,12 @@ export const footWords = ({ weapon, armour }: FootKit): string => [nameOf({ slot
 
 /** Everybody home: a bad hit dents good armour, and whoever ends up on the floor has their weapon trodden on. Nothing is ever lost. */
 export function afterFoot(a: Armoury, c: Competition, { turn, at, won, mine = c.mine }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[] }): { armoury: Armoury; bill: Bill } {
-  const bill: Cost[] = [];
+  const bill: Cost[] = [], down = new Set([...c.bouts.map((b) => b.fallen), ...(c.ties ?? []).flatMap((t) => t.floored ?? [])]), bent = new Set([...c.bouts, ...(c.ties ?? [])].flatMap((b) => b.dented ?? []));
   let { things } = a;
   for (const e of c.entrants) {
     if (!e.foot || !mine.includes(e.id)) continue;
     const { id, name: rider, foot: { weapon, armour } } = e;
-    for (const [piece, hurt, crowns, what] of [[weapon, c.bouts.some((b) => b.fallen === id), T.mend.held, 'trodden'], [armour, c.bouts.some((b) => b.dented?.includes(id)), T.mend.armour[armour.kind], 'dented']] as const) {
+    for (const [piece, hurt, crowns, what] of [[weapon, down.has(id), T.mend.held, 'trodden'], [armour, bent.has(id), T.mend.armour[armour.kind], 'dented']] as const) {
       const thing = things.find((t) => t.id === piece.id), broke = hurt && crowns > 0;
       if (!thing) continue;
       if (broke) bill.push({ what, rider, thing: nameOf(thing), crowns });

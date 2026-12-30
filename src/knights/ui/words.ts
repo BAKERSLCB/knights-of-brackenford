@@ -22,6 +22,7 @@ export function shapeOf(offer: Offer): string {
   const { shape, riders, asHouse, teams, races, sport } = numbersOf(offer);
   if (sport === 'foot') return `${SHAPE_NAMES[shape]}, ${riders} knights, one against one on foot`;
   if (races) return 'Two heats and a final, 8 houses, 2 to a chariot';
+  if (sport === 'pairs') return `${SHAPE_NAMES.knockout}, 8 houses, two against two on foot`;
   if (teams) return `${SHAPE_NAMES.knockout}, 8 houses, ${riders / 8} a side on foot`;
   if (shape === 'contest' && asHouse) return `${SHAPE_NAMES.house}, ${riders / 2} a side on foot`;
   return shape === 'duel' ? SHAPE_NAMES.duel : `${SHAPE_NAMES[shape]}, ${shape === 'bridge' ? plural(riders - 1, 'challenger') : plural(riders, shape === 'contest' ? 'knight' : 'rider')}`;

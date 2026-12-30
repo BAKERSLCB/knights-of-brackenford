@@ -83,6 +83,14 @@ export function rememberCrashes(game: Game, c: Competition): Game {
   return putOnRecord(game, blowsIn(c).flatMap(({ what, on, by }): Omit<Fact, 'turn'>[] => (by && by.house !== on.house && [on.people[0]!, by.who].some((e) => c.mine.includes(e.id)) && ![on.people[0]!, by.who].some(isPassing)
     ? [{ what, by: { house: by.house, people: [by.who.id] }, to: { house: on.house, people: on.people.map((e) => e.id) }, about: c.offer.competition, weight: WEIGHTS[what] }] : [])));
 }
+/** What one of yours did for the other when they fought as a pair, once for each time. `finish` calls this too. */
+export function rememberPair(game: Game, c: Competition): Game {
+  return putOnRecord(game, (c.ties ?? []).flatMap((t): Omit<Fact, 'turn'>[] => {
+    if (!t.aid) return [];
+    const { by, on, how } = t.aid, about = c.offer.competition;
+    return how === 'fetched' ? [{ what: 'wentBack', by: ours(game, by), to: ours(game, on), about, weight: WEIGHTS.wentBack }] : [{ what: 'leftThere', by: ours(game), to: ours(game, on), other: ours(game, by), about, weight: WEIGHTS.leftThere }];
+  }));
+}
 /** The last time this knight went over the side because of somebody, in words, or null. */
 export function crashOf(game: Game, id: string): string | null {
   const f = involving(game.memory, { person: id }).filter((x) => (x.what === 'thrown' || x.what === 'wrecked') && x.to.people.includes(id)).pop();

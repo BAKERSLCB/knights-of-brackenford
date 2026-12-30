@@ -8,13 +8,14 @@ import { broughtBy, CAMP, CAMP_WORDS as SAY, choice, CHOICE_IDS, comesOf, doesTe
 import { TRICK_WORDS as TRICK, type TrickId } from '../camp/underhand';
 import { DEAL_WORDS as DEAL } from '../deals';
 import { rivalPlacing } from '../melee';
+import { ANSWER_TO, pairTold, theirCall, WAY_INFO } from '../pairs';
 import { rivalPosts } from '../siege';
 import { atHome, bonded, knightIn, turnOf, type HouseKnight } from '../house';
 import { warm, houseName, lordAt } from '../neighbours';
 import { branch } from '../people/roll';
 import { FORMER_WORDS, habitIn } from '../rivals';
 import { STYLES } from '../rivals/styles';
-import { currentMelee, currentStorm, numbersOf, suitability, textOf, type CargoId, type Competition, type Entrant, type Offer, type RivalHouse, type Stop } from '../tourney';
+import { currentMelee, currentPairs, currentStorm, numbersOf, suitability, textOf, type CargoId, type Competition, type Entrant, type Offer, type RivalHouse, type Stop } from '../tourney';
 import { whoComes } from './competitions';
 import { dealsTonight, dealStory, ridesFromNext, strikeDeal, type Deal } from './deals';
 import { rivalsOf } from './houses';
@@ -109,7 +110,7 @@ export function eveningRows(game: Game): Row[] {
 export interface Watchable { event: Offer; rider: Entrant; /** How many more there are in the side. */ more: number }
 export const toWatch = (game: Game, house: HouseId, stop: Stop | null = stageNow(game)): Watchable[] => (stop?.events ?? []).flatMap((event) => {
   const numbers = numbersOf(event), { sport = 'joust' } = numbers;
-  if (event.stage?.secret || !(sport === 'joust' || sport === 'melee' || sport === 'castle')) return [];
+  if (event.stage?.secret || !(sport === 'joust' || sport === 'melee' || sport === 'castle' || sport === 'pairs')) return [];
   const side = whoComes(game, event).filter((e) => e.house === house).sort((a, b) => suitability(numbers, b) - suitability(numbers, a));
   return side[0] ? [{ event, rider: side[0], more: side.length - 1 }] : [];
 });
@@ -223,6 +224,13 @@ const placed = (places: readonly (keyof typeof SAY.places)[]): string => [...new
 export function ordersSeen(game: Pick<Game, 'stages'>, c: Competition): string | null {
   const hint = watchedOf(game).find((h) => h.side && h.event === c.offer.id);
   if (!hint) return null;
+  const p = currentPairs(c);
+  if (p) {
+    if (!p.right.team.some((f) => f.id === hint.rider)) return null;
+    const { way } = pairTold(theirCall(p));
+    // Whatever they put on for the hedge would lose to the thing you'd be ready for.
+    return SAY.orders(WAY_INFO[hint.lie ? ANSWER_TO[way] : way].name.toLowerCase());
+  }
   const m = currentMelee(c), s = m ? null : currentStorm(c), fight = m ?? s;
   if (!fight?.theirs.some((f) => f.id === hint.rider)) return null;
   const line = (seed: number): string => placed(m ? rivalPlacing(m.theirs, seed) : rivalPosts(s!.theirs, seed)), real = placed(fight.against);

@@ -34,7 +34,7 @@ import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
 import { lostStage } from '../hosting';
 import { standsIn } from './shows';
-import { rememberCrashes, rememberResult } from './memory';
+import { rememberCrashes, rememberPair, rememberResult } from './memory';
 import { eventOver } from './stages';
 import { roadOffer, roadRidden } from './road';
 import { cupWon } from './cup';
@@ -69,7 +69,7 @@ export interface CompetitionsState {
 }
 
 /** Sports with a screen to play them on. All but the joust need an opener in src/knights/ui/screens/contest.ts. */
-const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'chariots', 'foot', 'pies', 'dragons', 'poetry', 'hats'];
+const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'chariots', 'foot', 'pairs', 'pies', 'dragons', 'poetry', 'hats'];
 export const sportFor = (id: CompetitionId): SportId => COMPETITION_NUMBERS[id].sport ?? 'joust';
 /** Whether there is a screen to play it on. The rest stay off the calendar until there is. */
 export const playable = (id: CompetitionId): boolean => id in COMPETITION_NUMBERS && ON_SCREEN.includes(sportFor(id));
@@ -314,7 +314,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill: broke } = settleGear({ ...game, house }, c, result), { game: home, horses, bill } = afterRacing(settleHorses(mended, c), broke, c, result);
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberCrashes(rememberResult(afterThem(over, c), c, result), c), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberPair(rememberCrashes(rememberResult(afterThem(over, c), c, result), c), c), c) };
 }
 
 export { isOver, nextJoust };

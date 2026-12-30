@@ -4,7 +4,7 @@ import type { CompetitionId } from '../tourney';
 /** Prizes that move in. The art is in src/art/knights/village/keepsakes.ts. */
 export const KEEPSAKES = [
   'goose', 'cheese', 'pig', 'mask', 'cup', 'goat',
-  'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'egg', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot', 'wheel', 'loser',
+  'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'egg', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot', 'wheel', 'loser', 'props',
 ] as const;
 export type KeepsakeId = (typeof KEEPSAKES)[number];
 
@@ -12,7 +12,7 @@ export type KeepsakeId = (typeof KEEPSAKES)[number];
 export const PRIZE_OF: Partial<Readonly<Record<CompetitionId, KeepsakeId>>> = {
   goose: 'goose', cheese: 'cheese', pigfair: 'pig', stranger: 'mask', quarterday: 'cup', lists: 'cup', grand: 'goat',
   novices: 'boots', heavies: 'bigcup', grudge: 'plaque', neighbours: 'hedge', banners: 'colours', garden: 'roses', bridge: 'plank', ogre: 'chair',
-  pies: 'pie', dragons: 'egg', poetry: 'bust', hats: 'scarecrow', melee: 'mudflag', castle: 'fort', popinjay: 'parrot', chariots: 'wheel', foot: 'loser',
+  pies: 'pie', dragons: 'egg', poetry: 'bust', hats: 'scarecrow', melee: 'mudflag', castle: 'fort', popinjay: 'parrot', chariots: 'wheel', foot: 'loser', pairs: 'props',
 };
 /** What a quest sends home on the cart. None of it stays: the house has already put it to use. */
 export const QUEST_CARGO = ['luggage', 'turf', 'scroll', 'gear', 'chest'] as const;
@@ -42,6 +42,7 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
   melee: 'won the field, and brought most of it home.',
   castle: 'took the castle, and quite a lot of it is stuck in their hair.',
   chariots: 'won the chariots. One of the wheels came home by itself.',
+  pairs: 'won the pairs. They held each other up for it, and have not let go yet.',
   foot: 'finished on their feet. The trophy is of the other one.',
   popinjay: 'won the Popinjay. The parrot is taking it badly.',
 };

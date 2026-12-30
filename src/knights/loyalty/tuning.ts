@@ -63,6 +63,9 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   cups: { points: 4, who: 'by' },
   noRematch: { points: -2, who: 'to' },
   worseGear: { points: -2, who: 'to' },
+  // Two who fought as a pair, when one went down. It was your order.
+  wentBack: { points: 4, who: 'to' },
+  leftThere: { points: -7, who: 'to' },
   // Cael, about his mother. Whoever an old rival used to unhorse, about their new neighbour.
   wellKept: { points: 5, who: 'to' },
   badlyKept: { points: -8, who: 'to' },
