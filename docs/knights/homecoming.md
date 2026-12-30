@@ -28,7 +28,10 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
    list of jobs and the Next week button are away until it is over, so that nothing covers them. The cup is not one of the
    prizes that stay. Anybody who lost a horse that day, or is away on a quest, is left out of it, and
    anybody with no horse of their own comes in on foot. **Draft.**
-6. **Every competition leaves a prize** in the village:
+6. **A [silly trophy](trophies.md)** comes home from its stage on the cart, and goes on the shelf by the keep once it is there. The seventh comes with the other six
+   in a tower, and gets the crowd, the confetti and the horn. It takes the place of any other ride from that stage. More than four riders are put as
+   "Torra, Cael and 10 more". **Draft.**
+7. **Every competition leaves a prize** in the village:
 
 | Win | What moves in |
 |---|---|

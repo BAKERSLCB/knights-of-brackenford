@@ -28,7 +28,7 @@ export const STAGE_WORDS = {
   feast: 'Supper for eight houses, on the road', feastWent: 'People are still talking about supper',
   stabling: 'Stabling, with a receipt',
   goods: 'Sold off the back of the wagon', best: 'Best house on the day', drill: 'Hard training',
-  won: (place: string, points: number) => `${place}: your house was the best there, with ${points} points. The trophy is ugly and it is yours.`,
+  won: (place: string, points: number) => `${place}: your house was the best there, with ${points} points.`,
   took: (place: string, winner: string, yours: string, points: number) => `${place}: ${winner} went home the best house. Yours was ${yours}, with ${points === 1 ? '1 point' : `${points} points`}.`,
   missed: (place: string, winner: string) => `${place}: you stayed at home, and ${winner} went home the best house.`,
   champion: (points: number) => `The season is yours, with ${points} points. There is a cup, a song, and somebody has already dropped the cup.`,
@@ -73,7 +73,7 @@ export const STAGE_WORDS = {
   },
   page: {
     how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', noCart: 'There’s a chariot race here.', home: 'Home',
-    pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Best house on the day takes the trophy. Every point counts for the season.',
+    pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Every point counts for the season.',
     double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,
     twice: 'Anybody can do two events in a day, but they do the second one tired.', yours: 'They are all coming to you. You have everything here already, and nobody has to pack.', open: 'Open the gates',
     stabling: (n: number) => `Stabling for the horses: ${n} crowns.`, ground: 'The ground',

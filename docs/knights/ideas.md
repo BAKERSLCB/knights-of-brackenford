@@ -30,7 +30,7 @@ Size: S is one small pull request, M is one big one, L is several.
 | 3 | The title sums ([#353](https://github.com/ch-leon/knights-of-brackenford/pull/353)) | S | "Win the castle and you go top." From the last three stages on, and always true |
 | 4 | The phone thumps ([#349](https://github.com/ch-leon/knights-of-brackenford/pull/349)) | S | A buzz from the same cue as the sound |
 | 5 | Win big, lose funny ([#353](https://github.com/ch-leon/knights-of-brackenford/pull/353)) | S | A signature move gets a ceremony. A beaten knight gets a line of their own |
-| 6 | [Seven silly trophies](#seven-silly-trophies) | S | One terrible trophy between you and each rival house |
+| 6 | [Seven silly trophies](#seven-silly-trophies) ([built](trophies.md), [#360](https://github.com/ch-leon/knights-of-brackenford/issues/360)) | S | One terrible trophy between you and each rival house |
 | 7 | [The Long Table](#the-long-table) | M | The last night of the season, with the cup, the awards and the goodbyes |
 | 8 | [The Boast](#the-boast) | M | Two old men say you will finish sixth. You climb on a table and swear otherwise |
 | 9 | A stage day that walks itself ([#354](https://github.com/ch-leon/knights-of-brackenford/pull/354)) | M | Fewer pages between you and the lists |
@@ -51,6 +51,9 @@ Size: S is one small pull request, M is one big one, L is several.
 ## The ones worth explaining
 
 ### Seven silly trophies
+
+**Built,** with one change: a house can take its own back at its own stage too, or all seven came too easily. The rules, the other four trophies and what is still
+open are in [trophies.md](trophies.md).
 
 With Lord Grubb it is the Hedge, a twig in a glass case. With Lady Marrowfat, the Ladle. With Lord Lull, the Pillow. Finish above that house at their own
 stage and it comes home on the wagon. At your stage, the best house to beat you takes its own one back. The stage page says "The Hedge is theirs" before you

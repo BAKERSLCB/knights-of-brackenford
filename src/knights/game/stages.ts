@@ -17,6 +17,7 @@ import { backHome, bestParty, neverArrived, onTheRoad, roadStory, takeTheRoad, t
 import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from './onward';
 import { dayAfter } from './grudges';
 import { bestJousters, countJousts, giveThePlume } from './plume';
+import { settleTrophies } from './trophies';
 import type { System } from './system';
 import type { Game } from './systems';
 import { calledFor, houseName, lordAt } from '../neighbours';
@@ -104,7 +105,7 @@ function settleUp(game: Game, id: string): Game {
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
-  const after = meetRaid(backHome(dayAfter({ ...game, house: h }, id)));
+  const after = meetRaid(backHome(dayAfter({ ...settleTrophies(game, result), house: h }, id)));
   return result.host ? after : giveThePlume(endOfSeason(after));
 }
 
