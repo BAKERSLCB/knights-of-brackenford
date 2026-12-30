@@ -258,7 +258,7 @@ const pairs: FieldSport<PairsDay, PairCall> = {
   rating: (rider) => Math.round(onFootRating(rider) * 0.85 + rider.stats.piety * 0.15),
   start: (seed, riders, today) => {
     const side = (two: readonly Entrant[]): PairsDay['left'] => ({ team: two.map((e) => onFoot(e, today)), ...(two[0]!.beside ? { feeling: two[0]!.beside } : {}) });
-    return { seed, left: side(riders.slice(0, PAIR)), right: side(riders.slice(PAIR)), fight: null, call: null };
+    return { seed, left: side(riders.slice(0, PAIR)), right: side(riders.slice(PAIR)), drilled: today ? today.terms?.drilled ?? PAIRS_DAY.before : PAIRS_DAY.drilled, fight: null, call: null };
   },
   play: fightDay,
   callsOf: ({ call }) => (call ? [call] : []),

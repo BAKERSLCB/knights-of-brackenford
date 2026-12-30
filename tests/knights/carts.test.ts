@@ -1,6 +1,6 @@
 // A chariot of your own: what a crew takes, what a race does to it, what it costs, and what the seven rival houses do about theirs.
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { add, afterRace, ARMOURY_TUNING as T, buildOf, checkArmoury, costText, crewFor, dressFor, EMPTY, FOR_RACES, goodsFor, harness, HORSE_TUNING, horseLegs, horseText, inLastSeason, isHorse, KIND_TEXT, OLD_SHIELD, pullNotes, thingIn, whyNotCrew, whyNotUse, type Armoury, type Crew, type Thing } from '../../src/knights/armoury';
+import { add, afterRace, ARMOURY_TUNING as T, buildOf, checkArmoury, costText, crewFor, dressFor, EMPTY, FOR_RACES, goodsFor, harness, HORSE_TUNING, horseLegs, horseText, inLastSeason, isHorse, KIND_TEXT, OLD_SHIELD, pullNotes, thingIn, whyNotCrew, whyNotUse, wreckRisk, type Armoury, type Crew, type Thing } from '../../src/knights/armoury';
 import { runMeeting, turnout, USUAL, type Cart, type Entrant, type Fighter } from '../../src/knights/chariots';
 import { buyThing, CHECKS, crewWarnings, enterCompetition, gameFrom, improveThing, isOut, mendThing, newGame, nextWeek, onThisWeek, rivalChariot, rivalRaced, rivalsOf, saveOf, sellThing, sentRacing, setsFor, settleChariot, usualCrew, whyNoChariot, type Desk, type Game } from '../../src/knights/game';
 import { knightIn, turnOf } from '../../src/knights/house';
@@ -109,8 +109,8 @@ describe('what a race costs', () => {
 
 describe('a horse in a wreck', () => {
   const N = 12000, deaths = (a: Armoury, turn = 5, how: Partial<Cart> = { hull: 0, out: 4 }): string[] => Array.from({ length: N }, (_, s) => raced(a, how, s, turn).news.filter((n) => n.what === 'died').map((n) => n.horse)).flat();
-  it('dies one time in 12, never both, and never without a wreck', () => {
-    const all = deaths(stable()); expect(all.length / N).toBeGreaterThan(0.075); expect(all.length / N).toBeLessThan(0.091); expect(new Set(all)).toEqual(new Set(['Bess', 'Nell']));
+  it('dies one time in 7, as the page says, never both, and never without a wreck', () => {
+    const all = deaths(stable()), risk = wreckRisk(stable().things, { turn: 5, short: 1 }); expect(Math.round(1 / risk)).toBe(7); expect(all.length / N).toBeGreaterThan(risk * 0.9); expect(all.length / N).toBeLessThan(risk * 1.1); expect(new Set(all)).toEqual(new Set(['Bess', 'Nell']));
     expect(deaths(stable(0, { tired: 60 }), 5, { hull: 1 })).toEqual([]);
     for (let s = 0; s < 2000; s++) expect(raced(stable(0, { tired: 60 }), { hull: 0, out: 4 }, s).armoury.things.filter(isHorse).length).toBeGreaterThan(0);
   });

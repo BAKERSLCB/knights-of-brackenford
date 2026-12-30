@@ -70,20 +70,20 @@ The horse dealer brings three horses every four weeks, and you see their ages an
 
 ### Horses can die
 
-It’s rare. Expect one or two in ten seasons, and most of the risk is your choice.
+It’s rare. Expect one or two in ten seasons, most of them in a wrecked cart, and most of the risk is your choice.
 
 | When | Chance |
 |---|---|
 | A joust on a rested horse | 1 in 400 |
 | A joust on a Tired horse | 1 in 100 |
 | An old horse, in its last season | Twice as likely |
-| Your cart is wrecked | 1 in 12 that one of the two dies: 1 in 24 each, and as much likelier for a Tired or an old one as in a joust |
+| Your cart is wrecked | 1 in 7 that one of the two dies: 1 in 14 each, and as much likelier for a Tired or an old one as in a joust |
 
-- **You’re warned first.** The entry desk marks a Tired or old horse as a risk before you send it.
+- **You’re warned first.** The entry desk marks a Tired or old horse as a risk before you send it. The chariot page says how likely a wreck is to kill one of whichever two are going.
 - **The event stops for it.** The crowd goes quiet, and nobody makes a joke.
 - **It costs you.** The horse and its training are gone. A rider who knew it loses 6 loyalty, or 12 if you sent it out Tired or old.
 - **It’s remembered.** It goes in the paper and the long memory, and a stone goes up in the field. If a rival’s horse dies against you, that house remembers it too.
-- **The borrowed village horse** only ever goes lame, and the village lends another.
+- **The borrowed village horse** only ever goes lame, and the village lends another. It pulls a cart too, and a wreck never kills it.
 
 Knights still never die in sport.
 
@@ -333,7 +333,7 @@ and the rivals' is `src/knights/houses/track.ts`. It is on sale, to you and to t
 - **The bill** comes from the chariot as it ended the last race it was in, and nothing in it is rolled. A cart with a fifth of itself gone costs 5 crowns
   and up to 15 more, 14 on average. In a wreck the cart and its part each drop a step and need mending (20 and 5), or are lost if they're Plain. Whatever the
   knight behind was holding when they were thrown out costs 5.
-- **The horses** tire as they would in a joust, and get to know the driver. In a wreck each has 1 chance in 24 of dying, four times that if it's Tired and twice
+- **The horses** tire as they would in a joust, and get to know the driver. In a wreck each has 1 chance in 14 of dying, four times that if it's Tired and twice
   if it's in its last season, and never both of them. The dice are the event's, so a reload changes nothing. A village horse always gets up.
 - **How often:** with everybody even, a chariot is wrecked on 40% of race days and needs the smith on another 50%. A Plain cart with a part costs about 55 crowns a day to race.
 

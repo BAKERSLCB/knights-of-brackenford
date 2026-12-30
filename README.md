@@ -45,6 +45,7 @@ Nothing in a lab is saved, and labs never open in a release build.
 | [`/#recruitlab`](http://localhost:5173/#recruitlab) | Knights for hire (`?view=gallery` for a crowd) |
 | [`/#contestlab`](http://localhost:5173/#contestlab) | The odd contests: pies, dragons, poetry and hats |
 | [`/#delvelab`](http://localhost:5173/#delvelab) | The hole under Barrow Hill: a first dungeon, deeper or home (`?seed=12`) |
+| [`/#chariotstudylab`](http://localhost:5173/#chariotstudylab) | Bram, Pip, a milestone and a haystack: ten seconds of animation to slow down and step through (`?t=5.2&speed=0.25`) |
 | [`/#letterlab`](http://localhost:5173/#letterlab) | Letters from the rival houses, and how to answer them |
 
 The same seed always gives the same result, so an address is enough to show someone what

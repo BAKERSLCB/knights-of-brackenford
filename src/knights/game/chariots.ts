@@ -1,6 +1,6 @@
 // src/knights/game/chariots.ts — your chariot in the house game: what it's made of today, what stands in the way, sending it off, and what
 // comes back. The rules are in src/knights/armoury/crew.ts, and the race itself is src/knights/chariots/.
-import { afterRace, buildOf, crewFor, fitsIn, harness, pullNotes, thingIn, whyNotCrew, type Bill, type Crew, type Ended, type HorseNews, type HorseNote, type Wearing } from '../armoury';
+import { afterRace, buildOf, crewFor, fitsIn, harness, HORSE_NOTES, pullNotes, thingIn, whyNotCrew, wreckRisk, type Bill, type Crew, type Ended, type HorseNews, type HorseNote, type Wearing } from '../armoury';
 import type { Coat, Figure, HouseId } from '../../art/knights';
 import type { Drawn } from '../chariots/screen/rig';
 import type { Build, Orders } from '../chariots/types';
@@ -46,6 +46,12 @@ export function crewWarnings(game: Sees, crew: Crew, aboard: Aboard): HorseNote[
   return [...horses, ...mindings(game, reins(crew, aboard)).map((t) => `${t}.`)].map((text) => ({ tone: 'bad', text }));
 }
 
+/** What a wreck could cost these two horses, or null if they are both the village's. */
+export function wreckNote(game: Sees, crew: Crew): string | null {
+  const risk = wreckRisk(crew.horses.map((id) => thingIn(game.armoury, id ?? undefined)), dayOf(game.house));
+  return risk ? HORSE_NOTES.wreck(Math.round(1 / risk)) : null;
+}
+
 /** The chariot as the race reads it, for the page and its bars. */
 export const chariotOf = (game: Pick<Game, 'armoury'>, crew: Crew, orders: Orders): Build => buildOf(game.armoury, crew, orders);
 
@@ -57,7 +63,7 @@ export function sentRacing(game: Game, offer: Offer, crew: Crew, aboard: Aboard,
 }
 
 /** The day is over: break what broke and see to the horses. `last` is yours as it ended the last race it was in. Call it once, as the event is put away. */
-export function settleChariot(game: Game, offer: Offer, last: Ended, won: boolean): { game: Game; bill: Bill; horses: readonly HorseNews[] } {
-  const { armoury, bill, news } = afterRace(game.armoury, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title, won });
+export function settleChariot(game: Game, offer: Offer, last: Ended, won: boolean, wreck?: number): { game: Game; bill: Bill; horses: readonly HorseNews[] } {
+  const { armoury, bill, news } = afterRace(game.armoury, last, { ...dayOf(game.house), seed: offer.seed, at: textOf(offer).title, won, wreck });
   return { bill, horses: news, game: tellHorses({ ...game, armoury }, news, offer.id) };
 }

@@ -13,8 +13,8 @@ import type { Figure } from '../roster';
 import type { Size } from '../sprite';
 
 export const CREW_SIZE: Size = { w: 172, h: 124, x: 78, y: 104 };
-/** `drive` and `ready` go round and round, bouncing. `crack` is the reins, and `swing` is whatever they hold. */
-export const CREW_ACTS = { drive: 4, crack: 4, ready: 4, swing: 6, struck: 3, cheer: 4 } as const;
+/** `drive` and `ready` go round and round, bouncing. `crack` is the reins, `haul` is standing on the brakes a chariot hasn't got, and `swing` is whatever they hold. */
+export const CREW_ACTS = { drive: 4, crack: 4, haul: 2, ready: 4, swing: 6, struck: 3, cheer: 4 } as const;
 export type CrewAct = keyof typeof CREW_ACTS;
 /** Where whoever they are swinging at is on screen: up it, level or down it. */
 export type Aim = -1 | 0 | 1;
@@ -62,6 +62,8 @@ function pose({ act, frame: f, holds }: CrewSpec): Pose & { aim: number } {
     case 'drive': return { ...stood(f, { near: [12, 4 + JOG[f % 4]! * 0.5], far: [12, 2 + JOG[f % 4]! * 0.5], lean: 8 }), aim: 0 };
     // Up, up, and down.
     case 'crack': return { ...stood(f, ([{ near: [9, -4], far: [9, -5], lean: 3 }, { near: [6, -11], far: [7, -12], lean: -3, shout: true }, { near: [14, 4], far: [14, 2], lean: 14, shout: true }, { near: [13, 5], far: [12, 4], lean: 11 }] as const)[f % 4]!), aim: 0 };
+    // Everything they have, backwards.
+    case 'haul': return { ...stood(0, ([{ near: [3, 1], far: [4, -1], lean: -17, hip: [-4, 3], sink: 2, shout: true }, { near: [0, 0], far: [2, -2], lean: -23, hip: [-6, 4], sink: 3, shout: true }] as const)[f % 2]!), aim: 0 };
     case 'struck': return { ...stood(0, ([{ near: [-7, -5], far: [10, -7], lean: -20, hip: [-3, 1], shout: true }, { near: [-8, -2], far: [6, -4], lean: -25, hip: [-4, 2], shout: true, blink: true }, { near: [-5, 4], far: [7, 3], lean: -11, hip: [-2, 1], blink: true }] as const)[f % 3]!), aim: -40 };
     case 'cheer': return { ...stood(f, { near: [-3 + JOG[f % 4]!, -13 - JOG[f % 4]!], far: [6, -13 - JOG[(f + 2) % 4]!], lean: -3, shout: true, hip: [0, 1 - JOG[f % 4]!] }), aim: -80 };
     case 'ready': { const h = holds ? READY[holds.kind] : { near: [9, 5] as Vec, far: [10, 4] as Vec, aim: 0, lean: 4 }; return { ...stood(f, h), aim: h.aim + JOG[f % 4]! * 1.5 }; }

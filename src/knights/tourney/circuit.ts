@@ -8,7 +8,7 @@ import { ordinal } from '../../utils/ordinal';
 import { branch } from '../people/roll';
 import { isOver, placings, rideOut } from './competition';
 import type { CompetitionId } from './content';
-import { pointsAt, stageDraw } from './stage';
+import { pointsAt, stageDraw, termsFor } from './stage';
 import { drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { legsCost } from './legs';
 import { numbersOf } from './offer';
@@ -61,7 +61,7 @@ export const score = (circuit: Circuit, c: Competition): Circuit => (c.offer.sea
 /** A competition you kept out of, ridden to the end. `away` is whoever is riding elsewhere this week. Null for the Masked Stranger, who only comes for you. */
 export function rideWithout(offer: Offer, rivals: readonly RivalHouse[], yours: HouseId, away: ReadonlySet<string> = new Set()): Competition | null {
   if (offer.competition === 'stranger') return null;
-  if (offer.stage) return rideOut({ offer, entrants: stageDraw(offer, [], rivals, yours), mine: [], bouts: [], calls: [] });
+  if (offer.stage) return rideOut({ offer, entrants: stageDraw(offer, [], rivals, yours), mine: [], bouts: [], calls: [], ...termsFor(offer) });
   const { shape, riders } = COMPETITION_NUMBERS[offer.competition];
   const free = rivals.map((h) => ({ ...h, riders: h.riders.filter((r) => !away.has(r.id)) }));
   let others: Entrant[];

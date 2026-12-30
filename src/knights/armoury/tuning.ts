@@ -71,8 +71,10 @@ export const HORSE_TUNING = {
   lame: 1 / 25, lameWeeks: 3,
   /** The chance in each joust of dying. Raise either and check that a house still loses one to three in ten seasons. */
   dies: { rested: 1 / 400, tired: 1 / 100 },
-  /** The chance that one horse of the pair dies when its cart is wrecked: 1 in 12 for the two of them. Tired and old ones are as much likelier as they are in a joust. */
-  wreck: 1 / 24,
+  /** The chance that each horse of the pair dies when its cart is wrecked, and no more than one of them does: 1 in 7 for the two together. Tired and old ones are as much likelier as they are in a joust. The page where you choose them says so. */
+  wreck: 1 / 14,
+  /** What it was on a day that was entered before it went up. */
+  wreckBefore: 1 / 24,
   /** What the last season multiplies that by. */
   lastSeason: 2,
   /** Events together before a horse knows somebody. What that is worth is `known` in src/match/joust/kitTuning.ts. */

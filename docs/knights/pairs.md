@@ -126,7 +126,8 @@ one against one on purpose. A first season has none. The numbers and words are d
 | Lady Blunt | Two on one | Leave them |
 | Lord Oddwick | Nobody has asked | Nobody has asked |
 
-- **The other houses practise:** their pairs are 3 points better at everything for the day (`PAIRS_DAY.drilled`), and the page says so.
+- **The other houses practise:** their pairs are 5 points better at everything for the day (`PAIRS_DAY.drilled`). The page where you choose who goes says so. A day entered when it was 3 finishes on 3.
+- **On the tour** a sensible house wins it 15% of the time, where an even share is 12.5%. It was 20% at 3 points ([balance.md](balance.md#after-the-events-were-evened-out)).
 - **Knowing is worth something:** the answer to a house's habit wins 16 fights in 100 more than the way that loses to it.
 - **Left alone,** yours do whatever beats that habit, and go back for each other.
 - **Everybody stays sore.** Half the hurt goes between fights, or all but one point of it with a healer. The house you meet next has had a fight too.

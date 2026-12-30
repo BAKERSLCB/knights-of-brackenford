@@ -5,13 +5,13 @@ import { el } from '../../ui/dom';
 import { nameOf, OLD_SHIELD, textOf as thingText, thingIn, type Crew, type Thing } from '../armoury';
 import { BAR_NAMES, barsOf, BARS, buildLine, GROUND_TEXT, WEAPON_TEXT, type Orders, type WeaponKind } from '../chariots';
 import {
-  asSeen, bestCrew, chances, crewChoices, crewWarnings, enterCompetition, feeFor, goodFor, heatFor, leavesOut, legsAfter, legsIn, racesAs, seatsFor, toMine, unfit, usualCrew, whyNoChariot, whyNot, whyNotEnter, wouldBreak, type Desk, type Game, type OpenScreen, type Racing,
+  asSeen, bestCrew, chances, crewChoices, crewWarnings, enterCompetition, feeFor, goodFor, heatFor, leavesOut, legsAfter, legsIn, racesAs, seatsFor, toMine, unfit, usualCrew, whyNoChariot, whyNot, whyNotEnter, wouldBreak, wreckNote, type Desk, type Game, type OpenScreen, type Racing,
 } from '../game';
 import { feelingBetween, type Feeling } from '../bonds';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, type HouseKnight } from '../house';
 import { toCanvas } from '../joust/canvas';
-import { groundOf, textOf, type Offer } from '../tourney';
+import { dayNote, groundOf, textOf, type Offer } from '../tourney';
 import { cartsBetween, crewFaces, lordOf, ordersPicker, rigOf, stillOf } from './chariots';
 import { CREW_CSS } from './crewStyle';
 import { crowns, face } from './faces';
@@ -49,7 +49,7 @@ export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
   const raised = game.banner.raised, cloth = livery(house.colours, raised?.pattern), art = (slot: string, kind: string, step: 0 | 1 | 2): HTMLElement => el('span', { class: 'kh-thing', attrs: { 'aria-hidden': 'true' } }, toCanvas(gearArt(slot, kind, step, cloth, raised?.badge ?? 'cross')));
   const picture = (t: Thing | undefined): HTMLElement => (t ? art(t.slot, t.horse?.coat ?? t.kind, t.step) : el('span', { class: 'kh-thing', attrs: { 'aria-hidden': 'true' } }));
 
-  const main = el('div', { class: 'kh-crew-page' }), them = el('section', { class: 'kh-expected' }), warned = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), odds = el('p', { class: 'kh-total', attrs: { role: 'status' } });
+  const main = el('div', { class: 'kh-crew-page' }), them = el('section', { class: 'kh-expected' }), risk = el('p', { attrs: { role: 'status' } }), warned = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), odds = el('p', { class: 'kh-total', attrs: { role: 'status' } });
   const enter = button('To the start', () => {
     const done = enterCompetition(desk.game(), offer.id, ids(), undefined, racing());
     if (!done.ok) { desk.say(done.message); return; }
@@ -110,7 +110,7 @@ export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
   /** Everything that depends on who and what is going. */
   function settle(): void {
     const at = desk.game(), going = ids(), who = going.map((id) => knightIn(house, id)!), fee = feeFor(at, offer);
-    enter.block(going.length < 2 ? 'It takes two' : whyNotEnter(at, offer, going)); bars();
+    enter.block(going.length < 2 ? 'It takes two' : whyNotEnter(at, offer, going)); bars(); risk.replaceChildren(...[wreckNote(at, crew)].filter((t) => t !== null).map((t) => el('small', { text: t })));
     them.replaceChildren(el('h2', { text: heat ? `${heat.label}: you and these three` : 'Who else is going?' }), el('ul', {}, ...(heat?.rivals ?? []).map(({ house: h, crew: c, usual }) => el('li', {}, crewFaces(c, h, 40), el('div', {}, el('b', { text: lordOf(at, h) }), el('small', { text: `${c[0].name} drives, with ${c[1].name} behind` }),
       ...(cartsBetween(at, c).map((text) => toned('mixed', text))), el('span', { text: usual ? `Usually brings: ${buildLine(usual)}` : 'Nobody knows what they’ll bring. Neither do they.' }), )))), el('p', { class: 'kn-soft', text: 'The first two of each heat race in the final.' }));
     const heavy = (['spent', 'tired'] as const).flatMap((legs) => { const names = who.filter((k) => legsIn(at, k.id) === legs).map((k) => k.name); return names.length ? [toned('bad', legsText(names, legs))] : []; });
@@ -123,9 +123,9 @@ export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
   }
   const asRider = (k: HouseKnight) => ({ ...k, ...asSeen(game, k), id: k.id, name: k.name, title: k.title, house: house.colours });
 
-  const { name, about } = GROUND_TEXT[ground];
+  const { name, about } = GROUND_TEXT[ground], note = dayNote(offer);
   root.append(screen({ title, back, status: [crowns(house.crowns)],
-    body: [el('style', { text: READY_CSS + CREW_CSS }), el('div', { class: 'kh-getting-ready' }, main, el('div', {}, el('p', {}, toned('mixed', `${name} ground`), ' ', el('small', { text: about })), them))],
+    body: [el('style', { text: READY_CSS + CREW_CSS }), el('div', { class: 'kh-getting-ready' }, main, el('div', {}, el('p', {}, toned('mixed', `${name} ground`), ' ', el('small', { text: about })), ...(note ? [el('p', {}, el('small', { text: note }))] : []), risk, them))],
     left: [el('div', {}, warned, odds)], right: [enter.node] }));
   race(); show(); settle(); desk.tell('chariots');
   return { node: root, close: () => { closed = true; } };
