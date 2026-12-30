@@ -32,7 +32,8 @@ export function holeOf(seed: number): readonly Doors[] {
 
 /** The two you can hear from the top, because there are more of them than of anything else. */
 function locals(seed: number): readonly [Foe, Foe] {
-  const rng = branch(seed, 'locals'), one = rng.pick(FOES.filter((f) => T.foes[f].from <= 2));
+  // The first is never one that everybody has met, so there is always something to be told about at the top.
+  const rng = branch(seed, 'locals'), one = rng.pick(FOES.filter((f) => T.foes[f].from <= 2 && !['boar', 'wolves', 'bear'].includes(f)));
   return [one, rng.pick(FOES.filter((f) => T.foes[f].from <= 3 && f !== one))];
 }
 /** What can be told from the top, before anybody has packed: a clue to each of those two. Not the clues on its doors. */

@@ -14,7 +14,7 @@ export const DELVE_CSS = `
 .dv .dv-heard > b { flex: none; font: 400 22px/1 "Jersey 10", "Inter", sans-serif; }
 .dv .dv-from { flex: none; color: var(--soft); font-size: 12px; }
 .dv .dv-clue { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 10px; border-radius: 5px; background: var(--board); color: var(--chalk); font: 400 18px/19px "Jersey 10", "Inter", sans-serif; box-shadow: inset 0 0 0 2px #5a4128; }
-.dv .dv-clue canvas { flex: none; height: 26px; width: auto; }
+.dv .dv-clue canvas { flex: none; height: 32px; width: auto; } .dv .dv-clue small { display: block; font: 500 11px/14px "Inter", system-ui, sans-serif; color: #d6c49c; white-space: nowrap; }
 .dv .dv-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-height: 0; }
 .dv .dv-slot { min-height: 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) 44px 44px; gap: 4px; }
 .jl.pf.dv .dv-who { position: relative; padding: 0; min-height: 0; overflow: hidden; background: #ffffff0d; border: 2px solid transparent; display: block; }
@@ -33,6 +33,8 @@ export const DELVE_CSS = `
 .jl.pf.dv .dv-shed button { min-width: 0; padding: 0; height: 46px; border-width: 2px; } .dv .dv-shed canvas { width: 34px; height: 34px; }
 .jl.pf.dv .dv-shed button[aria-pressed="true"] { border-color: var(--gold); background: #4a3a26; }
 .dv .dv-note { min-height: 0; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--soft); } .dv .dv-note b { color: var(--text); font-weight: 600; }
+.dv .dv-goat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; color: var(--chalk); font: 400 20px/20px "Jersey 10", "Inter", sans-serif; } .dv .dv-goat canvas { height: 56px; width: auto; } .dv .dv-goat b { display: block; font: 600 11px/14px "Inter", system-ui, sans-serif; color: var(--soft); }
+.dv .dv-vs .up { color: #6fcf4a; } .dv .dv-vs .dn { color: #ff7a5c; } .dv .dv-vs { display: inline-flex; align-items: center; } .dv .dv-vs canvas { width: 20px; height: 20px; background: #a99a86; border-radius: 4px; } .dv .dv-slot button > i:last-child { margin-left: 2px; } .dv .dv-shed button > span { position: relative; display: grid; place-items: center; } .dv .dv-shed .dv-vs { position: absolute; right: -10px; bottom: -4px; } .dv .dv-shed .dv-vs canvas { width: 16px; height: 16px; } .dv .dv-shed .dv-vs i { font-size: 9px; }
 .jl.pf.dv .dv-big { width: 100%; min-height: 48px; font: 400 25px/1 "Jersey 10", "Inter", sans-serif; }
 
 /* ── What you know ── */
@@ -58,7 +60,12 @@ export const DELVE_CSS = `
 
 /* ── Hold, or swap. Deeper, or home. ── */
 .jl.pf.dv .dv-dock { background: #0b0714e6; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 6px; }
-.dv .dv-q { font: 400 24px/1 "Jersey 10", "Inter", sans-serif; } .dv .dv-q small { display: block; margin-top: 3px; font: 500 12px/15px "Inter", system-ui, sans-serif; color: var(--soft); }
+.jl.pf.dv .dv-dock.is-ask { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.dv .dv-q { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .dv .dv-left { display: flex; gap: 7px; align-items: center; } .dv .dv-left b { font: 400 21px/20px "Jersey 10", "Inter", sans-serif; white-space: nowrap; } .dv .dv-left .dv-bar { flex: 1; } .dv .is-it { flex-direction: row-reverse; }
+.dv .dv-left > canvas, .dv .dv-left > img { width: 26px; height: 26px; object-fit: cover; object-position: 50% 20%; border-radius: 4px; } .dv .dv-left > canvas { background: #a99a86; }
+.dv .is-ask .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .is-ask .pf-buttons button { flex: 1 1 auto; justify-content: center; } .dv .pf-buttons button b i { font: 500 13px/13px "Inter", system-ui, sans-serif; margin-left: 3px; }
+.dv .dv-bar { display: block; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #8fdc6a calc(var(--left) * 100%), #ffffff1c 0); box-shadow: inset 0 0 0 2px #120c1e; } .dv .is-it .dv-bar { background: linear-gradient(270deg, #e8483a calc(var(--left) * 100%), #ffffff1c 0); } .dv .dv-n { min-width: 18px; text-align: right; font-variant-numeric: tabular-nums; } .dv .is-it .dv-n { text-align: left; }
+.dv .pf-buttons .is-finish { background: #7a1f24; border-color: #d9552f; } .dv .pf-buttons .is-finish small { color: #ffd0b8; } .dv .dv-has { color: #8fdc6a; }
 .dv .pf-buttons { flex-wrap: wrap; justify-content: flex-end; }
 .jl.pf.dv .pf-buttons button { min-height: 50px; padding: 0 12px; display: grid; grid-auto-flow: column; gap: 8px; align-items: center; text-align: left; }
 .dv .pf-buttons button b { display: block; font: 400 21px/19px "Jersey 10", "Inter", sans-serif; white-space: nowrap; } .dv .pf-buttons button small { display: block; font: 500 11px/13px "Inter", system-ui, sans-serif; color: var(--soft); white-space: nowrap; } .dv .pf-buttons .pf-go small { color: #5a4120; }
@@ -76,10 +83,11 @@ export const DELVE_CSS = `
 .dv .dv-end .pf-buttons { flex-wrap: nowrap; } .dv .dv-end .pf-buttons button { justify-content: center; } .dv .dv-end .pf-go { flex: 1; }
 @media (max-width: 700px) {
   .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
+  .dv .dv-heard > b { display: none; } .dv .dv-goat { gap: 5px; font-size: 17px; line-height: 15px; } .dv .dv-goat canvas { height: 34px; } .dv .dv-goat b { display: none; }
   .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 
   .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; } .jl.pf.dv .dv-dock .pf-buttons button.is-thing { flex: 0 1 auto; padding: 0 8px 0 4px; gap: 2px; }
   .dv .dv-first { transform: translateY(9px); }   .dv .dv-first em em { display: block; line-height: 12px; } .dv .dv-first .dv-dot { display: none; }
-  .dv .dv-q { font-size: 21px; } .dv .dv-q small { display: inline; margin-left: 8px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
+  .dv .dv-left > canvas, .dv .dv-left > img { width: 20px; height: 20px; } .dv .dv-left b { font-size: 18px; line-height: 18px; } .jl.pf.dv .is-ask .pf-buttons button { padding: 0 5px; gap: 4px; } .dv .is-ask .pf-buttons button small { font-size: 10.5px; } .dv .is-full .pf-buttons button > canvas, .dv .is-full .pf-buttons button > img { display: none; } .dv .is-ask .pf-buttons button > canvas, .dv .is-ask .pf-buttons button > img { width: 24px; height: 24px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
 }
 @media (orientation: portrait) {
   .dv .dv-pack { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } .dv .dv-heard { flex-wrap: wrap; } .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); } .dv .dv-tale { grid-template-columns: minmax(0, 1fr); }

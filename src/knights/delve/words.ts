@@ -1,7 +1,7 @@
 // src/knights/delve/words.ts — what is written on the doors, what it turned out to mean, and how the trip gets told.
 // Knights are they/them throughout. Clues are always true. The joke is never that somebody got hurt.
 import type { PairArmour, PairWeapon } from '../pairs';
-import type { DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
+import type { BiteHow, BlowHow, DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
 
 export interface Tell { id: string; text: string; /** What it could be. Never more than two. */ of: readonly Foe[] }
 const tells = (foe: Foe, ...all: string[]): Tell[] => all.map((text, i) => ({ id: `${foe}.${i + 1}`, text, of: [foe] }));
@@ -34,55 +34,97 @@ export interface FoeInfo {
   weapon: string; armour: string;
   /** What is called out: it gets hold of somebody, it knocks them down, it is hurt, and it's done for. */
   hard: string; down: (name: string) => string; deep: string; done: (name: string) => string;
-  /** How it goes when the right thing or the wrong thing did it. */
-  good: string; bad: string; safe: string; caught: string;
+  /** How it goes when the right thing or the wrong thing did it: what they swung, and then what they had on. Two of each, so that nothing is said twice in a row. */
+  good: Two; bad: Two; safe: Two; caught: Two;
+  /** It missed, and then they did. Rare, and never the same. */
+  miss: Two; whiff: Two;
+  /** It goes through its own furniture, and something comes off it. */
+  crash: string; off: string;
 }
+type Two = readonly [string, string];
 export const FOE_INFO: Readonly<Record<Foe, FoeInfo>> = {
   boar: {
     name: 'Boar', shows: 'A boar. It has been waiting.', weapon: 'It runs on to a spear.', armour: 'Wear something you can jump in.',
     hard: 'Tusk.', down: (n) => `${n} goes up. ${n} comes down.`, deep: 'Bacon.', done: () => 'Over it goes.',
-    good: 'Straight on to the spear', bad: 'The sword doesn’t reach', safe: 'Out of the way', caught: 'Can’t jump in mail',
+    good: ['Straight on to the spear', 'It did that itself'], bad: ['The sword doesn’t reach', 'Still doesn’t reach'],
+    safe: ['Not there any more', 'Hopped it'], caught: ['Can’t jump in mail', 'Too heavy to hop'],
+    miss: ['Straight past', 'It has bitten the floor'], whiff: ['Hit an acorn. Good shot', 'It had moved'],
+    crash: 'There go the acorns.', off: 'That’s a tusk.',
   },
   wolves: {
-    name: 'Wolves', shows: 'Three wolves. They’ve laid a place.', weapon: 'A sword is quick enough.', armour: 'Teeth don’t like mail.',
+    name: 'Wolves', shows: 'Three wolves. They’ve laid a place.', weapon: 'A sword is quick enough. A spear isn’t.', armour: 'Teeth don’t like mail.',
     hard: 'It won’t let go.', down: (n) => `${n} is somewhere underneath.`, deep: 'Yelp.', done: () => 'The last one has remembered something at home.',
-    good: 'Quick enough', bad: 'The axe is still going up', safe: 'Teeth, meet mail', caught: 'Straight through the padding',
+    good: ['Quick enough', 'Quicker than that one'], bad: ['It’s inside the spear', 'Too much spear'],
+    safe: ['Teeth, meet mail', 'That was a tooth'], caught: ['Straight through the padding', 'It has the stuffing'],
+    miss: ['It bit the other wolf', 'It bit its own tail'], whiff: ['Cut the tablecloth', 'Wrong wolf'],
+    crash: 'There goes the good china.', off: 'An ear. Not one of ours.',
   },
   bear: {
-    name: 'Bear', shows: 'A bear. You’ve woken it.', weapon: 'It takes an axe.', armour: 'Best not to be there. Wear a padded coat.',
+    name: 'Bear', shows: 'A bear. You’ve woken it.', weapon: 'It takes an axe. A sword only tickles.', armour: 'Best not to be there. Wear a padded coat.',
     hard: 'Claws.', down: (n) => `One swipe. That was ${n}.`, deep: 'Now it’s properly awake.', done: () => 'It’s gone back to sleep. For good.',
-    good: 'That’s an axe’s job', bad: 'The mace tickles it', safe: 'Under the paw', caught: 'Claws, through the rings',
+    good: ['That’s an axe’s job', 'Like chopping wood'], bad: ['The sword tickles it', 'It’s scratching the place'],
+    safe: ['Under the paw', 'Not where it swiped'], caught: ['Claws, through the rings', 'Claws like mail'],
+    miss: ['It has swatted a moth', 'It hit the wall. Poor wall'], whiff: ['Chopped the rug', 'It sat down, just in time'],
+    crash: 'That was the honey.', off: 'It’s an ear short.',
   },
   skeletons: {
     name: 'Skeletons', shows: 'Three skeletons. Away supporters.', weapon: 'Bones want a mace.', armour: 'Old blunt swords. Mail will do.',
     hard: 'Right in the ribs. Somebody’s ribs.', down: (n) => `${n} is down. Polite applause.`, deep: 'Something important fell off.', done: () => 'That’s all of the bits.',
-    good: 'Crunch', bad: 'Straight through the ribs. Nothing there', safe: 'Blunt', caught: 'It’s only a coat',
+    good: ['Crunch', 'It’s a jigsaw now'], bad: ['Straight through the ribs', 'Nothing in there to stab'],
+    safe: ['Blunt', 'It has bent its sword'], caught: ['It’s only a coat', 'Rust, through the padding'],
+    miss: ['It hit the other skeleton', 'It hit its own foot'], whiff: ['It came apart first', 'Through the gap'],
+    crash: 'That was somebody’s coffin.', off: 'It’s put its arm down somewhere.',
   },
   troll: {
     name: 'Troll', shows: 'A troll. Guild member.', weapon: 'Chop it. With an axe.', armour: 'It hugs. Wear plate.',
     hard: 'A hug.', down: (n) => `${n} has been put down. Hard.`, deep: 'It felt that. In a moment.', done: () => 'Timber.',
-    good: 'Chopped', bad: 'It likes the mace', safe: 'It can’t squeeze plate', caught: 'Squeezed',
+    good: ['Chopped', 'Same place again'], bad: ['It likes the mace', 'It thinks that’s a massage'],
+    safe: ['It can’t squeeze plate', 'That hurt its hands'], caught: ['Squeezed', 'Hugged'],
+    miss: ['It has hugged itself', 'It forgot what it was doing'], whiff: ['Hit the toll sign', 'Missed. A whole troll'],
+    crash: 'There goes the sock.', off: 'The arm’s off. It’ll grow another.',
   },
   dragon: {
     name: 'Dragon', shows: 'A dragon. Small, and knows it.', weapon: 'A spear, from over there.', armour: 'Mail. Padding burns, and plate’s an oven.',
     hard: 'Well done. Both sides.', down: (n) => `${n} is lightly smoked.`, deep: 'It’s going to tell its mother.', done: () => 'It’s crying. It has gone to get somebody.',
-    good: 'From a safe distance', bad: 'A sword’s too short for this', safe: 'Only singed', caught: 'Plate is an oven',
+    good: ['From a safe distance', 'Long spear. Short dragon'], bad: ['A mace is too short for this', 'Too close. Too warm'],
+    safe: ['Only singed', 'Warm. That’s all'], caught: ['Plate is an oven', 'Hot in there'],
+    miss: ['It sneezed', 'It has lit a candle'], whiff: ['Hit the gold. Worth it', 'It was shorter than that'],
+    crash: 'Loose change everywhere.', off: 'That’s the end of its tail.',
   },
   basilisk: {
     name: 'Basilisk', shows: 'A basilisk. Don’t look.', weapon: 'You can swing a mace with your eyes shut.', armour: 'Turn round fast. Nothing heavy.',
     hard: 'Peck.', down: (n) => `${n} looked.`, deep: 'It didn’t see that coming.', done: () => 'It’s seen itself in a puddle. Lovely statue.',
-    good: 'Eyes shut, and swing', bad: 'You have to look, to aim', safe: 'Didn’t look', caught: 'Too slow to look away',
+    good: ['Eyes shut, and swing', 'Didn’t look. Didn’t miss'], bad: ['You have to look, to aim', 'Can’t aim at the floor'],
+    safe: ['Didn’t look', 'Looked at the ceiling'], caught: ['Too slow to look away', 'Plate doesn’t turn round'],
+    miss: ['It’s staring at a statue', 'It pecked a statue'], whiff: ['Hit a statue. Sorry, sir', 'Eyes a bit too shut'],
+    crash: 'That was somebody’s uncle.', off: 'There goes its comb.',
   },
   ghost: {
     name: 'Ghost', shows: 'A ghost. It’s late for a wedding.', weapon: 'A sword, upside down. It’s a cross now.', armour: 'Iron’s freezing. Wrap up warm.',
     hard: 'Cold hands.', down: (n) => `${n} has seen the seating plan.`, deep: 'It felt that. It’s been years.', done: () => 'It’s gone. It left a present.',
-    good: 'Upside down, it’s a cross', bad: 'Straight through', safe: 'Warm as toast', caught: 'The cold gets into the rings',
+    good: ['Upside down, it’s a cross', 'It minds that'], bad: ['Straight through', 'Through it. Twice'],
+    safe: ['Warm as toast', 'Good thick coat'], caught: ['The cold gets into the rings', 'Mail’s freezing'],
+    miss: ['It had the wrong person', 'It went through the wall'], whiff: ['Hit the seating plan', 'It isn’t all there'],
+    crash: 'There goes the cake.', off: 'Its hat’s off. It’s bald.',
   },
   goose: {
     name: 'The goose', shows: 'Oh no.', weapon: 'Keep it at the far end of a spear.', armour: 'Plate. It goes for the ankles.',
     hard: 'It has them by the ankle.', down: (n) => `${n} has met the goose.`, deep: 'It’s only made it angry.', done: () => 'It’s leaving. It won.',
-    good: 'At arm’s length', bad: 'Nobody gets that close twice', safe: 'Bent its beak', caught: 'It has hold of a ring',
+    good: ['At arm’s length', 'Kept it over there'], bad: ['It’s inside the axe', 'It’s behind them now'],
+    safe: ['Bent its beak', 'That made it crosser'], caught: ['It has hold of a ring', 'It won’t let go of the ring'],
+    miss: ['It was only warning them', 'It bit the air. The air lost'], whiff: ['Nobody’s that quick', 'It just looked at them'],
+    crash: 'It’s cross about the cushion.', off: 'One feather. It noticed.',
   },
+};
+
+/** The goatherd, at the top of the hole. They have lost a few. */
+export const TIPS: Readonly<Partial<Record<Foe, { weapon: string; armour: string }>>> = {
+  skeletons: { weapon: 'Skeletons. Nothing in there to stab. Take a mace.', armour: 'Skeletons. All their swords are blunt. Mail will do.' },
+  troll: { weapon: 'That’s a troll. It had my goat. Take an axe.', armour: 'That’s a troll. It hugs. Wear plate.' },
+  dragon: { weapon: 'A dragon. Only a small one. Take a spear.', armour: 'A dragon. Plate’s an oven. Wear mail.' },
+  basilisk: { weapon: 'That’s the basilisk. Shut your eyes and swing a mace.', armour: 'That’s the basilisk. Look away fast. Padded coat.' },
+  ghost: { weapon: 'A ghost. Hold a sword upside down. It’s a cross.', armour: 'A ghost. Iron freezes. Wear the padded coat.' },
+  goose: { weapon: 'We don’t talk about that one. Take a spear.', armour: 'It goes for the ankles. Wear plate.' },
 };
 
 export const LOOT_INFO: Readonly<Record<Loot, { name: string; about: string }>> = {
@@ -90,22 +132,43 @@ export const LOOT_INFO: Readonly<Record<Loot, { name: string; about: string }>> 
   chest: { name: 'A chest', about: 'Better guarded.' },
   supper: { name: 'Supper', about: 'Still hot. Puts everybody right.' },
 };
-export const THING_INFO: Readonly<Record<Thing, { name: string; /** On a button, beside its picture. */ short: string; about: string; use: string; fails: string }>> = {
-  net: { name: 'Net', short: 'Net', about: 'Holds boars, bears and anything with a beak.', use: 'Throw the net', fails: 'It went straight through the net.' },
-  meat: { name: 'Raw meat', short: 'Meat', about: 'Some things would rather.', use: 'Throw the meat', fails: 'It isn’t hungry.' },
-  torch: { name: 'Spare torch', short: 'Torch', about: 'Some things mind.', use: 'Light the torch', fails: 'It doesn’t mind fire at all.' },
+export const THING_INFO: Readonly<Record<Thing, { name: string; /** On a button, beside its picture. */ short: string; about: string; use: string; /** The wrong one still has to be looked at. */ fails: string }>> = {
+  net: { name: 'Net', short: 'Net', about: 'Holds boars, and anything with a beak.', use: 'Throw the net', fails: 'It’s wearing the net. It doesn’t mind.' },
+  meat: { name: 'Raw meat', short: 'Meat', about: 'Bears stop for it. So do bigger things.', use: 'Throw the meat', fails: 'It sniffed the meat. It isn’t hungry.' },
+  torch: { name: 'Spare torch', short: 'Torch', about: 'Wolves hate it. So do ghosts.', use: 'Light the torch', fails: 'It looked at the torch. It’s seen one.' },
   bread: { name: 'Stale bread', short: 'Bread', about: 'You never know.', use: 'Throw the bread', fails: 'It looked at the bread. It looked at them.' },
   bandages: { name: 'Bandages', short: 'Bandage', about: 'One lot. For the stairs.', use: 'Bandage', fails: '' },
 };
+/** What each thing you can say costs, on its button. */
+export const PRICES = {
+  finish: { name: 'Finish it', price: (n: string): string => `Or ${n}’s down` },
+  hold: { name: 'Hold', price: 'Blow for blow' },
+  swap: { name: (n: string): string => `${n} in`, price: 'Bitten first' },
+  use: { price: 'The only one' },
+} as const;
 
-/** What a choice did, in a few words. Null when it was only luck. */
-export function whyText(foe: Foe, why: DelveWhy | null, hit: boolean, on: 'bite' | 'blow'): { text: string; good: boolean } | null {
-  const f = FOE_INFO[foe];
-  if (!why) return null;
-  if (why === 'wind') return { text: 'Out of breath', good: false };
-  if (on === 'blow') return hit ? { text: f.good, good: true } : { text: f.bad, good: false };
-  return hit ? { text: f.caught, good: false } : { text: f.safe, good: true };
+/** What happened, over whoever it happened to, in a few words, and whether that is good news. A choice that decided it comes first. `n` is
+ *  how many times that has been said already. */
+export function sayBite(foe: Foe, { how, because }: { how: BiteHow; because: DelveWhy | null }, n: (key: string) => number): { text: string; good: boolean | null } {
+  const f = FOE_INFO[foe], pick = (key: string, all: readonly string[]): string => all[n(key) % all.length]!;
+  if (how === 'miss') return { text: pick('miss', f.miss), good: true };
+  if (because === 'shield') return { text: pick('shield', ['Off the shield', 'It bit the shield']), good: true };
+  const caught = how === 'maul' || how === 'bite', key = caught ? 'caught' : 'safe';
+  // Twice is enough to have learnt it.
+  if (because === 'armour' && n(key) < 2) return { text: pick(key, f[key]), good: !caught };
+  if (because === 'wind') return { text: pick('puffed', ['Out of breath', 'Too tired to duck']), good: false };
+  return { maul: { text: pick('maul', ['That went in', 'Got them properly']), good: false }, bite: { text: pick('bite', ['Got them', 'Got them again', 'And again']), good: false }, scrape: { text: pick('scrape', ['Only a scratch', 'Just the sleeve', 'Grazed']), good: null }, shove: { text: pick('shoved', ['Winded', 'Flattened. Nearly']), good: false }, clang: { text: pick('clang', ['Clang', 'Clonk', 'Dong']), good: true }, dodge: { text: pick('dodge', ['Not there', 'Nor there']), good: true } }[how];
 }
+export function sayBlow(foe: Foe, { how, because }: { how: BlowHow; because: DelveWhy | null }, n: (key: string) => number): { text: string; good: boolean | null } {
+  const f = FOE_INFO[foe], pick = (key: string, all: readonly string[]): string => all[n(key) % all.length]!, lands = how === 'deep' || how === 'cut';
+  if (how === 'miss') return { text: pick('whiff', f.whiff), good: false };
+  if (because === 'weapon' && n(lands ? 'good' : 'bad') < 2) return lands ? { text: pick('good', f.good), good: true } : { text: pick('bad', f.bad), good: false };
+  if (because === 'run') return { text: 'At a run', good: true };
+  if (because === 'held' && lands) return { text: pick('held', ['While it’s busy', 'And a free one', 'It’s still busy']), good: true };
+  if (because === 'wind') return { text: pick('puffed', ['Out of breath', 'Arms like string']), good: false };
+  return { deep: { text: pick('deep', ['Right in it', 'That told']), good: true }, cut: { text: pick('cut', ['Good one', 'It felt that', 'And another']), good: true }, glance: { text: pick('glance', ['Only nicked it', 'The flat of it', 'Off the edge']), good: null }, shove: { text: pick('shove', ['Shouldered it', 'Boot']), good: true } }[how];
+}
+export const RUSH = { last: 'That’s long enough. Everything, once.', goes: (n: string): string => `${n} goes for it.` } as const;
 
 /** Short, because three of them have to fit along the bottom of a phone. */
 export const ARM_NAME: Readonly<Record<PairWeapon, string>> = { sword: 'Sword', axe: 'Axe', spear: 'Spear', mace: 'Mace' }, COAT_NAME: Readonly<Record<PairArmour, string>> = { light: 'Coat', mail: 'Mail', plate: 'Plate' };
@@ -117,8 +180,8 @@ export const carried = (weapon: PairWeapon, armour: PairArmour): string => `${HE
 export function floorLine(l: FloorLog, name: (id: string) => string): string {
   const it = FOE_INFO[l.door.foe].name.toLowerCase(), who = name(l.front), last = name(l.last);
   if (l.end === 'lost') return `${who} met the ${it.replace('the ', '')}. So did everybody else.`;
-  if (l.end === 'bored') return l.down.length ? `${l.down.map(name).join(' and ')} went down. Then the ${it.replace('the ', '')} got bored.` : `The ${it.replace('the ', '')} got bored of ${who}.`;
   if (l.door.foe === 'goose' && l.answer?.is === 'use' && l.answer.thing === 'bread') return `${who} had bread.`;
+  if (l.rushed) return l.down.length ? `${l.down.map(name).join(' and ')} went down. ${last} won the last rush.` : `Flat out, once. ${last} got up.`;
   if (l.down.length) return `${l.down.map(name).join(' and ')} went down. ${last} finished it.`;
   if (l.last !== l.front) return `${who} started it. ${last} finished it.`;
   return l.hurt ? `${who} did it. It hurt.` : `${who} didn’t get a scratch, and has mentioned it.`;

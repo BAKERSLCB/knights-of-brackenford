@@ -2,41 +2,42 @@
 // decided, answering a question never changes what was already seen, everything down there can be drawn, and the screen decides nothing.
 // Also the address of `#delvelab`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { crowdArt, doorArt, FOE_SIZE, FOE_STILL, foeArt, lootArt, passageArt, pileArt, roomArt, type FoeArtKind } from '../../src/art/knights/delve';
-import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, LOOTS, openDoor, standing, startTrip, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
+import { crowdArt, doorArt, FOE_SIZE, FOE_STILL, foeArt, goatherdArt, lootArt, partArt, passageArt, pileArt, roomArt, type FoeArtKind } from '../../src/art/knights/delve';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, FOE_INFO, EVERYDAY, learn, LOOTS, openDoor, standing, startTrip, tellOf, tipOf, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
 import { foeAt, delvePace, filmFloor, FOE_ART, HALL, lootAt, manAt, type DelveFilm } from '../../src/knights/delve/screen/film';
 import { newLore, openDelve, type DelveScreen, type DelveScreenOptions } from '../../src/knights/delve/screen';
 import { hashForPacking, nextSeed, packingFromHash, someone } from '../../src/labs/knights/delve/state';
 import { KNIGHT_IDS } from '../../src/art/knights';
 import { StubNode, stubDocument } from '../ui/stubDom';
-import { party, USUAL } from './delveBots';
+import { party, secondsOf, USUAL } from './delveBots';
 
 /** The usual three, who look like Torra, Bram and Pip. */
 const looks = (id: string) => someone((['torra', 'bram', 'pip'] as const)[USUAL.findIndex((_, i) => party(USUAL)[i]!.id === id)]!);
 interface Shot { before: Trip; asked: Trip | null; now: Trip; film: DelveFilm }
 /** Every floor of a lot of trips, always giving the same sort of answer. */
-const shots = (say: 'hold' | 'swap' | 'use', seeds: number, bag: Parameters<typeof startTrip>[0]['bag'] = ['net', 'meat'], level = 55): Shot[] => Array.from({ length: seeds }, (_, s) => {
+const shots = (say: 'hold' | 'swap' | 'use' | 'finish', seeds: number, bag: Parameters<typeof startTrip>[0]['bag'] = ['net', 'meat'], level = 55): Shot[] => Array.from({ length: seeds }, (_, s) => {
   let t = startTrip({ seed: s + 1, party: party(USUAL, level), bag }); const all: Shot[] = [];
   while (t.at !== 'over') {
     const before = t, up = standing(t); let now = openDoor(t, (s % 2) as Which, up[s % up.length]!.who.id), asked: Trip | null = null;
-    if (now.at === 'fight') { asked = now; const a = answers(now); now = answer(now, a.find((x) => x.is === say) ?? a[0]!); }
+    if (now.at === 'fight') { asked = now; const a = answers(now); now = answer(now, a.find((x) => x.is === say) ?? { is: 'hold' }); }
     all.push({ before, asked, now, film: filmFloor(before, now, looks) }); t = now.at === 'over' ? now : canGoDeeper(now) ? deeper(now) : goHome(now);
   }
   return all;
 }).flat();
-const some = [...shots('hold', 10), ...shots('swap', 10), ...shots('use', 10)];
+const some = [...shots('hold', 10), ...shots('swap', 10), ...shots('use', 10), ...shots('finish', 10)];
 
 describe('the art', () => {
   it('draws everything down there whole, in every pose', () => {
     for (const kind of Object.values(FOE_ART) as FoeArtKind[]) {
       const seen = new Set<string>();
-      for (const p of [{}, { gait: 0.3, amp: 1 }, { snap: 1 }, { up: 1 }, { hurt: true, bloody: 0.7 }, { dead: 1, bloody: 1 }, { blink: true }]) {
+      for (const p of [{}, { gait: 0.3, amp: 1 }, { snap: 1 }, { up: 1 }, { hurt: true, bloody: 0.7 }, { dead: 1, bloody: 1 }, { blink: true }, { lost: true, bloody: 0.6 }]) {
         const b = foeArt(kind, { ...FOE_STILL, ...p }), at = (x: number, y: number): number => b.data[(y * b.w + x) * 4 + 3]!; seen.add(Buffer.from(b.data).toString('base64'));
         expect([b.w, b.h]).toEqual([FOE_SIZE.w, FOE_SIZE.h]);
         for (let x = 0; x < b.w; x++) expect(at(x, 0) + at(x, b.h - 1), `${kind} ${JSON.stringify(p)}`).toBe(0);
         for (let y = 0; y < b.h; y++) expect(at(0, y) + at(b.w - 1, y), `${kind} ${JSON.stringify(p)}`).toBe(0);
       }
-      expect(seen.size, kind).toBeGreaterThan(3);
+      expect(seen.size, kind).toBeGreaterThan(4);
+      const gone = partArt(kind); expect(gone.data.some((n) => n > 0), kind).toBe(true); expect(Buffer.from(foeArt(kind, { ...FOE_STILL, lost: true }).data).equals(Buffer.from(foeArt(kind, FOE_STILL).data)), kind).toBe(false);
     }
   });
   it('gives each of them a room of its own, and puts everybody in the stand but behind the Black Door', () => {
@@ -52,9 +53,13 @@ describe('the film', () => {
   it('shows every bite and blow where it lands, and ends as the rules left it', () => {
     for (const { before, now, film } of some) {
       const acts = now.fight!.rounds.flatMap((r) => r.acts), of = <K extends DelveAct['is']>(is: K) => acts.filter((a): a is Extract<DelveAct, { is: K }> => a.is === is), bites = of('bite'), blows = of('blow');
-      const seen = film.cues.filter((c) => ['miss', 'shield', 'bite', 'maul', 'floor'].includes(c.noise)), hits = film.cues.filter((c) => ['swing', 'cut', 'deep', 'kill'].includes(c.noise));
+      // A rush floors somebody as well, and isn't a bite.
+      const rushed = new Set(film.rushes.map((r) => r.at)), seen = film.cues.filter((c) => !rushed.has(c.at) && typeof c.on === 'string' && ['miss', 'shield', 'clang', 'scrape', 'shoved', 'bite', 'maul', 'floor'].includes(c.noise)), hits = film.cues.filter((c) => typeof c.on === 'number' && ['swing', 'glance', 'shoved', 'cut', 'deep', 'kill'].includes(c.noise));
       expect(seen).toHaveLength(bites.length); expect(hits.map((c) => c.on)).toEqual(blows.map((a) => a.on));
       bites.forEach((a, i) => { const c = seen[i]!, k = manAt(film, String(c.on), c.at), b = foeAt(film, a.by, c.at); if (a.hurt) expect(k.health).toBe(a.left); expect(c.noise === 'floor').toBe(a.floored); expect((b.x - k.x) * k.dir).toBeGreaterThan(8); expect(Math.abs(b.x - k.x)).toBeLessThan(125); });
+      expect(film.rushes).toHaveLength(of('rush').length); of('rush').forEach((a, i) => { const at = film.rushes[i]!.at; expect(manAt(film, a.by, at + 1).health > 0).toBe(a.won); film.pack.forEach((_, j) => expect(foeAt(film, j, at + 400).health).toBe(a.left[j])); });
+      // Something of its comes off once, and there is only the one of it on the floor.
+      const off = blows.some((a) => a.off) || of('rush').some((a) => a.won); expect(film.bits.filter((b) => b.what === 'part').length).toBe(off ? 1 : 0);
       blows.forEach((a, i) => { const c = hits[i]!, b = foeAt(film, a.on, c.at); expect(b.health).toBe(a.left); expect(b.down && a.hurt === 0).toBe(false); });
       for (const d of now.party) {
         const k = manAt(film, d.who.id, film.length), supper = now.log.length > before.log.length && now.log[now.log.length - 1]!.door.loot === 'supper' && now.fight!.end === 'beaten';
@@ -86,11 +91,20 @@ describe('the film', () => {
       }
     }
   });
-  it('lasts long enough to watch and not so long as to mind, and hurries up as it goes on', () => {
-    const took = (f: DelveFilm): number => { let t = 0, real = 0; const end = f.length; while (t < end) { t += 20 * delvePace(f, t); real += 20; } return real / 1000; }, all = some.map((s) => took(s.film)).sort((a, b) => a - b);
-    const mid = all[all.length >> 1]!; expect(mid).toBeGreaterThan(10); expect(mid).toBeLessThan(24); expect(all[all.length - 1]).toBeLessThan(42);
-    const long = some.find((s) => s.now.fight!.rounds.length > 9)!.film, late = long.tempo[long.tempo.length - 2]!; expect(delvePace(long, 100)).toBe(1); expect(late.rate).toBeGreaterThan(1.4); expect(delvePace(long, long.length)).toBe(1);
-    const cue = some.flatMap((s) => s.film.cues.filter((c) => c.noise === 'floor').map((c) => delvePace(s.film, c.at + 5))); expect(cue.length).toBeGreaterThan(5); for (const p of cue) expect(p).toBeLessThan(0.3);
+  it('lasts long enough to follow and not so long as to mind, and slows down where it hurts', () => {
+    const all = some.map((s) => secondsOf(s.film)).sort((a, b) => a - b), mid = all[all.length >> 1]!; expect(mid).toBeGreaterThan(10); expect(mid).toBeLessThan(16); expect(all[all.length - 1]).toBeLessThan(36);
+    const cue = some.flatMap((s) => s.film.cues.filter((c) => c.noise === 'floor').map((c) => delvePace(s.film, c.at + 5))); expect(cue.length).toBeGreaterThan(5); for (const p of cue) expect(p).toBeLessThan(0.3); expect(delvePace(some[0]!.film, 100)).toBe(1);
+  });
+  it('says what happened over every one of them, and never the same line to the room twice', () => {
+    for (const { now, film } of some) {
+      const swings = now.fight!.rounds.flatMap((r) => r.acts).filter((a) => a.is === 'bite' || a.is === 'blow'); expect(film.pops.filter((p) => p.on !== 'pile').length).toBeGreaterThanOrEqual(swings.length);
+      expect(new Set(film.lines.map((l) => l.text)).size).toBe(film.lines.length); for (const p of film.pops) { expect(p.text).toBeTruthy(); expect(p.text.length).toBeLessThan(33); }
+    }
+  });
+  it('never holds up a mark because one of them was hurt', () => {
+    let marks = 0;
+    for (const { film } of some) for (const c of film.cards) { marks++; const why = film.cues.filter((x) => x.at <= c.at && x.at > c.at - 1100).map((x) => x.noise); expect(why.some((n) => ['crash', 'cut', 'deep', 'kill', 'glance', 'shoved', 'rush', 'flee'].includes(n))).toBe(true); }
+    expect(marks).toBeGreaterThan(30); expect(goatherdArt().data.some((n) => n > 0)).toBe(true);
   });
   it('tells the same floor in calm motion, cutting between stances', () => {
     for (const { now, film } of some.slice(0, 8)) {
@@ -134,8 +148,8 @@ describe('the screen', () => {
   const until = (s: DelveScreen, ...want: string[]): void => { for (let i = 0; !want.includes(s.stage()) && i < 90; i++) run(500); expect(want).toContain(s.stage()); };
   const dock = (s: DelveScreen): StubNode[] => node(s).querySelector('.dv-dock')!.all().filter((n) => n.tagName === 'BUTTON');
   const go = (s: DelveScreen): void => { buttons(s, 'dv-big')[0]!.click(); };
-  /** One floor: that door, that knight, holding if it asks. */
-  const floor = (s: DelveScreen, door = 0, first = 0): void => { buttons(s, 'dv-door')[door]!.click(); buttons(s, 'dv-first')[first]!.click(); until(s, 'ask', 'stairs', 'end'); if (s.stage() === 'ask') { dock(s)[0]!.click(); until(s, 'stairs', 'end'); } };
+  /** One floor: that door, that knight, blow for blow if it asks. */
+  const floor = (s: DelveScreen, door = 0, first = 0): void => { buttons(s, 'dv-door')[door]!.click(); buttons(s, 'dv-first')[first]!.click(); until(s, 'ask', 'stairs', 'end'); if (s.stage() === 'ask') { dock(s)[1]!.click(); until(s, 'stairs', 'end'); } };
 
   it('packs, asks for a door before it asks for a knight, and goes home with the pile', () => {
     const packed: unknown[] = [], s = show(12, { onPack: (p) => packed.push(p) }); expect(s.stage()).toBe('pack');
@@ -148,24 +162,32 @@ describe('the screen', () => {
     const play = (): Trip => { const s = show(7); go(s); for (let i = 0; i < 6 && s.stage() === 'doors'; i++) { const up = buttons(s, 'dv-first').findIndex((_, j) => s.trip()!.party[j]!.health > 0); floor(s, i % 2, up); const on = buttons(s, 'dv-deeper')[0]; if (s.stage() === 'stairs' && on) on.click(); } return s.trip()!; };
     const a = play(); expect(play()).toEqual(a); expect(a.log.length).toBeGreaterThan(1);
   });
-  it('tells them what a thing was only once they have met it', () => {
-    const lore = newLore(), s = show(12, { lore }); go(s); expect(node(s).words()).not.toMatch(/▲|▼/); expect(lore.met.size).toBe(0);
-    floor(s); const { foe, tell } = s.trip()!.log[0]!.door; expect([...lore.met]).toEqual([foe]); expect([...lore.tells]).toEqual([tell]); expect(lore.trips).toBe(1);
-    s.load({ ...s.packing() }); go(s); expect(buttons(s, 'dv-door')[0]!.words()).toMatch(new RegExp(foe.slice(0, 4), 'i'));
+  it('knows a boar from the start, has one tip from the goatherd, and leaves the rest to be met', () => {
+    // Somewhere with neither an everyday thing nor what the goatherd talks about on the first floor.
+    const plain = (s: number): boolean => holeOf(s)[0]!.every((d) => tellOf(d.tell).of.length === 1 && !EVERYDAY.includes(d.foe) && d.foe !== tipOf(s).foe); let seed = 1; while (!plain(seed)) seed++;
+    const lore = newLore(), s = show(seed, { lore }), tip = tipOf(seed); expect(node(s).words()).toContain(tip.text); expect(node(s).querySelector('.dv-heard')!.words()).toMatch(/▲/);
+    go(s); expect(buttons(s, 'dv-door').map((b) => b.words()).join(' ')).not.toMatch(new RegExp(FOES.map((f) => FOE_INFO[f].name).join('|'))); buttons(s, 'dv-door')[0]!.click(); expect(node(s).querySelector('.dv-ask')!.words()).toContain('Nobody knows what that is.'); expect(buttons(s, 'dv-first').map((b) => b.words()).join('')).not.toMatch(/▲|▼/);
+    floor(s); const { foe, tell } = s.trip()!.log[0]!.door; expect([...lore.met]).toEqual([foe]); expect(lore.tells.has(tell)).toBe(true); expect(lore.trips).toBe(1);
+    s.load({ ...s.packing() }); go(s); expect(buttons(s, 'dv-door')[0]!.words()).toContain(FOE_INFO[foe].name);
   });
-  it('says when a clue could be something they have not met as well', () => {
-    let seed = 1; while (!holeOf(seed)[0]!.some((d) => d.tell === 'grunt')) seed++;
-    const lore = newLore(), s = show(seed, { lore }), board = (): string => buttons(s, 'dv-door')[holeOf(seed)[0]!.findIndex((d) => d.tell === 'grunt')]!.words(); lore.tells.add('grunt'); lore.met.add('troll');
-    go(s); expect(board()).toMatch(/Troll.*or not/s);
-    lore.met.add('boar'); s.load(s.packing()); go(s); expect(board()).toMatch(/Boar/); expect(board()).toMatch(/Troll/); expect(board()).not.toMatch(/or not/);
+  it('chalks everything a clue could be, for as much as they know', () => {
+    let seed = 1; while (!holeOf(seed)[0]!.some((d) => d.tell === 'grunt') || tipOf(seed).foe === 'troll') seed++;
+    const lore = newLore(), s = show(seed, { lore }), board = (): string => buttons(s, 'dv-door')[holeOf(seed)[0]!.findIndex((d) => d.tell === 'grunt')]!.words(); lore.tells.add('grunt');
+    go(s); expect(board()).toMatch(/Boar.*or not/s);
+    learn(lore, 'troll'); s.load(s.packing()); go(s); expect(board()).toMatch(/Boar/); expect(board()).toMatch(/Troll/); expect(board()).not.toMatch(/or not/);
   });
-  it('only asks about swapping when there is somebody to swap to', () => {
+  it('shows what each of them has left and what every answer costs, and only swaps to somebody who can', () => {
     const asked = new Set<boolean>();
     for (let seed = 1; seed < 40 && asked.size < 2; seed++) {
       const s = show(seed); go(s);
       while (s.stage() === 'doors') {
         const up = s.trip()!.party.findIndex((d) => d.health > 0); buttons(s, 'dv-door')[0]!.click(); buttons(s, 'dv-first')[up]!.click(); until(s, 'ask', 'stairs', 'end');
-        if (s.stage() === 'ask') { const can = answers(s.trip()!).some((a) => a.is === 'swap'), words = node(s).querySelector('.dv-q')!.words(); asked.add(can); expect(words.includes('or swap?')).toBe(can); dock(s)[0]!.click(); until(s, 'stairs', 'end'); }
+        if (s.stage() === 'ask') {
+          const t = s.trip()!, all = answers(t), said = dock(s).map((b) => b.words()), me = t.party.find((d) => d.who.id === t.fight!.front)!, bars = node(s).querySelector('.dv-q')!.words(); asked.add(all.some((a) => a.is === 'swap')); expect(said).toHaveLength(all.length);
+          expect(bars).toContain(`${me.who.name} ${me.health}`); expect(bars).toContain(`${FOE_INFO[t.fight!.door.foe].name} ${t.fight!.pack.reduce((n, a) => n + a.health, 0)}`);
+          all.forEach((a, i) => expect(said[i]).toContain({ finish: `Or ${me.who.name}’s down`, hold: 'Blow for blow', swap: 'Bitten first', use: 'The only one' }[a.is])); expect(said.join(' ')).not.toMatch(/%|chance|odds/i);
+          dock(s)[1]!.click(); until(s, 'stairs', 'end');
+        }
         if (s.stage() === 'stairs') buttons(s, 'dv-deeper')[0]?.click();
       }
       s.close(); open = [];

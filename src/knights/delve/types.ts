@@ -25,14 +25,24 @@ export type Which = 0 | 1;
 /** One of the three, and how they are doing. At no health they are on the floor, and need carrying. */
 export interface Delver { who: PairFighter; health: number; wind: number }
 
-/** One of whatever it is. `held` is for how many rounds it is in the net or at the meat. */
-export interface Fiend { health: number; full: number; held: number; gone: boolean }
+/** One of whatever it is. `held` is for how many rounds it is in the net or at the meat, `reeling` until it has had another go, and `lost`
+ *  once something has come off it. */
+export interface Fiend { health: number; full: number; held: number; reeling: boolean; lost: boolean; gone: boolean }
 
 /** What a blow or a bite would have gone differently without. */
-export type DelveWhy = 'weapon' | 'armour' | 'wind';
+export type DelveWhy = 'weapon' | 'armour' | 'shield' | 'wind' | 'held' | 'run';
+/** How it went when it came. `clang` is their iron, and it costs it a tooth. `dodge` is them not being there, and it goes on its face.
+ *  `shove` is breath and no blood. Only `miss` is nothing at all. */
+export type BiteHow = 'maul' | 'bite' | 'scrape' | 'shove' | 'clang' | 'dodge' | 'miss';
+/** How it went when they swung. `shove` puts it through the furniture. Only `miss` is nothing at all. */
+export type BlowHow = 'deep' | 'cut' | 'glance' | 'shove' | 'miss';
 export type DelveAct =
-  | { is: 'bite'; by: number; on: string; hurt: number; left: number; hard: boolean; floored: boolean; because: DelveWhy | null }
-  | { is: 'blow'; by: string; on: number; hurt: number; left: number; hard: boolean; killed: boolean; because: DelveWhy | null }
+  /** `back` is what it cost whatever did it. */
+  | { is: 'bite'; by: number; on: string; how: BiteHow; hurt: number; left: number; back: number; floored: boolean; because: DelveWhy | null }
+  /** `off`: something came off it. */
+  | { is: 'blow'; by: string; on: number; how: BlowHow; hurt: number; left: number; killed: boolean; off: boolean; because: DelveWhy | null }
+  /** Both of them, flat out, and one of them stays down. `last` when nobody asked for it. `left` is what all of the pack has after. */
+  | { is: 'rush'; by: string; last: boolean; won: boolean; left: readonly number[] }
   /** Somebody else in front, because you said so (`swap`), or because there was nobody left there (`step`). */
   | { is: 'swap' | 'step'; from: string; to: string }
   | { is: 'use'; thing: Thing; works: boolean }
@@ -40,24 +50,26 @@ export type DelveAct =
 export interface DelveRound { number: number; acts: readonly DelveAct[]; /** Whoever is in front as it ends, and their breath. */ front: string; wind: number }
 
 /** What you can say when the fight stops. */
-export type Answer = { is: 'hold' } | { is: 'swap'; to: string } | { is: 'use'; thing: Thing };
-/** `beaten`: it's done for, or it left. `bored`: it lost interest, and took its things with it. `lost`: everybody is on the floor. */
-export type DelveEnd = 'beaten' | 'bored' | 'lost';
+export type Answer = { is: 'hold' } | { is: 'finish' } | { is: 'swap'; to: string } | { is: 'use'; thing: Thing };
+/** `beaten`: it's done for, or it left. `lost`: everybody is on the floor. There is nothing in between. */
+export type DelveEnd = 'beaten' | 'lost';
 export interface DelveFight {
   door: Door;
   front: string;
-  /** What whoever is in front had when they got there. The fight stops once, when half of it has gone. */
+  /** What whoever is in front had when they got there. The fight stops once, when about half of it has gone, or half of whatever they are fighting. */
   from: number;
   asked: 'not yet' | 'now' | 'done';
   pack: readonly Fiend[];
   /** A torch is burning, and it minds. */
   lit: boolean;
+  /** The round that is the last rush, if it gets that far. */
+  rushAt: number;
   rounds: readonly DelveRound[];
   end: DelveEnd | null;
 }
 
 /** One floor, once it's over. Enough to tell the story from. */
-export interface FloorLog { floor: number; door: Door; front: string; end: DelveEnd; crowns: number; down: readonly string[]; answer: Answer | null; hurt: number; last: string }
+export interface FloorLog { floor: number; door: Door; front: string; end: DelveEnd; crowns: number; down: readonly string[]; answer: Answer | null; hurt: number; last: string; /** It was won flat out. */ rushed: boolean }
 
 export interface TripSetup { seed: number; party: readonly PairFighter[]; bag: readonly Thing[] }
 export interface Trip {

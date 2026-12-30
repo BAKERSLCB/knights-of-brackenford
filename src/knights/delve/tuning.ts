@@ -8,11 +8,13 @@ import type { Foe, Loot, Thing } from './types';
 export interface FoeNumbers {
   /** How many there are, and what each can take. */
   pack: number; health: number;
-  bite: number; hurt: { low: number; high: number };
+  bite: number;
+  /** How hard, beside a boar. */
+  force: number;
   /** The right thing to hit it with, and the wrong one. The others are neither. */
   weapon: { good: PairWeapon; bad: PairWeapon };
   armour: { good: PairArmour; bad: PairArmour };
-  /** What stops it for a while, and for how many rounds. Anything missing does nothing at all. */
+  /** What stops it for a while, and for how many rounds. Anything missing only puzzles it. */
   stops: Partial<Readonly<Record<Thing, number>>>;
   /** It is faith that counts, not strength. */
   holy?: boolean;
@@ -34,31 +36,49 @@ export const DELVE_TUNING = {
   /** How many more there are of the two that can be heard from the top. */
   local: 7,
   health: 14,
-  /** It loses interest after this many rounds. */
-  rounds: 14,
-  hit: { base: 0.6, min: 0.05, max: 0.95 },
-  /** This many points better is worth a whole extra hit in every swing. */
+  /** After this many rounds there is one last rush, and one of them stays down. If it was the knight, the next one gets `again` rounds before theirs. */
+  rounds: 6, again: 2,
+  /** The fight stops to ask at the end of the first round with this much of either of them gone, or after this many. */
+  ask: { mine: 0.55, theirs: 0.7, rounds: 3 },
+  /** How likely a swing or a bite is to land properly, before anything else is counted. */
+  edge: { base: 0.6, min: 0.12, max: 0.92 },
+  /** This many points better is worth a whole extra edge. */
   stat: 130,
   step: 2.5,
-  hurt: { low: 2, high: 4.4, hard: 4 },
+  /** How much of what lands is the big one. */
+  big: 0.36,
+  /** Of what doesn't land properly: how much still catches them, and how much puts them on their heels. What is left is a miss, and a
+   *  miss is the only thing down there that does nothing. */
+  nearly: { blow: { glance: 0.42, shove: 0.34 }, bite: { scrape: 0.42, shove: 0.34 } },
+  blow: { deep: { low: 5.6, high: 7.6 }, cut: { low: 3, high: 4.8 }, glance: { low: 1, high: 2 }, shove: 1 },
+  bite: { maul: { low: 4.6, high: 6.4 }, bite: { low: 2.2, high: 3.8 }, scrape: 1, /** Breath. */ shove: 20, clang: 8 },
   force: { sword: 1, axe: 1.14, spear: 1.02, mace: 1.08 } satisfies Record<PairWeapon, number>,
-  shield: 0.05,
+  /** How many of the bites that would only just have landed a sword's shield stops. */
+  shield: 0.06,
   /** The right weapon and the wrong one, and the same for what they have on. This is what reading the clue is worth. */
-  weapon: { good: 0.24, bad: -0.28 }, armour: { good: -0.24, bad: 0.2 },
-  /** Hitting something in a net, and how much less it bites with a torch in its face. */
-  held: 0.2, lit: 0.22,
+  weapon: { good: 0.3, bad: -0.3 }, armour: { good: -0.3, bad: 0.24 },
+  /** How many rounds the wrong thing from the shed is looked at for. */
+  puzzled: 1,
+  /** Hitting something in a net or on its face, how much worse it bites after it has been shoved, and with a torch in its face. */
+  held: 0.36, reeling: 0.3, lit: 0.24,
+  /** Whoever runs in always lands their first swing, always as the big one, and it takes this much more off. */
+  flying: 3,
   /** Whether each of a pack comes this round. One always does. */
   comes: 0.45,
+  /** One rush, for everything. Whoever has more left usually wins it: `share` is what all of it against none of it is worth. The right
+   *  things help. Whoever loses it goes down, or if it was the knight, this much still comes off the other one. */
+  rush: { even: 0.38, share: 1.2, gear: 0.05, stat: 260, wind: -0.1, min: 0.1, max: 0.93, costs: 4 },
   wind: { full: 100, swing: 9, back: 3, low: 30, aim: 0.16, open: 0.12, axe: 1.35, light: 0.85, plate: 1.25, /** Between floors, for whoever was in front and for the others. */ front: 14, rest: 32 },
+  /** The boar, the wolves and the bear mind the same things here as in the Beast Pen (src/knights/beasts/tuning.ts): nobody should learn one twice. */
   foes: {
-    boar: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 2, torch: 1 }, from: 1, often: 3 },
-    wolves: { pack: 3, health: 7, bite: 0.55, hurt: { low: 1.2, high: 3 }, weapon: { good: 'sword', bad: 'axe' }, armour: { good: 'mail', bad: 'light' }, stops: { meat: 3, torch: 1 }, runs: true, from: 1, often: 3 },
-    skeletons: { pack: 3, health: 7, bite: 0.5, hurt: { low: 1.2, high: 3 }, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'mail', bad: 'light' }, stops: {}, from: 1, often: 3 },
-    bear: { pack: 1, health: 21, bite: 0.48, hurt: { low: 3, high: 5.6 }, weapon: { good: 'axe', bad: 'mace' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 2, meat: 3 }, from: 1, often: 3 },
-    troll: { pack: 1, health: 24, bite: 0.45, hurt: { low: 3, high: 5.6 }, weapon: { good: 'axe', bad: 'mace' }, armour: { good: 'plate', bad: 'light' }, stops: { meat: 3 }, from: 2, often: 3 },
-    basilisk: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'light', bad: 'plate' }, stops: { net: 2, torch: 1 }, from: 2, often: 3 },
-    ghost: { pack: 1, health: 19, bite: 0.55, hurt: { low: 2.2, high: 4.6 }, weapon: { good: 'sword', bad: 'axe' }, armour: { good: 'light', bad: 'mail' }, stops: { torch: 1 }, holy: true, from: 2, often: 3 },
-    dragon: { pack: 1, health: 22, bite: 0.5, hurt: { low: 2.8, high: 5.4 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'mail', bad: 'plate' }, stops: { meat: 3 }, from: 3, often: 3 },
-    goose: { pack: 1, health: 20, bite: 0.6, hurt: { low: 2.6, high: 5.4 }, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'plate', bad: 'mail' }, stops: { net: 2 }, from: 3, often: 2 },
+    boar: { pack: 1, health: 23, bite: 0.55, force: 1.4, weapon: { good: 'spear', bad: 'sword' }, armour: { good: 'light', bad: 'mail' }, stops: { net: 3 }, from: 1, often: 3 },
+    wolves: { pack: 3, health: 9, bite: 0.55, force: 0.84, weapon: { good: 'sword', bad: 'spear' }, armour: { good: 'mail', bad: 'light' }, stops: { torch: 3 }, runs: true, from: 1, often: 3 },
+    bear: { pack: 1, health: 26, bite: 0.5, force: 1.6, weapon: { good: 'axe', bad: 'sword' }, armour: { good: 'light', bad: 'mail' }, stops: { meat: 3 }, from: 1, often: 3 },
+    skeletons: { pack: 3, health: 9, bite: 0.5, force: 0.84, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'mail', bad: 'light' }, stops: {}, from: 1, often: 3 },
+    troll: { pack: 1, health: 29, bite: 0.48, force: 1.65, weapon: { good: 'axe', bad: 'mace' }, armour: { good: 'plate', bad: 'light' }, stops: { meat: 3 }, from: 2, often: 3 },
+    basilisk: { pack: 1, health: 23, bite: 0.55, force: 1.4, weapon: { good: 'mace', bad: 'spear' }, armour: { good: 'light', bad: 'plate' }, stops: { net: 3 }, from: 2, often: 3 },
+    ghost: { pack: 1, health: 23, bite: 0.55, force: 1.4, weapon: { good: 'sword', bad: 'axe' }, armour: { good: 'light', bad: 'mail' }, stops: { torch: 3 }, holy: true, from: 2, often: 3 },
+    dragon: { pack: 1, health: 26, bite: 0.52, force: 1.5, weapon: { good: 'spear', bad: 'mace' }, armour: { good: 'mail', bad: 'plate' }, stops: { meat: 3 }, from: 3, often: 3 },
+    goose: { pack: 1, health: 25, bite: 0.6, force: 1.5, weapon: { good: 'spear', bad: 'axe' }, armour: { good: 'plate', bad: 'mail' }, stops: { net: 3 }, from: 3, often: 2 },
   } as Readonly<Record<Foe, FoeNumbers>>,
 } as const;

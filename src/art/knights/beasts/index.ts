@@ -19,6 +19,8 @@ export interface BeastPose {
   /** All 0 to 1: the mouth, the forelegs thrown out, and lying on its side. */
   jaw: number; reach: number; dead: number;
   tail: number; hurt: boolean; blink: boolean; bloody: number;
+  /** Short of a tusk, or of an ear. */
+  lost?: boolean;
 }
 export const BEAST_STILL: BeastPose = { gait: 0, amp: 0, pitch: 0, y: 0, nod: 0, jaw: 0, reach: 0, tail: 0, dead: 0, hurt: false, blink: false, bloody: 0 };
 /** The same brush, with everything a bit bigger. */
@@ -79,18 +81,18 @@ export function beastArt(kind: BeastArtKind, p: BeastPose, marks?: BeastMarks): 
       b.ball(hide, 0, 0, 10.5, 10); b.stamp(); b.at(4, 2, 17, () => {
         if (p.jaw > 0) { b.at(3, 4, p.jaw * 20, () => { b.limb(hide, [0, 0], [11, 1], 3.4, 2.2); }); b.stamp(); b.limb(MAW, [3, 4], [12, 4 + p.jaw * 2], 1.6, 1.2); b.stamp(null); }
         b.limb(hide, [0, 0], [14, 1.5], 7.4, 4); b.ball(TAN, 16.5, 1.6, 2.6, 4.2); b.stamp(); b.dot(0x3a1c1c, 17, 0); b.dot(0x3a1c1c, 17, 3); b.line(hide[0], 6, 5.4, 13, 5); b.stamp(null);
-        b.limb(BONE, [10, 5], [13, 1], 1.5, 1.2); b.limb(BONE, [13, 1], [12, -4.5], 1.2, 0.5); b.stamp(); eye(4.5, -2.6); });
+        if (p.lost) { b.limb(BONE, [10, 5], [11.4, 3], 1.5, 1.3); b.stamp(); b.line(BLOOD[1]!, 11, 4, 12, 9); b.line(BLOOD[0]!, 12, 5, 13, 8); b.stamp(null); } else { b.limb(BONE, [10, 5], [13, 1], 1.5, 1.2); b.limb(BONE, [13, 1], [12, -4.5], 1.2, 0.5); b.stamp(); } eye(4.5, -2.6); });
       b.poly(dark, 2, -6, -6, 0, -8, -5, -16, -9, -12); b.stamp(); b.line(dark[3], -5, -8, -8, -14); b.stamp(null);
     });
     if (kind === 'wolf') b.at(14, -30, p.nod - p.pitch * 0.5 + lie, () => {
       b.limb(hide, [-3, 3], [7, -6], 7.6, 5.6); b.stamp(); b.limb(PALE, [3, 5], [9, 0], 2.6, 2); b.stamp(null); b.at(10, -7, 8, () => {
         b.poly(dark, 2, -5, -3, -6, -12, 0, -5); b.stamp(); if (p.jaw > 0) { b.at(3, 2.4, 6 + p.jaw * 26, () => { b.limb(PALE, [0, 0], [10, 0], 2.2, 1.4); b.stamp(); for (const x of [5, 8, 10]) b.line(0xffffff, x, -1, x, -3); b.stamp(null); }); b.limb(MAW, [3, 2.4], [9, 3 + p.jaw * 2], 1.8, 0.9); b.stamp(null); }
-        b.ball(hide, 0, 0, 6, 5.4); b.limb(hide, [3, 0.4], [13, 1.4], 3.6, 2.2); b.stamp(); b.limb(PALE, [3, 3], [11, 3], 1.3, 0.9); b.line(dark[1], 2, -4, 9, -1.4); b.ball(dark, 14, 0.4, 1.7, 1.5); b.stamp(null); if (p.jaw > 0) { for (const x of [7, 9, 12]) b.line(0xffffff, x, 3, x, 5); b.stamp(null); } b.poly(hide, 3, -3, -4, -2.6, -12.5, 2, -4.6); b.stamp(); eye(4, -1.2); });
+        b.ball(hide, 0, 0, 6, 5.4); b.limb(hide, [3, 0.4], [13, 1.4], 3.6, 2.2); b.stamp(); b.limb(PALE, [3, 3], [11, 3], 1.3, 0.9); b.line(dark[1], 2, -4, 9, -1.4); b.ball(dark, 14, 0.4, 1.7, 1.5); b.stamp(null); if (p.jaw > 0) { for (const x of [7, 9, 12]) b.line(0xffffff, x, 3, x, 5); b.stamp(null); } if (p.lost) { b.poly(hide, 3, -3, -4, -2, -6.4, 2, -4.6); b.stamp(); b.line(BLOOD[1]!, -3, -6, 1, -5.4); b.line(BLOOD[1]!, -2, -4, -3, 2); b.line(BLOOD[0]!, 0, -4, 0, 0); b.stamp(null); } else { b.poly(hide, 3, -3, -4, -2.6, -12.5, 2, -4.6); b.stamp(); } eye(4, -1.2); });
     });
     if (kind === 'bear') b.at(20, -38, p.nod - p.pitch * 0.72 + lie, () => {
       b.limb(hide, [-5, 4], [6, -1], 11.4, 8.6); b.stamp(); b.at(9, -3, 8, () => {
         b.ball(dark, -3, -8, 3.4); b.stamp(); if (p.jaw > 0) { b.at(4, 4.4, 6 + p.jaw * 24, () => { b.limb(hide, [0, 0], [10, 0], 3.6, 2.4); b.stamp(); for (const x of [6, 9]) b.line(0xffffff, x, -1.6, x, -4); b.stamp(null); }); b.limb(MAW, [4, 4], [11, 5 + p.jaw * 3], 2.6, 1.6); b.stamp(null); }
-        b.ball(hide, 0, 0, 9.4, 8.6); b.stamp(); b.limb(TAN, [7, 1.8], [13, 2.4], 4.4, 3.4); b.stamp(); b.ball(dark, 15.4, 0.6, 2.2, 1.8); b.line(TAN[0], 9, 5, 14, 5); b.stamp(null); if (p.jaw > 0) { for (const x of [9, 13]) { b.line(0xffffff, x, 5, x, 8); b.line(0xffffff, x + 1, 5, x + 1, 6); } b.stamp(null); } b.ball(hide, 0.5, -8.6, 3.8); b.ball(TAN, 1, -8, 1.8); b.stamp(); eye(5.4, -2.4); });
+        b.ball(hide, 0, 0, 9.4, 8.6); b.stamp(); b.limb(TAN, [7, 1.8], [13, 2.4], 4.4, 3.4); b.stamp(); b.ball(dark, 15.4, 0.6, 2.2, 1.8); b.line(TAN[0], 9, 5, 14, 5); b.stamp(null); if (p.jaw > 0) { for (const x of [9, 13]) { b.line(0xffffff, x, 5, x, 8); b.line(0xffffff, x + 1, 5, x + 1, 6); } b.stamp(null); } if (p.lost) { b.ball([0x5a1418, 0x7e1d1f, 0xa92b27, 0xa92b27, 0xd3565a], 0.5, -7, 2.6, 1.4); b.stamp(null); b.line(BLOOD[1]!, -1, -6, -2, 1); b.line(BLOOD[0]!, 1, -6, 1, -1); b.stamp(null); } else { b.ball(hide, 0.5, -8.6, 3.8); b.ball(TAN, 1, -8, 1.8); b.stamp(); } eye(5.4, -2.4); });
     });
   });
   return b.out;

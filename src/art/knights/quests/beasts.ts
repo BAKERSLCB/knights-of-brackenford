@@ -10,6 +10,8 @@ const BELLY: Ramp = [0xa06a44, 0xd29c5c, 0xf4cf86, 0xffe6ae, 0xfff8dc];
 const HORN: Ramp = [0x6d5a52, 0xa8937c, 0xdccaa6, 0xf6ecd0, 0xffffff];
 const DARK: Ramp = [0x2a0f1e, 0x2a0f1e, 0x4a1a2c, 0x7a2b3c, 0x7a2b3c];
 const INK = 0x191629;
+/** Where something used to be. */
+const GORE: Ramp = [0x5a1418, 0x7e1d1f, 0xa92b27, 0xc9423a, 0xe87a66];
 
 export type Mood = 'calm' | 'cross' | 'startled' | 'happy' | 'asleep';
 
@@ -24,13 +26,13 @@ function eye(b: Brush, x: number, y: number, r: number, mood: Mood, lid: Ramp, l
   if (mood === 'cross') { b.poly(lid, 1, x - r - 1, y - r - 1, x + r + 1, y - r - 1, x + r + 1, y, x - r - 1, y - r * 0.7); b.stamp(lid[0]); }
 }
 
-export interface DragonLook { skin: Ramp; size: number; mood: Mood; dress?: 'veil' | 'tie'; /** Breathing out. */ puff?: boolean }
+export interface DragonLook { skin: Ramp; size: number; mood: Mood; dress?: 'veil' | 'tie'; /** Breathing out. */ puff?: boolean; /** Of its tail. */ short?: boolean }
 /** A dragon sitting up like a dog. At size 1 it is about 75 tall. */
-export function dragon(b: Brush, { skin, size: k, mood, dress, puff }: DragonLook): void {
+export function dragon(b: Brush, { skin, size: k, mood, dress, puff, short }: DragonLook): void {
   const q = (...v: number[]): number[] => v.map((n) => n * k), v = (x: number, y: number): Vec => [x * k, y * k];
   // Far wing, tail, near wing, then the front of it.
   b.poly(skin, 1, ...q(-2, -38, -4, -76, -14, -68, -24, -72, -28, -58, -18, -40)); b.stamp();
-  b.limb(skin, v(-12, -8), v(-32, -4), 7 * k, 4.4 * k); b.limb(skin, v(-32, -4), v(-44, -14), 4.4 * k, 2 * k); b.poly(skin, 3, ...q(-40, -14, -50, -14, -47, -25, -40, -20)); b.stamp();
+  b.limb(skin, v(-12, -8), v(-32, -4), 7 * k, 4.4 * k); if (short) { b.stamp(); b.ball(GORE, -33 * k, -4 * k, 3 * k, 4 * k); } else { b.limb(skin, v(-32, -4), v(-44, -14), 4.4 * k, 2 * k); b.poly(skin, 3, ...q(-40, -14, -50, -14, -47, -25, -40, -20)); } b.stamp();
   b.poly(skin, (x, y) => (Math.floor((x * 0.9 - y * 0.5) / (7 * k)) % 2 ? 2 : 1), ...q(-6, -34, -26, -70, -34, -60, -46, -60, -46, -48, -54, -42, -42, -34, -34, -26, -16, -22)); b.stamp();
   b.limb(HORN, v(-6, -34), v(-26, -68), 1.6 * k, 1.1 * k); b.stamp();
   for (const [x, y] of [[-13, -34], [-4, -45], [2, -58]] as const) b.poly(HORN, 2, ...q(x - 5, y + 3, x - 7, y - 6, x + 3, y - 3));
@@ -113,7 +115,7 @@ export const GIANT_HIDE = HIDE;
 const SCALE: Ramp = [0x2f3b1c, 0x55682a, 0x86a03a, 0xb9cf5c, 0xeef3a4];
 const COMB: Ramp = [0x6b1626, 0xa52434, 0xdd3f43, 0xff7468, 0xffc0a8];
 /** Half rooster, half lizard, and in a towel. */
-export function basilisk(b: Brush, mood: Mood): void {
+export function basilisk(b: Brush, mood: Mood, short = false): void {
   b.limb(SCALE, [-14, -12], [-34, -5], 9, 6); b.limb(SCALE, [-34, -5], [-52, -9], 6, 3); b.limb(SCALE, [-52, -9], [-60, -20], 3, 1); b.stamp();
   for (const x of [-10, 10]) { b.limb(GOLD, [x, -10], [x + 3, 0], 2.4, 1.8); b.limb(GOLD, [x + 2, -1], [x + 11, -0.6], 1.8, 1); b.stamp(); }
   b.ball(SCALE, 0, -26, 22, 20); b.limb(SCALE, [8, -32], [14, -58], 13, 9); b.stamp();
@@ -123,7 +125,7 @@ export function basilisk(b: Brush, mood: Mood): void {
   // A ruff of feathers, then the head.
   for (let i = 0; i < 6; i++) b.poly(CREAM, i % 2 ? 2 : 3, 2 + i * 4, -50, 7 + i * 4, -50, 3 + i * 4.4, -38 - (i % 2) * 3);
   b.stamp();
-  for (const [x, y, r] of [[4, -74, 5], [11, -79, 6], [19, -77, 5]] as const) b.ball(COMB, x, y, r, r * 1.2);
+  for (const [x, y, r] of [[4, -74, 5], [11, -79, 6], [19, -77, 5]] as const) if (short) b.ball(GORE, x, -74, r - 1, 2.4); else b.ball(COMB, x, y, r, r * 1.2);
   b.stamp(); b.ball(SCALE, 14, -64, 13, 12); b.stamp();
   if (mood === 'startled') { b.poly(GOLD, 2, 23, -68, 42, -66, 25, -61); b.poly(GOLD, 1, 24, -60, 38, -53, 22, -54); } else b.poly(GOLD, (_x, y) => (y < -62 ? 3 : 1), 23, -69, 42, -60, 24, -56);
   b.stamp(); b.ball(COMB, 23, -51, 3.4, 6); b.stamp();
@@ -140,7 +142,7 @@ export function goose(b: Brush, x: number, y: number, honk: boolean, left: boole
 
 const TROLL: Ramp = [0x2f3a44, 0x4b5f62, 0x71897f, 0x9db39a, 0xd4dfbd];
 /** A paid-up member of the guild. `arms`: down by its sides, or up and waving. */
-export function troll(b: Brush, mood: Mood, arms: 'down' | 'up'): void {
+export function troll(b: Brush, mood: Mood, arms: 'down' | 'up', short = false): void {
   const hair = MOSS;
   for (const x of [-9, 9]) { b.limb(TROLL, [x, -14], [x, -4], 7, 6); b.limb(TROLL, [x, -3], [x + 7, -2.6], 4.4, 3.4); b.stamp(); }
   b.limb(TROLL, [15, -44], arms === 'up' ? [26, -72] : [24, -16], 7, 6); b.ball(TROLL, arms === 'up' ? 27 : 25, arms === 'up' ? -76 : -11, 7); b.stamp();
@@ -153,6 +155,7 @@ export function troll(b: Brush, mood: Mood, arms: 'down' | 'up'): void {
   if (mood === 'happy') { b.poly(DARK, 2, 1, -52, 17, -50, 12, -44, 5, -45); b.stamp(); } else { b.line(TROLL[0], 4, -46, 10, -49, 17, -47); b.stamp(null); }
   for (const x of [5, 12]) b.poly(HORN, 3, x - 1.5, -46, x + 1.5, -46, x, -51);
   b.stamp();
+  if (short) { b.limb(TROLL, [-15, -44], [-19, -37], 7, 6); b.stamp(); b.ball(GORE, -20, -35, 5, 3.6); b.stamp(); return; }
   b.limb(TROLL, [-15, -44], arms === 'up' ? [-25, -72] : [-21, -17], 7, 6); b.ball(TROLL, arms === 'up' ? -26 : -21, arms === 'up' ? -76 : -11, 7); b.stamp();
 }
 
@@ -173,13 +176,13 @@ export function skeleton(b: Brush, arms: 'down' | 'up' | 'wave' | readonly [Arm,
 
 const SHADE: Ramp = [0x4a6c9c, 0x7ba1c9, 0xaed0e6, 0xd8eef6, 0xffffff];
 /** Late for a wedding, by two hundred years. Paint with Stage.put's `alpha`. */
-export function ghost(b: Brush, who: 'lady' | 'groom', mood: Mood): void {
+export function ghost(b: Brush, who: 'lady' | 'groom', mood: Mood, short = false): void {
   const lady = who === 'lady', w = lady ? 15 : 11;
   b.poly(SHADE, (x) => (Math.floor(x / 4) % 3 === 0 ? 1 : x < 2 ? 3 : 2), -7, -44, 7, -44, w, -18, w + 3, -6, w - 4, -9, w - 8, -2, 0, -8, -w + 5, -1, -w + 1, -8, -w - 5, -3, -w, -18); b.stamp(SHADE[0]);
   b.limb(SHADE, [5, -38], [17, -30], 3.4, 2.6); b.stamp(SHADE[0]);
   b.ball(SHADE, 1, -53, 10, 10); b.stamp(SHADE[0]);
   if (lady) { b.poly(SHADE, 3, 4, -65, -8, -64, -14, -48, -17, -20, -10, -24, -7, -46, -4, -56); b.stamp(SHADE[0]); for (const x of [-3, 2, 7]) b.ball(CREAM, x, -63, 2.6); b.stamp(SHADE[0]); }
-  else { b.poly(SHADE, 0, -7, -61, -6, -76, 8, -76, 9, -61); b.stamp(SHADE[0]); b.poly(SHADE, 1, -12, -62, 14, -62, 14, -59, -12, -59); b.stamp(SHADE[0]); b.poly(SHADE, 0, -1, -42, -1, -36, 9, -42, 9, -36); b.stamp(null); }
+  else { if (!short) { b.poly(SHADE, 0, -7, -61, -6, -76, 8, -76, 9, -61); b.stamp(SHADE[0]); b.poly(SHADE, 1, -12, -62, 14, -62, 14, -59, -12, -59); b.stamp(SHADE[0]); } b.poly(SHADE, 0, -1, -42, -1, -36, 9, -42, 9, -36); b.stamp(null); }
   for (const x of [1, 7]) if (mood === 'happy') b.line(0x20335c, x - 2, -53, x, -55, x + 2, -53); else { b.ball([0x20335c, 0x20335c, 0x20335c, 0x20335c, 0x20335c], x, -53, 1.6, 2.6); if (mood === 'cross') b.line(0x20335c, x - 3, x < 4 ? -59 : -56, x + 2, x < 4 ? -56 : -59); }
   if (mood === 'happy') b.line(0x20335c, 1, -48, 4, -46, 7, -48); else b.ball([0x20335c, 0x20335c, 0x20335c, 0x20335c, 0x20335c], 4, -47, 2, mood === 'cross' ? 3.4 : 2);
   b.stamp(null);

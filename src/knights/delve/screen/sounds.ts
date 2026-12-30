@@ -6,7 +6,8 @@ import type { DelveCue, DelveNoise } from './film';
 type Says = readonly (readonly [sound: KnightSound, gain: number, pitch: number])[];
 const SAYS: Readonly<Record<Exclude<DelveNoise, 'enter' | 'comes'>, Says>> = {
   miss: [['miss', 0.6, 0.9]], shield: [['crack', 0.5, 1.1], ['clankLow', 0.7, 1]], bite: [['thud', 0.55, 1.4]], maul: [['crack', 0.7, 0.8], ['thud', 0.6, 0.9]], floor: [['unhorse', 0.9, 0.9], ['ooh', 0.5, 0.7]], thud: [['thud', 1, 0.75]],
-  helm: [['helmet', 0.8, 1], ['roll', 0.6, 1]], drop: [['clankMid', 0.6, 0.9], ['settle', 0.4, 1]], swing: [['miss', 0.6, 1.2]], cut: [['thud', 0.45, 1.7]], deep: [['crack', 0.6, 1.2], ['thud', 0.5, 1.2]], kill: [['crack', 0.9, 0.8], ['thud', 0.6, 0.8]],
+  helm: [['helmet', 0.8, 1], ['roll', 0.6, 1]], drop: [['clankMid', 0.6, 0.9], ['settle', 0.4, 1]], swing: [['miss', 0.6, 1.2]], clang: [['clankMid', 0.9, 0.9], ['clankLow', 0.7, 1.2]], scrape: [['clankMid', 0.35, 1.6]], shoved: [['thud', 0.7, 1]], face: [['thud', 0.9, 0.9]], glance: [['clankMid', 0.5, 1.5]],
+  crash: [['unhorse', 0.9, 0.8], ['roll', 0.8, 1.1], ['clankLow', 0.6, 0.7], ['ooh', 0.4, 0.9]], rush: [['crack', 1, 0.6], ['unhorse', 1, 0.7], ['ooh', 0.6, 0.8]], roar: [['horn', 0.4, 0.8]], cut: [['thud', 0.45, 1.7]], deep: [['crack', 0.6, 1.2], ['thud', 0.5, 1.2]], kill: [['crack', 0.9, 0.8], ['thud', 0.6, 0.8]],
   topple: [['unhorse', 1, 0.5], ['thud', 1, 0.45]], net: [['whip', 0.6, 0.7]], meat: [['thud', 0.45, 1.9]], bread: [['settle', 0.6, 1.4]], torch: [['smithy', 0.4, 1.4], ['whip', 0.3, 0.5]], swap: [['hoof', 0.5, 1.5]], flee: [['miss', 0.4, 0.7]], clap: [], loot: [['coins', 1, 1]], lift: [['settle', 0.6, 0.8]],
 };
 /** What each of them says when the door opens, when it comes, and when it's hurt. */
@@ -24,10 +25,11 @@ const VOICE: Readonly<Record<Foe, { enter: Says; comes: Says; hurt: Says }>> = {
 
 export function hearDelve(audio: KnightsAudio | undefined, c: DelveCue, foe: Foe, speed: number): void {
   if (!audio) return;
-  if (speed > 3 && !['maul', 'floor', 'deep', 'kill', 'thud', 'topple', 'loot'].includes(c.noise)) return;
+  if (speed > 3 && !['maul', 'floor', 'deep', 'kill', 'crash', 'rush', 'topple', 'loot'].includes(c.noise)) return;
   const play = (all: Says): void => { for (const [sound, gain, pitch] of all) audio.playSfx(sound, { gain, pitch }); };
   play(c.noise === 'enter' || c.noise === 'comes' ? VOICE[foe][c.noise] : SAYS[c.noise]);
-  if (c.noise === 'deep' || c.noise === 'kill' || (c.noise === 'flee' && foe !== 'ghost')) play(VOICE[foe].hurt);
+  if (c.noise === 'roar') play(VOICE[foe].comes);
+  if (c.noise === 'deep' || c.noise === 'kill' || c.noise === 'clang' || (c.noise === 'flee' && foe !== 'ghost')) play(VOICE[foe].hurt);
 }
 /** Bone on bone, politely. Behind the Black Door there is only one of them, and they are doing their best. */
 export function hearClap(audio: KnightsAudio | undefined, beat: number, alone: boolean): void {
