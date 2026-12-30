@@ -78,6 +78,8 @@ export function change(by: number, what: string, upIsBad = false): HTMLElement {
 
 export interface ScreenParts {
   title: string;
+  /** Whoever the page belongs to: a small face before the title. */
+  whose?: Node | null;
   /** Top left, under the left thumb. */
   back?: { name: string; go: () => void };
   /** Beside the title: crowns, the week. */
@@ -95,7 +97,7 @@ export function screen(parts: ScreenParts): HTMLElement {
   hintScroll(body);
   const head = el('header', { class: 'kn-head' },
     ...(parts.back ? [iconButton('‹', parts.back.name, parts.back.go)] : []),
-    el('h1', { text: parts.title }), el('div', { class: 'kn-status' }, ...(parts.status ?? [])));
+    ...(parts.whose ? [parts.whose] : []), el('h1', { text: parts.title }), el('div', { class: 'kn-status' }, ...(parts.status ?? [])));
   const node = el('section', { class: 'kn kn-screen', attrs: { 'aria-label': parts.title } }, head, body);
   if (parts.left?.length || parts.right?.length) node.append(thumbs(parts.left ?? [], parts.right ?? []));
   return node;

@@ -389,7 +389,7 @@ says so every time, with the reason, and the Rivals page shows the step until it
 - **What happened before the fall keeps the old name,** in the diary, the long memory and the news. `houseThen(game, house, turn)` says what it was.
 - **Whoever lost it comes to court once,** five to sixteen weeks later.
 
-**A house's name can change, so never read it from `HOUSES`.** Use `houseName(game, house)` in the rules and `houseNamed(house)` on a page. A test looks for it.
+**A house's name can change, so never read it from `HOUSES`.** [What it is called](houses.md#what-it-is-called) says where it comes from. Use `houseName(game, house)` in the rules and `houseNamed(house)` on a page. A test looks for it.
 
 | To | Use |
 |---|---|

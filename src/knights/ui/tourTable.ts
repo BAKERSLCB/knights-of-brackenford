@@ -1,21 +1,38 @@
 // src/knights/ui/tourTable.ts — how the tour is told on a screen: the houses' table, what each event was and how it went.
-import { type HouseId } from '../../art/knights';
+import { crestArt, type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
+import { toCanvas } from '../joust/canvas';
 import { bestJousters, heldToday, seasonTable, tableAt, type Game } from '../game';
+import { SPARE_HOUSE } from '../neighbours';
 import { jousterRows, SHORT, STAGE_WORDS as SAY, type EventResult, type StageResult } from '../stages';
 import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, type Offer, type Stop } from '../tourney';
 import { dressed } from './faces';
 import { plural } from './words';
 import { houseNamed } from './houseNames';
+import { lordFace } from './lordFaces';
 
-/** The houses in order. `note` goes after a name, or under it if it is a longer story. */
-export function houseTable(yours: HouseId, rows: readonly { house: HouseId; points: number; note?: string }[], told = false): HTMLElement {
-  return el('ol', { class: `kh-race kh-tour${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }),
-    el('div', {}, el('strong', { text: houseNamed(r.house) }), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', { text: plural(r.points, 'point') })), r.house)));
+/** How big a face is in a table, in CSS pixels. */
+const FACE = 32;
+/** The badge you ride under, where every other house has a face. */
+function yourCrest({ house: { colours, knights }, banner: { raised } }: Game): HTMLElement {
+  const node = el('span', { class: 'kh-face is-crest', attrs: { 'aria-hidden': 'true' } }, toCanvas(crestArt(colours, raised?.badge ?? knights[0]?.look.emblem ?? 'cross', raised?.pattern)));
+  node.style.width = node.style.height = `${FACE}px`;
+  return node;
+}
+/** Some words with the part that a narrow table does without: "House" and "points" go unseen there, and are still read out. */
+function inTwo(text: string, spare: RegExp): (Node | string)[] {
+  const part = spare.exec(text)?.[0], word = part && el('span', { class: 'kh-spare', text: part });
+  return !word ? [text] : text.startsWith(part) ? [word, text.slice(part.length)] : [text.slice(0, -part.length), word];
+}
+/** The houses in order, each with whoever runs it. `note` goes after a name, or under it if it is a longer story. */
+export function houseTable(game: Game, rows: readonly { house: HouseId; points: number; note?: string }[], told = false): HTMLElement {
+  const yours = game.house.colours;
+  return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }), lordFace(game, r.house, FACE) ?? yourCrest(game),
+    el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), SPARE_HOUSE)), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
 }
 /** The season so far. */
-export const seasonHouses = (game: Game): HTMLElement => houseTable(game.house.colours, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
+export const seasonHouses = (game: Game): HTMLElement => houseTable(game, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
 
 /** The best jousters so far, the first few and the best of yours, and how they are counted. */
 export function jousters(game: Game): HTMLElement {
@@ -27,7 +44,7 @@ export function jousters(game: Game): HTMLElement {
 /** How far a house got in a knockout, from what it was paid. */
 const howFar = (offer: Offer, points: number): string => { const { won, final, semi, first } = SAY.score.how; return points === pointsAt(offer, 1) ? won : points === pointsAt(offer, 2) ? final : points === pointsAt(offer, 3) ? semi : first; };
 /** The houses at one stage, and what each of them did for its points: how far it got if there was only the joust, and otherwise what each event paid. */
-export const stageHouses = (game: Game, stop: Stop, result: StageResult): HTMLElement => houseTable(game.house.colours, tableAt(game, result).map((r) => {
+export const stageHouses = (game: Game, stop: Stop, result: StageResult): HTMLElement => houseTable(game, tableAt(game, result).map((r) => {
   const only = stop.events.length === 1 ? stop.events[0]! : null, paid = result.events.flatMap((e) => (e.points[r.house] ? [`${SHORT[e.competition] ?? textOf(e).title} ${e.points[r.house]}`] : []));
   return { ...r, note: only ? (result.events[0]?.points[r.house] === undefined ? '' : howFar(only, r.points)) : paid.join(', ') };
 }), true);

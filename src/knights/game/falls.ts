@@ -25,9 +25,9 @@ export const woesText = (why: readonly WoeId[]): string => why.map((w) => W.woe[
 /** The last time this house changed hands, or null. */
 export const fallOf = ({ falls }: Pick<Game, 'falls'>, house: HouseId): Fallen | null => falls.fell.find((f) => f.house === house) ?? null;
 /** What this house was called on that turn. Whatever happened before it fell happened to the old one. */
-export const houseThen = (game: Pick<Game, 'falls' | 'neighbours'>, house: HouseId, turn: number): string => { const f = fallOf(game, house); return f && turn <= f.turn ? nameUnder(f.who, house) : houseName(game, house); };
+export const houseThen = (game: Pick<Game, 'falls' | 'neighbours'> & Partial<Pick<Game, 'house'>>, house: HouseId, turn: number): string => { const f = fallOf(game, house); return f && turn <= f.turn ? nameUnder(f.who, house) : houseName(game, house); };
 /** Who had this house on that turn. */
-export const lordThen = (game: Pick<Game, 'falls' | 'neighbours'>, house: HouseId, turn: number): LordId => { const f = fallOf(game, house); return f && turn <= f.turn ? f.who : neighbourAt(game.neighbours, house)!.who; };
+export const lordThen = (game: Pick<Game, 'falls' | 'neighbours'> & Partial<Pick<Game, 'house'>>, house: HouseId, turn: number): LordId => { const f = fallOf(game, house); return f && turn <= f.turn ? f.who : neighbourAt(game.neighbours, house)!.who; };
 const nameUnder = (who: LordId, house: HouseId): string => houseName({ neighbours: { neighbours: [{ house, who, feeling: 0 }] } }, house);
 
 /** Something went badly wrong for a house this season. Raids and wars call this. One is enough to make the season a bad one, and it never brings a house down by itself. */

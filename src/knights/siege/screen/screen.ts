@@ -31,6 +31,8 @@ export interface SiegeScreenOptions {
   figures: Readonly<Record<string, Figure>>;
   /** Small print before the horn, such as the competition's name. */
   occasion?: string;
+  /** What each house is called. */
+  called?(house: HouseId): string;
   /** What is known about how the others will line up, if it is more than what was overheard. */
   orders?: string | undefined;
   /**
@@ -178,7 +180,7 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
     plates.clear();
     for (const camp of CAMPS) {
       const men = siege.men.filter((k) => k.camp === camp), house = HOUSES[men[0]!.who.house as HouseId];
-      teams[camp].setAttribute('aria-label', camp === 'storm' ? 'Your knights' : `The rivals, ${house.name}`);
+      teams[camp].setAttribute('aria-label', camp === 'storm' ? 'Your knights' : `The rivals${o.called ? `, ${o.called(house.id)}` : ''}`);
       teams[camp].replaceChildren(...men.map(({ who }) => {
         const node = el('span', { class: 'ml-man', attrs: { role: 'img', title: `${who.name}, ${who.order}` } }, likeness(cast[who.id]!, who.house as HouseId), el('i'));
         node.style.setProperty('--cloth', css(house.cloth)); plates.set(who.id, node); return node;

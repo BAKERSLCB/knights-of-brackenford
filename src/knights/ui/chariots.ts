@@ -10,13 +10,13 @@ import { lordAt } from '../neighbours';
 import { cartLine, recordOf, type RivalRecord } from '../rivals';
 import { crewIn, nextRace, type Competition, type RaceDone } from '../tourney';
 import { dressed, face } from './faces';
-import { houseNamed } from './houseNames';
+import { houseNamed, shortlyNamed } from './houseNames';
 import { mark } from './marks';
 
 /** "Lady Strake", or the house if nobody has the name. */
 export const lordOf = (game: Game, house: HouseId): string => lordAt(game, house)?.name ?? houseNamed(house);
 /** The same, short enough for a chip. */
-const shortly = (game: Game, house: HouseId): string => { const lord = lordAt(game, house); return lord ? lord.name.split(' ').pop()! : houseNamed(house); };
+const shortly = (game: Game, house: HouseId): string => { const lord = lordAt(game, house); return lord ? lord.name.split(' ').pop()! : shortlyNamed(house); };
 
 /** One chariot to draw, with your own horses in their own coats. */
 export const rigOf = (game: Game, house: HouseId, crew: readonly [Rider, Rider], build: Build): Rig => ({ name: shortly(game, house), ...drawnAs(game, house, crew, build) });

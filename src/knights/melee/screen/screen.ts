@@ -28,6 +28,8 @@ export interface MeleeScreenOptions {
   figures: Readonly<Record<string, Figure>>;
   /** Small print before the horn, such as the competition's name. */
   occasion?: string;
+  /** What each house is called. */
+  called?(house: HouseId): string;
   /** What is known about how the others will line up, if it is more than what was overheard. */
   orders?: string | undefined;
   /**
@@ -169,7 +171,7 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     plates.clear();
     for (const side of SIDES) {
       const men = melee.men.filter((k) => k.side === side), house = HOUSES[men[0]!.who.house as HouseId];
-      teams[side].setAttribute('aria-label', side === 'left' ? 'Your knights' : `The rivals, ${house.name}`);
+      teams[side].setAttribute('aria-label', side === 'left' ? 'Your knights' : `The rivals${o.called ? `, ${o.called(house.id)}` : ''}`);
       teams[side].replaceChildren(...men.map(({ who }) => {
         const node = el('span', { class: 'ml-man', attrs: { role: 'img', title: `${who.name}, ${who.order}` } }, likeness(cast[who.id]!, who.house as HouseId), el('i'));
         node.style.setProperty('--cloth', css(house.cloth)); plates.set(who.id, node); return node;

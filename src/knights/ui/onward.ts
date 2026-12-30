@@ -1,7 +1,6 @@
 // src/knights/ui/onward.ts — going straight on: the question once a stage is over, who does, and the week in tents. The stage page
 // (screens/stage.ts) shows these, and the rules are in src/knights/game/onward.ts.
 import { el } from '../../ui/dom';
-import { HOUSES } from '../../art/knights';
 import type { StatId } from '../../art/knights/roster';
 import { asSeen, jobsNow, doingNow, doWith, farOffers, farOuting, toScout, couldCome, legsThere, sendFor, whyNotDo, goingOn, goOn, howFar, inTents, legsBy, legsIn, onwardFor, partyNow, placeName, tentsBy, type Desk, type Doing, type Game } from '../game';
 import { knightIn, whereabouts, type HouseKnight } from '../house';
@@ -10,6 +9,7 @@ import { fitOf, questDef, reasonFor, rewardFor, type QuestId } from '../quests';
 import { CARGO, ONWARD_WORDS as SAY, STAGES } from '../stages';
 import { TOURNEY_TUNING, textOf, type Stop } from '../tourney';
 import { crowns, face } from './faces';
+import { houseNamed } from './houseNames';
 import { mark } from './marks';
 import { button, screen, toned } from './parts';
 import { rewardWords } from './screens/quests';
@@ -77,7 +77,7 @@ const same = (a: Doing, b: Doing): boolean => a.what === b.what && (a.what !== '
 
 /** The week in tents: where they are, and what everybody does with it. Tap what, and then who. */
 export function weekInTents(desk: Desk<Game>, save: (next: Game) => void, again: () => void): HTMLElement {
-  const game = desk.game(), stop = tentsBy(game)!, trip = game.stages.trip!, concern = trip.home?.concern, fit = new Set(inTents(game).map((k) => k.id)), party = partyNow(game), { doing: D } = SAY, host = HOUSES[stop.host!]?.name ?? '';
+  const game = desk.game(), stop = tentsBy(game)!, trip = game.stages.trip!, concern = trip.home?.concern, fit = new Set(inTents(game).map((k) => k.id)), party = partyNow(game), { doing: D } = SAY, host = stop.host ? houseNamed(stop.host) : '';
   const offers = farOffers(game), sights = toScout(game), all: Doing[] = [{ what: 'drill' }, ...offers.map((o) => ({ what: 'quest' as const, id: o.id })), ...sights.map((w) => ({ what: 'scout' as const, event: w.event.id }))];
   telling = all.find((d) => same(d, telling)) ?? all[0]!;
   const busy = (d: Doing): HouseKnight[] => party.filter((k) => same(doingNow(game, k.id), d)), names = (on: readonly HouseKnight[]): string => list(on.map((k) => k.name));

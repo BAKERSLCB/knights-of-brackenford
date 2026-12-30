@@ -91,7 +91,7 @@ const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, 
 const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openMelee(host, {
-    muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    called: houseNamed, muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'melee' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -99,7 +99,7 @@ const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSp
 const castle: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openSiege(host, {
-    storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    called: houseNamed, storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'castle' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });

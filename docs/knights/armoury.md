@@ -397,7 +397,7 @@ Each of the seven houses has an armoury of its own in `houses.books[house].gear`
 - **They learn only from events their own riders were at.** The same set is any with three of its five kinds unchanged. A house after glory has
   the answer the next time, and the others after seeing it twice running. They forget after a season.
 - **Lord Grubb** wears what he last saw you in. **Lord Oddwick** decides again every week.
-- **What you see:** "New at Silverwind since: fine low saddle" under a rider you have met, when choosing gear. Their page under Your rivals has the latest things they got.
+- **What you see:** "New at House Grubb since: fine low saddle" under a rider you have met, when choosing gear. Their page under Your rivals has the latest things they got.
 
 | Call | For |
 |---|---|

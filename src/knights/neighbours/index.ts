@@ -4,4 +4,4 @@ export * from './neighbours';
 export { FEELING_LIMITS, FEELINGS, LETTERS_TUNING } from './tuning';
 export * from './types';
 export { HEIR_IDS, HEIRS, type HeirId } from './heirs';
-export { heirTo, houseName, lordAt, LORD_IDS, lordOf, seatOf, type Lord, type LordId } from './lords';
+export { calledFor, heirTo, houseName, lordAt, LORD_IDS, lordOf, seatOf, shortHouse, SPARE_HOUSE, type Known, type Lord, type LordId } from './lords';
