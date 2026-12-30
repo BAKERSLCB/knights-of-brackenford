@@ -153,6 +153,27 @@ nothing and saves nothing. `aftermath` is for lines under the result, such as wh
 **Speed:** 60 frames a second in Chrome on a desktop machine at 844×390, and 52 with the processor slowed four times. It hasn't been timed on
 a real phone.
 
+## The Bram and Pip study
+
+**Draft**, for [#264](https://github.com/ch-leon/knights-of-brackenford/issues/264). `#chariotstudylab` is ten seconds of animation to look hard at, not a race.
+Bram swings at Pip, Pip brakes, and Bram goes across the road into a milestone. The wheel comes off, the horses run clear, and Bram
+cartwheels into a haystack. It has no rules, no dice, no sound and no save, and nothing in the game uses it yet.
+
+- **Look for:** Bram leaning away before the swing, the miss, the wheel losing height at each bounce and then rattling flat, and the legs.
+- **The buttons:** replay, the moment before or after, one frame back or on (30 a second), play, a slider, and full, half or quarter speed.
+  A keyboard has the arrows, `[` and `]`, space and R.
+- **To send somebody a frame,** stop on it and copy the address: `#chariotstudylab?t=5.2&speed=0.25`.
+- **With Reduce Motion on** it waits on the first picture until it is played, nothing shakes and the camera holds still (a little lower than usual, so that Bram stays in shot at the top of his flight).
+
+| File | What's in it |
+|---|---|
+| `src/labs/knights/chariotStudy/timeline.ts` | Where everything is at any moment, from the time alone. No drawing. The two hits and the flight are slowed down here, whatever speed it is played at |
+| `src/labs/knights/chariotStudy/scene.ts` | Drawing one moment, dust and straw included. It remembers nothing, so stepping back always gives the same picture |
+| `src/labs/knights/study/` | The clock and the page. The next study gives `openStudy()` its length, its moments and a way to paint itself |
+| `src/art/knights/chariots/tumble.ts` | The cartwheel, the legs, the cart going over, the wheel, the milestone and the haystack |
+
+Tests: `chariotStudy.test.ts`. A frame takes about 5 ms to paint in WebKit on a desktop machine. It hasn't been timed on a real phone.
+
 ## On the tour
 
 Lady Strake and Lady Blunt hold it, from the second season on. Eight houses, two heats and a final, and the same

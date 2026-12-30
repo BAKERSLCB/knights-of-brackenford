@@ -20,9 +20,10 @@ export function horseView(th: number): { view: HorseView; flip: boolean } {
 export const horseSize = (view: HorseView): { x: number; y: number } => (view === 'side' ? SIZES.mounted : ISO_SIZE);
 
 export interface HorseLook { coat: Coat; step?: 0 | 1 | 2; house: HouseId; pattern?: Pattern; badge: Badge }
-export function pullingFrame({ coat, step, house, pattern, badge }: HorseLook, view: HorseView, state: State, frame: number): PixelBuffer {
+/** `stride` is how far they have gone since this frame began, for the legs only. Side on, it keeps each hoof where it was put down. */
+export function pullingFrame({ coat, step, house, pattern, badge }: HorseLook, view: HorseView, state: State, frame: number, stride = 0): PixelBuffer {
   const barding: Barding = { colours: dressed(house, pattern), emblem: badge, harness: true, ...(step ? { made: { horse: step } } : {}) };
-  if (view === 'side') { const { w, h, x, y } = SIZES.mounted, b = new Brush(w, h, x, y); drawHorse(b, coat, state, frame, barding); return b.out; }
+  if (view === 'side') { const { w, h, x, y } = SIZES.mounted, b = new Brush(w, h, x, y); drawHorse(b, coat, state, frame, barding, false, stride); return b.out; }
   const { w, h, x, y } = ISO_SIZE, b = new Brush(w, h, x, y), horse = isoHorse(b, view, coat, state, frame, barding);
   if (view === 'toward') { horse.tail(); horse.body(); horse.neck(); } else { horse.neck(); horse.body(); horse.tail(); }
   return b.out;
