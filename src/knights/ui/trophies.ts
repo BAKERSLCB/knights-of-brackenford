@@ -2,7 +2,7 @@
 import { trophyArt, trophyPileArt, trophyShelfArt, inTown, villagerArt } from '../../art/knights';
 import type { Guest } from '../../labs/knights/villageStage';
 import { el } from '../../ui/dom';
-import { isOpen, ownerOf, trophyAt, type Desk, type Game } from '../game';
+import { ownerOf, trophiesOpen, trophyAt, type Desk, type Game } from '../game';
 import type { Cargo } from '../homecoming';
 import { toCanvas } from '../joust/canvas';
 import type { Stop } from '../tourney';
@@ -53,7 +53,7 @@ export const onShelf = (game: Pick<Game, 'trophies'>, coming: Cargo | null): Tro
 
 /** The shelf with your trophies on it, or the heap that all seven of them make. `coming` is whatever is on a cart just now. */
 export function shelfAbout(game: Game, ms: number, coming: Cargo | null): Guest[] {
-  if (!isOpen(game, 'trophies')) return [];
+  if (!trophiesOpen(game)) return [];
   const held = onShelf(game, coming), still = isCalm();
   if (held.length < TROPHY_IDS.length) return [{ id: SHELF, ...SHELF_AT, right: true, image: once(`shelf/${held.join()}`, () => trophyShelfArt(held)), shadow: 29, whole: true }];
   const beat = still ? 0 : Math.floor(ms / SWAY_MS), lean = SWAY[beat % SWAY.length]!;

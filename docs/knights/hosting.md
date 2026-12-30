@@ -15,6 +15,8 @@ and something to look at. Tap the keep in the village, then **Host a tourney**. 
 - The picture: `src/art/knights/village/showground.ts`.
 - Tests: `tests/knights/hosting.test.ts`. The survey below: `HOSTING_SURVEY=60 npx vite-node tests/knights/hostingBots.ts`.
 
+At your own stage the best house to beat you takes its [silly trophy](trophies.md) back, if you have it.
+
 ## The showground
 
 Somewhere to hold it, built a piece at a time from the second season. Invitations need a field and lists, and each event needs its site, all up by the

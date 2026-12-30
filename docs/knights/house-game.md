@@ -175,6 +175,7 @@ liege's and the lodgers' own tuning files. A test keeps any two from landing in 
 
 - **A new place in the menu has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
   says it as the screen first opens, and the dot goes. Something new inside a building has a row on the village's notice instead.
+- **The page of [silly trophies](trophies.md)** opens in week 4 too, with the first stage, because the stage's page leads to it. Nobody announces it, and it never has a dot.
 - **The steward's line never covers what you came to read** (**Draft**, for Leon to try). On a page it has a row of its own under the title
   bar, everything below moves down for it, and it goes after 6 seconds or at a tap. In the village it stands at the left, clear of the
   notices, until a tap. In a contest it goes as soon as you call (`desk.tell(null)`), and in a joust after 4.5 seconds anyway, because

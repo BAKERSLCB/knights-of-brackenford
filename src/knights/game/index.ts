@@ -42,7 +42,7 @@ export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, m
 export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';
 export { honoursSince, type Honour } from './honours';
 export { titleSums, type TitleSums } from './sums';
-export { houseOfTrophy, ownerOf, settleTrophies, trophyAt, trophyOf, trophyRide } from './trophies';
+export { houseOfTrophy, ownerOf, settleTrophies, trophiesOpen, trophyAt, trophyOf, trophyRide } from './trophies';
 export { cupOffer, doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, roadTo, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';
 export { bestPick, goodFor } from './picks';

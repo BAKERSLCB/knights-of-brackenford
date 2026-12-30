@@ -17,8 +17,8 @@ export const TROPHIES: Readonly<Record<TrophyId, { from: NeighbourId; name: stri
   brick: { from: 'blunt', name: 'The Brick', what: 'It’s a brick.' },
 };
 
-/** What state one is in, by how many times it has changed hands: the last of these it has reached. */
-export const WEAR = [{ from: 0, word: 'Spotless' }, { from: 1, word: 'Scuffed' }, { from: 3, word: 'Dented' }, { from: 6, word: 'Mostly glue' }, { from: 10, word: 'Best not to ask' }] as const;
+/** What state one is in, better first. When it gets to each is `wear` in tuning.ts. */
+export const WEAR = ['Spotless', 'Scuffed', 'Dented', 'Mostly glue', 'Best not to ask'] as const;
 
 const inside = (name: string): string => name.replace(/^The /, 'the ');
 export const TROPHY_WORDS = {

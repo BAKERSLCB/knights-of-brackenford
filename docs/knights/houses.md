@@ -42,6 +42,10 @@ without you. Every number is a first guess that the bots have corrected.
 
 `houseName(game, house)` is the name, and `houseNamed(house)` the same on a page.
 
+## Its trophy
+
+There is one silly trophy between you and each house, such as the Hedge with House Grubb. It belongs to the seat, so a new lord gets it too ([trophies.md](trophies.md)). **Draft.**
+
 ## Who runs it
 
 A house in trouble for long enough [changes hands](land.md#houses-that-fall). The manners below stay with the seat.

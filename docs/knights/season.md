@@ -52,6 +52,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
   (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
+- **There is a [silly trophy](trophies.md) in it,** between you and the host. The page says who has it before you decide to go.
 - **Sit any event out** and it goes ahead with some locals in your place, who score for nobody.
 
 ## The ground

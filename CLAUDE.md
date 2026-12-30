@@ -38,6 +38,7 @@ several usually work at once.
 | `src/knights/siege/` | The Wooden Castle: its rules and its screen |
 | `src/knights/chariots/` | The chariot race: its rules, what each house turns up with, and its screen |
 | `src/knights/houses/` | The seven rival houses and their riders, as the save keeps them |
+| `src/knights/trophies/` | The seven silly trophies between you and the rival houses. What a stage does to them in the game is `src/knights/game/trophies.ts` |
 | `src/knights/rivals/` | Rival riders who remember you, and feuds with them |
 | `src/knights/neighbours/` | The lords and ladies of the rival houses, and their letters |
 | `src/knights/liege/` | Your liege, his decrees and his favour |

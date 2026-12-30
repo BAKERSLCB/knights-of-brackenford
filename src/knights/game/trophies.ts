@@ -6,8 +6,7 @@ import { turnOf } from '../house';
 import { calledFor, lordAt, seatOf } from '../neighbours';
 import type { StageResult } from '../stages';
 import type { Stop } from '../tourney';
-import { checkTrophies, newTrophies, settleStage, TROPHIES, TROPHY_IDS, TROPHY_WORDS as SAY, trophyRecord, type TrophiesState, type TrophyId } from '../trophies';
-import { isOpen } from './opening';
+import { checkTrophies, newTrophies, settleStage, TROPHIES, TROPHY_IDS, TROPHY_NUMBERS, TROPHY_WORDS as SAY, trophyRecord, type TrophiesState, type TrophyId } from '../trophies';
 import type { System } from './system';
 import type { Game } from './systems';
 import { tableAt } from './tour';
@@ -22,6 +21,9 @@ export function trophyOf({ neighbours }: Lords, house: HouseId): TrophyId | null
 export const houseOfTrophy = (game: Lords, id: TrophyId): HouseId | null => game.neighbours.neighbours.find((n) => trophyOf(game, n.house) === id)?.house ?? null;
 /** What whoever it belongs to is called today: "Lord Grubb". */
 export function ownerOf(game: Lords, id: TrophyId): string { const house = houseOfTrophy(game, id), lord = house && lordAt(game, house); return lord ? calledFor(lord) : ''; }
+
+/** Whether there is a shelf for them yet. */
+export const trophiesOpen = ({ house }: Pick<Game, 'house'>): boolean => turnOf(house) >= TROPHY_NUMBERS.opens;
 
 /** The one a stage is for, and whether you have it. Null at your own, and at the Grand Tourney. */
 export function trophyAt(game: Pick<Game, 'neighbours' | 'trophies' | 'house'>, { host }: Pick<Stop, 'host'>): { id: TrophyId; yours: boolean } | null {
@@ -50,5 +52,5 @@ export const trophies: System<Game, 'trophies'> = {
   // An older house starts with none of them, and a stage it has settled already isn't gone over again.
   fresh: (): TrophiesState => newTrophies(),
   check: checkTrophies,
-  screens: [{ id: 'trophies', label: SAY.title, when: (game) => isOpen(game, 'trophies'), load: () => import('../ui/screens/trophies') }],
+  screens: [{ id: 'trophies', label: SAY.title, when: trophiesOpen, load: () => import('../ui/screens/trophies') }],
 };

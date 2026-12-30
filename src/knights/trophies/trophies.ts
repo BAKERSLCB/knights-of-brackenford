@@ -1,6 +1,7 @@
 // src/knights/trophies/trophies.ts — who has each of the seven silly trophies, and what a stage does to that. Pure, and no dice: a
 // trophy goes by the stage's own table and nothing else, and changes nothing but itself. The game's side is src/knights/game/trophies.ts.
 import { TROPHY_IDS, WEAR, type TrophyId } from './content';
+import { TROPHY_NUMBERS } from './tuning';
 
 export interface TrophyRecord {
   /** It is on your shelf. Otherwise it is with the house it belongs to: no other house can win it. */
@@ -27,7 +28,7 @@ export const trophyRecord = ({ at }: Pick<TrophiesState, 'at'>, id: TrophyId): T
 export const heldOf = (s: Pick<TrophiesState, 'at'>): TrophyId[] => TROPHY_IDS.filter((id) => trophyRecord(s, id).yours);
 export const hasAll = (s: Pick<TrophiesState, 'at'>): boolean => heldOf(s).length === TROPHY_IDS.length;
 /** "Dented" */
-export const wearOf = ({ moves }: Pick<TrophyRecord, 'moves'>): string => [...WEAR].reverse().find((w) => moves >= w.from)!.word;
+export const wearOf = ({ moves }: Pick<TrophyRecord, 'moves'>): string => WEAR[TROPHY_NUMBERS.wear.filter((from) => moves >= from).length - 1]!;
 
 /** A finished stage, as far as a trophy cares. */
 export interface StageForTrophies {

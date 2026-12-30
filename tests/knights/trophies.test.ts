@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { trophyArt, TROPHY_ART, trophyPileArt, trophyShelfArt, SHELF_PLACES, prizeCartArt, groundAt } from '../../src/art/knights';
 import {
-  CHECKS, eventOver, gameFrom, houseOfTrophy, newGame, nextUp, nextWeek, ownerOf, ridesIn, rivalsOf, saveOf, setOffWith, settleTrophies, sitOut, stageNow, topple, tourOf, trophyAt, trophyOf, yourStage, type Desk, type Game,
+  CHECKS, eventOver, gameFrom, houseOfTrophy, newGame, nextUp, nextWeek, ownerOf, ridesIn, rivalsOf, saveOf, SCREENS, setOffWith, settleTrophies, sitOut, stageNow, topple, tourOf, trophyAt, trophyOf, yourStage, type Desk, type Game,
 } from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
 import { NEIGHBOUR_IDS } from '../../src/knights/neighbours';
@@ -74,7 +74,7 @@ describe('what a stage does', () => {
   });
   it('gets more battered each time it changes hands', () => {
     expect([0, 1, 2, 3, 6, 10, 99].map((moves) => wearOf({ moves }))).toEqual(['Spotless', 'Scuffed', 'Scuffed', 'Dented', 'Mostly glue', 'Best not to ask', 'Best not to ask']);
-    expect(TROPHY_WORDS.record(4, 6, WEAR[2].word)).toBe('Won 4, lost 6. Dented.');
+    expect(TROPHY_WORDS.record(4, 6, WEAR[2])).toBe('Won 4, lost 6. Dented.');
   });
 });
 
@@ -117,6 +117,10 @@ describe('in the house game', () => {
       now = next;
     }
     expect(went).toBeGreaterThan(5); expect(kept).toBe(3); expect(saved(now).trophies).toEqual(now.trophies);
+  });
+  it('has a page from the first stage on, and nobody stops you to say so', () => {
+    const page = SCREENS.find((s) => s.id === 'trophies')!, first = tourOf(start())[0]!.week; expect(page.when!(skipTo(start(), 1, first - 1))).toBe(false); expect(page.when!(skipTo(start(), 1, first))).toBe(true);
+    expect([page.hello, page.notice, page.waiting]).toEqual([undefined, undefined, undefined]);
   });
   it('takes nothing from a stage you stayed at home for, and moves one when you win there, once', () => {
     const first = skipTo(start(), 2, tourOf(g).find((s) => s.host !== YOURS && !s.events.some((o) => o.competition === 'chariots'))!.week), stop = stageNow(first)!, theirs = trophyAt(first, stop)!;
