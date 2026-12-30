@@ -1,7 +1,7 @@
 // src/knights/armoury/answers.ts — about how often one set of gear beats another between equal riders, read off the joust's own odds. No
 // dice, so it is the same every time, and quick enough to go through every set a house could put together.
 import { groundOn, type GroundId } from '../tourney/ground';
-import { attack, CALLS, GEAR_TUNING, JOUST_TUNING, knobsOf, knobsOn, OUTCOMES, SLOTS, type Condition, type Jouster, type Kit, type Outcome, type Piece, type Rider, type Slot } from '../../match/joust';
+import { addedUp, attack, CALLS, GEAR_TUNING, JOUST_TUNING, knobsOf, knobsOn, OUTCOMES, SLOTS, type Condition, type Jouster, type Kit, type Outcome, type Piece, type Rider, type Slot } from '../../match/joust';
 
 const { points: POINTS, passes: PASSES } = JOUST_TUNING;
 const EVEN: Jouster['stats'] = { strength: 55, speed: 55, defense: 55, melee: 55, nerve: 55 };
@@ -12,7 +12,7 @@ interface State { who: Jouster; cracks: number; split: number; spurs: number; hu
 const fresh = (kit: Kit, ground: GroundId): State => ({ who: jouster(kit), here: groundOn(ground, kit.horse), cracks: 0, split: 0, spurs: 0, hurt: 0, seat: kit.saddle?.kind === 'high' ? 1 : 0 });
 const stateOf = ({ cracks, split, spurs, hurt }: State): Condition => ({ cracks: split > 0.5 ? Math.max(cracks, GEAR_TUNING.broken) : Math.min(cracks, GEAR_TUNING.broken - 0.01), spurs, hurt });
 
-const asRider = (s: State): Omit<Rider, 'call'> => { const condition = stateOf(s); return { who: s.who, condition, ...(s.here.dodge ? { dodge: s.here.dodge } : {}), brought: knobsOn(s.who.kit, condition) }; };
+const asRider = (s: State): Omit<Rider, 'call'> => { const condition = stateOf(s); return { who: s.who, condition, ...(s.here.dodge ? { dodge: s.here.dodge } : {}), brought: addedUp(knobsOn(s.who.kit, condition)) }; };
 
 const none = (): Record<Outcome, number> => ({ miss: 0, glance: 0, shatter: 0, crack: 0, unhorse: 0 });
 /** What each lance does in a pass, over whatever the two of them might call. */
