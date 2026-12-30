@@ -5,7 +5,7 @@
 // Nothing here knows whether a tell is true until the pass has been ridden.
 import type { Fidget, Nerves } from '../../art/knights';
 import { habitsOf, tellOf, type Habits, type Jouster, type JoustMatch, type Side, type Sign } from '../../match/joust';
-import type { TextSize } from '../../core/state';
+import type { TextSize } from '../../ui/textSize';
 
 /** What a rider shows while they wait. */
 export interface Showing { fidget?: Fidget; nerves?: Nerves }

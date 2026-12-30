@@ -2,19 +2,19 @@
 
 A pixel-art management sim for phones where you run a house of knights. Hire and train
 them, build the village around your keep, and send them to tourneys, where you make the
-calls as they ride. Phaser 3 + TypeScript.
+calls as they ride. TypeScript, drawn on a canvas, with no game engine. The name is a placeholder for now.
 
 **Play it:** [ch-leon.github.io/knights-of-brackenford](https://ch-leon.github.io/knights-of-brackenford/),
 updated on every merge to `main`.
 
 **Where it stands:** in development. To play on your own
 computer, run `npm run dev` and open
-[`/#house`](http://localhost:5173/#house). It is being built beside the rugby game this repo
-was forked from, [NRL Sim](https://github.com/ch-leon/nrl-sim), which still opens at the front
-page until the switch.
+[localhost:5173](http://localhost:5173/). It began as a fork of
+[NRL Sim](https://github.com/ch-leon/nrl-sim), a rugby league club sim. That game was deleted from
+here on 30 December 2026, and `bc31b1b1` is the last commit that has it.
 
 - [Game bible](docs/knights/bible.md): what the game is, and what has been decided
-- [Cut-over plan](docs/knights/cutover-plan.md): the steps from rugby to Knights
+- [Cut-over plan](docs/knights/cutover-plan.md): how it got here from rugby, and what's next
 - [All the Knights docs](docs/knights/): the rules and numbers for each part
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): what goes where, and how work moves
 
@@ -26,7 +26,7 @@ Use Node 22, the version CI runs.
 npm install
 npm run dev                   # http://localhost:5173 (add `-- --host` to open it on a phone on the same Wi-Fi)
 npx vitest run tests/knights  # the Knights tests
-npm test                      # every unit test, rugby included
+npm test                      # every unit test
 npm run build                 # typecheck + production build into dist/
 ```
 
@@ -62,11 +62,7 @@ HOUSE_SURVEY=200 npx vite-node tests/knights/houseBots.ts
 The results are in [competitions.md](docs/knights/competitions.md),
 [quests.md](docs/knights/quests.md) and [house.md](docs/knights/house.md).
 
-## The rugby game
+## Phone apps
 
-It stays, and has to keep running, until stage C of the cut-over plan. `npm run dev` opens
-it, and `/#lab` opens its match lab. Its docs are still here:
-[architecture](docs/ARCHITECTURE.md), [feature specs](docs/specs/), the
-[match lab](docs/specs/BAK-207-live-match-sim.md) and the
-[balance harness](balance/README.md). For its live site, releases and full README, see
-[NRL Sim](https://github.com/ch-leon/nrl-sim).
+The same build runs as a sideloaded [Android test app](docs/android-test-build.md) and an
+[iPhone one](docs/ios-test-build.md).

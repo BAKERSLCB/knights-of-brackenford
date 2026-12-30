@@ -1,14 +1,13 @@
 // scripts/gen-icons.mjs — BAK-204 (WU-16), #363
 // Zero-dependency PNG icon generator for the PWA. The pixels are the brand's
-// (src/art/appIcon.ts draws them from src/brand.ts: its colours and icon letters),
-// so renaming the game regenerates the icons. This file encodes them as a
+// (src/art/appIcon.ts), on its colour (src/brand.ts). This file encodes them as a
 // spec-valid PNG by hand (signature, IHDR, IDAT with per-row filter byte 0 + zlib
 // deflate, IEND, correct CRC32 per chunk) using only Node builtins.
 // Idempotent: overwrites public/icons/icon-192.png and icon-512.png, and the Android
-// launcher icons under android/app/src/main/res (#622): the same ball, as legacy square
-// and round icons and as the adaptive icon's foreground. And the iPhone app's (docs/specs/ios.md
-// §2) under ios/App/App/Assets.xcassets: the 1024px App Store icon with no alpha channel, and
-// the launch screen's ball and colour. Those are committed, so a checkout builds without this
+// launcher icons under android/app/src/main/res (#622): the same shield, as legacy square
+// and round icons and as the adaptive icon's foreground. And the iPhone app's (docs/ios-test-build.md)
+// under ios/App/App/Assets.xcassets: the 1024px App Store icon with no alpha channel, and
+// the launch screen's shield and colour. Those are committed, so a checkout builds without this
 // script, and this script keeps them in step with the brand.
 //
 // Run via the `predev`/`prebuild` npm scripts with vite-node (it reads the brand's
@@ -36,7 +35,7 @@ function writeIcon(size) {
 }
 
 if (!DRY_RUN) mkdirSync(OUT_DIR, { recursive: true });
-console.log(`[gen-icons] ${BRAND.name}: field ${BRAND.colors.app}, ball ${BRAND.colors.iconBall}, letters "${BRAND.iconLetters}"`);
+console.log(`[gen-icons] ${BRAND.name}: field ${BRAND.colors.app}`);
 for (const size of [192, 512]) {
   const { path, bytes, sha } = writeIcon(size);
   console.log(`[gen-icons] ${DRY_RUN ? 'would write' : 'wrote'} ${path} (${bytes} bytes, sha256 ${sha})`);
@@ -45,7 +44,7 @@ for (const size of [192, 512]) {
 // --- Android launcher icons (#622) ---
 // Legacy icons are 48dp, the adaptive foreground is 108dp; density buckets scale both.
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-// Adaptive icons are masked to the middle 66 of 108dp, so the ball is drawn inside that.
+// Adaptive icons are masked to the middle 66 of 108dp, so the shield is drawn inside that.
 const SAFE_ZONE = 66 / 108;
 
 /** The icon with everything outside a circle made transparent (a one-pixel soft edge). */
@@ -63,9 +62,8 @@ function roundIcon(size, rgba) {
 }
 
 /**
- * The adaptive foreground: the ball alone on a transparent 108dp canvas. The field and
- * the seam are the brand's field colour, which is also the adaptive background, so both
- * are left transparent and show it.
+ * The adaptive foreground: the shield alone on a transparent 108dp canvas. The field is the
+ * brand's app colour, which is also the adaptive background, so it is left transparent.
  */
 function foregroundIcon(size, zone = SAFE_ZONE) {
   const inner = Math.round(size * zone);
@@ -104,11 +102,11 @@ if (existsSync(RES_DIR)) {
   if (!DRY_RUN) writeFileSync(join(RES_DIR, 'values', 'ic_launcher_background.xml'), xml);
 }
 
-// --- iPhone app icon and launch screen (docs/specs/ios.md §2) ---
+// --- iPhone app icon and launch screen ---
 // One 1024px icon, opaque: App Store Connect rejects an icon with an alpha channel. The
 // launch screen (ios/App/App/Base.lproj/LaunchScreen.storyboard) is the field colour with
-// the ball centred at 160pt, as Android's splash is the field colour with its foreground.
-const LAUNCH_BALL_PT = 160;
+// the shield centred at 160pt, as Android's splash is the field colour with its foreground.
+const LAUNCH_SHIELD_PT = 160;
 
 function writeIos(path, size, rgba, opaque = false) {
   const png = encodePng(size, size, rgba, opaque);
@@ -119,7 +117,7 @@ function writeIos(path, size, rgba, opaque = false) {
 if (existsSync(XCASSETS)) {
   writeIos(join(XCASSETS, 'AppIcon.appiconset', 'AppIcon-512@2x.png'), 1024, renderIcon(1024, BRAND), true);
   for (const scale of [1, 2, 3]) {
-    const size = LAUNCH_BALL_PT * scale;
+    const size = LAUNCH_SHIELD_PT * scale;
     writeIos(join(XCASSETS, 'Splash.imageset', `splash@${scale}x.png`), size, foregroundIcon(size, 1));
   }
   // The launch screen's background, a named colour the storyboard reads; tests/brand.test.ts pins it.

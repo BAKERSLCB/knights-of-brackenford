@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PixelBuffer, fromGrid, shade, mix, hexToInt, noise2, bayer, isoDiamond } from '../../src/art/pixel';
+import { PixelBuffer, fromGrid, shade, mix, noise2, bayer } from '../../src/art/pixel';
 
 describe('PixelBuffer', () => {
   it('set/get round-trips colour and ignores out-of-bounds writes', () => {
@@ -50,12 +50,10 @@ describe('PixelBuffer', () => {
 });
 
 describe('colour + noise helpers', () => {
-  it('shade/mix/hexToInt behave', () => {
+  it('shade/mix behave', () => {
     expect(shade(0x808080, 0.5)).toBe(0x404040);
     expect(shade(0xf0f0f0, 2)).toBe(0xffffff);
     expect(mix(0x000000, 0xffffff, 0.5)).toBe(0x808080);
-    expect(hexToInt('#0af')).toBe(0x00aaff);
-    expect(hexToInt('nope')).toBe(0xffffff);
   });
 
   it('noise2 is deterministic and in [0,1)', () => {
@@ -72,12 +70,5 @@ describe('colour + noise helpers', () => {
     const s = new Set<number>();
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) s.add(bayer(x, y));
     expect(s.size).toBe(16);
-  });
-
-  it('isoDiamond matches the 2:1 projection for a footprint', () => {
-    const d = isoDiamond(64, 0, 2, 1, 64, 32);
-    expect(d.right).toEqual({ x: 128, y: 32 });
-    expect(d.left).toEqual({ x: 32, y: 16 });
-    expect(d.bottom).toEqual({ x: 96, y: 48 });
   });
 });

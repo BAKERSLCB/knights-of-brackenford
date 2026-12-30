@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Builds main and publishes dist/ to https://ch-leon.github.io/knights-of-brackenford/
-# so the game can be played and tested from a phone. The bare address opens Knights of
-# Brackenford (OPEN_HOUSE below), not the rugby game. One-time setup:
+# so the game can be played and tested from a phone. One-time setup:
 # Settings → Pages → Build and deployment → Source: "GitHub Actions".
 
 on:
@@ -30,15 +29,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build for the /<repo>/ sub-path, opening on the house game
+      - name: Build for the /<repo>/ sub-path
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          OPEN_HOUSE: '1'
-          # Anonymous analytics (#450), tagged app_env=pages (the play-test site). A public
-          # token; empty when the secret does not exist (analytics then stays off).
-          VITE_POSTHOG_KEY: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
-          VITE_APP_ENV: pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

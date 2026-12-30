@@ -36,7 +36,7 @@ village of Kairosoft's Dungeon Village 2 and Ninja Village.
    see change. The game remembers their wins, injuries and rivalries.
 4. **Short sessions, long career.** One tourney week fits on a bus ride. The house
    grows over many seasons.
-5. **Fair, never paid luck.** No paid random rewards, as in NRL Sim's
+5. **Fair, never paid luck.** No paid random rewards, as in the
    [tone guide](../hub/tone.md).
 
 ## 3. References
@@ -61,29 +61,25 @@ mostly won before the fight, and their units are controlled indirectly.
   prefers landscape here. That matches NRL Sim, whose grounds and match are already
   landscape.
 - **Decided:** pixel art in the style of the chibi sheet. Give the whole roster expressive faces, including generated recruits. Use the brows and clear eyes of the approved Pip, Cael and Osric study, with individual noses and jaws. A win or loss should look different on each character. Use the [same portrait head on the moving figure](character-design.md), including on horseback.
-- **Draft:** the same stack as NRL Sim: Phaser 3 for the village and the tourney, DOM
+- **Draft:** TypeScript with no game engine: the village and the contests are drawn on a canvas, with DOM
   menus over the top, and Capacitor for the Android (and later iOS) builds.
 
 ## 5. How this repo works
 
 **Decided** (17 December 2026). This repo is a fork of
-[nrl-sim](https://github.com/ch-leon/nrl-sim), set up the way NRL Sim's
-[basketball fork plan](../plans/2026-12-basketball-fork.md) describes.
+[nrl-sim](https://github.com/ch-leon/nrl-sim). The rugby game itself was
+deleted from here on 30 December 2026; `bc31b1b1` is the last commit that has it.
 
 - NRL Sim is the `nrl` git remote. Bring its work across **only when Knights will use
   it** (Leon, 23 December 2026), never on a schedule. Take a single fix by cherry-pick.
-- **Draft:** take one full merge of `nrl/main` just before the cut-over (build order
-  step 2), when Knights starts using the club shell. After that, cherry-pick only.
-- Until the club shell is cut over, new Knights code goes in new folders. Existing NRL
-  files are edited only where we have to, to keep those merges easy.
-- Only CI runs here. The deploy, Android and QA workflows were switched off on
-  GitHub when the fork was made.
+- The full merge of `nrl/main` was skipped: it would mostly have brought in rugby to delete.
+- CI and the GitHub Pages site run here. The three Android workflows are switched off on GitHub. NRL Sim's own sites and releases are not part of this repo.
 - The first standalone prototype is archived at
   [knights-of-brackenford-standalone](https://github.com/ch-leon/knights-of-brackenford-standalone).
   It is kept for reference only.
 
 **Decided** (23 December 2026): build the house game new, beside the rugby one, then switch
-over and delete rugby. The [cut-over plan](cutover-plan.md) has the steps. NRL Sim's systems
+over and delete rugby. Both are done. The [cut-over plan](cutover-plan.md) has the steps. NRL Sim's systems
 come across one at a time, when Knights needs them.
 
 ## 6. From club to house
@@ -215,7 +211,7 @@ still a medieval house of knights; the fantasy shows up in quests, events,
 buildings and gear.
 
 **Decided** (23 December 2026): the tone is **cheeky**, like NRL Sim's. Knights, lords
-and monsters are fair game for a joke, and the limits in NRL Sim's
+and monsters are fair game for a joke, and the limits in the
 [tone guide](../hub/tone.md) still apply.
 
 **Decided · 27 December 2026 · Leon.** Keep the knights adorable and let combat be
@@ -277,5 +273,6 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-29 | On with the second step, the road: distances, things to meet on the way, and who minds the land ([road.md](road.md)) | Leon |
 | 2026-12-29 | Write up the rest of the season for building: hosting properly, chariots and pairs, evenings in camp, and camping by the next host ([specs](tour-steps/README.md), [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272)). How each works is still a draft | Leon |
 | 2026-12-29 | One fixed menu down the left of every page. Nothing in it moves or disappears: what isn't ready is greyed out and says when ([house-game.md](house-game.md#the-menu)) | Leon |
+| 2026-12-30 | "Knights of Brackenford" is a placeholder name for now. The old rugby game and everything that refers to it can go ([#39](https://github.com/ch-leon/knights-of-brackenford/issues/39)). App ids and web addresses wait for the real name ([#35](https://github.com/ch-leon/knights-of-brackenford/issues/35)) | Leon |
 | 2026-12-30 | [One against one on foot](pairs.md#one-against-one) goes on the tour first, fights with beasts after it, and pairs as the rarer event | Leon |
 | 2026-12-30 | A knight against a beast goes in as an event, after the one-on-one ([beasts.md](beasts.md)) | Leon |

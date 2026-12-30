@@ -1,17 +1,12 @@
-// src/core/storage/capacitorFiles.ts — the iOS app's native file calls (Capacitor
-// Filesystem and Share), for the save mirror (nativeMirror.ts) and the share-sheet
-// export (fileExport.ts). Only ever reached through a dynamic import made after
-// isIosNative() said yes, so the web bundle has no static path to these plugins.
+// src/core/storage/capacitorFiles.ts — the iOS app's native file calls (Capacitor Filesystem),
+// for the save mirror (nativeMirror.ts). Only ever reached through a dynamic import in the iOS
+// build, so the web bundle has no static path to the plugin.
 
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 import type { NativeFiles } from './nativeMirror';
 
 /** The mirror's directory, under the app's Library: not shown in Files, included in device backups. */
-const MIRROR_DIR = 'nrl-sim-saves';
-/** Exports wait here for the share sheet. Cache: iOS may clear it, which is fine once shared. */
-const SHARE_DIR = 'nrl-sim-export';
-
+const MIRROR_DIR = 'brackenford-saves';
 async function exists(path: string, directory: Directory): Promise<boolean> {
   try {
     await Filesystem.stat({ path, directory });
@@ -21,7 +16,7 @@ async function exists(path: string, directory: Directory): Promise<boolean> {
   }
 }
 
-/** The save mirror's files, flat in Library/nrl-sim-saves. */
+/** The save mirror's files, flat in Library/brackenford-saves. */
 export function capacitorFiles(): NativeFiles {
   const dir = Directory.Library;
   const at = (name: string): string => `${MIRROR_DIR}/${name}`;
@@ -54,24 +49,4 @@ export function capacitorFiles(): NativeFiles {
       }
     },
   };
-}
-
-/**
- * Write `text` to a temporary file named `name` and open the iOS share sheet on it
- * (Save to Files, AirDrop, Mail…). Resolves once the sheet closes: true when the
- * player shared it, false when they cancelled. Rejects when the file could not be
- * written or the sheet failed.
- */
-export async function shareTextFile(name: string, text: string): Promise<boolean> {
-  const path = `${SHARE_DIR}/${name}`;
-  const { uri } = await Filesystem.writeFile({ path, directory: Directory.Cache, data: text, encoding: Encoding.UTF8, recursive: true });
-  try {
-    await Share.share({ title: name, files: [uri] });
-    return true;
-  } catch (err) {
-    if (/cancel/i.test(err instanceof Error ? err.message : String(err))) return false;
-    throw err;
-  } finally {
-    try { await Filesystem.deleteFile({ path, directory: Directory.Cache }); } catch { /* the cache is cleared in time anyway */ }
-  }
 }

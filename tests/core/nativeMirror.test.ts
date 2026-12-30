@@ -1,29 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { __setStorage, deleteSlot, listSlotMeta, loadSlot, save, setActiveSlot, type StorageLike } from '../../src/core/save';
-import { createNewGame, getState } from '../../src/core/state';
-import {
-  ACADEMY_CLUB_KEY, ACADEMY_PIN_KEY, ROGUELITE_CARD_PREFIX, COMMERCIAL_FIRST_RUN_KEY, CORRUPT_SAVE_KEY, DEV_SETTINGS_UNLOCK_KEY, DEV_TEST_BACKUP_KEY, DEV_TEST_DISPLACED_KEY, DEV_TEST_PREFIX, DEVICE_ID_KEY,
-  ENTITLEMENTS_CACHE_KEY, ENTITLEMENTS_STUB_KEY, IOS_INSTALL_HINT_KEY, LABS_KEY, LEGACY_SAVE_KEY,
-  liveMatchKey, recoveryKey, saveMetaKey, slotKey,
-} from '../../src/core/storageKeys';
-import { browserStorage, LocalSaveStore, setMirroredStorage } from '../../src/core/storage/local';
+import { browserStorage, setMirroredStorage, type StorageLike } from '../../src/core/storage/local';
 import {
   fileForKey, isMirroredKey, keyForFile, mirroredStorage, NativeMirror, startNativeMirror, type NativeFiles,
 } from '../../src/core/storage/nativeMirror';
-import { metaFor } from '../../src/core/storage/meta';
-import { acknowledgeNativeCheckpoint as ack, beginNativeCheckpointBoot as begin } from '../../src/core/storage/nativeCheckpoint';
-import { bootNativeMirror, deliverFile, exportPath } from '../../src/core/storage/native';
-import { IOS_CODE, isIosNative } from '../../src/core/storage/platform';
+import { bootNativeMirror } from '../../src/core/storage/native';
+import { IOS_CODE } from '../../src/core/storage/platform';
+import { houseSaveKey, type Slot } from '../../src/knights/save/keys';
 import { APP_PLATFORM, IS_IOS_APP } from '../../src/platform';
-import { CACHE_KEY, STUB_KEY, commercialStorage } from '../../src/commercial/entitlements';
-import { FIRST_RUN_KEY } from '../../src/commercial/demo';
-import { prepareLeagueCareer } from '../../src/systems/leagueCareerSetup';
 import capacitorConfig from '../../capacitor.config';
 
-// docs/specs/ios.md Phase 2: in the iOS app every storage-layer write of a mirrored key
-// goes to a native file too, and the two sides are synced at launch. Web and Android:
-// untouched.
+// In the iOS app every storage-layer write of a mirrored key goes to a native file too, and
+// the two sides are synced at launch. Web and Android: untouched. How a house itself comes
+// back from one is in tests/knights/save.test.ts.
+
+const slotKey = (slot: number): string => houseSaveKey(slot as Slot, 'a');
+/** Keys the browser may hold that are not a house. */
+const OTHER_KEY = 'nrl-sim-save-slot-1';
 
 function fakeStorage(): StorageLike & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -98,58 +91,28 @@ async function afterWipe(native: ReturnType<typeof fakeFiles>): Promise<Map<stri
 }
 
 afterEach(() => {
-  begin(false);
   setMirroredStorage(null);
-  __setStorage(null);
   vi.unstubAllGlobals();
 });
 
 describe('which keys are mirrored', () => {
-  it('the career and the player\'s choices, named from storageKeys.ts', () => {
-    const mirrored = [
-      ...[1, 2, 3].flatMap((s) => [slotKey(s), saveMetaKey(s), liveMatchKey(s), recoveryKey(s)]),
-      LEGACY_SAVE_KEY, DEVICE_ID_KEY, LABS_KEY, DEV_SETTINGS_UNLOCK_KEY, IOS_INSTALL_HINT_KEY,
-      ACADEMY_CLUB_KEY, ACADEMY_PIN_KEY, ROGUELITE_CARD_PREFIX + 'blueprint:academy',
-      ENTITLEMENTS_CACHE_KEY, ENTITLEMENTS_STUB_KEY, COMMERCIAL_FIRST_RUN_KEY,
-    ];
-    for (const key of mirrored) expect(isMirroredKey(key), key).toBe(true);
-    expect(mirrored).toEqual(expect.arrayContaining([
-      'nrl-sim-save-slot-1', 'nrl-sim-save-meta-2', 'nrl-live-match-3', 'nrl-sim-save-recovery-1', 'nrl-sim-save-v1',
-      'nrl-sim-device-id', 'nrl-sim-labs', 'nrl-sim-dev-settings-unlocked', 'nrlsim.iosInstallHintShown',
-      'nrl-sim-entitlements-cache', 'nrl-sim-entitlements-stub', 'nrl-sim-commercial-first-run',
-    ]));
-  });
-
-  it('leaves out the playtest career, corrupt copies, retired keys and third-party keys', () => {
-    for (const key of [
-      DEV_TEST_PREFIX + slotKey(1), DEV_TEST_PREFIX + saveMetaKey(1), DEV_TEST_PREFIX + DEVICE_ID_KEY,
-      DEV_TEST_BACKUP_KEY, DEV_TEST_DISPLACED_KEY, CORRUPT_SAVE_KEY, DEV_TEST_PREFIX + ACADEMY_CLUB_KEY,
-      'nrlsim.logMode', 'ph_phc_abc_posthog', 'nrl-sim-save-slot-', 'nrl-sim-save-slot-x', 'nrl-sim-save-slot-01', 'nrl-sim-other',
-    ]) expect(isMirroredKey(key), key).toBe(false);
-  });
-
-  it('the commercial keys use their shared storage names and layer', () => {
-    expect([CACHE_KEY, STUB_KEY, FIRST_RUN_KEY]).toEqual([
-      'nrl-sim-entitlements-cache', 'nrl-sim-entitlements-stub', 'nrl-sim-commercial-first-run',
-    ]);
-    const wrapped = fakeStorage();
-    setMirroredStorage(wrapped);
-    expect(commercialStorage()).toBe(wrapped);
+  it('both copies of all three houses, and nothing else', () => {
+    for (const slot of [1, 2, 3] as const) for (const copy of ['a', 'b'] as const) expect(isMirroredKey(houseSaveKey(slot, copy))).toBe(true);
+    for (const key of [OTHER_KEY, 'nrlsim.lastSeenVersion', 'brackenford-settings', 'brackenford-save-4-a', 'brackenford-save-1', 'ph_posthog']) expect(isMirroredKey(key), key).toBe(false);
   });
 
   it('writes of other keys are not mirrored', async () => {
     const native = fakeFiles();
     const mirror = new NativeMirror(native.api, quiet());
     const s = mirroredStorage(fakeStorage(), mirror);
-    s.setItem(DEV_TEST_PREFIX + slotKey(1), 'test career');
-    s.setItem(CORRUPT_SAVE_KEY, 'bad');
-    s.removeItem(DEV_TEST_BACKUP_KEY);
+    s.setItem(OTHER_KEY, 'something else');
+    s.removeItem('brackenford-settings');
     await mirror.idle();
     expect(native.calls).toEqual([]);
   });
 
   it('file names round-trip any key and tell the parts apart', () => {
-    for (const key of ['nrl-sim-save-slot-1', 'a/b%c.txt', 'x.txt.ready']) {
+    for (const key of ['brackenford-save-1-a', 'a/b%c.txt', 'x.txt.ready']) {
       expect(keyForFile(F(key))).toEqual({ key, part: 'final' });
       for (const part of ['ready', 'tmp', 'gone'] as const) expect(keyForFile(`${F(key)}.${part}`)).toEqual({ key, part });
     }
@@ -195,8 +158,7 @@ describe('boot sync: restore', () => {
 
   it('never restores a key it does not mirror', async () => {
     const native = fakeFiles();
-    native.files.set(F(CORRUPT_SAVE_KEY), 'old corrupt');
-    native.files.set(F(DEV_TEST_BACKUP_KEY), 'backup');
+    native.files.set(F(OTHER_KEY), 'something else');
     expect((await afterWipe(native)).size).toBe(0);
   });
 
@@ -235,13 +197,13 @@ describe('boot sync: reconcile (localStorage wins)', () => {
     const storage = fakeStorage();
     storage.map.set(slotKey(1), 'from before the mirror');
     storage.map.set(slotKey(2), 'same');
-    storage.map.set('ph_posthog', 'analytics');
+    storage.map.set(OTHER_KEY, 'something else');
     const mirror = new NativeMirror(native.api, quiet());
     await mirror.sync(storage, [...storage.map.keys()]);
     await mirror.idle();
     expect(native.files.get(F(slotKey(1)))).toBe('from before the mirror');
     expect(native.calls.filter((c) => c.op === 'write' && c.name.startsWith(F(slotKey(2))))).toEqual([]);
-    expect(native.files.has(F('ph_posthog'))).toBe(false);
+    expect(native.files.has(F(OTHER_KEY))).toBe(false);
   });
 
   it('a key localStorage has but native marked deleted is written again (localStorage wins)', async () => {
@@ -328,10 +290,10 @@ describe('writes', () => {
     s.removeItem(slotKey(1));
     await mirror.idle();
     expect([...native.files.keys()]).toEqual([F(slotKey(1)) + '.gone']);
-    s.setItem(slotKey(1), 'new career');
+    s.setItem(slotKey(1), 'new house');
     await mirror.idle();
-    expect([...native.files]).toEqual([[F(slotKey(1)), 'new career']]);
-    expect((await afterWipe(native)).get(slotKey(1))).toBe('new career');
+    expect([...native.files]).toEqual([[F(slotKey(1)), 'new house']]);
+    expect((await afterWipe(native)).get(slotKey(1))).toBe('new house');
   });
 });
 
@@ -424,172 +386,6 @@ describe('only accepted local changes reach recovery', () => {
     expect(await mirror.sync(base, [])).toEqual([]);
     expect(native.files.get(F(slotKey(2)))).toBe('saved');
   });
-
-  it('never stages a rolled-back verified payload or sidecar in the native directory, even if rollback fails', async () => {
-    const native = fakeFiles();
-    const mirror = new NativeMirror(native.api, quiet());
-    const base = fakeStorage();
-    const storage = mirroredStorage(base, mirror);
-    const store = new LocalSaveStore(storage, 3);
-    const meta = metaFor('previous', null, 'test');
-    store.write(2, 'previous', meta, 'old sidecar', true);
-    await Promise.resolve();
-    await mirror.idle();
-    native.calls.length = 0;
-    const write = base.setItem;
-    base.setItem = (key, value) => { if (value !== 'previous') write(key, value); };
-    expect(() => store.write(2, 'rejected', meta, 'staged sidecar', true,
-      () => base.map.get(slotKey(2)) !== 'rejected')).toThrow();
-    await mirror.idle();
-    expect(native.calls.filter(c => c.op === 'write')).toEqual([]);
-    const restored = await afterWipe(native);
-    expect(restored.get(slotKey(2))).toBe('previous');
-    expect(restored.get(liveMatchKey(2))).toBe('old sidecar');
-  });
-});
-
-describe('native outcome acknowledgement', () => {
-  const key = slotKey(2);
-  function start() {
-    const native = fakeFiles();
-    const mirror = new NativeMirror(native.api, quiet());
-    const storage = mirroredStorage(fakeStorage(), mirror);
-    begin(true)(storage, mirror);
-    return {native, mirror, storage};
-  }
-
-  it('reads matching recoverable bytes and supports a fresh boot with no pending writes', async () => {
-    const {native, mirror, storage} = start();
-    storage.setItem(key, 'result');
-    expect(await ack(key, 'result')).toBe('confirmed');
-    expect(native.calls.filter(c => c.op === 'write')).toHaveLength(1);
-    expect(native.calls).toContainEqual({op: 'read', name: F(key)});
-    await mirror.idle();
-    const restored = fakeStorage();
-    const restarted = new NativeMirror(native.api, quiet());
-    await restarted.sync(restored, []);
-    begin(true)(mirroredStorage(restored, restarted), restarted);
-    expect(await ack(key, 'result')).toBe('confirmed');
-    expect(native.calls.filter(c => c.op === 'write')).toHaveLength(1);
-  });
-
-  it('failure stays retryable, with a bounded number of attempts and no unrelated slot rewrite', async () => {
-    const {native, storage, mirror} = start();
-    native.failWhen(c => c.op === 'write');
-    storage.setItem(key, 'result');
-    await mirror.idle();
-    expect(await ack(key, 'result')).toBe('failed');
-    expect(native.calls.filter(c => c.op === 'write')).toHaveLength(2);
-    expect(await ack(slotKey(1), 'result')).toBe('superseded');
-    expect(await ack(DEV_TEST_PREFIX + key, 'result')).toBe('unavailable');
-    native.failWhen(null);
-    expect(await ack(key, 'result')).toBe('confirmed');
-    native.failWhen(c => c.op === 'read');
-    expect(await ack(key, 'result')).toBe('failed');
-    expect(storage.getItem(key)).toBe('result');
-  });
-
-  it('refuses altered bytes even when every native write and rename resolved successfully', async () => {
-    const {native, storage} = start();
-    const write = native.api.write;
-    native.api.write = (name, value) => write(name, value + '?');
-    storage.setItem(key, 'result');
-    expect(await ack(key, 'result')).toBe('failed');
-    expect(storage.getItem(key)).toBe('result');
-    expect(await ack(DEVICE_ID_KEY, 'result')).toBe('unavailable');
-  });
-
-  it('uses the recovery directory listing when native stat cannot distinguish a missing file from a stat error', async () => {
-    const {native, storage, mirror} = start();
-    storage.setItem(key, 'result');
-    await mirror.idle();
-    native.files.set(F(key) + '.gone', '');
-    const exists = native.api.exists;
-    native.api.exists = name => name.endsWith('.gone') ? Promise.resolve(false) : exists(name);
-    expect(await ack(key, 'result')).toBe('failed');
-    expect((await afterWipe(native)).has(key)).toBe(false);
-  });
-
-  it('an old native write cannot overwrite a newly acknowledged career after an in-process reboot', async () => {
-    const {native} = start();
-    const base = fakeStorage();
-    let storage!: StorageLike;
-    const boot = () => bootNativeMirror({
-      ios: true, storage: base, keys: () => [...base.map.keys()], loadFiles: async () => native.api,
-      install: s => { storage = s; }, log: quiet(),
-    });
-    expect(await boot()).toBe('active');
-    const release = native.hold();
-    storage.setItem(key, 'first');
-    const old = ack(key, 'first');
-    const replacement = boot();
-    expect(await old).toBe('superseded');
-    base.setItem(key, 'second');
-    release();
-    expect(await replacement).toBe('active');
-    expect(await ack(key, 'second')).toBe('confirmed');
-    expect((await afterWipe(native)).get(key)).toBe('second');
-  });
-
-  it('a hung write times out; retry confirms only after its file exists', async () => {
-    const {native, storage} = start();
-    vi.useFakeTimers();
-    const release = native.hold();
-    try {
-      storage.setItem(key, 'result');
-      const pending = ack(key, 'result');
-      await vi.advanceTimersByTimeAsync(10000);
-      expect(await pending).toBe('timeout');
-      expect(native.files.has(F(key))).toBe(false);
-      const retry = ack(key, 'result');
-      release();
-      expect(await retry).toBe('confirmed');
-    } finally {
-      release();
-      vi.useRealTimers();
-    }
-  });
-
-  it('a collapsed write and a deletion supersede waiters, even if identical bytes are re-created', async () => {
-    const {native, storage, mirror} = start();
-    const release = native.hold();
-    storage.setItem(key, 'first');
-    storage.setItem(key, 'second');
-    const collapsed = ack(key, 'second');
-    storage.setItem(key, 'third');
-    const deleted = ack(key, 'third');
-    storage.removeItem(key);
-    storage.setItem(key, 'third');
-    expect(await collapsed).toBe('superseded');
-    expect(await deleted).toBe('superseded');
-    release();
-    expect(await ack(key, 'third')).toBe('confirmed');
-    storage.removeItem(key);
-    await mirror.idle();
-    expect(await ack(key, 'third')).toBe('superseded');
-    expect((await afterWipe(native)).has(key)).toBe(false);
-  });
-
-  it('a late boot cannot reclaim an unavailable or replaced mirror or complete its old acknowledgement', async () => {
-    const {native, storage, mirror} = start();
-    const release = native.hold();
-    storage.setItem(key, 'result');
-    const pending = ack(key, 'result');
-    const obsolete = begin(true);
-    const current = begin(true);
-    expect(obsolete(storage, mirror)).toBe(false);
-    expect(await pending).toBe('superseded');
-    expect(await ack(key, 'result')).toBe('unavailable');
-    release();
-    await mirror.idle();
-    expect(current(storage, mirror)).toBe(true);
-    expect(await ack(key, 'result')).toBe('confirmed');
-    expect(await bootNativeMirror({ios: true, storage, keys: () => [],
-      loadFiles: async () => { throw new Error('plugin unavailable'); }, install: vi.fn(), log: quiet()})).toBe('failed');
-    expect(await ack(key, 'result')).toBe('unavailable');
-    begin(false);
-    expect(await ack(key, 'result')).toBe('inactive');
-  });
 });
 
 describe('a native failure never breaks the game', () => {
@@ -643,7 +439,7 @@ describe('a native failure never breaks the game', () => {
   });
 });
 
-describe('boot on iOS, through save.ts', () => {
+describe('boot on iOS', () => {
   it('syncs, installs the mirror, and mirrors from then on', async () => {
     const native = fakeFiles();
     native.files.set(F(slotKey(2)), 'slot-2-from-native');
@@ -662,85 +458,25 @@ describe('boot on iOS, through save.ts', () => {
     expect(native.files.get(F(slotKey(3)))).toBe('slot-3');
   });
 
-  it('the game\'s own saves and deletes reach the native copy', async () => {
-    const native = fakeFiles();
-    const mirror = new NativeMirror(native.api, quiet());
-    const storage = fakeStorage();
-    __setStorage(mirroredStorage(storage, mirror));
-    setActiveSlot(2);
-    save(await prepareLeagueCareer({ clubName: 'Mirror FC', seed: 7 }));
-    await Promise.resolve(); // the meta sidecar is written a microtask later
-    await mirror.idle();
-    expect(native.files.get(F(slotKey(2)))).toBe(storage.map.get(slotKey(2)));
-    expect(native.files.get(F(saveMetaKey(2)))).toBe(storage.map.get(saveMetaKey(2)));
-    deleteSlot(2);
-    await mirror.idle();
-    expect([...(await afterWipe(native)).keys()]).toEqual([DEVICE_ID_KEY]); // the career is gone; the device keeps its id
-  });
-
-  /** A real slot 2 save and its meta, as the game writes them. */
-  async function savedSlot(): Promise<{ payload: string; meta: string }> {
-    const storage = fakeStorage();
-    __setStorage(storage);
-    createNewGame('Restored FC', 11);
-    setActiveSlot(2);
-    save(getState());
-    await Promise.resolve();
-    __setStorage(null);
-    return { payload: storage.map.get(slotKey(2))!, meta: storage.map.get(saveMetaKey(2))! };
-  }
-
-  it('a slot restored without its meta loads, and lists with meta rebuilt from the payload', async () => {
-    const { payload } = await savedSlot();
-    const native = fakeFiles();
-    native.files.set(F(slotKey(2)), payload);
-    const storage = fakeStorage();
-    await new NativeMirror(native.api, quiet()).sync(storage, []);
-    __setStorage(storage);
-    const loaded = loadSlot(2);
-    expect(loaded.status).toBe('ok');
-    if (loaded.status === 'ok') expect(loaded.state.clubName).toBe('Restored FC');
-    const listing = listSlotMeta().find((l) => l.slot === 2)!;
-    expect(listing.present).toBe(true);
-    expect(listing.meta?.updatedAt).toBe(0); // unknown time: the oldest
-    expect(listing.meta?.club).toBe('Restored FC');
-  });
-
-  it('meta restored without its slot is an empty slot', async () => {
-    const { meta } = await savedSlot();
-    const native = fakeFiles();
-    native.files.set(F(saveMetaKey(2)), meta);
-    const storage = fakeStorage();
-    await new NativeMirror(native.api, quiet()).sync(storage, []);
-    expect(storage.map.get(saveMetaKey(2))).toBe(meta);
-    __setStorage(storage);
-    expect(loadSlot(2).status).toBe('empty');
-    expect(listSlotMeta().find((l) => l.slot === 2)).toEqual({ slot: 2, present: false, meta: null });
-  });
-
-  it('main.ts awaits the mirror before anything reads a save', () => {
+  it('main.ts awaits the mirror before the house can read a save', () => {
     const main = readFileSync(new URL('../../src/main.ts', import.meta.url), 'utf8');
-    const boot = main.slice(main.indexOf('async function boot()'));
-    const mirror = boot.indexOf('if (isIosNative()) await bootNativeMirror();');
+    const mirror = main.indexOf('if (IOS_CODE) await bootNativeMirror();');
     expect(mirror).toBeGreaterThan(0);
-    for (const read of ['bootCareerNamespace(', 'firstRunSlotSummaries(', 'hasSave(', 'showTitleFlow(', 'loadCareer(', 'readLiveMatch(', 'initLandscapeGuard(']) {
-      expect(boot.indexOf(read), read).toBeGreaterThan(mirror);
-    }
+    expect(main.indexOf("import('./knights/ui/boot')")).toBeGreaterThan(mirror);
   });
 });
 
 describe('web and Android: the mirror is off', () => {
-  it('isIosNative is the iPhone build flag, a build-time literal (false in this web build)', () => {
+  it('IOS_CODE is the iPhone build flag, a build-time literal (false in this web build)', () => {
     expect(APP_PLATFORM).toBe('web');
     expect(IS_IOS_APP).toBe(false);
     expect(IOS_CODE).toBe(IS_IOS_APP);
-    expect(isIosNative()).toBe(false);
     // On the raw define, so the bundler can fold it and drop the Capacitor imports.
     const src = readFileSync(new URL('../../src/platform.ts', import.meta.url), 'utf8');
     expect(src).toContain("export const IS_IOS_APP: boolean = typeof __NRL_PLATFORM__ !== 'undefined' && __NRL_PLATFORM__ === 'ios';");
     const native = readFileSync(new URL('../../src/core/storage/native.ts', import.meta.url), 'utf8');
-    expect(native.match(/import\('\.\/capacitorFiles'\)/g)).toHaveLength(2);
-    expect(native.match(/IOS_CODE \? import\('\.\/capacitorFiles'\)/g)).toHaveLength(2);
+    expect(native.match(/import\('\.\/capacitorFiles'\)/g)).toHaveLength(1);
+    expect(native.match(/IOS_CODE \? import\('\.\/capacitorFiles'\)/g)).toHaveLength(1);
   });
 
   it('startNativeMirror off iOS loads nothing and installs nothing', async () => {
@@ -757,61 +493,10 @@ describe('web and Android: the mirror is off', () => {
     expect(browserStorage()).toBe(before);
   });
 
-  it('the Android app links only the Back, Play update and share sheet plugins and keeps its id and name', () => {
-    // Filesystem and Share are for Knights' postcards. The mirror goes by isIosNative(), above, not by which plugins are linked.
-    expect(capacitorConfig.android?.includePlugins).toEqual(['@capacitor/app', '@capawesome/capacitor-app-update', '@capacitor/filesystem', '@capacitor/share']);
+  it('the Android app links only the Back and share sheet plugins, and keeps its id', () => {
+    // Filesystem and Share are for the postcards. The mirror goes by IOS_CODE, above, not by which plugins are linked.
+    expect(capacitorConfig.android?.includePlugins).toEqual(['@capacitor/app', '@capacitor/filesystem', '@capacitor/share']);
+    // Changing the id makes a different app, without its houses (#35).
     expect(capacitorConfig.appId).toBe('au.straightcooked.bigrugbycoach');
-    expect(capacitorConfig.appName).toBe('Big Coach');
-  });
-});
-
-describe('the iOS plugin chunks stay out of the web precache', () => {
-  const vite = readFileSync(new URL('../../vite.config.ts', import.meta.url), 'utf8');
-
-  it('names every Capacitor chunk capacitor-*', () => {
-    expect(vite).toContain("chunkFileNames: (chunk) => capacitorChunk(chunk) ? 'assets/capacitor-[name]-[hash].js' : 'assets/[name]-[hash].js'");
-    expect(vite).toContain("return chunk.name === 'capacitorFiles' || chunk.moduleIds.some((id) =>");
-    expect(vite).toMatch(/node_modules\[[^\]]*\]@capacitor\[[^\]]*\]\/\.test\(id\)/);
-  });
-
-  it('limits the PWA exclusions to optional chunks and the player trial', () => {
-    expect(vite).toContain("globIgnores: ['**/uk-*.js', '**/posthogClient-*.js', '**/capacitor-*.js', '**/playerArtTrial-*.js'],");
-  });
-});
-
-describe('export', () => {
-  it('shares on iOS and downloads everywhere else', () => {
-    expect(exportPath(true)).toBe('share-sheet');
-    expect(exportPath(false)).toBe('browser-download');
-    expect(exportPath()).toBe('browser-download'); // this web build
-  });
-
-  it('the browser path downloads and says so at once, never touching the share sheet', () => {
-    const download = vi.fn();
-    const share = vi.fn();
-    const onDelivered = vi.fn();
-    deliverFile('a.json', '{}', { onDelivered, onShareFailed: vi.fn() }, { path: 'browser-download', download, share });
-    expect(download).toHaveBeenCalledWith('a.json', '{}');
-    expect(onDelivered).toHaveBeenCalledOnce();
-    expect(share).not.toHaveBeenCalled();
-  });
-
-  it('the iOS path says "exported" only once shared, nothing on a cancel, and the failure alone when it fails', async () => {
-    const download = vi.fn();
-    const settle = async (): Promise<void> => { for (let i = 0; i < 3; i++) await Promise.resolve(); };
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const run = async (share: () => Promise<boolean>) => {
-      const onDelivered = vi.fn();
-      const onShareFailed = vi.fn();
-      deliverFile('a.json', '{}', { onDelivered, onShareFailed }, { path: 'share-sheet', download, share });
-      expect(onDelivered).not.toHaveBeenCalled(); // not before the sheet resolves
-      await settle();
-      return { delivered: onDelivered.mock.calls.length, failed: onShareFailed.mock.calls.length };
-    };
-    expect(await run(async () => true)).toEqual({ delivered: 1, failed: 0 });
-    expect(await run(async () => false)).toEqual({ delivered: 0, failed: 0 });
-    expect(await run(() => Promise.reject(new Error('no sheet')))).toEqual({ delivered: 0, failed: 1 });
-    expect(download).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 });

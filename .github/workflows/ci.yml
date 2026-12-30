@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  # On demand, e.g. to time the shards on a branch before its PR (gh workflow run CI --ref <branch>).
+  # On demand, e.g. to time the parts on a branch before its PR (gh workflow run CI --ref <branch>).
   workflow_dispatch:
 
 concurrency:
@@ -12,36 +12,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The checks, split across runners so each has headroom under its timeout; the `check`
-  # job below is their verdict (the name branch protection keys on). Typecheck, build and
-  # bundle size on one runner; the unit tests on seven: the two slow QA files (the corpus
-  # and the soak, about four minutes between them) on their own, the pooled edge-race
-  # sample on its own with its four ranges run in parallel, and the rest in fifths by vitest
-  # --shard. Every test file runs in exactly one part. Halves sat at the 15-minute cap
-  # after #1004 (12 to 15 minutes each, and cancelled on main), so they became thirds;
-  # the first third then outgrew the cap too, and quarters would leave one part close to it.
-  #
-  # The first job also decides whether a pull request changes only Knights code
-  # (scripts/ci-scope.mjs, #30). Then the unit parts and WebKit are skipped, about 100
-  # runner-minutes, and `check-knights` runs the Knights tests in thirds. This job ran them
-  # itself until they reached its 15 minutes too (#325 was cut off with nothing failing).
-  # Pushes to main and manual runs always get every unit test.
+  # Every pull request, and every push to main, gets the lot: typecheck and build on one
+  # runner, the unit tests in thirds on three (vitest --shard: every test file runs in exactly
+  # one), and `check`, their verdict, the name branch protection would key on. A runner can be
+  # half as fast as the next one: on a slow one the longest third takes about 6 minutes.
   check-build:
     name: check (typecheck, build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      knights: ${{ steps.scope.outputs.knights || 'false' }}
     steps:
-      # A pull request checks out its merge commit: the first parent is the base branch, so
-      # the diff against it is the whole pull request.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Knights-only, or the full checks
-        id: scope
-        if: ${{ github.event_name == 'pull_request' }}
-        run: node scripts/ci-scope.mjs HEAD^1 HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -55,19 +35,11 @@ jobs:
         run: npm run build
       # The gzipped bundle against its line in scripts/perf-budget.json (warn.bundleGzKb).
       # Over it is a warning annotation and a line in the job summary, never a failure.
-      # A second summary line is the initial load (index.html's script, preloads and
-      # css; #400), reported only.
       - name: Bundle size
         run: node scripts/bundle-size.mjs dist
 
-  # The Knights tests and the guards that scan every source file, for a Knights-only change.
-  # Any other change runs these among the unit parts below. Every test file runs in exactly
-  # one part. A runner can be half as fast as the next one: on a slow one the longest third
-  # takes about 6 minutes.
-  check-knights:
-    name: check (knights ${{ matrix.part }})
-    needs: check-build
-    if: ${{ needs.check-build.outputs.knights == 'true' }}
+  check-unit:
+    name: check (unit ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -81,54 +53,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Knights tests
-        run: |
-          tests=$(node scripts/ci-scope.mjs --tests)
-          npx vitest run $tests --shard=${{ matrix.part }}
-
-  check-unit:
-    name: check (unit ${{ matrix.part }})
-    needs: check-build
-    if: ${{ needs.check-build.outputs.knights != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - part: qa
-            args: tests/qa/corpus.test.ts tests/qa/soak.test.ts
-          - part: edge race
-            args: tests/match/balance/edgeRace.sample.test.ts
-          - part: 1/5
-            args: --exclude tests/qa/corpus.test.ts --exclude tests/qa/soak.test.ts --exclude tests/match/balance/edgeRace.sample.test.ts --shard=1/5
-          - part: 2/5
-            args: --exclude tests/qa/corpus.test.ts --exclude tests/qa/soak.test.ts --exclude tests/match/balance/edgeRace.sample.test.ts --shard=2/5
-          - part: 3/5
-            args: --exclude tests/qa/corpus.test.ts --exclude tests/qa/soak.test.ts --exclude tests/match/balance/edgeRace.sample.test.ts --shard=3/5
-          - part: 4/5
-            args: --exclude tests/qa/corpus.test.ts --exclude tests/qa/soak.test.ts --exclude tests/match/balance/edgeRace.sample.test.ts --shard=4/5
-          - part: 5/5
-            args: --exclude tests/qa/corpus.test.ts --exclude tests/qa/soak.test.ts --exclude tests/match/balance/edgeRace.sample.test.ts --shard=5/5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - name: Unit tests
-        env:
-          NRL_EDGE_RACE_PARALLEL: ${{ matrix.part == 'edge race' && '1' || '0' }}
-        run: npx vitest run ${{ matrix.args }}
+        run: npx vitest run --shard=${{ matrix.part }}
 
-  # The verdict on the checks: green only when the build passed, and every unit part, or for a
-  # Knights-only change every Knights part. A run cancelled by a newer push skips both
-  # verdicts: with always() they queued for a runner first, and the newer push's run could
-  # not start until they had one.
+  # The verdict: green only when the build and every part passed. A run cancelled by a newer
+  # push skips it: with always() it queued for a runner first, and the newer push's run could
+  # not start until it had one.
   check:
     name: check
-    needs: [check-build, check-knights, check-unit]
+    needs: [check-build, check-unit]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -136,47 +69,25 @@ jobs:
       - name: Every check passed
         env:
           BUILD: ${{ needs.check-build.result }}
-          KNIGHTS: ${{ needs.check-knights.result }}
           UNIT: ${{ needs.check-unit.result }}
-          KNIGHTS_ONLY: ${{ needs.check-build.outputs.knights }}
         run: |
-          echo "knights-only:  $KNIGHTS_ONLY"
-          echo "check-build:   $BUILD"
-          echo "check-knights: $KNIGHTS"
-          echo "check-unit:    $UNIT"
-          if [ "$KNIGHTS_ONLY" = true ]; then TESTS=$KNIGHTS; else TESTS=$UNIT; fi
-          [ "$BUILD" = success ] && [ "$TESTS" = success ]
+          echo "check-build: $BUILD"
+          echo "check-unit:  $UNIT"
+          [ "$BUILD" = success ] && [ "$UNIT" = success ]
 
-  # #206: the tutorial bubble and the Guide must fit a landscape iPhone in Safari
-  # (956×330, 844×390) with Skip / Next / Close on screen, even with Safari's
-  # landscape text boost reconstructed. #315: opening already upright (390×844)
-  # sleeps the loop, and turning sideways (844×390) wakes it with the canvas
-  # filling the screen, mid-match and with a parked match. The runner has no
-  # WebKit, so these jobs fetch Playwright's (the only jobs that download a browser).
-  # Sharded four ways by section (scripts/e2e-webkit.mjs, GROUPS; the script fails if a
-  # section is in no group), so each shard runs in a few minutes; `webkit` below is
-  # their verdict.
-  webkit-shard:
-    name: webkit (${{ matrix.group }})
-    # Merges to main skip WebKit: the PR already ran it on the same code, and every merge used
-    # to start a second full set of these (about 75 runner-minutes) inside the free plan's
-    # 20-job allowance that open PRs queue behind. The nightly QA run still covers main.
-    # Knights-only pull requests skip it too: these sections only open the rugby game.
-    needs: check-build
-    if: ${{ github.event_name != 'push' && needs.check-build.outputs.knights != 'true' }}
-    # Playwright 1.56.1 supports WebKit on 24.04; ubuntu-latest can select 26.04.
+  # The first day of the house in Safari's engine, at two phone sizes (scripts/e2e-webkit.mjs).
+  # The runner has no WebKit, so this job fetches Playwright's.
+  webkit:
+    name: webkit
+    # Not on a push to main: the pull request already ran it on the same code.
+    if: ${{ github.event_name != 'push' }}
     # Pinned: ubuntu-latest became Ubuntu 26.04 on 13 Nov 2026 and playwright-core 1.56.1
     # has no WebKit for it ("Playwright does not support webkit on ubuntu26.04-x64").
     # Go back to ubuntu-latest once playwright-core is on a version that does.
     runs-on: ubuntu-24.04
     # Cold WebKit dependency installs have taken 13–24 minutes (the Ubuntu mirror at ~110 kB/s)
-    # before layout/playthrough checks begin; the package cache below takes that out on a warm
-    # run, and 45 leaves a cold one room to finish. No per-check timeouts are relaxed.
-    timeout-minutes: ${{ matrix.group == 'screens' && 60 || 45 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [match, text, screens, portrait]
+    # before the walk begins; the package cache below takes that out on a warm run.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -199,7 +110,7 @@ jobs:
       # The system libraries WebKit needs (--with-deps) are still installed every time, but
       # their .deb files are cached: downloading them (~125 MB) was the slow part. Keyed on the
       # runner image and playwright-core; a new image restores the last set and fetches only
-      # what changed. Saved straight after the install, so a shard that fails later still saves.
+      # what changed. Saved straight after the install, so a walk that fails later still saves.
       - name: Restore WebKit's system packages
         id: webkit-debs
         uses: actions/cache/restore@v4
@@ -230,34 +141,13 @@ jobs:
         with:
           path: ~/.cache/webkit-debs
           key: webkit-debs-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}
-      - name: Install the recording encoder
-        if: matrix.group == 'screens'
-        run: npx playwright-core install ffmpeg
-      - name: WebKit layout and portrait boot (${{ matrix.group }})
-        run: npm run e2e:webkit -- --group ${{ matrix.group }}
-      - name: Keep the browser evidence
+      - name: Walk the house in WebKit
+        run: npm run e2e:webkit
+      - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-webkit-${{ matrix.group }}
+          name: e2e-webkit
           path: e2e-output/webkit
           retention-days: 7
           if-no-files-found: warn
-
-  # The verdict on the WebKit shards: green only when every shard passed. Where the shards
-  # don't run (a push to main, a Knights-only change) it is skipped too, without waiting for
-  # a runner; GitHub counts a skipped job as passed if `webkit` is made a required check.
-  webkit:
-    name: webkit
-    needs: [check-build, webkit-shard]
-    if: ${{ !cancelled() && github.event_name != 'push' && needs.check-build.outputs.knights != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Every shard passed
-        env:
-          SHARDS: ${{ needs.webkit-shard.result }}
-        run: |
-          echo "webkit-shard: $SHARDS"
-          # Skipped here means the first job failed before it could say what the change is.
-          [ "$SHARDS" = success ]

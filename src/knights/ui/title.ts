@@ -1,5 +1,6 @@
 // src/knights/ui/title.ts — the first page: three slots, and the card that starts a new house. The village
 // behind it wears the colours you are choosing.
+import { BRAND } from '../../brand';
 import { HOUSE_IDS, isHouseId, type Arms, type HouseId } from '../../art/knights';
 import { setBackLayer } from '../../ui/back';
 import { el } from '../../ui/dom';
@@ -68,7 +69,7 @@ export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game
   function slots(): void {
     const all = saves.list(); firstEmpty = all.find((s) => s.status === 'empty')?.slot;
     shown = arms; town.stage.setHouse(start, arms);
-    page.replaceChildren(el('section', { class: 'kh-front' }, el('h1', { class: 'kh-logo', text: 'Knights of Brackenford' }), ...(problem ? [el('p', { class: 'kn-card kh-problem', text: problem, attrs: { role: 'alert' } })] : []), el('div', { class: 'kh-slots' }, ...all.map(card))));
+    page.replaceChildren(el('section', { class: 'kh-front' }, el('h1', { class: 'kh-logo', text: BRAND.name }), ...(problem ? [el('p', { class: 'kn-card kh-problem', text: problem, attrs: { role: 'alert' } })] : []), el('div', { class: 'kh-slots' }, ...all.map(card))));
   }
 
   function found(slot: Slot): void {

@@ -1,20 +1,17 @@
 // scripts/bundle-size.mjs — the built bundle's size against its budget, as a warning.
 // Every js and css file under <dist>/assets, gzipped one by one and summed: the
-// number the perf budget's bundleGzKb row has tracked since N8. Over the budget it
+// number scripts/perf-budget.json has a line for. Over the budget it
 // says so (a GitHub warning annotation under Actions) but never fails: the bundle
 // grows with every screen, and a feature should not be blocked for a few KB. The
 // line goes into the job summary too, so the size can be followed build by build.
 //
 // A second line (#400) is the initial load: what index.html itself loads before the
 // game can start (its entry script, the chunks Vite lists as module preloads, and its
-// stylesheets). Screens split into their own chunks (the Guide, the Match Lab) and
-// the two Workers are in the total but not in the initial load. The budget applies
-// to the total only (DECISION, Leon, #400); the initial load is reported beside it.
+// stylesheets). The house and each lab are chunks of their own, in the total but not in
+// the initial load. The budget applies to the total only.
 //
 //   npm run build && node scripts/bundle-size.mjs              (dist/, the budget file's row)
 //   node scripts/bundle-size.mjs e2e-output/dist --budget-kb 600
-//
-// e2e-perf.mjs imports bundleSize() from here, so both report the same number.
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';

@@ -30,14 +30,10 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class LaunchTest {
     private static final String DEBUG_PACKAGE = "au.straightcooked.bigrugbycoach.test";
-    private static final String TITLE = "text('[data-nrl-title] h1') === 'BIG COACH'";
-    private static final String EMPTY_SLOTS = "[1, 2, 3].every(slot => find(`[data-nrl-slot-${slot}][data-empty]`))";
-    private static final String SETUP_STEP_ONE = "visible(find('[data-nrl-setup-step=\"1\"]'))";
-    private static final String NO_CAREER_DATA = """
-            !Object.keys(localStorage).some(key => key.startsWith('nrl-sim-save-')
-                || key.startsWith('nrl-live-match-') || key.startsWith('nrl-sim-devtest')
-                || key.startsWith('nrl-sim-roguelite-club:') || key === 'nrl-sim-roguelite-pin:academy')
-            """;
+    private static final String TITLE = "visible(find('.kh-slots'))";
+    private static final String EMPTY_SLOTS = "document.querySelectorAll('.kh-slot').length === 3 && !find('.kh-slot.has-house')";
+    private static final String IN_THE_VILLAGE = "visible(find('.kh-village')) && !find('.kh-title')";
+    private static final String NO_HOUSE = "!Object.keys(localStorage).some(key => key.startsWith('brackenford-save-'))";
     private static final long UI_TIMEOUT_MS = 60_000;
 
     private static final String DOM = """
@@ -52,32 +48,24 @@ public class LaunchTest {
                 const node = find(selector);
                 return visible(node) ? node.textContent.trim() : '';
             };
-            const click = selector => {
-                const button = find(selector);
-                if (!visible(button) || button.disabled || button.closest('[inert]')
+            const click = words => {
+                const button = [...document.querySelectorAll('.kh button')].find(node => node.textContent.trim() === words && visible(node));
+                if (!button || button.disabled || button.closest('[inert]')
                         || button.getAttribute('aria-disabled') === 'true') return false;
                 button.click();
                 return true;
             };
-            const fill = (selector, value) => {
-                const input = find(selector);
-                if (!visible(input) || input.disabled) return false;
+            const name = value => {
+                const input = find('.kh-found input');
+                if (!visible(input)) return false;
                 input.value = value;
                 input.dispatchEvent(new Event('input', { bubbles: true }));
-                return input.value === value && input.getAttribute('aria-invalid') === 'false';
-            };
-            const leagueClub = expected => {
-                const selector = '[data-nrl-league-selection] .nrl-league-club-strength > span';
-                const label = find(selector);
-                if (!label) return false;
-                label.scrollIntoView({ block: 'nearest' });
-                return text('#nrl-league-selection-title') === 'Choose your league · Season 1'
-                    && text(selector) === expected + ' · your club';
+                return input.value === value;
             };
             """;
 
     @Test
-    public void launchesAndContinuesSameClubAfterActivityRestart() throws Exception {
+    public void launchesAndCarriesOnWithTheSameHouseAfterActivityRestart() throws Exception {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         Context target = instrumentation.getTargetContext();
         assertEquals("Run against the sideload debug APK", DEBUG_PACKAGE, target.getPackageName());
@@ -86,27 +74,21 @@ public class LaunchTest {
 
         Intent launch = target.getPackageManager().getLaunchIntentForPackage(DEBUG_PACKAGE);
         assertNotNull("The debug APK has no launcher activity", launch);
-        String club = JSONObject.quote("APK Test " + UUID.randomUUID().toString().substring(0, 8));
+        String house = JSONObject.quote("House " + UUID.randomUUID().toString().substring(0, 8));
 
         WebView firstView;
         ActivityScenario<MainActivity> first = ActivityScenario.launch(launch);
         try (first) {
             firstView = webView(first);
-            waitFor(firstView, "initial title or club setup", SETUP_STEP_ONE + " || " + TITLE);
+            waitFor(firstView, "the title", TITLE);
             requireEmptyStorage(firstView);
-            // A clean launch opens slot 1's setup directly. Back shows the title and all slots.
-            if ("true".equals(evaluate(firstView, SETUP_STEP_ONE))) {
-                waitFor(firstView, "Back to title slots", "click('[data-nrl-back]')");
-            }
-            waitFor(firstView, "Big Coach title", TITLE);
             assertEquals("All three slots must be empty on the disposable emulator", "true",
                     evaluate(firstView, EMPTY_SLOTS));
-            waitFor(firstView, "open empty slot 1", "click('[data-nrl-slot-1][data-empty] [data-nrl-new-1]')");
-            waitFor(firstView, "name the new club", "fill('[data-nrl-form-1] [data-nrl-clubname]', " + club + ")");
-            waitFor(firstView, "Next in club setup", "click('[data-nrl-next]')");
+            waitFor(firstView, "New house", "click('New house')");
+            waitFor(firstView, "the new house's name", "name(" + house + ")");
             requireEmptyStorage(firstView);
-            waitFor(firstView, "Start season", "click('[data-nrl-start]')");
-            waitFor(firstView, "new club at league selection", "leagueClub(" + club + ")");
+            waitFor(firstView, "Move in", "click('Move in')");
+            waitFor(firstView, "the village", IN_THE_VILLAGE);
 
             first.moveToState(Lifecycle.State.CREATED);
             assertEquals("The activity must stop before closing", Lifecycle.State.CREATED, first.getState());
@@ -116,16 +98,16 @@ public class LaunchTest {
         try (ActivityScenario<MainActivity> relaunched = ActivityScenario.launch(launch)) {
             WebView secondView = webView(relaunched);
             assertNotSame("Relaunch must use a new WebView", firstView, secondView);
-            waitFor(secondView, "saved club on the relaunched title",
-                    TITLE + " && text('[data-nrl-slot-label-1]') === " + club);
-            waitFor(secondView, "Continue in slot 1", "click('[data-nrl-continue-1]')");
-            waitFor(secondView, "same club resumed at league selection", "leagueClub(" + club + ")");
+            waitFor(secondView, "the saved house on the relaunched title",
+                    TITLE + " && text('.kh-slot.has-house h2') === " + house);
+            waitFor(secondView, "Carry on", "click('Carry on')");
+            waitFor(secondView, "the village again", IN_THE_VILLAGE);
         }
     }
 
     private static void requireEmptyStorage(WebView view) throws Exception {
-        assertEquals("Career data already exists. Use a fresh disposable emulator.", "true",
-                evaluate(view, NO_CAREER_DATA));
+        assertEquals("A house is saved already. Use a fresh disposable emulator.", "true",
+                evaluate(view, NO_HOUSE));
     }
 
     private static WebView webView(ActivityScenario<MainActivity> scenario) {
@@ -151,9 +133,8 @@ public class LaunchTest {
         } while (SystemClock.elapsedRealtime() < deadline);
         String page = evaluate(view, """
                 ({ url: location.href, ready: document.readyState, viewport: [innerWidth, innerHeight],
-                   title: !!find('[data-nrl-title]'), step: find('[data-nrl-setup-step]')?.dataset.nrlSetupStep,
-                   continue: !!find('[data-nrl-continue-1]'), replacement: !!find('[data-nrl-start-confirm]'),
-                   league: text('#nrl-league-selection-title'), rotate: visible(find('.nrl-rotate')) })
+                   title: !!find('.kh-slots'), naming: !!find('.kh-found'), village: !!find('.kh-village'),
+                   problem: text('.kh-problem'), rotate: visible(find('.nrl-rotate')) })
                 """);
         throw new AssertionError("Timed out waiting for " + step + ". WebView: " + page);
     }

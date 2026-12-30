@@ -1,32 +1,11 @@
-// System Back, installed once before the title can open a dialog.
-import { activeScreen, closeModal, closeScreen, dialogOpen, onDialogChange, onScreenChange } from './dom';
+// src/ui/back.ts — what Back closes. The house game keeps the browser's own step of history
+// (src/knights/ui/boot.ts); here is the stack of what is open, and Android's Back button.
 import { APP_PLATFORM } from '../platform';
 
 type Action = () => void;
-let officeBack: Action | null = null;
-let matchBack: Action | null = null;
 let sync: Action | undefined;
-// A page that is reloading must not also step the history back: that Back
-// would cancel the reload and leave the player in the game.
-let leaving = false;
-// Layers that dom.ts does not track: a review nested inside a dialog, or a
-// dialog that Back must not close. Each lives while its element is attached.
+/** Everything Back can close. Each lives while its element is on the page. */
 const layers: { owner: Element; action: Action }[] = [];
-
-// Replacing a sheet can close and reopen the slot in the same turn.
-function changed(): void {
-  if (sync) queueMicrotask(sync);
-}
-
-export function setOfficeBack(action: Action | null): void {
-  officeBack = action;
-  changed();
-}
-
-export function setMatchBack(action: Action | null): void {
-  matchBack = action;
-  changed();
-}
 
 /**
  * Give Back a custom action while the owner element stays in the page. The newest
@@ -34,25 +13,17 @@ export function setMatchBack(action: Action | null): void {
  */
 export function setBackLayer(owner: Element, action: Action): void {
   layers.push({ owner, action });
-  changed();
-}
-
-function topLayer(): Action | null {
-  for (let i = layers.length - 1; i >= 0; i--) {
-    const { owner, action } = layers[i]!;
-    if (!owner.isConnected) layers.splice(i, 1);
-    // A hidden overlay (such as challenge help) stays registered but waits.
-    else if (!owner.hasAttribute('hidden')) return action;
-  }
-  return null;
+  if (sync) queueMicrotask(sync);
 }
 
 function topAction(): Action | null {
-  const layer = topLayer();
-  if (layer) return layer;
-  if (dialogOpen()) return closeModal;
-  if (activeScreen()) return closeScreen;
-  return officeBack ?? matchBack;
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const { owner, action } = layers[i]!;
+    if (!owner.isConnected) layers.splice(i, 1);
+    // A hidden overlay stays registered but waits.
+    else if (!owner.hasAttribute('hidden')) return action;
+  }
+  return null;
 }
 
 export function closeTopMost(): boolean {
@@ -62,9 +33,11 @@ export function closeTopMost(): boolean {
   return true;
 }
 
-async function installAndroidBack(): Promise<void> {
+/** Android's Back button closes what is on top. The website does its own, and an iPhone has none. */
+export async function installAndroidBack(): Promise<void> {
+  if (APP_PLATFORM !== 'android') return;
   const { App } = await import('@capacitor/app');
-  await App.addListener('backButton', closeTopMost);
+  await App.addListener('backButton', () => { closeTopMost(); if (sync) queueMicrotask(sync); });
   // Disabled in capacitor.config.ts so the original dispatcher handles an empty stack.
   let enabled = false;
   sync = () => {
@@ -74,57 +47,4 @@ async function installAndroidBack(): Promise<void> {
     void App.toggleBackButtonHandler({ enabled });
   };
   sync();
-}
-
-/** Reload the page for good (save and quit, a new club). Back stops managing the history first. */
-export function reloadApp(): void {
-  leaving = true;
-  location.reload();
-}
-
-function installBrowserBack(): void {
-  // A fragment is a same-document navigation. Back returns to the original
-  // URL, and setting it again replaces the forward entry, even for nested UI.
-  const marker = '#nrl-back';
-  const marked = () => window.location.hash === marker;
-  let retiring = false;
-  const reconcile = () => {
-    if (retiring || leaving) return;
-    if (topAction()) {
-      if (!marked()) window.location.hash = marker;
-    } else if (marked()) {
-      retiring = true;
-      history.back();
-    }
-  };
-  window.addEventListener('hashchange', (event) => {
-    if (new URL(event.oldURL).hash !== marker) {
-      // Forward into a marker entry with nothing open: step back off it once,
-      // without the empty-screen branch below issuing a second Back.
-      if (marked() && !retiring && !topAction()) {
-        retiring = true;
-        history.back();
-      }
-      return;
-    }
-    // A tap on Close already did the work. A new sheet may have opened since.
-    if (leaving) return;
-    if (!retiring && !closeTopMost()) {
-      // A reload may have restored the marker over an empty title screen.
-      history.back();
-      return;
-    }
-    retiring = false;
-    reconcile();
-  });
-  sync = reconcile;
-  if (topAction()) reconcile();
-}
-
-export function installBack(): void {
-  if (APP_PLATFORM === 'ios') return;
-  onDialogChange(changed);
-  onScreenChange(changed);
-  if (APP_PLATFORM === 'android') void installAndroidBack();
-  else installBrowserBack();
 }
