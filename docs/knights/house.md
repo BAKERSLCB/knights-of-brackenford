@@ -122,6 +122,7 @@ quests, 5 from a life in and out of the saddle, and 2 from [oaths](recruits.md#o
 - **It waits for you.** `nameOffers()` lists what to ask, one name at a time for each knight, rarest first, with the
   reason in words. `answerName()` gives the answer.
 - **No two knights in one house go by the same name.** The other one can have it if the first leaves.
+- **After a competition** a new name is asked about [there and then](competitions.md#somebody-new).
 - **The New names screen** (`src/knights/ui/screens/names.ts`) has a button only while a name is waiting.
 - **A name is only a name.** It changes no stat, wage or prize.
 

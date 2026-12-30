@@ -94,6 +94,25 @@ Double at the Grand Tourney. The best house at a stage gets 12 renown. After the
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
 [The Crier](crier.md) says who won each of them, and if the season is yours [the ride home](homecoming.md#coming-home) is the biggest of the year.
 
+## The title sums
+
+From the third-last stage on (`STAGES.sums`), the steward says at the top of the stage page what you need: "Win the castle and you go top." **Draft:**
+the words, and when it starts.
+
+- **It is always true.** `whatYouNeed()` in `src/knights/stages/sums.ts` works it out from the points banked and every place still to be won, with
+  the Grand Tourney's counted double. A test holds it against every way a few small seasons could end, and against whole seasons as they are played.
+- **It asks for the least that will do:** one event before two, second place before first. If that isn't enough by itself, it names the house in the
+  way and how far they may get.
+- **It is done again after every event,** including each one at the Grand Tourney.
+- **Can't win the season?** Then it says what is left: a place that pays, the gold plume, or one house to finish above. Before the last event
+  of all it also says whom to cheer for, which is whoever is still in it and likes you best.
+- **The table** strikes through a house that can no longer win. A small arrow says who has gone up or down since the last stage, all season.
+- **Going without** counts as nothing: an event you can't enter, or left the kit for at home, is never part of what you need. Only what is shut for
+  good counts. A chariot race still counts while you could buy a cart, and so does everything after a road or a week in tents.
+- **No secrets.** Lord Oddwick's hidden event is "the secret one" until you are there.
+- In the game: `src/knights/game/sums.ts`. The words: `src/knights/stages/sumsWords.ts`. The line: `src/knights/ui/sums.ts`. Tests: `sums.test.ts` for the sums, and
+  `titleRace.test.ts`, which holds everything he says against how whole seasons really end. Nothing is saved.
+
 ## The gold plume
 
 Every joust on the tour counts for whoever won it: **a point for the joust, two at the Grand Tourney, and one more for putting somebody on

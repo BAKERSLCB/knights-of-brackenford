@@ -4,7 +4,7 @@ import type { HouseId } from '../../../art/knights';
 import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
-import { asSeen, callIn, cameOf, seatCameTo, doJob, finish, isOver, isPen, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { asSeen, callIn, cameOf, honoursSince, seatCameTo, doJob, finish, isOver, isPen, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { beastName, type BeastPlan } from '../../beasts';
 import { openBeast, type BeastSpeed } from '../../beasts/screen';
 import type { Orders } from '../../chariots';
@@ -31,6 +31,8 @@ import { beastAt, beastCall, blowsIn, crewIn, groundOf, nextRace, currentContest
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
+import { beatenWords } from '../beaten';
+import { honourPage } from '../honour';
 import { talkCard } from '../rivalTalk';
 import { tieBoard } from '../ties';
 import { aheadText, earnedText, lameText } from '../tourTable';
@@ -300,15 +302,17 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function result(c: Competition): void {
-    const { game, result: r, news, bill, horses } = finish(desk.game()), { title } = textOf(c.offer), hatsToo = hatNews();
+    const { house: was } = desk.game(), { game, result: r, news, bill, horses } = finish(desk.game()), { title } = textOf(c.offer), hatsToo = hatNews();
     desk.set(game); desk.saveNow();
     // The event stops for a horse. Prizes can wait.
-    const died = horses.filter((h) => h.what === 'died'), page = (): void => {
+    const died = horses.filter((h) => h.what === 'died'), earned = honoursSince(was, game.house, c.mine), page = (): void => {
       const lost = died.shift();
       if (lost) { node.replaceChildren(farewell(lost, title, page)); return; }
-      prizeGiving();
+      // And for anybody who has become somebody.
+      const honour = earned.shift();
+      if (honour) node.replaceChildren(honourPage(desk, c, honour, title, page)); else prizeGiving();
     };
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(game, c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(desk.game(), c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
       left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
@@ -363,13 +367,14 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
     const earned = earnedText(c), lame = lameText(c);
-    const { house } = game, land = seatCameTo(game, c) ?? cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust';
+    const { house } = game, land = seatCameTo(game, c) ?? cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust', beaten = beatenWords(game, c, r);
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
       ...r.finishes.map((f) => {
         const k = knightIn(house, f.knightId)!, rode = r.record[k.id]!, hurt = afterBaths(game.keep, weeksHurt(house.diary.lines, [k.id]));
         return el('div', { class: 'kh-who' }, face(withReaction(asSeen(game, k), f.place === 1 ? 'victory' : 'defeat'), house.colours, 72), el('div', {}, el('h2', { text: team ? k.name : `${k.name}: ${f.for}` }),
-          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || land || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
+          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || land || riders === 2 || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
+          ...(beaten?.id === k.id ? [el('p', { class: 'kh-beaten', text: beaten.says })] : []),
           el('p', {}, ...(r.xp[k.id] && learns(k.age) ? [change(r.xp[k.id]!, 'experience')] : [])), ...(hurt ? [toned('bad', `Hurt for ${plural(hurt, 'week')}`)] : [])));
       }),
       ...(lame ? [toned('bad', lame)] : []), ...(earned ? [el('p', { class: 'kh-earned', text: earned })] : []),

@@ -112,6 +112,13 @@ export function competitionMoment(game: Game, c: Competition): Moment | null {
   return { headline: story.headline, under: story.under, art: { kind: 'moment', picture: seen.picture }, alt: seen.alt, occasion: textOf(c.offer).title, season, week, about: story.knightId ?? c.mine[0] ?? null };
 }
 
+/** Somebody who has just earned a move or a name: putting somebody on the ground today, or with the cup, or null if they did neither. */
+export function honourMoment(game: Game, c: Competition, knightId: string, headline: string, under: string): Moment | null {
+  const { season, week, competition } = c.offer, fell = c.bouts.find((b) => b.winner === knightId && b.fallen && !c.mine.includes(b.fallen)), won = ['knockout', 'duel'].includes(numbersOf(c.offer).shape) && c.bouts[c.bouts.length - 1]?.winner === knightId;
+  const seen = falling(game, c, fell) ?? (won ? podium(LANDS_IN[competition], [riderIn(game, c, knightId)]) : null);
+  return seen && { headline, under, art: { kind: 'moment', picture: seen.picture }, alt: seen.alt, occasion: textOf(c.offer).title, season, week, about: knightId };
+}
+
 /** One of yours with the gold plume, or null. */
 export function plumeMoment(game: Game): Moment | null {
   const { plume } = game.stages, k = plume && knightIn(game.house, plume.id), { headline, under, alt, occasion } = STAGE_WORDS.plume.card;

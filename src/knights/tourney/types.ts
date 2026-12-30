@@ -13,6 +13,7 @@ import type { Order, Way, Ways } from '../people';
 import type { CompetitionId } from './content';
 import type { GroundId, QuirkId } from './ground';
 import type { Legs } from './legs';
+import type { Lesson } from './lesson';
 import type { TiltId } from './tilt';
 import type { TwistId } from './twists';
 
@@ -157,6 +158,8 @@ export interface Bout {
   dented?: readonly string[];
   /** Whoever fell did it in the first pass. */
   early?: true;
+  /** Why one of yours lost it, if there was a reason: lesson.ts. */
+  lesson?: Lesson;
   /** Whose horse went lame as they rode off. They won this one, and with no other horse they can't ride the next. */
   lame?: string;
 }

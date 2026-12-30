@@ -3,7 +3,7 @@ import type { Edition } from '../crier';
 import type { Game, Homecoming } from '../game';
 import type { Competition } from '../tourney';
 import { crierCard, momentCard } from './card';
-import { competitionMoment, plumeMoment, questMoment, type Moment } from './moments';
+import { competitionMoment, honourMoment, plumeMoment, questMoment, type Moment } from './moments';
 import { postcardButton } from './page';
 import { fileName, PAPER_NAME } from './words';
 
@@ -13,6 +13,11 @@ const momentButton = (game: Game, m: Moment): HTMLElement =>
 /** A button for a competition just finished, or nothing if it is best forgotten. Pass the game after `finish()`. */
 export function competitionPostcard(game: Game, c: Competition): HTMLElement[] {
   const m = competitionMoment(game, c);
+  return m ? [momentButton(game, m)] : [];
+}
+/** For a move or a name somebody has just earned there: the fall that did it, or the podium. Nothing if they did neither. */
+export function honourPostcard(game: Game, c: Competition, knightId: string, headline: string, under: string): HTMLElement[] {
+  const m = honourMoment(game, c, knightId, headline, under);
   return m ? [momentButton(game, m)] : [];
 }
 /** For the best jouster of the season, on the day, if they are one of yours. */

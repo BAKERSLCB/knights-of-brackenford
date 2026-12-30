@@ -66,6 +66,15 @@ export const KNIGHT_SOUNDS = {
     ],
     noises: [knock(620, 0.7, 0, 0.16, 0.8)],
   },
+  // A big rubber stamp, a table, and everything on the table.
+  stamp: {
+    tones: [
+      { type: 'sine', freq: 130, freqEnd: 55, start: 0, duration: 0.22, gain: 0.55, attack: 0.002 },
+      { type: 'triangle', freq: 310, freqEnd: 150, start: 0, duration: 0.09, gain: 0.45, attack: 0.001 },
+      ...metal([1720, 2950], 0.16, 0.08),
+    ],
+    noises: [knock(900, 0.8, 0, 0.09, 0.75), knock(2600, 1.4, 0.05, 0.05, 0.18)],
+  },
   clankLow: { tones: metal([530, 1290, 2210], 0.2, 0.26), noises: [knock(1500, 1, 0, 0.03, 0.4)] },
   clankMid: { tones: metal([880, 1970, 3240], 0.17, 0.2), noises: [knock(2400, 1, 0, 0.025, 0.4)] },
   clankHigh: { tones: metal([1420, 3110, 4700], 0.14, 0.16), noises: [knock(3600, 1, 0, 0.02, 0.35)] },

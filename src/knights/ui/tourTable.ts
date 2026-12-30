@@ -3,9 +3,9 @@ import { crestArt, type HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import { toCanvas } from '../joust/canvas';
-import { bestJousters, heldToday, seasonTable, tableAt, type Game } from '../game';
+import { bestJousters, eightHouses, heldToday, seasonTable, tableAt, titleSums, type Game } from '../game';
 import { SPARE_HOUSE } from '../neighbours';
-import { jousterRows, SHORT, STAGE_WORDS as SAY, type EventResult, type StageResult } from '../stages';
+import { jousterRows, movedSince, SHORT, STAGE_WORDS as SAY, SUMS_WORDS, type EventResult, type StageResult } from '../stages';
 import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, type Offer, type Stop } from '../tourney';
 import { dressed } from './faces';
 import { plural } from './words';
@@ -25,14 +25,19 @@ function inTwo(text: string, spare: RegExp): (Node | string)[] {
   const part = spare.exec(text)?.[0], word = part && el('span', { class: 'kh-spare', text: part });
   return !word ? [text] : text.startsWith(part) ? [word, text.slice(part.length)] : [text.slice(0, -part.length), word];
 }
-/** The houses in order, each with whoever runs it. `note` goes after a name, or under it if it is a longer story. */
-export function houseTable(game: Game, rows: readonly { house: HouseId; points: number; note?: string }[], told = false): HTMLElement {
+/** Which way a house has gone since the last stage. */
+const moved = (by: number): HTMLElement[] => (by ? [el('i', { class: `kh-moved${by < 0 ? ' is-down' : ''}`, attrs: { 'aria-hidden': 'true' } }), el('span', { class: 'kn-spoken', text: `, ${SUMS_WORDS.moved(by)}` })] : []);
+/** The houses in order, each with whoever runs it. `note` goes after a name, or under it if it is a longer story, and `out` strikes it off. */
+export function houseTable(game: Game, rows: readonly { house: HouseId; points: number; note?: string; by?: number; out?: boolean }[], told = false): HTMLElement {
   const yours = game.house.colours;
-  return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }), lordFace(game, r.house, FACE) ?? yourCrest(game),
-    el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), SPARE_HOUSE)), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
+  return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}${r.out ? ' is-struck' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }, ...moved(r.by ?? 0)), lordFace(game, r.house, FACE) ?? yourCrest(game),
+    el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), SPARE_HOUSE)), ...(r.out ? [el('span', { class: 'kn-spoken', text: `, ${SUMS_WORDS.struck}` })] : []), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
 }
-/** The season so far. */
-export const seasonHouses = (game: Game): HTMLElement => houseTable(game, seasonTable(game).map((r) => ({ ...r, ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
+/** The season so far: who has gone up or down since the last stage, and near the end, who can no longer win it. */
+export function seasonHouses(game: Game): HTMLElement {
+  const by = movedSince(eightHouses(game), game.stages.results), out = titleSums(game)?.out ?? [];
+  return houseTable(game, seasonTable(game).map((r) => ({ ...r, by: by[r.house] ?? 0, out: out.includes(r.house), ...(r.stages ? { note: SAY.best_(r.stages) } : {}) })));
+}
 
 /** The best jousters so far, the first few and the best of yours, and how they are counted. */
 export function jousters(game: Game): HTMLElement {

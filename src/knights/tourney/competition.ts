@@ -16,6 +16,7 @@ import type { PenDay } from './beasts';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
+import { lessonOf } from './lesson';
 import { numbersOf } from './offer';
 import { CHARIOT_TUNING } from '../chariots';
 import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
@@ -176,7 +177,9 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const sport = pairSport(c), done = p && sport?.result(match);
   if (!p || !done) return { ...c, calls: sportOf(rowOf(c)).callsOf(match) };
   const bout: Bout = { label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
-  const { tent: _done, ...rest } = c, after = { ...rest, bouts: [...c.bouts, bout], calls: [] };
+  const { tent: _done, ...rest } = c, lesson = sportIn(c) === 'joust' && c.mine.includes(bout.winner === bout.left ? bout.right : bout.left) ? lessonOf(match as JoustMatch) : null;
+  if (lesson) bout.lesson = lesson;
+  const after = { ...rest, bouts: [...c.bouts, bout], calls: [] };
   return goneLame(after, bout) ? { ...after, bouts: [...c.bouts, { ...bout, lame: bout.winner }] } : after;
 }
 

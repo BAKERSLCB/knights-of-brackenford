@@ -19,6 +19,7 @@ import { mark } from '../marks';
 import { groundNote } from '../ground';
 import { askOnward, weekInTents, whoComesToo, whoGoesOn } from '../onward';
 import { button, picker, screen, toned } from '../parts';
+import { sumsLine } from '../sums';
 import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
 import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
 import { packer } from '../wagon';
@@ -64,7 +65,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const free = atHome(game.house), tired = free.filter((k) => TIRED.includes(legsIn(game, k.id))).length;
     node.replaceChildren(screen({
       title: placeName(game, stop), whose: host(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
-      body: [...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
+      body: [...sumsLine(game), ...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
         el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
@@ -118,14 +119,15 @@ export function open(desk: Desk<Game>): OpenScreen {
     const next = nextUp(game)!, can = canEnter(game, next), { running } = game.competitions, title = textOf(next).title;
     const enter = running ? button('Carry on', () => desk.go('contest'), { kind: 'main' }) : button(SAY.page.who, () => desk.go('entry', next.id), { kind: 'main', note: title });
     if (!running && !can) enter.block((numbersOf(next).races && whyNoChariot(game)) || 'Nobody can enter this one');
-    const result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
+    // With the season nearly over, the season is what everybody is looking at. The day goes under it.
+    const sums = sumsLine(game), result = game.stages.results.find((r) => r.id === stop.id), road = game.stages.trip?.road, open = campOpen(game), lady = expectedBy(game), night = eveningStory(game);
     // Whoever left something at home has locals standing in for it.
     const kit = kitFor(next), left = kit && kit !== 'joust' ? camps(game).filter((c) => !c.yours && !c.host && stop.host && !c.cargo.includes(kit)).map((c) => houseNamed(c.house)) : [];
     const dark = nightNews(game), scout = game.stages.trip?.week?.scout, seen = scoutText(game), notes = [seen ? `${ONWARD.doing.saw(knightIn(game.house, scout?.who ?? '')?.name ?? 'Somebody')}: ${seen}` : '', hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(lordAt(game, lady)!.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), whose: host(game, stop), status: purse(),
-      body: [...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
-        el('div', { class: 'kh-knight' }, el('h2', { text: result ? SAY.page.day : SAY.page.table }), result ? stageHouses(game, stop, result) : seasonHouses(game))), ...grudgeCards(game, stop.id)],
+      body: [...sums, ...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+        el('div', { class: 'kh-knight' }, ...(result && !sums.length ? [] : [el('h2', { text: SAY.page.table }), seasonHouses(game)]), ...(result ? [el('h2', { ...(sums.length ? { class: 'kh-gap' } : {}), text: SAY.page.day }), stageHouses(game, stop, result)] : []))), ...grudgeCards(game, stop.id)],
       left: running ? [] : [...(couldCome(game).length ? [button(ONWARD.more.ask, () => whoComesToo(desk, stop, (page) => node.replaceChildren(page), (next) => (next ? save(next) : show()))).node] : []), ...(open ? [button(CAMP.door, () => desk.go('camp')).node] : []), button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));
   }
@@ -162,7 +164,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     });
     node.replaceChildren(screen({
       title: SAY.week.title, status: purse(),
-      body: [el('div', { class: 'kh-split' },
+      body: [...sumsLine(game), el('div', { class: 'kh-split' },
         el('div', { class: 'kh-knight' }, el('div', { class: 'kn-card kn-paper' }, ...pitch), el('h2', { text: SAY.page.table }), seasonHouses(game), jousters(game)),
         el('div', { class: 'kh-knight' }, el('h2', { text: SAY.week.drill }), el('p', { class: 'kn-soft', text: SAY.week.drillPitch }), el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': SAY.week.drill } }, ...cards)))],
       left: [button(SAY.week.calendar, () => desk.go('calendar')).node, ...(isOpen(game, 'quests') ? [button(SAY.week.quests, () => desk.go('quests')).node] : [])], right: [button(SAY.page.home, () => desk.home(), { kind: 'main' }).node],
