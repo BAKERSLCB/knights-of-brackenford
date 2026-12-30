@@ -15,7 +15,7 @@ and something to look at. Tap the keep in the village, then **Host a tourney**. 
 - The picture: `src/art/knights/village/showground.ts`.
 - Tests: `tests/knights/hosting.test.ts`. The survey below: `HOSTING_SURVEY=60 npx vite-node tests/knights/hostingBots.ts`.
 
-At your own stage the best house to beat you takes its [silly trophy](trophies.md) back, if you have it.
+At your own stage the best house to beat you takes its [silly trophy](trophies.md) back, if you have it. At any other, only the host can.
 
 ## The showground
 

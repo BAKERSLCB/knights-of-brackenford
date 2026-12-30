@@ -184,7 +184,7 @@ whole list is in [competitions.md](competitions.md).
 with a week at home before every one**. That makes it 18 weeks. You travel with a wagon, hold one stage yourself, and may skip any of them. The rules
 and draft numbers are in [season.md](season.md), and what happens on the way there is in [road.md](road.md).
 
-**Draft:** there is one [silly trophy](trophies.md) between you and each rival house, won at their stage and lost at yours. It is worth nothing at all.
+**Draft:** there is one [silly trophy](trophies.md) between you and each rival house, won at their stage, and lost at theirs or at yours. It is worth nothing at all.
 
 **Draft: what makes them different.** Each competition is a row of data that mixes these, so
 adding one is cheap.

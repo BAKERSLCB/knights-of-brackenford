@@ -20,13 +20,13 @@ export function trophyPile(scale = 1.5): HTMLElement {
   return el('span', { class: 'kh-trophy-art is-pile', attrs: { 'aria-hidden': 'true' } }, art);
 }
 
-/** Before you decide to go: who has this stage's trophy. At your own, whatever could be taken home from it. Tapping it shows all seven. */
+/** Before you decide to go: that this stage's trophy is theirs, or that you have it and could lose it. At your own, whatever could be taken home from it. Tapping it shows all seven. */
 export function trophyLine(desk: Desk<Game>, stop: Stop): HTMLElement[] {
   const game = desk.game(), at = trophyAt(game, stop), held = stop.host === game.house.colours ? heldOf(game.trophies) : [];
   if (!at && !held.length) return [];
   const { name } = at ? TROPHIES[at.id] : { name: '' };
   return [el('button', { class: `kn-btn kn-plain kh-trophy${at ? (at.yours ? ' is-yours' : '') : ' is-lot'}`, attrs: { type: 'button' }, onClick: () => desk.go('trophies') },
-    el('span', { class: 'kh-trophy-row' }, ...(at ? [trophyPicture(at.id, 1.5)] : held.map((id) => trophyPicture(id, 1)))), el('span', { text: at ? (at.yours ? SAY.yours : SAY.theirs)(name) : SAY.atYours }))];
+    el('span', { class: 'kh-trophy-row' }, ...(at ? [trophyPicture(at.id, 1.5)] : held.map((id) => trophyPicture(id, 1)))), el('span', { text: at ? (at.yours ? SAY.atStake : SAY.theirs)(name) : SAY.atYours }))];
 }
 /** What changed hands at this stage, once it is over. Nothing, if nothing did. */
 export function trophyNews(game: Game, stop: Stop): HTMLElement[] {

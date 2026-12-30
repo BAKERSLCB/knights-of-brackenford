@@ -42,10 +42,18 @@ describe('what a stage does', () => {
     const s = settleStage(newTrophies(), day('hedge', 'hedge', 'you', 'ladle', 'moon'));
     expect(heldOf(s)).toEqual([]); expect(s.at).toEqual({ hedge: { yours: false, won: 0, lost: 1, moves: 0 } }); expect(s.last).toBeNull();
   });
-  it('is only taken back at yours, and only by the best of the seven to beat you', () => {
+  it('is taken back at theirs by finishing above you, whoever else did, and nobody else’s goes with it', () => {
+    const s = having('hedge', 'ladle', 'moon'), lost = settleStage(s, day('hedge', 'ladle', 'hedge', 'moon', 'you'));
+    expect(heldOf(lost)).toEqual(['ladle', 'moon']); expect(lost.at).toEqual({ ...s.at, hedge: { yours: false, won: 1, lost: 1, moves: 2 } }); expect(lost.last).toEqual({ stage: `s${turn}`, lost: 'hedge' });
+    // Losing there again is only one more on the record, and beating them wins it back.
+    const again = settleStage(lost, day('hedge', 'hedge', 'you')); expect(again.at.hedge).toEqual({ yours: false, won: 1, lost: 2, moves: 2 }); expect(again.last).toBeNull();
+    expect(settleStage(again, day('hedge', 'you', 'hedge')).at.hedge).toEqual({ yours: true, won: 2, lost: 2, moves: 3 });
+  });
+  it('is kept at theirs by finishing above them again, even if somebody else beat you both', () => {
+    const kept = settleStage(having('hedge', 'ladle'), day('hedge', 'ladle', 'you', 'hedge')); expect(heldOf(kept)).toEqual(['ladle', 'hedge']); expect(kept.at.hedge).toEqual({ yours: true, won: 2, lost: 0, moves: 1 }); expect(kept.last).toBeNull();
+  });
+  it('is taken back at yours only by the best of the seven to beat you', () => {
     const s = having('hedge', 'ladle', 'moon');
-    // Losing at theirs goes on the record and nowhere else.
-    expect(settleStage(s, day('hedge', 'hedge', 'you')).at.hedge).toEqual({ yours: true, won: 1, lost: 1, moves: 1 });
     const lost = settleStage(s, day('you', 'ladle', 'hedge', 'you', 'moon'));
     expect(heldOf(lost)).toEqual(['hedge', 'moon']); expect(lost.at.ladle).toEqual({ yours: false, won: 1, lost: 1, moves: 2 }); expect(lost.last).toMatchObject({ lost: 'ladle' });
     // The best one's is with them already, so nobody else's goes in its place.
@@ -53,15 +61,17 @@ describe('what a stage does', () => {
     expect(settleStage(s, day('you', 'you', 'ladle', 'hedge')).at).toEqual(s.at);
   });
   it('leaves it alone if you never went, or if they never turned up at their own', () => {
-    const s = having('ladle');
+    const s = having('ladle', 'hedge');
     for (const d of [day('hedge', 'hedge', 'ladle'), day('hedge', 'you', 'ladle'), day('hedge'), day(null, 'you', 'hedge')]) { const n = settleStage(s, d); expect(n.at).toEqual(s.at); expect(n.last).toBeNull(); }
   });
   it('can still be taken back if you hold a stage and nobody of yours enters anything', () => {
     expect(heldOf(settleStage(having('ladle', 'brick'), day('you', 'ladle', 'brick')))).toEqual(['brick']); expect(heldOf(settleStage(having('ladle'), day('you')))).toEqual(['ladle']);
   });
   it('counts both stages of a house that holds two', () => {
-    const one = settleStage(newTrophies(), day('pillow', 'pillow', 'you')), two = settleStage(one, day('pillow', 'you', 'pillow')), three = settleStage(two, day('pillow', 'you', 'pillow'));
+    const one = settleStage(newTrophies(), day('pillow', 'pillow', 'you')), two = settleStage(one, day('pillow', 'you', 'pillow')), three = settleStage(two, day('pillow', 'you', 'pillow')), four = settleStage(two, day('pillow', 'pillow', 'you'));
     expect(two.at.pillow).toEqual({ yours: true, won: 1, lost: 1, moves: 1 }); expect(three.at.pillow).toEqual({ yours: true, won: 2, lost: 1, moves: 1 }); expect(three.last).toBeNull();
+    // Won at the first and lost at the second.
+    expect(four.at.pillow).toEqual({ yours: false, won: 1, lost: 2, moves: 2 }); expect(four.last).toMatchObject({ lost: 'pillow' });
   });
   it('settles a stage once, and never an older one', () => {
     const d = day('hedge', 'you', 'hedge'), s = settleStage(newTrophies(), d);
@@ -71,6 +81,7 @@ describe('what a stage does', () => {
     const six = having(...TROPHY_IDS.slice(0, 6)); expect(hasAll(six)).toBe(false); expect(six.all).toBeUndefined();
     const last = day('brick', 'you', 'brick'), seven = settleStage(six, last); expect(hasAll(seven)).toBe(true); expect(seven.all).toBe(last.turn);
     const lost = settleStage(seven, day('you', 'moon', 'you')); expect(hasAll(lost)).toBe(false); expect(settleStage(lost, day('moon', 'you', 'moon')).all).toBe(last.turn);
+    const theirs = settleStage(seven, day('moon', 'moon', 'you')); expect(hasAll(theirs)).toBe(false); expect(theirs.all).toBe(last.turn);
   });
   it('gets more battered each time it changes hands', () => {
     expect([0, 1, 2, 3, 6, 10, 99].map((moves) => wearOf({ moves }))).toEqual(['Spotless', 'Scuffed', 'Scuffed', 'Dented', 'Mostly glue', 'Best not to ask', 'Best not to ask']);
@@ -93,6 +104,13 @@ describe('in the house game', () => {
     expect(tie({ [hedge]: 4, [YOURS]: 10 }, { dragon: 10, [hedge]: 6 })).toEqual(['hedge']);
   });
   it('has nothing to say about a house nobody knows', () => { const r = at(g, null, { [YOURS]: 10, [hedge]: 7 }); expect(settleTrophies(g, r).trophies.at).toEqual({}); expect(trophyAt(g, { host: null })).toBeNull(); expect(trophyAt(g, { host: YOURS })).toBeNull(); });
+  it('loses one at its own house’s stage if they beat you there, and nobody rides home with anything', () => {
+    const mine: Game = { ...g, trophies: { ...newTrophies(), at: { hedge: { yours: true, won: 1, lost: 0, moves: 1 } } } }, after = (...p: Parameters<typeof at>[2][]): Game => settleTrophies(mine, at(mine, hedge, ...p));
+    const lost = after({ [hedge]: 10, [YOURS]: 7 }); expect(lost.trophies.at.hedge).toEqual({ yours: false, won: 1, lost: 1, moves: 2 }); expect(lost.trophies.last).toEqual({ stage: 's2-w1', lost: 'hedge' });
+    expect(ridesIn(lost).some((r) => r.key.startsWith('trophy'))).toBe(false); expect(onShelf(lost, null)).toEqual([]); expect(saved(lost).trophies).toEqual(lost.trophies);
+    // You stayed at home, or they did, or it was level and the table put you first.
+    for (const kept of [after({ [hedge]: 10, dragon: 7 }), after({ [YOURS]: 7, dragon: 10 }), after({ [hedge]: 10, [YOURS]: 7 }, { [YOURS]: 10, [hedge]: 7 })]) expect(heldOf(kept.trophies)).toEqual(['hedge']);
+  });
   it('loses one at your own stage to the best house that beat you, and only if you have theirs', () => {
     const [soup, moon] = [houseOfTrophy(g, 'ladle')!, houseOfTrophy(g, 'moon')!], mine: Game = { ...g, trophies: { ...newTrophies(), at: Object.fromEntries((['ladle', 'hedge'] as const).map((id) => [id, { yours: true, won: 1, lost: 0, moves: 1 }])) } };
     const after = (...p: Parameters<typeof at>[2][]): TrophyId[] => heldOf(settleTrophies(mine, at(mine, YOURS, ...p)).trophies);
@@ -178,16 +196,16 @@ describe('the pages', () => {
   const line = (game: Game, went?: string[]): StubNode[] => trophyLine(desk(game, went), stageNow(game)!) as unknown as StubNode[];
   const g = skipTo(start(), 2, 2), id = trophyAt(g, stageNow(g)!)!.id, { name } = TROPHIES[id], having = (game: Game, ...ids: TrophyId[]): Game => ({ ...game, trophies: { ...newTrophies(), at: Object.fromEntries(ids.map((o) => [o, { yours: true, won: 4, lost: 6, moves: 4 }])) } });
 
-  it('says who has it before you decide to go, and a tap shows them all', () => {
+  it('says before you decide to go that it is theirs, or yours to lose, and a tap shows them all', () => {
     const went: string[] = [], [row] = line(g, went) as [StubNode];
-    expect(row.textContent).toBe(`${name} is theirs`); row.click(); expect(went).toEqual(['trophies']); expect(line(having(g, id))[0]!.textContent).toBe(`${name} is yours`); expect(line(skipTo(g, 2, 18))).toEqual([]);
+    expect(row.textContent).toBe(`${name} is theirs`); row.click(); expect(went).toEqual(['trophies']); expect(line(having(g, id))[0]!.textContent).toBe(`Going risks ${name.replace('The', 'the')}`); expect(line(skipTo(g, 2, 18))).toEqual([]);
   });
   it('says at your own that one could go, if you have any to lose', () => {
     const mine = skipTo(withSites(g), 2, yourStage(withSites(g))!.week); expect(line(having(mine))).toEqual([]); expect(line(having(mine, 'hedge', 'moon'))[0]!.textContent).toBe(TROPHY_WORDS.atYours);
   });
   it('says what changed hands once the day is over, and nothing if nothing did', () => {
     const stop = stageNow(g)!, news = (last: TrophiesState['last']): string => (trophyNews({ ...g, trophies: { ...newTrophies(), last } }, stop) as unknown as StubNode[]).map((n) => n.textContent).join();
-    expect([news({ stage: stop.id, won: 'hedge' }), news({ stage: stop.id, lost: 'ladle' }), news({ stage: 's1-w4', won: 'hedge' }), news(null)]).toEqual(['The Hedge is yours!', 'Lady Marrowfat took the Ladle home.', '', '']);
+    expect([news({ stage: stop.id, won: 'hedge' }), news({ stage: stop.id, lost: 'ladle' }), news({ stage: 's1-w4', won: 'hedge' }), news(null)]).toEqual(['The Hedge is yours!', 'Lady Marrowfat has the Ladle back.', '', '']);
   });
   it('shows all seven with who has each, and the pile once they are all yours', () => {
     const page = (game: Game): string => (openTrophies(desk(game)).node as unknown as StubNode).textContent;

@@ -52,7 +52,8 @@ Size: S is one small pull request, M is one big one, L is several.
 
 ### Seven silly trophies
 
-**Built.** The rules, the other four trophies and what is still open are in [trophies.md](trophies.md).
+**Built,** with one change: a house can take its own back at its own stage too, or all seven came too easily. The rules, the other four trophies and what is still
+open are in [trophies.md](trophies.md).
 
 With Lord Grubb it is the Hedge, a twig in a glass case. With Lady Marrowfat, the Ladle. With Lord Lull, the Pillow. Finish above that house at their own
 stage and it comes home on the wagon. At your stage, the best house to beat you takes its own one back. The stage page says "The Hedge is theirs" before you

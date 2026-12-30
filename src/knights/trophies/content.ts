@@ -23,13 +23,14 @@ export const WEAR = ['Spotless', 'Scuffed', 'Dented', 'Mostly glue', 'Best not t
 const inside = (name: string): string => name.replace(/^The /, 'the ');
 export const TROPHY_WORDS = {
   title: 'Silly trophies',
-  yours: (name: string): string => `${name} is yours`, theirs: (name: string): string => `${name} is theirs`,
-  /** On the stage page. */
-  won: (name: string): string => `${name} is yours!`, lost: (name: string, lord: string): string => `${lord} took ${inside(name)} home.`,
+  /** On the stage page, before you decide. If you have it, going is the only way to lose it there: staying at home is safe. */
+  theirs: (name: string): string => `${name} is theirs`, atStake: (name: string): string => `Going risks ${inside(name)}`,
+  /** And once it is over. */
+  won: (name: string): string => `${name} is yours!`, lost: (name: string, lord: string): string => `${lord} has ${inside(name)} back.`,
   atYours: 'The best house to beat you takes theirs back.',
   /** On the page of all seven. */
   you: 'Yours', record: (won: number, lost: number, wear: string): string => `Won ${won}, lost ${lost}. ${wear}.`, never: 'Not fought over yet.',
-  how: 'Finish above a house at its own stage and its trophy is yours. At your stage, the best house to beat you takes theirs back.',
+  how: 'Finish above a house at its own stage and its trophy is yours. Finish below and they have it back. At your stage, the best house to beat you takes theirs back.',
   all: 'Nobody has ever had all seven.', once: 'You have held all seven.',
   /** After the names of whoever brings it home, except for the last of the seven. */
   home: (name: string): string => `brought ${inside(name)} home.`, homeAll: 'All seven! There is no shelf for this.',

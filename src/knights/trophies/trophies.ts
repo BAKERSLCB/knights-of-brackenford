@@ -42,7 +42,7 @@ export interface StageForTrophies {
 
 /**
  * Settle a stage, once.
- * - At a rival's: finish above them and it is a win, and their trophy is yours if it wasn't. Finish below and it is a loss. If either of you wasn't in anything it is neither. One you hold already can't be lost here.
+ * - At a rival's: finish above them and it is a win, and their trophy is yours if it wasn't. Finish below and it is a loss, and they have it back if it was. If either of you wasn't in anything it is neither, and stays where it is.
  * - At yours: the best rival there takes its own trophy back, if it finished above you and you have it. Not turning up to your own stage doesn't save it.
  * A tie is however the table broke it.
  */
@@ -50,15 +50,16 @@ export function settleStage(s: TrophiesState, { id, turn, host, places, party }:
   if (turn <= s.settled) return s;
   const now: TrophiesState = { ...s, settled: turn, last: null }, you = places.indexOf('you');
   const put = (trophy: TrophyId, by: Partial<TrophyRecord>): TrophiesState['at'] => ({ ...s.at, [trophy]: { ...trophyRecord(s, trophy), ...by } });
+  const goesBack = (trophy: TrophyId, r: TrophyRecord): TrophiesState => ({ ...now, at: put(trophy, { yours: false, lost: r.lost + 1, moves: r.moves + 1 }), last: { stage: id, lost: trophy } });
   if (host === 'you') {
     const best = places.find((p): p is TrophyId => p !== 'you'), r = best && trophyRecord(s, best);
     if (!best || !r?.yours || (you >= 0 && you < places.indexOf(best))) return now;
-    return { ...now, at: put(best, { yours: false, lost: r.lost + 1, moves: r.moves + 1 }), last: { stage: id, lost: best } };
+    return goesBack(best, r);
   }
   const them = host ? places.indexOf(host) : -1;
   if (!host || you < 0 || them < 0) return now;
   const r = trophyRecord(s, host);
-  if (you > them) return { ...now, at: put(host, { lost: r.lost + 1 }) };
+  if (you > them) return r.yours ? goesBack(host, r) : { ...now, at: put(host, { lost: r.lost + 1 }) };
   if (r.yours) return { ...now, at: put(host, { won: r.won + 1 }) };
   const after: TrophiesState = { ...now, at: put(host, { yours: true, won: r.won + 1, moves: r.moves + 1 }), last: { stage: id, won: host, ...(party ? { party } : {}) } };
   return hasAll(after) && after.all === undefined ? { ...after, all: turn } : after;

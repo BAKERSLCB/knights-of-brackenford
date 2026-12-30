@@ -30,18 +30,21 @@ All seven start with their own houses. A trophy is only ever with its own house 
 | Where | What happens |
 |---|---|
 | At a rival's stage, you finish above them | A win on its record. If it was theirs, it comes home with you |
-| At a rival's stage, you finish below them | A loss on its record. If you have it already, you keep it |
+| At a rival's stage, you finish below them | A loss on its record. If you had it, they have it back |
 | At your own stage | The best placed rival takes its own trophy back, if it finished above you and you have it. That is a loss on its record too |
 | The Grand Tourney | Nothing. It belongs to nobody |
+
+So one you hold is safe until its own house beats you, at their stage or at yours. **Draft**, decided for Leon on 31 December 2026: at first a trophy could only be lost at your own
+stage, and [half of the bots' careers had all seven](#what-the-bots-found).
 
 **The awkward cases:**
 
 - **Level on points:** whoever [the stage's own table](season.md#points) puts first, so the trophy never disagrees with the page it is on.
-- **You skipped it, or got no further than the road:** nothing changes. You have to be in at least one event.
+- **You skipped it, or got no further than the road:** nothing changes, so staying at home keeps one you have. You have to be in at least one event to win it or lose it.
 - **They are in nothing at their own stage:** nothing changes.
 - **Your own stage, and you enter nothing:** they can still take one. Staying in bed doesn't save it.
-- **The best rival's trophy is with them already:** nobody else's goes in its place. One at most is lost a year.
-- **One house holds two stages** (when [yours goes elsewhere](hosting.md#what-a-show-leads-to)): both count, one after the other. Nobody can take one off you that year.
+- **The best rival's trophy is with them already:** nobody else's goes in its place. One at most is lost at each stage.
+- **One house holds two stages** (when [yours goes elsewhere](hosting.md#what-a-show-leads-to)): both count, one after the other, so you can win it at the first and lose it at the second. With no stage of your own, theirs is the only place to lose one that year.
 - **Beating them at your own stage** isn't a win on the record. You had nothing to win.
 - **The winter** changes nothing.
 
@@ -49,10 +52,10 @@ Its state goes by how many times it has changed hands: Spotless, Scuffed (1), De
 
 ## What you see
 
-- **A stage's page, before you decide:** its picture, and "The Hedge is theirs", or "yours". At your own stage it is a row of whatever you could lose. Tap it for all seven.
+- **A stage's page, before you decide:** its picture, and "The Hedge is theirs". If you have it, "Going risks the Hedge", with a gold edge. At your own stage it is a row of whatever you could lose. Tap it for all seven.
   To pay for the words, "Best house on the day takes the trophy" is gone from that page, and so is the line about doing two events where there is only one.
-- **How it ended:** its picture and who has it now, only when one has changed hands.
-- **The ride home:** it comes up the road on the cart. If something else was won that day too, this is the one you see.
+- **How it ended:** its picture and who has it now, only when one has changed hands: "The Hedge is yours!" or "Lord Grubb has the Hedge back."
+- **The ride home:** it comes up the road on the cart. If something else was won that day too, this is the one you see. Nothing rides home for one you lost.
 - **The village:** a shelf against the wall of the keep, from the first stage on. It has six places. Tap it for all seven.
 - **All seven,** under Season: each with its picture, who has it, and "Won 4, lost 6. Dented."
 - **When you have all seven:** they come home in a tower on the cart, with the crowd and the confetti of a season's title. In the village the shelf has collapsed and the
@@ -71,10 +74,18 @@ A section called `trophies`: the record of each you have fought over, the turn o
 ## What the bots found
 
 - **Nothing else changes.** Seven whole careers (26 seasons) came out the same with and without this, to the last crown: everything in the save but the trophies matched.
-- **In six careers of five seasons,** a sensible house held 2.3, 4.5, 4.7, 5.2 and 5.0 of them on average as each season ended, won 94 and lost 116, and had 3 taken back a career.
-  Three of the six had all seven at some point, in seasons 3 to 5. Too few careers to be sure of any of it.
+- **All seven is rare now.** The same careers of a sensible house, five seasons each, with and without a house taking its trophy back at its own stage:
+
+| | Only lost at yours | Lost at theirs too |
+|---|---|---|
+| Had all seven at some point, first six careers | 3 of 6 | 0 of 6 |
+| The same, 24 more careers | 7 of 24 | 1 of 24 |
+| Held on average as each season ends, first six | 2.3, 4.5, 4.7, 5.2, 5.0 | 2.3, 3.3, 2.3, 3.8, 2.8 |
+| Taken back in a career, first six | 3.0 | 7.3 |
+
+So about 1 career in 30 instead of 1 in 3, and the one that did it needed until its fifth season. The most a career ever held at once was usually 4 to 6. The bots pay the trophies no
+attention: somebody who stays at home to keep one safe could do better than they do.
 
 ## Open, for Leon
 
-1. **Is all seven too easy?** Half of those careers managed it inside five seasons, for something nobody has ever done. Letting them take one back at their own stage as well would make it rarer.
-2. **The four new ones:** the Cowbell, the Receipt, the Moon and the Brick.
+1. **The four new ones:** the Cowbell, the Receipt, the Moon and the Brick.
