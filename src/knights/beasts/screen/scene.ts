@@ -272,25 +272,25 @@ export class BeastScene {
 }
 
 // ── Small things ─────────────────────────────────────────────────────────────
-function shadow(ctx: Ctx, x: number, y: number, half: number): void { ctx.fillStyle = 'rgba(48, 34, 30, 0.32)'; ctx.fillRect(x - half, y - 1, half * 2, 4); ctx.fillRect(x - half + 3, y - 2, half * 2 - 6, 6); }
-function stain(ctx: Ctx, x: number, y: number, size: number): void {
+export function shadow(ctx: Ctx, x: number, y: number, half: number): void { ctx.fillStyle = 'rgba(48, 34, 30, 0.32)'; ctx.fillRect(x - half, y - 1, half * 2, 4); ctx.fillRect(x - half + 3, y - 2, half * 2 - 6, 6); }
+export function stain(ctx: Ctx, x: number, y: number, size: number): void {
   const X = Math.round(x), Y = Math.round(y); ctx.fillStyle = 'rgba(112, 18, 38, .62)';
   ctx.fillRect(X - size, Y, size * 2, 2); ctx.fillRect(X - Math.round(size * 0.6), Y - 1, size, 4); ctx.fillRect(X + size + 3, Y + 1, 2, 1); ctx.fillRect(X - size - 4, Y - 1, 2, 1);
 }
-function netting(ctx: Ctx, x: number, y: number, rx: number, ry: number, t: number): void {
+export function netting(ctx: Ctx, x: number, y: number, rx: number, ry: number, t: number): void {
   ctx.fillStyle = '#e8d3a0';
   for (let i = -5; i <= 5; i++) for (let s = -1; s <= 1; s += 0.035) for (const a of [i / 5 + s * 0.55, i / 5 - s * 0.55]) if (a * a + s * s <= 1) ctx.fillRect(Math.round(x + a * rx + Math.sin(t + s * 3)), Math.round(y + s * ry), 1, 1);
   ctx.fillStyle = '#7a5a3a';
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; ctx.fillRect(Math.round(x + Math.cos(a) * rx) - 1, Math.round(y + Math.sin(a) * ry) - 1, 3, 3); }
 }
 /** A joint with the bone in. */
-function meat(ctx: Ctx, x: number, y: number): void {
+export function meat(ctx: Ctx, x: number, y: number): void {
   const box = (c: string, a: number, b: number, w: number, h: number): void => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, Math.round(y) + b, w, h); };
   for (const [c, edge] of [['#2a1218', 1], ['#a5353a', 0]] as const) for (let d = -5; d <= 5; d++) { const w = Math.round(9 * Math.sqrt(1 - (d / 5.6) ** 2)) + edge; box(c, -4 - w, -7 + d - (edge && d === -5 ? 1 : 0), 2 * w, edge ? 2 : 1); }
   box('#d3645f', -10, -11, 8, 2); box('#f3e0c8', -12, -8, 2, 4); box('#f3e0c8', -8, -4, 8, 1);
   box('#2a1218', 4, -10, 9, 5); box('#faf3dc', 5, -9, 6, 3); box('#2a1218', 10, -12, 5, 9); box('#faf3dc', 11, -11, 3, 3); box('#faf3dc', 11, -7, 3, 3);
 }
-function flame(ctx: Ctx, fx: number, fy: number, t: number): void {
+export function flame(ctx: Ctx, fx: number, fy: number, t: number): void {
   const x = Math.round(fx), y = Math.round(fy), f = Math.floor(t / 90), box = (c: string, a: number, b: number, w: number, h: number): void => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
   const g = ctx.createRadialGradient(x, y - 30, 2, x, y - 30, 46); g?.addColorStop(0, '#ffd27a77'); g?.addColorStop(1, '#ff9a3a00'); ctx.fillStyle = g; ctx.fillRect(x - 46, y - 76, 92, 92);
   box(DARK, -2, -25, 5, 27); box('#8a5a34', -1, -24, 3, 25);

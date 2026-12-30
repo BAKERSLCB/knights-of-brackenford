@@ -15,6 +15,7 @@ export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
 export const CHARIOT_LAB_HASH = '#chariotlab';
 export const LETTER_LAB_HASH = '#letterlab';
+export const DELVE_LAB_HASH = '#delvelab';
 
 const requested = (hash: string, lab: string): boolean => !releaseBuild() && (hash === lab || hash.startsWith(`${lab}?`));
 
@@ -81,4 +82,9 @@ export function chariotLabRequested(hash: string): boolean {
 /** `#letterlab`, with or without a seed (`#letterlab?seed=12`). Never in a release build. */
 export function letterLabRequested(hash: string): boolean {
   return requested(hash, LETTER_LAB_HASH);
+}
+
+/** `#delvelab`, with or without options (`#delvelab?bag=net.bread&seed=12`). Never in a release build. */
+export function delveLabRequested(hash: string): boolean {
+  return requested(hash, DELVE_LAB_HASH);
 }
