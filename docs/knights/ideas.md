@@ -75,7 +75,7 @@ hat and is drawn without one until spring. Miss it, and you eat yours at the Lon
 ### The Hole under Barrow Hill
 
 One hole a season, in a week at home, for the same three knights you want fresh for the next stage. Every floor has two doors with one true clue each.
-Pick a door, then who goes in front. When they are half beaten the fight stops once: hold, or swap? Then "Deeper", or "Home, with 65 crowns". What you found is
+Pick a door, then who goes in front. The fight stops once: finish it, hold, swap, or use something? Then "Deeper", or "Home, with 65 crowns". What you found is
 only yours if you walk out, and anybody who goes down has to be carried. The stands are full of skeletons in scarves, who applaud politely.
 
 1. **A lab.** Nobody dies. The test is whether you want one more go. If you don't, stop there.

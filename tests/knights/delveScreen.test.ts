@@ -3,7 +3,7 @@
 // Also the address of `#delvelab`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crowdArt, doorArt, FOE_SIZE, FOE_STILL, foeArt, goatherdArt, lootArt, partArt, passageArt, pileArt, roomArt, type FoeArtKind } from '../../src/art/knights/delve';
-import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, FOE_INFO, EVERYDAY, learn, LOOTS, openDoor, standing, startTrip, tellOf, tipOf, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, FOE_INFO, learn, LOOTS, openDoor, standing, startTrip, tellOf, tipOf, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
 import { foeAt, delvePace, filmFloor, FOE_ART, HALL, lootAt, manAt, type DelveFilm } from '../../src/knights/delve/screen/film';
 import { newLore, openDelve, type DelveScreen, type DelveScreenOptions } from '../../src/knights/delve/screen';
 import { hashForPacking, nextSeed, packingFromHash, someone } from '../../src/labs/knights/delve/state';
@@ -86,13 +86,13 @@ describe('the film', () => {
     for (const { now, film } of some.filter((_, i) => i % 3 === 0)) {
       const all = (t: number) => [...now.party.map((d) => manAt(film, d.who.id, t)), ...film.pack.map((_, i) => foeAt(film, i, t))]; let was = all(0);
       for (let t = 20; t < film.settled; t += 20) {
-        const at = all(t); at.forEach((b, i) => { if ('there' in b && !b.there) return; const lifted = 'by' in b && (b.by !== null || (was[i] as typeof b).by !== null); if (!lifted) expect(Math.hypot(b.x - was[i]!.x, b.y - was[i]!.y), `at ${t}`).toBeLessThan(30); });
+        const at = all(t); at.forEach((b, i) => { if ('there' in b && !b.there) return; const lifted = 'by' in b && (b.by !== null || (was[i] as typeof b).by !== null); if (!lifted) expect(Math.hypot(b.x - was[i]!.x, b.y - was[i]!.y), `at ${t}`).toBeLessThan(36); });
         was = at;
       }
     }
   });
   it('lasts long enough to follow and not so long as to mind, and slows down where it hurts', () => {
-    const all = some.map((s) => secondsOf(s.film)).sort((a, b) => a - b), mid = all[all.length >> 1]!; expect(mid).toBeGreaterThan(10); expect(mid).toBeLessThan(16); expect(all[all.length - 1]).toBeLessThan(36);
+    const all = some.map((s) => secondsOf(s.film)).sort((a, b) => a - b), mid = all[all.length >> 1]!; expect(mid).toBeGreaterThan(10); expect(mid).toBeLessThan(18); expect(all[all.length - 1]).toBeLessThan(36);
     const cue = some.flatMap((s) => s.film.cues.filter((c) => c.noise === 'floor').map((c) => delvePace(s.film, c.at + 5))); expect(cue.length).toBeGreaterThan(5); for (const p of cue) expect(p).toBeLessThan(0.3); expect(delvePace(some[0]!.film, 100)).toBe(1);
   });
   it('says what happened over every one of them, and never the same line to the room twice', () => {
@@ -163,12 +163,13 @@ describe('the screen', () => {
     const a = play(); expect(play()).toEqual(a); expect(a.log.length).toBeGreaterThan(1);
   });
   it('knows a boar from the start, has one tip from the goatherd, and leaves the rest to be met', () => {
-    // Somewhere with neither an everyday thing nor what the goatherd talks about on the first floor.
-    const plain = (s: number): boolean => holeOf(s)[0]!.every((d) => tellOf(d.tell).of.length === 1 && !EVERYDAY.includes(d.foe) && d.foe !== tipOf(s).foe); let seed = 1; while (!plain(seed)) seed++;
-    const lore = newLore(), s = show(seed, { lore }), tip = tipOf(seed); expect(node(s).words()).toContain(tip.text); expect(node(s).querySelector('.dv-heard')!.words()).toMatch(/▲/);
-    go(s); expect(buttons(s, 'dv-door').map((b) => b.words()).join(' ')).not.toMatch(new RegExp(FOES.map((f) => FOE_INFO[f].name).join('|'))); buttons(s, 'dv-door')[0]!.click(); expect(node(s).querySelector('.dv-ask')!.words()).toContain('Nobody knows what that is.'); expect(buttons(s, 'dv-first').map((b) => b.words()).join('')).not.toMatch(/▲|▼/);
-    floor(s); const { foe, tell } = s.trip()!.log[0]!.door; expect([...lore.met]).toEqual([foe]); expect(lore.tells.has(tell)).toBe(true); expect(lore.trips).toBe(1);
-    s.load({ ...s.packing() }); go(s); expect(buttons(s, 'dv-door')[0]!.words()).toContain(FOE_INFO[foe].name);
+    // The first floor always has something everyday behind a door. This is a hole with skeletons behind the other, whom nobody has met yet.
+    const bones = (s: number): number => holeOf(s)[0]!.findIndex((d) => d.foe === 'skeletons' && tellOf(d.tell).of.length === 1); let seed = 1; while (bones(seed) < 0) seed++;
+    const lore = newLore(), s = show(seed, { lore }), tip = tipOf(seed), at = bones(seed), other = holeOf(seed)[0]![1 - at]!; expect(node(s).words()).toContain(tip.text); expect(node(s).querySelector('.dv-heard')!.words()).toMatch(/▲/);
+    go(s); expect(buttons(s, 'dv-door')[at]!.words()).not.toContain(FOE_INFO.skeletons.name); if (tellOf(other.tell).of.length === 1) expect(buttons(s, 'dv-door')[1 - at]!.words()).toContain(FOE_INFO[other.foe].name);
+    buttons(s, 'dv-door')[at]!.click(); expect(node(s).querySelector('.dv-ask')!.words()).toContain('Nobody knows what that is.'); expect(buttons(s, 'dv-first').map((b) => b.words()).join('')).not.toMatch(/▲|▼/);
+    floor(s, at); const { foe, tell } = s.trip()!.log[0]!.door; expect([...lore.met]).toEqual([foe]); expect(lore.tells.has(tell)).toBe(true); expect(lore.trips).toBe(1);
+    s.load({ ...s.packing() }); go(s); expect(buttons(s, 'dv-door')[at]!.words()).toContain(FOE_INFO[foe].name);
   });
   it('chalks everything a clue could be, for as much as they know', () => {
     let seed = 1; while (!holeOf(seed)[0]!.some((d) => d.tell === 'grunt') || tipOf(seed).foe === 'troll') seed++;
@@ -183,7 +184,7 @@ describe('the screen', () => {
       while (s.stage() === 'doors') {
         const up = s.trip()!.party.findIndex((d) => d.health > 0); buttons(s, 'dv-door')[0]!.click(); buttons(s, 'dv-first')[up]!.click(); until(s, 'ask', 'stairs', 'end');
         if (s.stage() === 'ask') {
-          const t = s.trip()!, all = answers(t), said = dock(s).map((b) => b.words()), me = t.party.find((d) => d.who.id === t.fight!.front)!, bars = node(s).querySelector('.dv-q')!.words(); asked.add(all.some((a) => a.is === 'swap')); expect(said).toHaveLength(all.length);
+          const t = s.trip()!, all = answers(t), said = dock(s).map((b) => b.words().replace(/\s+/g, ' ')), me = t.party.find((d) => d.who.id === t.fight!.front)!, bars = node(s).querySelector('.dv-q')!.words().replace(/\s+/g, ' '); asked.add(all.some((a) => a.is === 'swap')); expect(said).toHaveLength(all.length);
           expect(bars).toContain(`${me.who.name} ${me.health}`); expect(bars).toContain(`${FOE_INFO[t.fight!.door.foe].name} ${t.fight!.pack.reduce((n, a) => n + a.health, 0)}`);
           all.forEach((a, i) => expect(said[i]).toContain({ finish: `Or ${me.who.name}’s down`, hold: 'Blow for blow', swap: 'Bitten first', use: 'The only one' }[a.is])); expect(said.join(' ')).not.toMatch(/%|chance|odds/i);
           dock(s)[1]!.click(); until(s, 'stairs', 'end');

@@ -6,12 +6,12 @@ Three pull requests, in this order. Each is one agent's work.
 - **PR B, "left behind".** Below the Black Door somebody can be left, and fetched, or not.
 - **PR C, "the hand".** Once a season at most, a hand can be traded for something worth having. It needs nothing from B except the save section, so it can wait.
 
-Everything here is **Draft** except the two rules marked **Decided**. Numbers are first guesses for the bots to correct. Nothing in this spec has been built or run. File names and functions were checked against `main` at 9eb7a171, and against the unfinished fights branch, on 31 December 2026.
+Everything here is **Draft** except the two rules marked **Decided**. Numbers are first guesses for the bots to correct. Nothing in this spec has been built or run. File names and functions were checked on 31 December 2026.
 
 ## 0. Read first
 
 - CLAUDE.md, AGENTS.md, docs/hub/tone.md, docs/knights/bible.md (line 121, "a knight can die, rarely", and the decision log), docs/knights/delve.md, docs/knights/house-game.md ("Adding a system", "Adding a screen", "The menu").
-- **The fights are changing under you.** Branch `claude/delve-fights` (worktree the repo, never edit it) rewrites the rounds, removes the "lost interest" ending, adds a "Finish it" answer and a goatherd at the top, and moves what the player knows out of the screen into `src/knights/delve/lore.ts`. Start PR A from `main` once that is merged, or from that branch if it isn't. This spec is written for the code after it. Read numbers from `DELVE_TUNING`; never copy one.
+- **The fights** are the ones in [delve.md](delve.md), and what the player knows is in `src/knights/delve/lore.ts`. Read numbers from `DELVE_TUNING`; never copy one.
 - **Decided by Leon, 31 December 2026:**
   1. A knight can die in the dungeon only by being left behind on the deepest floors, below the Black Door, at most one a trip.
   2. A knight can lose a limb for good only from a choice whose price is written on the button, at most once a season.
@@ -19,14 +19,6 @@ Everything here is **Draft** except the two rules marked **Decided**. Numbers ar
 - Dry, short, about 12+. Everybody is "they". No betting. The game's name comes from `src/brand.ts`, never typed.
 - Phone landscape: check 844x390 and 568x320.
 - Rules are pure: plain data in and out, seeded dice only. Each new decision gets its own dice (`branch(seed, label)` or `diceFor(seed, turn, label)`).
-- Run heavy commands through `a temporary file`. Never `git stash`. Commit messages end with exactly:
-
-```
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01M8GKaoJb5oDJ1jmQabgu4T
-```
-
-No model name anywhere else in anything committed.
 
 ### Words used below
 
@@ -568,13 +560,7 @@ Leave its treasures out of every pay check in A.
 
 # Bible entries
 
-**PR A,** two rows in the decision log:
-
-| 2026-12-31 | A knight can die in the dungeon only by being left behind on the deepest floors, below the Black Door, at most one a trip | Leon |
-|---|---|---|
-| 2026-12-31 | A knight can lose a limb for good only from a choice whose price is written on the button, at most once a season | Leon |
-
-And in the paragraph "a knight can die, rarely" (line 121): **Decided** (31 December 2026), with both rules in one line, and "Not built yet, so today nobody dies."
+Both decisions are in already.
 
 **PR B:** that last sentence becomes how it works, in two lines. **PR C:** the open question "Which events can cause permanent injuries" is answered for the dungeon, and stays open everywhere else.
 

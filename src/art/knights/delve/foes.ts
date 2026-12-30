@@ -81,7 +81,7 @@ function goose(b: Brush, p: FoePose): void {
   for (const [x, o] of [[-1.5, step], [2.5, -step]] as const) { b.limb(GOLD, [x, -6], [x + o, -1], 1); b.limb(GOLD, [x + o, -0.8], [x + o + 3.4, -0.6], 1.1); b.stamp(); }
   b.at(0, -10 + bob(p) * 0.4, 14 * s - 16 * u, () => {
     const wing = (dx: number, tone: 2 | 3): void => { b.at(dx, -3, 0, () => { b.poly(DOWN, tone, 3, 1, -3 - 3 * wings, -4 - 13 * wings, -9 - 5 * wings, -1 - 13 * wings, -12, 1 - 6 * wings, -7, 4); b.stamp(); }); };
-    wing(2, 2); b.poly(DOWN, 2, -8, -3, -15, -5, -8, 2); b.ball(DOWN, 0, 0, 9.4, 6.6); b.stamp(); wing(-1, 3);
+    wing(2, 2); if (p.lost) { b.poly(RAW, 3, -7, -3, -11, -2, -8, 2); b.stamp(); } else b.poly(DOWN, 2, -8, -3, -15, -5, -8, 2); b.ball(DOWN, 0, 0, 9.4, 6.6); b.stamp(); wing(-1, 3);
     // All of it is in the neck.
     const head: Vec = [8 + 13 * s - 3 * u, -17 + 13 * s - 3 * u], mid: Vec = [9 + 3 * s - 4 * u, -8 + 4 * s];
     b.limb(DOWN, [6, -2], mid, 3.4, 2.4); b.limb(DOWN, mid, head, 2.4, 2.2); b.stamp(); b.ball(DOWN, ...head, 4, 3.6); b.stamp();

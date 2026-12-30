@@ -29,8 +29,8 @@ export const DELVE_TUNING = {
   /** The floors above the Black Door, and all of them. */
   black: 4, floors: 6,
   /** For each floor: how fierce, and what a plain heap of coins is worth. The step after the Black Door is the frightening one. */
-  floor: [{ fierce: 40, pay: 12 }, { fierce: 46, pay: 16 }, { fierce: 52, pay: 24 }, { fierce: 58, pay: 36 }, { fierce: 67, pay: 65 }, { fierce: 76, pay: 110 }],
-  loot: { coins: { pay: 1, fierce: 0 }, chest: { pay: 1.6, fierce: 7 }, supper: { pay: 0.5, fierce: 0 } } satisfies Record<Loot, { pay: number; fierce: number }>,
+  floor: [{ fierce: 40, pay: 12 }, { fierce: 46, pay: 16 }, { fierce: 52, pay: 24 }, { fierce: 58, pay: 36 }, { fierce: 70, pay: 65 }, { fierce: 84, pay: 110 }],
+  loot: { coins: { pay: 1, fierce: 0 }, chest: { pay: 1.6, fierce: 10 }, supper: { pay: 0.5, fierce: 0 } } satisfies Record<Loot, { pay: number; fierce: number }>,
   /** What a hot supper puts back for everybody standing, and a bandage for one of them. */
   supper: { health: 3, wind: 40 }, bandages: 6,
   /** How many more there are of the two that can be heard from the top. */
@@ -56,7 +56,7 @@ export const DELVE_TUNING = {
   /** How many of the bites that would only just have landed a sword's shield stops. */
   shield: 0.06,
   /** The right weapon and the wrong one, and the same for what they have on. This is what reading the clue is worth. */
-  weapon: { good: 0.3, bad: -0.3 }, armour: { good: -0.3, bad: 0.24 },
+  weapon: { good: 0.38, bad: -0.38 }, armour: { good: -0.3, bad: 0.24 },
   /** How many rounds the wrong thing from the shed is looked at for. */
   puzzled: 1,
   /** Hitting something in a net or on its face, how much worse it bites after it has been shoved, and with a torch in its face. */
