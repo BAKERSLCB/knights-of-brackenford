@@ -3,7 +3,7 @@
 One knight on foot against a boar, three wolves or a bear. You see what it is, choose who goes and with what, then you watch. Leon asked for it. The
 numbers and words are drafts.
 
-**Built so far:** the rules and the fight on screen. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) has the rest: the tour (#336).
+**Built so far:** the rules, a whole day of it and the fight on screen. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) has the rest: the tour (#336).
 
 - Rules: `src/knights/beasts/`. Every number is in `tuning.ts` and every word in `words.ts`.
 - Screen: `src/knights/beasts/screen/`. The animals: `src/art/knights/beasts/`. Lab: `src/labs/knights/beasts/`.
@@ -42,6 +42,16 @@ measured against how `fierce` the beast is, on the same scale, so a fight for a 
 
 Up to 14 rounds, usually 8. In each, whatever is free comes at the knight, then the knight has one swing, at whatever is held or nearly done. After 14 the handlers rope it and nobody
 has won. That is one fight in forty, mostly bears. When two wolves are down the third runs, which is a win. Nobody dies but the beast.
+
+## A day of it
+
+`huntDay()` is one knight from each house, all against the same beast. Whoever beats it comes before whoever doesn't. Among the winners it is who has most left, and among the rest
+who hurt it most. Then it is whoever was quicker, or lasted longer, and then a coin.
+
+- **Each knight's fight has its own dice,** so who else turned up changes nothing but the places.
+- **Rivals choose for themselves.** `theirPlan()` is what looks best to them, and they can be up to 12 points out about each way of doing it.
+- With eight ordinary knights about four of them beat it. Against rivals who choose for themselves, a knight 10 points better comes first in about 25 days in 100, and 20 points better about 35 to 40.
+- **It leans a little towards not being bitten:** light armour comes first 14.6 times in 100 and an axe 14.0, where even would be 12.5. Nothing is under 11.
 
 ## Watching it
 

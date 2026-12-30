@@ -52,6 +52,8 @@ export const BEASTS_TUNING = {
   /** Whether each wolf comes this round. One always does. */
   comes: { stand: 0.35, move: 0.5, at: 0.45, torch: -0.12 },
   wind: { full: 100, swing: 9, back: 3, rest: 3, piety: 0.06, low: 30, aim: 0.16, open: 0.12, axe: 1.35, move: 1.2, light: 0.85, plate: 1.25 },
+  /** A day of it. `guess` is the fights behind the chance on the page, and `look` behind a rival's own. `misjudge` is how far out a rival can be about each way of doing it: higher makes them choose worse. */
+  day: { guess: 60, look: 20, misjudge: 0.12 },
   kinds: {
     boar: {
       pack: 1, health: 21, bite: 0.63, hurt: { low: 2.4, high: 5 },
