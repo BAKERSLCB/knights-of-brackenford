@@ -54,6 +54,7 @@ export type { Circuit, RaceRow } from '../tourney';
 export { houseOfRider, joinRivals, rivalsOf, toldOf } from './houses';
 export { gotSince, rivalChariot, rivalRaced, rivalUsual } from './rivalGear';
 export { grudgesNow } from './grudges';
+export { formerKnight, formerKnights, partingOf, returnTerms, welcomeBack, whyTheyLeft, wouldComeBack } from './former';
 export { talkBefore, metAnybody } from './rivals';
 export { strangerCase, strangerFigure, suspectFigure } from './stranger';
 export { groupOf, MENU, menuNow, type GroupId, type MenuPlace } from './menu';

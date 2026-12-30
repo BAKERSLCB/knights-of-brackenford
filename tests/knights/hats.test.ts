@@ -165,7 +165,7 @@ describe('in the house game', () => {
   });
   it('never puts two hats on one head, or one hat on two', () => {
     let some = 0;
-    for (let seed = 1; seed <= 3; seed++) {
+    for (let seed = 1; seed <= 6; seed++) {
       const y = hatYears(seed, 3, (g) => { const ids = g.hats.taken.flatMap((t) => [t.owner, t.by]); expect(new Set(ids).size).toBe(ids.length); });
       some += y.won + y.lost;
     }

@@ -13,7 +13,7 @@ export const MATTER_NAMES = {
   barley: 'the sheep in the barley', millstream: 'the dam', bees: 'the bees and the mare', oldSoldier: 'the play about the soldier', smoke: 'the smoke', hammer: 'the hammer', ropes: 'the ropes in the wood', truth: 'who tells the truth',
   seedlings: 'the seedlings', tam: 'Tam Tull', mare: 'the mare', drillYard: 'a yard to drill in', midwinter: 'Cael at midwinter', buckles: 'the buckles', gate: 'a gate that shuts', questions: 'not asking', bill: 'Lady Strake\u2019s bill',
   oak: 'the old oak', flowers: 'the flowers', shed: 'the shed', debt: 'the debt', firstSack: 'the first of the barley', shoulder: 'doing as Orla says', frontRow: 'the play', deer: 'the deer', comeHome: 'letting somebody come home',
-  exile: 'a chair by the fire',
+  exile: 'a chair by the fire', askBack: 'coming home',
   turnip: 'the turnip', snoring: 'the snoring', bellRope: 'the bell rope', portrait: 'the portrait', wedding: 'the wedding', gooseBed: 'the goose',
 } as const;
 export type MatterId = keyof typeof MATTER_NAMES;
