@@ -16,6 +16,8 @@ are unchanged.
 
 ## Build it
 
+The three Android workflows are switched off in this repo. Turn one on under **Actions** before using it.
+
 ### From GitHub (no tools needed)
 
 1. Go to **Actions → “Android test APK”**.
@@ -48,7 +50,7 @@ npx cap sync android         # copy the build into the native project
 
 ### Check launch and Carry on
 
-The **Android launch and Continue** workflow runs the instrumentation test on a fresh
+The **Android launch and Carry on** workflow runs the instrumentation test on a fresh
 Android 16 (API 36) emulator for Android project changes and on demand. It opens the title,
 starts a named house, stops and destroys the activity, then launches a new WebView and
 carries on with the same house in its village. The debug build is shrunk

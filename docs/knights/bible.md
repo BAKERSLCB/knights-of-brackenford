@@ -73,7 +73,7 @@ deleted from here on 30 December 2026; `bc31b1b1` is the last commit that has it
 - NRL Sim is the `nrl` git remote. Bring its work across **only when Knights will use
   it** (Leon, 23 December 2026), never on a schedule. Take a single fix by cherry-pick.
 - The full merge of `nrl/main` was skipped: it would mostly have brought in rugby to delete.
-- CI, the GitHub Pages site and the Android test builds run here. NRL Sim's own sites and releases are not part of this repo.
+- CI and the GitHub Pages site run here. The three Android workflows are switched off on GitHub. NRL Sim's own sites and releases are not part of this repo.
 - The first standalone prototype is archived at
   [knights-of-brackenford-standalone](https://github.com/ch-leon/knights-of-brackenford-standalone).
   It is kept for reference only.
