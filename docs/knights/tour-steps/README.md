@@ -13,6 +13,7 @@ the facilities, chariots are the first new event, and these three extras go in: 
 | 4 | [Chariots](chariots.md), then [pairs](pairs.md) | Two new events that you prepare for and then watch |
 | 5 | [Evenings in camp](camp.md) | One evening at every stage, and one thing to do with it |
 | 6 | [Camping by the next host](camping-on.md) | Spend the week between two stages on the road |
+| After the one-on-one | [Beasts](beasts.md) | One knight against a boar, wolves or a bear |
 | Any time | [The three extras](extras.md) | Best jouster, morning cup, grudges that travel |
 
 ## Build order
