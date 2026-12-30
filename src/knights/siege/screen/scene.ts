@@ -101,6 +101,9 @@ export class SiegeScene {
   }
   get waiting(): boolean { return this.film === null; }
   get done(): boolean { return this.film !== null && this.t >= this.film.length; }
+  /** How far into the beat on screen, for the sound. */
+  get time(): number { return this.t; }
+  get showing(): Film | null { return this.film; }
   get told(): boolean { return this.film === null || this.t >= this.film.toldAt; }
 
   resize(w: number, h: number, top: number, foot: number, dpr: number): void {

@@ -236,7 +236,7 @@ describe('what it loads', () => {
   it('needs only the mixer, the joust and the dice', () => {
     const imports = (file: string): string[] => [...readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1]!);
     expect(imports('src/fx/mixer.ts')).toEqual([]);
-    const allowed = ['../../fx/mixer', '../../match/joust', '../../utils/rng', '../joust/script', './engine', './joust', './presets'];
+    const allowed = ['../../fx/mixer', '../../match/joust', '../../utils/rng', '../joust/script', './engine', './joust', './presets', './score'];
     for (const f of readdirSync('src/knights/sound')) for (const i of imports(`src/knights/sound/${f}`)) expect(allowed).toContain(i);
   });
 });

@@ -28,11 +28,15 @@ See [the season](season.md).
 
 ## Fighting on
 
-Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The current visual threshold is half the target’s full wind. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.
+Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The visual threshold is 70% of the target’s full wind (`show.arm`, Draft). That is about one melee in six. At half it was six in ten. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.
 
-Keep the loose arm and discarded shield at the impact point. The knight picks up their own weapon with the surviving hand. A guard throws a shaft one-handed on subsequent ranged attacks. Calm motion shows the aftermath directly. Falls, rescues, replays and mid-match reloads use the same recorded blows. The animation adds no damage, changes no calls or outcomes and ends with the bout. Lasting injuries remain an [open design question](bible.md).
+Keep the loose arm and discarded shield at the impact point. The knight picks up their own weapon with the surviving hand. A guard throws a shaft one-handed on subsequent ranged attacks. Calm motion shows the aftermath directly. Falls, rescues, replays and mid-match reloads use the same recorded blows. The animation adds no damage, changes no calls or outcomes and ends with the bout. It gets a line of its own over the picture and another in the list at the end, both from `words.ts`. Lasting injuries remain an [open design question](bible.md).
 
-To see a counterattack, open `#meleelab?seed=854&recruit=29` and leave the starting positions and calls alone. Corin replaces Pip. Change the recruit seed for another draw. The [review viewer](../../damage/README.md) can bring a selected fighter into this lab.
+Everything stops for it (Draft): the picture holds for 120 ms, goes in to twice the size, and runs at about a third of the speed until the hand
+finds the grip. One shake, a hush, then one person cheers. An ordinary knockdown holds for 60 ms with a small shake. `paceOf()` and
+`advance()` in `wound.ts` keep that time, so nothing in the film moves. With reduced motion there is no hold, zoom or shake, and the lines still show.
+
+To see one, open `#meleelab?seed=4` and sound the horn. To see a counterattack, open `#meleelab?seed=854&recruit=29` and leave the starting positions and calls alone. Corin replaces Pip. Change the recruit seed for another draw. The [review viewer](../../damage/README.md) can bring a selected fighter into this lab.
 
 ## How it goes
 
@@ -104,6 +108,10 @@ Rerun it with `MELEE_SURVEY=2500 npx vite-node tests/knights/meleeBots.ts`.
   `playCall()` with `placingCall()`. `against` is where the rivals really stand, so keep it off the screen.
 
 ## The screen
+
+Between the two teams is a **tug bar** (Draft): your banner on the left, theirs on the right, each filling and leaning as it comes loose, with a
+clock for the judges' supper between them. A drum plays when either passes 80% (`show.drum`). A banner that comes up goes home with the nearest
+winner still standing. Try `#meleelab?seed=69`. Sounds are in [their own page](sound.md#what-a-fight-sounds-like).
 
 `openMelee()` takes the melee as `currentMelee()` gives it, how to draw everybody, and `onCall`. It asks `onCall`
 to make and save each call before showing it, and asks again if it gets null back. Opened part way, it waits for

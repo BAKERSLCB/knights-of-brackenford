@@ -112,6 +112,30 @@ export const KNIGHT_SOUNDS = {
   },
   yelp: { tones: [{ type: 'triangle', freq: 1150, freqEnd: 620, start: 0, duration: 0.13, gain: 0.26, attack: 0.004 }, { type: 'triangle', freq: 900, freqEnd: 540, start: 0.16, duration: 0.12, gain: 0.16, attack: 0.006 }], noises: [] },
   squeal: { tones: [{ type: 'sawtooth', freq: 880, freqEnd: 1320, start: 0, duration: 0.16, gain: 0.1, attack: 0.01 }, { type: 'sawtooth', freq: 1320, freqEnd: 640, start: 0.14, duration: 0.4, gain: 0.11, attack: 0.01 }], noises: [{ filter: 'bandpass', freqStart: 2100, freqEnd: 1200, Q: 2, start: 0, duration: 0.45, gain: 0.2, attack: 0.02 }] },
+  // The melee, the castle, the parrot and the pies.
+  drum: { tones: [{ type: 'sine', freq: 130, freqEnd: 70, start: 0, duration: 0.42, gain: 0.6, attack: 0.002 }, { type: 'triangle', freq: 340, freqEnd: 210, start: 0, duration: 0.2, gain: 0.4, attack: 0.001 }], noises: [knock(560, 0.8, 0, 0.12, 0.7)] },
+  ram: {
+    tones: [{ type: 'sine', freq: 84, freqEnd: 38, start: 0, duration: 0.42, gain: 0.7, attack: 0.002 }, { type: 'triangle', freq: 330, freqEnd: 95, start: 0, duration: 0.24, gain: 0.6, attack: 0.001 }],
+    noises: [knock(700, 0.6, 0, 0.2, 1), knock(1450, 1.2, 0.03, 0.08, 0.6), ...splinters(0.1, 0.3)],
+  },
+  bowstring: { tones: [{ type: 'triangle', freq: 540, freqEnd: 400, start: 0, duration: 0.2, gain: 0.3, attack: 0.001 }, { type: 'triangle', freq: 1090, freqEnd: 800, start: 0, duration: 0.1, gain: 0.14, attack: 0.001 }], noises: [knock(2600, 1, 0, 0.03, 0.4)] },
+  splat: {
+    tones: [{ type: 'triangle', freq: 360, freqEnd: 120, start: 0, duration: 0.1, gain: 0.3, attack: 0.002 }],
+    noises: [{ filter: 'bandpass', freqStart: 1500, freqEnd: 420, Q: 0.7, start: 0, duration: 0.2, gain: 1, attack: 0.003 }, knock(980, 4, 0.2, 0.05, 0.4), knock(720, 4, 0.31, 0.06, 0.3)],
+  },
+  munch: { tones: [], noises: [0, 0.13, 0.25].flatMap((at, i): SfxNoise[] => [knock([2500, 2100, 2700][i]!, 1.6, at, 0.05, 0.5), knock(1050, 1.4, at + 0.02, 0.06, 0.35)]) },
+  // From the bottom of the pie.
+  burp: {
+    tones: [[104, 78, 0.16], [208, 150, 0.14], [330, 236, 0.1]].map(([freq, freqEnd, gain]): SfxTone => ({ type: 'sawtooth', freq: freq!, freqEnd: freqEnd!, start: 0, duration: 0.55, gain: gain!, attack: 0.05 })),
+    noises: [0, 0.07, 0.14, 0.22, 0.31, 0.41].map((at): SfxNoise => ({ filter: 'bandpass', freqStart: 760, freqEnd: 470, Q: 2.4, start: at, duration: 0.08, gain: 0.35, attack: 0.012 })),
+  },
+  // It is a hollow sort of vegetable.
+  turnip: { tones: [{ type: 'sine', freq: 520, freqEnd: 310, start: 0, duration: 0.11, gain: 0.5, attack: 0.001 }, { type: 'triangle', freq: 250, freqEnd: 130, start: 0.24, duration: 0.09, gain: 0.3, attack: 0.001 }], noises: [knock(1250, 1.6, 0, 0.05, 0.7), knock(640, 1, 0.24, 0.07, 0.4)] },
+  // One person, on their own, who has misjudged the mood.
+  whoop: {
+    tones: [[430, 820, 0, 0.32, 0.2], [820, 560, 0.3, 0.42, 0.18], [860, 1640, 0, 0.32, 0.06], [1640, 1120, 0.3, 0.4, 0.05]].map(([freq, freqEnd, start, duration, gain]): SfxTone => ({ type: 'triangle', freq: freq!, freqEnd: freqEnd!, start: start!, duration: duration!, gain: gain!, attack: 0.05 })),
+    noises: [0.95, 1.2, 1.45].map((at) => knock(1500, 0.9, at, 0.05, 0.55)),
+  },
   // The village.
   smithy: {
     tones: [...metal([2140, 3370, 5230], 0.2, 0.55), ...metal([2140, 3370], 0.07, 0.3, 0.19)],

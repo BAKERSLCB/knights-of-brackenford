@@ -24,6 +24,9 @@ export const MELEE_TUNING = {
   flank: { open: 0.7, past: 0.08, speed: 0.011, min: 0.03, max: 0.95 },
   /** A banner with nobody guarding it comes up by this much a beat for each knight pulling. 1 is out of the ground. */
   pull: { base: 0.17, strength: 0.002 },
+  /** For whoever is watching. How loose a banner is when somebody starts on the drum, and how much of a knight one blade
+   *  has to take to have the arm as well. At 0.7 that is about one melee in six. Neither changes who wins. */
+  show: { drum: 0.8, arm: 0.7 },
   /** Getting back up alone, once each. */
   secondWind: { chance: 0.16, piety: 0.007, wind: 0.3, min: 0.02 },
   cleric: { chance: 0.28, piety: 0.005, times: 2, wind: 0.22 },

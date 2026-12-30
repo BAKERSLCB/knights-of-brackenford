@@ -72,7 +72,7 @@ export type Opener = (floor: Floor) => { close(): void };
 const odd: Opener = ({ host, competition, rider, call, back, after }) => {
   const c = competition(), figures = Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)]));
   return openContest(host, {
-    contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, tools: { start: [back] },
+    contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, audio: houseAudio(), tools: { start: [back] },
     onCall: (move) => {
       const bout = call(move);
       return bout && bout.sport !== 'joust' && bout.sport !== 'popinjay' && bout.sport !== 'melee' && bout.sport !== 'castle' && bout.sport !== 'chariots' && bout.sport !== 'foot' && bout.sport !== 'pairs' && bout.sport !== 'beasts' ? bout.match : null;
@@ -83,7 +83,7 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
 const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition(), { me, game } = currentPopinjay(c)!;
   return openPopinjay(host, {
-    game, me, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: `Week ${c.offer.week}`, speed: at, onSpeed, tools: { start: [back] },
+    game, me, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: `Week ${c.offer.week}`, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (stand) => { const bout = call(stand); return bout?.sport === 'popinjay' ? bout.match.game : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -91,7 +91,7 @@ const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, 
 const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openMelee(host, {
-    muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'melee' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
@@ -99,7 +99,7 @@ const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSp
 const castle: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openSiege(host, {
-    storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, tools: { start: [back] },
+    storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'castle' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });

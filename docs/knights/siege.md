@@ -108,9 +108,10 @@ Try `#siegelab?jobs=rrbaf&seed=12` for a slip, a crest and a breach, `bbfff` for
 
 **At a stage of the tour,** whoever holds the castle is 5 points better at everything for the day (`TOUR.holds`), and the entry page says so. Locals aren't.
 
+It has [sounds](sound.md#what-a-fight-sounds-like) for the ram, the bows, the vegetables and the crowd.
+
 ## Not here yet
 
-- Sound of its own.
 - Holding the castle while rivals storm it.
 - Traits. None of them mention a siege.
 
