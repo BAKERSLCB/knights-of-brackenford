@@ -13,8 +13,9 @@ import { chromium, webkit } from 'playwright-core';
 import { log, startServer, stopServer } from './e2e-webkit/common.mjs';
 import { runHouse } from './e2e-webkit/house/house.mjs';
 
-// WebKit on Linux draws with Skia, and now and then its graphics-card code (Ganesh) gives up and takes the
-// page down with it. Apple's Safari has no Skia, so draw on the processor here and leave that code out.
+// WebKit on Linux draws with Skia, and now and then its graphics-card code (Ganesh) aborts and takes the page
+// down with it. Apple's Safari has no Skia, so keep the walk out of that code. It takes two halves: this one
+// for the page, and `drawOnProcessor` in house.mjs for its canvases. Either half alone still runs Ganesh.
 const env = { ...process.env, WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1' };
 
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
