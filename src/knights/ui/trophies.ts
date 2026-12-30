@@ -6,7 +6,7 @@ import { isOpen, ownerOf, trophyAt, type Desk, type Game } from '../game';
 import type { Cargo } from '../homecoming';
 import { toCanvas } from '../joust/canvas';
 import type { Stop } from '../tourney';
-import { hasAll, heldOf, TROPHIES, TROPHY_IDS, TROPHY_WORDS as SAY, type TrophyId } from '../trophies';
+import { heldOf, TROPHIES, TROPHY_IDS, TROPHY_WORDS as SAY, type TrophyId } from '../trophies';
 import { isCalm } from './motion';
 
 /** One of them, at so many CSS pixels to an art pixel. */
@@ -48,14 +48,14 @@ const SWAY = [0, 1, 2, 1, 0, -1, -2, -1] as const, SWAY_MS = 240;
 
 const painted = new Map<string, HTMLCanvasElement>();
 const once = (key: string, paint: () => Parameters<typeof toCanvas>[0]): HTMLCanvasElement => { let c = painted.get(key); if (!c) painted.set(key, c = toCanvas(paint())); return c; };
-/** What is on a shelf with one of them still on its way home. */
-export const onShelf = (game: Pick<Game, 'trophies'>, coming: Cargo | null): TrophyId[] => heldOf(game.trophies).filter((id) => coming !== `trophy-${id}` && (coming !== 'all-seven' || id !== game.trophies.last?.won));
+/** What is on the shelf with one of them still on its way home. The seventh comes with all of them on the cart, so then there is nothing on it. */
+export const onShelf = (game: Pick<Game, 'trophies'>, coming: Cargo | null): TrophyId[] => (coming === 'all-seven' ? [] : heldOf(game.trophies).filter((id) => coming !== `trophy-${id}`));
 
 /** The shelf with your trophies on it, or the heap that all seven of them make. `coming` is whatever is on a cart just now. */
 export function shelfAbout(game: Game, ms: number, coming: Cargo | null): Guest[] {
   if (!isOpen(game, 'trophies')) return [];
   const held = onShelf(game, coming), still = isCalm();
-  if (held.length < TROPHY_IDS.length || !hasAll(game.trophies)) return [{ id: SHELF, ...SHELF_AT, right: true, image: once(`shelf/${held.join()}`, () => trophyShelfArt(held)), shadow: 29, whole: true }];
+  if (held.length < TROPHY_IDS.length) return [{ id: SHELF, ...SHELF_AT, right: true, image: once(`shelf/${held.join()}`, () => trophyShelfArt(held)), shadow: 29, whole: true }];
   const beat = still ? 0 : Math.floor(ms / SWAY_MS), lean = SWAY[beat % SWAY.length]!;
   return [
     { id: SHELF, ...SHELF_AT, right: true, image: once(`pile/${lean}/${beat % 3}`, () => trophyPileArt(lean, beat % 3)), shadow: 22, whole: true },

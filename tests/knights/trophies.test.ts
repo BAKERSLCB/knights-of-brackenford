@@ -11,6 +11,7 @@ import { rideWithout } from '../../src/knights/tourney';
 import { checkTrophies, hasAll, heldOf, newTrophies, settleStage, TROPHIES, TROPHY_IDS, TROPHY_WORDS, trophyRecord, WEAR, wearOf, type StageForTrophies, type TrophiesState, type TrophyId } from '../../src/knights/trophies';
 import { open as openTrophies } from '../../src/knights/ui/screens/trophies';
 import { onShelf, SHELF_AT, trophyLine, trophyNews } from '../../src/knights/ui/trophies';
+import { listSome } from '../../src/knights/ui/words';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { goThere, oldSeason, withSites } from './onTour';
 
@@ -92,6 +93,15 @@ describe('in the house game', () => {
     expect(tie({ [hedge]: 4, [YOURS]: 10 }, { dragon: 10, [hedge]: 6 })).toEqual(['hedge']);
   });
   it('has nothing to say about a house nobody knows', () => { const r = at(g, null, { [YOURS]: 10, [hedge]: 7 }); expect(settleTrophies(g, r).trophies.at).toEqual({}); expect(trophyAt(g, { host: null })).toBeNull(); expect(trophyAt(g, { host: YOURS })).toBeNull(); });
+  it('loses one at your own stage to the best house that beat you, and only if you have theirs', () => {
+    const [soup, moon] = [houseOfTrophy(g, 'ladle')!, houseOfTrophy(g, 'moon')!], mine: Game = { ...g, trophies: { ...newTrophies(), at: Object.fromEntries((['ladle', 'hedge'] as const).map((id) => [id, { yours: true, won: 1, lost: 0, moves: 1 }])) } };
+    const after = (...p: Parameters<typeof at>[2][]): TrophyId[] => heldOf(settleTrophies(mine, at(mine, YOURS, ...p)).trophies);
+    expect(after({ [hedge]: 10, [soup]: 7, [YOURS]: 5 })).toEqual(['ladle']); expect(after({ [moon]: 10, [soup]: 7, [YOURS]: 5 })).toEqual(['ladle', 'hedge']);
+    // Level on points, and nobody won more of it: the clerk drinks at your tavern.
+    expect(after({ dragon: 10, [hedge]: 7, [YOURS]: 7 })).toEqual(['ladle', 'hedge']); expect(after({ [YOURS]: 10, [hedge]: 7 })).toEqual(['ladle', 'hedge']);
+    // Not turning up to your own stage doesn't save it.
+    expect(after({ [soup]: 10, [hedge]: 7 })).toEqual(['hedge']);
+  });
   it('stays with the seat when a house changes hands', () => { const fell = topple(g, hedge); expect(trophyOf(fell, hedge)).toBe('hedge'); expect(ownerOf(fell, 'hedge')).toBe('Dame Agatha'); });
 
   it('settles every stage of three seasons once, whether you go or the week goes by without you, and keeps them over the winter', () => {
@@ -133,7 +143,13 @@ describe('in the house game', () => {
     const all: Game = { ...won, trophies: { ...won.trophies, at: Object.fromEntries(TROPHY_IDS.map((id) => [id, { yours: true, won: 1, lost: 0, moves: 1 }])), all: won.trophies.settled } };
     expect(ridesIn(all).find((r) => r.key === 'trophy/s2-w1')?.party).toMatchObject({ cargo: 'all-seven', title: true }); expect(ridesIn(g).some((r) => r.key.startsWith('trophy'))).toBe(false);
     // It isn't on the shelf until it gets there.
-    expect(onShelf(won, 'trophy-hedge')).toEqual([]); expect(onShelf(won, null)).toEqual(['hedge']); expect(onShelf(all, 'all-seven')).toHaveLength(6); expect(onShelf(all, null)).toHaveLength(7);
+    expect(onShelf(won, 'trophy-hedge')).toEqual([]); expect(onShelf(won, null)).toEqual(['hedge']); expect(onShelf(all, 'all-seven')).toEqual([]); expect(onShelf(all, null)).toHaveLength(7);
+  });
+});
+
+describe('what the village says', () => {
+  it('names four at most, however many went', () => {
+    expect(listSome(['Torra'])).toBe('Torra'); expect(listSome(['Torra', 'Cael', 'Pip', 'Sage'])).toBe('Torra, Cael, Pip and Sage'); expect(listSome(['Torra', 'Cael', 'Pip', 'Sage', 'Bram'])).toBe('Torra, Cael and 3 more');
   });
 });
 

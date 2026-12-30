@@ -19,7 +19,7 @@ import { fieldAbout } from './horses';
 import { isCalm } from './motion';
 import { button } from './parts';
 import { houseAudio } from './settings';
-import { list } from './words';
+import { listSome } from './words';
 import type { TrophyId } from '../trophies';
 
 /** Where each prize lives, in the town. All of it is road, where nothing can be built. The middle of a goose's or a pig's rounds. */
@@ -117,7 +117,7 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
   function begin(ride: Ride): void {
     const { party, next } = ride, cast = castFor(desk.game(), ride);
     if (!cast.length) return;
-    const names = list(cast.map((k) => k.name)), still = isCalm(), one = { ...party, knights: cast.map((k) => k.id) };
+    const names = listSome(cast.map((k) => k.name)), still = isCalm(), one = { ...party, knights: cast.map((k) => k.id) };
     // Standing still is no way to leave.
     if (still && party.mood === 'out') return;
     on = { party: one, next, ms: party.mood === 'out' ? -350 : 0, still, cast, frames: new Map(), now: processionAt(one, 0, still), hoof: 0, roared: 0, cheered: false };
