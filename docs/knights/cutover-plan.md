@@ -5,13 +5,18 @@
 one tourney a month. Decisions 4 to 6 are still open and hold up only later steps. Line counts are rounded, count code and
 comments, and were taken from this repo on that date.
 
+**Where it stands, 30 December 2026:** stages A and C are done, and B1 with them. The rugby game is gone and the plain address opens
+the house. What is left of stage B waits for the game's real name: the app ids and the iPhone widget (B3), and analytics (B4).
+`bc31b1b1` is the last commit with the rugby code, for anything worth another look, such as its match engine in
+`src/match/league/` for the village football idea. Sections 1 to 5 are kept as they were written, so they talk about files that no longer exist.
+
 ## The short version
 
 1. **Build the house game beside the rugby game, then switch the front door.** Don't
    convert the rugby club file by file.
 2. **The first playable version is small:** one house, four knights, a village, a week that
    passes, and a tourney of eight riders every fourth week.
-3. **Then delete rugby,** and bring NRL Sim's management systems across one at a time, each
+3. **Then delete rugby (done),** and bring NRL Sim's management systems across one at a time, each
    when Knights uses it.
 4. **Skip the full merge of `nrl/main`.** It would mostly bring in rugby we then delete.
 
@@ -277,15 +282,17 @@ data and A3 stores whatever it is given, so A1, A2 and A3 don't wait for each ot
 
 | PR | What it does | Files | When |
 |---|---|---|---|
-| B1 | The house game opens at the front and rugby moves to `#rugby`. The browser checks for rugby are replaced by checks for the house | `src/main.ts`, `scripts/e2e-webkit.mjs`, `scripts/e2e-webkit/`, `.github/workflows/ci.yml` | Serial, first |
-| B2 | Name and web page | `src/brand.ts`, `src/brandBuild.ts`, `index.html`, `tests/brand.test.ts`, `tests/brandGuard.test.ts`, `tests/brandRename.test.ts` | **Together**, after B1 |
-| B3 | App ids, app names and icon. Drops the iOS match widget | `capacitor.config.ts`, `src/art/appIcon.ts`, `scripts/gen-icons.mjs`, `android/`, `ios/`, `scripts/ios/`, `tests/iosProject.test.ts`, `tests/core/nativeMirror.test.ts`, `tests/fx/nativeUpdates.test.ts`, `.github/workflows/android-launch.yml` | **Together**, after B1 |
-| B4 | Analytics: house events and a `brackenford` label. Stays off until it has its own key | `src/analytics/`, `tests/analytics/`, `src/knights/ui/` | **Together**, after B1 |
+| B1 | The house game opens at the front and rugby moves to `#rugby`. The browser checks for rugby are replaced by checks for the house | `src/main.ts`, `scripts/e2e-webkit.mjs`, `scripts/e2e-webkit/`, `.github/workflows/ci.yml` | Done, 30 December 2026. No `#rugby` route: the rugby game was deleted in the same change |
+| B2 | Name and web page | `src/brand.ts`, `src/brandBuild.ts`, `index.html`, `tests/brand.test.ts`, `tests/brandGuard.test.ts`, `tests/brandRename.test.ts` | Done with the placeholder name |
+| B3 | App ids, app names and icon. Drops the iOS match widget | `capacitor.config.ts`, `src/art/appIcon.ts`, `scripts/gen-icons.mjs`, `android/`, `ios/`, `scripts/ios/`, `tests/iosProject.test.ts`, `tests/core/nativeMirror.test.ts`, `tests/fx/nativeUpdates.test.ts`, `.github/workflows/android-launch.yml` | Names and icon done, 30 December 2026. The app ids and the iPhone widget wait for the real name (#35, #36) |
+| B4 | Analytics: house events and a `brackenford` label. Stays off until it has its own key | `src/analytics/`, `tests/analytics/`, `src/knights/ui/` | Not started. The rugby analytics code is gone, so this starts fresh |
 
 B1 has to change the browser checks in the same PR. They all play the rugby game at the front
 page, so CI would fail otherwise.
 
 ### Stage C: delete rugby
+
+**All done in one go, 30 December 2026.** NRL Sim keeps the docs, so there is no archive here.
 
 After C0 these mostly delete, so they are large but quick to review. They run in order, because each
 removes what the next one's files depend on.
@@ -361,9 +368,9 @@ The bible still lists the merge as a draft idea in section 5. If Leon agrees, th
 | 1 | Build the house game beside rugby and switch, or convert the rugby club in place? | **Beside, then switch.** Playable sooner, and sessions can share the work |
 | 2 | What is a tourney? | **Eight riders, knockout, every fourth week,** ending the season with the Grand Tourney. Leon, 29 December 2026: a tour of eight houses instead ([season](season.md)) |
 | 3 | Can knights die? | **No,** in tourneys or on quests. The infirmary only. Leon, 24 December 2026: later, rarely, in wars, plots and dungeons ([bible](bible.md), section 7) |
-| 4 | Remove everything on the remove list, including the salary cap and paywall? | **Yes.** It all stays in NRL Sim if we want it back |
+| 4 | Remove everything on the remove list, including the salary cap and paywall? | **Yes.** Leon, 30 December 2026: "old rugby references can be removed". It all stays in NRL Sim if we want it back |
 | 5 | Skip the full `nrl/main` merge? | **Yes** |
-| 6 | Name and app id? | **Knights of Brackenford, `au.straightcooked.brackenford`.** The id can't change once the app is in a store |
+| 6 | Name and app id? | **Open.** Leon, 30 December 2026: Knights of Brackenford is a placeholder for now. The id can't change once the app is in a store, so it waits for the real name |
 
 Only 1, 2 and 3 hold up stage A. Decision 6 is needed by B2, 4 by C1, and 5 by stage D.
 

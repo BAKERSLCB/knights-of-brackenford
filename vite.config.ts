@@ -1,79 +1,30 @@
-/// <reference types="vitest" />
-import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
-import { formatBuildLabel } from './src/ui/buildInfo';
 import { claudeDirIgnored } from './src/utils/devWatch';
-import { minifyCssConsts } from './src/utils/cssMinify';
-import { PWA_MANIFEST, brandIndexHtml, openHouseHtml } from './src/brandBuild';
-import { resolveMatchPreview } from './src/match/preview';
+import { PWA_MANIFEST, brandIndexHtml } from './src/brandBuild';
 import { platformFromEnv } from './src/platform';
 
-// BAK-204 (WU-16): installable, offline-capable PWA via generateSW.
-// The Phaser chunk is large, so the Workbox precache size cap is raised to ~6MB.
-// devOptions stays disabled so `vite`/`vitest` never register a SW or cache churn.
 // GitHub Pages serves the site from /<repo>/ (GitHub #76): CI sets BASE_PATH
 // for that build only, so `npm run dev`, tests and the root build stay at '/'.
 //
 // The native Android wrap (#89, capacitor.config.ts) builds with NRL_NATIVE=1. That
 // build is served from inside the APK, so base is always '/' (never the Pages
-// sub-path), the PWA service worker is turned off so a stale cache can never shadow
-// the bundled build, and no source maps are emitted (docs/android-test-build.md).
+// sub-path), and no source maps are emitted (docs/android-test-build.md).
 // The iPhone app is the same native build with NRL_PLATFORM=ios (docs/ios-test-build.md);
 // src/platform.ts reads which one it is from __NRL_PLATFORM__.
 const native = process.env.NRL_NATIVE === '1';
 // NRL_PLATFORM without NRL_NATIVE=1 throws, by design: a web build can't be labelled an app.
 const platform = platformFromEnv(process.env);
-const matchPreview = resolveMatchPreview(process.env.NRL_MATCH_PREVIEW_LENGTH);
-// OPEN_HOUSE=1 (pages.yml): the bare address opens Knights (`#house`), not the rugby game. Web builds only.
-const openHouse = !native && process.env.OPEN_HOUSE === '1';
 const base = native ? '/' : (process.env.BASE_PATH ?? '/');
 
-// Build label (N7, GitHub #181): the date and the short SHA of the commit being
-// built, shown on the title screen and in the Guide so a phone can tell which
-// deploy it is on. `git` first; GITHUB_SHA when there is no checkout to ask;
-// `local` otherwise.
-function shortSha(): string | null {
-  try {
-    const out = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-    if (out) return out;
-  } catch {
-    // Not a git checkout (a tarball build).
-  }
-  const env = process.env.GITHUB_SHA;
-  return env ? env.slice(0, 7) : null;
-}
-const BUILD_LABEL = formatBuildLabel(new Date(), shortSha());
-
-// #400: the build's Phaser is src/vendor/phaser-slim.js, Phaser's own source cut to
-// what the game draws with (no physics, tilemaps, tweens or Phaser sound), not the
-// package's prebuilt full bundle. Phaser's source asks its build for these flags as
-// `typeof FLAG`, which a `define` cannot replace, so a small transform sets them the
-// way Phaser's own dist config does: both renderers (Phaser.AUTO), and no 3D
-// camera, Facebook Instant Games, WebGL debug, experimental code or sound manager
-// (src/fx/audio.ts plays its own WebAudio). Build only: the dev server and vitest
-// keep the full package build, so nothing there changes.
-const PHASER_FLAGS: Record<string, boolean> = {
-  CANVAS_RENDERER: true,
-  WEBGL_RENDERER: true,
-  WEBGL_DEBUG: false,
-  EXPERIMENTAL: false,
-  PLUGIN_3D: false,
-  PLUGIN_CAMERA3D: false,
-  PLUGIN_FBINSTANT: false,
-  FEATURE_SOUND: false,
-};
 /** A chunk that exists only for the iOS app: the plugins' code, or the module that loads them. */
 function capacitorChunk(chunk: { name: string; moduleIds: readonly string[] }): boolean {
   return chunk.name === 'capacitorFiles' || chunk.moduleIds.some((id) => /[\\/]node_modules[\\/]@capacitor[\\/]/.test(id));
 }
 
-const PHASER_SLIM = fileURLToPath(new URL('./src/vendor/phaser-slim.js', import.meta.url));
-
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base,
-  resolve: command === 'build' ? { alias: [{ find: /^phaser$/, replacement: PHASER_SLIM }] } : {},
   // No source maps in any build (the APK must not ship them, #89); this is Vite's
   // default, set here so the native build can never regress it.
   build: {
@@ -81,100 +32,29 @@ export default defineConfig(({ command }) => ({
     // Vite 5's default browsers. Vite 7 raised its own to Safari 16 and Chrome 107, which
     // would stop the game opening on older phones, so the list is kept here.
     target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
-    // The iOS app's Capacitor plugins (src/core/storage/capacitorFiles.ts and the
-    // plugins' web fallbacks it pulls in) get a `capacitor-` name, so the PWA precache
-    // below can leave exactly those chunks out.
+    // The Capacitor plugins' chunks get a `capacitor-` name, so they are easy to tell in dist/.
     rollupOptions: { output: { chunkFileNames: (chunk) => capacitorChunk(chunk) ? 'assets/capacitor-[name]-[hash].js' : 'assets/[name]-[hash].js' } },
   },
-  define: {
-    __NRL_BUILD__: JSON.stringify(BUILD_LABEL),
-    // #89: src/fx/pwa.ts skips service-worker registration in the native app.
-    __NRL_NATIVE__: JSON.stringify(native),
-    // web, android or ios (src/platform.ts): analytics, entitlements and the store rules.
-    __NRL_PLATFORM__: JSON.stringify(platform),
-    __NRL_MATCH_PREVIEW__: JSON.stringify(matchPreview),
-  },
+  // web, android or ios (src/platform.ts).
+  define: { __NRL_PLATFORM__: JSON.stringify(platform) },
   plugins: [
-    // Vite normally bundles workers separately. On the web, emit this one in
-    // the page's graph so Rollup shares the simulation and hashes its URL.
-    // Dev and the obfuscated native build keep Vite's standard worker URL.
-    !native && {
-      name: 'nrl-shared-match-worker',
-      apply: 'build',
-      enforce: 'pre',
-      resolveId(source, importer) {
-        if (source === './matchWorker.ts?worker&url' && importer?.endsWith('/src/systems/matchJobs.ts')) {
-          return '\0nrl-match-worker-url';
-        }
-        return null;
-      },
-      load(id) {
-        if (id !== '\0nrl-match-worker-url') return;
-        const ref = this.emitFile({
-          type: 'chunk', name: 'matchWorker',
-          id: fileURLToPath(new URL('./src/systems/matchWorker.ts', import.meta.url)),
-        });
-        return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
-      },
-    },
-    {
-      name: 'nrl-phaser-flags',
-      apply: 'build',
-      enforce: 'pre',
-      transform(code, id) {
-        if (!/[\\/]node_modules[\\/]phaser[\\/](src|plugins)[\\/]/.test(id) || !code.includes('typeof ')) return null;
-        return { code: code.replace(/typeof (\w+)/g, (m, flag: string) => (Object.hasOwn(PHASER_FLAGS, flag) ? String(PHASER_FLAGS[flag]) : m)), map: null };
-      },
-    },
-    // The UI's stylesheets without their comments and indents (about 5 KB gzipped);
-    // build only, so tests and the dev server read them as written.
-    {
-      name: 'nrl-css-minify',
-      apply: 'build',
-      transform(code, id) {
-        if (!/[\\/]src[\\/]ui[\\/].*\.ts$/.test(id) || !code.includes('CSS = `')) return null;
-        return { code: minifyCssConsts(code), map: null };
-      },
-    },
     // The brand (#363): index.html's %BRAND_*% placeholders, for the dev server and the build.
     {
       name: 'nrl-brand-html',
-      transformIndexHtml: { order: 'pre', handler: (html) => brandIndexHtml(openHouse ? openHouseHtml(html) : html) },
+      transformIndexHtml: { order: 'pre', handler: (html) => brandIndexHtml(html) },
     },
-    VitePWA({
-      // #89: no service worker in the native Android or iPhone build. The APK ships the build
-      // directly, so a SW would only add a second, cache-first copy that could go
-      // stale; src/fx/pwa.ts also skips registration when __NRL_NATIVE__ is set.
-      disable: native || matchPreview !== null,
-      // 'prompt' (N7, #181): a new build waits for the player to tap Reload on
-      // the update bar (src/fx/pwa.ts, src/ui/updatePrompt.ts) instead of
-      // swapping itself in mid-session, which could reload a match in progress.
-      registerType: 'prompt',
-      strategies: 'generateSW',
-      manifest: PWA_MANIFEST,
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,png,woff2}'],
-        // The privacy page (public/privacy.html, #455) is its own page, not the game: a visit to
-        // /privacy must show it, never the game's index.html fallback.
-        navigateFallbackDenylist: [/\/privacy(?:\.html)?$/],
-        // UK is fetched only for UK careers, including on installed AU builds.
-        // The analytics SDK (#450) only when the build has a token and the title is done;
-        // offline it simply stays off.
-        // The iOS app's Capacitor chunks (named in build.rollupOptions above) load only
-        // in the iOS app, which has no service worker, so the web precache stays as it was.
-        // Only a tester selecting ?artTrial needs the optional match renderer.
-        globIgnores: ['**/uk-*.js', '**/posthogClient-*.js', '**/capacitor-*.js', '**/playerArtTrial-*.js'],
-        maximumFileSizeToCacheInBytes: 6_000_000,
-      },
-      devOptions: { enabled: false },
-    }),
+    // The manifest, so a phone can put the game on its home screen. The game itself has never registered
+    // a service worker, but the rugby game it replaced did, and a browser that met it would go on being
+    // served that game from its cache. selfDestroying writes an sw.js that takes the old one off and
+    // reloads the page. Keep it while anyone may still have the old one.
+    VitePWA({ disable: native, selfDestroying: true, injectRegister: false, manifest: PWA_MANIFEST, devOptions: { enabled: false } }),
   ],
   // Claude sessions keep their worktrees in .claude/worktrees/; Vite full-reloads the page for
-  // any tsconfig.json it sees change there, which restarted the game mid-match on the dev
+  // any tsconfig.json it sees change there, which restarted the game on the dev
   // server (tests/qa/devServerWatch.test.ts). Only this checkout's own .claude/: a checkout
   // that is itself one of those worktrees still watches its own files.
   server: { watch: { ignored: [claudeDirIgnored(fileURLToPath(new URL('.', import.meta.url)))] } },
-  // Since Vitest 3 a test that never yields (a whole season simulated in one go) is timed too;
-  // before, only one that waited could hit the 5 s default. Three minutes covers the long sims on a busy runner.
+  // Since Vitest 3 a test that never yields (whole seasons simulated in one go) is timed too;
+  // before, only one that waited could hit the 5 s default. Three minutes covers the long ones on a busy runner.
   test: { globals: true, environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 180_000, hookTimeout: 180_000 },
-}));
+});

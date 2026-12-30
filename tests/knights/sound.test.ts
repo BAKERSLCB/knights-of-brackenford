@@ -233,7 +233,7 @@ describe('the player', () => {
 });
 
 describe('what it loads', () => {
-  it('never pulls in the rugby game', () => {
+  it('needs only the mixer, the joust and the dice', () => {
     const imports = (file: string): string[] => [...readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1]!);
     expect(imports('src/fx/mixer.ts')).toEqual([]);
     const allowed = ['../../fx/mixer', '../../match/joust', '../../utils/rng', '../joust/script', './engine', './joust', './presets'];

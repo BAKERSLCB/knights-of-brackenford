@@ -4,7 +4,7 @@ name: Android test APK
 # build wrapped by Capacitor, signed with the debug key for sideloading. No secrets.
 #
 # - On a push to main and on manual dispatch it builds the APK, uploads it as the
-#   `nrl-sim-test-apk` artifact, and replaces the asset on the `android-test-latest`
+#   `brackenford-test-apk` artifact, and replaces the asset on the `android-test-latest`
 #   GitHub Release so testers always have one stable download link.
 # - On a pull request it runs ONLY when the Android side itself changes (the native
 #   android/ project, capacitor.config.ts, or this file / android-aab.yml): it builds and
@@ -13,8 +13,8 @@ name: Android test APK
 #   the push to main after merging still builds the APK, so a break there shows up on main.
 #
 # This is separate from the web/PWA build: the GitHub Pages deploy (pages.yml) and CI
-# (ci.yml) are untouched. The web app build here runs with NRL_NATIVE=1 (base '/', no
-# service worker, obfuscated bundle — vite.config.ts, scripts/obfuscate-dist.mjs).
+# (ci.yml) are untouched. The web app build here runs with NRL_NATIVE=1 (base '/',
+# obfuscated bundle — vite.config.ts, scripts/obfuscate-dist.mjs).
 
 on:
   workflow_dispatch:
@@ -60,13 +60,8 @@ jobs:
       - name: Install the SDK packages the build needs
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - run: npm ci
-      - name: Build the web app for the APK (native config, no SW, obfuscated)
+      - name: Build the web app for the APK (native config, obfuscated)
         run: npm run build:android
-        env:
-          # Anonymous analytics (#450), tagged app_env=android-test. Not on a pull request,
-          # whose build is only checked, never installed. Empty when the secret does not exist.
-          VITE_POSTHOG_KEY: ${{ github.event_name != 'pull_request' && secrets.POSTHOG_PROJECT_TOKEN || '' }}
-          VITE_APP_ENV: android-test
       - name: Sync Capacitor and assemble the debug APK
         run: |
           npx cap sync android
@@ -78,12 +73,12 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         run: ./android/gradlew -p android bundleRelease
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk nrl-sim-test.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk brackenford-test.apk
       - name: Upload the APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nrl-sim-test-apk
-          path: nrl-sim-test.apk
+          name: brackenford-test-apk
+          path: brackenford-test.apk
           if-no-files-found: error
       # Publish only for main pushes and manual runs — never from a pull request.
       - name: Publish to the android-test-latest release
@@ -94,9 +89,9 @@ jobs:
           notes="Latest sideloadable Android **test** build for play-testing (debug-signed).
           How to install: docs/android-test-build.md. Built from ${GITHUB_SHA}."
           if gh release view android-test-latest >/dev/null 2>&1; then
-            gh release upload android-test-latest nrl-sim-test.apk --clobber
+            gh release upload android-test-latest brackenford-test.apk --clobber
           else
-            gh release create android-test-latest nrl-sim-test.apk \
+            gh release create android-test-latest brackenford-test.apk \
               --title "Android test build (latest)" \
               --notes "$notes" \
               --prerelease

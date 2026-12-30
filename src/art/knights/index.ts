@@ -1,7 +1,7 @@
 // src/art/knights/index.ts — the Knights of Brackenford art kit.
 //
 // Everything here is pure (PixelBuffers in, PixelBuffers out) apart from assets.ts, which holds
-// image URLs. A Phaser scene can upload any buffer with toTexture() from src/art/pixel.ts.
+// image URLs.
 export { archerFrame, ARCHER_SIZE, DRAWN, type ArcherSpec } from './archer';
 export * from './assets';
 export { BADGE_NAMES, BADGE_SIZE, badgeArt, BADGES, BANNER_SIZE, bannerArt, dressed, isBadge, isPattern, isTrimAt, PATTERN_NAMES, PATTERNS, type Arms, type Badge, type Pattern } from './arms';

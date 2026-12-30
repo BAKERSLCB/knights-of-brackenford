@@ -16,7 +16,7 @@ With Node 22 and the project dependencies installed, run from the project root.
 node_modules/.bin/tsc --noEmit -p damage
 node_modules/.bin/vite-node damage/qa.mjs
 node_modules/.bin/vitest run tests/knights/{fightOn,recruitMelee}.test.ts
-OPEN_HOUSE=1 VITE_APP_ENV=pages BASE_PATH=/ npm run build
+BASE_PATH=/ npm run build
 bash damage/build.sh dist/fight
 ```
 

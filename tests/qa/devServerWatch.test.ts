@@ -5,9 +5,9 @@ import { claudeDirIgnored } from '../../src/utils/devWatch';
 // The dev server (`npm run dev`, .claude/launch.json) watches the whole checkout. Claude
 // sessions keep their worktrees under .claude/worktrees/, and Vite full-reloads the page for
 // any tsconfig.json it sees added or changed, so every worktree a session made or rebased
-// reloaded the game mid-match. vite.config.ts now leaves .claude/ out of the watch.
+// reloaded the game mid-play. vite.config.ts now leaves .claude/ out of the watch.
 
-// No @types/node in the tsconfig (see tests/fx/pwa.test.ts): node builtins come in through a
+// No @types/node in the tsconfig: node builtins come in through a
 // dynamic import tsc does not resolve.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function nodeRequire(spec: string): Promise<any> {
@@ -91,16 +91,16 @@ describe('dev server watch', () => {
 
 describe('claudeDirIgnored', () => {
   it('leaves out only the checkout\'s own .claude/, also when the checkout is a session worktree', () => {
-    const plain = claudeDirIgnored('/home/u/nrl-sim');
-    expect(plain('/home/u/nrl-sim/.claude')).toBe(true);
-    expect(plain('/home/u/nrl-sim/.claude/worktrees/s/tsconfig.json')).toBe(true);
-    expect(plain('/home/u/nrl-sim/src/main.ts')).toBe(false);
-    expect(plain('/home/u/nrl-sim/.claudette/x.ts')).toBe(false);
+    const plain = claudeDirIgnored('/home/u/game');
+    expect(plain('/home/u/game/.claude')).toBe(true);
+    expect(plain('/home/u/game/.claude/worktrees/s/tsconfig.json')).toBe(true);
+    expect(plain('/home/u/game/src/main.ts')).toBe(false);
+    expect(plain('/home/u/game/.claudette/x.ts')).toBe(false);
     // A checkout under another's .claude/worktrees/ (where sessions work): a `**/.claude/**`
     // glob matched all of it, so its dev server watched nothing (#250's first form).
-    const worktree = claudeDirIgnored('/home/u/nrl-sim/.claude/worktrees/s/');
-    expect(worktree('/home/u/nrl-sim/.claude/worktrees/s/src/main.ts')).toBe(false);
-    expect(worktree('/home/u/nrl-sim/.claude/worktrees/s/tsconfig.json')).toBe(false);
-    expect(worktree('/home/u/nrl-sim/.claude/worktrees/s/.claude/worktrees/t/tsconfig.json')).toBe(true);
+    const worktree = claudeDirIgnored('/home/u/game/.claude/worktrees/s/');
+    expect(worktree('/home/u/game/.claude/worktrees/s/src/main.ts')).toBe(false);
+    expect(worktree('/home/u/game/.claude/worktrees/s/tsconfig.json')).toBe(false);
+    expect(worktree('/home/u/game/.claude/worktrees/s/.claude/worktrees/t/tsconfig.json')).toBe(true);
   });
 });

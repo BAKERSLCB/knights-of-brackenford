@@ -9,7 +9,7 @@ A 7.2-second review of the same paired poses used in house and practice melees. 
 The viewer is built separately so the game need only load the shared combat art. To serve both from this checkout, start with an empty output directory.
 
 ```sh
-OPEN_HOUSE=1 VITE_APP_ENV=pages BASE_PATH=/ npm run build
+BASE_PATH=/ npm run build
 bash clashes/build.sh dist/duel
 node_modules/.bin/vite preview
 ```

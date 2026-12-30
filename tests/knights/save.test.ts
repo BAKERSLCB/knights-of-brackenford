@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as rugby from '../../src/core/storageKeys';
 import type { StorageLike } from '../../src/core/storage/local';
 import { fileForKey, isMirroredKey, mirroredStorage, NativeMirror, startNativeMirror, type NativeFiles } from '../../src/core/storage/nativeMirror';
 import { releaseAllSlotWriterLeases, slotWriterLockName } from '../../src/core/storage/writerSession';
@@ -434,7 +433,7 @@ describe('house save: two tabs', () => {
     expect((await tab().open(1)).ok).toBe(true);
   });
 
-  it('does not share a lock with the rugby slot of the same number', () => {
+  it('does not share a lock with NRL Sim’s slot of the same number, on the same website', () => {
     expect(lock).not.toBe(slotWriterLockName(1, null));
   });
 
@@ -598,12 +597,16 @@ describe('house save: autosave', () => {
 });
 
 describe('house save: rugby saves are left alone', () => {
+  // What NRL Sim, and the rugby game this one replaced, keep in the same browser storage.
   const rugbyKeys = [
     ...[1, 2, 3].flatMap((n) => [
-      rugby.slotKey(n), rugby.saveMetaKey(n), rugby.liveMatchKey(n), rugby.recoveryKey(n), rugby.retiredSaveKey(n),
-      rugby.retiredNoticeKey(n), rugby.coachMilestonesKey(n), rugby.DEV_TEST_PREFIX + rugby.slotKey(n),
+      `nrl-sim-save-slot-${n}`, `nrl-sim-save-meta-${n}`, `nrl-live-match-${n}`, `nrl-sim-save-recovery-${n}`, `nrl-sim-save-retired-${n}`,
+      `nrl-sim-save-retired-notice-${n}`, `nrl-sim-coach-milestones-${n}`, `nrl-sim-devtest:nrl-sim-save-slot-${n}`,
     ]),
-    ...Object.values(rugby).flatMap((value) => (typeof value === 'string' ? [value] : [])),
+    'nrl-sim-save-v1', 'nrl-sim-save-corrupt', 'nrl-sim-device-id', 'nrl-sim-labs', 'nrl-sim-dev-settings-unlocked', 'nrl-sim-roguelite-club:academy',
+    'nrl-sim-roguelite-pin:academy', 'nrl-sim-devtest-backup', 'nrl-sim-devtest-displaced', 'nrl-sim-entitlements-cache', 'nrl-sim-entitlements-stub',
+    'nrl-sim-commercial-first-run', 'nrl-sim-grand-final-week', 'nrlsim.iosInstallHintShown', 'nrlsim.iosLookupAt', 'nrlsim.dismissedUpdate',
+    'nrlsim.recruitView', 'nrlsim.buildView', 'nrlsim.squadView', 'nrlsim.lastSeenVersion',
   ];
 
   it('reads, changes and deletes nothing but its own keys, whatever happens', async () => {
@@ -635,7 +638,7 @@ describe('house save: rugby saves are left alone', () => {
     ]);
   });
 
-  it('does not load the rugby game', () => {
+  it('loads next to nothing else', () => {
     const seen = new Set<string>();
     const follow = (file: string): void => {
       if (seen.has(file)) return;
@@ -647,7 +650,7 @@ describe('house save: rugby saves are left alone', () => {
     };
     follow(resolve('src/knights/save/index.ts'));
     const outside = [...seen].map((f) => f.slice(resolve('src').length + 1)).filter((f) => !f.startsWith('knights/save/')).sort();
-    expect(outside).toEqual(['core/storage/local.ts', 'core/storage/meta.ts', 'core/storage/types.ts', 'core/storage/writerSession.ts', 'core/storageKeys.ts', 'utils/hash.ts']);
+    expect(outside).toEqual(['core/storage/local.ts', 'core/storage/writerSession.ts', 'utils/hash.ts']);
   });
 });
 
