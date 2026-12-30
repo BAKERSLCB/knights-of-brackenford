@@ -34,6 +34,7 @@ several usually work at once.
 | `src/knights/archery/`, `src/knights/melee/` | The rules of archery, and of the four-a-side melee |
 | `src/knights/pairs/` | Pairs: two against two on foot, and one against one, chosen first and then watched, and the screen that plays it. |
 | `src/knights/beasts/` | Beasts: one knight on foot against a boar, wolves or a bear, and the screen that plays it. |
+| `src/knights/delve/` | The hole under Barrow Hill: three knights, two doors a floor, deeper or home. A lab only |
 | `src/knights/siege/` | The Wooden Castle: its rules and its screen |
 | `src/knights/chariots/` | The chariot race: its rules, what each house turns up with, and its screen |
 | `src/knights/houses/` | The seven rival houses and their riders, as the save keeps them |

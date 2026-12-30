@@ -7,6 +7,7 @@
 // (touch) pointer.
 
 import { BRAND, type Brand } from '../brand';
+import { el } from './dom';
 import { COLOR_TOKENS as C } from './tokens';
 import { fillWordmark } from './wordmark';
 
@@ -22,13 +23,8 @@ export function orientationGate(g: { portrait: boolean; coarse: boolean }): 'pla
   return g.portrait && g.coarse ? 'rotate' : 'play';
 }
 
-/** The rotate card's title. */
-export const ROTATE_TITLE = 'Turn your phone sideways';
-
-/** The rotate card's line, with the game's name from the brand (#363). */
-export function rotateText(brand: Brand = BRAND): string {
-  return `In ${brand.name}, the game plays in landscape. Turn your phone sideways to carry on.`;
-}
+/** What the card says: the first line large, the second under it. */
+export const ROTATE_LINES = ['Knights fight sideways.', 'Turn your phone, and mind the horse.'] as const;
 
 /** <html> carries this while the rotate card is up. */
 export const ROTATE_ON_CLASS = 'nrl-rotate-on';
@@ -73,35 +69,27 @@ function ensureRotateStyles(): void {
 @media ${PORTRAIT_QUERY} {
   html.${ROTATE_ON_CLASS} .nrl-rotate {
     display: flex; position: fixed; inset: 0; z-index: 10000;
-    align-items: center; justify-content: center; padding: 1.5rem;
-    background: ${C.ink}; font-family: "Inter", system-ui, sans-serif;
+    flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 1.5rem;
+    background: ${C.field}; color: ${C.text}; text-align: center; font: 500 1rem/1.4 "Inter", system-ui, sans-serif;
   }
 }
-/* Ink, a 1px edge, the phone's outline in white, the title, the line, and the wordmark at its foot. */
-.nrl-rotate-card {
-  background: ${C.ink}; color: ${C.text}; border-radius: 16px; border: 1px solid ${C.line};
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); padding: 20px 22px; max-width: 18rem;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  text-align: center; line-height: 1.45;
-}
+/* A phone with the rider in it, held as this one is. It turns, and the rider is the right way up. */
 .nrl-rotate-phone {
-  width: 1.75rem; height: 2.75rem; margin: 0 auto 0.5rem; border: 2px solid ${C.text};
-  border-radius: 6px; box-sizing: border-box;
-  animation: nrl-rotate-turn 2.4s ease-in-out infinite;
+  display: grid; margin: 42px 0; border: 5px solid ${C.text}; border-radius: 12px; overflow: hidden; background: ${C.line};
+  transform: rotate(90deg); animation: nrl-rotate-turn 3.6s ease-in-out infinite;
 }
-.nrl-rotate-title { font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 700; font-size: 0.9375rem;
-  letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
-.nrl-rotate-text { margin: 0; font-size: 0.8125rem; color: ${C.text2}; }
-.nrl-rotate-mark { margin: 4px 0 0; font-family: "Archivo Black", "Arial Black", sans-serif; font-size: 0.75rem;
-  letter-spacing: -0.02em; text-transform: uppercase; }
+.nrl-rotate-phone > * { display: block; image-rendering: pixelated; }
+.nrl-rotate :is(.nrl-rotate-title, .nrl-rotate-mark) { margin: 0; font: 400 2rem/1 "Jersey 10", "Inter", sans-serif; }
+.nrl-rotate-text { margin: 0; text-wrap: balance; color: ${C.text2}; }
+.nrl-rotate .nrl-rotate-mark { margin-top: 14px; font-size: 1.375rem; }
 .nrl-rotate-mark .nrl-wordmark-accent { color: ${C.accent}; }
 @keyframes nrl-rotate-turn {
-  0%, 20% { transform: rotate(0deg); }
-  50%, 80% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
+  0%, 25% { transform: rotate(90deg); }
+  50%, 85% { transform: rotate(0deg); }
+  100% { transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nrl-rotate-phone { animation: none; transform: rotate(-90deg); }
+  .nrl-rotate-phone { animation: none; }
 }`;
   document.head.appendChild(style);
 }
@@ -110,6 +98,16 @@ function ensureRotateStyles(): void {
 export interface LandscapeGuardOpts extends LandscapeGuardHooks {
   /** Whose name the card carries. */
   brand?: Brand;
+  /** What is in the picture of a phone, the right way up. Painted the first time the card is wanted. */
+  picture?: () => HTMLElement;
+}
+
+/** The card: a rider in a phone, two lines, and the wordmark at the foot, which the brand names. */
+export function rotateCard(brand: Brand = BRAND, ...picture: HTMLElement[]): HTMLElement {
+  const [title, text] = ROTATE_LINES;
+  return el('div', { class: 'nrl-rotate', attrs: { role: 'alertdialog', 'aria-label': `${title} ${text}` } }, ...picture,
+    el('p', { class: 'nrl-rotate-title', text: title }), el('p', { class: 'nrl-rotate-text', text }),
+    fillWordmark(el('p', { class: 'nrl-rotate-mark' }), brand));
 }
 
 /** Handle to the mounted guard. */
@@ -127,23 +125,7 @@ export interface LandscapeGuard {
  */
 export function initLandscapeGuard(opts: LandscapeGuardOpts): LandscapeGuard {
   ensureRotateStyles();
-  const brand = opts.brand ?? BRAND;
-  const card = document.createElement('div');
-  card.className = 'nrl-rotate';
-  card.setAttribute('role', 'alertdialog');
-  card.setAttribute('aria-label', ROTATE_TITLE);
-  card.innerHTML =
-    '<div class="nrl-rotate-card"><div class="nrl-rotate-phone" aria-hidden="true"></div>' +
-    `<p class="nrl-rotate-title">${ROTATE_TITLE}</p></div>`;
-  const text = document.createElement('p');
-  text.className = 'nrl-rotate-text';
-  text.textContent = rotateText(brand);
-  card.firstElementChild?.append(text);
-  // The wordmark at the card's foot; the card's label already names it.
-  const mark = fillWordmark(document.createElement('p'), brand);
-  mark.className = 'nrl-rotate-mark';
-  mark.setAttribute('aria-hidden', 'true');
-  card.firstElementChild?.append(mark);
+  const phone = el('div', { class: 'nrl-rotate-phone', attrs: { 'aria-hidden': 'true' } }), card = rotateCard(opts.brand, phone);
   document.body.appendChild(card);
 
   const coarse = window.matchMedia('(pointer: coarse)');
@@ -167,6 +149,7 @@ export function initLandscapeGuard(opts: LandscapeGuardOpts): LandscapeGuard {
   upright = watchOrientation({
     onBlock: () => {
       upright = true;
+      if (opts.picture && !phone.childElementCount) phone.append(opts.picture());
       opts.onBlock();
       refresh();
     },

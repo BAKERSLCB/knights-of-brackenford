@@ -2,7 +2,7 @@
 //
 // Worked out in full before it plays, with no canvas and no clock, so that it can be tested and so that the sound and the picture agree.
 // Times are milliseconds of motion. A held hit and a slow crash are added by whoever plays it: see `holdOf` and `slowOf`.
-import { creditedTo, callOf, type Cast, type Credited } from '../telling';
+import { creditedTo, callOf, homeCall, type Cast, type Credited } from '../telling';
 import type { Beat, Cart, Moment, Race } from '../types';
 import { HALF, LAP, LINE, RADIUS } from './oval';
 
@@ -15,15 +15,17 @@ const LENGTH = 46, NEAREST = 72, FURTHEST = 122;
 /** Pixels a millisecond: a cart never goes slower or faster than this while it's racing. */
 export const SLOWEST = 0.05, FASTEST = 0.36;
 const CRUISE = 0.2;
+/** How long before the line somebody shouts who is in front. */
+const HOME_CALL = 1200;
 /** Home lanes for whoever is first, second, third and last down a straight. */
 const HOME = [-28, 34, -28, 34] as const;
 
 export interface Seen {
   at: number;
   beat: number;
-  /** Null for what isn't in the race's own record: the flag, a cow, the line. */
+  /** Null for what isn't in the race's own record: the flag, a cow, the last corner, the run home, the line. */
   moment: Moment | null;
-  kind: 'flag' | 'cow' | 'line' | Moment['what'];
+  kind: 'flag' | 'cow' | 'corner' | 'home' | 'line' | Moment['what'];
   /** What the caller says. */
   say: string | null;
   /** What it was to whoever is watching their own cart. */
@@ -95,7 +97,7 @@ export function filmOf(race: Race, cast: Cast): Film {
   const lying: { s: number; lane: number; at: number }[] = [];
   let was = start, clock = LINED_UP, d = 0, cow: Film['cow'] = null;
   const say = (at: number, beat: number, m: Moment): void => { seen.push({ at, beat, moment: m, kind: m.what, say: callOf(race, beat, m, cast), credit: creditedTo(race, beat, m, cast) }); };
-  const plain = (at: number, beat: number, kind: 'flag' | 'cow' | 'line', words: string): void => { seen.push({ at, beat, moment: null, kind, say: words, credit: null }); };
+  const plain = (at: number, beat: number, kind: 'flag' | 'cow' | 'corner' | 'home' | 'line', words: string): void => { seen.push({ at, beat, moment: null, kind, say: words, credit: null }); };
   plain(LINED_UP, 1, 'flag', 'They’re off.');
 
   const stretch = (b: Beat, before: readonly Cart[]): void => {
@@ -206,8 +208,15 @@ export function filmOf(race: Race, cast: Cast): Film {
     const over = Math.floor((lastOf(paths[winner]!.s) - LINE) / LAP) * LAP + LINE; finish = paths[winner]!.s.findIndex((s) => s >= over) * TICK;
   }
   plain(finish, race.beats.length, 'line', '');
+  const film: Film = { race, cast, length, stretches, seen, swings: swings.sort((a, b) => a.at - b.at), paths, cow, finish };
+  if (whole && left.length) {
+    // The last corner, if there is nothing better to talk about, and then who is in front as they come out of it.
+    const corner = lastOf(stretches).from + 300, home = finish - HOME_CALL, [first, second] = orderAt(film, home).filter((i) => out[i] === null);
+    if (!seen.some((s) => s.say && s.kind !== 'line' && s.at > corner - 1500 && s.at < corner + 1200)) plain(corner, race.beats.length, 'corner', 'Last corner.');
+    plain(home, race.beats.length, 'home', homeCall(cast, first!, second ?? null, second === undefined ? 0 : placeAt(film, first!, home).s - placeAt(film, second, home).s));
+  }
   seen.sort((a, b) => a.at - b.at);
-  return { race, cast, length, stretches, seen, swings: swings.sort((a, b) => a.at - b.at), paths, cow, finish };
+  return film;
 }
 /** Take the corners off a path. A cart that is wrecked stays exactly where it stopped. */
 function smooth(a: Float32Array, stops: number | null | undefined): Float32Array {

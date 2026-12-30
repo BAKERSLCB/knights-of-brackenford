@@ -72,6 +72,8 @@ const screen = openJoust(document.body, {
   snorts (spurring on). Some riders also have a nervous habit: one who is easy to read sweats, one
   who bluffs a lot whistles innocently. The habit never changes, so it gives away the rider and not
   the pass. Afterwards the report names the sign and says if it was honest.
+- **A new house's first joust.** Trial by Joust in week 1 of season 1 (`firstEver()`) opens with a true tell and prints every tell, unless the player has turned
+  words off. The dice are chosen, not bent: `plainly()` in `competition.ts` takes the first set whose tell is true. Draft.
 - **Tells in words.** `words: true` prints the tell too, and `screen.words(on)` changes it live. Pass
   `tellsInWords(choice, textSize)`: the player's own choice, or on for Large and Larger text. A
   screen reader always hears the words, whatever is printed.
@@ -80,11 +82,14 @@ const screen = openJoust(document.body, {
 - **Camera.** Omit `view` for the house sequence. The lab locks to `iso` or `side` for direct comparison.
 - **Contact.** At 2.700 s each successful lance meets the other rider's shield or, without one,
   their chest. The two cameras read the actual hands and guards from the dressed contact drawings.
-  The score and the existing sound cue arrive together. The riders stay seated and the shafts
+  The score and the existing sound cue arrive together, unless somebody is coming off: see **A fall**. The riders stay seated and the shafts
   stay whole during the hold, while sparks travel on the film clock. On release a glance kicks up,
   a shatter throws shaft fragments, a crack also splits the receiving shield and an unhorsed rider
   leaves the saddle. A miss adds no strike effect. Two hits share one flash and one audio cue.
-- **A fall.** The pass holds for a moment, then plays slowly until they land. `script.ts` runs on two
+- **A good call.** Out-call the rival and win the pass for it, and the caller shouts one of four lines for 1.4 seconds before saying what happened
+  (`sawIt()` in `tells.ts`). A pass won some other way gets no shout.
+- **A fall.** The caller says only "Contact!" until they land. The score, the headline and the gear and trait messages all wait for `revealTime()`, with the crowd.
+  The pass holds for a moment, then plays slowly until they land. `script.ts` runs on two
   clocks: film time, which is what the screen counts, and motion time, which is what the riders,
   dust and splinters follow. `motionTime()` and `filmTime()` turn one into the other, so time a
   sound for a landing with `filmTime(film, …)`. Reduced motion has no hold and no slow motion.
@@ -99,7 +104,7 @@ const screen = openJoust(document.body, {
   skips the duck and both clangs. The isometric comparison keeps the original roll.
   All times here are motion milliseconds after the held hit.
 - **Traits.** Whatever is in the pass's `fired` pops up under the rider it belongs to, just after the
-  hit. A call the player's knight refuses (`allowedCalls()`) is greyed out and names the trait.
+  hit, or after the landing when somebody falls. A call the player's knight refuses (`allowedCalls()`) is greyed out and names the trait.
 - **The field.** Pass `field`, the competition's id, and it is ridden on that competition's ground.
   See below.
 - **Sound.** `audio` is told when a pass sets off, where the film has got to, when the riders are
@@ -140,7 +145,7 @@ their current traits and default outfits. These addresses supply no extra kit or
 |---|---|---|---|
 | `#joustlab?left=torra&right=bram&seed=2` | Spur on | 5–0 | Bram falls, Torra wins |
 | `#joustlab?left=iri&right=aldous&seed=2&field=stranger` | Spur on | 5–0 | Aldous falls, Iri wins |
-| `#joustlab?left=iri&right=aldous&seed=15&field=bridge` | Set shield | 2–5 | Iri lands in the river, Aldous wins |
+| `#joustlab?left=iri&right=aldous&seed=15&field=bridge` | Set shield | 3–5 | Iri lands in the river, Aldous wins |
 | `#joustlab?left=torra&right=bram&seed=1&field=grand` | Spur on | 0–2 | Shatter, still riding |
 | `#joustlab?left=torra&right=bram&seed=67&field=pigfair` | Aim high | 0–0 | Miss, still riding |
 
@@ -154,8 +159,8 @@ The keyboard works with the controls hidden.
 | −1 / +1 | ← / → | Move by 1/60 of a second of film, independent of playback speed |
 | Horse | H | Stride at 0.600 s |
 | Exchange | X | Camera between riders at 1.050 s |
-| Contact | C | Lance tips, burst and score change at 2.700 s |
-| Landing | L | First touch down, 4.560 s normally or 3.340 s with reduced motion. Disabled without a fall |
+| Contact | C | Lance tips and burst at 2.700 s. The score changes too, unless somebody falls |
+| Landing | L | First touch down and the score, 4.560 s normally or 3.340 s with reduced motion. Disabled without a fall |
 | From start | R | Replay the resolved pass from zero, including the score before contact |
 
 A pause, seek or replay silences the rest of this pass. The next fresh call has sound again.
@@ -165,8 +170,8 @@ the light when scrubbing rapidly. The house keeps its usual clock, controls and 
 There is no film save. Advancing to the next call or changing the bout clears the film.
 
 For the five contact outcomes use Torra against Bram on the tiltyard and **Aim high** on
-seeds 67, 12, 1, 3 and 2 respectively for miss, glance, shatter, crack and unhorse. Seed 4
-lands both blows. On seed 7 try `&gear=heavy.plate2.tower.oak1.low~fast.light.small.long.high&speed=2`,
+seeds 67, 12, 1, 8 and 2 respectively for miss, glance, shatter, crack and unhorse. Seed 4
+lands both blows. On seed 11 try `&gear=heavy.plate2.tower.oak1.low~fast.light.small.long.high&speed=2`,
 then reverse those kits on seed 43. Step through contact and the end of the hold with sound off.
 Check which shield breaks and that the lance point still meets it when the view changes.
 

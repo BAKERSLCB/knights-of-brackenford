@@ -16,9 +16,9 @@ import { salutes } from './salute';
 import { plate, tap } from './hud';
 import { JoustScene } from './scene';
 import { gearPops, gearSummary, type GearPop } from './gearTalk';
-import { landingTime, openCalls, type Script } from './script';
+import { landingTime, openCalls, revealTime, type Script } from './script';
 import { JOUST_CSS } from './style';
-import { lesson, showing } from './tells';
+import { lesson, sawIt, showing } from './tells';
 import type { ViewId } from './view';
 
 export const SPEEDS = [1, 1.5, 2] as const;
@@ -115,8 +115,10 @@ export function barredBy(m: JoustMatch, call: Call): string | null {
 }
 /** How long the first shot stays on the player's rider before the rival's tell is read out. */
 const INTRO = 1100;
-/** How long after the lances meet a trait is named, so the hit is seen first. */
+/** How long after it is known how a pass went a trait is named, so the hit is seen first. */
 const POP = 350;
+/** How long a good call is shouted about before the caller says what happened. */
+const SHOUT = 1400;
 
 /** The joust `onCall` gave back, checked: one more pass, and the call and move the player made, unless the rider refuses the call. */
 function ridden(before: JoustMatch, call: Call, move: string | undefined, after: JoustMatch): JoustMatch {
@@ -244,8 +246,10 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   } : null;
 
   // ── What the screen says ─────────────────────────────────────────────────
+  /** Is it known how the pass went, `after` this long? Somebody coming off is still in the air for a while first. */
+  const revealed = (after = 0): boolean => scene.film !== null && scene.time >= revealTime(scene.film) + after;
   /** Has the pass been settled on screen yet? Until it has, the scoreboard keeps the old score. */
-  const settled = (): boolean => phase !== 'ride' || replaying || (scene.film !== null && scene.time >= scene.film.contact);
+  const settled = (): boolean => phase !== 'ride' || replaying || revealed();
   /** Did the rival's tell for the pass just called point the wrong way? */
   const bluffed = (): boolean => tellOf(before, 'right')?.suggests !== match.passes[match.passes.length - 1]!.calls.right;
 
@@ -261,7 +265,8 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
       return full ? tellOf(match, 'right')!.line : `Watch ${name('right')}: the lance, the seat, the horse.`;
     }
     if (phase === 'after') return match.verdict?.text ?? pass.headline;
-    if (scene.time >= scene.film.contact) return pass.headline;
+    if (revealed()) return pass.headline;
+    if (scene.time >= scene.film.contact) return 'Contact!';
     const spoken = openCalls(scene.time), side = spoken[spoken.length - 1]!;
     return scene.time > 2200 ? 'Here they come!' : `${name(side)} ${CALLED[pass.calls[side]]}${side === 'left' ? '.' : bluffed() ? '. That was a bluff!' : ', just as it looked.'}`;
   }
@@ -273,11 +278,12 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     const result = phase === 'after' ? match.verdict : null;
     if (reactingTo !== result?.winner) dress(result?.winner);
     portraits.show(match, figures, paused ? null : opening ? 'prepare' : result ? 'result' : null, scene.time - (scene.film?.length ?? 0));
-    const pops = phase !== 'call' && scene.film !== null && (phase === 'after' || scene.time >= scene.film.contact + POP);
-    const text = line(wordy), aloud = line(true), shown = scene.film ? openCalls(scene.time) : [], key = `${text}|${aloud}|${shown.length}|${settled()}|${phase}|${pops}`;
+    const pops = phase === 'after' || (phase === 'ride' && revealed(POP));
+    const saw = phase !== 'call' && !result && revealed() ? sawIt(match) : null, loud = saw !== null && phase === 'ride' && !revealed(SHOUT);
+    const text = loud ? saw : line(wordy), aloud = saw ? `${saw} ${line(true)}` : line(true), shown = scene.film ? openCalls(scene.time) : [], key = `${text}|${aloud}|${shown.length}|${settled()}|${phase}|${pops}`;
     if (key === said) return;
     said = key;
-    caller.textContent = text; spoken.textContent = aloud;
+    caller.classList.toggle('is-loud', loud); caller.textContent = text; spoken.textContent = aloud;
     const m = settled() ? match : before, pass = match.passes[match.passes.length - 1];
     for (const side of SIDES) bent[side].replaceChildren(...(pops ? pass!.fired : []).filter((f) => f.side === side).map((f) => el('p', { class: 'jl-pop' }, el('b', { text: f.name }), el('span', { text: f.text }))),
       ...(pops ? geared : []).filter((g) => g.side === side).map((g) => el('p', { class: `jl-pop ${g.good ? 'is-good' : 'is-bad'}` }, el('b', { text: g.name }), el('span', { text: g.text }))));
@@ -295,7 +301,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   function sync(): void {
     const info = passInfo(phase === 'call' ? match : before), { verdict } = match;
     callDock.hidden = paused || phase !== 'call'; rideDock.hidden = paused || phase !== 'ride'; afterDock.hidden = paused || phase !== 'after'; caller.hidden = spoken.hidden = paused;
-    badge.textContent = replaying && phase === 'ride' ? 'Replay' : verdict && phase === 'after' ? `${name(verdict.winner)} wins` : info.label;
+    badge.textContent = replaying && phase === 'ride' ? 'Replay' : verdict && phase === 'after' ? 'Wins!' : info.label;
     badge.classList.toggle('is-hot', info.suddenDeath || (verdict !== null && phase === 'after'));
     sub.textContent = occasion; sub.hidden = !occasion;
     speedButton.textContent = `${speed}×`; speedButton.setAttribute('aria-label', `Speed ${speed} times. Tap to change.`);

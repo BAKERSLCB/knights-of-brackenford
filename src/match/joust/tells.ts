@@ -51,10 +51,13 @@ export function tellOf(m: JoustMatch, side: Side): Tell | null {
   const dice = diceFor(m.seed, m.passes.length + 1), rider = m.riders[side], truth = ownCall(m, side, dice.own[side]);
   // A bluff is bait: it shows the call whose answer their real call beats. So a tell that doesn't suit
   // the rider is the one to doubt, and knowing them pays.
-  const on = effectsOn(m, side), honest = (rulesOf(on, 'tell')[0]?.rule.honest ?? honesty(rider)) + (rulesOf(on, 'watched')[0]?.rule.more ?? 0);
+  const on = effectsOn(m, side), usual = rulesOf(on, 'tell')[0]?.rule.honest ?? honesty(rider), honest = Math.max(usual, Math.min(T.tell.max, usual + (rulesOf(on, 'watched')[0]?.rule.more ?? 0)));
   const suggests = rulesOf(on, 'guess').length ? CALLS[Math.floor(dice.tell[side] * CALLS.length)]! : dice.tell[side] < honest ? truth : counterTo(truth), lines = LINES[suggests];
   return { sign: SIGNS[suggests], suggests, line: lines[Math.floor(dice.words[side] * lines.length)]!(rider.name) };
 }
+
+/** Whether what `side` gives away before the next pass is true. For drawing up a joust, never for a screen. */
+export const tellsTrue = (m: JoustMatch, side: Side): boolean => tellOf(m, side)?.suggests === ownCall(m, side, diceFor(m.seed, m.passes.length + 1).own[side]);
 
 /** What a rider is known for, the same in every match: worth learning. */
 export interface Habits {

@@ -38,6 +38,8 @@ export const SIEGE_TUNING = {
   blow: { hit: 0.55, melee: 0.006, base: 3.1, strength: 0.007, defense: 0.007, min: 0.15, max: 0.95 },
   /** What anybody left alone with the flag gets it down by in a beat. */
   flag: { base: 0.36, speed: 0.006 },
+  /** For whoever is watching: how far down the flag is when somebody starts on the drum. */
+  show: { drum: 0.7 },
   aid: {
     /** The chance of getting somebody who is out of it back up, and the share of their wind they get. */
     raise: 0.3, piety: 0.01, wind: 0.42, min: 0.05, max: 0.95,

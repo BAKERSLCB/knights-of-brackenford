@@ -4,6 +4,7 @@ import { diceFor } from '../quests/dice';
 import { questDef, type News } from '../quests';
 import { weeksHurt } from '../house';
 import { blowsIn, currentPen, isOver, numbersOf, penToll, settle, textOf, type Competition } from '../tourney';
+import { counted } from '../../utils/count';
 import type { Rng } from '../../utils/rng';
 import { ADS, HEADLINES, HURT_NOTES } from './content';
 import { CRIER, NEWSWORTHY } from './tuning';
@@ -24,7 +25,8 @@ export interface Lead {
   report?: string;
 }
 
-const fill = (text: string, words: Readonly<Record<string, string>>): string => text.replace(/\{(\w+)\}/g, (all, w: string) => words[w] ?? all);
+/** A note that already ends in a full stop doesn't get another from the line it goes in. */
+const fill = (text: string, words: Readonly<Record<string, string>>): string => text.replace(/\{(\w+)\}(\.?)/g, (all, w: string, stop: string) => { const word = words[w]; return word === undefined ? all : word + (/[.!?]$/.test(word) ? '' : stop); });
 /** A name or a title dropped in at the start of a sentence may need its capital back. */
 const capital = (text: string): string => text.replace(/(^"?|[.!?] )([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 const weeks = (n: number): string => (n === 1 ? 'a week' : `${n} weeks`);
@@ -79,16 +81,19 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
   })];
 }
 
+/** The lines of the week's books that are stories. The rest are only sums. */
+const BOOKS = ['joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'feast', 'scandal', 'horse', 'fell', 'feud', 'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends'] as const satisfies readonly StoryKind[];
+const fromBooks = (what: string): what is (typeof BOOKS)[number] => (BOOKS as readonly string[]).includes(what);
 /** The news in the house's own week: who came, who went, who wants more and who has not been paid. */
 function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
   const out: Lead[] = [], house = h.name;
-  if (h.owed > 0) out.push(lead('unpaid', 'wages', null, { house, owed: String(h.owed) }));
-  for (const { what, text, knightId, at } of lines) {
-    if (what !== 'joined' && what !== 'left' && what !== 'retired' && what !== 'retiring' && what !== 'raise' && what !== 'fit' && what !== 'feast' && what !== 'scandal' && what !== 'horse' && what !== 'fell' && what !== 'feud') continue;
+  if (h.owed > 0) out.push(lead('unpaid', 'wages', null, { house, owed: counted(h.owed, 'crown') }));
+  for (const { what, text, knightId, at, told } of lines) {
+    if (!fromBooks(what)) continue;
     // The line for a new knight has no id on it, only their name in full.
     const k = h.knights.find((o) => (knightId ? o.id === knightId : what === 'joined' && text.includes(o.title)));
-    if (!k && (what === 'raise' || what === 'fit' || what === 'retiring')) continue;
-    out.push(lead(what, at ?? what, k?.id ?? null, { house, note: text, ...(k ? { name: k.name } : {}) }));
+    if (!k && (what === 'raise' || what === 'fit' || what === 'retiring' || what === 'knighted' || what === 'plumeWon')) continue;
+    out.push(lead(what, at ?? what, k?.id ?? null, { house, note: text, ...(k ? { name: k.name } : {}), ...told }));
   }
   return out;
 }
@@ -123,11 +128,14 @@ export function printCrier(week: CrierWeek): Edition | null {
   if (!gone) return null;
   const { season, week: n, crowns, renown } = gone, recent = back.slice(-CRIER.memory), id = `s${season}-w${n}`;
   const used = recent.flatMap((e) => [e.lead, ...e.others].map((s) => s.line)), seen = new Set(recent.flatMap((e) => e.ads.map((a) => a.id)));
-  const stories = rankStories(week, back[back.length - 1]?.lead.kind).slice(0, 1 + CRIER.others).map((l, i) => {
-    const story = writeUp(l, used, diceFor(house.seed, n, `crier ${id} ${i}`));
+  const stories: Story[] = [];
+  for (const l of rankStories(week, back[back.length - 1]?.lead.kind)) {
+    const story = writeUp(l, used, diceFor(house.seed, n, `crier ${id} ${stories.length}`));
+    // When every line for it has gone already, a smaller story is left out sooner than told twice in the same words.
+    if (stories.some((s) => s.line === story.line)) continue;
     used.push(story.line);
-    return story;
-  });
+    if (stories.push(story) > CRIER.others) break;
+  }
   const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
   const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
   return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };

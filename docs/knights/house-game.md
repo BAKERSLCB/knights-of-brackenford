@@ -38,11 +38,13 @@ A screen is a file in `src/knights/ui/screens/` that exports `open(desk, about?)
 - **`post(game)`** instead gives an `inside` screen a row at the top of the Post page, for anyone who writes to you.
   `waiting(game)` puts a dot on its place in the menu.
 - **`notice(game)`** puts a button on the village's notice while something there is waiting for an answer. The
-  [lodgers](lodgers.md) use it.
+  [lodgers](lodgers.md) use it. [What goes where on it](#the-notice) is worked out for you.
 - **Build it from `screen()`, `button()` and `picker()`** in `src/knights/ui/`. One gold button at most, in the bottom right.
 - **The desk** is everything round it. `desk.set(game)` saves by itself. Call `desk.saveNow()` before showing the outcome of
-  a choice, and take the choice back if it says no. `desk.tell('line')` is the steward, once per house.
+  a choice, and take the choice back if it says no. `desk.tell('line')` is the steward, once per house. `desk.keep(game)` changes it without
+  saving: the village uses it as the week goes by, because watching the week and skipping it come to the same.
 - **After sending knights off, or after a competition, just go `home()`.** The village sees it and plays the ride out or home ([homecoming.md](homecoming.md)).
+  An event at a stage goes straight to the contest: they are there already.
 - **The village is always underneath,** and stops while another screen is up.
 
 ## The menu
@@ -83,10 +85,12 @@ Open the game. The plain address and `#house` both lead here. Three slots, each 
 - **A minute in the village at 1× is one week.** At the end of it everyone waits for you to press Next week.
 - **Closing the game anywhere is safe,** in the middle of a joust or any other contest included: each call is saved
   before it is shown.
-- **If the phone won't save, the house stays open** and says why. Try again, or close without saving and go back to the
-  last good save.
+- **If the phone won't save, the house stays open** and says why, and what would make room. Try again, or close without saving and go
+  back to the last good save.
   The message has a strip along the foot, and every page and contest ends above it, so it never covers Settings or Back.
   On the shortest phones the contests drop a line or two to fit: whose turn it is in the Popinjay, and each move's hint in the odd ones.
+- **After an update, a tab that was already open can't find pages it hasn't opened yet.** The house is saved, and a strip along the foot offers
+  **Reload**. With no signal it says to try again instead. It asks the site which of the two it is, and not only the phone.
 - **On an iPhone:** `npm run e2e:webkit -- --house-only` plays the first day in Safari's engine: finger sizes, the notch,
   sound on the first tap, three reloads in the middle of a joust, and Back. A pull request that only changes Knights code
   doesn't run it, so run it yourself after changing `boot.ts`, `shell.ts` or the styles.
@@ -102,6 +106,21 @@ Open the game. The plain address and `#house` both lead here. Three slots, each 
 - **[The Armoury](armoury.md#the-armoury-page)** is where horses and gear are bought, mended and made better.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
+
+## The notice
+
+**Draft:** the order, the four rows and what counts as standing are first guesses for Leon. `boardNow(game)` in `src/knights/game/board.ts` works it out.
+
+1. **One card,** bigger than the rest: the contest you are halfway through, or this week's stage. It is in the host's colours, with their face and name,
+   or yours when you are the host. The Grand Tourney has its cup. After the last event it says "How it ended" until you have looked.
+2. **What ends this week,** by the same list as [what is still undone](#what-is-still-undone). It is never folded away.
+3. **What is new.**
+4. **"Whenever you like",** one row that unfolds: anything that will still be there next week. It is only used for two or more.
+
+- **At most four rows come before the fold,** the card included, unless more than that end this week.
+- **A standing offer** is news for its first week or two, then goes in the fold. `KEEPS` says which screens those are, and for how long. A new screen that
+  only ever says "you could" belongs in it.
+- **"How it ended"** is `seen` on the trip in the save. A save from before it has not been seen, so it shows once.
 
 ## What is still undone
 
@@ -156,7 +175,11 @@ liege's and the lodgers' own tuning files. A test keeps any two from landing in 
 
 - **A new place in the menu has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
   says it as the screen first opens, and the dot goes. Something new inside a building has a row on the village's notice instead.
-- **The steward's line goes at the next tap or when the page changes,** and on a page it lies over the title bar.
+- **The steward's line never covers what you came to read** (**Draft**, for Leon to try). On a page it has a row of its own under the title
+  bar, everything below moves down for it, and it goes after 6 seconds or at a tap. In the village it stands at the left, clear of the
+  notices, until a tap. In a contest it goes as soon as you call (`desk.tell(null)`), and in a joust after 4.5 seconds anyway, because
+  on a small phone it hangs over the rider it says to watch. A tap in its first 0.9 seconds doesn't count, but it still goes 2.5 seconds
+  later. Only `translateY` is ever animated on it: anything else crashed WebKit 26.0.
 - **The Crier comes to you every week.** To read it again, it is under Post.
 - **A second house starts the same gentle way.** The storyboard wanted everything there from the start for that one. Not built.
 

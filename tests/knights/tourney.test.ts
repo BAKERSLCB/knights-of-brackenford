@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONTEST_IDS, CONTEST_NUMBERS, contestOver, MOVES } from '../../src/knights/contest';
 import { branch } from '../../src/knights/people/roll';
-import { CALLS, simulateJoust } from '../../src/match/joust';
+import { CALLS, simulateJoust, tellsTrue } from '../../src/match/joust';
 import {
-  barred, ANYWHERE_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, enter, fieldFor, isOver, makeCall, makeMove, nextJoust, numbersOf, prizeFor, rating, refusal, rideNext, rideOut,
+  barred, ANYWHERE_IDS, COMPETITION_NUMBERS, COMPETITIONS, currentContest, currentJoust, enter, fieldFor, firstEver, isOver, makeCall, makeMove, nextJoust, numbersOf, prizeFor, rating, refusal, rideNext, rideOut,
   rivalHouses, seasonCalendar, settle, SHAPES, skipToMine, sportOf, suitability, TOURNEY_TUNING, type CompetitionId, type Offer,
 } from '../../src/knights/tourney';
 import { flat, offerOf, open, RICH, seeds, team } from './tourneyBots';
@@ -197,6 +197,34 @@ describe('riding a competition', () => {
   });
 });
 
+describe('a new house\'s first joust', () => {
+  it('never opens with a bluff, and the next ones do', () => {
+    const lied = (offer: (seed: number) => Offer): number => seeds(60).filter((seed) => { const c = open('goose', seed); return !tellsTrue(currentJoust({ ...c, offer: offer(seed) })!, 'right'); }).length;
+    expect(firstEver(offerOf('goose'))).toBe(true); expect(lied((seed) => offerOf('goose', seed))).toBe(0);
+    for (const later of [{ week: 2 }, { season: 2 }]) { expect(firstEver({ ...offerOf('goose'), ...later })).toBe(false); expect(lied((seed) => ({ ...offerOf('goose', seed), ...later }))).toBeGreaterThan(4); }
+    // Only the first pass. After that they are on their own.
+    expect(seeds(60).some((seed) => { const { joust } = makeCall(open('goose', seed), 'brace'); return !joust.verdict && !tellsTrue(joust, 'right'); })).toBe(true);
+  });
+
+  it('rides the same after a reload, against whoever would have come anyway', () => {
+    for (const seed of seeds(20)) {
+      const c = open('goose', seed), once = makeCall(c, 'high');
+      expect(makeCall(inSave(c), 'high').joust).toEqual(once.joust); expect(currentJoust(c)!.riders.right.id).toBe(c.entrants[1]!.id);
+      if (!once.joust.verdict) expect(currentJoust(inSave(once.competition))).toEqual(once.joust);
+    }
+  });
+});
+
+describe('a save from before the numbers changed', () => {
+  it('asks again for a pass that would now win the joust, and never breaks', () => {
+    // One of these calls ends it, so no game that wrote this down had these numbers.
+    for (const seed of seeds(30)) {
+      const c = { ...open('pigfair', seed), calls: Array.from({ length: 9 }, () => 'high' as const) }, m = currentJoust(c)!;
+      expect(m.verdict).toBeNull(); expect(makeCall(c, 'high').joust.passes).toHaveLength(m.passes.length + 1);
+    }
+  });
+});
+
 describe('the sports', () => {
   it('fit their shapes: bouts of two everywhere, and everybody at once in a contest', () => {
     for (const id of ANYWHERE_IDS) {
@@ -208,8 +236,8 @@ describe('the sports', () => {
   it('leave a joust exactly as the joust itself would ride it, for plain riders on their first of the day', () => {
     const jouster = (c: ReturnType<typeof open>, id: string) => { const e = c.entrants.find((x) => x.id === id)!, s = e.stats; return { id, name: e.name, house: e.house, stats: { strength: s.strength, speed: s.speed, defense: s.defense, melee: s.melee, nerve: s.piety } }; };
     for (const id of JOUSTS) for (const seed of seeds(5)) {
-      // Traits, twists, signature moves and a house's riding habit have tests of their own, and so does what a rider carries from one joust to the next.
-      const plain = open(id, seed), { twist: _none, ...offer } = plain.offer, c = rideOut({ ...plain, offer, entrants: plain.entrants.map(({ style: _habit, move: _move, ...e }) => ({ ...e, traits: [] })) });
+      // Traits, twists, signature moves and a house's riding habit have tests of their own, and so do what a rider carries from one joust to the next and a new house's first joust.
+      const plain = open(id, seed), { twist: _none, ...given } = plain.offer, offer = { ...given, week: 3 }, c = rideOut({ ...plain, offer, entrants: plain.entrants.map(({ style: _habit, move: _move, ...e }) => ({ ...e, traits: [] })) });
       c.bouts.forEach((b, i) => {
         if (c.bouts.slice(0, i).some((x) => [x.left, x.right].some((r) => r === b.left || r === b.right))) return;
         const m = simulateJoust({ seed: branch(c.offer.seed, `joust ${i}`).int(0, 0x7fffffff), left: jouster(c, b.left), right: jouster(c, b.right) }), fell = m.passes[m.passes.length - 1]!.fallen;

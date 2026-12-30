@@ -13,6 +13,7 @@ import type { Rival } from '../tourney';
 import { toned } from './parts';
 import type { RivalPart } from './rivalParts';
 import { houseNamed } from './houseNames';
+import { plural } from './words';
 
 /** Moves shown for a house: the latest this many, this season's only. */
 const SHOWN = 3;
@@ -42,7 +43,7 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
 /** What there is to say about one rider: that they used to be yours, or that they may be on the move soon. */
 export function riderNote(game: Game, rider: Rival): string | null {
   const { id, yours, house } = rider;
-  if (yours) return `Used to ride for you: ${yours.record.won} wins from ${yours.record.ridden} jousts. ${FORMER_WORDS.how[partingOf(game, rider)]}.`;
+  if (yours) return `Used to ride for you: ${plural(yours.record.won, 'win')} from ${plural(yours.record.ridden, 'joust')}. ${FORMER_WORDS.how[partingOf(game, rider)]}.`;
   return game.houses.until[id] === game.house.season ? `Their contract with ${houseNamed(house)} is up this season.` : null;
 }
 

@@ -8,6 +8,7 @@ import { applyTextSize } from '../../ui/textSize';
 import { GAME_CSS } from './gameStyle';
 import { houseAudio, settings } from './settings';
 import { openGame } from './shell';
+import { sideways } from './sideways';
 import { ensureHouseStyles } from './style';
 import { openTitle } from './title';
 
@@ -21,7 +22,7 @@ export function bootHouse(): void {
   const style = document.createElement('style'), host = document.createElement('div');
   style.textContent = GAME_CSS; document.head.append(style); document.body.append(host);
   applyTextSize(settings().textSize); houseAudio();
-  initLandscapeGuard({ onBlock: () => {}, onUnblock: () => {} });
+  initLandscapeGuard({ onBlock: () => {}, onUnblock: () => {}, picture: sideways });
   back();
   const title = (): void => openTitle(host, (house, game) => openGame(host, house, game, title));
   title();

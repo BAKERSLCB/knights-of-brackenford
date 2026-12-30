@@ -5,7 +5,7 @@ import { el } from '../../ui/dom';
 import { nameOf, OLD_SHIELD, textOf as thingText, thingIn, type Crew, type Thing } from '../armoury';
 import { BAR_NAMES, barsOf, BARS, buildLine, GROUND_TEXT, WEAPON_TEXT, type Orders, type WeaponKind } from '../chariots';
 import {
-  asSeen, bestCrew, chances, crewChoices, crewWarnings, enterCompetition, feeFor, heatFor, leavesOut, legsAfter, legsIn, racesAs, seatsFor, toMine, unfit, usualCrew, whyNoChariot, whyNot, whyNotEnter, wouldBreak, type Desk, type Game, type OpenScreen, type Racing,
+  asSeen, bestCrew, chances, crewChoices, crewWarnings, enterCompetition, feeFor, goodFor, heatFor, leavesOut, legsAfter, legsIn, racesAs, seatsFor, toMine, unfit, usualCrew, whyNoChariot, whyNot, whyNotEnter, wouldBreak, type Desk, type Game, type OpenScreen, type Racing,
 } from '../game';
 import { feelingBetween, type Feeling } from '../bonds';
 import { BRINGS_WORDS } from '../families';
@@ -34,7 +34,7 @@ const SLOTS: Readonly<Record<Slot, { name: string; ask: string }>> = {
 const TOGETHER: Readonly<Record<Feeling, string>> = { friends: 'Friends. They steer better for it.', rivals: 'Rivals. They hit harder, mostly other people.', notSpeaking: 'Not Speaking. That makes “left” hard to say.' };
 
 export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
-  const game = desk.game(), { house } = game, { title, pitch } = textOf(offer), ground = groundOf(offer), root = el('div', { class: 'kh-fill' }), able = house.knights.filter((k) => whyNot(game, offer, k.id) === null);
+  const game = desk.game(), { house } = game, { title, pitch } = textOf(offer), ground = groundOf(offer), root = el('div', { class: 'kh-fill' }), able = goodFor(game, offer, 2);
   const first = usualCrew(game), back = { name: 'Back', go: () => desk.go('stage') };
   if (!first) {
     const why = whyNoChariot(game) ?? 'You need a cart, and nobody lends one';
@@ -54,7 +54,7 @@ export function openCrew(desk: Desk<Game>, offer: Offer): OpenScreen {
     const done = enterCompetition(desk.game(), offer.id, ids(), undefined, racing());
     if (!done.ok) { desk.say(done.message); return; }
     desk.set(toMine(done.game)); const saved = desk.saveNow();
-    if (saved && (isCalm() || (offer.stage && (offer.stage.no > 1 || game.stages.trip?.how === 'host')))) desk.go('contest'); else if (saved) desk.home();
+    if (saved && (isCalm() || offer.stage)) desk.go('contest'); else if (saved) desk.home();
   }, { kind: 'main' });
 
   /** What goes in one place on the chariot now. */

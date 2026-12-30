@@ -11,9 +11,11 @@ import { ARCHERY_TUNING as T, feathersLeft, feathersTaken, nextTurn, POPINJAY_TE
 import { css } from '../joust/backdrop';
 import { likeness } from '../joust/hud';
 import { SPEEDS, type Speed } from '../joust/screen';
+import type { KnightsAudio } from '../sound';
 import { button, ensureHouseStyles, isCalm } from '../ui';
 import { filmOf, type Film } from './film';
 import { PopinjayScene } from './scene';
+import { arrowSoundtrack } from './sounds';
 import { POPINJAY_CSS } from './style';
 
 /** Choosing a stand, watching arrows, or reading how it ended. */
@@ -34,6 +36,8 @@ export interface PopinjayScreenOptions {
   endings: readonly { label: string; act(game: Popinjay): void }[];
   speed?: Speed;
   onSpeed?(speed: Speed): void;
+  /** The house's sound. */
+  audio?: Pick<KnightsAudio, 'ready' | 'follow' | 'tick' | 'leave'>;
   /** Extra buttons either end of the top bar. */
   tools?: { start?: readonly Node[]; end?: readonly Node[] };
 }
@@ -100,6 +104,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     const next = game.shots[settled];
     t = 0; film = next ? filmOf(next, settled, calm) : null;
     phase = film ? 'film' : game.verdict ? 'over' : 'call';
+    if (film) o.audio?.follow(arrowSoundtrack(film, settled === game.shots.length - 1 ? game.verdict?.by ?? null : null), true);
     showDock();
   }
   function call(stand: Stand): void {
@@ -110,7 +115,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     game = shot(game, me, stand, after); roll();
   }
   /** Past everyone else's arrows, to the player's next turn or the end. */
-  function skip(): void { if (phase !== 'film') return; settled = game.shots.length; roll(); }
+  function skip(): void { if (phase !== 'film') return; settled = game.shots.length; o.audio?.ready(); roll(); }
 
   function showDock(): void {
     const had = dock.contains(document.activeElement);
@@ -177,6 +182,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     if (wantsSize) { wantsSize = false; const r = room.getBoundingClientRect(); scene.resize(stage.clientWidth, stage.clientHeight, r.top, r.bottom, window.devicePixelRatio || 1); }
     t += ms;
     if (film && t >= film.length) { settled++; roll(); }
+    o.audio?.tick(t, phase === 'film' ? speed : 1);
     const view = { game, settled, film, t, shooter: film?.shot.archer ?? (phase === 'call' ? me : null), wind: wind(), choosing: phase === 'call' };
     scene.tick(ms); speak(); scene.draw(view);
   }
@@ -189,13 +195,13 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
   };
   ensureHouseStyles(); document.head.append(style); host.append(root);
   window.addEventListener('resize', onResize); window.addEventListener('keydown', onKey);
-  showPace(); roll();
+  o.audio?.ready(); showPace(); roll();
   raf = requestAnimationFrame(loop);
   return {
     root, game: () => game, phase: () => phase,
     close() {
       if (closed) return;
-      closed = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
+      closed = true; cancelAnimationFrame(raf); o.audio?.leave(); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
     },
   };
 }

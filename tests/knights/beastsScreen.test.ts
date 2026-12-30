@@ -84,6 +84,7 @@ describe('the film', () => {
       expect(new Set(said.map((p) => `${p.text} ${p.tone === 'good'}`)).size).toBe(told.size);
     }
   });
+  it('never says the same thing twice in one fight', () => { for (const h of some) { const { lines } = filmed(h).film; expect(new Set(lines.map((l) => l.text)).size).toBe(lines.length); } });
   it('tells the same fight in calm motion, cutting between stances', () => {
     for (const h of some.slice(0, 12)) {
       const { f, film } = filmed(h); let cuts = 0, moves = 0, last = '', was = '';

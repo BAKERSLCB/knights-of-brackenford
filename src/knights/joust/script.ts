@@ -89,6 +89,9 @@ export function filmTime(s: Pick<Script, 'contact' | 'stop' | 'slow'>, motion: n
 /** First moment on the ground, including any hold and slow motion. */
 export const landingTime = (s: Script): number | null => s.pass.fallen ? filmTime(s, s.contact + AIR) : null;
 
+/** When the screen may say how it went: as they meet, or once whoever is coming off has landed. */
+export const revealTime = (s: Script): number => landingTime(s) ?? s.contact;
+
 /** Match the crowd bed in sound/joust. Hold back during flight and on a miss. */
 export const CROWD_DELAY = { landing: 60, strike: 40 } as const;
 export function cheerTime(s: Script, time: number): number {

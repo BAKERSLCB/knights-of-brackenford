@@ -14,7 +14,7 @@ const LEAF: Ramp = [0x1f5230, 0x2f7238, 0x48953f, 0x72b94d, 0xa9dc6c], EARTH: Ra
 const SCALE: Ramp = [0x4a2560, 0x6e3a8c, 0x9556b4, 0xbd82d6, 0xe6bdf2], TURNIP = 0xb05a8c;
 
 /** The ones that only stand there. */
-type Plain = 'mask' | 'cup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'wheel' | 'loser' | 'props' | 'tusks' | 'luggage' | 'turf' | 'scroll' | 'gear';
+type Plain = 'mask' | 'cup' | 'seasoncup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'wheel' | 'loser' | 'props' | 'tusks' | 'luggage' | 'turf' | 'scroll' | 'gear';
 export type KeepsakePose =
   | { id: 'goose'; honk: boolean } | { id: 'pig'; step: number } | { id: 'goat'; chew: boolean } | { id: Plain }
   /** The egg rocks from side to side: -1, 0 or 1. */
@@ -61,6 +61,15 @@ export function keepsakeArt(k: KeepsakePose): PixelBuffer {
       b.limb(GOLD, [-3, -11], [3, -11], 1.4); b.limb(GOLD, [0, -12], [0, -16], 1.4); b.stamp();
       b.line(GOLD[1], -5, -24, -8, -23, -8, -20, -4, -18); b.line(GOLD[1], 5, -24, 8, -23, 8, -20, 4, -18); b.stamp();
       b.poly(GOLD, (x) => (x < -2 ? 4 : x < 1 ? 3 : 2), -6, -26, 6, -26, 5, -20, 2, -16, -2, -16, -5, -20); b.stamp(); break;
+    case 'seasoncup':
+      // As big as a child, ribbons in two colours, and a dent from the first time it was dropped.
+      b.poly(STONE, (x) => (x < -3 ? 3 : 2), -9, -6, 9, -6, 10, 0, -10, 0); b.stamp();
+      b.limb(GOLD, [-5, -8], [5, -8], 1.8); b.limb(GOLD, [0, -9], [0, -14], 2); b.stamp();
+      for (const s of [-1, 1]) { b.limb(GOLD, [s * 9, -31], [s * 14, -29], 1.2); b.limb(GOLD, [s * 14, -29], [s * 13, -23], 1.2); b.limb(GOLD, [s * 13, -23], [s * 7, -19], 1.2); }
+      b.stamp();
+      b.poly(GOLD, (x) => (x < -5 ? 4 : x < 3 ? 3 : 2), -10, -34, 10, -34, 9, -24, 4, -15, -4, -15, -9, -24); b.stamp(); b.poly(GOLD, 4, -11, -36, 11, -36, 11, -33, -11, -33); b.stamp();
+      b.ball(GOLD, 4, -25, 2.6, 3, 0, 0); b.line(GOLD[4], 6, -28, 7, -24);
+      b.poly(RIND, 2, -4, -14, -1, -14, -4, -5, -7, -6); b.poly(CREAM, 2, 1, -14, 4, -14, 7, -6, 4, -5); b.stamp(); break;
     case 'cheese': {
       // A wheel on its side, eaten from the right.
       const right = 13 - k.bites * 6;

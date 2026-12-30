@@ -47,7 +47,7 @@ export function survey(worlds: number, tries = 20): Survey {
   return Object.fromEntries(ANYWHERE_IDS.map((competition) => [competition, LEVELS.map((level) => {
     const seen = Array.from({ length: worlds }, (_, i) => value({ id: 'x', competition, season: 1, week: 1, seed: i * 7919 + 1 }, level, i + 1, tries)).filter((o): o is Outlook => o !== null);
     if (!seen.length) return null;
-    const mean = (what: keyof Outlook): number => seen.reduce((n, o) => n + o[what], 0) / seen.length;
+    const mean = (what: Exclude<keyof Outlook, 'first'>): number => seen.reduce((n, o) => n + o[what], 0) / seen.length;
     return { win: mean('win'), crowns: mean('crowns'), renown: mean('renown'), hurt: mean('hurt') };
   })])) as Survey;
 }

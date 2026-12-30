@@ -397,7 +397,7 @@ Each of the seven houses has an armoury of its own in `houses.books[house].gear`
 - **They learn only from events their own riders were at.** The same set is any with three of its five kinds unchanged. A house after glory has
   the answer the next time, and the others after seeing it twice running. They forget after a season.
 - **Lord Grubb** wears what he last saw you in. **Lord Oddwick** decides again every week.
-- **What you see:** "New at Silverwind since: fine low saddle" under a rider you have met, when choosing gear. Their page under Your rivals has the latest things they got.
+- **What you see:** "New at House Grubb since: fine low saddle" under a rider you have met, when choosing gear. Their page under Your rivals has the latest things they got.
 
 | Call | For |
 |---|---|
@@ -445,15 +445,15 @@ Two are shields. The other seven go in a place of their own, "For luck", so a ri
 | Griffin-feather helm | Spurring never tires the horse, and once at each event a miss on a spur scrapes instead | +2.3 | +2.4 | +2.4 |
 | Second-best sword | Against somebody better, a tenth of the difference stops mattering | +1.1 | +2.1 | +3.3 |
 | Spare chalice | Once at each event, a miss in the last pass scrapes instead | +2.3 | +2.4 | +2.4 |
-| Opinionated key | They can't brace. Out-calling somebody is worth a quarter more | +0.9 | +1.5 | +2.8 |
+| Opinionated key | They can't brace. Out-calling somebody is worth a quarter more | +1.5 | +2.3 | +3.7 |
 | Horn that waits its turn | Once at each event, while they're behind, a scrape breaks the lance | +1.1 | +1.2 | +1.2 |
-| Hat nobody will own up to | Being out-called matters a tenth less | +0.7 | +1.4 | +2.2 |
+| Hat nobody will own up to | Being out-called matters a tenth less | +1.1 | +2.3 | +3.4 |
 | Griffin's claw | Once at each event, a lance that breaks in the last pass cracks their shield as well | +2.1 | +2.3 | +2.3 |
 | Shield under the X | Curved, and never cracks on the first pass | +3.2 | +3.3 | +3.2 |
 | Eggshell shield | Small. Once at each event, while they're ahead, a lance that should break on it slides off | +1.3 | +1.4 | +1.4 |
 
 The numbers are more wins in a hundred jousts between equal knights, against the same set without the rule. The sword's are against a rival 8 points better.
-`npx vite-node tests/knights/findBots.ts` measures them, and has to be run again if a rule changes. About 3 is the most any may add.
+`npx vite-node tests/knights/findBots.ts` measures them, and has to be run again if a rule changes. About 3 is the most any may add. The key and the hat live on calls, so they grew when [a right call did](competitions.md#what-a-right-call-is-worth), and a Master key is now over.
 
 - **The rules are effects** ([how they work](competitions.md#traits-in-the-joust)), so the caller says so when one decides something. A better step makes the rule happen more often, or matter more.
 - **Only one of each.** `bringIn()` is the only way in. Find one you own and it was a copy: it pays half the find's price, and the quest board says so before you send anybody. Sell yours, and the quest can bring it home again.
@@ -487,7 +487,7 @@ Equal knights making their own calls, or told to lean on one. `npx vite-node` wi
 
 | | Measured | Should be |
 |---|---|---|
-| Best set and call when everybody is Plain / Master | 58% / 60% | 61% at most |
+| Best set and call when everybody is Plain / Master | 59% / 60% | 61% at most |
 | Any single kind, everything else random | 47% (hollow lances) to 53% (long lances) | 46% to 54% |
 | All Fine / all Master against all Plain | 54% / 58% | Master 55% to 60% |
 

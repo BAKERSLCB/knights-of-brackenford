@@ -29,6 +29,8 @@ export interface Trip {
   week?: { quests: Readonly<Record<string, readonly string[]>>; scout?: { who: string; event: string } };
   /** What came of the watching, by the day of the stage. */
   scouted?: Hint;
+  /** You have been to look at how it ended. Missing until then, and in a week from before anybody kept count. */
+  seen?: true;
   /** What needs watching at home, and how that went once you are back. */
   home?: { concern: ConcernId; done?: { good: boolean; who: string | null; family?: FamilyId } };
 }
@@ -85,11 +87,13 @@ export function totals({ events }: Pick<StageResult, 'events'>): Record<string, 
   for (const e of events) for (const [house, n] of Object.entries(e.points)) out[house] = (out[house] ?? 0) + n;
   return out;
 }
-/** Houses in order, best first. More events won settles a tie, and after that it goes to whoever is first in the list. */
-function ranked(houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] {
+/** What each house has so far, in the order given. */
+export function banked(houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] {
   const events = results.flatMap((r) => r.events);
-  return houses.map((house) => ({ house, points: events.reduce((n, e) => n + (e.points[house] ?? 0), 0), won: events.filter((e) => e.house === house).length })).sort((a, b) => b.points - a.points || b.won - a.won);
+  return houses.map((house) => ({ house, points: events.reduce((n, e) => n + (e.points[house] ?? 0), 0), won: events.filter((e) => e.house === house).length }));
 }
+/** Houses in order, best first. More events won settles a tie, and after that it goes to whoever is first in the list. */
+const ranked = (houses: readonly HouseId[], results: readonly StageResult[]): { house: HouseId; points: number; won: number }[] => banked(houses, results).sort((a, b) => b.points - a.points || b.won - a.won);
 /** How a stage went, best house first. */
 export const stageTable = (houses: readonly HouseId[], result: StageResult): { house: HouseId; points: number }[] => ranked(houses, [result]);
 
@@ -98,6 +102,13 @@ export interface TableRow { house: HouseId; place: number; points: number; /** S
 export function tableOf(houses: readonly HouseId[], results: readonly StageResult[]): TableRow[] {
   const best = results.filter((r) => r.done).map((r) => stageTable(houses, r)[0]!.house), last = results[results.length - 1];
   return ranked(houses, results).map(({ house, points }, i) => ({ house, place: i + 1, points, stages: best.filter((h) => h === house).length, last: last ? totals(last)[house] ?? 0 : 0 }));
+}
+
+/** How many places each house has gone up since the last stage, or down if it is less than nothing. Halfway through one, since the one before it. Nobody has moved until there have been two. */
+export function movedSince(houses: readonly HouseId[], results: readonly StageResult[]): Partial<Record<HouseId, number>> {
+  if (results.length < 2) return {};
+  const was = ranked(houses, results.slice(0, -1)).map((r) => r.house);
+  return Object.fromEntries(ranked(houses, results).map(({ house }, i) => [house, was.indexOf(house) - i]));
 }
 
 /** Write down an event. The same one twice changes nothing. */
@@ -119,7 +130,7 @@ export function checkStages(v: unknown): string | null {
   if (!isRecord(v) || !Number.isInteger(v.season)) return 'no season';
   const { trip } = v;
   if (trip !== null && !(isRecord(trip) && typeof trip.stage === 'string' && WAYS_THERE.some((w) => w === trip.how) && Array.isArray(trip.cargo) && trip.cargo.every((c) => CARGO_IDS.some((id) => id === c)))) return 'the wagon is on the wrong road';
-  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home) && (trip.evening === undefined || isEvening(trip.evening)) && (trip.on === undefined || names(trip.on)) && (trip.camped === undefined || trip.camped === true) && isWeek(trip.week) && (trip.scouted === undefined || (isRecord(trip.scouted) && typeof trip.scouted.what === 'string')))) return 'nobody knows what happened on the road';
+  if (isRecord(trip) && !((trip.party === undefined || names(trip.party)) && isRoad(trip.road) && isHome(trip.home) && (trip.evening === undefined || isEvening(trip.evening)) && (trip.on === undefined || names(trip.on)) && (trip.camped === undefined || trip.camped === true) && (trip.seen === undefined || trip.seen === true) && isWeek(trip.week) && (trip.scouted === undefined || (isRecord(trip.scouted) && typeof trip.scouted.what === 'string')))) return 'nobody knows what happened on the road';
   if (!Array.isArray(v.missed) || !v.missed.every((c) => isRecord(c) && isRecord(c.offer) && Array.isArray(c.entrants))) return 'nobody knows what was held without you';
   if (!Array.isArray(v.results) || !v.results.every((r) => isRecord(r) && typeof r.id === 'string' && Array.isArray(r.events) && r.events.every((e) => isRecord(e) && typeof e.id === 'string' && isPoints(e.points)))) return 'the points make no sense';
   if (!Array.isArray(v.past) || !v.past.every((p) => isRecord(p) && Array.isArray(p.table))) return 'the old tables make no sense';

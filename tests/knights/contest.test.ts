@@ -23,7 +23,8 @@ describe('playing an odd contest', () => {
       expect(finish(start)).toEqual(finish(start));
       const [safe, bold] = [finish(start, 'safe'), finish(start, 'bold')];
       for (const r of start.riders.slice(1)) {
-        const turns = (c: Contest) => c.rounds.flatMap((x) => x.turns.filter((t) => t.id === r.id));
+        // The joke can differ: nobody repeats one that you have already had this round.
+        const turns = (c: Contest) => c.rounds.flatMap((x) => x.turns.filter((t) => t.id === r.id).map(({ line: _, ...t }) => t));
         // The pies can end sooner, once everybody is under the table.
         const n = Math.min(turns(safe).length, turns(bold).length);
         expect(turns(safe).slice(0, n)).toEqual(turns(bold).slice(0, n));

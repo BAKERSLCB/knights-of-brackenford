@@ -73,7 +73,9 @@ export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court'; id: 
 
 /** One thing that happened this week, and why. Lines that move crowns or renown say by how much, and add up to the change. */
 export interface Line {
-  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'scandal' | 'fell' | 'feud';
+  /** From `champions` on they are stories for the Crier, and an ordinary line in the books. */
+  what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'scandal' | 'fell' | 'feud'
+    | 'champions' | 'season' | 'stageWon' | 'stage' | 'plumeWon' | 'plume' | 'knighted' | 'land' | 'friends';
   text: string;
   crowns?: number;
   renown?: number;
@@ -82,6 +84,8 @@ export interface Line {
   points?: number;
   /** The id of the event it happened at, for the Crier: on the `horse` line of a horse who died. */
   at?: string;
+  /** Names and numbers the Crier needs that aren't on the line any other way, ready to print. */
+  told?: Readonly<Record<string, string>>;
   /** The whole weeks a hurt knight misses, traits and all. On the `hurt` line, and on any later line that changes it. */
   weeks?: number;
 }

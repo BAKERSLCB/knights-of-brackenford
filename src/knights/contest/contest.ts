@@ -4,7 +4,7 @@
 // for each round, thrown in the same order whatever they do: a move changes what the dice mean, never
 // which dice come next. So a contest can be played again from its seed and the moves made in it.
 import { branch } from '../people/roll';
-import { CONTESTS, type ContestId } from './content';
+import { CONTESTS, SAME_AGAIN, type ContestId } from './content';
 import { CONTEST_NUMBERS, CONTEST_TUNING as T } from './tuning';
 import { MOVES, type Contender, type Contest, type Move, type Prospect, type Round, type Standing, type Turn } from './types';
 
@@ -56,15 +56,18 @@ function ownMove(c: Contest, id: string, roll: number, omen: number): Move {
 /** Play one round. Anyone without a move makes their own. */
 export function playRound(c: Contest, moves: Readonly<Record<string, Move>> = {}): Contest {
   if (contestOver(c)) throw new Error('This contest is over');
-  const { wrong } = CONTEST_NUMBERS[c.id], number = c.rounds.length, omen = omenAt(c), standings: Record<string, Standing> = { ...c.standings }, turns: Turn[] = [];
+  const { wrong } = CONTEST_NUMBERS[c.id], number = c.rounds.length, omen = omenAt(c), standings: Record<string, Standing> = { ...c.standings }, turns: Turn[] = [], told = new Set<string>();
   for (const { id, name } of c.riders) {
     const me = c.standings[id]!;
     if (me.out) continue;
     const dice = branch(c.seed, `round ${number} ${id}`), own = dice.next(), trouble = dice.next(), luck = dice.next(), words = dice.next();
     const move = moves[id] ?? ownMove(c, id, own, omen), p = prospect(c, id, move, omen), mishap = trouble < p.risk;
     const [least, most] = p.gain, full = least + Math.floor(luck * (most - least + 1)), gained = mishap ? Math.round(full * wrong.keep) : full;
-    const text = CONTESTS[c.id].moves[move], lines: readonly string[] = mishap ? text.wrong : text.went;
-    turns.push({ id, move, risk: p.risk, mishap, gained, line: lines[Math.floor(words * lines.length)]!.replace('{name}', name) });
+    // The dice pick the joke. If it has been told already this round, it is the next one that hasn't.
+    const which = mishap ? 'wrong' : 'went', lines: readonly string[] = CONTESTS[c.id].moves[move][which], from = Math.floor(words * lines.length);
+    const line = [...lines.slice(from), ...lines.slice(0, from), ...SAME_AGAIN[which]].find((l) => !told.has(l)) ?? SAME_AGAIN[which][0];
+    told.add(line);
+    turns.push({ id, move, risk: p.risk, mishap, gained, line: line.replace('{name}', name) });
     standings[id] = { score: me.score + gained, strain: mishap && wrong.calm ? 0 : strainAfter(me.strain, p.strain + (mishap ? wrong.strain : 0)), out: mishap && wrong.out, last: move };
   }
   const round: Round = { omen, turns };

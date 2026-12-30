@@ -17,7 +17,9 @@ import {
   bestJobs, canShout, fit, formWord, JOB_INFO, JOBS, jobsCall, rumourAt, SHOUT_INFO, SHOUTS, SIEGE_TUNING, siegeInfo, startSiege, storm as stormed, stormCall, stormCalls, USUAL, WAIT, whyItWent,
   type Camp, type Job, type Jobs, type Man, type Shout, type Siege, type Storm,
 } from '..';
+import type { KnightsAudio } from '../../sound';
 import { SiegeScene } from './scene';
+import { siegeSoundtrack } from './sounds';
 import { SIEGE_CSS } from './style';
 
 export { SPEEDS, type Speed };
@@ -31,6 +33,8 @@ export interface SiegeScreenOptions {
   figures: Readonly<Record<string, Figure>>;
   /** Small print before the horn, such as the competition's name. */
   occasion?: string;
+  /** What each house is called. */
+  called?(house: HouseId): string;
   /** What is known about how the others will line up, if it is more than what was overheard. */
   orders?: string | undefined;
   /**
@@ -46,6 +50,8 @@ export interface SiegeScreenOptions {
   endings: readonly { label: string; act(storm: Storm): void }[];
   speed?: Speed;
   onSpeed?(speed: Speed): void;
+  /** The house's sound. */
+  audio?: Pick<KnightsAudio, 'ready' | 'follow' | 'tick' | 'leave'>;
   /** Extra buttons either end of the top strip. */
   tools?: { start?: readonly Node[]; end?: readonly Node[] };
 }
@@ -127,7 +133,7 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
     // One picked up part way waits, so nobody comes back to find it half over.
     paused = now.siege !== null;
     siege = shown = now.siege ?? lineUp(now, jobs);
-    dress();
+    dress(); o.audio?.ready();
     if (now.siege) { scene.ready(siege, false); sync(); } else waitForJobs();
   }
   function choose(i: number): void { if (phase !== 'jobs') return; chosen = i; waitForJobs(); }
@@ -157,6 +163,7 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
       next = null; shown = siege; siege = now.siege!;
     }
     scene.play(shown, siege); sync();
+    o.audio?.follow(siegeSoundtrack(scene.showing!), true);
   }
   function shout(s: Shout): void {
     if (phase !== 'fight' || replaying || covered || (next !== s && !canShout(siege, s))) return;
@@ -178,7 +185,7 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
     plates.clear();
     for (const camp of CAMPS) {
       const men = siege.men.filter((k) => k.camp === camp), house = HOUSES[men[0]!.who.house as HouseId];
-      teams[camp].setAttribute('aria-label', camp === 'storm' ? 'Your knights' : `The rivals, ${house.name}`);
+      teams[camp].setAttribute('aria-label', camp === 'storm' ? 'Your knights' : `The rivals${o.called ? `, ${o.called(house.id)}` : ''}`);
       teams[camp].replaceChildren(...men.map(({ who }) => {
         const node = el('span', { class: 'ml-man', attrs: { role: 'img', title: `${who.name}, ${who.order}` } }, likeness(cast[who.id]!, who.house as HouseId), el('i'));
         node.style.setProperty('--cloth', css(house.cloth)); plates.set(who.id, node); return node;
@@ -255,7 +262,9 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
     // Coming back to a sleeping tab picks up where it left off.
     const real = Math.min(100, Math.max(0, at - last)), held = covered || (paused && phase === 'fight' && !scene.waiting); last = at;
     if (wantsSize) resize();
-    scene.tick(held ? 0 : real * (phase === 'fight' ? speed : 1));
+    const pace = held ? 0 : phase === 'fight' ? speed : 1;
+    scene.tick(real * pace);
+    o.audio?.tick(scene.time, pace);
     if (scene.told !== told) sync();
     if (phase === 'fight' && !covered && !paused && (scene.done || scene.waiting)) { if (siege.verdict) { phase = 'after'; replaying = null; dressTeams(); sync(); } else step(); }
     if (!closed) scene.draw();
@@ -278,7 +287,7 @@ export function openSiege(host: HTMLElement, o: SiegeScreenOptions): SiegeScreen
     pause(on) { covered = on; sync(); },
     close() {
       if (closed) return;
-      closed = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
+      closed = true; cancelAnimationFrame(raf); o.audio?.leave(); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
     },
   };
 }

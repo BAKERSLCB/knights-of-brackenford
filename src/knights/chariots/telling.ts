@@ -42,6 +42,13 @@ export function callOf(r: Race, beat: number, m: Moment, cast: Cast): string | n
     default: return null;
   }
 }
+/** Down the last straight: who is in front, and how far off the next one is. `gap` is in the film's pixels. */
+export function homeCall({ names, me }: Cast, first: number, second: number | null, gap: number): string {
+  const lead = `Home straight. ${first === me ? 'You lead' : `${names[first]} leads`}.`;
+  if (second === null) return `${lead} Nobody else is left.`;
+  return `${lead} ${second === me ? 'You’re' : `${names[second]} is`} ${gap < 85 ? 'on the wheel' : gap < 150 ? 'next' : 'miles back'}.`;
+}
+
 /** Whether the knight behind had gone before this beat ended. */
 const lost = (r: Race, beat: number, i: number): boolean => r.beats[beat - 1]!.carts[i]!.alone;
 

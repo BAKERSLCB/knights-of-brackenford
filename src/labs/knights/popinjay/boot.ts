@@ -5,6 +5,7 @@
 import { KNIGHTS } from '../../../art/knights';
 import { shoot, skipTo } from '../../../knights/archery';
 import { openPopinjay, type PopinjayScreen } from '../../../knights/popinjay';
+import { houseAudio } from '../../../knights/ui/settings';
 import type { Speed } from '../../../knights/joust';
 import { iconButton } from '../../../knights/ui';
 import { reloadOnHop } from '../controls';
@@ -19,7 +20,7 @@ export function bootPopinjayLab(): PopinjayLab {
   function show(): PopinjayScreen {
     history.replaceState(null, '', location.pathname + location.search + hashFor(s));
     const swap = iconButton('⇄', `Playing as ${KNIGHTS[s.knight].name}. Tap for another knight.`, () => again({ knight: nextKnight(s.knight), seed: s.seed }));
-    return openPopinjay(document.body, {
+    return openPopinjay(document.body, { audio: houseAudio(),
       ...open(s), me: s.knight, occasion: `Seed ${s.seed}`, speed, onSpeed: (to) => { speed = to; },
       onCall: (stand, game) => skipTo(shoot(game, stand), s.knight),
       endings: [{ label: 'Same again', act: () => again(s) }, { label: 'New parrot', act: () => again({ ...s, seed: nextSeed(s.seed) }) }],

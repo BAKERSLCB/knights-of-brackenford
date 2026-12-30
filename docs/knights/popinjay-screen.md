@@ -57,5 +57,5 @@ from a fresh load. Near takes one feather, back takes two and far misses. For th
 With reduced motion, the archer holds at full draw until the result replaces it. There is no flight,
 swing or falling feather animation.
 
-There is no sound yet. In the house game, `riderIn()` in `src/knights/game/competitions.ts` gives the look of
+The string, the hit and the crowd are in `sounds.ts` ([sound](sound.md#what-a-fight-sounds-like)). In the house game, `riderIn()` in `src/knights/game/competitions.ts` gives the look of
 anyone who turns up, passing strangers included.

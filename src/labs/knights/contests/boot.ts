@@ -5,6 +5,7 @@
 import { KNIGHT_IDS, KNIGHTS, PORTRAITS } from '../../../art/knights';
 import { CONTEST_IDS, CONTESTS, type ContestId } from '../../../knights/contest';
 import { openContest, type ContestScreen } from '../../../knights/contest/screen';
+import { houseAudio } from '../../../knights/ui/settings';
 import { COMPETITION_NUMBERS, COMPETITIONS, currentContest, isOver, makeMove, outlook, settle, suitability, type Competition } from '../../../knights/tourney';
 import { iconButton } from '../../../knights/ui';
 import { button, h, labLink, picture, reloadOnHop } from '../controls';
@@ -38,7 +39,7 @@ export function bootContestLab(): ContestLab {
   /** Open the game's own screen over the lab. */
   function start(): void {
     shut(); game = open(s);
-    screen = openContest(document.body, {
+    screen = openContest(document.body, { audio: houseAudio(),
       contest: currentContest(game)!, figures: figuresIn(game), occasion: 'Contest lab',
       tools: { start: [iconButton('‹', 'Leave the contest', () => { shut(); game = null; sync(); })] },
       onCall: (move) => { const next = makeMove(game!, move); game = next.competition; return next.contest; },

@@ -125,6 +125,8 @@ You can't steer, shout or stop it. So the screen has one job, which is to make p
   the same thing is written in the list beside it. The bar on top has the order and what is left of each cart.
 - **A wreck or a knight in the air** is watched slowly and close up. Everything else is at full speed. At 6×, or when the player has
   asked for less motion, nothing is slowed, zoomed or shaken.
+- **The shouts** come down after 2.5 seconds. There is one for the last corner if nothing else is going on, and one on the home straight for who is in front
+  and how far back the next one is (Draft).
 - **Afterwards** the list is sorted into what helped and what it cost you. That list and the pops are the same notes (`notesOf`),
   so nothing pops up that the list leaves out.
 

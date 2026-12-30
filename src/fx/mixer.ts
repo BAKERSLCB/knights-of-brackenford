@@ -5,6 +5,16 @@
 
 export interface MixerSettings { muted: boolean; volume: number }
 
+/** How hard a sound is felt in the hand. A win is a pattern of its own. */
+export type Strength = 'tick' | 'light' | 'medium' | 'heavy' | 'win';
+/** What shakes the phone, if anything does: src/fx/buzz.ts. */
+export interface Buzzer {
+  /** `delay` is in seconds, as it is for a sound. */
+  feel(strength: Strength, delay?: number): void;
+  /** Drop whatever is booked. */
+  still(): void;
+}
+
 /** Clamp an incoming volume to the [0,1] range. NaN → 0. */
 export function clampVolume(v: number): number {
   if (Number.isNaN(v)) return 0;
@@ -44,6 +54,8 @@ export interface SfxNoise {
 export interface SfxPreset {
   tones: SfxTone[];
   noises: SfxNoise[];
+  /** Felt as well as heard, whenever it is played at FELT_FROM or louder. */
+  buzz?: Strength;
 }
 
 /**
@@ -90,6 +102,9 @@ async function closeFailedContext(ctx: AudioContext, watchStartup = true): Promi
   }
 }
 
+/** A preset played softer than this is colour under some other sound, so its own `buzz` stays out of it. */
+export const FELT_FROM = 0.7;
+
 const SFX_GAP = 0.05; // the same SFX again within this many seconds is dropped (one burst, one sound)
 
 export interface PlayOptions {
@@ -105,6 +120,8 @@ export interface PlayOptions {
   gap?: number;
   /** Where to send it instead of straight to the master. */
   out?: AudioNode;
+  /** How it is felt this time, however loud it is, instead of what the preset says. Null for not at all. */
+  buzz?: Strength | null | undefined;
 }
 
 // ── Mixer ──────────────────────────────────────────────────────────────────
@@ -116,6 +133,8 @@ export class Mixer<Name extends string> {
   private sfxCount = 0;
   /** When each SFX last started (audio time), for SFX_GAP. */
   private sfxStarted = new Map<Name, number>();
+  /** Set by whoever owns the settings. Without one, sounds are only heard. */
+  buzzer: Buzzer | null = null;
 
   /** `ctx` injectable for tests. If omitted, one is created when available. */
   constructor(
@@ -198,8 +217,13 @@ export class Mixer<Name extends string> {
     this.master.gain.setValueAtTime(target, this.ctx.currentTime);
   }
 
-  /** Play a one-shot SFX. No-op if muted, unavailable, or context suspended. */
+  /** A buzz with no sound of its own, such as the tick of a call being made. */
+  feel(strength: Strength): void { this.buzzer?.feel(strength); }
+
+  /** Play a one-shot SFX. Not heard if muted, unavailable, or context suspended, but still felt: the buzz has its own switch. */
   playSfx(name: Name, opts: PlayOptions = {}): void {
+    const buzz = opts.buzz === undefined ? ((opts.gain ?? 1) >= FELT_FROM ? this.presets[name].buzz : null) : opts.buzz;
+    if (buzz) this.buzzer?.feel(buzz, opts.delay);
     if (!this.ctx || !this.master) return;
     if (this.ctx.state !== 'running') return;
     if (this.settings().muted) return;

@@ -6,4 +6,4 @@ export { canShout, fightBeat, formOn, meleeInfo, shoutsLeft, simulateMelee, star
 export { standing } from './moves';
 export { muster, MUSTER_CALLS, musterCall, musterCalls, placingCall, rumourAt, WAIT, type Muster } from './muster';
 export { MELEE_TUNING } from './tuning';
-export { formWord, POST_INFO, SHOUT_INFO, whyItWent } from './words';
+export { armAfter, armLine, formWord, POST_INFO, SHOUT_INFO, whyItWent } from './words';

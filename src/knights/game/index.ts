@@ -36,12 +36,16 @@ export { knownPoacher, nowFor, poacherOf, whoTells, type PoachingState, type Tal
 export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wouldJoin, wouldListen, type Bid, type BidsState } from './bids';
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
-export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
+export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, seasonEnd, seeEnd, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
 export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
 export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';
+export { honoursSince, type Honour } from './honours';
+export { titleSums, type TitleSums } from './sums';
 export { cupOffer, doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, roadTo, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
 export { legsAfter, legsIn } from './legs';
+export { bestPick, goodFor } from './picks';
+export { boardNow, type Board, type Fixture, type Notice } from './board';
 export { answerLiege, decreeNow, mustAnswer } from './liege';
 export { buildRoom, pullDownRoom } from './keep';
 export { CHEESE_BITES, cheeseBites, comingHome, keepsakesIn, ridesIn, type KeepsakesState, type Ride } from './keepsakes';

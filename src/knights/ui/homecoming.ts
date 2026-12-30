@@ -80,7 +80,16 @@ const CROWD: readonly { gx: number; gy: number; look: Looks }[] = [
   inTown({ gx: 7.05, gy: 5.65, look: { gown: 0xd39d42, hat: 'straw' as const, kid: true } }),
 ];
 
-interface Playing { party: Homecoming; ms: number; still: boolean; cast: Traveller[]; frames: Map<string, HTMLCanvasElement>; next?: Ride['next']; now: Procession; hoof: number; cheered: boolean }
+// Everybody else, who only come out when the season is won. They line the way up from the crossroads and stand round the square, still
+// on road or cobbles, so nothing can be built where they are.
+const GOWNS = [0xc95b37, 0x5484bb, 0x944e84, 0xd39d42, 0x5b8a4a, 0xb8485c, 0x4f7f86, 0xe0c48a] as const, HATS = ['cap', 'hood', 'wimple', 'straw', 'kerchief', 'none'] as const;
+const EVERYBODY: typeof CROWD = ([
+  [5.9, 9.2], [6.6, 9.75], [7.75, 9.15], [9.35, 9.2], [10.3, 9.7], [11.1, 9.25],
+  [8.05, 8.3], [8.95, 8.0], [8.05, 7.3], [8.97, 7.1], [8.05, 10.7], [8.95, 11.2],
+  [7.1, 4.95], [6.6, 4.6], [10.85, 5.7], [11.3, 4.75], [10.3, 5.85], [7.6, 5.92], [9.35, 5.95],
+] as const).map(([gx, gy], i) => inTown({ gx, gy, look: { gown: GOWNS[i % GOWNS.length]!, hat: HATS[(i * 5) % HATS.length]!, beard: i % 4 === 1, long: i % 3 === 0, kid: i % 5 === 2, skin: (['fair', 'brown', 'rosy', 'deep'] as const)[i % 4]! } }));
+
+interface Playing { party: Homecoming; ms: number; still: boolean; cast: Traveller[]; frames: Map<string, HTMLCanvasElement>; next?: Ride['next']; now: Procession; hoof: number; roared: number; cheered: boolean }
 
 export interface Homecomings { node: HTMLElement; /** Start one if there is a new result. */ look(): void; frame(passed: number): void; stop(): void }
 
@@ -110,13 +119,16 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     const names = list(cast.map((k) => k.name)), still = isCalm(), one = { ...party, knights: cast.map((k) => k.id) };
     // Standing still is no way to leave.
     if (still && party.mood === 'out') return;
-    on = { party: one, next, ms: party.mood === 'out' ? -350 : 0, still, cast, frames: new Map(), now: processionAt(one, 0, still), hoof: 0, cheered: false };
-    words.textContent = `${names} ${party.words}`;
-    // On the way to a tourney, a hurried tap on Next week would leave it behind.
-    node.classList.toggle('is-off', !!next); node.hidden = false;
-    stage.reveal(SQUARE_AT.gx, SQUARE_AT.gy);
+    on = { party: one, next, ms: party.mood === 'out' ? -350 : 0, still, cast, frames: new Map(), now: processionAt(one, 0, still), hoof: 0, roared: 0, cheered: false };
+    words.textContent = party.title ? party.words : `${names} ${party.words}`;
+    // On the way to a tourney, a hurried tap on Next week would leave it behind. And on the day the season is won, the list of jobs would cover half of them.
+    node.classList.toggle('is-off', !!next || !!party.title); node.hidden = false;
+    // A little of what is behind it too when there is a cup, so the words aren't over it on a small phone.
+    const up = party.title ? 1.2 : 0;
+    stage.reveal(SQUARE_AT.gx - up, SQUARE_AT.gy - up);
     // Nobody watches an empty square while they ride up a road that is out of the picture.
-    if (!still && !stage.sees(TOWN_END.gx, TOWN_END.gy)) on.ms += headStart(party.mood);
+    if (!still && !stage.sees(TOWN_END.gx, TOWN_END.gy)) on.ms += headStart(party.mood, party.title);
+    if (party.title && !still) houseAudio().playSfx('horn', { gain: 0.5 });
   }
 
   function frame(passed: number): void {
@@ -127,8 +139,11 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     if (p.still) return;
     const won = p.party.mood !== 'lost', audio = houseAudio();
     if (p.now.marchers.some((m) => m.moving) && p.ms - p.hoof > (won ? 170 : 420)) { p.hoof = p.ms; audio.playSfx('hoof', { gain: won ? 0.22 : 0.14, vary: true, gap: 0 }); }
+    // Nobody stops shouting on the day the season is won.
+    if (p.party.title && p.ms - p.roared > 1900) { p.roared = p.ms; audio.playSfx('cheer', { gain: 0.45, vary: true, gap: 0 }); }
     if (p.now.gathered && !p.cheered) {
       p.cheered = true; audio.playSfx('cheer', { gain: 0.7 });
+      if (p.party.title) audio.playSfx('horn', { gain: 0.5 });
       if (p.party.cargo === 'chest') audio.playSfx('coins', { delay: 0.5, gain: 0.6 });
     }
   }
@@ -161,13 +176,20 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
       else if (m.kind !== 'horse' || p.cast[m.n]!.mounted) critters.push(traveller(p, m));
     }
     const lead = p.now.marchers.find((m) => m.n === 0 && (m.kind === 'rider' || m.kind === 'walker'));
-    const notice = (gx: number, gy: number) => p.still ? null : reactionAt(p.party.mood, lead, gx, gy);
-    if (!p.still && p.party.mood !== 'out') CROWD.forEach(({ gx, gy, look }, i) => {
-      const seen = notice(gx, gy), act = seen?.act ?? 'idle', frame = seen?.frame ?? 0;
+    const { title } = p.party, notice = (gx: number, gy: number, i = 0) => title ? cheering(p, lead, gx, gy, i) : p.still ? null : reactionAt(p.party.mood, lead, gx, gy);
+    if (title || (!p.still && p.party.mood !== 'out')) (title ? [...CROWD, ...EVERYBODY] : CROWD).forEach(({ gx, gy, look }, i) => {
+      const seen = notice(gx, gy, i), act = seen?.act ?? 'idle', frame = seen?.frame ?? 0;
       const image = picture(`crowd/${i}/${act}/${frame}`, () => villagerArt(look, act, frame));
       critters.push({ gx, gy, right: seen?.right ?? i % 2 === 0, image, shadow: 5 });
     });
     return { critters, notice, away: new Set(p.party.knights), ...(p.party.mood !== 'lost' ? { over: (ctx, corner) => festive(ctx, corner, p) } : {}) };
+  }
+
+  /** The season is won, and everybody anywhere near has their arms in the air. No two of them keep time. */
+  function cheering(p: Playing, lead: Marcher | undefined, gx: number, gy: number, i: number): ReturnType<typeof reactionAt> {
+    const to = lead ?? { gx: SQUARE_AT.gx, gy: SQUARE_AT.gy };
+    if (Math.hypot(SQUARE_AT.gx - gx, SQUARE_AT.gy - gy) > 9) return null;
+    return { right: to.gx - gx > to.gy - gy, act: 'cheer', frame: p.still ? 1 : Math.floor((p.ms + i * 170) / (120 + (i % 3) * 20)) % 4 };
   }
 
   /** The house's banner over whoever leads, and confetti once they are all in. */
@@ -181,12 +203,15 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
       if (raised) ctx.drawImage(picture(`banner/${colours}/${raised.pattern}/${raised.badge}/${f}`, () => paradeBannerArt(c, raised.badge, f).buf), x - 13, y - 71);
       else { ctx.save(); ctx.translate(x, y - 66); if (!lead.right) ctx.scale(-1, 1); ctx.drawImage(picture(`flag/${colours}/${f}`, () => flagArt(c, f).buf), -23, -4); ctx.restore(); }
     }
-    if (!p.now.gathered) return;
+    const { title } = p.party;
+    if (title ? p.still : !p.now.gathered) return;
     const mid = gridToScreen(SQUARE[0]![0], SQUARE[0]![1]), since = Math.max(...p.now.marchers.map((m) => m.cheering ?? 0)), paint = [c.cloth[3], c.trim[3], 0xfff6c8, c.cloth[4]].map((n) => `#${n.toString(16).padStart(6, '0')}`);
-    for (let i = 0; i < 70; i++) {
-      const born = noise2(i, 1, 321) * 1100, age = since - born;
+    // One good handful when they are all in, or the whole village emptying its pockets from start to finish.
+    const pieces = title ? 170 : 70, wide = title ? 460 : 210, deep = title ? 170 : 50;
+    for (let i = 0; i < pieces; i++) {
+      const born = noise2(i, 1, 321) * 1100, age = title ? (p.ms + born * 2) % 2200 : since - born;
       if (age < 0 || age > 1500) continue;
-      const x = mid.x + (noise2(i, 2, 321) - 0.5) * 210 + Math.sin(age / 170 + i) * 4, y = mid.y - 120 + noise2(i, 3, 321) * 50 + age * 0.06;
+      const x = mid.x + (noise2(i, 2, 321) - 0.5) * wide + Math.sin(age / 170 + i) * 4, y = mid.y - 120 + noise2(i, 3, 321) * deep + age * 0.06;
       ctx.fillStyle = paint[i % 4]!; ctx.fillRect(Math.round(x) - corner.x, Math.round(y) - corner.y, Math.floor(age / 160 + i) % 2 ? 3 : 2, 2);
     }
   }

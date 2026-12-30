@@ -21,18 +21,18 @@ export const CONTESTS = {
     moves: {
       safe: {
         name: 'Dainty bites', hint: 'Lets the last one settle',
-        went: ['{name} dabs their mouth with a napkin. The crowd boos.', '{name} chews each bite thirty times and compliments the pastry.', '{name} asks for a fork. Nobody has ever asked for a fork.'],
-        wrong: ['{name} takes one dainty bite too many and slides gently under the table.', '{name} stops, thinks about pastry, and has to go for a walk.'],
+        went: ['{name} dabs their mouth with a napkin. The crowd boos.', '{name} chews each bite thirty times and compliments the pastry.', '{name} asks for a fork. Nobody has ever asked for a fork.', '{name} cuts it into eight and saves one for the dog.', '{name} eats the lid first, then the walls.'],
+        wrong: ['{name} takes one dainty bite too many and slides gently under the table.', '{name} stops, thinks about pastry, and has to go for a walk.', '{name} finds a hair. It is their own, but the damage is done.'],
       },
       solid: {
         name: 'Steady munch', hint: 'A slice at a time',
-        went: ['{name} munches on like a cow with a mortgage.', '{name} finds a rhythm. It is not a pretty rhythm.', '{name} clears the plate and starts eyeing the plate.'],
-        wrong: ['{name} turns the colour of a pond and is led away.', '{name} lies down "just for a minute". The minute is still going.'],
+        went: ['{name} munches on like a cow with a mortgage.', '{name} finds a rhythm. It is not a pretty rhythm.', '{name} clears the plate and starts eyeing the plate.', '{name} has not looked up since the bell.', '{name} chews to the beat of the drum. The drummer stopped a while ago.'],
+        wrong: ['{name} turns the colour of a pond and is led away.', '{name} lies down "just for a minute". The minute is still going.', '{name} hiccups. Everybody in the front row moves back.'],
       },
       bold: {
         name: 'Whole pie, one go', hint: 'Fills you up fast',
-        went: ['{name} unhinges something and the pie is simply gone.', '{name} inhales it. A child in the front row starts crying.', '{name} eats the pie, the crust and a bit of the tin.'],
-        wrong: ['{name} gets it in. It does not stay in.', 'The pie wins. {name} is rolled out of the tent by two squires.'],
+        went: ['{name} unhinges something and the pie is simply gone.', '{name} inhales it. A child in the front row starts crying.', '{name} eats the pie, the crust and a bit of the tin.', '{name} asks where the pie went. Everyone points.', 'One bite. {name} looks as surprised as the baker.'],
+        wrong: ['{name} gets it in. It does not stay in.', 'The pie wins. {name} is rolled out of the tent by two squires.', '{name} is wearing it. Gravy counts for nothing.'],
       },
     },
   },
@@ -42,18 +42,18 @@ export const CONTESTS = {
     moves: {
       safe: {
         name: 'Offer a snack', hint: 'Calms it down',
-        went: ['{name} hands over a sausage. The dragon purrs, and so does the saddle.', '{name} tells the dragon it is pretty. It speeds up a bit to show off.', '{name} scratches behind the horns. A back leg starts kicking.'],
-        wrong: ['{name} offers a carrot. The dragon has never been so insulted.', 'The dragon takes the snack, the bag and one of {name}\'s gloves, and lands to eat them.'],
+        went: ['{name} hands over a sausage. The dragon purrs, and so does the saddle.', '{name} tells the dragon it is pretty. It speeds up a bit to show off.', '{name} scratches behind the horns. A back leg starts kicking.', '{name} throws the ham and the dragon goes after it. The right way, for once.', '{name} apologises to the dragon. It is not clear what for.'],
+        wrong: ['{name} offers a carrot. The dragon has never been so insulted.', 'The dragon takes the snack, the bag and one of {name}\'s gloves, and lands to eat them.', 'The dragon is full. {name} is told to try again after its nap.'],
       },
       solid: {
         name: 'Hold on tight', hint: 'Let it do the flying',
-        went: ['{name} shuts their eyes and gets round. Nobody mentions the screaming.', '{name} hangs on with everything, including teeth.', '{name} and the dragon agree not to talk about it.'],
-        wrong: ['{name} holds on to the ticklish bit. They land in a duck pond.', 'The dragon stops to look at a cloud. {name} does not get a vote.'],
+        went: ['{name} shuts their eyes and gets round. Nobody mentions the screaming.', '{name} hangs on with everything, including teeth.', '{name} and the dragon agree not to talk about it.', '{name} has gone the colour of the dragon.', '{name} steers by leaning, praying and leaning.'],
+        wrong: ['{name} holds on to the ticklish bit. They land in a duck pond.', 'The dragon stops to look at a cloud. {name} does not get a vote.', 'The saddle goes left. {name} goes straight on.'],
       },
       bold: {
         name: 'Spurs and shouting', hint: 'It hates this',
-        went: ['{name} yells something rude and the dragon goes like a cork.', '{name} takes the corner upside down. Not on purpose, but they wave anyway.', 'The dragon is furious. The dragon is also winning.'],
-        wrong: ['The dragon lands, sits on {name}, and has a nap.', '{name} is handed back to the ground from about eight feet up.'],
+        went: ['{name} yells something rude and the dragon goes like a cork.', '{name} takes the corner upside down. Not on purpose, but they wave anyway.', 'The dragon is furious. The dragon is also winning.', '{name} calls it a chicken. It takes that personally, and quickly.', 'A haystack catches fire. {name} says it was like that.'],
+        wrong: ['The dragon lands, sits on {name}, and has a nap.', '{name} is handed back to the ground from about eight feet up.', '{name} is dropped in a hedge. The dragon had picked it out earlier.'],
       },
     },
   },
@@ -63,18 +63,18 @@ export const CONTESTS = {
     moves: {
       safe: {
         name: 'Something tender', hint: 'Settles the hecklers',
-        went: ['{name} rhymes "heart" with "cart". A blacksmith weeps openly.', '{name} reads one about their nan. There is not a dry visor in the tent.', '{name} says "moon" very slowly. It works.'],
-        wrong: ['{name} forgets the word for love and says "ham". Twice.', '{name} gets so choked up that only the dog can hear the ending.'],
+        went: ['{name} rhymes "heart" with "cart". A blacksmith weeps openly.', '{name} reads one about their nan. There is not a dry visor in the tent.', '{name} says "moon" very slowly. It works.', '{name} compares somebody to a summer turnip. Somebody is thrilled.', '{name} whispers the last verse. People lean in and fall off benches.'],
+        wrong: ['{name} forgets the word for love and says "ham". Twice.', '{name} gets so choked up that only the dog can hear the ending.', '{name} reads a love letter. It is not theirs, and he is in the audience.'],
       },
       solid: {
         name: 'Something funny', hint: 'Needs quick wits',
-        went: ['{name} does the one about the bishop and the ladder. It kills.', '{name} impersonates a goose, then the Duke. Nobody can tell which is which.', '{name} pauses just long enough. The tent goes up.'],
-        wrong: ['{name} explains the joke. Then explains the explanation.', 'Somebody shouts the punchline first. {name} sits down.'],
+        went: ['{name} does the one about the bishop and the ladder. It kills.', '{name} impersonates a goose, then the Duke. Nobody can tell which is which.', '{name} pauses just long enough. The tent goes up.', '{name} does all the voices. The pig gets an encore.', '{name} rhymes "orange". Nobody will ever know how.'],
+        wrong: ['{name} explains the joke. Then explains the explanation.', 'Somebody shouts the punchline first. {name} sits down.', '{name} laughs first, and longest, and alone.'],
       },
       bold: {
         name: 'Something rude', hint: 'Wakes the hecklers',
-        went: ['{name} rhymes something with "Duke". The Duke asks for a copy.', '{name} gets four lines in before the vicar covers the children\'s ears.', '{name} insults every village in order. Each one cheers for the others.'],
-        wrong: ['It turns out that was about somebody\'s mother, and she is here.', 'A turnip arrives, at speed. {name} takes the hint.'],
+        went: ['{name} rhymes something with "Duke". The Duke asks for a copy.', '{name} gets four lines in before the vicar covers the children\'s ears.', '{name} insults every village in order. Each one cheers for the others.', '{name} mentions the bailiff\'s trousers. The bailiff takes a bow.', '{name} has a verse about the well. Nobody drinks from it again.'],
+        wrong: ['It turns out that was about somebody\'s mother, and she is here.', 'A turnip arrives, at speed. {name} takes the hint.', '{name} forgets which village this is. The village helps.'],
       },
     },
   },
@@ -84,22 +84,25 @@ export const CONTESTS = {
     moves: {
       safe: {
         name: 'The nearest hat', hint: 'Steadies the nerves',
-        went: ['{name} takes the easy one and nods as if it wasn\'t.', 'Off it comes. The scarecrow looks relieved.', '{name} breathes out, shoots, and picks up a bonnet.'],
-        wrong: ['{name} misses the near one. The scarecrow is embarrassed for them.', '{name} hits the scarecrow in the turnip. No hat, no points.'],
+        went: ['{name} takes the easy one and nods as if it wasn\'t.', 'Off it comes. The scarecrow looks relieved.', '{name} breathes out, shoots, and picks up a bonnet.', '{name} takes one hat, politely, by the brim.', '{name} says "after you" to the scarecrow. The hat goes first.'],
+        wrong: ['{name} misses the near one. The scarecrow is embarrassed for them.', '{name} hits the scarecrow in the turnip. No hat, no points.', '{name} sneezes. A goose files a complaint.'],
       },
       solid: {
         name: 'The far row', hint: 'A proper shot',
-        went: ['Clean through the brim. {name} pretends to yawn.', '{name} takes two hats and a startled pigeon\'s dignity.', 'The arrow sings, the hat leaves, {name} bows.'],
-        wrong: ['{name} shoots a perfectly good fence.', 'The arrow is last seen heading for the cake tent.'],
+        went: ['Clean through the brim. {name} pretends to yawn.', '{name} takes two hats and a startled pigeon\'s dignity.', 'The arrow sings, the hat leaves, {name} bows.', '{name} parts the straw. The hat takes the hint.', '{name} shoots, looks away, and hears a hat land.'],
+        wrong: ['{name} shoots a perfectly good fence.', 'The arrow is last seen heading for the cake tent.', '{name} shoots the wind. The wind wins.'],
       },
       bold: {
         name: 'Backwards, mirror', hint: 'Hard on the nerves',
-        went: ['{name} takes the whole row over one shoulder. The horses clap.', '{name} winks at the mirror. The mirror nearly faints. Hats everywhere.', 'Three hats, one arrow. {name} asks if that was good.'],
-        wrong: ['{name} takes a hat off, but it is the judge\'s.', 'The mirror breaks. So does a window, somewhere behind the church.'],
+        went: ['{name} takes the whole row over one shoulder. The horses clap.', '{name} winks at the mirror. The mirror nearly faints. Hats everywhere.', 'Three hats, one arrow. {name} asks if that was good.', '{name} does it with the wrong eye shut. Three hats do not mind which.', '{name} bows before the hats have landed. They land.'],
+        wrong: ['{name} takes a hat off, but it is the judge\'s.', 'The mirror breaks. So does a window, somewhere behind the church.', '{name} shoots the mirror. It had been looking at them.'],
       },
     },
   },
 } as const satisfies Record<string, ContestText>;
+
+/** For when a full field has done the same thing and the jokes have run out. */
+export const SAME_AGAIN = { went: ['{name}, much the same.', 'And {name}.', '{name} too.'], wrong: ['{name} goes the same way.', 'And there goes {name}.', '{name} as well.', 'Then {name}.', 'Mind {name}.'] } as const;
 
 export type ContestId = keyof typeof CONTESTS;
 export const CONTEST_IDS = Object.keys(CONTESTS) as ContestId[];

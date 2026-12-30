@@ -11,6 +11,7 @@ import { POSTCARD_CSS } from '../../src/knights/postcard/page';
 import { fileName } from '../../src/knights/postcard/words';
 import { firstPick } from '../../src/knights/ui/screens/entry';
 import { comfortProblems } from '../../src/knights/ui/rules';
+import type { StoryKind } from '../../src/knights/crier';
 import type { Competition } from '../../src/knights/tourney';
 import { letItPass, setOut } from './onTour';
 
@@ -35,11 +36,13 @@ describe('the painted moments', () => {
   });
 });
 
+/** What the paper leads with when it leads with a competition. */
+const OF_THE_DAY: readonly StoryKind[] = ['win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'mauled', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss'];
 /** Three seasons of a house that enters everything and sends whoever it can on quests. */
-function career(seed: number): { game: Game; ridden: { game: Game; c: Competition }[]; quests: Moment[]; foretold: number } {
+function career(seed: number): { game: Game; ridden: { game: Game; c: Competition }[]; quests: Moment[]; foretold: boolean[] } {
   let game = newGame({ seed, name: 'House Test', colours: HOUSE_IDS[seed % HOUSE_IDS.length]! });
   const ridden: { game: Game; c: Competition }[] = [], quests: Moment[] = [];
-  let foretold = 0;
+  const foretold: boolean[] = [];
   for (let week = 0; week < 48; week++) {
     game = setOut(game);
     for (const offer of onThisWeek(game)) {
@@ -56,8 +59,9 @@ function career(seed: number): { game: Game; ridden: { game: Game; c: Competitio
     }
     const [only, ...more] = ridden.filter((r) => r.game.house.season === game.house.season && r.game.house.week === game.house.week);
     game = nextWeek(game);
-    // With one competition that week, the card says what the paper goes on to say.
-    if (only && !more.length && competitionMoment(only.game, only.c)?.headline === latest(game)!.lead.headline) foretold++;
+    // With one competition that week, and nothing from anywhere else to lead with, the card says what the paper goes on to say.
+    const m = only && !more.length ? competitionMoment(only.game, only.c) : null, { lead } = latest(game)!;
+    if (m && OF_THE_DAY.includes(lead.kind)) foretold.push(m.headline === lead.headline);
     for (const n of homeThisWeek(game)) quests.push(questMoment(game, n));
   }
   return { game, ridden, quests, foretold };
@@ -88,7 +92,7 @@ describe('which moments get one', () => {
     }
   });
   // A week that leads with one of yours being flattened on foot has no card, because nobody would send it.
-  it('says what the paper will say', () => { for (const l of lives) expect(l.foretold).toBeGreaterThan(1); });
+  it('says what the paper will say', () => { const all = lives.flatMap((l) => l.foretold); expect(all.length).toBeGreaterThan(12); expect(all.every(Boolean)).toBe(true); });
   it('is the same card every time it is asked for', () => {
     const { game, c } = cards[0]!; expect(competitionMoment(game, c)).toEqual(competitionMoment(game, c));
   });

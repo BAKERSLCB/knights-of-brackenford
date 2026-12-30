@@ -1,7 +1,7 @@
 // src/knights/trouble/words.ts — what the game says about raids and uprisings. Nobody is ever killed in either.
+import { counted as n1 } from '../../utils/count';
 import type { ChoiceId, LootId } from './types';
 
-const n1 = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 /** What they are after, and what is left when they have been. */
 export const LOOT: Readonly<Record<LootId, { after: string; lost: string; gone: string; map: string }>> = {
   crop: { after: 'They burn crops.', lost: 'The crop burns, so there is no harvest from this plot.', gone: 'The barley went up like a bishop\u2019s eyebrows. The smell of toast lasted for days.', map: 'Burnt' },

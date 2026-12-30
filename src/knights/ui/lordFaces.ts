@@ -1,6 +1,8 @@
 // src/knights/ui/lordFaces.ts — what every lord and lady looks like. Each gets a face from the same dice as everybody else, and keeps it.
 import { makeRecruit, type Order } from '../people';
-import type { LordId } from '../neighbours';
+import type { HouseId } from '../../art/knights';
+import { neighbourAt, type LordId, type NeighboursState } from '../neighbours';
+import { face } from './faces';
 
 type Likeness = ReturnType<typeof makeRecruit>;
 const LORD_FACES: Readonly<Record<LordId, readonly [seed: number, order: Order]>> = {
@@ -15,3 +17,5 @@ export function likenessOf([seed, order]: readonly [number, Order]): Likeness {
   return known;
 }
 export const lordLook = (who: LordId): Likeness => likenessOf(LORD_FACES[who]);
+/** Whoever runs this house, or null if it is yours. */
+export const lordFace = ({ neighbours }: { neighbours: NeighboursState }, house: HouseId, size: number): HTMLElement | null => { const n = neighbourAt(neighbours, house); return n ? face(lordLook(n.who), house, size) : null; };

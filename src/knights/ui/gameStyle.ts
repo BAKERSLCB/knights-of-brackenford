@@ -42,7 +42,12 @@ export const GAME_CSS = `
 .kh .kh-corner .kn-mark { display: none; }
 .kh .kn-btn.is-waiting::after { content: ""; position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border: 2px solid var(--kn-ink); border-radius: 50%; background: var(--kn-gold); }
 .kh .kh-board-notice { position: absolute; top: calc(66px + env(safe-area-inset-top, 0px)); right: var(--kn-side-r); width: 212px; max-height: calc(100% - 138px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: hidden auto; overscroll-behavior: contain; display: grid; gap: 8px; box-shadow: 0 3px 0 rgb(20 26 44 / .5); }
-.kh .kh-board-notice.nrl-scroll-more, .kh .kh-hiring > .nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.kh .kh-board-notice.nrl-scroll-more, .kh .is-apart > .nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+/* This week's stage: in the host's colours, or black and gold where there is no host. */
+.kh .kh-fixture { --cloth: #141a2c; --trim: #f4c653; --on: #f5ecd7; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; min-height: 72px; padding: 8px 8px 12px; border: 2px solid var(--kn-text); background: linear-gradient(to top, var(--trim) 5px, var(--kn-text) 5px 7px, var(--cloth) 7px); color: var(--on); text-align: left; }
+.kh .kh-fixture > :only-child { grid-column: 1 / -1; } .kh .kh-fixture .kn-label { display: block; font: 400 var(--kn-text-name)/1 var(--kn-pixel); overflow-wrap: anywhere; } .kh .kh-fixture small { display: block; margin-top: 3px; color: inherit; }
+.kh .kh-fixture-art { display: grid; place-items: center; width: 40px; } .kh .kh-fixture-art canvas { max-width: 100%; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.kh .kh-later { padding: 6px 4px; border-style: dashed; background: none; }
 /* Build and Next week stay side by side, so the notice always ends above them. The pages' buttons wrap instead. */
 .kh .kh-village > .kn-thumbs > div:last-child { flex: none; flex-wrap: nowrap; }
 @media (max-height: 340px) { .kh .kh-board-notice { padding: 6px; gap: 4px; } }
@@ -70,16 +75,22 @@ export const GAME_CSS = `
 /* Words that come and go. Only the rise is animated: 'translate' centres them, so it can change at once when a page opens and the steward's
    strip moves to the title bar. With both in one animated transform, WebKit 26.0 crashed when the strip moved halfway through it. */
 .kh .kh-say { position: absolute; z-index: 6; top: calc(60px + env(safe-area-inset-top, 0px)); left: calc(50% + var(--kh-rail) / 2); max-width: min(420px, 60%); padding: 8px 14px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-ink); pointer-events: none; }
-.kh .kh-steward { position: absolute; z-index: 3; left: calc(50% + var(--kh-rail) / 2); bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, 62%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
-.kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; translate: -50% 0; transform: translateY(6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
+/* In the village he stands at the left, clear of the notices, which are 212px wide. */
+.kh .kh-steward { --kn-notch-l: 0px; position: absolute; z-index: 3; left: calc(var(--kh-rail) + var(--kn-side-l)); bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, calc(100% - var(--kh-rail) - 212px - var(--kn-side-l) - var(--kn-side-r) - 8px)); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
+.kh .kh-say { translate: -50% 0; } .kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
 .kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
-/* On a page the strip lies over the title bar, clear of everything there is to press or read below it. */
-.kh:has(.kh-over .kn-screen) .kh-steward { top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(var(--kn-side-r) + 96px); max-width: 48%; translate: none; }
-@media (orientation: portrait) { .kh:has(.kh-over .kn-screen) .kh-steward { right: var(--kn-side-r); max-width: calc(100% - 84px); } }
+/* On a page the strip has a row of its own under the title bar, and everything below moves down for it. The shell measures both.
+   It is there at once, and only the closing up is animated: a margin, so the strip itself still does nothing but rise. */
+.kh:has(.kh-over .kn-screen) .kh-steward { top: var(--kh-head, 36px); bottom: auto; left: var(--kh-rail); right: 0; width: auto; max-width: none; padding: 4px var(--kn-side-r) 4px var(--kn-side-l); border-width: 0 0 1px; border-radius: 0; }
+.kh .kh-over .kn-screen > .kn-head { transition: margin-bottom 220ms cubic-bezier(.23, 1, .32, 1); }
+/* Every pixel counts there, and above a rider's head. */
+.kh:has(.kh-over :is(.kn-screen, .jl)) .kh-steward .kh-face { width: 32px !important; height: 32px !important; }
+.kh:has(> .kh-steward.is-on) > .kh-over .kn-screen > .kn-head { margin-bottom: var(--kh-said, 0px); transition: none; }
 /* Clear of the building being placed */
 .kh:has(.is-placing) .kh-steward { top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; }
 /* Leave the first rider’s salute clear and keep the tip still when the pennant goes away. */
-.kh:has(.jl) .kh-steward { left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: 50%; translate: none; }
+.kh:has(.jl) .kh-steward { --kn-notch-l: initial; left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: calc(100% - 2 * (max(8px, var(--kn-side-l), var(--kn-side-r)) + var(--jl-salute-width) + 8px)); padding: 4px 12px 4px 5px; }
+@media (max-width: 700px) { .kh:has(.jl) .kh-steward { gap: 8px; } .kh:has(.jl) .kh-steward p { font-size: var(--kn-text-small); line-height: 1.25; } }
 @media (orientation: portrait) { .kh:has(.jl) .kh-steward { top: calc(110px + env(safe-area-inset-top, 0px)); max-width: calc(100% - var(--kn-side-l) - var(--kn-side-r) - var(--jl-salute-width) - 16px); } }
 .kh:has(.ml) .kh-steward { top: calc(88px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (orientation: portrait) { .kh:has(.ml) .kh-steward { top: calc(166px + env(safe-area-inset-top, 0px)); } }
@@ -122,10 +133,10 @@ export const GAME_CSS = `
 
 /* Lists of people */
 .kh .kh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; } .kh .kh-split.is-list { grid-template-columns: 220px minmax(0, 1fr); }
-@container kn-page (max-width: 560px) { .kh .kh-split.is-list { grid-template-columns: 172px minmax(0, 1fr); } }
+@container kn-page (max-width: 560px) { .kh .kh-split.is-list { grid-template-columns: 172px minmax(0, 1fr); } .kh .kh-roster .kh-pick { gap: 7px; padding-right: 7px; } }
 .kh :is(.kh-picks, .kh-roster) { display: grid; gap: 8px; } .kh .kh-picks { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
 .kh .kh-pick { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 10px 5px 5px; text-align: left; } .kh .kh-pick-words { display: grid; justify-items: start; min-width: 0; } .kh .kh-pick-words .kn-toned { font-size: var(--kn-text-small); } .kh .kh-pick .kh-odds { color: inherit; font-weight: 600; }
-.kh .kh-pick[aria-pressed="true"] small, .kh .kh-pick[aria-pressed="true"] [data-tone] { color: inherit; }
+.kh .kh-rated { margin-left: auto; font-size: var(--kn-text-title); } .kh .kh-pick[aria-pressed="true"] small, .kh .kh-pick[aria-pressed="true"] [data-tone] { color: inherit; }
 .kh .kh-weary { display: grid; justify-items: start; }
 .kh .kh-prizes { margin-top: 8px; display: grid; gap: 4px; } .kh .kh-prizes li { display: flex; justify-content: space-between; gap: 10px; }
 .kh .kh-pay { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
@@ -134,9 +145,9 @@ export const GAME_CSS = `
 .kh .kh-ground { display: grid; gap: 4px; } .kh .kh-ground p { margin: 0; }
 .kh .kh-twist { display: grid; gap: 2px; padding: 6px 0; border-block: 1px dashed var(--kn-edge); }
 .kh .kh-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .kh .kh-who > div { min-width: 0; display: grid; gap: 3px; }
-/* At the gate, reading down the board never pushes a new candidate off the screen. */
-.kh .kh-hiring { height: 100%; grid-template-rows: minmax(0, 1fr); }
-.kh .kh-hiring > * { max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; align-content: start; }
+/* At the gate and at home the list and the card scroll on their own, so a choice low in the list still shows the top of its card. */
+.kh .is-apart { height: 100%; grid-template-rows: minmax(0, 1fr); }
+.kh .is-apart > * { max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; align-content: start; }
 .kh .kn-screen:has(.kh-hiring) .kn-thumbs .kh-row { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
 .kh .kn-screen:has(.kh-hiring) .kn-thumbs .kh-row > button { padding-inline: 8px; }
 .kh .kh-intro { display: grid; grid-template-columns: 222px minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -147,7 +158,7 @@ export const GAME_CSS = `
 .kh .kh-rehearse { display: flex; gap: 8px; }
 .kh .kh-rehearse button { flex: 1; padding-inline: 4px; }
 @container kn-page (max-width: 700px) { .kh .kh-intro { grid-template-columns: 1fr; } .kh .kh-tryout { width: 222px; } }
-.kh .kh-knight { display: grid; gap: 10px; } .kh .kh-knight > .kh-row:last-child .kn-careful { margin-left: auto; }
+.kh .kh-knight { display: grid; gap: 10px; } .kh .kh-knight > .kh-who { align-items: start; } .kh .kh-knight > .kh-row:last-child .kn-careful { margin-left: auto; }
 .kh .kh-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; } .kh .kh-stats li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 2px 8px; } .kh .kh-stats :is(.kh-bar, small) { grid-column: 2 / -1; }
 .kh .kh-bar { position: relative; display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--kn-line) var(--room), var(--kn-ink) var(--room)); overflow: hidden; } .kh .kh-bar i { display: block; height: 100%; background: var(--kn-gold); }
 .kh .kh-quirks { display: grid; gap: 8px; } .kh .kh-quirks li { display: flex; gap: 10px; align-items: center; } .kh .kh-quirks canvas { flex: none; width: 40px; height: 40px; image-rendering: pixelated; }
@@ -181,7 +192,12 @@ export const GAME_CSS = `
 /* The tour: what is on, the houses' table, and the wagon */
 .kh .kh-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; } .kh .kh-event { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--kn-line); border-radius: 8px; background-color: var(--kn-panel); } .kh .kh-event > div { min-width: 0; display: grid; }
 .kh .kh-event.is-next { border: 2px solid var(--kn-gold); } .kh .kh-event.is-over { padding-left: 20px; box-shadow: inset 6px 0 0 var(--cloth), inset 9px 0 0 var(--trim); } .kh .kh-tour.is-told small:last-child:not(:first-of-type), .kh .kh-tour.is-told > :not(.is-mine) small { display: block; } .kh .kh-ahead { margin-bottom: 10px; } .kh .kh-event-yours { color: var(--kn-gold); } .kh .kh-event-points { flex: none; font-weight: 700; }
-.kh .kh-tour { gap: 4px; } .kh .kh-tour > li { padding-block: 4px; } .kh .kh-side { padding-left: 16px !important; }
+.kh .kh-sums { margin-bottom: 10px; padding: 4px 0 4px 12px; border-left: 4px solid var(--kn-gold); font: 400 var(--kn-text-name)/1.15 var(--kn-pixel); color: var(--kn-gold); }
+.kh .kh-beaten { font: 400 var(--kn-text-name)/1.15 var(--kn-pixel); text-wrap: pretty; }
+.kh .kh-moved { display: inline-block; width: 9px; height: 7px; margin-left: 5px; vertical-align: middle; background: var(--kn-good); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .kh .kh-moved.is-down { background: var(--kn-bad); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.kh .is-struck { opacity: .72; } .kh .is-struck strong { text-decoration: line-through; text-decoration-thickness: 2px; }
+.kh .kh-tour { gap: 4px; } .kh .kh-houses { container: kh-houses / inline-size; } .kh .kh-houses > li { grid-template-columns: 40px auto minmax(0, 1fr) auto; } .kh .kh-face.is-crest { background: none; } .kh .kh-face.is-crest > * { object-fit: contain; } .kh .kh-side:has(.kh-called) > span:first-child { display: flex; align-items: baseline; gap: 5px; min-width: 0; } .kh .kh-called { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .kh .kh-side:has(.kh-called) { white-space: nowrap; } .kh .kh-board > section:has(.kh-called):not(:only-child) { flex-basis: auto; min-width: 196px; max-width: 23em; grid-template-columns: minmax(0, 1fr); } .kh .kh-tour > li { padding-block: 4px; } .kh .kh-side { padding-left: 16px !important; }
+@container kh-houses (max-width: 340px) { .kh .kh-houses > li { grid-template-columns: 2em auto minmax(0, 1fr) auto; column-gap: 7px; padding-inline: 16px 10px; } .kh .kh-houses .kh-face { width: 28px !important; height: 28px !important; } .kh .kh-spare { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .kh .kh-packing { display: grid; gap: 10px; } .kh .kh-packed { display: grid; gap: 4px; justify-items: center; text-align: center; } .kh .kh-packed > div:first-child { width: 100%; max-width: 380px; } .kh .kh-spaces { font-weight: 700; }
 .kh .kh-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 8px; } .kh .kh-pack { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; text-align: left; } .kh .kh-pack > span { flex: 1; min-width: 0; } .kh .kh-pack .kn-label { white-space: nowrap; } .kh .kh-pack small { display: block; } .kh .kh-pack[aria-pressed="true"] small { color: inherit; }
 .kh .kh-cargo { flex: none; width: 36px; height: 30px; image-rendering: pixelated; }
@@ -222,5 +238,5 @@ export const GAME_CSS = `
 .kh :is(.kh-lead, .kh-story, .kh-supper) { display: flex; gap: 12px; } .kh .kh-supper { align-items: center; } .kh .kh-lead h2 { font-size: var(--kn-text-title); } .kh .kh-ads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; padding-top: 8px; border-top: 1px solid var(--kn-line); font-size: var(--kn-text-small); }
 .kh .kh-names:empty { display: none; } .kh :is(.kh-supper, .kh-names, .kh-books) { margin-top: 12px; } .kh .kh-books ul { margin-top: 8px; display: grid; gap: 6px; } .kh .kh-books li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; } .kh .kh-books .kh-learnt { justify-content: flex-start; }
 .kh .kh-year { margin-bottom: 12px; } .kh .kh-year dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; } .kh .kh-year dt { font-size: var(--kn-text-small); color: var(--kn-soft); } .kh .kh-year dd { font: 400 var(--kn-text-title)/1 var(--kn-pixel); }
-@media ${CALM_QUERY} { .kh :is(.kh-say, .kh-steward) { transition: none; } }
+@media ${CALM_QUERY} { .kh :is(.kh-say, .kh-steward, .kh-over .kn-screen > .kn-head) { transition: none; } }
 `;

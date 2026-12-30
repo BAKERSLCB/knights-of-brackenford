@@ -67,6 +67,8 @@ export const HOUSE_CSS = `
 .kn-screen { container: kn-page / size; position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--kn-ink); }
 .kn-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) var(--kn-side-r) 4px var(--kn-side-l); background: var(--kn-panel); }
 .kn-head h1 { min-width: 0; } .kn-head .kn-status { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+/* A face there makes room for itself on a narrow phone, so that the title keeps its line. */
+@container kn-page (max-width: 560px) { .kn-head:has(> .kh-face) { gap: 8px; } .kn-head:has(> .kh-face) .kn-status { gap: 8px; } :root:not([data-text-size="larger"]) .kn-head:has(> .kh-face) .kn-status { white-space: nowrap; } [data-text-size="larger"] .kn-head:has(> .kh-face) h1 { min-width: 10.4rem; } .kn .kn-head > .kh-face { width: 28px !important; height: 28px !important; } }
 .kn-body { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 10px var(--kn-side-r) 10px var(--kn-side-l); }
 .kn-body:focus { outline: none; }
 /* hintScroll's cue (src/ui/dom.ts): the foot fades while there is more below. */

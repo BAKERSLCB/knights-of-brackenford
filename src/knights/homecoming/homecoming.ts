@@ -3,7 +3,7 @@
 import { inTown } from '../../art/knights/village/layout';
 import { COMPETITION_NUMBERS, type CompetitionId, type CompetitionResult } from '../tourney';
 import type { Expedition, News, RewardItem } from '../quests';
-import { ANY_WIN, LOSSES, OFF_QUESTING, OFF_TO, PRIZE_OF, QUEST_CARGO, QUEST_LOSSES, QUEST_WINS, WINS, type Cargo } from './content';
+import { ANY_WIN, LOSSES, OFF_QUESTING, OFF_TO, PRIZE_OF, QUEST_CARGO, QUEST_LOSSES, QUEST_WINS, SEASON_CUP, TITLE_WIN, WINS, type Cargo } from './content';
 
 export interface Homecoming {
   mood: 'won' | 'lost' | 'out';
@@ -11,8 +11,10 @@ export interface Homecoming {
   knights: readonly string[];
   /** What is on the cart, if there is a cart. */
   cargo: Cargo | null;
-  /** Goes after their names. */
+  /** Goes after their names, except when the whole season is yours. */
   words: string;
+  /** The season is won: more riders, everybody out, and nobody in a hurry. */
+  title?: true;
 }
 
 /** Null for the middling results: they just slip in by the back door. */
@@ -26,6 +28,9 @@ export function homecomingOf(id: CompetitionId, r: Pick<CompetitionResult, 'week
   const beaten = shape === 'duel' || shape === 'house' || asHouse === true || (r.crowns === 0 && r.renown === 0);
   return beaten ? { mood: 'lost', knights: r.finishes.map((f) => f.knightId), cargo: null, words: LOSSES[r.week % LOSSES.length]! } : null;
 }
+
+/** The season is yours, however the last day of it went. */
+export const titleHomecoming = (knights: readonly string[]): Homecoming => ({ mood: 'won', knights, cargo: SEASON_CUP, words: TITLE_WIN, title: true });
 
 const CARGO_FOR: Partial<Readonly<Record<RewardItem['kind'], (typeof QUEST_CARGO)[number]>>> = { knight: 'luggage', land: 'turf', patron: 'scroll', gear: 'gear', coins: 'chest' };
 
@@ -67,6 +72,8 @@ export const ROAD_HOME: readonly Point[] = [town(8.5, 25.8), town(8.5, 6.4)];
 export const BEYOND = 9;
 /** Where riders pull up, the winner in the middle, and where the cart does. */
 export const SQUARE: readonly Point[] = [town(8.9, 5.1), town(10.2, 5.1), town(7.6, 5.1), town(9.55, 4.4)];
+/** Where two more pull up behind them, on the day the season is won. */
+const BEHIND: readonly Point[] = [town(8.2, 4.4), town(10.8, 4.5)];
 export const CART_STOP: Point = town(8.6, 6.3);
 /** The keep's door. */
 export const GATE: Point = town(9, 4.1);
@@ -82,6 +89,8 @@ export const MARCH = {
   /** The most who are shown walking home. Four with four horses would take all evening. */
   walkers: 3,
   cheerMs: 2400,
+  /** The day the season is won: slower, and a long time in the square. */
+  title: { pace: 2.3, cheerMs: 6000 },
   /** Between one rider and the next going in. */
   inMs: 260,
   /** How long they stand in the square when the phone asks for less motion. */
@@ -103,11 +112,12 @@ function along(route: readonly Point[], tiles: number): { gx: number; gy: number
 /** The beaten, stood in a row across the square. */
 const lineUp = (k: number): { gx: number; gy: number } => inTown({ gx: 9.9 - k * 0.8, gy: 5.1 });
 /** How long the part of the road beyond the town takes, for a ride that starts at the town's end of it. */
-export const headStart = (mood: Homecoming['mood']): number => (mood === 'out' ? 0 : (BEYOND / MARCH[mood]) * 1000);
+export const headStart = (mood: Homecoming['mood'], title = false): number => (mood === 'out' ? 0 : (BEYOND / (title ? MARCH.title.pace : MARCH[mood])) * 1000);
 
 /** Everyone in the procession `ms` after it set off. `still` skips the marching and has them stand in the square. */
-export function processionAt(h: Pick<Homecoming, 'mood' | 'cargo'> & { knights: { length: number } }, ms: number, still = false): Procession {
-  const n = Math.min(h.knights.length, h.mood === 'lost' ? MARCH.walkers : SQUARE.length), marchers: Marcher[] = [];
+export function processionAt(h: Pick<Homecoming, 'mood' | 'cargo' | 'title'> & { knights: { length: number } }, ms: number, still = false): Procession {
+  const stops = h.title ? [...SQUARE, ...BEHIND] : SQUARE, [pace, cheerMs] = h.title ? [MARCH.title.pace, MARCH.title.cheerMs] : [MARCH.won, MARCH.cheerMs];
+  const n = Math.min(h.knights.length, h.mood === 'lost' ? MARCH.walkers : stops.length), marchers: Marcher[] = [];
   if (h.mood === 'out') {
     if (still) return { marchers, gathered: false, done: true };
     const end = long(ROAD_OUT);
@@ -130,24 +140,24 @@ export function processionAt(h: Pick<Homecoming, 'mood' | 'cargo'> & { knights: 
     }
     return { marchers, gathered: false, done };
   }
-  const order: { kind: 'rider' | 'cart'; n: number; stop: Point }[] = [...Array.from({ length: n }, (_, i) => ({ kind: 'rider' as const, n: i, stop: SQUARE[i]! })), ...(h.cargo ? [{ kind: 'cart' as const, n: 0, stop: CART_STOP }] : [])];
+  const order: { kind: 'rider' | 'cart'; n: number; stop: Point }[] = [...Array.from({ length: n }, (_, i) => ({ kind: 'rider' as const, n: i, stop: stops[i]! })), ...(h.cargo ? [{ kind: 'cart' as const, n: 0, stop: CART_STOP }] : [])];
   if (still) return { marchers: order.map(({ kind, n: i, stop }) => ({ kind, n: i, gx: stop[0], gy: stop[1], right: true, moving: false, cheering: null })), gathered: true, done: ms >= MARCH.stillMs };
-  const there = order.map((o, i) => ((long([...ROAD_HOME, o.stop]) + i * MARCH.gap) / MARCH.won) * 1000), all = Math.max(...there);
+  const there = order.map((o, i) => ((long([...ROAD_HOME, o.stop]) + i * MARCH.gap) / pace) * 1000), all = Math.max(...there);
   let done = true;
   order.forEach((o, i) => {
-    const leaves = all + MARCH.cheerMs + i * MARCH.inMs, who = { kind: o.kind, n: o.n };
+    const leaves = all + cheerMs + i * MARCH.inMs, who = { kind: o.kind, n: o.n };
     if (ms < there[i]!) {
       done = false;
-      const at = (ms / 1000) * MARCH.won - i * MARCH.gap;
+      const at = (ms / 1000) * pace - i * MARCH.gap;
       if (at > 0) marchers.push({ ...who, ...along([...ROAD_HOME, o.stop], at), moving: true, cheering: null });
     } else if (ms < leaves) {
       done = false; marchers.push({ ...who, gx: o.stop[0], gy: o.stop[1], right: true, moving: false, cheering: ms - there[i]! });
     } else {
-      const at = ((ms - leaves) / 1000) * MARCH.won, route = [o.stop, GATE];
+      const at = ((ms - leaves) / 1000) * pace, route = [o.stop, GATE];
       if (at < long(route)) { done = false; marchers.push({ ...who, ...along(route, at), moving: true, cheering: null }); }
     }
   });
-  return { marchers, gathered: ms >= all && ms < all + MARCH.cheerMs, done };
+  return { marchers, gathered: ms >= all && ms < all + cheerMs, done };
 }
 
 /** Only people close to the head of the procession notice it. The approach,

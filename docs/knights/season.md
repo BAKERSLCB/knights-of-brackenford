@@ -45,6 +45,10 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **Beasts** are the Beast Pen: one knight a house, each alone with the same boar, wolves or bear. The best of the eight wins. There are none in a first season.
 - **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
+- **The entry page picks for you** (`src/knights/game/picks.ts`, a **draft**): a full team for the melee and the castle, as far as the purse goes, and as few as it takes for anything else.
+  It leaves out anybody Spent, and anybody it would break your word to, unless it can't make up the number. Somebody is kept back for the last event if nobody else could ride it.
+- **A long shot is put another way.** Where winning a whole knockout is under 10% likely, a knight's button says how the first one looks, such as "About even against Fenella".
+  The number is at the foot of the page. The 10% and the four ways of putting it are first guesses (`oddsText` in `src/knights/ui/words.ts`).
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
 - **The pages say where points came from:** what the next one is worth before you ride it, how far you got, and under each house what every event paid it
   (`src/knights/ui/tourTable.ts`). If a lame horse is what ended your joust, the prize-giving says so.
@@ -92,6 +96,26 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.
+[The Crier](crier.md) says who won each of them, and if the season is yours [the ride home](homecoming.md#coming-home) is the biggest of the year.
+
+## The title sums
+
+From the third-last stage on (`STAGES.sums`), the steward says at the top of the stage page what you need: "Win the castle and you go top." **Draft:**
+the words, and when it starts.
+
+- **It is always true.** `whatYouNeed()` in `src/knights/stages/sums.ts` works it out from the points banked and every place still to be won, with
+  the Grand Tourney's counted double. A test holds it against every way a few small seasons could end, and against whole seasons as they are played.
+- **It asks for the least that will do:** one event before two, second place before first. If that isn't enough by itself, it names the house in the
+  way and how far they may get.
+- **It is done again after every event,** including each one at the Grand Tourney.
+- **Can't win the season?** Then it says what is left: a place that pays, the gold plume, or one house to finish above. Before the last event
+  of all it also says whom to cheer for, which is whoever is still in it and likes you best.
+- **The table** strikes through a house that can no longer win. A small arrow says who has gone up or down since the last stage, all season.
+- **Going without** counts as nothing: an event you can't enter, or left the kit for at home, is never part of what you need. Only what is shut for
+  good counts. A chariot race still counts while you could buy a cart, and so does everything after a road or a week in tents.
+- **No secrets.** Lord Oddwick's hidden event is "the secret one" until you are there.
+- In the game: `src/knights/game/sums.ts`. The words: `src/knights/stages/sumsWords.ts`. The line: `src/knights/ui/sums.ts`. Tests: `sums.test.ts` for the sums, and
+  `titleRace.test.ts`, which holds everything he says against how whole seasons really end. Nothing is saved.
 
 ## The gold plume
 
@@ -180,7 +204,7 @@ and it tires them instead of resting them.
 
 ## Rival houses
 
-Six knights each, not three. Every season everybody in them gets 0.45 points better at everything, up to 4 in all, on top of what the young learn.
+Six knights each, not three. Every season everybody in them gets 0.9 points better at everything, up to 8 in all, on top of what the young learn.
 See [the seven houses](houses.md).
 
 ## Saves
@@ -191,12 +215,12 @@ stages may have a few borrowed ones.
 
 ## What the bots found
 
-192 houses for ten seasons, run sensibly and without a player's calls ([balance](balance.md#after-everything-met)):
+192 houses for ten seasons, run sensibly and answering three tells in four ([balance](balance.md#after-a-right-call-was-worth-more)):
 
 | | Target | Came to |
 |---|---|---|
-| Season titles in season ten | 25% to 35% | 29% |
-| First places, seasons eight to ten | 15% to 20% | 18% |
+| Season titles in season ten | 25% to 35% | 30% |
+| First places, seasons eight to ten | 15% to 20% | 17% |
 | Weeks owing wages | Up to 2% | 0.2% |
 
 ## Not here yet

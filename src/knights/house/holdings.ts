@@ -1,5 +1,5 @@
 // src/knights/house/holdings.ts — land coming to your house and leaving it. `movePlot` is the only thing that changes who owns a plot.
-import { groundOf, LAND, LAND_WORDS, plotsOf, toppedUp, transfer, type LandMove, type PlotId } from '../land';
+import { groundOf, LAND, LAND_WORDS, PLOT_NAMES, plotsOf, toppedUp, transfer, type LandMove, type PlotId } from '../land';
 import { change, note } from './house';
 import { turnOf } from './time';
 import type { HouseId } from '../../art/knights/palette';
@@ -12,7 +12,7 @@ export function movePlot(h: HouseState, move: LandMove): Moved {
   const done = transfer(h.land, move, turnOf(h));
   if (!done.ok) return done.why === 'full' ? { house: change({ ...h, land: done.land }, { crowns: LAND.full }, LAND_WORDS.full), ok: true, plot: null } : { house: h, ok: false, plot: null };
   const house = { ...h, land: done.land }, { plot } = done;
-  return { house: move.to === 'you' && plot ? note(house, { what: 'news', text: LAND_WORDS.won(plot, groundOf(plot), plotsOf(house.land, 'you').length) }) : house, ok: true, plot };
+  return { house: move.to === 'you' && plot ? note(house, { what: 'land', told: { plot: PLOT_NAMES[plot].replace(/^The /, 'the ') }, text: LAND_WORDS.won(plot, groundOf(plot), plotsOf(house.land, 'you').length) }) : house, ok: true, plot };
 }
 /** The liege makes a rival's land up to this many plots. None of it is round your village. */
 export const topUpLand = (h: HouseState, who: HouseId, to: number): HouseState => ({ ...h, land: toppedUp(h.land, who, to) });

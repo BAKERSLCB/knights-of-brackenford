@@ -96,7 +96,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       const { name, about } = SPREAD_TEXT[id], short = spreadCost(game, id) - game.house.crowns, no = why !== null || short > 0;
       return el('button', { class: 'kn-btn kn-plain ft-food', attrs: { type: 'button', 'data-key': id, ...(no ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!no) { chosen = null; desk.set(chooseFood(desk.game(), id)); } } },
         art(id), el('span', { class: 'kn-label', text: name }), crowns(spreadCost(game, id)), el('small', { text: about }),
-        el('small', { class: 'ft-rule', text: `${ruleOf(id)} Up to ${SPREADS[id].renown} renown.${short > 0 && !why ? ` You are ${short} crowns short.` : ''}` }));
+        el('small', { class: 'ft-rule', text: `${ruleOf(id)} Up to ${SPREADS[id].renown} renown.${short > 0 && !why ? ` You are ${plural(short, 'crown')} short.` : ''}` }));
     });
     put('food', screen({ title: 'What shall we eat?', status: [crowns(game.house.crowns)], body: [
       el('p', { class: 'ft-why' }, why ? toned('bad', why) : helps(game, 'mossop') ? toned('good', BRINGS_WORDS.mossopFeast) : 'Once a season. You pay when you ring the bell, not before.'), el('div', { class: 'ft-foods' }, ...cards)] }));

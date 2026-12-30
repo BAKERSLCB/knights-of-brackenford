@@ -46,6 +46,8 @@ export interface ChariotScreenOptions extends Showing {
 export interface ChariotScreen { root: HTMLElement; phase(): Phase; film(): Film; load(next: Showing & Pick<ChariotScreenOptions, 'aftermath'>): void; /** Drop the flag. */ go(): void; pause(on: boolean): void; close(): void }
 
 const cloth = (r: Rig): string => `#${livery(r.house).cloth[2].toString(16).padStart(6, '0')}`;
+/** How long a shout hangs about, in milliseconds. */
+const STALE = 2500;
 /** What's left of a chariot, as a row of blocks. */
 interface Pips { node: HTMLElement; set(left: number, of?: number): void }
 function pipRow(): Pips {
@@ -54,7 +56,7 @@ function pipRow(): Pips {
 }
 
 export function openChariots(host: HTMLElement, o: ChariotScreenOptions): ChariotScreen {
-  let show: Showing = o, aftermath = o.aftermath ?? [], film!: Film, phase: Phase = 'line', speed: Speed = o.speed ?? 1, notes: Note[] = [], lap = 0, order = '', covered = false, closed = false, seenIt = false, wantsSize = true, raf = 0, last = performance.now();
+  let show: Showing = o, aftermath = o.aftermath ?? [], film!: Film, phase: Phase = 'line', speed: Speed = o.speed ?? 1, notes: Note[] = [], lap = 0, order = '', covered = false, closed = false, seenIt = false, wantsSize = true, raf = 0, last = performance.now(), quiet = 0;
   const scene = new ChariotScene(isCalm);
 
   const badge = el('b'), sub = el('span'), places = el('ol', { class: 'cr-order', attrs: { 'aria-label': 'The order' } });
@@ -87,6 +89,7 @@ export function openChariots(host: HTMLElement, o: ChariotScreenOptions): Chario
     list.replaceChildren(el('h2', { text: 'What your choices did' }), notes.length ? el('ul', {}, ...[...notes].reverse().map(noteLine)) : el('p', { class: 'cr-none', text: 'Nothing yet.' }));
   }
   scene.onSeen = (s: Seen): void => {
+    if (s.say || s.kind === 'line') quiet = 0;
     if (s.say) caller.textContent = s.say; else if (s.kind === 'line') { const won = show.race.places![0]!, standing = film.paths[won]!.out === null; caller.textContent = !standing ? `Nobody’s left to cross the line. ${me(won) ? 'You' : show.rigs[won]!.name} got furthest.` : me(won) ? 'You’re first across the line!' : `${show.rigs[won]!.name} takes it.`; }
     if (s.credit) { addNote(notes, s.credit, s.beat); showNotes(); }
   };
@@ -118,6 +121,7 @@ export function openChariots(host: HTMLElement, o: ChariotScreenOptions): Chario
     // Coming back to a sleeping tab picks up where it left off.
     const real = Math.min(100, Math.max(0, at - last)); last = at; if (wantsSize) resize(); if (covered) return;
     if (phase === 'line') scene.idle(real); else { const was = scene.t; scene.tick(real, phase === 'race' ? speed : 1); o.audio?.tick(scene.t, real ? (scene.t - was) / real : 0); }
+    if (phase === 'race' && (quiet += real) > STALE) caller.textContent = '';
     if (phase === 'race' && scene.done) finish();
     paint(); scene.warm(phase === 'line' ? 9 : 1.5);
   }

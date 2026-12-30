@@ -79,10 +79,12 @@ describe('iPhone Xcode project', () => {
 
   // Phase 2 (durable saves): `npx cap sync ios` links the save mirror's plugins; a sync
   // run without them installed would drop them and the app would lose its native saves.
-  it('links the Filesystem and Share plugins (the save mirror and the postcards)', () => {
+  it('links the Filesystem, Haptics and Share plugins (the save mirror, the buzz and the postcards)', () => {
     expect(CAP_PACKAGE).toContain('.package(name: "CapacitorFilesystem", path: "../../../node_modules/@capacitor/filesystem")');
+    expect(CAP_PACKAGE).toContain('.package(name: "CapacitorHaptics", path: "../../../node_modules/@capacitor/haptics")');
     expect(CAP_PACKAGE).toContain('.package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share")');
     expect(CAP_PACKAGE).toContain('.product(name: "CapacitorFilesystem", package: "CapacitorFilesystem")');
+    expect(CAP_PACKAGE).toContain('.product(name: "CapacitorHaptics", package: "CapacitorHaptics")');
     expect(CAP_PACKAGE).toContain('.product(name: "CapacitorShare", package: "CapacitorShare")');
   });
 });

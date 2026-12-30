@@ -37,7 +37,7 @@ export function bondText(k: Bonded, knights: readonly Bonded[]): string | null {
 
 // ── Changing them ──────────────────────────────────────────────────────────
 
-export interface Changed<K extends Bonded> { knights: readonly K[]; lines: readonly { knightId: string; text: string }[] }
+export interface Changed<K extends Bonded> { knights: readonly K[]; lines: readonly { knightId: string; text: string; /** A friendship is for good, so it makes the paper. */ what?: 'friends' }[] }
 type Pair<K> = readonly [K, K];
 
 function untied<K extends Bonded>(k: K): K { const { bond: _, ...rest } = k; return rest as K; }
@@ -47,7 +47,7 @@ function tie<K extends Bonded>(knights: readonly K[], [a, b]: Pair<K>, bond: Omi
 const lasting = (feeling: Feeling, turn: number): { until?: number } => (feeling === 'friends' ? {} : { until: turn + BONDS.weeks[feeling] });
 const told = <K extends Bonded>([a, b]: Pair<K>, what: keyof typeof NEWS, dice: Rng): { knightId: string; text: string } => ({ knightId: a.id, text: fill(dice.pick(NEWS[what]), a, b) });
 const starts = <K extends Bonded>(knights: readonly K[], pair: Pair<K>, feeling: Feeling, over: Cause, turn: number, dice: Rng): Changed<K> =>
-  ({ knights: tie(knights, pair, { feeling, over, since: turn, ...lasting(feeling, turn) }), lines: [told(pair, over, dice)] });
+  ({ knights: tie(knights, pair, { feeling, over, since: turn, ...lasting(feeling, turn) }), lines: [{ ...told(pair, over, dice), ...(feeling === 'friends' ? { what: 'friends' } : {}) }] });
 
 const pairsOf = <K>(list: readonly K[]): Pair<K>[] => list.flatMap((a, i) => list.slice(i + 1).map((b): Pair<K> => [a, b]));
 /** Free to start something: neither has anybody yet. */

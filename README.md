@@ -15,6 +15,7 @@ here on 30 December 2026, and `bc31b1b1` is the last commit that has it.
 
 - [Game bible](docs/knights/bible.md): what the game is, and what has been decided
 - [Cut-over plan](docs/knights/cutover-plan.md): how it got here from rugby, and what's next
+- [What next](docs/knights/ideas.md): ideas nobody has decided on, ranked
 - [All the Knights docs](docs/knights/): the rules and numbers for each part
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): what goes where, and how work moves
 
@@ -43,6 +44,7 @@ Nothing in a lab is saved, and labs never open in a release build.
 | [`/#questlab`](http://localhost:5173/#questlab) | A quest board, a house of eight and a Next week button (`?seed=12`) |
 | [`/#recruitlab`](http://localhost:5173/#recruitlab) | Knights for hire (`?view=gallery` for a crowd) |
 | [`/#contestlab`](http://localhost:5173/#contestlab) | The odd contests: pies, dragons, poetry and hats |
+| [`/#delvelab`](http://localhost:5173/#delvelab) | The hole under Barrow Hill: a first dungeon, deeper or home (`?seed=12`) |
 | [`/#letterlab`](http://localhost:5173/#letterlab) | Letters from the rival houses, and how to answer them |
 
 The same seed always gives the same result, so an address is enough to show someone what

@@ -32,8 +32,8 @@ export class KnightsAudio extends Mixer<KnightSound> {
   /** A pass begins, or is replayed. The same seed sounds the same. */
   play(film: JoustFilm, seed: number): void { this.follow(soundtrackFor(film, seed)); }
 
-  /** Anything else with a film of its own, such as a chariot race. */
-  follow(track: Soundtrack): void { this.cut(); this.track = track; this.nextCue = 0; this.nextCrowd = 0; }
+  /** Anything else with a film of its own, such as a chariot race. `straightOn` lets what is still ringing ring, for a fight filmed a beat at a time. */
+  follow(track: Soundtrack, straightOn = false): void { if (!straightOn) this.cut(); this.track = track; this.nextCue = 0; this.nextCrowd = 0; }
 
   /** The film has reached `time` and is running at `rate` times normal speed. */
   tick(time: number, rate = 1): void {
@@ -48,7 +48,8 @@ export class KnightsAudio extends Mixer<KnightSound> {
       const c = track.cues[this.nextCue]!;
       if (time - c.at > LATE * rate) continue;
       const out = this.panned(c.pan);
-      if (out) this.playSfx(c.sound, { gain: c.gain, pitch: c.pitch, delay: wait(c.at), gap: 0, out });
+      // Asked for even with no sound to be had: it may still be felt.
+      this.playSfx(c.sound, { gain: c.gain, pitch: c.pitch, delay: wait(c.at), gap: 0, buzz: c.buzz, ...(out ? { out } : {}) });
     }
   }
 
@@ -74,6 +75,7 @@ export class KnightsAudio extends Mixer<KnightSound> {
   /** Drop the pass, with anything already handed to the audio clock. Quick, but not a click. */
   private cut(): void {
     this.track = null;
+    this.buzzer?.still();
     if (!this.ctx || !this.film) return;
     const old = this.film, now = this.ctx.currentTime;
     old.gain.setValueAtTime(1, now);

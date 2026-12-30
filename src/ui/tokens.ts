@@ -4,8 +4,10 @@
 export const COLOR_TOKENS = {
   /** The darkest field: the page before anything is drawn, and the installed app's bars. */
   ink: '#05070d',
-  line: '#222c45',
-  text: '#ffffff',
-  text2: '#c8cdd8',
-  accent: '#ff6b1a',
+  /** The card for a phone held upright, in the house's own colours (NIGHT in src/knights/ui/tokens.ts). */
+  field: '#141a2c',
+  line: '#435378',
+  text: '#f5ecd7',
+  text2: '#b9c2d8',
+  accent: '#f4c653',
 } as const;

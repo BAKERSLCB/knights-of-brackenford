@@ -146,7 +146,7 @@ describe('one film, two cameras', () => {
     const gate = vi.spyOn(motion, 'pageGate').mockReturnValue(true);
     const sparks = vi.spyOn(Particles.prototype, 'sparks');
     const scene = new JoustScene(fakeCanvas() as HTMLCanvasElement, still, 'iso');
-    const m = ridePass(matchFor({ ...bout, seed: 4 }), { left: 'high' });
+    const m = ridePass(matchFor({ ...bout, seed: 10 }), { left: 'high' });
     watch(IsoView); watch(SideView);
     scene.dress(m, { left: KNIGHTS.torra, right: KNIGHTS.bram }); scene.play(m);
     scene.tick(scene.film!.contact + 80, 16); scene.draw();
@@ -188,7 +188,7 @@ describe('one film, two cameras', () => {
   it.each([false, true])('meets the shield face in both projections with long and oak lances (swap=%s)', (swap) => {
     const gear = ['heavy.plate2.tower.oak1.low', 'fast.light.small.long.high'];
     if (swap) gear.reverse();
-    const b = { ...bout, gear: gear.join('~'), seed: swap ? 43 : 7 }, kits = kitsFrom(b.gear)!;
+    const b = { ...bout, gear: gear.join('~'), seed: swap ? 43 : 11 }, kits = kitsFrom(b.gear)!;
     const m = ridePass(matchFor(b), { left: 'high' }), s = scriptFor(m, false);
     const cast = castOf(m, { left: dressed(KNIGHTS.torra, kits.left), right: dressed(KNIGHTS.bram, kits.right) });
     const marks = crossing(cast, s);

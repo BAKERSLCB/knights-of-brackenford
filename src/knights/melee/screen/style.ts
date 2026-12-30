@@ -22,6 +22,14 @@ export const MELEE_CSS = `
 .ml .ml-badge { font: 400 21px/20px "Jersey 10", "Inter", sans-serif; white-space: nowrap; }
 .ml .ml-badge.is-hot { color: var(--gold); }
 .ml .ml-sub { font-size: 11px; line-height: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.ml .ml-tug { display: grid; grid-template-columns: 13px minmax(0, 1fr) 16px minmax(0, 1fr) 13px; gap: 3px; align-items: center; width: 100%; height: 18px; }
+.ml .ml-flag { position: relative; height: 17px; border-left: 2px solid #d9a868; transform: rotate(calc(var(--loose, 0) * -32deg)) translateY(calc(var(--loose, 0) * -3px)); transform-origin: 0 100%; }
+.ml .ml-flag:last-child { border-left: 0; border-right: 2px solid #d9a868; transform: rotate(calc(var(--loose, 0) * 32deg)) translateY(calc(var(--loose, 0) * -3px)); transform-origin: 100% 100%; }
+.ml .ml-flag::before { content: ""; position: absolute; inset: 1px 0 7px; background: var(--cloth); border-bottom: 2px solid var(--trim); } .ml .ml-flag.is-gone { opacity: 0; }
+.ml .ml-loose { height: 9px; border-radius: 3px; overflow: hidden; background: #0009; box-shadow: inset 0 0 0 1px #fff4; display: grid; }
+.ml .ml-loose::before { content: ""; width: calc(var(--loose, 0) * 100%); background: #ff7d5c; } .ml .ml-loose.is-theirs::before { background: var(--gold); justify-self: end; }
+.ml .ml-loose.is-nearly { box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #fff; }
+.ml .ml-clock { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--soft); background: conic-gradient(#0009 calc(var(--gone, 0) * 1turn), var(--soft) 0); }
 
 .ml .ml-caller { position: absolute; top: calc(var(--t) + 52px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - max(16px, var(--l) + var(--r) + 16px)); padding: 3px 16px 4px; background: var(--gold); color: #2a1c10; font: 400 21px/1.1 "Jersey 10", "Inter", sans-serif; text-align: center; border-radius: 0 0 8px 8px; pointer-events: none; }
 
@@ -51,7 +59,7 @@ export const MELEE_CSS = `
 .ml .ml-why { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; line-height: 18px; }
 .ml .ml-buttons { display: flex; gap: 6px; }
 
-@media (max-width: 760px) { .ml .ml-top { grid-template-columns: auto minmax(0, 1fr) 84px minmax(0, 1fr) 44px auto auto; gap: 3px; } .ml .ml-team { gap: 2px; } .ml .ml-place { grid-template-columns: repeat(4, minmax(0, 1fr)) 76px; } .ml .ml-shouts { gap: 4px; } .ml .ml-who { gap: 0 4px; } .ml .ml-who small { font-size: 10px; } .ml .ml-face small { font-size: 10px; } .ml .ml-face b { font-size: 18px; } }
+@media (max-width: 760px) { .ml .ml-top { grid-template-columns: auto minmax(0, 1fr) 84px minmax(0, 1fr) 44px auto auto; gap: 3px; } .ml .ml-tug { grid-template-columns: 9px minmax(0, 1fr) 12px minmax(0, 1fr) 9px; gap: 2px; } .ml .ml-clock { width: 12px; height: 12px; } .ml .ml-team { gap: 2px; } .ml .ml-place { grid-template-columns: repeat(4, minmax(0, 1fr)) 76px; } .ml .ml-shouts { gap: 4px; } .ml .ml-who { gap: 0 4px; } .ml .ml-who small { font-size: 10px; } .ml .ml-face small { font-size: 10px; } .ml .ml-face b { font-size: 18px; } }
 /* Upright: teams on their own row, everything else stacked under the thumb. */
 @media (orientation: portrait) {
   .ml .ml-top { grid-template-columns: auto minmax(0, 1fr) 44px auto auto; } .ml .ml-mid { grid-column: 2; grid-row: 1; } .ml .ml-team { grid-row: 2; grid-column: 1 / span 2; } .ml .ml-right { grid-column: 3 / -1; }

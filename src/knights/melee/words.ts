@@ -51,6 +51,14 @@ export function headline(before: Melee, after: Melee, b: Omit<Beat, 'headline'>,
   return landed >= 4 ? pick(['It sounds like a kitchen falling downstairs.', 'Dents all round.'], roll) : pick(['Plenty of swinging. Not much hitting.', 'Shoving, mostly.', 'Somebody has lost a boot.'], roll);
 }
 
+/** An arm has come off. It is on again by supper: nobody is hurt any more than the beat says. */
+export const armLine = (name: string, by: string, roll: number): string => pick([
+  `${name} looks at the arm. The arm does not look back.`, `${name} has switched hands. ${name} has had to.`,
+  `${by} has taken ${name}'s arm. ${name} would like it back.`, `${name} has dropped something.`,
+], roll);
+/** And what became of it, for the end. */
+export const armAfter = (name: string, roll: number): string => pick([`${name}'s arm was back on by supper. Slightly crooked.`, `${name}'s arm has been found. It was waving.`, `${name} went home carrying ${name}'s arm.`], roll);
+
 /** Why it went that way, three at most, for the end of the fight. */
 export function whyItWent(m: Melee): string[] {
   if (!m.verdict) return [];

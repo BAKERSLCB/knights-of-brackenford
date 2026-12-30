@@ -58,6 +58,9 @@ of the turn. With Reduce motion, each side of that cue gets one still.
   or a refusal. A mishap can still earn a few furlongs under the usual rules.
 - `GAGS` in `film.ts` follows the caption order in `content.ts` for details like the napkin, fork,
   sausage and duck pond. Keep them together when changing the lines. No new fields go in a save.
+- Nobody repeats a joke in a round. The dice still pick the line. If it has been told, it is the next one that hasn't, and
+  `SAME_AGAIN` once a full field has used them all up. Who scores what doesn't change.
+- `sounds.ts` has a noise for each move and each way it can go ([sound](sound.md#what-a-fight-sounds-like)).
 
 To compare the same opening turns in the lab, use `#contestlab?contest=pies&knight=torra&seed=12`
 or `#contestlab?contest=dragons&knight=iri&seed=12`. Change only the seed for the other outcomes.

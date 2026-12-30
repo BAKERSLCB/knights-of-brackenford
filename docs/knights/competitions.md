@@ -190,6 +190,31 @@ founded, and a house saved before this gets the same people it already knew the 
 - **`isPassing()`** is somebody hired for the day, or the Masked Stranger. Their ids are used again for other people, so
   nothing may be remembered by them.
 
+## What a right call is worth
+
+Out-calling the rival is the one thing you do in a joust, so since 30 December 2026 it is worth more: `aim.edge` 0.1 (was 0.075) and `heft.edge` 0.4 (was 0.22), in
+`src/match/joust/tuning.ts`. Both are drafts. Wins in a hundred for two riders at 50 in every stat, 6,000 jousts each:
+
+| You | Before | Now |
+|---|---:|---:|
+| Call at random | 51 | 52 |
+| Leave it to the knight | 50 | 50 |
+| Always make the same call | 46 to 49 | 47 to 48 |
+| Answer the tell | 61 | 66 |
+| Answer the tell, having watched them practise | 67 | 75 |
+| Somehow know every call | 70 | 79 |
+
+| | Before | Now |
+|---|---:|---:|
+| A right call wins the pass | 50 | 58 |
+| A right call loses the pass | 26 | 20 |
+| Every call right, and the joust still lost | 31 | 21 |
+
+- **It works both ways.** A rival who out-calls you gets the same, and gets nothing you don't.
+- **Skill beats stats sooner.** Somebody at 42 who answers the tell now wins 54 in 100 against somebody at 52. It was 47.
+- **Never certain.** Watching a rival can't make their tells true more than 92 times in 100 (`tell.max`).
+- **A joust half ridden when this changed** still opens. If one of its calls would now have ended it, that pass is asked for again.
+
 ## Every house rides its own way
 
 Each rival house has one riding habit, shared by its three riders and kept all career. It changes which
@@ -198,19 +223,19 @@ are drafts, in `src/knights/rivals/styles.ts`.
 
 | Style | The habit | Ignored | Habit only | Tell only | Both |
 |---|---|---:|---:|---:|---:|
-| None, to compare | | 50% | | 60% | |
-| Second Helpings | Same call again | 51% | 57% | 60% | 63% |
-| Borrowed Moves | Copies your last call | 50% | 58% | 61% | 63% |
-| No Need to Rush | Hardly ever spurs | 50% | 56% | 59% | 61% |
-| Late Risers | Shield in the first pass, spurs from the last pass on | 50% | 57% | 61% | 64% |
-| By the Books | Level: spur. Ahead: shield. Behind: high | 49% | 60% | 59% | 63% |
-| Too Good to Be True | Drops a call that worked, sticks with one that didn't | 50% | 53% | 60% | 63% |
-| Straight to Your Face | Aims high | 52% | 59% | 60% | 62% |
+| None, to compare | | 50% | | 66% | |
+| Second Helpings | Same call again | 52% | 62% | 66% | 71% |
+| Borrowed Moves | Copies your last call | 51% | 63% | 67% | 71% |
+| No Need to Rush | Hardly ever spurs | 51% | 60% | 66% | 69% |
+| Late Risers | Shield in the first pass, spurs from the last pass on | 50% | 60% | 66% | 71% |
+| By the Books | Level: spur. Ahead: shield. Behind: high | 49% | 67% | 65% | 72% |
+| Too Good to Be True | Drops a call that worked, sticks with one that didn't | 51% | 54% | 66% | 70% |
+| Straight to Your Face | Aims high | 53% | 67% | 67% | 71% |
 
-Each cell is how often you beat a rider exactly as good as you, over 48,000 jousts. "Both" answers the tell
-unless it is the bluff that would hide the habit. So knowing a house adds 2 to 4 wins in a hundred to
-reading the tell, and is worth 2 to 11 to somebody who never looks at the tell at all. Nobody can do much
-better: weighing up every lean and tell exactly wins at most 64%. Rerun it with
+Each cell is how often you beat a rider exactly as good as you, over 16,000 jousts, with [what a right call is worth](#what-a-right-call-is-worth) since 30 December 2026. "Both" answers the tell
+unless it is the bluff that would hide the habit. So knowing a house adds 3 to 7 wins in a hundred to
+reading the tell, and is worth 4 to 18 to somebody who never looks at the tell at all. Nobody can do much
+better: weighing up every lean and tell exactly wins at most 72%. Rerun it with
 `STYLE_SURVEY=6000 npx vite-node tests/knights/styleBots.ts`.
 
 - **Finding out.** After 2 jousts against a house, all riders together, `fightingTalk().riding` is a rumour.
@@ -232,20 +257,20 @@ often the trait mattered in an even joust.
 
 | Trait | What it does | Even | Even, reads | 40 v 60 | 60 v 40 | Seen |
 |---|---|---:|---:|---:|---:|---:|
-| Iron Seat | The first fall of the day is only a wobble | +6 | +7 | +5 | +5 | 17% |
-| Lucky Socks | One miss a day becomes a scrape | +8 | +7 | +6 | +5 | 55% |
-| Lone Wolf | Out-calling the rival is worth half as much again | +4 | +8 | +4 | +2 | 20% |
+| Iron Seat | The first fall of the day is only a wobble | +7 | +7 | +6 | +6 | 18% |
+| Lucky Socks | One miss a day becomes a scrape | +7 | +6 | +6 | +5 | 55% |
+| Lone Wolf | Out-calling the rival is worth half as much again | +5 | +10 | +5 | +3 | 29% |
 | Carrot Pockets | Spurring never tires the horse, and a scrape on a spur breaks the lance | +3 | +3 | +3 | +2 | 32% |
-| Cool Head | From the last pass on, being out-called costs nothing | +3 | +2 | +2 | +2 | 14% |
-| Hothead | When behind: no set shield, and scrapes break the lance | +3 | +2 | +3 | +2 | 14% |
-| Daredevil | A cracked shield scores four | +2 | +2 | +2 | +1 | 25% |
-| Show-off | When ahead, scrapes break the lance | +2 | +2 | +2 | +1 | 15% |
-| Slow Burner | Good hits scrape in the first pass, scrapes break the lance from the last | +1 | +1 | +2 | 0 | 46% |
+| Cool Head | From the last pass on, being out-called costs nothing | +4 | +3 | +3 | +4 | 18% |
+| Hothead | When behind: no set shield, and scrapes break the lance | +3 | 0 | +2 | +2 | 14% |
+| Daredevil | A cracked shield scores four | +2 | +2 | +2 | +1 | 26% |
+| Show-off | When ahead, scrapes break the lance | +2 | +1 | +2 | +1 | 15% |
+| Slow Burner | Good hits scrape in the first pass, scrapes break the lance from the last | +1 | 0 | +2 | 0 | 45% |
 | Fast Starter | The other way round | −1 | −2 | 0 | −2 | 46% |
 | Giant Killer | Halves a better rider's lead in every stat | 0 | 0 | +12 | 0 | 58%, as 40 v 60 |
 | Picks on Squires | Scrapes break the lance on a weaker rider, good hits scrape on a better one | 0 | 0 | −8 | +7 | 52%, as 40 v 60 |
-| Loose Stirrups | A cracked shield is a fall, unless they set it | −5 | −4 | −3 | −5 | 18% |
-| Wobbly Knees | From the last pass on, good hits scrape and their tell is always true | −5 | −5 | −3 | −5 | 26% |
+| Loose Stirrups | A cracked shield is a fall, unless they set it | −5 | −5 | −3 | −6 | 19% |
+| Wobbly Knees | From the last pass on, good hits scrape and their tell is always true | −5 | −5 | −3 | −4 | 25% |
 | Hay Fever | In weeks 1 to 3, one good hit a day only scrapes | −8 | −8 | −6 | −7 | 59% |
 
 - Five of the eight named knights have one: Torra an Iron Seat, Cael is a Slow Burner, Pip a Giant Killer, Bram a
@@ -307,13 +332,13 @@ in even jousts.
 
 | Move | Earned by | What it does | Even | Even, reads | 40 v 60 | 60 v 40 | Worked |
 |---|---|---|---:|---:|---:|---:|---:|
-| The Long Goodbye | 3 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +8 | +11 | +6 | 25% |
-| The Runaway Wardrobe | 2 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +7 | +6 | +7 | +4 | 35% |
-| Closed for Lunch | 2 falls from Set shield | With Set shield, the rival can do no better than a scrape | +5 | +5 | +5 | +3 | 25% |
-| The Unwanted Encore | 2 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +4 | +9 | +4 | +2 | 19% |
-| The Second Breakfast | 2 wins on points from behind | When behind, a broken lance scores four | +4 | +4 | +4 | +3 | 13% |
-| The Tin Opener | 2 wins on points with two cracked shields | A scrape cracks the shield instead | +7 | +6 | +8 | +4 | 28% |
-| Nobody Home | 2 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +6 | +7 | +5 | 30% |
+| The Long Goodbye | 3 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +7 | +11 | +6 | 25% |
+| The Runaway Wardrobe | 2 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +6 | +5 | +6 | +4 | 34% |
+| Closed for Lunch | 2 falls from Set shield | With Set shield, the rival can do no better than a scrape | +5 | +5 | +5 | +4 | 26% |
+| The Unwanted Encore | 2 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +5 | +9 | +6 | +3 | 22% |
+| The Second Breakfast | 2 wins on points from behind | When behind, a broken lance scores four | +4 | +3 | +4 | +3 | 13% |
+| The Tin Opener | 2 wins on points with two cracked shields | A scrape cracks the shield instead | +7 | +5 | +8 | +4 | 28% |
+| Nobody Home | 2 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +5 | +7 | +5 | 29% |
 | The Sensible Option | 5 other wins on points | A miss breaks the lance anyway | +6 | +5 | +6 | +4 | 26% |
 
 - The rows are in `src/knights/people/moves.ts`. The first move takes about 12 wins, whoever the knight is.
@@ -324,6 +349,27 @@ in even jousts.
   house adds up your knights' in `applyResult`, gives them the move and puts it in the week's news. The game
   adds up the rivals' in `rivalWays`, and `withMoves` hands theirs out.
 - The joust screen has a button for it. A knight you leave to ride alone uses theirs without being told.
+
+## Somebody new
+
+A knight who comes out of a competition with a signature move, or with [a name](house.md#names-they-earn) people have started using, gets a page to
+themselves before the money: their face, the name stamped on with a thump, and one line on what it does. **Draft.**
+
+- **A name is answered there.** Leave the page and it waits on the New names screen as before.
+- **The Postcard button** is there if there was something to draw: somebody on the ground, or the cup.
+- **Reduced motion:** the stamp is already on the page.
+- `honoursSince()` in `src/knights/game/honours.ts` compares the house before and after, so nothing is saved. The page is `src/knights/ui/honour.ts`.
+
+## What they say when they lose
+
+If nobody from the house won, one of them says something on the results page: "Somebody washed the socks." It goes by their traits and
+how it ended, with the competition's own seed, so it is the same every time you look. **Draft.**
+
+- **A reason comes after it, if there was one:** "They set the shield three times. I noticed after the third." `lessonOf()` in
+  `src/knights/tourney/lesson.ts` reads it off the passes when the joust ends, and `Bout.lesson` keeps it. If the other one was only better,
+  there is nothing to add. A bout from an older save has none.
+- **In a joust for two,** the loser isn’t told they came second.
+- The words are in `src/knights/people/excuses.ts`. Tests for this and the page above: `beaten.test.ts`.
 
 ## The tent between rounds
 
@@ -343,14 +389,14 @@ rider who answers the tell.
 
 | They come in with | Rides | No job | Mend | Rest | Calm | Spy |
 |---|---|---:|---:|---:|---:|---:|
-| Nothing wrong | Without you | 50 | | | 54 | 50 |
-| Nothing wrong | Reads | 61 | | | 64 | 64 |
-| Horse spurred twice | Without you | 50 | | 52 | 54 | 50 |
-| Horse spurred twice | Reads | 59 | | 64 | 61 | 61 |
-| One crack | Without you | 44 | 50 | | 48 | 44 |
-| One crack | Reads | 54 | 61 | | 57 | 57 |
-| One crack, spurred twice | Without you | 43 | 50 | 46 | 47 | 43 |
-| One crack, spurred twice | Reads | 52 | 59 | 57 | 55 | 55 |
+| Nothing wrong | Without you | 50 | | | 56 | 50 |
+| Nothing wrong | Reads | 66 | | | 70 | 71 |
+| Horse spurred twice | Without you | 49 | | 52 | 54 | 49 |
+| Horse spurred twice | Reads | 64 | | 68 | 68 | 69 |
+| One crack | Without you | 44 | 50 | | 49 | 44 |
+| One crack | Reads | 60 | 66 | | 64 | 65 |
+| One crack, spurred twice | Without you | 42 | 49 | 46 | 48 | 42 |
+| One crack, spurred twice | Reads | 58 | 64 | 62 | 62 | 63 |
 
 - **Rivals carry wear too.** Their squire mends a cracked shield first and otherwise rests a tired horse.
   Your own squire does the same if you never choose, and for any joust you leave to your knights.
@@ -440,11 +486,11 @@ What it is worth, against a rider exactly as good (4,800 jousts each, `FORMER_SU
 
 | You | Win against anybody else | Win against a former knight |
 |---|---:|---:|
-| Always aim high | 48% | 39% |
-| Always set the shield | 50% | 38% |
-| Always spur on | 47% | 34% |
+| Always aim high | 47% | 33% |
+| Always set the shield | 48% | 31% |
+| Always spur on | 49% | 29% |
 | Mix them | 50% | 49% |
-| Answer what they give away | 61% | 65% |
+| Answer what they give away | 66% | 72% |
 
 #### Coming home
 

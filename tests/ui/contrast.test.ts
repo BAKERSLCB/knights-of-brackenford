@@ -1,6 +1,7 @@
 // WCAG contrast (#371). The house's own colours are checked in tests/knights/ui.test.ts.
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, parseColor } from '../../src/ui/contrast';
+import { NIGHT } from '../../src/knights/ui/tokens';
 import { COLOR_TOKENS } from '../../src/ui/tokens';
 
 describe('contrast', () => {
@@ -19,7 +20,9 @@ describe('contrast', () => {
     expect(contrastRatio('#ffffff', 'rgba(0, 0, 0, 0.5)')).toBeLessThan(contrastRatio('#ffffff', '#000000'));
   });
 
-  it('the rotate card reads against its ink', () => {
-    for (const text of ['text', 'text2', 'accent'] as const) expect(contrastRatio(COLOR_TOKENS[text], COLOR_TOKENS.ink)).toBeGreaterThanOrEqual(4.5);
+  it('the rotate card reads, and wears the house’s colours', () => {
+    const { field, line, text, text2, accent } = COLOR_TOKENS;
+    for (const colour of [text, text2, accent]) expect(contrastRatio(colour, field)).toBeGreaterThanOrEqual(4.5);
+    expect([field, line, text, text2, accent]).toEqual([NIGHT.ink, NIGHT.line, NIGHT.text, NIGHT.soft, NIGHT.gold]);
   });
 });

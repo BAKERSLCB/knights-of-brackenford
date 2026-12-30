@@ -18,6 +18,7 @@ import { readyFor } from './onTour';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
+vi.mock('../../src/knights/ui/chimes', () => ({ stamped: () => {} }));
 
 const YOURS = 'lastlight-teal';
 const start = (seed = 7): Game => { const g = newGame({ seed, name: 'House Test', colours: YOURS }); return { ...g, house: { ...g.house, crowns: 5000, renown: 100 } }; };

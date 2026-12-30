@@ -6,6 +6,7 @@ reviewed the look or the choice of moments yet.
 | Where the button is | What is on the card |
 |---|---|
 | A competition's prize-giving | The Crier's headline over the moment itself: the cup, whoever left their horse, or a chariot coming to bits |
+| A [new move or name](competitions.md#somebody-new) | Whoever earned it, putting somebody on the ground or with the cup |
 | A quest, the week they come home | The quest's own painted scene, won or lost |
 | The Grand Tourney's page, if the best jouster is yours | They stand on the top step in [the gold plume](season.md#the-gold-plume) |
 | The Brackenford Crier | The front page |

@@ -147,7 +147,7 @@ export async function runHouse(browser) {
 
       await page.setViewportSize({ width: h, height: w });
       await page.locator('.nrl-rotate').waitFor();
-      assert.match(await page.locator('.nrl-rotate').innerText(), /In Knights of Brackenford/, `${tag}: the card for a phone held upright names this game`);
+      assert.match(await page.locator('.nrl-rotate').innerText(), /Knights of Brackenford/i, `${tag}: the card for a phone held upright names this game`);
       await page.screenshot({ path: join(dir, 'upright.png') });
       assert.deepEqual(errors, [], tag);
       log(`ok  ${tag}`);

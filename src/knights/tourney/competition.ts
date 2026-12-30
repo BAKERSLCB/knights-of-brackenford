@@ -4,7 +4,7 @@
 // ridden again from its dice and your calls so far, so reloading can't change a pass you have called.
 // What is being played is up to the sport (sports.ts), so nothing here knows how to joust or eat a pie.
 import type { HouseId } from '../../art/knights/palette';
-import { withAsk, type Call, type JoustMatch } from '../../match/joust';
+import { tellsTrue, withAsk, type Call, type JoustMatch } from '../../match/joust';
 import type { Popinjay, Stand } from '../archery';
 import { CONTEST_IDS, type Contest, type Move } from '../contest';
 import type { Muster } from '../melee';
@@ -16,7 +16,8 @@ import type { PenDay } from './beasts';
 import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
-import { numbersOf } from './offer';
+import { lessonOf } from './lesson';
+import { firstEver, numbersOf } from './offer';
 import { CHARIOT_TUNING } from '../chariots';
 import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
 import { knockout, RUNNING, type Pairing } from './shapes';
@@ -97,14 +98,29 @@ export type LiveBout = { [K in SportId]: { sport: K; match: ReturnType<(typeof S
 const live = (c: Competition, match: unknown): LiveBout => ({ sport: sportIn(c), match }) as LiveBout;
 
 const seedFor = (c: Competition, bout: string): number => branch(c.offer.seed, bout).int(0, 0x7fffffff);
+/** A new house's first joust, on whichever dice come first with a rival who means what they show. They have names of their own, so nothing else is thrown again. */
+function plainly(c: Competition, start: (seed: number) => JoustMatch): JoustMatch {
+  let m = start(seedFor(c, 'joust 0'));
+  for (let i = 1; i <= 40 && !tellsTrue(m, 'right'); i++) m = start(seedFor(c, `joust 0 again ${i}`));
+  return m;
+}
 /** Played again from its dice and the calls so far. */
 function replay(c: Competition, p: Pairing | null): unknown {
   const sport = sportOf(rowOf(c)), tie = nextTie(c), race = nextRace(c);
   if (rowOf(c).races) { if (!race) throw new Error('Everybody has raced'); return c.calls.reduce((m, call) => sport.play(m, call), sport.start(race.seed, [], c)); }
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
   const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
-  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right)), c) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants, c);
-  return c.calls.reduce((m, call) => sport.play(m, call), start);
+  const met = (p: Pairing) => (seed: number): unknown => sport.start(seed, against([find(c, p.left)], [find(c, p.right)]), c);
+  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right)), c) : !p ? sport.start(seedFor(c, 'contest'), c.entrants, c)
+    : firstEver(c.offer) && sportIn(c) === 'joust' && !c.bouts.length ? plainly(c, met(p) as (seed: number) => JoustMatch) : met(p)(seedFor(c, `${sportIn(c)} ${c.bouts.length}`));
+  let m = start;
+  for (const call of c.calls) {
+    const next = sport.play(m, call);
+    // Calls are only kept for a bout nobody has won yet. If the joust's numbers have changed since, and one of these would win it now, that pass is asked for again.
+    if (p && pairSport(c)?.result(next)) break;
+    m = next;
+  }
+  return m;
 }
 
 /** The bout you make the calls in, as it stands. In a `contest` it is still there once it is over, to be looked at, but not in a knockout between houses. */
@@ -176,7 +192,9 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const sport = pairSport(c), done = p && sport?.result(match);
   if (!p || !done) return { ...c, calls: sportOf(rowOf(c)).callsOf(match) };
   const bout: Bout = { label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
-  const { tent: _done, ...rest } = c, after = { ...rest, bouts: [...c.bouts, bout], calls: [] };
+  const { tent: _done, ...rest } = c, lesson = sportIn(c) === 'joust' && c.mine.includes(bout.winner === bout.left ? bout.right : bout.left) ? lessonOf(match as JoustMatch) : null;
+  if (lesson) bout.lesson = lesson;
+  const after = { ...rest, bouts: [...c.bouts, bout], calls: [] };
   return goneLame(after, bout) ? { ...after, bouts: [...c.bouts, { ...bout, lame: bout.winner }] } : after;
 }
 
@@ -372,7 +390,7 @@ export function settle(c: Competition): CompetitionResult {
   if (!isOver(c)) throw new Error('This competition is still going');
   const sport = sportOf(rowOf(c)), { places, record, xp, hurts } = rowOf(c).races ? raceTally(c) : sport.kind === 'field' ? fieldTally(c, rowOf(c).teams ? tieResult(c) : sport.result(replay(c, null))!) : pairTally(c);
   const finishes = places.filter((s) => c.mine.includes(s.id)).sort((a, b) => a.place - b.place)
-    .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? 'Went home early' }));
+    .map(({ id, place }) => ({ knightId: id, place, for: prizeFor(c.offer, place)?.for ?? (rowOf(c).shape === 'bridge' ? 'Held off nobody' : 'Went home early') }));
   // A house rides as one, so it is paid as one.
   const paid = (rowOf(c).asHouse ? finishes.slice(0, 1) : finishes).map((f) => prizeFor(c.offer, f.place));
   const total = (what: 'crowns' | 'renown'): number => paid.reduce((n, p) => n + (p?.[what] ?? 0), 0);
@@ -389,15 +407,21 @@ export interface Outlook {
   hurt: number;
   /** Points for the house on average, at a stage of the tour. */
   points: number;
+  /** In a knockout or on a bridge: who the first of these knights meets first, and the chance of getting past them. */
+  first?: { name: string; win: number };
 }
 /** An honest guess before you enter: the same riders, over and over, with other dice than the real ones. */
 export function outlook(competition: Competition, tries = 200): Outlook {
-  const { offer, mine } = competition, { tent: _none, ties: _ties, races: _races, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house;
+  const { offer, mine } = competition, { tent: _none, ties: _ties, races: _races, ...entered } = competition, fresh = { ...entered, bouts: [], calls: [] }, sum = { win: 0, crowns: 0, renown: 0, hurt: 0, points: 0 }, house = find(competition, mine[0]!).house, { shape } = rowOf(competition), them = (b: Bout): string => (b.left === mine[0] ? b.right : b.left);
+  let past = 0, first: string | undefined;
   for (let i = 0; i < tries; i++) {
     const over = rideOut({ ...fresh, offer: { ...offer, seed: branch(offer.seed, `outlook ${i}`).int(0, 0x7fffffff) } }), r = settle(over);
     if (offer.stage) sum.points += housePoints(over, placings(over))[house] ?? 0;
     sum.win += r.finishes[0]!.place === 1 ? 1 : 0; sum.crowns += r.crowns; sum.renown += r.renown; sum.hurt += r.hurts.length ? 1 : 0;
+    // The draw is the same every time, so it is always the same rival.
+    const met = shape === 'knockout' || shape === 'bridge' ? over.bouts.find((b) => b.left === mine[0] || b.right === mine[0]) : undefined;
+    if (met) { first = them(met); past += met.winner === mine[0] ? 1 : 0; }
   }
   const fee = numbersOf(offer).fee * mine.length;
-  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries, points: sum.points / tries };
+  return { win: sum.win / tries, crowns: sum.crowns / tries - fee, renown: sum.renown / tries, hurt: sum.hurt / tries, points: sum.points / tries, ...(first ? { first: { name: find(competition, first).name, win: past / tries } } : {}) };
 }

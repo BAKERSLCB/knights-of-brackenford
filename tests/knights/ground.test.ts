@@ -53,8 +53,8 @@ describe('what the ground does', () => {
 });
 
 describe('an old save', () => {
-  // Ridden on main before there was any ground, and written down.
-  const WAS = ['9-3l 0-5r 4-6r 1-9r 2-10r 4-3l 2-8r', '4-6r 3-5r 5-10r 3-7r 8-11r 3-5r 7-6l', '2-8r 2-8r 8-6l 4-2l 4-3l 5-6r 3-4r', '5-4l 8-5l 5-0l 8-3l 8-0l 5-7r 7-5l'];
+  // Ridden on main before there was any ground, and written down. Written again from the same rides when a right call was made worth more.
+  const WAS = ['9-3l 0-5r 2-3r 1-9r 2-10r 6-4l 2-8r', '4-6r 3-6r 4-10r 8-6l 6-4l 4-6r 2-5r', '2-8r 3-8r 8-4l 4-3l 8-4l 5-7r 3-4r', '5-4l 8-5l 5-0l 9-3l 8-0l 6-7r 6-3l'];
   const told = (c: ReturnType<typeof lists>): string => c.bouts.map((b) => `${b.score.left}-${b.score.right}${b.winner === b.left ? 'l' : 'r'}`).join(' ');
   it('rides its jousts exactly as it would have', () => { expect(seeds(4).map((s) => told(rideOut(json(lists(s)))))).toEqual(WAS); });
   it('opens with a calendar that says nothing of the ground, and carries on', () => {

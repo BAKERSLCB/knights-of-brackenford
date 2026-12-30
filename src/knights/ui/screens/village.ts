@@ -4,7 +4,7 @@ import { building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, TOWN, type 
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, goneFrom, soulsOf, canEnter, familyOn, finishedIn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, onThisWeek, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game } from '../../game';
+import { asSeen, boardNow, goneFrom, soulsOf, familyOn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game, type Notice } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
 import { CLAIM_WORDS } from '../../claims';
 import { SEAT_WORDS } from '../../seat';
@@ -21,11 +21,13 @@ import { whatTheyDo, whatTheyTeach } from '../brings';
 import { Daily, groundsIn, homesIn, OLD } from '../daily';
 import { homecomings } from '../homecoming';
 import { moodOfThem, type Asked } from '../moods';
+import { hammered } from '../chimes';
 import { button, iconButton, picker, thumbs, toned } from '../parts';
 import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
+import { fixtureCard } from '../fixture';
 import { familyLook } from '../villagers';
 import { houseNamed } from '../houseNames';
 
@@ -34,6 +36,8 @@ const TICK_MS = 1000 / VILLAGE.ticksPerSecond;
 /** On the very first day the notice waits for something to be built, or for this long. */
 const NOTICE_MS = 20000;
 const SURE_MS = 3000;
+/** The row everything that would keep is behind. */
+const LATER = 'Whenever you like';
 /** Things families did that go up over their roofs in one morning, at most. */
 const CHEERS = 5;
 /** Where the first building sits best: against the pell yard. */
@@ -63,6 +67,8 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   }, { kind: 'main' });
   const notice = el('aside', { class: 'kn-card kn-paper kh-board-notice', attrs: { 'aria-label': 'On this week' } });
   hintScroll(notice);
+  /** What would keep is behind one row until it is asked for, and again from the next week. */
+  let unfolded = 0;
   const corners = [
     el('div', { class: 'kh-purse' }, purse, week, el('span', { class: 'kh-sun', attrs: { 'aria-hidden': 'true' } }, sun)),
     el('div', { class: 'kh-corner' }, speeds.node), notice, thumbs([], [build.node, next.node], true),
@@ -199,7 +205,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     if (!g) return;
     const before = villageOf(desk.game()).buildings, done = g.moving === undefined ? buildAt(desk.game(), g.id, g.gx, g.gy) : moveBuilding(desk.game(), g.moving, g.gx, g.gy);
     if (!done.ok) { desk.say(done.message); aim(g.gx, g.gy); return; }
-    cancel(); desk.set(done.game); desk.say(`${nameOf(g.id)} ${g.moving === undefined ? 'built' : 'moved'}.`);
+    cancel(); desk.set(done.game); hammered(); desk.say(`${nameOf(g.id)} ${g.moving === undefined ? 'built' : 'moved'}.`);
     if (g.moving !== undefined || built) return;
     built = true;
     // Pip can't wait to see the first one.
@@ -240,11 +246,14 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     purse.replaceChildren(crowns(house.crowns)); week.textContent = `Week ${house.week} of ${weeksIn(house)}`;
     build.block(house.turnedOut ? SEAT_WORDS.no.build : null);
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
-    const calls = SCREENS.flatMap((s) => { const text = s.notice?.(game); return text ? [{ text, id: s.id }] : []; });
-    const offers = on ? (running ? [running.offer] : onThisWeek(game).filter((o) => !o.stage && !finishedIn(game, o.id) && canEnter(game, o))) : [], now = `${house.season}/${house.week}/${running ? 'on/' : ''}${offers.map((o) => o.id).join()}/${calls.map((c) => c.text).join()}`;
+    const { fixture, offers, rows, later } = on ? boardNow(game) : { fixture: null, offers: [], rows: [], later: [] }, open = unfolded === turnOf(house), now = JSON.stringify([turnOf(house), open, fixture, offers.map((o) => o.id), rows, later]);
     if (now !== noticed) {
-      noticed = now; notice.hidden = !offers.length && !calls.length;
-      notice.replaceChildren(...calls.map((c) => button(c.text, () => desk.go(c.id)).node), ...(offers.length ? [el('h3', { text: running ? 'Waiting for you' : 'On this week' })] : []), ...offers.map((o) => button(textOf(o).title, () => (running ? desk.go('contest') : desk.go('entry', o.id))).node));
+      noticed = now; notice.hidden = !fixture && !offers.length && !rows.length && !later.length;
+      const row = ({ screen, text, about }: Notice): HTMLElement => button(text, () => desk.go(screen, about)).node;
+      const fold = button(`${LATER} (${later.length})`, () => { unfolded = open ? 0 : turnOf(house); changed(); notice.querySelector<HTMLElement>('.kh-later')?.focus({ preventScroll: true }); notice.querySelector('.kh-later')?.scrollIntoView({ block: 'start' }); }, { class: 'kh-later' });
+      fold.node.setAttribute('aria-expanded', String(open));
+      notice.replaceChildren(...(fixture ? [...(fixture.on ? [el('h3', { text: 'Waiting for you' })] : []), fixtureCard(game, fixture, () => desk.go(fixture.screen))] : []),
+        ...(offers.length ? [el('h3', { text: 'On this week' })] : []), ...offers.map((o) => button(textOf(o).title, () => desk.go('entry', o.id)).node), ...rows.map(row), ...(later.length ? [fold.node, ...(open ? later.map(row) : [])] : []));
     }
     // Only while the village is what you are looking at, or the line lands on some other page.
     if (!covered) {
@@ -272,7 +281,8 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       desk.keep(game); stage.follow(villageOf(game));
       let paid = false;
       for (const e of events) if (e.kind === 'leave') { stage.pop(e.resident, e.gains); if (e.gains.stats) stage.cast.cheer(e.resident, ms); paid ||= !!(e.gains.stats || e.gains.coins); }
-      if (paid) desk.set({ ...game });
+      // Kept, not saved: watching a week or skipping it comes to the same, and hiding the app, ending the week or leaving all save it.
+      if (paid) changed();
       sun.style.transform = `scaleX(${weekPart(game).toFixed(3)})`; stage.setTime(weekPart(game)); daily.step(steps * TICK_MS, timeOfYear(game.house), weekPart(game));
       if (panel) fill();
     }

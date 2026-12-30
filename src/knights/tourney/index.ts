@@ -8,7 +8,8 @@ export { COMPETITION_IDS, COMPETITIONS, HOLDING, SHAPE_NAMES, type CompetitionId
 export { barred, fieldFor, lifted, isPassing, isStranger, joins, newcomer, rivalHouses, sentFor, withMoves, yearOlder, type Rival, type RivalHouse, type Wanted } from './field';
 export { GROUND_IDS, GROUNDS, groundOf, groundOn, placeNotes, QUIRKS, suitsGround, underfoot, type GroundId, type HostPlace, type QuirkId, type Underfoot } from './ground';
 export * from './legs';
-export { numbersOf, textOf } from './offer';
+export { lessonOf, LESSONS, type Lesson } from './lesson';
+export { firstEver, numbersOf, textOf } from './offer';
 export type { Pairing } from './shapes';
 export { blowsIn, crewIn, lastCart, nextRace, ranAgain, type Blow, type NextRace } from './races';
 export * from './stage';

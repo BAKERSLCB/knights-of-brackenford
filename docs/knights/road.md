@@ -60,6 +60,7 @@ from the same data the game acts on, and a test plays every choice both ways to 
 **Hold the Bridge, the Ogre's Toll Bridge and the Masked Stranger** are met here now, not on the calendar. They are the same
 [competitions](competitions.md) as before, and tire whoever rides just before the stage. You can always go round: 15 crowns, 25 crowns, and nothing. The
 ogre takes the place of the bridge in odd seasons once your renown is 30. They count for the Stranger's case and the year's story, but not the season's points.
+Nobody is given a place for losing one: there is nobody else to be placed among.
 
 ## Minding the land
 
