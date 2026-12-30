@@ -9,6 +9,8 @@ import { whyNoChariot } from './chariots';
 import { canEnter } from './competitions';
 import { rivalsOf } from './houses';
 import { bestJousters } from './plume';
+import { couldCome } from './onward';
+import { onTheRoad } from './road';
 import type { Game } from './systems';
 import { doneToday, eightHouses, heldToday, kitFor, seasonTable, tourOf, whyNotStage } from './tour';
 
@@ -28,14 +30,24 @@ export interface TitleSums {
   instead: Instead | null;
 }
 
+/** Your own stage, before its week: what goes before the joust can still change, and so can whose stage it is. */
+const isUnsettled = ({ house }: Game, { host, week }: Stop): boolean => host === house.colours && week > house.week;
+/** What each place is worth. While it could turn out to be a knockout or not, whichever is less, so that nobody is ruled out too soon. */
+const worthOf = (game: Game, stop: Stop, offer: Offer): number[] => eightHouses(game).map((_, at) => (isUnsettled(game, stop) ? Math.min(TOUR.ranked[at]!, TOUR.knockout[at]!) : pointsAt(offer, at + 1)));
 /** Whoever might turn up without the kit for this, whether or not anybody knows it yet: `leaves` in src/knights/camp/tuning.ts. */
-const shyOf = (game: Game, { host }: Stop, offer: Offer): HouseId[] => (host ? rivalsOf(game).flatMap(({ house, style }) => (house !== host && CAMP.leaves[style]?.[0] === kitFor(offer) ? [house] : [])) : []);
+const shyOf = (game: Game, stop: Stop, offer: Offer): HouseId[] => (stop.host ? rivalsOf(game).flatMap(({ house, style }) => { const left = CAMP.leaves[style]?.[0]; return house !== stop.host && left && (isUnsettled(game, stop) || left === kitFor(offer)) ? [house] : []; }) : []);
 
-/** Whether somebody of yours could still be in this. The next one is asked properly; after that it is down to what is on the wagon. */
+/**
+ * Whether somebody of yours could still be in this. It is only shut for good: by what is on the wagon, or because nobody there has another event
+ * in them. A cart can still be bought, whatever is on the road can be got past, and a morning cup or a joust on the way comes to an end.
+ */
 function isOpen(game: Game, stop: Stop, offer: Offer, next: boolean): boolean {
-  if (numbersOf(offer).races && whyNoChariot(game)) return false;
-  if (game.stages.trip?.stage !== stop.id || game.competitions.running?.offer.id === offer.id) return true;
-  return whyNotStage(game, offer) === null && (!next || canEnter(game, offer));
+  const { stages, competitions } = game, { trip } = stages, early = stop.week > game.house.week;
+  // Whoever doesn't get as far as the next stage's tents goes home, and packs again.
+  if (trip?.stage !== stop.id || competitions.running?.offer.id === offer.id || (early && onTheRoad(game))) return true;
+  const { road: _, ...there } = trip, then: Game = { ...game, stages: { ...stages, trip: there }, competitions: { ...competitions, running: null } };
+  if (whyNotStage(then, offer) !== null) return false;
+  return !next || early || couldCome(then).length > 0 || canEnter(then, offer) || (numbersOf(offer).races === true && whyNoChariot(game) !== null);
 }
 
 /** The season as the steward sees it, or null if it is too soon to say, or all over. */
@@ -44,7 +56,7 @@ export function titleSums(game: Game): TitleSums | null {
   const ahead = stops.filter((s) => s.week >= game.house.week).map((stop) => ({ stop, events: stop.events.filter((o) => !held.has(o.id)) })).filter((s) => s.events.length);
   if (stops.length < STAGES.sums || !ahead.length || ahead.length > STAGES.sums) return null;
   const houses = eightHouses(game), all = banked(houses, game.stages.results), first = ahead[0]!;
-  const events: ToCome[] = ahead.flatMap(({ stop, events: left }, i) => left.map((o, n) => ({ id: o.id, worth: houses.map((_, at) => pointsAt(o, at + 1)), open: isOpen(game, stop, o, i === 0 && n === 0), soon: stop === first.stop, shy: shyOf(game, stop, o) })));
+  const events: ToCome[] = ahead.flatMap(({ stop, events: left }, i) => left.map((o, n) => ({ id: o.id, worth: worthOf(game, stop, o), open: isOpen(game, stop, o, i === 0 && n === 0), soon: stop === first.stop, shy: shyOf(game, stop, o) })));
   const need = whatYouNeed(all, events), alive = stillIn(all, events), others = alive.filter((h) => h !== houses[0]), offers = ahead.flatMap((s) => s.events);
   return {
     need, out: houses.filter((h) => !alive.includes(h)), events: offers, champion: alive.length === 1 ? alive[0]! : null,

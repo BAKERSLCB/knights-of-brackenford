@@ -106,9 +106,11 @@ the words, and when it starts.
 - **Can't win the season?** Then it says what is left: a place that pays, the gold plume, or one house to finish above. Before the last event
   of all it also says whom to cheer for, which is whoever is still in it and likes you best.
 - **The table** strikes through a house that can no longer win. A small arrow says who has gone up or down since the last stage, all season.
-- **Going without** counts as nothing: an event you can't enter, or have no kit for, is never part of what you need.
+- **Going without** counts as nothing: an event you can't enter, or left the kit for at home, is never part of what you need. Only what is shut for
+  good counts. A chariot race still counts while you could buy a cart, and so does everything after a road or a week in tents.
 - **No secrets.** Lord Oddwick's hidden event is "the secret one" until you are there.
-- In the game: `src/knights/game/sums.ts`. The words: `src/knights/stages/sumsWords.ts`. The line: `src/knights/ui/sums.ts`. Tests: `sums.test.ts`. Nothing is saved.
+- In the game: `src/knights/game/sums.ts`. The words: `src/knights/stages/sumsWords.ts`. The line: `src/knights/ui/sums.ts`. Tests: `sums.test.ts` for the sums, and
+  `titleRace.test.ts`, which holds everything he says against how whole seasons really end. Nothing is saved.
 
 ## The gold plume
 
