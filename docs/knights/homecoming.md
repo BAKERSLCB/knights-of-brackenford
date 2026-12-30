@@ -21,10 +21,12 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
 4. **From a quest** it is the same two: a parade if they did it, a muddy walk if they didn't. The cart carries the best of
    what it paid: a new knight's luggage, a piece of the land, a patron's promise, the gear, or a chest of crowns.
 5. **The day the season is yours** the whole house rides in behind the captain, up to six of them, with the season's cup on the cart last. It
-   doesn't matter how the Grand Tourney went: nobody walks home that day. The village lines the road and stands round the
+   doesn't matter how the Grand Tourney went: nobody trudges home that day. The village lines the road and stands round the
    square with its arms in the air, confetti falls from start to finish, and there is a horn. They ride slower and stay
-   six seconds in the square instead of two and a half, so it takes about 19 seconds, with the same Skip button. The cup is
-   not one of the prizes that stay. Anybody who lost a horse that day, or is away on a quest, is left out of it. **Draft.**
+   six seconds in the square instead of two and a half, so it takes about 19 seconds, with the same Skip button. The
+   list of jobs and the Next week button are away until it is over, so that nothing covers them. The cup is not one of the
+   prizes that stay. Anybody who lost a horse that day, or is away on a quest, is left out of it, and
+   anybody with no horse of their own comes in on foot. **Draft.**
 6. **Every competition leaves a prize** in the village:
 
 | Win | What moves in |

@@ -121,8 +121,8 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     if (still && party.mood === 'out') return;
     on = { party: one, next, ms: party.mood === 'out' ? -350 : 0, still, cast, frames: new Map(), now: processionAt(one, 0, still), hoof: 0, roared: 0, cheered: false };
     words.textContent = party.title ? party.words : `${names} ${party.words}`;
-    // On the way to a tourney, a hurried tap on Next week would leave it behind.
-    node.classList.toggle('is-off', !!next); node.hidden = false;
+    // On the way to a tourney, a hurried tap on Next week would leave it behind. And on the day the season is won, the list of jobs would cover half of them.
+    node.classList.toggle('is-off', !!next || !!party.title); node.hidden = false;
     // A little of what is behind it too when there is a cup, so the words aren't over it on a small phone.
     const up = party.title ? 1.2 : 0;
     stage.reveal(SQUARE_AT.gx - up, SQUARE_AT.gy - up);

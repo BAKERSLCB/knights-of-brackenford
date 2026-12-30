@@ -92,7 +92,7 @@ export function eventOver(game: Game, c: Competition): Game {
 function settleUp(game: Game, id: string): Game {
   const { stages, house: { colours } } = game, result = stages.results.find((r) => r.id === id)!, { trip } = stages, table = tableAt(game, result), at = table.findIndex((r) => r.house === colours), { points } = table[at]!;
   const place = placeName(game, result), best = table[0]!.house, there = trip?.stage === id && trip.how !== 'home';
-  let h = note(game.house, { what: best === colours ? 'stageWon' : 'stage', told: { best: houseName(game, best), place: result.host ? SAY.at(result.host === colours ? game.house.name : houseName(game, result.host)) : place.replace(/^The /, 'the ') }, text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, houseName(game, best), ordinal(at + 1), points) : SAY.missed(place, houseName(game, best)) });
+  let h = note(game.house, { what: best === colours ? 'stageWon' : 'stage', told: { best: houseName(game, best), place: result.host === colours ? SAY.at(game.house.name) : place.replace(/^The /, 'the ') }, text: best === colours ? SAY.won(place, points) : there ? SAY.took(place, houseName(game, best), ordinal(at + 1), points) : SAY.missed(place, houseName(game, best)) });
   if (best === colours) h = change(h, { renown: T.best }, SAY.best);
   if (there && trip.cargo.includes('goods')) h = change(h, { crowns: T.goods }, SAY.goods);
   if (there && trip.cargo.includes('feast')) h = change(h, { renown: T.feast.renown }, SAY.feastWent);
