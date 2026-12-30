@@ -89,14 +89,16 @@ Built in pull requests #265 (the tour), #266 (where points came from) and #271 (
 
 ## Targets for the whole season
 
-Sensible houses for ten seasons, answering three tells in four: 144 of them for "now". Where it stands is in [balance.md](../balance.md#after-the-other-houses-practised).
+Sensible houses for ten seasons, answering three tells in four: 144 of them for "now". Where it stands is in [balance.md](../balance.md#after-the-events-were-evened-out).
 
 | | Now | Keep it between |
 |---|---|---|
-| Season titles in season ten | 25% | 25% and 35% |
+| Season titles in season ten | 30% | 25% and 35% |
 | First places (now: seasons eight to ten) | 16% | 15% and 20% |
 | Weeks owing wages | 0.2% | 0% and 2% |
-| Rides on Tired legs in season ten | 22% | 20% and 35% |
+| Rides on Tired legs in season ten | 21% | 20% and 35% |
+| Horses lost in ten seasons | 1.5 | 1 and 3 |
+| The most won event against the least | 1.6 times | 1 and 2 times |
 
 48 houses can be out by 2 or 3 points on their own, so use 96 before moving a number because of a small miss.
 

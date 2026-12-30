@@ -166,6 +166,8 @@ Lady Strake and Lady Blunt hold it, from the second season on. Eight houses, two
 - **What they'll bring** is what each house is known for, or what they had when you last met. They may have changed it since.
 - **Between the heat and the final** you can give new orders. Nothing else. What the chariot is was settled when it was entered.
 - **Good jousters aren't good drivers.** Speed and piety drive, strength, melee and defence stand behind, and two who are friends beat two who aren't speaking.
+- **The other houses never practise it:** their crews are 3 points worse at everything for the day (`TOUR.worse`), and the page says so.
+- **A wreck can kill a horse:** 1 in 7 that one of the two dies, and likelier if one is Tired or old ([armoury.md](armoury.md#horses-can-die)). The page says what it is for the two you've chosen. The village's horses are never killed.
 - **It tires both of them** as much as a joust.
 - **Afterwards** the smith sends [a bill](armoury.md#carts), and every house you met has seen what you brought.
 

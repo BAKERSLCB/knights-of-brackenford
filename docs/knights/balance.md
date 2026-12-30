@@ -1000,6 +1000,66 @@ last adds 48 that nothing was tuned on, and is the best guess at where the tour 
 - **Titles are at the bottom of their range,** and fewer than before late on. 144 houses can be out by 4 points in season ten. If they are short after the next change, `lift` is the number to move, and 0.8 is the next step down.
 - **Horses lost** is just under one, as it has been in most of these tables.
 
+### After the events were evened out
+
+31 December 2026, [#287](https://github.com/ch-leon/knights-of-brackenford/issues/287). Pairs and the Hat Shoot were won more than twice as often as the pies, titles were at the bottom of their range, and too few horses died. The same
+144 sensible houses for ten seasons, before and after. The numbers were chosen on the first 36, and the last column is the 48 of them that nothing was tuned on.
+
+| | Before | Now | Now, the 48 | Target |
+|---|---|---|---|---|
+| Titles in season ten | 25% | 30% | 31% | 25% to 35% |
+| Titles, seasons eight to ten | 18% | 22% | 24% | |
+| Titles in ten seasons | 1.1 | 1.2 | 1.2 | |
+| First places, seasons eight to ten | 16% | 16% | 16% | 15% to 20% |
+| Weeks owing wages | 0.2% | 0.2% | 0.4% | up to 2% |
+| Rides on Tired legs in season ten | 22% | 21% | 21% | 20% to 35% |
+| Rooms in the keep | 2.3 | 2.2 | 2.4 | at least 1 |
+| Horses lost in ten seasons | 0.9 | 1.5 | 1.7 | 1 to 3 |
+| The most won event against the least | 2.7 times | 1.6 times | 1.8 times | up to 2 |
+
+**Days won at each event.** An even share is 12.5%.
+
+| | Joust | Castle | Pairs | Hats | Popinjay | Dragons | Chariots | Poetry | Beasts | One against one | Pies | Melee |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before, ten seasons | 17% | 13% | 20% | 20% | 15% | 10% | 9% | 10% | 11% | 12% | 7% | 10% |
+| Now, ten seasons | 17% | 15% | 15% | 14% | 14% | 13% | 13% | 12% | 12% | 12% | 11% | 11% |
+| Before, seasons eight to ten | 18% | 17% | 23% | 18% | 17% | 12% | 11% | 11% | 11% | 13% | 8% | 9% |
+| Now, seasons eight to ten | 19% | 20% | 19% | 13% | 14% | 14% | 15% | 16% | 12% | 13% | 11% | 11% |
+
+**What changed,** all of it Draft:
+
+- **The Hat Shoot is harder** (`TOUR.shoots`): whoever another house sends is 5 points better at everything for the day.
+- **Pairs are harder** (`PAIRS_DAY.drilled`): 3 points to 5.
+- **Four events are easier** (`TOUR.worse`): whoever they send is 5 points worse at everything at the pies, and 3 at the poetry, the dragons and the chariots.
+- **The page says each of these before you choose who goes,** made from the same numbers, and the odds count them. What pairs get used to be said only once you were in. Locals get none of it, and no house gains on another by it.
+- **Rivals stop getting better sooner:** `lift` 0.85 to 0.8 a season, and up to 6 in all, not 7. That is a point less in seasons four, nine and ten.
+- **A wreck is worse for the horses** (`HORSE_TUNING.wreck`): 1 in 14 for each, not 1 in 24, so 1 in 7 for a pair, not 1 in 12. The chariot page says what it comes to for whichever two are going. The village's own horses never die, so leaving yours at
+  home is always a choice. About two in three of the horses lost before should have been in a wreck, reckoning from what the horses in 24 careers went through, so jousts were left as they were.
+- **Nothing in a first season changed.** None of the events that changed is ever in one, and `lift` is the same until season four.
+
+**How the points were chosen.** Every day from 24 careers, on the old numbers, was held again 8 or 12 times with nothing else changed. Days won, over ten seasons:
+
+| Points better | 0 | +2 | +3 | +4 | +5 | +6 |
+|---|---|---|---|---|---|---|
+| Hats | 17% | 16% | 15% | 14% | 13% | 13% |
+| Pairs, on top of the 3 they had | 20% | 16% | 15% | 13% | 12% | 11% |
+
+| Points worse | 0 | -2 | -3 | -4 | -5 | -6 |
+|---|---|---|---|---|---|---|
+| Pies | 8% | 9% | 11% | 12% | 13% | 14% |
+| Poetry | 10% | 13% | 14% | 15% | | |
+| Dragons | 10% | 13% | 14% | 16% | | |
+| Chariots | 11% | 12% | 14% | 14% | 15% | |
+
+**Tried first,** over 36 houses: only the hats, the pairs (6 points) and the pies, with the same `lift`. Titles in season ten came to 25%, first places to 15%, and the joust was won 2.3 times as often as the poetry. Easing the poetry, the dragons and the
+chariots as well, with pairs at 5, put all three right.
+
+**Read with care:**
+
+- **144 houses can still be out by 4 points in season ten,** and one event by 1 (the pies, the dragons, the poetry and pairs come round least).
+- **The last three seasons are more uneven than the ten together:** the castle and pairs reach 20% and 19%, against 11% at the pies and the melee. That is inside twice, but only just.
+- **A house that leaves the calls to its knights,** or never races, wasn't measured again. One that never races will lose fewer horses.
+
 ## Bids at court
 
 [Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):

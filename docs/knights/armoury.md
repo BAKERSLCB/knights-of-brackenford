@@ -70,20 +70,20 @@ The horse dealer brings three horses every four weeks, and you see their ages an
 
 ### Horses can die
 
-It’s rare. Expect one or two in ten seasons, and most of the risk is your choice.
+It’s rare. Expect one or two in ten seasons, most of them in a wrecked cart, and most of the risk is your choice.
 
 | When | Chance |
 |---|---|
 | A joust on a rested horse | 1 in 400 |
 | A joust on a Tired horse | 1 in 100 |
 | An old horse, in its last season | Twice as likely |
-| Your cart is wrecked | 1 in 12 that one of the two dies: 1 in 24 each, and as much likelier for a Tired or an old one as in a joust |
+| Your cart is wrecked | 1 in 7 that one of the two dies: 1 in 14 each, and as much likelier for a Tired or an old one as in a joust |
 
-- **You’re warned first.** The entry desk marks a Tired or old horse as a risk before you send it.
+- **You’re warned first.** The entry desk marks a Tired or old horse as a risk before you send it. The chariot page says how likely a wreck is to kill one of whichever two are going.
 - **The event stops for it.** The crowd goes quiet, and nobody makes a joke.
 - **It costs you.** The horse and its training are gone. A rider who knew it loses 6 loyalty, or 12 if you sent it out Tired or old.
 - **It’s remembered.** It goes in the paper and the long memory, and a stone goes up in the field. If a rival’s horse dies against you, that house remembers it too.
-- **The borrowed village horse** only ever goes lame, and the village lends another.
+- **The borrowed village horse** only ever goes lame, and the village lends another. It pulls a cart too, and a wreck never kills it.
 
 Knights still never die in sport.
 

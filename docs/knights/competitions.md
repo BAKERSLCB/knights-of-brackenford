@@ -96,6 +96,9 @@ so the best jouster is rarely the best at these.
 | The Poetry Slam | 4 | Piety, Speed, Piety | The crowd wants something different each verse, and the same bit twice running scores a third less | Free | 40 crowns, 25 renown |
 | The Hat Shoot | 4 | Archery for all three | The wind picks your shot. A miss scores nothing and shakes your nerves | 5 | 170 crowns, 7 renown |
 
+At a stage of the tour the other houses are 5 points better at the Hat Shoot, 5 worse at the pies, and 3 worse at the poetry and the dragons
+([what they are better and worse at](season.md#what-the-bots-found)).
+
 They share one set of rules, so a fifth is a row of numbers and some jokes. Each round you see what is
 special about it, then pick one of three moves. Each move shows exactly what it can score and its exact
 chance of going wrong. Pushing your luck builds a strain that makes everything riskier, and the careful
