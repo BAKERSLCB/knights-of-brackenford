@@ -33,6 +33,14 @@ function likeAPhone({ safe, text }) {
   };
 }
 
+/** Keeps each canvas off the graphics card, as `WEBKIT_SKIA_ENABLE_CPU_RENDERING` does the page: see e2e-webkit.mjs. */
+function drawOnProcessor() {
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, options) {
+    return real.call(this, kind, kind === '2d' ? { ...options, willReadFrequently: true } : options);
+  };
+}
+
 /** Buttons too small for a finger, under the notch, or under something else, and words cut off inside them. */
 const faults = (page, safe) => page.evaluate((safe) => {
   const out = [], W = innerWidth, H = innerHeight;
@@ -59,6 +67,7 @@ export async function runHouse(browser) {
     mkdirSync(dir, { recursive: true });
     const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IPHONE_UA });
     await context.addInitScript(likeAPhone, { safe, text });
+    if (browser.browserType().name() === 'webkit') await context.addInitScript(drawOnProcessor);
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     // Playwright only says that a step timed out, so a dead page looks like a slow one.
