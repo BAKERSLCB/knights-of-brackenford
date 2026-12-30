@@ -28,12 +28,12 @@ const asTheyStand = (r: Rival): Rival => { const legs = againToday(r.legs, r.tod
 /**
  * Who a rival house sends: whoever would be best on the legs they have. The best jouster is kept back for the
  * joust, unless there is nobody else. Whoever is looking for one of your knights who is in it goes first, however good
- * they are. A house short of hands is lent some, who are no great help.
+ * they are, and so does anybody who has left you and hasn't jousted you since. A house short of hands is lent some, who are no great help.
  */
 function sends(offer: Offer, { house, riders }: RivalHouse, places: number, yours: HouseId, from: number, there: readonly Entrant[]): Entrant[] {
   const numbers = numbersOf(offer), able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand), jousts = (numbers.sport ?? 'joust') === 'joust', dice = branch(offer.seed, `sends ${house}`);
   const best = jousts || able.length <= places ? null : able.reduce((a, b) => (rating(onTheirLegs(b)) > rating(onTheirLegs(a)) ? b : a));
-  const looking = able.find((r) => r.seeks !== undefined && there.some((e) => e.id === r.seeks));
+  const looking = able.find((r) => r.seeks !== undefined && there.some((e) => e.id === r.seeks)) ?? (jousts && there.length ? able.find((r) => r.former?.first) : undefined);
   const chosen = able.filter((r) => r !== best && r !== looking).map((r) => ({ r, good: suitability(numbers, onTheirLegs(r)) + dice.next() * T.whim })).sort((a, b) => b.good - a.good).map(({ r }) => r), going = [...(looking ? [looking] : []), ...chosen].slice(0, places).map(turnsUp);
   while (going.length < places) going.push(wanderer(offer, from + going.length, yours, house, T.lent));
   return going;

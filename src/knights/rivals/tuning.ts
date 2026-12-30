@@ -22,6 +22,21 @@ export const RIVALS_TUNING = {
   dares: [0, 0.35, 0.6, 0.85] as const,
   /** Weeks a rival stays bandaged after you knock them off. A big tourney comes every 4. */
   bruisedFor: 4,
+  /** Somebody who used to be yours. */
+  former: {
+    /** How many of your last calls they go by, and how few aren't enough to tell anybody anything. */
+    calls: 30, fewest: 9,
+    /** How much likelier they are to make the call that beats your favourite, if you have one. Higher punishes a habit harder. */
+    lean: 6,
+    /** How much more often their tell is true, against you. */
+    tells: 0.12,
+    /** Renown for beating somebody who walked out on you, once. */
+    renown: 8,
+    /** They left on good terms if they were this loyal on the day. */
+    fond: 60,
+    /** They may ask to come home from this age, or in their last season, once they have been gone this many weeks, for this share of what they would ask anybody else. */
+    back: { age: 35, weeks: 12, wage: 0.75 },
+  },
   /** The feud level at which a rival who isn't ahead stops being nervous of you and is furious instead. */
   furiousFrom: 2,
 } as const;

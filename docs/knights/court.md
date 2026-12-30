@@ -60,6 +60,7 @@ much when it is about `enough`. Each moves [loyalty](loyalty.md): 2 points for a
 | `oldHorse` | A horse that knows them is in its last season |
 | `turnip`, `snoring`, `bellRope` | One of your knights has annoyed the village: pay, make them put it right, or stand by them |
 | `askPage` | A child would like to be a [page](pages.md). Whoever it is waits in `game.pages.asking`, and comes as `page` |
+| `askBack` | Somebody who used to be yours, and left as a friend, would like to [finish where they started](competitions.md#coming-home) |
 | `askCoach` | One of yours in their last season would like to stay as [coach](pages.md#the-coach) |
 | `askCottage` | One of yours in their last season would like a [cottage](land.md#what-they-bring) to stop at |
 | `askHand` | A rival whose house has retired them is in Hobb's barley, and would teach for a roof |

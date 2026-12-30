@@ -8,7 +8,7 @@ import { enterUnder, feeUnder, fewestUnder, outlookUnder, prizesUnder, refusalUn
 import { STAGE_WORDS, STAGES } from '../stages';
 import { addWays, AGEING, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
-import { callOut, STYLES, temperOf, type RivalNews } from '../rivals';
+import { callOut, STYLES, temperOf, withCall, type Former, type RivalNews } from '../rivals';
 import {
   COMPETITION_NUMBERS, chooseJob, crewIn, crewOf, cupDraw, fieldFor, groundOf, onTheirLegs, invite, isOver, isPassing, isStranger, kitOn, lastCart, lifted, makeCall, nextJoust, nextRace, numbersOf, playCall, raceTable, refusal, rideNext, rideOut, rivalHouses, settle, skipToMine, stageDraw, suitability, tentNow, tireFrom, textOf, tourCalendar, uninvited, withMoves,
   type Applicant, type Competition, type CompetitionId, type CompetitionResult, type Entrant, type Legs, type LiveBout, type Offer, type Outlook, type RaceRow, type RivalHouse, type SportId, type Tent, type TentJob, type Tour,
@@ -28,6 +28,7 @@ import { sentRacing, settleChariot, chariotOf, whyNoChariot, type Aboard } from 
 import { afterThem, rivalChariot, rivalsGeared, rivalUsual } from './rivalGear';
 import { asSeen, settleHats } from './hats';
 import { settleHorses } from './horses';
+import { withFormer } from './former';
 import { comeFor, withSeekers } from './grudges';
 import { heavy, legsIn, tiredRiders } from './legs';
 import { rivalsOf } from './houses';
@@ -104,7 +105,7 @@ export const rivalsAt = (game: Game, offer: Offer, /** Other dice, for a guess a
 
 /** The same houses for the entry desk, with whoever you have a Matter of Honour with marked, and whoever earned a place in the Grand Tourney. */
 function comers(game: Game, offer: Offer, ids: readonly string[], guess = 0): RivalHouse[] {
-  const rivals = withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : rivalsAt(game, offer, guess)), game.rivals, game.house.season));
+  const rivals = withFormer(game, offer, withSeekers(game, offer, callOut(afterDark(game, offer, offer.claim?.seat ? harder(-softerBy(game), ridersNow(game)) : rivalsAt(game, offer, guess)), game.rivals, game.house.season)));
   return offer.competition === 'grand' && !offer.stage ? invite(rivals, raceIn(game), ids) : rivals;
 }
 /** Why these knights have no place in the Grand Tourney, or null if they have. */
@@ -281,7 +282,7 @@ export const doJob = (game: Game, job: TentJob): Game => carryOn(game, chooseJob
 /** Make your call, and spend `move` on it if you give one. Save the game that comes back before showing the pass. */
 export function rideCall(game: Game, call: Call, move?: string): { game: Game; joust: JoustMatch } {
   const { competition, joust } = makeCall(running(game), call, move);
-  return { game: carryOn(game, competition), joust };
+  return { game: carryOn({ ...game, rivals: { ...game.rivals, calls: withCall(game.rivals.calls, call) } }, competition), joust };
 }
 /** `rideCall` for any sport. */
 export function callIn(game: Game, call: string): { game: Game; bout: LiveBout } {
@@ -319,7 +320,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
 export { isOver, nextJoust };
 
 /** Anyone who can turn up at a competition, with all it takes to draw them. */
-export interface Rider extends Figure { id: string; name: string; title: string; house: HouseId; /** Only if they are tired enough for it to matter. */ legs?: Legs }
+export interface Rider extends Figure { id: string; name: string; title: string; house: HouseId; /** Only if they are tired enough for it to matter. */ legs?: Legs; /** They used to be yours. */ former?: Former }
 export const riderIn = (game: Game, c: Competition, id: string): Rider => {
   const e = c.entrants.find((o) => o.id === id)!, kit = kitOn(c, id);
   return riderAs(game, c.offer, kit ? { ...e, kit } : e, c.mine.includes(id));
@@ -334,7 +335,7 @@ function riderAs(game: Game, offer: Offer, e: Entrant, mine: boolean): Rider {
   const person = known || { ...makeRecruit(branch(offer.seed, `face ${id}`).int(0, 0x7fffffff), { order: e.order }), title: e.name };
   // The Masked Stranger leaves any hat they won at home: it would give the game away. `temperOf` keeps their face straight too.
   const { look, mount } = offer.competition === 'stranger' && !mine ? person : inTemper(asSeen(game, { ...person, id }), mine ? null : temperOf(game.rivals, offer, e));
-  return { id, name: e.name, title: person.title, house: e.house, ...inTheirGear(game, { look, mount }, id, e.kit, mine), ...(e.traits ? { traits: e.traits } : {}), ...(e.legs ? { legs: e.legs } : {}) };
+  return { id, name: e.name, title: person.title, house: e.house, ...inTheirGear(game, { look, mount }, id, e.kit, mine), ...(e.traits ? { traits: e.traits } : {}), ...(e.former ? { former: e.former } : {}), ...(e.legs ? { legs: e.legs } : {}) };
 }
 
 /** Who else will be there if you send these knights: the same people, looking the same, that entering brings. */

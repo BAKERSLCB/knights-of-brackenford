@@ -9,6 +9,7 @@ import { COMPETITIONS } from './content';
 import { onTheirLegs, type Legs } from './legs';
 import { tilted } from './tilt';
 import { numbersOf } from './offer';
+import type { Former } from '../rivals/former';
 import { dealStyles, type StyleId } from '../rivals/styles';
 import { rating, suitability } from './sports';
 import { TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
@@ -20,7 +21,7 @@ import type { Kit } from '../../match/joust';
 import { plainKit } from '../armoury/tastes';
 
 /** What somebody who used to ride for you did while they were yours, for whoever wants to remember it. */
-export interface WasYours extends Pick<HouseKnight, 'record' | 'joined' | 'ways' | 'deeds' | 'finds' | 'namesAnswered'> { /** The turn they came to a rival house. */ since: number }
+export interface WasYours extends Pick<HouseKnight, 'record' | 'joined' | 'ways' | 'deeds' | 'finds' | 'namesAnswered'> { /** The turn they came to a rival house. */ since: number; /** How loyal they were on the day they left. Missing for anybody who went before it was written down. */ loyalty?: number }
 
 /** A rival rider: everything a hired knight has, so they can be drawn and have a story. Only one of your first four has no face of their own. */
 export interface Rival extends Omit<Recruit, 'look'> {
@@ -39,6 +40,8 @@ export interface Rival extends Omit<Recruit, 'look'> {
   /** Your knight they go looking for at a stage, or who is looking for them, and `after` if they are the one with the grudge. See `seeking` in src/knights/rivals. */
   seeks?: string;
   after?: string;
+  /** How they left you, on their way to an event. `yours` is what they did while they were here. */
+  former?: Former;
   /** They have a place in this season's Grand Tourney. See `invite` in circuit.ts. */
   invited?: boolean;
   /** How tired they are this week, if it matters. */
@@ -135,8 +138,8 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, spare, after }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}) });
+const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, spare, after, former }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
 /** A rival as they turn up on the day, tired or not. */
 export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
 /** How much further down the queue a rival's legs put them. */
@@ -163,8 +166,8 @@ export function wanderer(offer: Offer, n: number, yours: HouseId, hiredBy?: Hous
 
 /** The other riders, for however many places you leave. Asking for fewer never changes who the rest are. */
 export function fieldFor(offer: Offer, houses: readonly RivalHouse[], places: number, yours: HouseId): Entrant[] {
-  // Nobody can tell how tired a mask is.
-  const rivals: readonly RivalHouse[] = offer.competition === 'stranger' ? houses.map((h) => ({ ...h, riders: h.riders.map(({ legs: _, ...r }) => r) })) : houses;
+  // Nobody can tell how tired a mask is, or whose it used to be.
+  const rivals: readonly RivalHouse[] = offer.competition === 'stranger' ? houses.map((h) => ({ ...h, riders: h.riders.map(({ legs: _, former: _f, ...r }) => r) })) : houses;
   const numbers = numbersOf(offer), { level, asHouse } = numbers, rng = branch(offer.seed, 'field');
   // For a plot of land, the other house sends the best jouster it has, on the legs they have.
   const { claim } = offer, champion = claim && rivals.find((h) => h.house === claim.house)?.riders.map(turnsUp).reduce((a, b) => (rating(b) > rating(a) ? b : a));
@@ -193,6 +196,9 @@ export function drawFor(offer: Offer, mine: readonly Entrant[], others: readonly
   if (shape === 'bridge') return [...yours, ...[...others].sort((a, b) => suitability(numbers, a) - suitability(numbers, b))];
   if (shape !== 'knockout') return [...yours, ...others];
   const rest = branch(offer.seed, 'draw').shuffle(others), apart = riders === 8 ? [0, 4, 2, 6] : [0, 2];
+  // Somebody who has left you, and hasn't met you since, has had a word with the herald.
+  const asks = yours.length ? rest.findIndex((e) => e.former?.first) : -1;
+  if (asks > 0) rest.unshift(...rest.splice(asks, 1));
   // A host with a hat of their own: the worst of them comes out second, to meet whoever came out first.
   if (yours.length && tilted(offer, 'draw')) { const worst = rest.reduce((a, b) => (suitability(numbers, b) < suitability(numbers, a) ? b : a)); rest.splice(rest.indexOf(worst), 1); rest.unshift(worst); }
   return Array.from({ length: riders }, (_, i) => { const at = apart.indexOf(i); return at >= 0 && at < yours.length ? yours[at]! : rest.shift()!; });

@@ -8,6 +8,7 @@ import {
 } from '../../src/knights/game';
 import { comesIn, fightFoot, FOOT_HABITS, OLD_FOOT, SOLO_CALLS, soloCall, STANCES, told, type FootDay } from '../../src/knights/pairs';
 import { currentFoot, enter, housePoints, nextJoust, placings, playCall, rideOut, rideWithout, rivalHouses, settle, skipToMine, stageOffers, type Competition, type Entrant, type Offer } from '../../src/knights/tourney';
+import { fightingTalk, newLedger } from '../../src/knights/rivals';
 import { faceToFace } from '../../src/knights/ui/foot';
 import { readyPage } from '../../src/knights/ui/ready';
 import { StubNode, stubDocument } from '../ui/stubDom';
@@ -126,6 +127,10 @@ describe('what you know', () => {
     let now = { stance: 'wait' as const, yields: false } as { stance: (typeof STANCES)[number]; yields: boolean };
     const page = faceToFace(day!, day!.competitions.running!, now, (t) => { now = t; }) as unknown as StubNode; expect(page.textContent).toContain('Go at them'); expect(page.textContent).toContain('Beats somebody rushing in');
     expect(page.textContent).toContain(currentFoot(day!.competitions.running!)!.right.name);
+  });
+  it('says nothing about how anybody rides, even to somebody who used to be yours', () => {
+    const { offer } = there(), them = { id: 'x', name: 'Xan', style: 'blunt' as const, former: { how: 'walked' as const, first: true as const, knows: { call: 'high' as const, times: 6, of: 8 } } }, ledger = newLedger(offer.season);
+    const talk = fightingTalk(ledger, offer, them, () => null)!; expect(talk.riding).toBeNull(); expect(talk.former!.about).toMatch(/no help/); expect(talk.former!.tells).toBe('');
   });
   it('gets them ready with a weapon and armour, and says who likes what', () => {
     stubDocument(); const { g, offer } = there(), desk = { game: () => g, go: () => {}, say: () => {} } as unknown as Desk<Game>;

@@ -1,4 +1,5 @@
 // src/knights/tourney/types.ts — the shapes the competitions work in. Plain data only, so a save can hold it.
+import type { Former } from '../rivals/former';
 import type { StyleId } from '../rivals/styles';
 import type { Feeling } from '../bonds/types';
 import type { Build, Cart, Orders as RaceOrders } from '../chariots/types';
@@ -45,6 +46,8 @@ export interface Entrant {
   chariot?: { build: Build; bond?: Feeling };
   /** The one rider here they have come for: better against them, and worse against everybody else. See `facing` in stage.ts. */
   after?: string;
+  /** They used to be yours. Only against one of your knights does it change how they ride. See src/knights/rivals/former.ts. */
+  former?: Former;
   /** The one other thing they packed, to swap in between two jousts. */
   spare?: Spare;
 }

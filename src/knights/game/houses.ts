@@ -9,7 +9,7 @@ import { cupTaken } from '../stages';
 import { lordOf } from '../neighbours';
 import { houseThen, lordThen } from './falls';
 import { AGEING, hiringFee, overallAs, reachOf } from '../people';
-import { moveRival, recordOf, retireRival, sentHome } from '../rivals';
+import { leftYou, moveRival, recordOf, retireRival, sentHome } from '../rivals';
 import { isOver, isPassing, numbersOf, placings, type Competition, type Rival, type RivalHouse } from '../tourney';
 import { footOn, racesOn } from './chariots';
 import type { System } from './system';
@@ -58,12 +58,12 @@ function settledIn(was: Game, now: Game): Game {
 
 /** One of yours as a rival rider: the same id, name, face, horse, traits and move, and what they did for you kept with them. */
 function asRival(k: HouseKnight, turn: number): Omit<Rival, 'house' | 'style'> {
-  const { id, name, title, order, look, mount, stats, ceilings, traits, byname = '', background = '', move, record, joined, ways, deeds, finds, namesAnswered } = k;
+  const { id, name, title, order, look, mount, stats, ceilings, traits, byname = '', background = '', move, record, joined, ways, deeds, finds, namesAnswered, loyalty } = k;
   const age = k.age ?? AGEING.unknown, overall = overallOf(k), potential = overallAs(reachOf({ stats, ceilings, age }), order);
   return {
     id, seed: 0, tier: overall >= 63 ? 'star' : overall >= 43 ? 'solid' : 'prospect', order, name, surname: title.split(' ').pop()!, title, byname, age, stats, ceilings, overall, potential, traits, background, tale: -1,
     fee: hiringFee({ overall, potential, age, traits }), wage: askingWage(k), look, mount, ...(move ? { move } : {}),
-    yours: { record, joined, since: turn, ...(ways ? { ways } : {}), ...(deeds ? { deeds } : {}), ...(finds ? { finds } : {}), ...(namesAnswered ? { namesAnswered } : {}) },
+    yours: { record, joined, since: turn, loyalty: loyalty.now, ...(ways ? { ways } : {}), ...(deeds ? { deeds } : {}), ...(finds ? { finds } : {}), ...(namesAnswered ? { namesAnswered } : {}) },
   };
 }
 
@@ -77,7 +77,7 @@ export function joinRivals(game: Game, knight: HouseKnight, to?: HouseId, crowns
   const house = to ?? whoWants(game.houses, { ...who, house: first.house, style: first.style });
   if (!house || house === colours || houseOfRider(game, knight.id)) return null;
   const { state, gone } = takeIn(game.houses, { ...who, house, style: rivalsOf(game).find((h) => h.house === house)!.style }, house, turn, season, staying(game), crowns);
-  const { ways } = knight, moved = { ...game, houses: state, competitions: { ...game.competitions, ...(ways ? { rivalWays: { ...game.competitions.rivalWays, [knight.id]: ways } } : {}) } };
+  const { ways } = knight, moved = { ...game, houses: state, rivals: leftYou(game.rivals, knight.id), competitions: { ...game.competitions, ...(ways ? { rivalWays: { ...game.competitions.rivalWays, [knight.id]: ways } } : {}) } };
   return { game: farewell(settledIn(game, moved), gone).game, house };
 }
 
