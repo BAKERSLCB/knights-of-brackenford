@@ -3,10 +3,10 @@
 import { gearArt, stallArt, type Badge } from '../../../art/knights';
 import { dressed as patterned } from '../../../art/knights/arms';
 import { el, hintScroll } from '../../../ui/dom';
-import { ARMOURY_TUNING as T, dealerBack, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Sold, type Step, type Thing, type ThingSlot } from '../../armoury';
+import { ARMOURY_TUNING as T, dealerBack, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, OLD_WEAPON, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Sold, type Step, type Thing, type ThingSlot } from '../../armoury';
 import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, onSale, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
-import type { WeaponKind } from '../../chariots/types';
 import { WEAPON_TEXT } from '../../chariots/words';
+import { ARMOUR_INFO, SOLO_WEAPON_INFO, type PairArmour, type PairWeapon } from '../../pairs';
 import { BRINGS_WORDS } from '../../families';
 import { dayOf, turnOf, weekAt } from '../../house';
 import { toCanvas } from '../../joust/canvas';
@@ -40,14 +40,21 @@ const STYLE_ID = 'kn-armoury-styles', FRAME_MS = 160;
 
 type Page = 'yours' | 'shop' | 'dealer';
 type Horse = Pick<ForSale, 'kind' | 'horse'> & { step: Step };
-const SHELVES: Readonly<Record<Sold, string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles', cart: 'Carts', part: 'To bolt on', weapon: 'For whoever stands behind' };
+const SHELVES: Readonly<Record<Sold, string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles', cart: 'Carts', part: 'To bolt on', weapon: 'Weapons' };
 /** Beside each, what it has to do with a race. */
-const NOTE: Partial<Readonly<Record<Sold, string>>> = { cart: 'Nobody lends one', part: 'One to a cart' };
-const raceText = (kind: string): string => WEAPON_TEXT[kind as WeaponKind].about;
+const NOTE: Partial<Readonly<Record<Sold, string>>> = { cart: 'Nobody lends one', part: 'One to a cart', weapon: 'For fighting on foot, or from a chariot' };
+const raceText = (kind: string): string | null => (WEAPON_TEXT as Readonly<Record<string, { about: string } | undefined>>)[kind]?.about ?? null;
+/** What it's like to fight in or with, for whatever can be taken to a fight on foot. */
+const footText = (slot: ThingSlot, kind: string): string | null => (slot === 'armour' ? ARMOUR_INFO[kind as PairArmour]?.about : slot === 'weapon' ? SOLO_WEAPON_INFO[kind as PairWeapon]?.about : null) ?? null;
+/** Each thing it can be used for, and what it does there. */
+const usesOf = (slot: ThingSlot, kind: string): HTMLElement[] => {
+  const onFoot = footText(slot, kind), racing = slot === 'weapon' || (slot === 'shield' && kind === OLD_SET.shield.kind) ? raceText(slot === 'shield' ? 'shield' : kind) : null;
+  return [...(onFoot ? [el('p', { class: 'kn-soft', text: `On foot: ${onFoot}` })] : []), ...(racing ? [el('p', { class: 'kn-soft', text: `On a chariot: ${racing}` })] : [])];
+};
 const inWeeks = (n: number): string => (n === 1 ? 'next week' : `in ${n} weeks`);
 const kindText = (slot: ThingSlot, kind: string): { name: string; about: string } => textOf({ slot, kind });
 /** The house has one of these already, for nothing, however many it needs. */
-const likeOld = (slot: ThingSlot, kind: string): boolean => (OLD_SET as Readonly<Record<string, { kind: string }>>)[slot]?.kind === kind;
+const likeOld = (slot: ThingSlot, kind: string): boolean => (OLD_SET as Readonly<Record<string, { kind: string }>>)[slot]?.kind === kind || (slot === 'weapon' && kind === OLD_WEAPON);
 const BROKE = { damaged: 'came home needing the smith', dropped: 'came home a step worse', lost: 'never came home' } as const;
 export const pastText = ({ turn, rider, at, won, broke }: Outing, now: number): string => {
   const ago = now - turn, when = ago <= 0 ? 'This week' : ago === 1 ? 'Last week' : `${ago} weeks ago`;
@@ -139,11 +146,11 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     );
     const t = thingIn(a, shown.yours ?? undefined);
     if (shown.yours === 'lances') { lancesCard(game); return; }
-    if (!t) { card.replaceChildren(el('p', { text: 'All of this belongs to the house. Tap something to see it, mend it, or have it made better.' }), el('p', { class: 'kn-soft', text: 'Behind it all is the old set: a borrowed horse, a padded coat, a big shield and a low saddle. It’s free, there’s always enough of it, and it never breaks.' })); return; }
+    if (!t) { card.replaceChildren(el('p', { text: 'All of this belongs to the house. Tap something to see it, mend it, or have it made better.' }), el('p', { class: 'kn-soft', text: 'Behind it all is the old set: a borrowed horse, a padded coat, a big shield, a low saddle and somebody’s grandfather’s sword. It’s free, there’s always enough of it, and it never breaks.' })); return; }
     const s = state(game, t), who = riderOf(game, t), knows = house.knights.filter((k) => knowsRider(t, k.id)).map((k) => k.name), gets = worth(t, dayOf(house)), text = textOf(t), finer = textOf({ ...t, step: Math.min(2, t.step + 1) as Step }), past = [...t.outings].reverse(), broken = !!t.mend, word = promisedTo(game, t), felt = sellingText(game, t);
     card.replaceChildren(
       top(artOf(t), nameOf(t), ...(t.horse ? [el('small', { text: text.name })] : []), steps(t.step)),
-      ...(s ? [toned('bad', `${s}.`)] : tired(t) ? [toned('bad', 'Tired. A week at home will do it good.')] : []), ...(t.horse ? [lifeOf(t.horse)] : []), el('p', { text: text.about }),
+      ...(s ? [toned('bad', `${s}.`)] : tired(t) ? [toned('bad', 'Tired. A week at home will do it good.')] : []), ...(t.horse ? [lifeOf(t.horse)] : []), ...(t.slot === 'weapon' && !t.find ? [] : [el('p', { text: text.about })]), ...usesOf(t.slot, t.find ? '' : t.kind),
       ...(knows.length ? [toned('good', `Knows ${list(knows)}.`)] : []),
       ...(who.length ? [el('p', { class: 'kn-soft', text: t.horse ? `${list(who)} usually rides this one.` : `${list(who)} usually takes it out.` })] : []),
       ...(broken && !whyNotMend(game, t) ? [el('p', { class: 'kn-soft', text: 'The smith starts with whatever was used last. Mend this now to put it first.' })] : []),
@@ -170,13 +177,13 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   // ── The shop ───────────────────────────────────────────────────────────
   function shop(game: Game): void {
-    const goods = onSale().map((g) => ({ id: `${g.slot}.${g.kind}`, ...g })), slots = [...new Set(goods.map((g) => g.slot))], races = slots.includes('cart'), it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
+    const goods = onSale().map((g) => ({ id: `${g.slot}.${g.kind}`, ...g })), slots = [...new Set(goods.map((g) => g.slot))], it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
     shown.shop = it.id;
     const own = (slot: ThingSlot, kind: string): number => game.armoury.things.filter((t) => t.slot === slot && t.kind === kind).length;
     shelves.replaceChildren(...slots.map((slot) => shelf(SHELVES[slot], NOTE[slot] ?? '', el('div', { class: 'ar-pegs' }, ...goods.filter((g) => g.slot === slot).map((g) => spot(g.id, thingArt(slot, g.kind, 0), kindText(slot, g.kind).name, [crowns(priceOf(slot, g.kind)), ...(own(slot, g.kind) ? [`You have ${own(slot, g.kind)}`] : [])], 'ar-peg is-shop'))))),
-      el('p', { class: 'kn-soft', text: `Lances are on your own racks, and horses come with the dealer. ${races ? 'Swords, spears and maces' : 'Swords, axes and carts'} go on sale with the first event that uses them.` }));
+      el('p', { class: 'kn-soft', text: `Lances are on your own racks, and horses come with the dealer.` }));
     const { slot, kind } = it, text = kindText(slot, kind), price = priceOf(slot, kind), fine = upgradeOf({ slot, kind, step: 0 } as Thing)!, master = upgradeOf({ slot, kind, step: 1 } as Thing)!;
-    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: slot === 'weapon' ? raceText(kind) : text.about }), ...(races && slot === 'shield' && kind === OLD_SET.shield.kind ? [el('p', { class: 'kn-soft', text: `On a chariot: ${raceText('shield')}` })] : []),
+    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), ...(slot === 'weapon' ? [] : [el('p', { text: text.about })]), ...usesOf(slot, kind),
       ...(slot === 'cart' || slot === 'part' ? [el('p', { class: 'kn-soft', text: `In a wreck a Plain one is lost, and a better one drops a step.${slot === 'cart' ? ' One of the horses might not get up.' : ''}` })] : []),
       ...(likeOld(slot, kind) ? [el('p', { class: 'kn-soft', text: 'No better than the old one you have for free, until you have it made better.' })] : []),
       el('div', { class: 'kh-row' }, thingArt(slot, kind, 1), thingArt(slot, kind, 2), el('small', { text: `Fine for ${fine.crowns} more, and Master for ${master.crowns} on top.` })));

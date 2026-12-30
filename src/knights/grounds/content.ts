@@ -8,7 +8,7 @@ export interface SiteText { name: string; /** What it is for. */ rule: string; a
 export const SITE_TEXT: Readonly<Record<SiteId, SiteText>> = {
   field: { name: 'Camping field', rule: 'Somewhere for seven houses to sleep. It takes up a grazing plot, so no family can live there.', about: 'Flat, green, and only a little bit cow.' },
   lists: { name: 'Lists', rule: 'For the joust, which ends every stage.', about: 'A long fence down the middle of a lawn. It took two days to agree on the middle.' },
-  ring: { name: 'Melee ring', rule: 'For the melee.', about: 'Sand, ropes, and a gate that only opens from the outside.' },
+  ring: { name: 'Melee ring', rule: 'For the melee, and for one against one.', about: 'Sand, ropes, and a gate that only opens from the outside.' },
   butts: { name: 'Butts', rule: 'For the popinjay and the hat shoot.', about: 'Two straw targets and a very tall pole. Stand on this side of them.' },
   castle: { name: 'Mock castle', rule: 'For the wooden castle. Every storming knocks it down.', about: 'All the discomfort of a real one, and none of the plumbing.' },
   track: { name: 'Track', rule: 'For chariots. It takes up a second grazing plot.', about: 'Round and round, and then into the fence.' },
@@ -17,8 +17,8 @@ export const SITE_TEXT: Readonly<Record<SiteId, SiteText>> = {
   kitchens: { name: 'Stables and kitchens', rule: 'Happier guests, and a proper supper for them.', about: 'Next door to each other, with a very firm sign about which is which.' },
 };
 
-/** What an event is held on, by its competition. Anything not here only needs somebody’s barn. The last two are events that are still being built. */
-export const SITE_FOR: Readonly<Record<string, SiteId | undefined>> = { lists: 'lists', melee: 'ring', popinjay: 'butts', hats: 'butts', castle: 'castle', chariots: 'track', pairs: 'ring' };
+/** What an event is held on, by its competition. Anything not here only needs somebody’s barn. The last one is still being built. */
+export const SITE_FOR: Readonly<Record<string, SiteId | undefined>> = { lists: 'lists', melee: 'ring', popinjay: 'butts', hats: 'butts', castle: 'castle', chariots: 'track', foot: 'ring', pairs: 'ring' };
 
 export const GROUNDS_WORDS = {
   title: 'Your showground',

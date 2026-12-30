@@ -29,6 +29,8 @@ export interface HousesWeek {
   ground?: GroundId;
   /** Whether there are chariot races to buy a cart for. */
   races?: boolean;
+  /** Whether there are fights on foot to buy a weapon for. */
+  onFoot?: boolean;
   /** Whoever wears the gold plume, if anybody does. */
   plume?: string | null;
   /** Whoever has made a name at the morning cups this season. */
@@ -223,7 +225,7 @@ export function weekOfHouses(s: HousesState, at: HousesWeek): AfterWeek {
   }
   // Their own armouries come last, once everybody knows who is riding for whom and what is left in the purse.
   for (const h of v.houses) {
-    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, races: at.races ?? false, ground: at.ground });
+    const b = v.books[h.house]!, { gear, crowns } = gearWeek(b.gear, h, { purse: b.purse, bill: billOf(h), plan: b.plan, seed: at.seed, turn: at.turn, short: at.short, lastOfSeason: at.lastOfSeason, buys: at.turn >= T.starts, races: at.races ?? false, onFoot: at.onFoot ?? false, ground: at.ground });
     v.books[h.house] = { ...b, purse: b.purse + crowns, gear };
   }
   const now = standings(v.houses), top = v.houses.find((h) => now[h.house] === 1)!.house, was = v.houses.find((h) => before[h.house] === 1)!.house;

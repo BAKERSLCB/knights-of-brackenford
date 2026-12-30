@@ -2,7 +2,7 @@
 // The rules are in src/knights/armoury/, and what gear does in a joust is in src/match/joust/kit.ts.
 import type { Figure } from '../../art/knights';
 import type { Kit } from '../../match/joust';
-import { afterEvent, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
+import { afterEvent, afterFoot, ARMOURY_TUNING, checkArmoury, dealerAt, dressed, dressFor, dueNow, footOf, kitOf, lentCoat, moveIn, onlyFor, spareOf, takeOut, thingIn, workDone, type Armoury, type Bill, type Seen, type Wearing } from '../armoury';
 import { change, turnOf } from '../house';
 import { isPassing, numbersOf, textOf, type Competition, type CompetitionResult, type Entrant, type Offer } from '../tourney';
 import { horseWeek } from './horses';
@@ -17,11 +17,16 @@ export type Asked = Readonly<Record<string, Wearing>>;
 
 /** Whether you have been put in charge of what everybody wears yet. */
 export const armouryOpen = (game: Pick<Game, 'house'>): boolean => turnOf(game.house) >= ARMOURY_TUNING.opens;
-/** So far, only the joust reads any of it. */
+/** A joust: everything they own but what they fight with on foot. */
 export const wantsGear = (offer: Offer): boolean => (numbersOf(offer).sport ?? 'joust') === 'joust';
 
+/** A fight on foot, which is a weapon and some armour. */
+export const isOnFoot = (offer: Offer): boolean => numbersOf(offer).sport === 'foot';
+/** Whether anybody is asked what to wear to it. */
+export const dressesFor = (offer: Offer): boolean => wantsGear(offer) || isOnFoot(offer);
+
 /** Whether anybody could ride twice here, which is when there is a tent to swap a spare in. */
-export const packsSpares = (offer: Offer): boolean => ['knockout', 'table', 'bridge'].includes(numbersOf(offer).shape);
+export const packsSpares = (offer: Offer): boolean => wantsGear(offer) && ['knockout', 'table', 'bridge'].includes(numbersOf(offer).shape);
 
 /** What these knights would ride out in today, by knight: each thing on one of them, and nothing that's broken, away or already been out. `spares` is for an event where they can pack one. */
 export const setsFor = (game: Pick<Game, 'armoury' | 'house'>, ids: readonly string[], asked: Asked = {}, spares = false): Record<string, Wearing> =>
@@ -29,14 +34,21 @@ export const setsFor = (game: Pick<Game, 'armoury' | 'house'>, ids: readonly str
 
 /** Your riders with their gear on, for the entry desk's odds and for the day itself. */
 export function geared(game: Game, offer: Offer, riders: readonly Entrant[], asked?: Asked): Entrant[] {
+  if (isOnFoot(offer)) { const sets = setsFor(game, riders.map((r) => r.id), asked); return riders.map((r) => ({ ...r, foot: footOf(game.armoury, sets[r.id]) })); }
   if (!wantsGear(offer)) return [...riders];
   const sets = setsFor(game, riders.map((r) => r.id), asked, packsSpares(offer));
   return riders.map((r) => { const spare = spareOf(game.armoury, sets[r.id], r.id); return { ...r, kit: kitOf(game.armoury, sets[r.id], r.id), ...(spare ? { spare } : {}) }; });
 }
 /** They have entered, so what they are wearing has gone with them. */
 export function sentOut(game: Game, offer: Offer, ids: readonly string[], asked: Asked = {}): Game {
+  if (isOnFoot(offer)) {
+    // Only what they fight in has gone. The rest is still on its pegs, whatever they usually wear.
+    const sets = setsFor(game, ids, asked), on = Object.fromEntries(ids.map((id) => { const { weapon, armour } = sets[id]!; return [id, { ...(weapon ? { weapon } : {}), ...(armour ? { armour } : {}) }]; })), out = takeOut(game.armoury, on, turnOf(game.house), asked);
+    return { ...game, armoury: { ...out, wearing: { ...game.armoury.wearing, ...Object.fromEntries(Object.entries(out.wearing).filter(([id]) => asked[id])) } } };
+  }
   if (!wantsGear(offer)) return game;
-  const sets = setsFor(game, ids, asked, packsSpares(offer));
+  // Nobody takes an axe to a joust, so it is still there for a fight the same week.
+  const sets = Object.fromEntries(Object.entries(setsFor(game, ids, asked, packsSpares(offer))).map(([id, { weapon: _, ...on }]) => [id, on]));
   return minded({ ...game, armoury: takeOut(game.armoury, sets, turnOf(game.house), asked) }, game, sets, offer);
 }
 
@@ -62,6 +74,7 @@ export function settleGear(game: Game, c: Competition, { finishes }: Pick<Compet
   // Cork lances, and the host's.
   if (c.offer.cup) return { game, bill: [] };
   const { title } = textOf(c.offer), won = finishes.filter((f) => f.place === 1).map((f) => f.knightId);
+  if (isOnFoot(c.offer)) { const { armoury, bill } = afterFoot(game.armoury, c, { turn: turnOf(game.house), at: title, won }); return { game: { ...game, armoury }, bill }; }
   const { armoury, bill } = afterEvent(game.armoury, c, { turn: turnOf(game.house), at: title, won }), due = dueNow(bill);
   return { bill, game: { ...game, armoury: wantsGear(c.offer) ? { ...armoury, seen: nowSeen(game, c) } : armoury, house: due ? change(game.house, { crowns: -due }, `Lances: ${title}`) : game.house } };
 }

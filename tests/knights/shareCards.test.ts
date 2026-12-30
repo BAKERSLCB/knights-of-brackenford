@@ -87,7 +87,8 @@ describe('which moments get one', () => {
       expect(names.some((e) => c.mine.includes(e.id))).toBe(true);
     }
   });
-  it('says what the paper will say', () => { for (const l of lives) expect(l.foretold).toBeGreaterThan(2); });
+  // A week that leads with one of yours being flattened on foot has no card, because nobody would send it.
+  it('says what the paper will say', () => { for (const l of lives) expect(l.foretold).toBeGreaterThan(1); });
   it('is the same card every time it is asked for', () => {
     const { game, c } = cards[0]!; expect(competitionMoment(game, c)).toEqual(competitionMoment(game, c));
   });

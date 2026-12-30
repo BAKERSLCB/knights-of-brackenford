@@ -11,7 +11,7 @@ import { JOUST_CSS } from '../../joust/style';
 import type { CompetitionId } from '../../tourney';
 import type { KnightsAudio } from '../../sound';
 import type { PairsFight, Side } from '../types';
-import { choicesAtWork, verdictText, WAY_INFO, DOWN_INFO } from '../words';
+import { choicesAtWork, DOWN_INFO, NEARLY_INFO, STANCE_INFO, verdictText, WAY_INFO } from '../words';
 import { filmPairs, type Film } from './film';
 import { kitted } from './figures';
 import { housesOf, PairsScene } from './scene';
@@ -133,7 +133,7 @@ export function openPairs(host: HTMLElement, o: PairsScreenOptions): PairsScreen
     if (at !== order) {
       order = at; const d = film.doing[at], one = now.men.length <= 2;
       for (const s of SIDES) {
-        const what = d?.did[s], text = !d || !what || one ? '' : (WAY_INFO as Record<string, { name: string }>)[what]?.name ?? (what === 'leave' ? 'On their own' : what === 'fetch' ? DOWN_INFO.fetch.name : DOWN_INFO.yield.name);
+        const what = d?.did[s], { stance } = now.orders[s], text = one && stance ? (what === 'yield' ? NEARLY_INFO.yield : STANCE_INFO[stance]).name : !d || !what || one ? '' : (WAY_INFO as Record<string, { name: string }>)[what]?.name ?? (what === 'leave' ? 'On their own' : what === 'fetch' ? DOWN_INFO.fetch.name : DOWN_INFO.yield.name);
         sides[s].doing.textContent = text && !d!.told[s] && s === 'left' ? `${text}, not as told` : text; sides[s].doing.classList.toggle('is-off', !!d && !d.told[s] && s === 'left');
       }
     }

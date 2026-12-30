@@ -24,6 +24,7 @@ export const COMPETITIONS = {
   popinjay: { title: 'The Popinjay', pitch: 'Six archers, one wooden parrot on a very tall pole. Last feather wins. The parrot has done nothing.' },
   melee: { title: 'The Great Muddy Melee', pitch: 'Four of yours, four of theirs, two banners and one field. Mud is provided. Laundry is not.' },
   chariots: { title: 'The Chariot Race', pitch: 'Eight chariots, three laps, and a wall that has never once moved out of the way. The cow is not part of it.' },
+  foot: { title: 'Last Knight Standing', pitch: 'One against one, on foot, until somebody has had enough. The grass has been warned.' },
   castle: { title: 'The Wooden Castle', pitch: 'Five of yours, one castle, and five of theirs inside with the vegetables. Be home by the supper bell.' },
 } as const satisfies Record<string, CompetitionText>;
 
@@ -34,6 +35,7 @@ export const STAGE_PITCH: Partial<Record<string, string>> = {
   grand: 'One champion from every house, one last time. Win this and strangers will name their goats after you.',
   popinjay: 'Eight archers, one wooden parrot on a very tall pole. Last feather wins. The parrot has asked for a transfer.',
   melee: 'Eight houses, four a side, and the losers go home muddy. Three fights to win it.',
+  foot: 'One knight a house, on foot, and three fights to win it. Bring something heavy.',
   castle: 'Eight houses, five a side, and one castle that has been put back up seven times today.',
   pies: 'Eight houses, eight pies, still only one bucket.',
   dragons: 'Eight borrowed dragons, four laps, and a field that used to be flat.',

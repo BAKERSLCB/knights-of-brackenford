@@ -36,7 +36,7 @@ export function starsOf(competition: CompetitionId): number {
 export function pointsFrom(c: Competition, stars = c.offer.hosted ? 0 : starsOf(c.offer.competition)): Record<string, number> {
   if (!isOver(c)) throw new Error('This competition is still going');
   // On the tour only the jousts count, for the best jouster of the year.
-  if (c.offer.stage) return numbersOf(c.offer).shape !== 'knockout' ? {} : Object.fromEntries(placings(c).filter(({ id }) => c.mine.includes(id) || !isPassing({ id })).map(({ id, place }) => [id, pointsAt(c.offer, place)]));
+  if (c.offer.stage) return numbersOf(c.offer).shape !== 'knockout' || (numbersOf(c.offer).sport ?? 'joust') !== 'joust' ? {} : Object.fromEntries(placings(c).filter(({ id }) => c.mine.includes(id) || !isPassing({ id })).map(({ id, place }) => [id, pointsAt(c.offer, place)]));
   if (c.offer.road || c.offer.claim || c.offer.cup) return {};
   const { competition } = c.offer, { rode, wins, contest } = T.circuit, out: Record<string, number> = {};
   if (!stars) return out;

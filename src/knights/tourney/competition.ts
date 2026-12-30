@@ -8,6 +8,7 @@ import { withAsk, type Call, type JoustMatch } from '../../match/joust';
 import type { Popinjay, Stand } from '../archery';
 import { CONTEST_IDS, type Contest, type Move } from '../contest';
 import { MELEE_TUNING, type Muster } from '../melee';
+import type { FootDay } from '../pairs';
 import { addWays, type Ways } from '../people/moves';
 import { SIEGE_TUNING, type Storm } from '../siege';
 import { branch, chance } from '../people/roll';
@@ -126,6 +127,12 @@ export function currentContest(c: Competition): Contest | null {
 export function currentPopinjay(c: Competition): { me: string; game: Popinjay } | null {
   const bout = sportIn(c) === 'popinjay' ? currentBout(c) : null;
   return bout?.sport === 'popinjay' ? bout.match : null;
+}
+
+/** The fight on foot you are next in, before it has been fought. Null if this isn't one. */
+export function currentFoot(c: Competition): FootDay | null {
+  const bout = sportIn(c) === 'foot' ? currentBout(c) : null;
+  return bout?.sport === 'foot' ? bout.match : null;
 }
 
 /** The melee as it stands, or null if this isn't one. Until your four are placed, nobody has fought. */

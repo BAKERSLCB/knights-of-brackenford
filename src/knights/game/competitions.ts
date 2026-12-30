@@ -68,7 +68,7 @@ export interface CompetitionsState {
 }
 
 /** Sports with a screen to play them on. All but the joust need an opener in src/knights/ui/screens/contest.ts. */
-const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'chariots', 'pies', 'dragons', 'poetry', 'hats'];
+const ON_SCREEN: readonly SportId[] = ['joust', 'popinjay', 'melee', 'castle', 'chariots', 'foot', 'pies', 'dragons', 'poetry', 'hats'];
 export const sportFor = (id: CompetitionId): SportId => COMPETITION_NUMBERS[id].sport ?? 'joust';
 /** Whether there is a screen to play it on. The rest stay off the calendar until there is. */
 export const playable = (id: CompetitionId): boolean => id in COMPETITION_NUMBERS && ON_SCREEN.includes(sportFor(id));

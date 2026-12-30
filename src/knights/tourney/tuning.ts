@@ -77,6 +77,8 @@ export const COMPETITION_NUMBERS: Readonly<Record<CompetitionId, CompetitionNumb
   melee: { shape: 'contest', sport: 'melee', asHouse: true, riders: 8, enter: [4, 4], level: 53, fee: 5, prizes: [prize(1, 'Won the field', 320, 20), prize(2, 'Lost the field, kept the mud', 40, 3)] },
   // A crew of two, and everything they could bolt on. The house is paid once.
   chariots: { shape: 'contest', sport: 'chariots', asHouse: true, races: true, riders: 16, enter: [2, 2], level: 50, fee: 5, prizes: [prize(1, 'First over the line', 300, 18), prize(2, 'Second over the line', 150, 9)] },
+  // One against one on foot. What they carry, what they wear and how they are told to fight, and then it is up to them.
+  foot: { shape: 'knockout', sport: 'foot', riders: 8, enter: [1, 1], level: 52, fee: 0, prizes: [prize(1, 'Was the last one standing', 300, 16), prize(2, 'Lost the final', 180, 8), prize(4, 'Reached the semi-finals', 110, 4), prize(8, 'Lay down early', 55, 1)] },
   // Five against five, over a wall. A set piece: the biggest team, the biggest side prize, and only once a season.
   castle: { shape: 'contest', sport: 'castle', asHouse: true, yearly: true, riders: 10, enter: [5, 5], level: 52, fee: 5, prizes: [prize(1, 'Took the castle', 420, 28), prize(2, 'Left it standing', 50, 4)] },
 };
@@ -109,7 +111,7 @@ export const TOUR = {
   /** What is on at the Grand Tourney. */
   grandEvents: ['melee', 'castle', 'grand'] as readonly CompetitionId[],
   /** A new house's first season is short, and every stage adds something: these are what comes before the joust. `null` is whatever the host likes. */
-  first: { weeks: { 4: [], 6: ['popinjay'], 8: ['melee'], 10: null } as Readonly<Record<number, readonly CompetitionId[] | null>>, grand: 12, opening: { 1: 'goose', 2: 'pigfair' } as Readonly<Record<number, CompetitionId>> },
+  first: { weeks: { 4: [], 6: ['popinjay'], 8: ['melee'], 10: ['popinjay', 'foot'] } as Readonly<Record<number, readonly CompetitionId[] | null>>, grand: 12, opening: { 1: 'goose', 2: 'pigfair' } as Readonly<Record<number, CompetitionId>> },
   /** Your own stage is never one of the first this many. */
   yoursAfter: 1,
   /** Points for a house by where it finished, and the same for a knockout, where four go out at once. */
@@ -226,7 +228,7 @@ export const TOURNEY_TUNING = {
     /** Where each word starts. Riding every other week stays Fine, two weeks running is Tired and three is Spent. */
     from: { fine: 15, tired: 55, spent: 85 },
     /** What a joust or a fight adds, and which sports those are. Anything else is an odd contest. */
-    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots'] as readonly SportId[], odd: 10,
+    ride: 30, hard: ['joust', 'melee', 'castle', 'chariots', 'foot'] as readonly SportId[], odd: 10,
     /** What each week away on a quest adds. */
     quest: 15,
     /** What a week at home takes away, and what it takes away from anybody older than this. */

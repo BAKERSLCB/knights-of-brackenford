@@ -3,7 +3,7 @@ import type { KindOf, Slot, Step } from '../../match/joust';
 import { FINDS } from './finds';
 import type { Kinds, Thing } from './types';
 
-/** For fighting on foot. The pole and the net come with the events that use them. */
+/** For fighting on foot. The pole and the net are for chariots, and the axe does for both. */
 export const FOOT_KINDS = ['sword', 'axe', 'spear', 'mace', 'pole', 'net'] as const;
 export type FootKind = (typeof FOOT_KINDS)[number];
 export const CART_KINDS = ['light', 'racer', 'war'] as const;
@@ -43,10 +43,10 @@ export const KIND_TEXT: Texts = {
     hollow: { name: 'Hollow lances', about: 'Easy to aim, and break for points. Rarely knock anyone off.' },
   },
   weapon: {
-    sword: { name: 'Sword', about: 'Good at everything, best at nothing.' },
-    axe: { name: 'Great axe', about: 'One very good swing, and a wait for the next.' },
-    spear: { name: 'Spear', about: 'Keeps people away. Not much use once they’re close.' },
-    mace: { name: 'Mace', about: 'Doesn’t care about armour. Short.' },
+    sword: { name: 'Sword', about: 'Comes with a shield, which stops blows, and a spear’s most of all.' },
+    axe: { name: 'Great axe', about: 'The hardest hits there are. Tiring to swing.' },
+    spear: { name: 'Spear', about: 'Strikes first and lands more. A shield spoils it.' },
+    mace: { name: 'Mace', about: 'Goes through armour as if it weren’t there. Tiring to swing.' },
     pole: { name: 'Pole', about: 'Knocks people out of their carts.' },
     net: { name: 'Net', about: 'One throw. It costs somebody a lot of ground.' },
   },

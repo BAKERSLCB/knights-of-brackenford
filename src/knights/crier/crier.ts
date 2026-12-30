@@ -60,11 +60,12 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
     const [first] = on.people;
     if (first && by && mine(by.who.id) !== mine(first.id)) add(mine(first.id) ? 'crash' : 'smash', mine(first.id) ? first.id : by.who.id, { rival: nameOf(mine(first.id) ? by.who.id : first.id) });
   }
+  const onFoot = numbersOf(c.offer).sport === 'foot';
   for (const b of c.bouts) {
     const loser = b.winner === b.left ? b.right : b.left, words = { rival: nameOf(mine(b.winner) ? loser : b.winner) };
     if (mine(b.winner) && mine(loser)) add('ownSide', b.winner, words);
-    else if (b.fallen && mine(b.fallen)) add('fall', b.fallen, words);
-    else if (b.fallen && mine(b.winner)) add('unhorsing', b.winner, words);
+    else if (b.fallen && mine(b.fallen)) add(onFoot ? 'flattened' : 'fall', b.fallen, words);
+    else if (b.fallen && mine(b.winner)) add(onFoot ? 'flattens' : 'unhorsing', b.winner, words);
   }
   return out;
 }
