@@ -15,6 +15,7 @@ here on 30 December 2026, and `bc31b1b1` is the last commit that has it.
 
 - [Game bible](docs/knights/bible.md): what the game is, and what has been decided
 - [Cut-over plan](docs/knights/cutover-plan.md): how it got here from rugby, and what's next
+- [What next](docs/knights/ideas.md): ideas nobody has decided on, ranked
 - [All the Knights docs](docs/knights/): the rules and numbers for each part
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): what goes where, and how work moves
 
