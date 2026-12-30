@@ -1,14 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { BRAND, type Brand } from '../src/brand';
 import { renderIcon } from '../src/art/appIcon';
 import { PWA_MANIFEST, brandIndexHtml } from '../src/brandBuild';
-import { rotateText } from '../src/ui/orientation';
+import { rotateCard } from '../src/ui/orientation';
 import { COLOR_TOKENS } from '../src/ui/tokens';
 import { wordmarkParts } from '../src/ui/wordmark';
 import config from '../capacitor.config';
+import { stubDocument } from './ui/stubDom';
 
 // #363: the game's name, short name and page colours live in src/brand.ts, and every place a
 // player sees them reads from there, or is held to it here (the native apps' own files).
+
+afterEach(() => { vi.unstubAllGlobals(); });
 
 // Files come in as text through Vite's ?raw glob.
 const raw = (files: Record<string, unknown>): string => Object.values(files)[0] as string;
@@ -36,8 +39,9 @@ describe('each consumer reads it', () => {
     expect(wordmarkParts('JOUST')).toEqual(['', 'JOUST']);
   });
 
-  it('the rotate message names the game', () => {
-    expect(rotateText(withBrand({ name: 'Other Game' }))).toMatch(/^In Other Game, the game plays in landscape\./);
+  it('the card for a phone held upright names the game', () => {
+    stubDocument();
+    expect(rotateCard(withBrand({ titleText: 'OTHER GAME' })).textContent).toMatch(/OTHER GAME$/);
   });
 
   it('the manifest (what a phone puts on its home screen)', () => {

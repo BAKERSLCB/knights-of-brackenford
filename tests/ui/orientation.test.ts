@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PORTRAIT_QUERY, ROTATE_TITLE, orientationGate, rotateText, watchOrientation } from '../../src/ui/orientation';
-import { BRAND } from '../../src/brand';
+import { PORTRAIT_QUERY, ROTATE_LINES, orientationGate, watchOrientation } from '../../src/ui/orientation';
 
 /** A controllable stand-in for window.matchMedia(PORTRAIT_QUERY). */
 function fakeMedia(initial: boolean) {
@@ -32,10 +31,8 @@ describe('the orientation gate', () => {
     expect(orientationGate({ portrait: false, coarse: false })).toBe('play');
   });
 
-  it("the card's title and line name the game, not a menu that works upright", () => {
-    expect(ROTATE_TITLE).toBe('Turn your phone sideways');
-    expect(rotateText()).toBe(`In ${BRAND.name}, the game plays in landscape. Turn your phone sideways to carry on.`);
-    expect(rotateText()).not.toMatch(/menu/i);
+  it('the card says what to do, and what to look out for', () => {
+    expect(ROTATE_LINES.join(' ')).toBe('Knights fight sideways. Turn your phone, and mind the horse.');
   });
 });
 

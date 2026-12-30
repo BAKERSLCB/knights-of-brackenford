@@ -1,15 +1,6 @@
 /* src/ui/fonts.css — self-hosted from the @fontsource packages' latin files, which Vite bundles. The faces
    are declared here rather than through @fontsource's own CSS for one descriptor, size-adjust: the layouts
-   were measured with narrower faces, so Inter is set at 95% and Oswald at 88%. */
-
-@font-face {
-  font-family: 'Oswald';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  size-adjust: 88%;
-  src: url(../../node_modules/@fontsource/oswald/files/oswald-latin-700-normal.woff2) format('woff2'), url(../../node_modules/@fontsource/oswald/files/oswald-latin-700-normal.woff) format('woff');
-}
+   were measured with narrower faces, so Inter is set at 95%. */
 
 @font-face {
   font-family: 'Inter';
@@ -36,12 +27,4 @@
   font-weight: 600;
   size-adjust: 95%;
   src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'), url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff) format('woff');
-}
-
-@font-face {
-  font-family: 'Archivo Black';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(../../node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2) format('woff2'), url(../../node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff) format('woff');
 }
