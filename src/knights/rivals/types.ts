@@ -1,5 +1,6 @@
 // src/knights/rivals/types.ts — what is remembered about each rival. Plain data only, so a save can hold it.
 import type { HouseId } from '../../art/knights/palette';
+import type { Call } from '../../match/joust/types';
 
 /** 0 is strangers, and 3 is the sort of thing people write songs about. */
 export type FeudLevel = 0 | 1 | 2 | 3;
@@ -20,6 +21,10 @@ export interface RivalRecord {
   settled: number;
   /** One of yours has ridden against them at a morning cup, so you know how good they might become. */
   scouted?: true;
+  /** They used to be yours, and you have jousted since they left. */
+  faced?: true;
+  /** They walked out on you, and you have been paid for beating them. It only happens once. */
+  repaid?: true;
   /** They have hung up their lance, and this is the house they did it in. */
   retired?: HouseId;
   /** Jousts against them while they rode for somebody else, by house. They are part of `met` and `won`. */
@@ -58,12 +63,14 @@ export interface RivalLedger {
   grudges?: readonly Grudge[];
   /** How many of those have begun this season. */
   sworn?: number;
+  /** The calls you have made yourself, the latest last: what somebody who used to be yours knows about you. */
+  calls?: readonly Call[];
 }
 
 /** Something worth telling the player after a competition. */
 export interface RivalNews {
-  /** `sworn` is a grudge that comes along to the next stage. The last two are about the Masked Stranger, whose `rivalId` is `stranger`. */
-  kind: 'grew' | 'settled' | 'sworn' | 'clue' | 'unmasked';
+  /** `sworn` is a grudge that comes along to the next stage. `former` is the first joust since somebody left you. The last two are about the Masked Stranger, whose `rivalId` is `stranger`. */
+  kind: 'grew' | 'settled' | 'sworn' | 'former' | 'clue' | 'unmasked';
   rivalId: string;
   /** The feud's new level or, if it was settled, the level it had reached. */
   feud: FeudLevel;

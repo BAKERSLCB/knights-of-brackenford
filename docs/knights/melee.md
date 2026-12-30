@@ -10,6 +10,17 @@ On a recorded knockdown, a removable helmet or cap flies from its owner's head, 
 - Tests: `tests/knights/melee.test.ts`, `meleeScreen.test.ts`, and `meleeCalendar.test.ts` for its place in the season.
   The bots that check the balance are in `meleeBots.ts` beside them.
 
+## Close combat
+
+The house and practice screens use the [same paired poses](character-design.md#read-the-exchange) for named knights and recruits. The [viewer](../../clashes/README.md) shows the five moves in sequence. A real fight chooses them from the recorded beat.
+
+- A close miss can become a duck, a weapon parry or a block against an equipped shield. Sparks mark contact with steel or a shield. An overhead miss keeps moving in silence.
+- A landed blow can become a strike or a bash with the attacker’s shield. Only the original blow costs wind. Only a recorded knockdown can send a helmet flying.
+- Fighters in separate lanes can move at once. On the same line, give each pair room to finish. Keep the order of blows on each target and show a fighter’s answer before their fall. Mutual knockouts happen together. Archery, the arm cut and one-handed fighting retain their own animations.
+- The seed, beat, recorded blows and actual equipment determine the choreography. Replays need no extra saved state. Calm mode keeps the contacts on the same clock and skips moving effects.
+
+Try `#meleelab?team=bram,cael,osric,pip&place=fbbs&seed=82` without shouting. Torra ducks the axe and counters with her shield. For Corin use `#meleelab?team=recruit,cael,osric,hesper&place=fbbs&seed=84&recruit=29`.
+
 ## On tour
 
 Eight teams of four, one from each house, in three rounds. You fight your own, and the other fights are told in a line.
@@ -100,7 +111,7 @@ Play. Yours have cream underfoot and theirs have red, because two houses can bot
 
 In the lab, pick your four from the eight named knights and the other four are against you. The address holds the
 teams, where yours stand and the seed, so a good fight can be sent to someone. The whole field is always in shot, and
-the fight doesn't stop for you: a shout is heard at the start of the next beat, about two seconds at most. Tap it
+the fight doesn't stop for you: a shout is heard at the start of the next beat, usually after two or three seconds. Tap it
 again to change your mind.
 
 It borrows the stands, dust and confetti from the joust. Everyone wears their side's colours, and lying down uses

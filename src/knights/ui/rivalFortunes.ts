@@ -3,10 +3,11 @@
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
 import type { Game, HousePage } from '../game';
-import { fallOf, rivalsOf, toldOf, usIn } from '../game';
+import { fallOf, partingOf, rivalsOf, toldOf, usIn } from '../game';
 import { turnOf } from '../house';
 import { billOf, gotText, PLAN_WORDS, purseWord, standings, tellMove } from '../houses';
 import { involving, tell } from '../memory';
+import { FORMER_WORDS } from '../rivals';
 import { lordAt } from '../neighbours';
 import type { Rival } from '../tourney';
 import { toned } from './parts';
@@ -39,8 +40,9 @@ export function fortunesOf(game: Game, { house }: Pick<HousePage, 'house'>): { l
   };
 }
 /** What there is to say about one rider: that they used to be yours, or that they may be on the move soon. */
-export function riderNote(game: Game, { id, yours, house }: Pick<Rival, 'id' | 'yours' | 'house'>): string | null {
-  if (yours) return `Used to ride for you: ${yours.record.won} wins from ${yours.record.ridden} jousts.`;
+export function riderNote(game: Game, rider: Rival): string | null {
+  const { id, yours, house } = rider;
+  if (yours) return `Used to ride for you: ${yours.record.won} wins from ${yours.record.ridden} jousts. ${FORMER_WORDS.how[partingOf(game, rider)]}.`;
   return game.houses.until[id] === game.house.season ? `Their contract with ${houseNamed(house)} is up this season.` : null;
 }
 
