@@ -51,7 +51,8 @@ same event.
 **Draft:** the scores and words for the season, the best house, the plume, the new knight, the land and the friends are first
 guesses, and so are the extra lines for the melee and the castle.
 
-At a season's end the page opens with the season, all told. Where you came and who won it are first in the list.
+At a season's end the page opens with the season, all told. Where you came and who won it are first in the list. If you won it, that
+story goes above even the list.
 
 The same week always prints the same paper.
 

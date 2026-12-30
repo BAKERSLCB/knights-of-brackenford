@@ -69,9 +69,11 @@ describe('the season is yours', () => {
     expect(home(beaten(lost)).map((r) => r.party.mood)).toEqual(['lost']);
     const rides = home(beaten(won));
     expect(rides).toMatchObject([{ key: 'title/3', party: { mood: 'won', title: true, cargo: 'seasoncup' } }]);
-    expect([...rides[0]!.party.knights].sort()).toEqual(won.house.knights.map((k) => k.id).sort());
+    // The whole house, but for whoever is away on a quest.
+    const away = won.quests.out.flatMap((e) => e.party.map((k) => k.id)), here = won.house.knights.filter((k) => !away.includes(k.id));
+    expect(away.length).toBeGreaterThan(0); expect([...rides[0]!.party.knights].sort()).toEqual(here.map((k) => k.id).sort());
     // Whoever lost a horse that day would sooner not.
-    const [sad] = won.house.knights;
+    const [sad] = here;
     expect(home({ ...won, house: note(won.house, { what: 'horse', knightId: sad!.id, text: '' }) })[0]!.party.knights).not.toContain(sad!.id);
     expect(ridesIn(nextWeek(won)).filter((r) => r.party.title)).toEqual([]);
   });

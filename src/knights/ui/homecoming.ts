@@ -123,7 +123,9 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     words.textContent = party.title ? party.words : `${names} ${party.words}`;
     // On the way to a tourney, a hurried tap on Next week would leave it behind.
     node.classList.toggle('is-off', !!next); node.hidden = false;
-    stage.reveal(SQUARE_AT.gx, SQUARE_AT.gy);
+    // A little of what is behind it too when there is a cup, so the words aren't over it on a small phone.
+    const up = party.title ? 1.2 : 0;
+    stage.reveal(SQUARE_AT.gx - up, SQUARE_AT.gy - up);
     // Nobody watches an empty square while they ride up a road that is out of the picture.
     if (!still && !stage.sees(TOWN_END.gx, TOWN_END.gy)) on.ms += headStart(party.mood, party.title);
     if (party.title && !still) houseAudio().playSfx('horn', { gain: 0.5 });

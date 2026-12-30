@@ -24,7 +24,7 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
    doesn't matter how the Grand Tourney went: nobody walks home that day. The village lines the road and stands round the
    square with its arms in the air, confetti falls from start to finish, and there is a horn. They ride slower and stay
    six seconds in the square instead of two and a half, so it takes about 19 seconds, with the same Skip button. The cup is
-   not one of the prizes that stay. Anybody who lost a horse that day is left out of it. **Draft.**
+   not one of the prizes that stay. Anybody who lost a horse that day, or is away on a quest, is left out of it. **Draft.**
 6. **Every competition leaves a prize** in the village:
 
 | Win | What moves in |

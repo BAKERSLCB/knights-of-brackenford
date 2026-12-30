@@ -37,13 +37,13 @@ export function comingHome(game: Game, f: Finished): Homecoming | null {
 
 /** One outing or return, and a name for it that no other has. `next` is set when they are off to a competition, which opens once they are gone. */
 export interface Ride { key: string; party: Homecoming; next?: 'contest'; competition?: Competition }
-/** The day the season is won, everybody rides in behind the captain: whoever went, and then whoever has a horse and an excuse. Not anybody who lost one that day. */
+/** The day the season is won, everybody rides in behind the captain: whoever went, and then whoever has a horse and an excuse. Not anybody who lost one that day, or is away on a quest. */
 function titleRide(game: Game): Ride | null {
-  const { house, stages: { trip } } = game;
+  const { house, quests, stages: { trip } } = game;
   if (seasonEnd(game)?.place !== 1) return null;
-  const sad = new Set(house.diary.lines.filter((l) => l.what === 'horse').map((l) => l.knightId)), first = captainOf(house.knights)?.id;
+  const not = new Set([...house.diary.lines.filter((l) => l.what === 'horse').map((l) => l.knightId), ...quests.out.flatMap((e) => e.party.map((k) => k.id))]), first = captainOf(house.knights)?.id;
   const rank = (id: string): number => (id === first ? 0 : trip?.party?.includes(id) ? 1 : 2);
-  const ids = house.knights.map((k) => k.id).filter((id) => !sad.has(id)).sort((a, b) => rank(a) - rank(b));
+  const ids = house.knights.map((k) => k.id).filter((id) => !not.has(id)).sort((a, b) => rank(a) - rank(b));
   return { key: `title/${house.season}`, party: titleHomecoming(ids.length ? ids : house.knights.map((k) => k.id)) };
 }
 /** Everybody who has come home lately or is on the way out. The village shows each once. */
