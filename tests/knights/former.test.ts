@@ -2,7 +2,7 @@
 // that what they are to you goes with them, and coming home.
 import { describe, expect, it } from 'vitest';
 import {
-  CHECKS, enterCompetition, finish, formerKnight, gameFrom, habitSeen, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple,
+  CHECKS, enterCompetition, finish, formerKnight, gameFrom, habitSeen, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple, waitingAtCourt,
   welcomeBack, whyTheyLeft, wouldComeBack, type Game,
 } from '../../src/knights/game';
 import { gaveWord, ours } from '../../src/knights/game/memory';
@@ -173,6 +173,10 @@ describe('coming home', () => {
     expect(asks(fond({ age: T.back.age - 1 }))).toBe(false); expect(asks(fond({ loyalty: T.fond - 1 }))).toBe(false); expect(asks(fond({ since: turnOf(base.house) - T.back.weeks + 1 }))).toBe(false);
     expect(asks(fond({}, gone(gaveWord(base, 'torra', 'broke'))))).toBe(false);
     const g = fond(); expect(asks({ ...g, house: { ...g.house, owed: 5 } })).toBe(false); expect(asks({ ...g, stranger: { ...g.stranger, who: 'torra' } })).toBe(false);
+  });
+  it('is all they come about: anything else they were waiting to say goes with them', () => {
+    const turn = turnOf(base.house), waits = (matter: 'tiredLegs' | 'askBack', g: Game) => waitingAtCourt({ ...g, court: { ...g.court, waiting: [{ matter, who: 'torra', about: [], since: turn, until: turn + 1 }] } });
+    expect(waits('tiredLegs', fond())).toEqual([]); expect(waits('askBack', fond())).toHaveLength(1);
   });
   it('brings back the same knight, with what they did for you, for less than they would ask of anybody else', () => {
     const g = fond(), { wage, usual } = returnTerms(g, them(g)), was = them(g), home = saved(welcomeBack(g, 'torra')), k = knightIn(home.house, 'torra')!;
