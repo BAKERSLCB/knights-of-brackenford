@@ -7,6 +7,8 @@ import { open } from '../../src/knights/ui/screens/hiring';
 import { StubNode, stubDocument } from '../ui/stubDom';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
+const stamped = vi.hoisted(() => vi.fn());
+vi.mock('../../src/knights/ui/chimes', () => ({ stamped }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
 
 describe('the practice green', () => {
@@ -94,8 +96,8 @@ describe('the selected hiring card', () => {
     press('Replay'); expect(queue.size).toBe(1); step(2000);
     expect(pixels).toBe(end); expect(set).not.toHaveBeenCalled(); expect(saveNow).not.toHaveBeenCalled();
     const hire = node.querySelector('.kn-main')!;
-    hire.click(); hire.click();
-    expect(saveNow).toHaveBeenCalledTimes(1);
+    stamped.mockClear(); hire.click(); hire.click();
+    expect(saveNow).toHaveBeenCalledTimes(1); expect(stamped).toHaveBeenCalledTimes(1);
     expect(game().house.crowns).toBe(9000 - feeFor(r.fee, 3));
     expect(game().house.knights.filter((k) => k.id === r.id)).toHaveLength(1);
     expect(pixels).toBe(end);

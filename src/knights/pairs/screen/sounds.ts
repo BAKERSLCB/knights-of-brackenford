@@ -14,5 +14,5 @@ export function hear(audio: KnightsAudio | undefined, c: Cue, f: Film, speed: nu
   // Sped up, only what matters.
   if (speed > 3 && !['floor', 'thud', 'cheer', 'hard'].includes(c.noise)) return;
   const lost = c.noise === 'cheer' && f.fight.verdict!.winner === 'right';
-  for (const [sound, gain, pitch] of SAYS[c.noise]) audio.playSfx(sound, { gain: lost ? gain * 0.5 : gain, pitch });
+  for (const [sound, gain, pitch] of SAYS[c.noise]) audio.playSfx(sound, { gain: lost ? gain * 0.5 : gain, pitch, ...(c.noise === 'cheer' && !lost ? { buzz: 'win' as const } : {}) });
 }

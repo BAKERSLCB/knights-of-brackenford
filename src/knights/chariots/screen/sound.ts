@@ -2,6 +2,7 @@
 //
 // Hooves come from where the carts are, so they swell as the pack comes down the near side and fade as it goes away. The crowd keeps
 // up a din, stops dead just before something terrible, and then makes up for it.
+import type { Strength } from '../../../fx/mixer';
 import { placeAt, type Film, type Seen } from './film';
 import { near, spot, W } from './oval';
 import { makeRng } from '../../../utils/rng';
@@ -17,9 +18,15 @@ const HITS: Partial<Record<Seen['kind'], readonly (readonly [KnightSound, number
   wrecked: [['crack', 1.4, 0.65], ['unhorse', 1.2, 0.8]], cow: [['thud', 1, 0.8], ['shatter', 0.7, 0.9]],
 };
 
+/** What is felt. The two worst things are, whoever they happen to. The rest only if you're in it. */
+const FELT: Partial<Record<Seen['kind'], { how: Strength; anyone?: true }>> = {
+  thrown: { how: 'heavy', anyone: true }, wrecked: { how: 'heavy', anyone: true },
+  rammed: { how: 'medium' }, bounced: { how: 'medium' }, wreckage: { how: 'medium' }, cow: { how: 'medium' }, chopped: { how: 'medium' }, clipped: { how: 'light' }, struck: { how: 'light' },
+};
+
 export function raceSoundtrack(film: Film): Soundtrack {
   const rng = makeRng(film.race.seed), cues: Cue[] = [], crowd: CrowdCue[] = [{ at: 0, level: CROWD_WAITING, over: 400 }], start = film.stretches[0]?.from ?? 0;
-  const add = (at: number, sound: KnightSound, gain = 1, pitch = 1, pan = 0): void => { cues.push({ at: Math.max(0, at), sound, gain, pitch, pan }); };
+  const add = (at: number, sound: KnightSound, gain = 1, pitch = 1, pan = 0, buzz: Strength | null = null): void => { cues.push({ at: Math.max(0, at), sound, gain, pitch, pan, buzz }); };
   const wobble = (by: number): number => 1 - by + rng.next() * by * 2, where = (i: number, t: number): { pan: number; by: number } => { const p = placeAt(film, i, t), [x, y] = near(spot(p.s, p.lane), 0, 0, 0); return { pan: (x / W) * 1.6 - 0.8, by: Math.min(1, Math.max(0, (y - 90) / 330)) }; };
 
   add(Math.max(0, start - 850), 'horn', 0.8);
@@ -35,7 +42,9 @@ export function raceSoundtrack(film: Film): Soundtrack {
   din(start, 0.75, 250); add(start + 60, 'cheer', 0.7, wobble(0.05));
   for (const s of film.seen) {
     const i = s.moment ? (s.moment.on ?? s.moment.who) : 0, { pan } = where(i, s.at);
-    for (const [sound, gain, pitch] of HITS[s.kind] ?? []) add(s.at, sound, gain * wobble(0.06), pitch * wobble(0.04), pan);
+    const felt = FELT[s.kind], { me } = film.cast, mine = me !== null && !!s.moment && (s.moment.who === me || s.moment.on === me);
+    // Several sounds, one jolt.
+    (HITS[s.kind] ?? []).forEach(([sound, gain, pitch], n) => add(s.at, sound, gain * wobble(0.06), pitch * wobble(0.04), pan, !n && felt && (felt.anyone || mine) ? felt.how : null));
     if (s.kind === 'cow' && !s.moment) { add(s.at + 250, 'moo', 0.9); din(s.at + 300, 0.3, 300); din(s.at + 1600, 0.6, 600); }
     if (s.kind === 'cow' && s.moment) add(s.at + 420, 'moo', 1.1, 0.95, pan);
     if (s.kind === 'wrecked' || s.kind === 'thrown') {
@@ -47,6 +56,6 @@ export function raceSoundtrack(film: Film): Soundtrack {
   }
   for (const s of film.swings) add(s.at - 200, 'miss', 0.35, 1.2, where(s.who, s.at).pan);
   film.stretches.forEach((s, n) => { const i = n % film.paths.length, out = film.paths[i]!.out; if (out === null || s.from < out) { const { pan, by } = where(i, s.from + 700); add(s.from + 700, 'whip', 0.35 + 0.35 * by, wobble(0.08), pan); } if (s.number % 4 === 0) { add(s.to, 'honk', 0.6, 1, 0.15); add(s.to + 420, 'honk', 0.4, 1.1, 0.3); } });
-  din(film.finish - 900, 0.95, 700); add(film.finish + 60, 'cheer', 1, wobble(0.04)); add(film.finish + 700, 'cheer', 0.8, wobble(0.08)); din(film.finish + 100, 1, 150); din(film.finish + 3200, CROWD_WAITING, 1500);
+  din(film.finish - 900, 0.95, 700); add(film.finish + 60, 'cheer', 1, wobble(0.04), 0, film.race.places?.[0] === film.cast.me ? 'win' : null); add(film.finish + 700, 'cheer', 0.8, wobble(0.08)); din(film.finish + 100, 1, 150); din(film.finish + 3200, CROWD_WAITING, 1500);
   return { cues: cues.sort((a, b) => a.at - b.at), crowd: crowd.sort((a, b) => a.at - b.at) };
 }

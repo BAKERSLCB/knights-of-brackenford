@@ -8,6 +8,7 @@ import { keyStats, learns, OATHS, type Candidate, type Recruit } from '../../peo
 import { crowns, face } from '../faces';
 import { hiringPreview } from '../hiringPreview';
 import { CALM_QUERY } from '../motion';
+import { stamped } from '../chimes';
 import { button, picker, screen, toned } from '../parts';
 import { oathWords, promiseWords, statList, traitList, yearsText } from '../people';
 import { list, plural } from '../words';
@@ -31,7 +32,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!done.ok) { desk.say(done.message); return; }
     joined = r; desk.set(done.game);
     // No fee is taken for somebody the save has never heard of.
-    if (!desk.saveNow()) { joined = null; desk.set(before); }
+    if (desk.saveNow()) stamped(); else { joined = null; desk.set(before); }
     draw();
     // The news is at the top.
     card.scrollTop = 0;

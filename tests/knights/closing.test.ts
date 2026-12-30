@@ -17,7 +17,9 @@ vi.mock('../../src/knights/ui/homecoming', () => ({ homecomings: () => ({ node: 
 /** Whatever the week would leave undone. Nothing, for most of these: they are about saving. */
 let left: Undone[] = [];
 vi.mock('../../src/knights/game/undone', () => ({ undone: () => left }));
-vi.mock('../../src/knights/ui/settings', () => ({ settings: () => ({ textSize: 'normal', muted: true }), changeSettings: () => {}, houseAudio: () => undefined, wordyTells: () => false }));
+/** What was felt, and what was heard. */
+const audio = vi.hoisted(() => ({ feel: vi.fn(), playSfx: vi.fn() }));
+vi.mock('../../src/knights/ui/settings', () => ({ settings: () => ({ textSize: 'normal', muted: true, buzz: true }), changeSettings: () => {}, canBuzz: () => true, houseAudio: () => audio, wordyTells: () => false }));
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 
 /** A phone whose storage can be made to refuse every write. Slot 2 holds something that is nobody's business here. */
@@ -260,7 +262,7 @@ describe('ending a week with something undone', () => {
   it('asks first, and does nothing until you say so', async () => {
     const { host, tap } = await stuck();
     await tap('Village');
-    left = [row];
+    left = [row]; audio.feel.mockClear(); audio.playSfx.mockClear();
     await tap('Next week');
     expect(card(host).hidden).toBe(false);
     expect(card(host).textContent).toContain('It is held without you.');
@@ -271,7 +273,12 @@ describe('ending a week with something undone', () => {
     closeTopMost();
     expect(card(host).hidden).toBe(true);
     expect(host.textContent).toContain('Week 3');
+    // The tick is for a week turning, not for being asked about it.
+    expect(audio.feel).not.toHaveBeenCalled();
     await tap('Next week'); await tap('End the week anyway');
+    expect(audio.feel.mock.calls).toEqual([['tick']]);
+    // Wages go out in silence.
+    expect(audio.playSfx).not.toHaveBeenCalled();
     expect(card(host).hidden).toBe(true);
     expect(host.textContent).toContain('Week 4');
     await tap('Back to work');

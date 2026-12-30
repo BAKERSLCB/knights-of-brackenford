@@ -2,6 +2,9 @@
 //
 // A phone's speaker plays almost nothing below about 300 Hz, so no sound may rely on its low thump:
 // each has a middle or a top that carries it on its own.
+//
+// `buzz` is how hard it is felt in the hand, wherever it is played: light, medium or heavy. Most have none, so that a hit
+// means something. A scrape has none on purpose.
 import type { SfxNoise, SfxPreset, SfxTone } from '../../fx/mixer';
 
 /** Struck metal: partials that don't line up into a note, the high ones dying first. */
@@ -35,14 +38,17 @@ export const KNIGHT_SOUNDS = {
     noises: [{ filter: 'bandpass', freqStart: 3600, freqEnd: 1700, Q: 3, start: 0, duration: 0.24, gain: 0.6, attack: 0.004 }],
   },
   shatter: {
+    buzz: 'light',
     tones: [{ type: 'triangle', freq: 330, freqEnd: 120, start: 0, duration: 0.13, gain: 0.5, attack: 0.001 }],
     noises: [knock(2100, 0.6, 0, 0.09, 1), ...splinters(0.07, 0.5)],
   },
   crack: {
+    buzz: 'medium',
     tones: [{ type: 'triangle', freq: 260, freqEnd: 90, start: 0, duration: 0.2, gain: 0.65, attack: 0.001 }],
     noises: [knock(1500, 0.6, 0, 0.12, 1), knock(1050, 0.8, 0.07, 0.14, 0.8), ...splinters(0.13, 0.5)],
   },
   unhorse: {
+    buzz: 'medium',
     tones: [
       { type: 'sine', freq: 95, freqEnd: 42, start: 0, duration: 0.35, gain: 0.7, attack: 0.001 },
       { type: 'triangle', freq: 290, freqEnd: 80, start: 0, duration: 0.24, gain: 0.7, attack: 0.001 },
@@ -52,6 +58,7 @@ export const KNIGHT_SOUNDS = {
   },
   // The fall: a body in armour, then the armour, then the one bit that won't stop.
   thud: {
+    buzz: 'heavy',
     tones: [
       { type: 'sine', freq: 90, freqEnd: 40, start: 0, duration: 0.26, gain: 0.6, attack: 0.002 },
       { type: 'triangle', freq: 240, freqEnd: 90, start: 0, duration: 0.12, gain: 0.45, attack: 0.001 },

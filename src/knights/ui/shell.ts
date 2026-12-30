@@ -7,11 +7,14 @@ import { showNamesOf } from './houseNames';
 import { hear, LINES, nextWeek, saveOf, SCREENS, type Desk, type Game, type LineId, type OpenScreen } from '../game';
 import { makeRecruit } from '../people';
 import { startAutosave, type OpenHouse } from '../save';
+import { turnOf } from '../house';
+import { paidOut } from './chimes';
 import { face } from './faces';
 import { oneTapAtATime } from './oneTap';
 import { button } from './parts';
 import { openRail } from './rail';
 import { openVillage } from './screens/village';
+import { houseAudio } from './settings';
 
 /** The steward's face: an old hand from the same dice as everybody else's. */
 const GRUDGE = makeRecruit(4021, { order: 'Commander' });
@@ -76,7 +79,12 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   };
   const desk: Desk<Game> = {
     game: () => game,
-    set(next) { if (next === game) return; game = next; showNamesOf(game); autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed(); },
+    set(next) {
+      if (next === game) return;
+      // Not on the turn of a week: the Crier has the wages.
+      if (next.house.crowns < game.house.crowns && turnOf(next.house) === turnOf(game.house)) paidOut();
+      game = next; showNamesOf(game); autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed();
+    },
     keep(next) { game = next; showNamesOf(game); },
     saveNow() { return autosave.now().ok; },
     go(id, about) {
@@ -100,7 +108,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
     },
     home() { asked++; drop(); hush(); rail.at(null); village.cover(false); village.changed(); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
-    nextWeek() { stay(); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
+    nextWeek() { stay(); houseAudio().feel('tick'); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },
     tell(line) {
       if (line === null) { hush(); return; }

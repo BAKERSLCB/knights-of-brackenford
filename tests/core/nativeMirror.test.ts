@@ -493,9 +493,9 @@ describe('web and Android: the mirror is off', () => {
     expect(browserStorage()).toBe(before);
   });
 
-  it('the Android app links only the Back and share sheet plugins, and keeps its id', () => {
+  it('the Android app links only the Back, share sheet and buzz plugins, and keeps its id', () => {
     // Filesystem and Share are for the postcards. The mirror goes by IOS_CODE, above, not by which plugins are linked.
-    expect(capacitorConfig.android?.includePlugins).toEqual(['@capacitor/app', '@capacitor/filesystem', '@capacitor/share']);
+    expect(capacitorConfig.android?.includePlugins).toEqual(['@capacitor/app', '@capacitor/filesystem', '@capacitor/haptics', '@capacitor/share']);
     // Changing the id makes a different app, without its houses (#35).
     expect(capacitorConfig.appId).toBe('au.straightcooked.bigrugbycoach');
   });
