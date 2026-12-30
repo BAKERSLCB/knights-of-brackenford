@@ -14,6 +14,7 @@ export const PAIRS_LAB_HASH = '#pairslab';
 export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
 export const CHARIOT_LAB_HASH = '#chariotlab';
+export const CHARIOT_STUDY_HASH = '#chariotstudylab';
 export const LETTER_LAB_HASH = '#letterlab';
 export const DELVE_LAB_HASH = '#delvelab';
 
@@ -77,6 +78,11 @@ export function siegeLabRequested(hash: string): boolean {
 /** `#chariotlab`, with or without options (`#chariotlab?me=racer.fast.ram.pole.hunt&seed=12`). Never in a release build. */
 export function chariotLabRequested(hash: string): boolean {
   return requested(hash, CHARIOT_LAB_HASH);
+}
+
+/** `#chariotstudylab`, with or without a moment to stop at (`#chariotstudylab?t=4.05&speed=0.25`). Never in a release build. */
+export function chariotStudyRequested(hash: string): boolean {
+  return requested(hash, CHARIOT_STUDY_HASH);
 }
 
 /** `#letterlab`, with or without a seed (`#letterlab?seed=12`). Never in a release build. */
