@@ -192,13 +192,14 @@ export function keepsakeArt(k: KeepsakePose): PixelBuffer {
 
 /** A flat cart with its shafts to the front and the prize on top. */
 export function prizeCartArt(prize: PixelBuffer): PixelBuffer {
-  const b = new Brush(60, 60, 26, 54);
+  // All seven silly trophies need a taller picture.
+  const more = Math.max(0, prize.h - 42), side = more ? 16 : 0, b = new Brush(60 + side * 2, 60 + more, 26 + side, 54 + more);
   b.ball(LEATHER, 2, -5, 5.4); b.stamp();
   b.poly(WOOD, (_x, y) => (y < -10 ? 3 : 2), -16, -12, 14, -12, 14, -7, -16, -7); b.limb(WOOD, [13, -9], [27, -7], 1.2); b.stamp();
   // Bunting along the side, since it is a good day.
   for (let x = -14; x < 12; x += 6) b.poly(x % 4 ? CREAM : RIND, 2, x, -11, x + 4, -11, x + 2, -7);
   b.stamp(null);
-  b.out.blit(prize, 25 - Math.floor(prize.w / 2), 43 - prize.h);
+  b.out.blit(prize, 25 + side - Math.floor(prize.w / 2), 43 + more - prize.h);
   b.ball(WOOD, -7, -5, 5.6); b.stamp(); b.ball(GOLD, -7, -5, 1.6);
   for (const v of [[-11, -5, -9, -5], [-5, -5, -3, -5], [-7, -9, -7, -7], [-7, -3, -7, -1]]) b.line(WOOD[0], ...v);
   b.stamp(null);

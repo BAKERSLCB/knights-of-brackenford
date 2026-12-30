@@ -4,6 +4,8 @@ import type { Finished, Game } from '../game';
 import { knightIn } from '../house';
 
 export const list = (words: readonly string[]): string => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+/** The same, for a party that can be the whole house: "Torra, Cael and 10 more". */
+export const listSome = (words: readonly string[], most = 4): string => (words.length > most ? `${words.slice(0, 2).join(', ')} and ${words.length - 2} more` : list(words));
 export const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 export const percent = (part: number): string => `${Math.round(part * 100)}%`;
 /** Under this, the chance of winning a whole knockout, or holding a whole bridge, says nothing but "don't", so an entry page says how the first of it looks. */

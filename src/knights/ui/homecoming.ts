@@ -1,7 +1,7 @@
 // src/knights/ui/homecoming.ts — knights riding out and coming home through the village, and the prizes that stay.
 // A win is a ride up the south road with the prize on a cart; a beating is a muddy walk with the horse in tow. It
 // looks for new rides itself each time the village comes back into view, so every quest and competition gets them.
-import { dressed, inTown, TOWN, flagArt, FLAG_FRAMES, horseFrame, keepsakeArt, knightFrame, muddied, paradeBannerArt, prizeCartArt, type KeepsakePose } from '../../art/knights';
+import { dressed, inTown, TOWN, flagArt, FLAG_FRAMES, horseFrame, keepsakeArt, knightFrame, muddied, paradeBannerArt, prizeCartArt, trophyArt, trophyPileArt, type KeepsakePose } from '../../art/knights';
 import { villagerArt, type Looks } from '../../art/knights/village/villagers';
 import { trudgeFrame } from '../../art/knights/village/trudge';
 import { castFor, type Traveller } from './roadside';
@@ -19,12 +19,13 @@ import { fieldAbout } from './horses';
 import { isCalm } from './motion';
 import { button } from './parts';
 import { houseAudio } from './settings';
-import { list } from './words';
+import { listSome } from './words';
+import type { TrophyId } from '../trophies';
 
 /** Where each prize lives, in the town. All of it is road, where nothing can be built. The middle of a goose's or a pig's rounds. */
 type Home = { gx: number; gy: number; roams?: number };
 const IN_TOWN: Readonly<Record<KeepsakeId, Home>> = {
-  cup: { gx: 10.1, gy: 4.38 }, mask: { gx: 7.35, gy: 4.4 }, cheese: { gx: 7.5, gy: 5.6 }, goose: { gx: 9.9, gy: 5.3, roams: 0.55 }, pig: { gx: 5.6, gy: 9.5, roams: 0.4 }, goat: { gx: 10.7, gy: 9.35 },
+  cup: { gx: 10.1, gy: 4.38 }, mask: { gx: 7.35, gy: 5.45 }, cheese: { gx: 7.5, gy: 5.6 }, goose: { gx: 9.9, gy: 5.3, roams: 0.55 }, pig: { gx: 5.6, gy: 9.5, roams: 0.4 }, goat: { gx: 10.7, gy: 9.35 },
   // Along the back of the north road, out of the way of whoever is walking down the middle.
   bust: { gx: 1.9, gy: 4.25 }, roses: { gx: 3.3, gy: 4.25 }, plaque: { gx: 4.6, gy: 4.25 }, bigcup: { gx: 5.9, gy: 4.3 }, colours: { gx: 11.6, gy: 4.2 }, boots: { gx: 12.9, gy: 4.25 }, fort: { gx: 14.2, gy: 4.3 }, plank: { gx: 15.7, gy: 4.3 },
   // And of the main street.
@@ -91,7 +92,7 @@ const EVERYBODY: typeof CROWD = ([
 
 interface Playing { party: Homecoming; ms: number; still: boolean; cast: Traveller[]; frames: Map<string, HTMLCanvasElement>; next?: Ride['next']; now: Procession; hoof: number; roared: number; cheered: boolean }
 
-export interface Homecomings { node: HTMLElement; /** Start one if there is a new result. */ look(): void; frame(passed: number): void; stop(): void }
+export interface Homecomings { node: HTMLElement; /** What is on the cart just now. */ carrying(): Cargo | null; /** Start one if there is a new result. */ look(): void; frame(passed: number): void; stop(): void }
 
 export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings {
   const { hens } = new Critters(), seen = new Set(ridesIn(desk.game()).map((r) => r.key));
@@ -116,7 +117,7 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
   function begin(ride: Ride): void {
     const { party, next } = ride, cast = castFor(desk.game(), ride);
     if (!cast.length) return;
-    const names = list(cast.map((k) => k.name)), still = isCalm(), one = { ...party, knights: cast.map((k) => k.id) };
+    const names = listSome(cast.map((k) => k.name)), still = isCalm(), one = { ...party, knights: cast.map((k) => k.id) };
     // Standing still is no way to leave.
     if (still && party.mood === 'out') return;
     on = { party: one, next, ms: party.mood === 'out' ? -350 : 0, still, cast, frames: new Map(), now: processionAt(one, 0, still), hoof: 0, roared: 0, cheered: false };
@@ -130,6 +131,9 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     if (!still && !stage.sees(TOWN_END.gx, TOWN_END.gy)) on.ms += headStart(party.mood, party.title);
     if (party.title && !still) houseAudio().playSfx('horn', { gain: 0.5 });
   }
+
+  /** A silly trophy, or all seven of them, or null for any other prize. */
+  const silly = (cargo: Cargo | null): PixelBuffer | null => (cargo === 'all-seven' ? trophyPileArt() : cargo?.startsWith('trophy-') ? trophyArt(cargo.slice('trophy-'.length) as TrophyId) : null);
 
   function frame(passed: number): void {
     if (!on) return;
@@ -170,8 +174,8 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
     for (const m of p.now.marchers) {
       const at = { gx: m.gx, gy: m.gy, right: m.right };
       if (m.kind === 'cart') {
-        const pose: KeepsakePose = cargo === 'goose' ? { id: 'goose', honk: !p.still && Math.floor(p.ms / 300) % 3 === 0 } : cargo === 'pig' ? { id: 'pig', step: 0 } : cargo === 'goat' ? { id: 'goat', chew: false } : cargo === 'cheese' ? { id: 'cheese', bites: 0 } : cargo === 'egg' ? { id: 'egg', rock: 0 } : { id: cargo ?? 'chest' };
-        critters.push({ ...at, image: picture(`cart/${JSON.stringify(pose)}`, () => prizeCartArt(keepsakeArt(pose))), shadow: 13, ...(cargo === 'goose' ? { goose: true } : {}) });
+        const pose: KeepsakePose = cargo === 'goose' ? { id: 'goose', honk: !p.still && Math.floor(p.ms / 300) % 3 === 0 } : cargo === 'pig' ? { id: 'pig', step: 0 } : cargo === 'goat' ? { id: 'goat', chew: false } : cargo === 'cheese' ? { id: 'cheese', bites: 0 } : cargo === 'egg' ? { id: 'egg', rock: 0 } : { id: (cargo ?? 'chest') as Exclude<KeepsakePose['id'], 'goose' | 'pig' | 'goat' | 'cheese' | 'egg'> };
+        critters.push({ ...at, image: picture(`cart/${JSON.stringify(pose)}`, () => prizeCartArt(silly(cargo) ?? keepsakeArt(pose))), shadow: 13, ...(cargo === 'goose' ? { goose: true } : {}) });
       } else if (m.kind === 'hen') critters.push({ ...at, image: Math.floor(p.ms / 140) % 2 && m.moving ? hens[0]!.down : hens[0]!.up });
       else if (m.kind !== 'horse' || p.cast[m.n]!.mounted) critters.push(traveller(p, m));
     }
@@ -217,5 +221,5 @@ export function homecomings(desk: Desk<Game>, stage: VillageStage): Homecomings 
   }
 
   stage.company = company;
-  return { node, look, frame, stop };
+  return { node, look, frame, stop, carrying: () => on?.party.cargo ?? null };
 }

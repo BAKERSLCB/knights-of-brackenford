@@ -27,6 +27,7 @@ import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
+import { SHELF, shelfAbout } from '../trophies';
 import { fixtureCard } from '../fixture';
 import { familyLook } from '../villagers';
 import { houseNamed } from '../houseNames';
@@ -216,13 +217,13 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
 
   stage.onTap = ({ pick, tile }) => {
     const g = stage.ghost;
-    if (!g) { if (pick?.kind === 'guest') { if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
+    if (!g) { if (pick?.kind === 'guest') { if (pick.id === SHELF) desk.go('trophies'); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
     const { w, h } = building(g.id); aim(Math.round(tile.x - w / 2), Math.round(tile.y - h / 2));
   };
   stage.onDragGhost = aim;
   const home = homecomings(desk, stage);
   const lodgers = lodgersAbout(() => desk.game());
-  stage.guests = (at) => [...lodgers(at), ...daily.guests(at)];
+  stage.guests = (at) => [...shelfAbout(desk.game(), at, home.carrying()), ...lodgers(at), ...daily.guests(at)];
 
   // ── Keeping up ───────────────────────────────────────────────────────────
   const asking = undoneCard([town.node, ...corners, home.node, side, placing], desk.go, () => desk.nextWeek());

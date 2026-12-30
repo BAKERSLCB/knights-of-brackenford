@@ -26,6 +26,8 @@ import { drawFalling, Dusk } from './villageYear';
 const PAINT_BUDGET = 9;
 /** How far a finger can wander and still count as a tap, in CSS pixels. */
 const TAP_SLOP = 8;
+/** The least anything can be tapped in, in CSS pixels. */
+const THUMB = 44;
 const POP_MS = 1500;
 /** How wide each strip of the view is, in art pixels. */
 const STRIP = 48;
@@ -60,7 +62,7 @@ export type Ruins = Readonly<Partial<Record<PlotId, { readonly loot: string; rea
 const SMOKES = [[2.6, 2.4], [1.4, 3.3], [3.7, 3.1]] as const;
 /** Somebody who isn't a knight, standing about. */
 type Response = { act: 'idle' | 'cheer' | 'wince'; frame: number; right: boolean };
-export interface Guest extends Critter { id: string; react?(act: Response['act'], frame: number): HTMLCanvasElement | undefined; /** Wants to be noticed: an arrow hangs over them. */ calls?: boolean; /** One of a family, and which. */ soul?: { family: string; n: number }; /** Taps go through. */ mute?: boolean }
+export interface Guest extends Critter { id: string; react?(act: Response['act'], frame: number): HTMLCanvasElement | undefined; /** Wants to be noticed: an arrow hangs over them. */ calls?: boolean; /** One of a family, and which. */ soul?: { family: string; n: number }; /** Taps go through. */ mute?: boolean; /** A thing and not a person: a tap anywhere on it will do, and it is never less than a thumb wide. */ whole?: boolean }
 /** A building being placed or moved: where it would go and what that would mean. */
 export interface Ghost { id: BuildingId; gx: number; gy: number; moving?: number; check: Check; bonuses: readonly NewBonus[]; open: readonly Cell[] }
 
@@ -330,11 +332,13 @@ export class VillageStage {
     if (best) return { kind: 'knight', id: best.id };
     let guest: Guest | null = null; least = reach;
     for (const a of this.guests(this.lastMs)) {
-      if (a.mute) continue;
+      if (a.mute || a.whole) continue;
       const p = gridToScreen(a.gx, a.gy), d = Math.hypot(p.x - x, p.y - Math.min(14, a.image.height / 2) - y);
       if (d < least) { guest = a; least = d; }
     }
     if (guest) return guest.soul && !guest.calls ? { kind: 'family', id: guest.soul.family, soul: guest.soul.n } : { kind: 'guest', id: guest.id };
+    const thumb = (THUMB / 2) * (this.box.dpr / this.fit.zoom), thing = this.guests(this.lastMs).find((a) => { const p = gridToScreen(a.gx, a.gy), { width, height } = a.image; return a.whole && Math.abs(p.x - x) <= Math.max(thumb, a.shadow ?? width / 2) && y <= p.y + 4 && y >= p.y - Math.max(thumb * 2, height); });
+    if (thing) return { kind: 'guest', id: thing.id };
     const uid = pickBuilding(this.stills, x, y);
     if (uid !== null) return { kind: 'building', uid };
     for (const s of this.stills) if (s.family && s.art!.get(Math.floor(x - s.left), Math.floor(y - s.top)).alpha > 0) return { kind: 'family', id: s.family };
