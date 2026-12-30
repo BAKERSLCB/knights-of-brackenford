@@ -8,6 +8,7 @@ import { textOf, type Competition, type Offer } from '../tourney';
 import { offerIn, type Finished } from './competitions';
 import { homeThisWeek } from './quests';
 import { seasonEnd } from './stages';
+import { trophyRide } from './trophies';
 import { isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -49,7 +50,7 @@ function titleRide(game: Game): Ride | null {
 const atIt = ({ hosted, stage, road, cup }: Offer): boolean => !!(hosted || stage || road || cup);
 /** Everybody who has come home lately or is on the way out. The village shows each once. */
 export function ridesIn(game: Game): Ride[] {
-  const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house), title = titleRide(game);
+  const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house), title = titleRide(game), trophy = title ? null : trophyRide(game);
   // Nobody walks home on that day, whatever happened in the joust.
   const back = title ? [title] : finished.flatMap((f): Ride[] => {
     const party = comingHome(game, f);
@@ -59,6 +60,8 @@ export function ridesIn(game: Game): Ride[] {
   });
   return [
     ...homeThisWeek(game).map((n): Ride => ({ key: `quest/${turn}/${n.questId}`, party: questHomecoming(n, turn) })), ...back,
+    // After whatever was won there, so that it is the one the village shows.
+    ...(trophy ? [trophy] : []),
     ...quests.out.map((trip): Ride => ({ key: `out/${trip.offer.id}`, party: offQuesting(trip) })),
     // Nobody rides out to a tourney in their own yard, or to one they are at already.
     ...(running && !atIt(running.offer) ? [{ key: `out/${running.offer.id}`, party: offTo(textOf(running.offer).title, running.mine), next: 'contest' as const, competition: running }] : []),

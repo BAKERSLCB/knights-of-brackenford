@@ -1,5 +1,6 @@
 // src/knights/homecoming/content.ts — what is said as your knights come home, and which prizes stay in the village.
 import type { CompetitionId } from '../tourney';
+import type { TrophyId } from '../trophies';
 
 /** Prizes that move in. The art is in src/art/knights/village/keepsakes.ts. */
 export const KEEPSAKES = [
@@ -18,7 +19,9 @@ export const PRIZE_OF: Partial<Readonly<Record<CompetitionId, KeepsakeId>>> = {
 export const QUEST_CARGO = ['luggage', 'turf', 'scroll', 'gear', 'chest'] as const;
 /** The season's cup. It is only seen on the day: nobody can agree whose turn it is to have it. */
 export const SEASON_CUP = 'seasoncup';
-export type Cargo = KeepsakeId | (typeof QUEST_CARGO)[number] | typeof SEASON_CUP;
+/** A silly trophy, or all seven in a heap (src/knights/trophies/). They go on the shelf. */
+export type TrophyCargo = `trophy-${TrophyId}` | 'all-seven';
+export type Cargo = KeepsakeId | (typeof QUEST_CARGO)[number] | typeof SEASON_CUP | TrophyCargo;
 
 /** Follows the winner's name, or several names, so no "is" or "was" about them. 70 characters at most. */
 export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {

@@ -239,4 +239,14 @@ export const GAME_CSS = `
 .kh .kh-names:empty { display: none; } .kh :is(.kh-supper, .kh-names, .kh-books) { margin-top: 12px; } .kh .kh-books ul { margin-top: 8px; display: grid; gap: 6px; } .kh .kh-books li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; } .kh .kh-books .kh-learnt { justify-content: flex-start; }
 .kh .kh-year { margin-bottom: 12px; } .kh .kh-year dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; } .kh .kh-year dt { font-size: var(--kn-text-small); color: var(--kn-soft); } .kh .kh-year dd { font: 400 var(--kn-text-title)/1 var(--kn-pixel); }
 @media ${CALM_QUERY} { .kh :is(.kh-say, .kh-steward, .kh-over .kn-screen > .kn-head) { transition: none; } }
+
+/* The seven silly trophies: the line on a stage's page, what changed hands, and the page of all of them. */
+.kh .kh-trophy-art { flex: none; display: grid; place-items: end center; } .kh .kh-trophy-art canvas { display: block; image-rendering: pixelated; }
+.kh .kh-trophy { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 3px 12px 3px 8px; text-align: left; } .kh .kh-trophy.is-lot { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 12px; } .kh .kh-trophy-row { display: flex; align-items: flex-end; gap: 8px; } .kh .kh-trophy.is-yours { border: 2px solid var(--kn-gold); } .kh .kh-trophy-news { display: flex; align-items: center; gap: 12px; }
+.kh .kh-trophies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .kh .kh-trophies.is-all { grid-template-columns: 170px repeat(4, minmax(0, 1fr)); }
+.kh .kh-trophy-card { display: grid; justify-items: center; align-content: end; gap: 2px; padding: 8px 8px 8px 16px; text-align: center; } .kh .kh-trophy-card > .kh-face { position: absolute; top: 6px; right: 6px; } .kh .kn-body .kh-trophy-card h2 + * { margin-top: 0; } .kh .kh-trophy-card.is-yours { border-color: var(--kn-gold); }
+.kh .kh-trophy-how { display: grid; align-content: center; gap: 6px; padding: 0 6px; }
+.kh .kh-trophy-all { grid-row: 1 / span 2; display: grid; justify-items: center; align-content: end; gap: 8px; overflow: hidden; text-align: center; background: repeating-conic-gradient(from 0deg at 50% 45%, #ffe9a8 0 12deg, #f7cf5f 12deg 24deg); } .kh .kh-trophy-all p { font: 400 var(--kn-text-name)/1.05 var(--kn-pixel); }
+@container kn-page (max-width: 680px) { .kh .kh-trophies { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kh .kh-trophies.is-all { grid-template-columns: 180px repeat(2, minmax(0, 1fr)); } }
+@container kn-page (max-width: 460px) { .kh .kh-trophies, .kh .kh-trophies.is-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kh .kh-trophy-all { grid-row: auto; grid-column: 1 / -1; } }
 `;

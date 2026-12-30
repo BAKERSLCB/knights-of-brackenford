@@ -21,6 +21,7 @@ import { askOnward, weekInTents, whoComesToo, whoGoesOn } from '../onward';
 import { button, picker, screen, toned } from '../parts';
 import { sumsLine } from '../sums';
 import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
+import { trophyLine, trophyNews } from '../trophies';
 import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
 import { packer } from '../wagon';
 import { LEGS_WORDS, list, percent, plural } from '../words';
@@ -66,7 +67,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     node.replaceChildren(screen({
       title: placeName(game, stop), whose: host(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
       body: [...sumsLine(game), ...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points} ${stop.host ? '' : `${SAY.page.double} `}${SAY.page.twice}` })),
+        el('div', { class: 'kh-knight' }, ...trophyLine(desk, stop), el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points}${stop.host ? '' : ` ${SAY.page.double}`}${stop.events.length > 1 ? ` ${SAY.page.twice}` : ''}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
       left: [el('span', { class: 'kh-total', text: SAY.page.fit(free.length, tired) })], right: [go.node],
@@ -142,7 +143,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const said = at === 0 ? SAY.won(place, points) : game.stages.trip?.how === 'home' ? SAY.missed(place, best) : SAY.took(place, best, ordinal(at + 1), points);
     node.replaceChildren(screen({
       title: place, whose: host(game, stop), status: purse(),
-      body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
+      body: [el('section', { class: `kn-card kn-paper kh-result${at === 0 || champion?.house === game.house.colours ? ' is-won' : ''}` }, el('p', { text: said }), ...trophyNews(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.onlyWas })] : []),
         ...(champion ? [el('h2', { text: champion.house === game.house.colours ? SAY.champion(champion.points) : SAY.season(houseNamed(champion.house), champion.points, ordinal(ended!.findIndex((r) => r.house === game.house.colours) + 1)) })] : []),
         ...(plume ? [el('p', { text: plume.house === game.house.colours ? SAY.plume.won(plume.name, plural(plume.points, 'point')) : SAY.plume.lost(plume.name, houseNamed(plume.house), plural(plume.points, 'point')) })] : [])),
       ...(onward ? [askOnward(game, onward)] : []), ...(had ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('p', { text: had }))] : []), ...(found ? [el('section', { class: 'kn-card kh-notice kh-home-was' }, el('h2', { text: `${ROAD.home.was}: ${lower(CONCERNS[watched!.concern].title)}` }), el('p', { text: homeStory(game, watched!.concern, found) }), ...(homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']) ? [toned(found.good ? 'good' : 'bad', homeText(CONCERNS[watched!.concern][found.good ? 'good' : 'bad']))] : []))] : []),
