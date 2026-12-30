@@ -28,8 +28,9 @@ Three events in one day, the joust always last. Every house sends one entry to e
 
 | Host | Holds, besides the joust |
 |---|---|
-| Lady Marrowfat, Lord Lull | Archery and the melee |
-| Lady Catchpole | The castle and the melee |
+| Lady Marrowfat | Archery and the melee |
+| Lord Lull | Archery and one against one |
+| Lady Catchpole | The castle and one against one |
 | Lady Blunt | [The chariots](chariots.md#on-the-tour) and the melee. In a first season, the castle and the melee |
 | Lady Strake | The chariots and archery. In a first season, archery and the castle |
 | Lord Grubb | Whatever you held last time |
@@ -39,6 +40,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 
 - **The joust** is a knockout for eight champions, so three jousts win it.
 - **The melee and the castle** are eight teams, house against house, in three rounds. You fight yours, and hear how the others went.
+- **One against one** is a knockout on foot, [Last Knight Standing](pairs.md#one-against-one), for one knight a house. A first season has it once, in week 10.
 - **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
 - **A rival house keeps its best jouster for the joust,** and picks the rest by who is good at it and rested.
@@ -74,7 +76,7 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 
 - **Where it is said:** the calendar, the stage before you go, the week at home before it, the entry page, and beside each horse when you get ready (`src/knights/ui/ground.ts`).
   Every one of them asks `placeNotes()`, which is what keeps Lord Oddwick's to itself. **Never show `offer.ground` without it.**
-- **Only the joust takes any notice.** The melee, the castle and archery ignore the ground and don't mention it. A rough crowd counts for all of them.
+- **Only the joust takes any notice.** Anything on foot and archery ignore the ground and don't mention it. A rough crowd counts for all of them.
 - **Rival houses choose horses for it,** as soon as they know it: [their things](armoury.md#the-rivals-things).
 - **It colours the field** (`src/knights/joust/fields/underfoot.ts`): dust, damp, puddles or a low sun. It is painted once, before anybody rides.
 - **In an old save** there is no ground on this season's calendar, so all of it is firm and every joust goes as it would have. The next season has it.
@@ -84,7 +86,7 @@ is 3 points in Plain and 4 in Master. A steady horse never minds: spurring never
 | Finished | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
 |---|---|---|---|---|---|---|---|---|
 | Archery, the chariots and the odd contests | 10 | 7 | 5 | 3 | 2 | 1 | 1 | 0 |
-| The joust, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
+| The joust, one against one, the melee and the castle | 10 | 7 | 4 | 4 | 1 | 1 | 1 | 1 |
 
 Double at the Grand Tourney. The best house at a stage gets 12 renown. After the Grand Tourney the first three of the season get
 900, 350 and 150 crowns, and 60, 25 and 10 renown. More events won settles a tie, and you get the last one.

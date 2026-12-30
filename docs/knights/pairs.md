@@ -3,8 +3,8 @@
 Two against two on foot, and the most brutal event there is. You choose who goes, what they carry and what they've been told, then you
 watch. Leon asked for it, and for choosing before instead of calling during. The numbers and words are drafts.
 
-**Built so far:** the rules and the fight on screen. Try any two pairs at `#pairslab`. The [spec](tour-steps/pairs.md) has the rest: the tour and
-the shop (#286). The rules and the screen take one against one as well, but the numbers below are all for two against two.
+**Built so far:** the rules, the fight on screen and the shop. Try any two pairs at `#pairslab`. [One against one](#one-against-one) is on the tour, and pairs
+are next ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286), and the [spec](tour-steps/pairs.md)). Everything above that part is about two against two.
 
 - Rules: `src/knights/pairs/`. Every number is in `tuning.ts` and every word in `words.ts`.
 - Screen: `src/knights/pairs/screen/`. Lab: `src/labs/knights/pairs/`.
@@ -104,6 +104,51 @@ it. The swings, parries and shield blocks are the art kit's (`combatPose.ts`), m
 Rerun it, in about a minute, with `PAIRS_SURVEY=40000 npx vite-node tests/knights/pairsBots.ts`.
 
 "Throw it in" is outside the 46% to 54% the other choices are kept in, because it's for saving your knights and not for winning.
+
+## One against one
+
+**Last Knight Standing** on the tour: one knight a house, on foot, in a knockout for eight. The same weapons, armour and screen, with rules of its own
+because there is nobody to stand beside. You choose how your knight fights instead, before every fight. Leon picked it to go in before pairs. The numbers and words are drafts.
+
+| How they fight | What it does | Beats | Loses to |
+|---|---|---|---|
+| Go at them | Swings more often and harder, and gets tired | Wear them down | Wait and hit back |
+| Wait and hit back | Swings less. When the other one misses, hits straight back, hard | Go at them | Wear them down |
+| Wear them down | Hits a little softer, and takes the other one's breath whether they swing or are swung at | Wait and hit back | Go at them |
+
+- **They always do as they're told.** The page before each fight shows both of them, what they are holding, how sore they are, and how the other one's house is taught to fight.
+- **Each house has a habit** (`FOOT_HABITS` in `foot.ts`), and keeps to it seven times in ten or a little more. Lord Oddwick's people have none, and the page says so.
+- **Fight to the end, or yield.** Told to yield, they stop with 3 of 14 left. It's lost, but nobody is carried off and nobody writes to anybody about it.
+- **Half the hurt goes** between fights, or all but one point of it with a healer. Everybody's next opponent has the same trouble.
+- **Up to 16 exchanges,** usually 8. One fight in sixteen goes to the judges.
+- **Left alone,** your knight does whatever beats the other house's habit.
+
+| | Wins | | Wins |
+|---|---|---|---|
+| Sword and shield | 49% | Padded coat | 50% |
+| Great axe | 51% | Mail | 50% |
+| Spear | 51% | Plate | 50% |
+| Mace | 49% | Go at them | 50% |
+| | | Wait and hit back | 51% |
+| | | Wear them down | 49% |
+
+That is 40,000 fights between equal knights with anything at all: `SOLO_SURVEY=40000 npx vite-node tests/knights/soloBots.ts`, about a minute.
+
+- **The right way to fight wins 60% to 65%** against the way it beats. It holds for two people with the same things too, whatever they are, which is what most first fights are:
+  50% to 79%. Two in mail with spears are the exception, where waiting is only as good as rushing.
+- **The best of everything against everybody** wins 57% (sword, padded coat, wait). The right answer to somebody you know all about wins 77%.
+- **A better knight wins more, not always:** 5 points better at everything wins 58%, 10 wins 65%, 20 wins 78%. Strength, Melee, Defense and Speed count the same.
+- **Gear is a nudge:** everything Fine wins 54%, and everything Master 57%.
+- **Being told to yield** costs about 11 fights in a hundred.
+
+**What it leaves behind.** A good hit dents mail or plate, and whoever is put on the ground has their weapon trodden on. Both are [mended](armoury.md), and
+nothing is ever lost. A knight who is floored can be hurt, and remembers who did it. How the event sits in a season is [in the season](season.md#a-stage).
+
+- Rules: `solo.ts` for an exchange, `foot.ts` for a day's fight as the tour asks for it (`fightFoot()`), and `SOLO_TUNING` and `FOOT_TUNING` in `tuning.ts`.
+- What they fight in: `src/knights/armoury/foot.ts` for anybody, and `src/knights/houses/foot.ts` for what a rival house buys and brings.
+- Pages: `src/knights/ui/foot.ts`. Tests: `solo.test.ts` and `footTour.test.ts`.
+- **Adding an event like it:** the row in `tourney/tuning.ts`, its words in `tourney/content.ts`, its sport in `tourney/sports.ts`, who holds it in `tourney/stage.ts`, and its opener in `ui/screens/contest.ts`.
+  The type checker and the tests then list everything else that wants a line: the wagon, the Crier, homecoming, supper and the steward.
 
 ## For the other pieces
 
