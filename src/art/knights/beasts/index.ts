@@ -22,7 +22,7 @@ export interface BeastPose {
 }
 export const BEAST_STILL: BeastPose = { gait: 0, amp: 0, pitch: 0, y: 0, nod: 0, jaw: 0, reach: 0, tail: 0, dead: 0, hurt: false, blink: false, bloody: 0 };
 /** The same brush, with everything a bit bigger. */
-class Big extends Brush { constructor(private k: number) { super(BEAST_SIZE.w, BEAST_SIZE.h, BEAST_SIZE.x, BEAST_SIZE.y); }
+export class Big extends Brush { constructor(private k: number, size: { w: number; h: number; x: number; y: number } = BEAST_SIZE) { super(size.w, size.h, size.x, size.y); }
   override at(x: number, y: number, a: number, d: () => void): void { super.at(x * this.k, y * this.k, a, d); }
   override dot(c: number, x: number, y: number): void { super.dot(c, x * this.k, y * this.k); }
   override line(c: number, ...v: number[]): void { super.line(c, ...v.map((n) => n * this.k)); }

@@ -157,13 +157,14 @@ export function troll(b: Brush, mood: Mood, arms: 'down' | 'up'): void {
 }
 
 const BONE: Ramp = [0x6f6880, 0xb3a9ae, 0xe8dfcf, 0xfbf6e6, 0xffffff];
-/** One of the previous owners. */
-export function skeleton(b: Brush, arms: 'down' | 'up' | 'wave'): void {
+type Arm = readonly [elbow: Vec, hand: Vec];
+/** One of the previous owners. Give it both arms to put them anywhere. */
+export function skeleton(b: Brush, arms: 'down' | 'up' | 'wave' | readonly [Arm, Arm]): void {
   for (const x of [-4, 4]) { b.limb(BONE, [x, -16], [x * 1.2, -2], 1.5); b.limb(BONE, [x * 1.2, -1.4], [x * 1.2 + 4, -1.4], 1.5); b.ball(BONE, x * 1.1, -9, 2); }
   b.ball(BONE, 0, -17, 6, 3); b.stamp(); b.limb(BONE, [0, -18], [0, -34], 1.4); b.stamp();
   for (const y of [-31, -27, -23]) b.limb(BONE, [-6, y], [6, y], 1.2);
   b.stamp();
-  const hands: readonly (readonly [Vec, Vec])[] = arms === 'up' ? [[[-10, -40], [-7, -53]], [[10, -40], [7, -53]]] : [[[-10, -25], [-9, -16]], arms === 'wave' ? [[11, -38], [14, -50]] : [[10, -25], [13, -17]]];
+  const hands: readonly Arm[] = typeof arms !== 'string' ? arms : arms === 'up' ? [[[-10, -40], [-7, -53]], [[10, -40], [7, -53]]] : [[[-10, -25], [-9, -16]], arms === 'wave' ? [[11, -38], [14, -50]] : [[10, -25], [13, -17]]];
   hands.forEach(([elbow, hand], i) => { b.limb(BONE, [i ? 6 : -6, -32], elbow, 1.4); b.limb(BONE, elbow, hand, 1.4); b.ball(BONE, hand[0], hand[1], 2); b.stamp(); });
   b.ball(BONE, 1, -44, 9.4, 8.6); b.limb(BONE, [-2, -36], [6, -36], 3); b.stamp();
   for (const x of [-2, 6]) b.ball(DARK, x, -44, 2.4, 3); b.dot(DARK[0], 2, -40); for (const x of [-3, 0, 3, 6]) b.line(BONE[0], x, -37, x, -35);
