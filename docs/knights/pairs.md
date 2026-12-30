@@ -158,7 +158,10 @@ because there is nobody to stand beside. You choose how your knight fights inste
 - **Fight to the end, or yield.** Told to yield, they stop with 3 of 14 left. It's lost, but nobody is carried off and nobody writes to anybody about it.
 - **Half the hurt goes** between fights, or all but one point of it with a healer. Everybody's next opponent has the same trouble.
 - **Up to 16 exchanges,** usually 8. One fight in sixteen goes to the judges.
+- **The other houses practise:** whoever they send is 7 points better at everything for the day (`TOUR.practised` in `tourney/tuning.ts`). The page where you choose who goes says so, and its odds count it. Locals, who stand in for a house
+  without its kit, haven't. It goes on as they enter, so a day already begun is finished as it was.
 - **Left alone,** your knight does whatever beats the other house's habit.
+- **On the tour** a sensible house wins it 12% of the time, where an even share is 12.5%. It was 21% before they practised ([balance.md](balance.md#after-the-other-houses-practised)).
 
 | | Wins | | Wins |
 |---|---|---|---|

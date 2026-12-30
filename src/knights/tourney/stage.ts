@@ -16,7 +16,7 @@ import { placeOf, type GroundId, type HostPlace } from './ground';
 import { LEGS, onTheirLegs, type Legs } from './legs';
 import { numbersOf } from './offer';
 import { STAGES } from '../stages/tuning';
-import { rating, suitability } from './sports';
+import { rating, suitability, type SportId } from './sports';
 import { TOUR as T, TOURNEY_TUNING } from './tuning';
 import { TWIST_IDS } from './twists';
 import type { Competition, Entrant, Offer, Standing } from './types';
@@ -66,8 +66,9 @@ export function facing(e: Entrant, them: readonly Entrant[]): Entrant {
 
 /** Two of a house can't both have the same axe. */
 const oneEach = ([a, b]: readonly Entrant[], { riders }: RivalHouse): Entrant[] => { const has = a!.foot?.weapon.id, other = riders.find((r) => r.id === b!.id)?.footToo; return [a!, has && other && b!.foot?.weapon.id === has ? { ...b!, foot: other } : b!]; };
-/** Whoever has a castle to hold has practised holding it. It goes on as they enter, so a day already begun stays as it was. */
-const dugIn = (e: Entrant): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.min(99, n + T.holds)])) as unknown as Entrant['stats'] });
+/** What the other houses are better at than on any other day: holding a castle, and fighting one against one. It goes on as they enter, so a day already begun stays as it was. */
+const BETTER_AT: Readonly<Partial<Record<SportId, number>>> = { castle: T.holds, foot: T.practised };
+const betterBy = (points: number) => (e: Entrant): Entrant => ({ ...e, stats: Object.fromEntries(Object.entries(e.stats).map(([s, n]) => [s, Math.min(99, n + points)])) as unknown as Entrant['stats'] });
 /** Whether a house has the kit for this with it. One that nobody has asked has everything. */
 const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit = STAGES.needs[numbersOf(offer).sport ?? 'joust']; return !brought || !kit || brought.includes(kit); };
 
@@ -82,7 +83,9 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
   const theirs = rivals.map((h, i) => {
     const at = absent.indexOf(h), from = (i + 1) * each;
     if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
-    return races ? crewOf(offer, h, house, from, yours) : sport === 'pairs' ? oneEach(sends(offer, h, each, house, from, yours), h) : sport === 'castle' ? sends(offer, h, each, house, from, yours).map(dugIn) : sends(offer, h, each, house, from, yours);
+    if (races) return crewOf(offer, h, house, from, yours);
+    const sent = sends(offer, h, each, house, from, yours), better = BETTER_AT[sport ?? 'joust'];
+    return sport === 'pairs' ? oneEach(sent, h) : better ? sent.map(betterBy(better)) : sent;
   });
   const all = inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
   // Locals and anybody lent bring whatever was behind the door.

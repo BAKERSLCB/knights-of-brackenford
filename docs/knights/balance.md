@@ -954,6 +954,52 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 | Jousts won, calls left to the knights | 51% | 50% |
 | Titles, three tells in four / left to the knights | 8% / 4% | 8% / 4% |
 
+### After the other houses practised
+
+31 December 2026, [#287](https://github.com/ch-leon/knights-of-brackenford/issues/287). One against one was still won about twice as often as the harder events. Ten seasons each. The first four columns are the same 96 houses. The
+last adds 48 that nothing was tuned on, and is the best guess at where the tour stands.
+
+| | Before | 3 points | 7 points | Now, the same 96 | Now, 144 houses | Target |
+|---|---|---|---|---|---|---|
+| One against one, ten seasons | 21% | 18% | 12% | 12% | 12% | about 10% to 13% |
+| One against one, seasons eight to ten | 22% | 17% | 13% | 13% | 13% | |
+| Titles in season ten | 28% | 26% | 23% | 27% | 25% | 25% to 35% |
+| Titles, seasons eight to ten | 26% | 19% | 17% | 19% | 18% | |
+| Titles in ten seasons | 1.4 | 1.2 | 1.0 | 1.2 | 1.1 | |
+| First places, seasons eight to ten | 17% | 16% | 15% | 16% | 16% | 15% to 20% |
+| Weeks owing wages | 0.1% | 0.3% | 0.3% | 0.3% | 0.2% | up to 2% |
+| Rides on Tired legs in season ten | 20% | 20% | 21% | 22% | 22% | 20% to 35% |
+| Rooms in the keep | 2.4 | 2.4 | 2.2 | 2.2 | 2.3 | at least 1 |
+| Horses lost in ten seasons | 1.0 | 0.9 | 0.7 | 1.0 | 0.9 | 1 to 3 |
+
+**Days won at each event,** ten seasons. An even share is 12.5%.
+
+| | One against one | Pairs | Hats | Joust | Popinjay | Castle | Beasts | Melee | Dragons | Poetry | Chariots | Pies |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before, 96 houses | 21% | 16% | 17% | 17% | 14% | 15% | 11% | 9% | 11% | 7% | 9% | 9% |
+| Now, 144 houses | 12% | 20% | 20% | 17% | 15% | 13% | 11% | 10% | 10% | 10% | 9% | 7% |
+
+**What changed:**
+
+- `TOUR.practised`: whoever another house sends to fight one against one is 7 points better at everything for the day, as they are when they hold a castle. Locals aren't. The entry page says so, and the odds on it count it.
+  Rivals gain nothing on each other by it.
+- `lift` 0.9 to 0.85 a season, and up to 7 in all, not 8. That is one point less in seasons five, six and ten, and nothing in the others. It pays back some of the titles the first change cost. Draft.
+
+**How 7 was chosen.** The days on foot from 24 careers were fought again twelve times each, with nothing else changed:
+
+| Points better | 0 | 3 | 6 | 7 | 8 | 10 |
+|---|---|---|---|---|---|---|
+| Days won | 21% | 17% | 13% | 12% | 11% | 9% |
+
+**A first season is harder on foot too.** Its one day of it was won 22% of the time and is now won 12%, an even share (60 new houses). Leaving it to the knights comes to the same.
+
+**Still off:**
+
+- **Pairs and the Hat Shoot are won more than twice as often as the pies:** 20% against 7%. One against one isn't out of line any more. The widest gap was 21% against 7% before, so it is no wider, but it hasn't closed.
+  Making pairs harder would cost titles, which have none to spare.
+- **Titles are at the bottom of their range,** and fewer than before late on. 144 houses can be out by 4 points in season ten. If they are short after the next change, `lift` is the number to move, and 0.8 is the next step down.
+- **Horses lost** is just under one, as it has been in most of these tables.
+
 ## Bids at court
 
 [Bids at court](deals.md#bids-at-court) and asking about rivals' riders, 48 houses each, ten seasons (`TOUR_HOUSES=48 TOUR_PLAN=… npx vite-node tests/knights/tourBots.ts`, plans in `tests/knights/gameBots.ts`):
