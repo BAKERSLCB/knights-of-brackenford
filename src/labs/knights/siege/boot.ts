@@ -5,6 +5,7 @@
 import { KNIGHT_IDS, KNIGHTS, PORTRAITS, STAT_IDS, type KnightId } from '../../../art/knights';
 import { stormCall, TEAM, type Storm } from '../../../knights/siege';
 import { openSiege, type Phase } from '../../../knights/siege/screen';
+import { houseAudio } from '../../../knights/ui/settings';
 import { button, h, labLink, picture, reloadOnHop } from '../controls';
 import { KNIGHTS_LAB_HASH, SIEGE_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
@@ -51,7 +52,7 @@ export function bootSiegeLab(): SiegeLab {
   // Ahead of the screen's own stylesheet, which has the last word on anything they share.
   const style = h('style', { text: KNIGHTS_LAB_CSS + MELEE_LAB_CSS });
   document.head.append(style);
-  const screen = openSiege(document.body, {
+  const screen = openSiege(document.body, { audio: houseAudio(),
     storm: stormFor(raid), figures: figuresFor(raid), occasion: occasion(raid), jobs: raid.jobs,
     onCall: (call, m) => stormCall(m, call),
     onJobs: (jobs) => { raid = { ...raid, jobs }; share(); },

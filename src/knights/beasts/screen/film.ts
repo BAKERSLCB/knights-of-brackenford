@@ -105,11 +105,13 @@ export function filmBeast(f: BeastFight, figure: Figure): BeastFilm {
   const face = (p: Path, at: number, dir: Dir): void => { if (p.faces[p.faces.length - 1]!.dir !== dir) p.faces.push({ at, dir }); };
   const pathOf = (on: Who): Path => (on === 'knight' ? knight : pack[on]!);
   const cue = (at: number, noise: BeastNoise, on: Who, up = 30, dir: Dir = 1): void => { const p = pathOf(on); cues.push({ at, noise, x: along(p.x, at), y: along(p.y, at), up, dir, on }); };
-  const say = (at: number, text: string, tone: Tone = 'plain'): void => { lines.push({ at, text, tone }); };
+  /** Nothing is said twice in one fight. */
+  const said = new Set<string>(), say = (at: number, text: string, tone: Tone = 'plain'): void => { if (said.has(text)) return; said.add(text); lines.push({ at, text, tone }); };
   /** What a choice did, over whoever it happened to. Otherwise the ordinary line, if there is one. */
   const tell = (at: number, a: BeastAct, on: Who, otherwise?: string, tone: Tone = 'plain'): void => {
     const told = actAtWork(f, a);
-    if (told) { pops.push({ at: at + 30, on, text: told.short, tone: told.good ? 'good' : 'bad' }); say(at + 30, told.long, told.good ? 'good' : 'bad'); } else if (otherwise) say(at + 30, otherwise, tone);
+    if (told) { pops.push({ at: at + 30, on, text: told.short, tone: told.good ? 'good' : 'bad' }); if (!said.has(told.long)) { say(at + 30, told.long, told.good ? 'good' : 'bad'); return; } }
+    if (otherwise) say(at + 30, otherwise, tone);
   };
   const act = (a: KnightAct): void => { knight.acts.push(a); };
   const side = (i: number): Dir => (endOf(pack[i]!) < endOf(knight) ? -1 : 1);

@@ -13,8 +13,11 @@ import {
 import { css } from '../../joust/backdrop';
 import { likeness, tap } from '../../joust/hud';
 import { JOUST_CSS } from '../../joust/style';
+import type { KnightsAudio } from '../../sound';
 import { MeleeScene } from './scene';
+import { meleeSoundtrack } from './sounds';
 import { MELEE_CSS } from './style';
+import { armWords } from './wound';
 
 export const SPEEDS = [1, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
@@ -45,6 +48,8 @@ export interface MeleeScreenOptions {
   endings: readonly { label: string; act(muster: Muster): void }[];
   speed?: Speed;
   onSpeed?(speed: Speed): void;
+  /** The house's sound. */
+  audio?: Pick<KnightsAudio, 'ready' | 'follow' | 'tick' | 'leave'>;
   /** Extra buttons either end of the top strip. */
   tools?: { start?: readonly Node[]; end?: readonly Node[] };
 }
@@ -90,10 +95,13 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
 
   // ── Along the top ────────────────────────────────────────────────────────
   const badge = el('b', { class: 'ml-badge' }), sub = el('span', { class: 'ml-sub' });
+  /** Yours on the left and theirs on the right, each filling up as it comes out of the ground, and the time until supper between them. */
+  const flags = { left: el('i', { class: 'ml-flag' }), right: el('i', { class: 'ml-flag' }) }, loose = { left: el('span', { class: 'ml-loose' }), right: el('span', { class: 'ml-loose is-theirs' }) };
+  const tug = el('span', { class: 'ml-tug', attrs: { role: 'img' } }, flags.left, loose.left, el('span', { class: 'ml-clock' }), loose.right, flags.right);
   const teams = { left: el('div', { class: 'ml-team', attrs: { role: 'group' } }), right: el('div', { class: 'ml-team ml-right', attrs: { role: 'group' } }) };
   const speedButton = tap('1×', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!; o.onSpeed?.(speed); sync(); });
   const pauseButton = tap('Pause', () => { if (phase !== 'fight') return; paused = !paused; unsaved = false; sync(); }, { class: 'ml-pause' });
-  const top = el('header', { class: 'ml-top' }, ...(o.tools?.start ?? []), teams.left, el('div', { class: 'ml-mid' }, badge, sub), teams.right, speedButton, pauseButton, ...(o.tools?.end ?? []));
+  const top = el('header', { class: 'ml-top' }, ...(o.tools?.start ?? []), teams.left, el('div', { class: 'ml-mid' }, badge, sub, tug), teams.right, speedButton, pauseButton, ...(o.tools?.end ?? []));
   const caller = el('p', { class: 'ml-caller', attrs: { 'aria-live': 'polite' } });
 
   // ── The dock: where they stand, what you shout, then why ─────────────────
@@ -120,7 +128,7 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     // One picked up part way waits, so nobody comes back to find it half over.
     paused = now.melee !== null;
     melee = shown = now.melee ?? lineUp(now, placing);
-    dress(); scene.ready(melee, phase === 'place'); sync();
+    dress(); scene.ready(melee, phase === 'place'); o.audio?.ready(); sync();
   }
   /** Move one knight without losing the button under the finger. */
   function stand(i: number, post: Post): void {
@@ -150,6 +158,8 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
       next = null; shown = melee; melee = now.melee!;
     }
     scene.play(shown, melee); sync();
+    const { film, wound } = scene.showing!;
+    o.audio?.follow(meleeSoundtrack(film, wound), true);
   }
   function shout(s: Shout): void {
     if (phase !== 'fight' || replaying || covered || (next !== s && !canShout(melee, 'left', s))) return;
@@ -176,6 +186,7 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
         const node = el('span', { class: 'ml-man', attrs: { role: 'img', title: `${who.name}, ${who.order}` } }, likeness(cast[who.id]!, who.house as HouseId), el('i'));
         node.style.setProperty('--cloth', css(house.cloth)); plates.set(who.id, node); return node;
       }));
+      flags[side].style.setProperty('--cloth', css(house.cloth)); flags[side].style.setProperty('--trim', css(house.trim));
     }
   }
   function dress(): void {
@@ -195,13 +206,16 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     if (unsaved) return 'That could not be saved, so nobody has moved. Try again.';
     if (phase === 'place') return o.orders ?? rumourAt(now).text;
     const from = scene.told ? melee : shown;
-    return from.beats[from.beats.length - 1]?.headline ?? 'Here we go.';
+    // Nobody is looking at anything else.
+    const arm = armWords(from, figures);
+    return arm?.beat === from.beats.length ? arm.line : from.beats[from.beats.length - 1]?.headline ?? 'Here we go.';
   }
   function sync(): void {
     const info = meleeInfo(melee), v = melee.verdict, latest = melee.beats[melee.beats.length - 1];
     cards.hidden = covered || phase !== 'place'; shoutDock.hidden = covered || phase !== 'fight'; afterDock.hidden = covered || phase !== 'after'; caller.hidden = covered;
     badge.textContent = phase === 'after' && v ? (v.winner === 'left' ? 'You win!' : 'You lose') : phase === 'place' ? 'The melee' : replaying ? 'Replay' : 'Fight!'; badge.classList.toggle('is-hot', phase === 'after');
-    sub.textContent = phase === 'place' ? occasion : `Beat ${info.number} of ${MELEE_TUNING.beats}`;
+    sub.textContent = occasion; sub.hidden = phase !== 'place'; tug.hidden = phase === 'place';
+    tug.style.setProperty('--gone', String(info.number / info.last));
     caller.textContent = line();
     speedButton.textContent = `${speed}×`; speedButton.setAttribute('aria-label', `Speed ${speed} times. Tap to change.`);
     pauseButton.textContent = paused ? 'Play' : 'Pause'; pauseButton.disabled = phase !== 'fight'; pauseButton.classList.toggle('ml-go', paused && phase === 'fight');
@@ -209,9 +223,9 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     prompt.textContent = replaying ? 'As it happened' : over ? 'Nearly there' : left === 0 ? (next ? 'Last one!' : 'No shouts left') : `${left} ${left === 1 ? 'shout' : 'shouts'} left`;
     hint.textContent = replaying ? 'Your shouts, played again.' : over ? 'Too late to shout now.' : paused ? 'Tap Play to carry on.' : next ? 'They will hear it next beat.' : left ? 'Pick your moment.' : 'They are on their own now.';
     shoutButtons.forEach((b, i) => { const s = SHOUTS[i]!; b.setAttribute('aria-pressed', String(replaying ? latest?.shouts.left === s : next === s)); b.disabled = replaying !== null || (next !== s && !canShout(melee, 'left', s)); });
-    if (phase === 'after') why.replaceChildren(...whyItWent(melee).map((text) => el('li', { text })));
+    if (phase === 'after') { const arm = armWords(melee, figures); why.replaceChildren(...[...whyItWent(melee).slice(0, arm ? 2 : 3), ...(arm ? [arm.after] : [])].map((text) => el('li', { text }))); }
     told = scene.told;
-    showWind(true);
+    showWind(true); showTug(true);
     wantsSize = true;
   }
   // A fall and a second wind can occur in the same beat. The headline alone cannot time the plates.
@@ -230,6 +244,15 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     });
     if (changed) canvas.setAttribute('aria-label', `The field. ${up.left} of yours standing, ${up.right} of theirs. ${caller.textContent}`);
   }
+  let tugged = '';
+  function showTug(force = false): void {
+    const [mine, theirs] = [scene.pull('right'), scene.pull('left')], key = `${mine.toFixed(2)} ${theirs.toFixed(2)}`;
+    if (!force && key === tugged) return;
+    tugged = key;
+    for (const [side, by] of [['left', mine], ['right', theirs]] as const) for (const node of [flags[side], loose[side]]) { node.style.setProperty('--loose', by.toFixed(2)); node.classList.toggle('is-nearly', by >= MELEE_TUNING.show.drum && by < 1); node.classList.toggle('is-gone', by >= 1); }
+    const left = MELEE_TUNING.beats - melee.beats.length;
+    tug.setAttribute('aria-label', `Your banner is ${Math.round(mine * 100)}% loose, theirs ${Math.round(theirs * 100)}%. Supper in ${left}.`);
+  }
 
   function resize(): void {
     wantsSize = false;
@@ -242,9 +265,11 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     // Coming back to a sleeping tab picks up where it left off.
     const real = Math.min(100, Math.max(0, at - last)), held = covered || (paused && phase === 'fight' && !scene.waiting); last = at;
     if (wantsSize) resize();
+    const was = scene.time;
     scene.tick(held ? 0 : real * (phase === 'fight' ? speed : 1));
+    o.audio?.tick(scene.time, real ? (scene.time - was) / real : 0);
     if (scene.told !== told) sync();
-    else if (phase === 'fight' && !held) showWind();
+    else if (phase === 'fight' && !held) { showWind(); showTug(); }
     if (phase === 'fight' && !covered && !paused && (scene.done || scene.waiting)) { if (melee.verdict) { phase = 'after'; replaying = null; dressTeams(); sync(); } else step(); }
     if (!closed) scene.draw();
   }
@@ -266,7 +291,7 @@ export function openMelee(host: HTMLElement, o: MeleeScreenOptions): MeleeScreen
     pause(on) { covered = on; sync(); },
     close() {
       if (closed) return;
-      closed = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
+      closed = true; cancelAnimationFrame(raf); o.audio?.leave(); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
     },
   };
 }

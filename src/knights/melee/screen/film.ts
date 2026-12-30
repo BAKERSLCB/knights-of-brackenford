@@ -7,6 +7,7 @@ import { clashAt, stageClashes, type Clash } from './clashes';
 import { CLIPS, DRAWN, FALL_FRAMES, type ArcherSpec, type State } from '../../../art/knights';
 import { PULL } from '../../../art/knights/archer';
 import type { Vec } from '../../../art/knights/brush';
+import { other } from '../../../match/joust';
 import { MELEE_TUNING as T, standing, type Beat, type Blow, type Man, type Melee, type Side } from '..';
 import { clipFrame } from '../../joust/script';
 
@@ -49,11 +50,31 @@ export interface Film {
   swingFrom: number;
   hits: readonly Hit[];
   steps: ReadonlyMap<string, readonly Step[]>;
+  /** Whoever has it away with the banner, and when they set off. */
+  thief: Thief | null;
   /** When those who get up on their own do it. */
   windsAt: number;
   /** When the crowd has seen enough for the caller to say what happened. */
   toldAt: number;
   length: number;
+}
+
+/** The one of them nearest the banner as it comes up, by where they are in the list. */
+export interface Thief { i: number; at: number }
+const LIFT = 700, RUN_OFF = 1900;
+/** Their own end, where there is a gap in the line. */
+const homeWith = (side: Side): Spot => ({ x: -facing(side) * 150, y: 10 });
+
+function thiefOf(after: Melee, mid: readonly Man[], at: number): Thief | null {
+  if (after.verdict?.by !== 'banner') return null;
+  const { winner } = after.verdict, far = (i: number): number => { const s = spotFor(mid, mid[i]!); return Math.hypot(s.x - facing(winner) * POLE.x, s.y - POLE.y); };
+  const there = after.men.flatMap((k, i) => (k.side === winner && k.wind > 0 && k.at === other(winner) ? [i] : []));
+  return there.length ? { i: there.reduce((a, b) => (far(b) < far(a) ? b : a)), at } : null;
+}
+/** The run home with it. */
+function runOff(side: Side, from: Spot, ms: number): Spot & { there: boolean } {
+  const to = homeWith(side), p = Math.min(1, ms / RUN_OFF), q = p * p * (1 - 0.35 * p) / 0.65;
+  return { x: mix(from.x, to.x, q), y: mix(from.y, to.y, smooth(p * 3)), there: p === 1 };
 }
 
 export function filmFor(before: Melee, after: Melee, finishWith?: number, clashes?: ReadonlyMap<Blow, Clash>): Film {
@@ -79,7 +100,8 @@ export function filmFor(before: Melee, after: Melee, finishWith?: number, clashe
     ...hits.map(x => x.clash ? x.at + 375 / x.clash.tempo : x.start + SLASH));
   // The last hit can be an arrow, well after the last sword swing.
   const settled = Math.max(0, ...hits.filter(dislodges).map((x) => x.at + ROLL));
-  return { before, after, beat, mid, runFrom, swingFrom, hits, steps: exchanges(mid, hits), windsAt, toldAt: Math.max(swingFrom, ...hits.map((x) => x.at)) + 120, length: Math.max(settled, Math.max(end, beat.winds.length ? windsAt + GET_UP : 0) + SETTLE) + (after.verdict ? 900 : 0) };
+  const thief = thiefOf(after, mid, swingFrom + LIFT);
+  return { before, after, beat, mid, runFrom, swingFrom, hits, steps: exchanges(mid, hits), thief, windsAt, toldAt: Math.max(swingFrom, ...hits.map((x) => x.at)) + 120, length: Math.max(settled, thief ? thief.at + 700 : 0, Math.max(end, beat.winds.length ? windsAt + GET_UP : 0) + SETTLE) + (after.verdict ? 900 : 0) };
 }
 
 export interface ManAt extends Spot {
@@ -92,6 +114,8 @@ export interface ManAt extends Spot {
   /** What is left in them, 0 to 1. */
   wind: number;
   running: boolean;
+  /** They have the other side's banner, and no intention of giving it back. */
+  carrying?: boolean;
   bow?: Omit<ArcherSpec, 'house'>;
   jolted?: boolean;
   clash?: ReturnType<typeof clashAt>;
@@ -190,6 +214,10 @@ export function manAt(f: Film, i: number, t: number): ManAt {
     if (mid.wind <= 0) return { ...base, ...from, down: flat(t), wind: 0 };
     if (t < f.runFrom) return t < GET_UP * 0.6 ? { ...base, ...from, down: { frame: t < GET_UP * 0.3 ? 6 : 3, height: LYING + (t / GET_UP) * 12 }, wind: 0 } : { ...base, ...from };
   }
+  if (f.thief?.i === i && t >= f.thief.at) {
+    const { there, ...spot } = runOff(was.side, at, t - f.thief.at);
+    return { ...base, ...spot, wind: share(end.wind), carrying: true, ...(there ? {} : { dir: home === 1 ? -1 as const : 1 as const, state: 'walk' as State, frame: clipFrame('walk', t * 1.7), running: true }) };
+  }
   if (running) return { ...base, dir: Math.abs(to.x - from.x) < 3 ? home : to.x > from.x ? 1 : -1, state: 'walk', frame: clipFrame('walk', t * 1.7), running: true };
 
   const taken = f.hits.filter((x) => x.blow.on === id && x.blow.landed && !x.late && t >= x.at), last = taken[taken.length - 1], floored = taken.find((x) => x.blow.floored);
@@ -258,7 +286,7 @@ export function arrowAt(f: Film, hit: Hit, t: number, tip: Vec) {
 
 /** How far out of the ground a side has got the other's banner by now. */
 export function pullAt(f: Film, side: Side, t: number): number {
-  return mix(f.before.pull[side], f.after.pull[side], smooth((t - f.swingFrom) / Math.min(700, f.length - f.swingFrom)));
+  return mix(f.before.pull[side], f.after.pull[side], smooth((t - f.swingFrom) / Math.min(LIFT, f.length - f.swingFrom)));
 }
 
 export interface Shoutout { id: string; text: string; age: number; loud: boolean }
@@ -279,4 +307,13 @@ export function shoutoutsAt(f: Film, t: number): Shoutout[] {
   for (const id of f.beat.wild) say(id, f.windsAt, 'RAAAGH!', true);
   for (const r of f.beat.winds) say(r.id, f.windsAt + GET_UP * 0.6, 'Not done yet!', true);
   return [...out.values()];
+}
+
+/** When a banner gets loose enough for the drum, or null if it was already, or never does. */
+export function looseAt(f: Film): number | null {
+  const { drum } = T.show, near = (side: Side): boolean => f.before.pull[side] < drum && f.after.pull[side] >= drum && f.after.pull[side] < 1;
+  if (!near('left') && !near('right')) return null;
+  let t = f.swingFrom;
+  while (t < f.length && pullAt(f, 'left', t) < drum && pullAt(f, 'right', t) < drum) t += 20;
+  return t;
 }

@@ -186,7 +186,7 @@ describe('the pie table and the saddle', () => {
 
   it('uses the actual caption for the prop and the landing', () => {
     for (const [move, seed, cue] of [
-      ['safe', 12, 'sausage'], ['safe', 4, 'scratch'], ['safe', 90, 'bag'], ['solid', 30, 'pond'], ['solid', 43, 'cloud'], ['bold', 12, 'nap'],
+      ['safe', 12, 'sausage'], ['safe', 1, 'scratch'], ['safe', 380, 'bag'], ['solid', 106, 'pond'], ['solid', 30, 'cloud'], ['bold', 12, 'nap'],
     ] as const) {
       const game = openLab({ contest: 'dragons', knight: 'iri', seed });
       const film = filmOf(currentContest(game)!, makeMove(game, move).contest), beat = film.beats[0]!;
@@ -236,13 +236,13 @@ describe('the poetry audience and the Hat Shoot targets', () => {
 
   it('holds the room until the line lands and throws a turnip only for the recorded turnip', () => {
     for (const [move, seed, response] of [
-      ['safe', 12, 'moon'], ['solid', 12, 'pause'], ['bold', 12, 'cheers'],
-      ['safe', 16, 'ham'], ['solid', 45, 'heckle'], ['bold', 7, 'mother'], ['bold', 24, 'turnip'],
+      ['safe', 4, 'moon'], ['solid', 4, 'pause'], ['bold', 4, 'cheers'],
+      ['safe', 27, 'ham'], ['solid', 16, 'heckle'], ['bold', 27, 'mother'], ['bold', 7, 'turnip'],
     ] as const) {
       const at = staged('poetry', move, seed);
       for (const calm of [true, false]) {
         expect(reading(at(FILM.lands - 0.001), calm)).toMatchObject({ response: null, flub: false });
-        expect(reading(at(FILM.lands), calm)).toMatchObject({ response, flub: seed !== 12 });
+        expect(reading(at(FILM.lands), calm)).toMatchObject({ response, flub: seed !== 4 });
       }
       expect(reading(at(0.45), true)).toEqual(reading(at(0.81), true));
     }

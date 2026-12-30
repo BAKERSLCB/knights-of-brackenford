@@ -107,6 +107,6 @@ Rerun it, in about ten seconds, with `BEASTS_SURVEY=400 npx vite-node tests/knig
 
 ## For the other pieces
 
-- **The screen** is `openBeast(host, { fight, figure, endings })`. It plays a finished fight and decides nothing, and puts the weapon and armour on them itself. `host` is whose flags fly.
+- **The screen** is `openBeast(host, { fight, figure, endings })`. It plays a finished fight and decides nothing, says nothing twice in one fight, and puts the weapon and armour on them itself. `host` is whose flags fly.
 - **A save** needs the seed, the beast, who, what they had and what they chose. The same ones always give the same fight, from `faceBeast()` or `faceRound()` one at a time.
 - **What decided it.** `because` is the choice a bite or a blow would have gone differently without. `actAtWork()` puts it in words and `beastAtWork()` is the whole list for the end.

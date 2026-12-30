@@ -8,7 +8,8 @@ import { drawFighter, type ArmState } from '../../../art/knights/injury';
 import { CUT, GRIP, ease, lerp, release, stagger } from '../../../art/knights/looseKit';
 import type { HouseId } from '../../../art/knights/palette';
 import type { Figure } from '../../../art/knights/roster';
-import type { Beat, Melee, Place } from '..';
+import { armAfter, armLine, MELEE_TUNING, type Beat, type Melee, type Place } from '..';
+import { branch } from '../../people/roll';
 import { clashesFor } from './clashes';
 import { contactSpot, facing, filmFor, type Film, type ManAt } from './film';
 
@@ -33,7 +34,7 @@ function injuryOnBeat(m: Melee, figures: Figures, beat: Beat) {
   if (beat.blows.some(b => b.floored)) return null;
   // The two teams swing simultaneously. Judge both before deciding which
   // exchange to show last, otherwise the first team always loses an arm.
-  let biggest = .50, result = null;
+  let biggest: number = MELEE_TUNING.show.arm, result = null;
   for (const [index, b] of beat.blows.entries()) {
     if (!b.landed || b.kind !== 'blow') continue;
     const weapon = figures[b.by]?.look.weapon;
@@ -44,6 +45,35 @@ function injuryOnBeat(m: Melee, figures: Figures, beat: Beat) {
     result = { id: b.on, beat: beat.number, index };
   }
   return result;
+}
+
+/** What is said about it, on the beat it happens and once it is all over. Null when everyone has kept both. */
+export function armWords(m: Melee, figures: Figures): { beat: number; line: string; after: string } | null {
+  const event = injuryIn(m, figures);
+  if (!event) return null;
+  const { beat, id, index } = event, roll = branch(m.seed, 'arm').next(), name = (who: string) => m.men.find(k => k.who.id === who)!.who.name;
+  return { beat, line: armLine(name(id), name(m.beats[beat - 1]!.blows[index]!.by), roll), after: armAfter(name(id), roll) };
+}
+
+/** Where the picture stops dead, and the stretch of it that goes by slowly. */
+export interface Pace { stops: readonly { at: number; for: number }[]; slow: { from: number; to: number; rate: number } | null }
+const HOLD = { floor: 60, arm: 120 }, SLOWLY = .35;
+export function paceOf(film: Film, wound: ReturnType<typeof woundFor>): Pace {
+  const cut = wound && wound.at >= 0 ? wound : null;
+  const stops = film.hits.filter(h => h.blow.floored && !h.late).map(h => ({ at: h.at, for: HOLD.floor }));
+  return { stops: cut ? [...stops, { at: cut.at, for: HOLD.arm }] : stops, slow: cut && { from: cut.at, to: cut.grip, rate: SLOWLY } };
+}
+/** Let `ms` go by. However it is cut into frames, it comes out at the same moment of the film. */
+export function advance(pace: Pace, { t, held }: { t: number; held: number }, ms: number) {
+  while (ms > 1e-6) {
+    if (held > 0) { const wait = Math.min(held, ms); held -= wait; ms -= wait; continue; }
+    const { slow, stops } = pace, rate = slow && t >= slow.from && t < slow.to ? slow.rate : 1;
+    const next = Math.min(...[...stops.map(s => s.at), ...(slow ? [slow.from, slow.to] : [])].filter(at => at > t));
+    if (t + ms * rate < next) { t += ms * rate; break; }
+    ms -= (next - t) / rate; t = next;
+    held = Math.max(0, ...stops.filter(s => s.at === t).map(s => s.for));
+  }
+  return { t, held };
 }
 
 export function fightFilm(before: Melee, after: Melee, figures: Figures, still: boolean) {
@@ -76,7 +106,11 @@ export function woundFor(m: Melee, figures: Figures, film: Film | null, still: b
   const from = contactSpot(location,dir);
   const drop = release(figure,house);
   const clock = (t: number) => still && t >= at ? Infinity : CUT + (t - at) * speed;
+  /** When their own hand has found the haft again. */
+  const grip = at + (GRIP - CUT) / speed;
   const active = (t: number) => t >= at;
+  /** How far in the camera has got, 0 to 1. */
+  const near = (t: number) => (!fresh || still || t < at ? 0 : ease(t,at,at + 80) * (1 - ease(t,grip + 90,grip + 390)));
   const showing = (t: number) => active(t) || (!still && t >= at - 70);
   function place(k: ManAt, t: number): ManAt {
     if (k.man.who.id !== id || !fresh || !active(t) || still || t >= at + RECOVER) return k;
@@ -111,5 +145,5 @@ export function woundFor(m: Melee, figures: Figures, film: Film | null, still: b
     const rad = -k.bow!.aim * Math.PI / 180;
     return [farShoulder[0] + pose.far[0] + Math.cos(rad) * 12, farShoulder[1] + pose.far[1] + Math.sin(rad) * 12];
   }
-  return { id, at, from, dir, active, showing, place, stance, render, drop, clock, dart };
+  return { id, at, grip, near, from, dir, active, showing, place, stance, render, drop, clock, dart };
 }

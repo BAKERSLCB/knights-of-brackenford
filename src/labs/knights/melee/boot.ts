@@ -5,6 +5,7 @@
 import { KNIGHT_IDS, STAT_IDS, type KnightId } from '../../../art/knights';
 import { musterCall, TEAM, type Muster } from '../../../knights/melee';
 import { openMelee, type Phase } from '../../../knights/melee/screen';
+import { houseAudio } from '../../../knights/ui/settings';
 import { button, h, labLink, picture, reloadOnHop } from '../controls';
 import { faceOf } from '../folk';
 import { KNIGHTS_LAB_HASH, MELEE_LAB_HASH } from '../route';
@@ -53,7 +54,7 @@ export function bootMeleeLab(): MeleeLab {
   // Ahead of the screen's own stylesheet, which has the last word on anything they share.
   const style = h('style', { text: KNIGHTS_LAB_CSS + MELEE_LAB_CSS });
   document.head.append(style);
-  const screen = openMelee(document.body, {
+  const screen = openMelee(document.body, { audio: houseAudio(),
     muster: musterFor(bout), figures, occasion: occasion(bout), placing: bout.placing,
     onCall: (call, m) => musterCall(m, call),
     onPlacing: (placing) => { bout = { ...bout, placing }; share(); },

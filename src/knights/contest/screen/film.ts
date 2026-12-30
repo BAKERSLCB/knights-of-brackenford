@@ -14,19 +14,19 @@ const GAGS = {
     bold: { went: [], wrong: [] },
   },
   dragons: {
-    safe: { went: ['sausage', 'praise', 'scratch'], wrong: ['carrot', 'bag'] },
+    safe: { went: ['sausage', 'praise', 'scratch'], wrong: ['carrot', 'bag', 'nap'] },
     solid: { went: [], wrong: ['pond', 'cloud'] },
     bold: { went: [], wrong: ['nap'] },
   },
   poetry: {
-    safe: { went: ['tears', 'tears', 'moon'], wrong: ['ham', 'quiet'] },
-    solid: { went: ['laugh', 'goose', 'pause'], wrong: ['explain', 'heckle'] },
-    bold: { went: ['copy', 'ears', 'cheers'], wrong: ['mother', 'turnip'] },
+    safe: { went: ['tears', 'tears', 'moon', 'laugh', 'tears'], wrong: ['ham', 'quiet', 'mother'] },
+    solid: { went: ['laugh', 'goose', 'pause', 'laugh', 'cheers'], wrong: ['explain', 'heckle', 'explain'] },
+    bold: { went: ['copy', 'ears', 'cheers', 'laugh', 'ears'], wrong: ['mother', 'turnip', 'heckle'] },
   },
   hats: {
-    safe: { went: ['nod', 'relief', 'bonnet'], wrong: ['miss', 'root'] },
-    solid: { went: ['yawn', 'pair', 'bow'], wrong: ['fence', 'tent'] },
-    bold: { went: ['row', 'wink', 'row'], wrong: ['judge', 'crack'] },
+    safe: { went: ['nod', 'relief', 'bonnet', 'bow', 'relief'], wrong: ['miss', 'root', 'miss'] },
+    solid: { went: ['yawn', 'pair', 'bow', 'nod', 'yawn'], wrong: ['fence', 'tent', 'tent'] },
+    bold: { went: ['row', 'wink', 'row', 'wink', 'bow'], wrong: ['judge', 'crack', 'crack'] },
   },
 } as const;
 export type Cue = (typeof GAGS)[keyof typeof GAGS][Move]['went' | 'wrong'][number];

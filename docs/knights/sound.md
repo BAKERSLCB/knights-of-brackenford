@@ -1,6 +1,6 @@
 # Sound and buzz
 
-**In the house game.** Every joust at `#house` plays with sound, and Settings has an on and off switch for the sound and another for the [buzz](#the-buzz-draft).
+**In the house game.** Every joust, fight and contest at `#house` plays with sound, and Settings has an on and off switch for the sound and another for the [buzz](#the-buzz-draft).
 `#joustlab` plays the same sound and shares the switch. The levels were set from
 measurements, not by ear, so expect to tune them once they are heard on a phone.
 
@@ -85,6 +85,17 @@ same hold and slow fall apply to the picture and to the hooves.
 Listen to a fresh charge at 1× in the lab. Pause, seek and replay are silent in film review.
 The next new call plays sound again. The house's normal replay still has sound.
 
+## What a fight sounds like
+
+Draft. The melee, the [Wooden Castle](siege.md), the [Popinjay](popinjay-screen.md) and the odd contests each have a `sounds.ts` with one table: what
+happens, and which sounds that is. `Score` in `src/knights/sound/score.ts` turns it into a soundtrack before it plays, a beat or an arrow at a
+time, so a replay sounds the same. They go quiet when paused or covered and stop when the screen closes.
+
+- **"Sound the horn"** sounds the horn, in the melee and at the castle.
+- **The crowd** gets louder as a banner comes loose, the gate goes or the flag comes down. It hushes for an arrow, a poem and an [arm](melee.md#fighting-on).
+- **A drum** plays as either banner passes 80%, or the castle's flag is 70% of the way down.
+- **New for these:** `drum`, `ram`, `bowstring`, `splat`, `munch`, `burp`, `turnip`, and `whoop`, which is one person cheering on their own.
+
 ## Where it is
 
 | File | What it holds |
@@ -95,6 +106,8 @@ The next new call plays sound again. The house's normal replay still has sound.
 | `src/knights/sound/presets.ts` | Every sound, as numbers |
 | `src/knights/sound/joust.ts` | When each sound happens in a pass, worked out before it plays |
 | `src/knights/chariots/screen/sound.ts` | The same, for a chariot race |
+| `src/knights/{melee,siege,contest}/screen/sounds.ts`, `src/knights/popinjay/sounds.ts` | Which sounds each thing in those makes |
+| `src/knights/sound/score.ts` | Turns such a table into a soundtrack |
 | `src/knights/sound/engine.ts` | Plays them in step with the film, and the crowd's murmur |
 
 ## Connecting a screen

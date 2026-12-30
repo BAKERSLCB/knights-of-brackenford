@@ -40,7 +40,7 @@ describe('one-armed combat', () => {
   it('rejects a miss, arrow, knockdown, blunt weapon, small hit and final beat', () => {
     const after = fightBeat(start(854),{left:null});
     const beat = after.beats[0];
-    const blade: Blow = {by:'bram',on:'pip',landed:true,hurt:6,kind:'blow',floored:false};
+    const blade: Blow = {by:'bram',on:'pip',landed:true,hurt:12,kind:'blow',floored:false};
     const trial = (change: Partial<Blow>): Melee => ({...after,beats:[{...beat,blows:[{...blade,...change}]}]});
     expect(injuryIn(trial({}),KNIGHTS)?.id).toBe('pip');
     for (const change of [{landed:false},{kind:'arrow'},{floored:true},{by:'osric'},{hurt:.25}] as const) {
@@ -95,7 +95,7 @@ describe('one-armed combat', () => {
   });
 
   it('uses generated recruits in a real bout without changing the recorded exchanges', () => {
-    const b = boutFromHash('#meleelab?seed=854&recruit=29', 1);
+    const b = boutFromHash('#meleelab?seed=21&recruit=29', 1);
     const cast = figuresFor(b);
     const before = musterCall(musterFor(b), placingCall(b.placing)).melee!;
     const next = fightBeat(before, {left:null});

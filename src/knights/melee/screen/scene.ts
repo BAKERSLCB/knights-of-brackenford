@@ -2,19 +2,21 @@
 // and the words over their heads. The whole field is always in shot, so nothing happens off screen.
 import { combatAnchors, combatArt, COMBAT_SIZE } from '../../../art/knights/combatArt';
 import { connects, poseFor } from './clashes';
-import { fightFilm, INJURED, RECOVER, woundFor } from './wound';
+import { advance, fightFilm, INJURED, paceOf, RECOVER, woundFor, type Pace } from './wound';
 import { dressed } from '../../../art/knights/arms';
 import { kit, torsoAt } from '../../../art/knights/body';
 import { measuredFigure } from '../../../art/knights/sprite';
 import { bareheaded, HELMET_SIZE, helmetFrame, helmetTurn, ARCHER_SIZE, archerFrame, FALL_SIZE, fallFrame, figureFrame, livery, SIZES, type Figure, type HouseId, type State } from '../../../art/knights';
 import { ARROW_RADIUS, arrowArt, bowPose } from '../../../art/knights/archer';
 import { CREAM, GOLD, WOOD } from '../../../art/knights/palette';
+import { other } from '../../../match/joust';
 import { TEAM, type Melee, type Side } from '..';
 import { makeRng } from '../../../utils/rng';
 import { fieldOf } from '../../joust/fields';
 import { Backdrop, css } from '../../joust/backdrop';
 import { FrameCache, toCanvas } from '../../joust/canvas';
 import { Particles } from '../../joust/particles';
+import { shakeAt, type Shake } from '../../ui/motion';
 import { dislodges, looseHelm, type Launch, arrowAt, facing, FIELD, FLIGHT, manAt, POLE, pullAt, shoutoutsAt, spotFor, waitingAt, type Film, type Hit, type ManAt } from './film';
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -23,6 +25,8 @@ const ABOVE = 90, BELOW = 14;
 const MARK: Readonly<Record<Side, string>> = { left: '#fffaf0', right: '#e8483a' };
 /** The stands sit behind the furthest knight. */
 const STANDS = FIELD.back + 22;
+/** How much bigger an arm coming off is than everything else. */
+const CLOSE_UP = 2;
 
 function turf(): HTMLCanvasElement {
   const w = 1300, h = 400, c = document.createElement('canvas'), rng = makeRng(41);
@@ -56,6 +60,11 @@ export class MeleeScene {
   /** Rivals keep where they will stand to themselves until the horn. */
   private hiding = true;
   private t = 0;
+  /** Time as whoever is watching has it: it goes on while the picture stops. */
+  private wall = 0;
+  private held = 0;
+  private pace: Pace = { stops: [], slow: null };
+  private jolt: { at: number; size: Shake } = { at: -Infinity, size: 'nudge' };
   private struck = 0;
   private steps = 0;
   private party = 0;
@@ -74,6 +83,10 @@ export class MeleeScene {
   /** Nothing has played since everybody was last put in their places. */
   get waiting(): boolean { return this.film === null; }
   get done(): boolean { return this.film !== null && this.t >= this.film.length; }
+
+  /** How far into the beat on screen, for the sound. */
+  get time(): number { return this.t; }
+  get showing(): { film: Film; wound: ReturnType<typeof woundFor> } | null { return this.film && { film: this.film, wound: this.wound }; }
 
   /** Whether the beat on screen has got as far as its headline. */
   get told(): boolean { return this.film === null || this.t >= this.film.toldAt; }
@@ -96,7 +109,8 @@ export class MeleeScene {
   play(before: Melee, after: Melee): void {
     this.melee = after; this.hiding = false; this.t = 0; this.struck = 0;
     const {film, wound} = fightFilm(before, after, this.figures, this.still);
-    this.film = film; this.wound = wound;
+    this.film = film; this.wound = wound; this.held = 0;
+    this.pace = this.still ? { stops: [], slow: null } : paceOf(film, wound);
     this.launches.clear();
     if (this.still) return;
     for (const hit of this.film.hits.filter(dislodges)) {
@@ -132,12 +146,15 @@ export class MeleeScene {
   tick(ms: number): void {
     const until = performance.now() + 5;
     while (this.queue.length && performance.now() < until) this.queue.shift()!();
-    this.t += ms;
-    const f = this.film;
+    const f = this.film, was = this.t, real = ms;
+    ({ t: this.t, held: this.held } = f ? advance(this.pace, { t: was, held: this.held }, ms) : { t: was + ms, held: 0 });
+    this.wall += ms; ms = this.t - was;
     if (this.still || !f) { this.bits.tick(ms); return; }
     for (; this.struck < f.hits.length && this.t >= f.hits[this.struck]!.at; this.struck++) {
       const x = f.hits[this.struck]!;
       if (!connects(x)) continue;
+      const arm = x.at === this.wound?.at;
+      if (arm || x.blow.floored) this.jolt = { at: this.wall, size: arm ? 'crash' : 'nudge' };
       const point = this.contact(f,x);
       this.bits.sparks(point.x, point.y, x.blow.floored ? 14 : 6);
       if (x.blow.floored) {
@@ -155,7 +172,13 @@ export class MeleeScene {
       const c = livery(this.houses[f.after.verdict.winner]);
       while (this.party > 40) { this.party -= 40; this.bits.confetti(0, -120, FIELD.half * 2, [css(c.cloth[2]), css(c.cloth[3]), css(c.trim[3]), css(CREAM[3])], 40); }
     }
-    this.bits.tick(ms);
+    this.bits.tick(ms, real);
+  }
+
+  /** How far out of the ground a side has the other's banner. */
+  pull(side: Side): number {
+    const f = this.film;
+    return f ? pullAt(f, side, this.still ? (this.t < f.swingFrom ? 0 : f.length) : this.t) : (this.melee?.pull[side] ?? 0);
   }
 
   /** The portrait strip follows the same blows and recoveries as the field. */
@@ -186,7 +209,8 @@ export class MeleeScene {
       if (!this.still) return this.wound?.place(fighter, this.t) ?? fighter;
       // Calm mode cuts between still stances at the same hit and rise times.
       const resting = waitingAt(m, i, 0, spotFor(f.mid, f.mid[i]!));
-      return { ...resting, frame: 0, wind: fighter.wind, down: fighter.down ? { height: 12, frame: 6 } : null };
+      const there = fighter.carrying ? { ...manAt(f, i, Infinity), frame: 0 } : resting;
+      return { ...there, frame: 0, wind: fighter.wind, down: fighter.down ? { height: 12, frame: 6 } : null };
     });
   }
 
@@ -197,16 +221,18 @@ export class MeleeScene {
     const w = Math.ceil(this.w / zoom) + 2, h = Math.ceil(this.h / zoom) + 2;
     if (this.world.width < w || this.world.height < h) { this.world.width = Math.max(w, this.world.width); this.world.height = Math.max(h, this.world.height); }
     ctx.imageSmoothingEnabled = false;
-    const wantX = this.w / zoom / 2, wantY = this.foot / zoom - FIELD.front - BELOW, ox = Math.ceil(wantX), oy = Math.ceil(wantY);
+    const jolt = shakeAt(this.jolt.size, this.still ? Infinity : this.wall - this.jolt.at, false), near = this.wound?.near(this.t) ?? 0;
+    const wantX = this.w / zoom / 2 + jolt.x, wantY = this.foot / zoom - FIELD.front - BELOW + jolt.y, ox = Math.ceil(wantX), oy = Math.ceil(wantY);
     const busy = f !== null && !this.still && this.t > f.swingFrom;
-    this.yard.behind(ctx, w, h, ox, oy + STANDS, 0, !this.still && Math.floor(this.t / (busy ? 190 : 620)) % 2 ? 1 : 0);
+    this.yard.behind(ctx, w, h, ox, oy + STANDS, 0, !this.still && !near && Math.floor(this.t / (busy ? 190 : 620)) % 2 ? 1 : 0);
     ctx.drawImage(this.turf, ox - this.turf.width / 2, oy + FIELD.back - 12);
 
     const people = this.people();
     // Paint fallen figures first. Keep the fighters in contact above those waiting to swing.
     const depth = (k: ManAt): number => k.down ? -200 :
       this.wound?.id === k.man.who.id && this.t >= this.wound.at && this.t < this.wound.at + RECOVER ? 320 : k.clash ? k.y + (k.clash.attacking ? 155 : 150) : k.y + (k.jolted || (k.state === 'slash' && k.frame === 4) ? 150 : 0);
-    for (const side of SIDES) this.banner(ctx, side, ox, oy);
+    const thief = people.find((k) => k.carrying);
+    for (const side of SIDES) if (!thief || side === thief.man.side) this.banner(ctx, side, ox, oy);
     const helm = (k: ManAt, airborne: boolean): void => {
       const { id } = k.man.who, figure = this.figures[id]!;
       if (bareheaded(figure) === figure) return;
@@ -240,7 +266,7 @@ export class MeleeScene {
     // A loose helmet can pass in front of someone. Once at rest it must not cover a face.
     for (const k of people) if (k.down) helm(k, false);
     if (f && !this.still) for (const k of people) this.trail(ctx,f,k,ox,oy);
-    for (const k of people.sort((a, b) => depth(a) - depth(b))) this.person(ctx, k, ox, oy);
+    for (const k of people.sort((a, b) => depth(a) - depth(b))) { if (k === thief) this.banner(ctx, other(k.man.side), ox, oy, k); this.person(ctx, k, ox, oy); }
     for (const k of people) if (k.down) helm(k, true);
     if (wound && wound.active(this.t) && !this.still) {
       const p = Math.min(1, (this.t - wound.at) / 520);
@@ -270,9 +296,12 @@ export class MeleeScene {
     for (const k of people) if (!k.down) this.bar(ctx, k, ox, oy);
 
     out.imageSmoothingEnabled = false;
-    out.drawImage(this.world, ox - wantX, oy - wantY, this.w / zoom, this.h / zoom, 0, 0, this.canvas.width, this.canvas.height);
+    // Pushing in brings one person to the middle of what the strips leave clear.
+    const big = 1 + (CLOSE_UP - 1) * near, middle = (this.top + this.foot) / 2 + 10, hold = (p: number, to: number, all: number): number => Math.min(p * big, Math.max(p * big - all * (big - 1), p + (to - p) * near));
+    const px = (wantX + (this.wound?.from.x ?? 0)) * zoom, py = (wantY + (this.wound?.from.y ?? 0) - 36) * zoom, left = px - hold(px, this.w / 2, this.w) / big, over = py - hold(py, middle, this.h) / big;
+    out.drawImage(this.world, ox - wantX + left / zoom, oy - wantY + over / zoom, this.w / zoom / big, this.h / zoom / big, 0, 0, this.canvas.width, this.canvas.height);
     // Words go on at full resolution, so they stay sharp.
-    const s = this.canvas.width / this.w, at = (x: number, y: number): [number, number] => [(x + wantX) * zoom * s, (y + wantY) * zoom * s];
+    const s = this.canvas.width / this.w, at = (x: number, y: number): [number, number] => [((x + wantX) * zoom - left) * big * s, ((y + wantY) * zoom - over) * big * s];
     const word = (text: string, x: number, y: number, size: number, color: string): void => {
       out.font = `400 ${Math.round(size * s)}px "Jersey 10", "Inter", sans-serif`; out.textAlign = 'center'; out.lineJoin = 'round';
       out.lineWidth = 4 * s; out.strokeStyle = '#141a2c'; out.strokeText(text, x, y); out.fillStyle = color; out.fillText(text, x, y);
@@ -348,11 +377,12 @@ export class MeleeScene {
     ctx.fillStyle = k.wind > 0.5 ? '#8fdc6a' : k.wind > 0.25 ? '#f4c653' : '#ff7d5c'; ctx.fillRect(x + 1, y + 1, left, 3);
   }
 
-  private banner(ctx: CanvasRenderingContext2D, side: Side, ox: number, oy: number): void {
-    const f = this.film, puller: Side = side === 'left' ? 'right' : 'left', pull = f ? pullAt(f, puller, this.still ? (this.t < f.swingFrom ? 0 : f.length) : this.t) : (this.melee?.pull[puller] ?? 0);
-    const c = livery(this.houses[side]), dir = facing(side), taken = pull >= 0.999, tug = !this.still && f && pull > 0.02 && !taken && f.after.pull[puller] > f.before.pull[puller] ? Math.round(Math.sin(this.t / 55)) : 0;
-    const x = Math.round(ox - dir * POLE.x) + tug, y = Math.round(oy + POLE.y - pull * 16 - (taken ? 26 : 0)), box = (color: number, bx: number, by: number, w: number, h: number): void => { ctx.fillStyle = css(color); ctx.fillRect(x + bx, y + by, w, h); };
-    ctx.fillStyle = 'rgba(48, 34, 30, 0.35)'; ctx.fillRect(Math.round(ox - dir * POLE.x) - 9, Math.round(oy + POLE.y) - 1, 18, 4);
+  /** Either in the ground, or going away in somebody's hands. */
+  private banner(ctx: CanvasRenderingContext2D, side: Side, ox: number, oy: number, by?: ManAt): void {
+    const f = this.film, puller = other(side), pull = this.pull(puller), run = by?.running ?? false;
+    const c = livery(this.houses[side]), dir = by ? (run ? (by.dir === 1 ? -1 : 1) : by.dir) : facing(side), tug = !this.still && f && pull > 0.02 && pull < 0.999 && f.after.pull[puller] > f.before.pull[puller] ? Math.round(Math.sin(this.t / 55)) : 0;
+    const x = Math.round(by ? ox + by.x + by.dir * 9 : ox - dir * POLE.x) + tug, y = Math.round(by ? oy + by.y - 20 - (run ? by.frame % 2 * 2 : 0) : oy + POLE.y - pull * 16), box = (color: number, bx: number, by: number, w: number, h: number): void => { ctx.fillStyle = css(color); ctx.fillRect(x + bx, y + by, w, h); };
+    if (!by) { ctx.fillStyle = 'rgba(48, 34, 30, 0.35)'; ctx.fillRect(Math.round(ox - dir * POLE.x) - 9, Math.round(oy + POLE.y) - 1, 18, 4); }
     box(WOOD[0], -2, -88, 5, 90); box(WOOD[3], -1, -88, 2, 90); box(GOLD[3], -3, -93, 7, 6); box(GOLD[4], -1, -92, 2, 2);
     const wave = this.still ? 0 : Math.floor(this.t / 260) % 2, from = dir > 0 ? 3 : -31;
     box(c.cloth[1], from, -84 + wave, 28, 34); box(c.cloth[2], from + 1, -83 + wave, 26, 31); box(c.trim[3], from + 12, -80 + wave, 4, 25); box(c.trim[3], from + 4, -72 + wave, 20, 4); box(c.trim[2], from, -50 + wave, 28, 2);

@@ -5,6 +5,7 @@
 // contest as it then stands. So a reload opens on the same contest, and no move can be taken back.
 import { STAT_NAMES, type Figure, type HouseId } from '../../../art/knights';
 import { el } from '../../../ui/dom';
+import type { KnightsAudio } from '../../sound';
 import { COMPETITIONS } from '../../tourney/content';
 import { button, ensureHouseStyles, isCalm, mark } from '../../ui';
 import { contestOver, omenAt, prospect, ranking } from '../contest';
@@ -12,6 +13,7 @@ import { CONTESTS } from '../content';
 import { CONTEST_NUMBERS } from '../tuning';
 import { MOVES, type Contest, type Move, type Standing } from '../types';
 import { beatAt, FILM, filmOf, follows, shownAt, type Film } from './film';
+import { contestSoundtrack, winSoundtrack } from './sounds';
 import { ContestStage, type Pose } from './stage';
 import { CONTEST_CSS } from './style';
 
@@ -29,6 +31,8 @@ export interface ContestScreenOptions {
   onCall(move: Move, contest: Contest): Contest | null;
   /** What can be done once it is over. The last one is the main button. */
   endings: readonly { label: string; act(contest: Contest): void }[];
+  /** The house's sound. */
+  audio?: Pick<KnightsAudio, 'ready' | 'follow' | 'tick' | 'leave'>;
   /** Extra buttons either end of the bar. */
   tools?: { start?: readonly Node[]; end?: readonly Node[] };
 }
@@ -89,9 +93,9 @@ export function openContest(host: HTMLElement, o: ContestScreenOptions): Contest
     const after = o.onCall(move, contest);
     // Whoever was asked may have closed the screen.
     if (!after || closed) return;
-    film = filmOf(contest, follows(contest, move, after)); contest = after; time = 0; phase = 'play'; sync();
+    film = filmOf(contest, follows(contest, move, after)); contest = after; time = 0; phase = 'play'; o.audio?.follow(contestSoundtrack(id, film)); sync();
   }
-  function skip(): void { if (phase === 'play' && !paused && film) { time = film.length; settle(); } }
+  function skip(): void { if (phase === 'play' && !paused && film) { time = film.length; o.audio?.ready(); settle(); } }
   let winner = -1;
   function settle(): void {
     phase = 'after';
@@ -99,6 +103,7 @@ export function openContest(host: HTMLElement, o: ContestScreenOptions): Contest
       const first = ranking(contest)[0]!.id;
       winner = riders.findIndex((r) => r.id === first);
       stage.finish(winner);
+      o.audio?.follow(winSoundtrack(), true); o.audio?.tick(0);
     }
     sync();
   }
@@ -191,6 +196,7 @@ export function openContest(host: HTMLElement, o: ContestScreenOptions): Contest
     const real = Math.min(100, Math.max(0, now - last)); last = now;
     if (wantsSize) resize();
     if (!paused) { clock += real; if (phase === 'play' && (time += real) >= film!.length) settle(); }
+    if (phase === 'play') o.audio?.tick(time, paused ? 0 : 1);
     speak(); stage.draw(clock, riders.map((_, i) => pose(i)));
   }
 
@@ -203,7 +209,7 @@ export function openContest(host: HTMLElement, o: ContestScreenOptions): Contest
 
   ensureHouseStyles(); document.head.append(style); host.append(root);
   window.addEventListener('resize', onResize); window.addEventListener('keydown', onKey);
-  ask();
+  o.audio?.ready(); ask();
   // The pixel face can arrive after the first layout, and it is not the size of what stood in for it.
   void document.fonts?.ready.then(onResize);
   raf = requestAnimationFrame(loop);
@@ -212,7 +218,7 @@ export function openContest(host: HTMLElement, o: ContestScreenOptions): Contest
     pause(on) { paused = on; sync(); },
     close() {
       if (closed) return;
-      closed = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
+      closed = true; cancelAnimationFrame(raf); o.audio?.leave(); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.remove(); style.remove();
     },
   };
 }

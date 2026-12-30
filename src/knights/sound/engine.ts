@@ -32,8 +32,8 @@ export class KnightsAudio extends Mixer<KnightSound> {
   /** A pass begins, or is replayed. The same seed sounds the same. */
   play(film: JoustFilm, seed: number): void { this.follow(soundtrackFor(film, seed)); }
 
-  /** Anything else with a film of its own, such as a chariot race. */
-  follow(track: Soundtrack): void { this.cut(); this.track = track; this.nextCue = 0; this.nextCrowd = 0; }
+  /** Anything else with a film of its own, such as a chariot race. `straightOn` lets what is still ringing ring, for a fight filmed a beat at a time. */
+  follow(track: Soundtrack, straightOn = false): void { if (!straightOn) this.cut(); this.track = track; this.nextCue = 0; this.nextCrowd = 0; }
 
   /** The film has reached `time` and is running at `rate` times normal speed. */
   tick(time: number, rate = 1): void {

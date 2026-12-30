@@ -48,6 +48,14 @@ describe('the film', () => {
   it('says nothing about your choices that the list at the end leaves out', () => {
     for (const f of films) { const told = notesOf(f.race, f.cast).reduce((n, x) => n + x.times, 0); expect(f.seen.filter((s) => s.credit).length).toBe(told); expect(told).toBeGreaterThan(3); }
   });
+  it('calls who is in front on the way to the line, and is right about it', () => {
+    for (const f of films) {
+      const home = f.seen.find((s) => s.kind === 'home'), left = f.race.places!.filter((i) => f.paths[i]!.out === null);
+      expect(home !== undefined).toBe(f.race.beats.length === 12 && left.length > 0); if (!home) continue;
+      expect(f.finish - home.at).toBe(1200); const first = orderAt(f, home.at)[0]!; expect(home.say).toContain(first === 0 ? 'You lead' : `${f.cast.names[first]} leads`);
+      expect(f.seen.filter((s) => s.say && s.at > home.at && s.at < f.finish).length).toBeLessThan(3);
+    }
+  });
   it('plays the same race the same way', () => { expect(filmFor(12)).toEqual(filmFor(12)); });
   it('works when none of them is yours', () => { const { race, rigs } = showing(4), f = filmOf(race, { names: rigs.map((r, i) => (i ? r.name : 'Oddwick')), me: null }); expect(f.seen.some((s) => s.credit)).toBe(false); expect(f.seen.every((s) => !/\byou/i.test(s.say ?? ''))).toBe(true); });
 });
@@ -101,6 +109,11 @@ describe('the page', () => {
     press(s, 'Watch again'); press(s, '6×'); at = now; toEnd(s); expect(now - at).toBeLessThan(9000);
   });
   it('stops while something covers it, and carries on after', () => { const s = show(); press(s, 'Drop the flag'); run(4000); s.pause(true); run(90e3); expect(s.phase()).toBe('race'); s.pause(false); toEnd(s); expect(s.phase()).toBe('after'); });
+  it('lets a shout go stale and takes it down', () => {
+    const s = show(5, showing(5, 'me=war.heavy.hubs.axe.hunt')), caller = node(s).querySelector('.cr-caller')!; press(s, 'Drop the flag');
+    let was = '', since = now, worst = 0; while (s.phase() === 'race') { run(50); const text = caller.textContent; if (text !== was) { was = text; since = now; } else if (text) worst = Math.max(worst, now - since); }
+    expect(worst).toBeLessThan(3500);
+  });
   it('follows the film with the sound, and stops it on the way out', () => {
     const audio = { follow: vi.fn<(t: Soundtrack) => void>(), tick: vi.fn(), ready: vi.fn(), leave: vi.fn() }, s = show(12, { audio }); expect(audio.follow).not.toHaveBeenCalled(); press(s, 'Drop the flag'); run(500); expect(audio.follow).toHaveBeenCalledTimes(1); expect(audio.tick).toHaveBeenCalled(); s.close(); expect(audio.leave).toHaveBeenCalled();
   });
