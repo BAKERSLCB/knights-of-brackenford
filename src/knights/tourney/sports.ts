@@ -122,10 +122,13 @@ const joust: PairSport<JoustMatch, FullCall> = {
   start: (seed, [left, right], today) => {
     // Gear against none would be no contest, so an entrant from before there was any takes it off both.
     const geared = left!.kit !== undefined && right!.kit !== undefined;
-    const ready = ({ kit: came, ...rider }: Entrant): Jouster => {
+    const ready = ({ kit: came, ...entrant }: Entrant): Jouster => {
+      const foe = entrant.id === left!.id ? right!.id : left!.id, knew = today?.mine.includes(foe) ? entrant.former : undefined;
+      // Somebody who knows how you ride goes by that, whatever their new house usually does.
+      const { style, ...own } = entrant, rider: Entrant = knew?.knows || !style ? own : entrant;
       const kit = today ? kitOn(today, rider.id) : came, jouster = asJouster(geared ? { ...rider, kit: kit! } : rider, today?.offer, usedBy(today, rider.id), today !== undefined && isFinal(today));
       if (!today) return jouster;
-      const foe = rider.id === left!.id ? right!.id : left!.id, helped = [...tiltEffects(today, rider.id, foe), ...(rider.former && today.mine.includes(foe) ? formerEffects(rider.former, today.watched === rider.id || today.scouted === rider.id) : [])], tipped = helped.length ? { ...jouster, effects: [...(jouster.effects ?? []), ...helped] } : jouster;
+      const helped = [...tiltEffects(today, rider.id, foe), ...(knew ? formerEffects(knew, today.watched === rider.id || today.scouted === rider.id) : [])], tipped = helped.length ? { ...jouster, effects: [...(jouster.effects ?? []), ...helped] } : jouster;
       return outOfTheTent(today, { left: left!.id, right: right!.id }, tipped);
     };
     return startJoust({ seed, left: ready(left!), right: ready(right!) });

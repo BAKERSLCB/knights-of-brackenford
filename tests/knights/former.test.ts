@@ -2,15 +2,15 @@
 // that what they are to you goes with them, and coming home.
 import { describe, expect, it } from 'vitest';
 import {
-  CHECKS, enterCompetition, finish, formerKnight, gameFrom, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple,
+  CHECKS, enterCompetition, finish, formerKnight, gameFrom, habitSeen, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple,
   welcomeBack, whyTheyLeft, wouldComeBack, type Game,
 } from '../../src/knights/game';
 import { gaveWord, ours } from '../../src/knights/game/memory';
 import { knightIn, turnOf } from '../../src/knights/house';
 import { involving, WEIGHTS } from '../../src/knights/memory';
-import { asOf, FORMER_NEWS, FORMER_TAUNTS, FORMER_WORDS, formerEffects, habitIn, newLedger, noteCompetition, recordOf, RIVALS_TUNING, withCall, type Former, type Parting } from '../../src/knights/rivals';
+import { asOf, FORMER_NEWS, FORMER_TAUNTS, FORMER_WORDS, formerEffects, habitIn, newLedger, noteCompetition, recordOf, RIVALS_TUNING, STYLES, withCall, type Former, type Parting } from '../../src/knights/rivals';
 import { stageDraw, type Bout, type Competition, type Entrant, type Offer } from '../../src/knights/tourney';
-import { CALLS, type Call } from '../../src/match/joust';
+import { CALLS, habitsOf, type Call } from '../../src/match/joust';
 import { wins } from './formerBots';
 import { readyFor } from './onTour';
 
@@ -105,6 +105,8 @@ describe('meeting them', () => {
       expect(nextJoust(up.competitions.running!)).toMatchObject({ left: mine.id, right: 'torra' });
       expect(FORMER_TAUNTS.letGo.first.map((l) => l.replace(/{rival}/g, torra.name).replace(/{knight}/g, mine.name))).toContain(talk.taunt);
       expect(talk.former!.about).toContain('20 of your last 20'); expect(talk.record).toContain(torra.name);
+      // How you ride counts for more than how their new house does, and nothing says otherwise.
+      expect(talk.riding).toBeNull(); expect(habitsOf(rideCall(up, 'brace').joust.riders.right).favourite).toBe('spur');
       // Your calls go on being counted, and what they knew this morning stays as it was.
       const rode = rideCall(up, 'brace').game;
       expect(rode.rivals.calls!.slice(-1)[0]).toBe('brace'); expect(rode.competitions.running!.entrants.find((e) => e.id === 'torra')!.former).toEqual(torra.former);
@@ -152,6 +154,14 @@ describe('what goes with them', () => {
     const g = gone(weeksOn(start(), 6)), fell = topple(g, them(g).house);
     expect(them(fell)).toMatchObject({ id: 'torra', yours: { joined: them(g).yours!.joined } });
     expect(partingOf(fell, them(fell))).toBe('letGo'); expect(fell.hiring.candidates.some((c) => c.recruit.id === 'torra')).toBe(false);
+  });
+});
+
+describe('spying on them', () => {
+  it('says what they will really go by', () => {
+    const { game, offer } = morning(1), r = them(game), watched = (g: Game): Game => ({ ...g, stages: { ...g.stages, trip: { ...g.stages.trip!, evening: { ...g.stages.trip!.evening, hint: { what: 'watched', event: offer.id, rider: 'torra' } } as never } } });
+    expect(r).toBeTruthy(); expect(habitSeen(watched(game), 'torra')).toBe(FORMER_WORDS.seen);
+    expect(habitSeen(watched({ ...game, rivals: { ...game.rivals, calls: [] } }), 'torra')).toBe(STYLES[r.style].habit);
   });
 });
 

@@ -70,14 +70,15 @@ export function fightingTalk(ledger: RivalLedger, offer: Offer, rival: Pick<Entr
   const now = asOf(ledger, offer.season), r = recordOf(now, rival.id), feud = feudOf(now, rival.id);
   const standing: Standing = r.won * 2 > r.met ? 'behind' : r.won * 2 < r.met ? 'ahead' : 'level';
   const lines = feud ? TAUNTS[feud][standing] : r.settled ? SETTLED : STRANGERS;
-  const { former } = rival, known = former && { former: { about: `${former.first && offer.stage ? `${FORMER_WORDS.asked} ` : ''}${former.knows ? FORMER_WORDS.knows(rival.name, former.knows.call, former.knows.times, former.knows.of) : FORMER_WORDS.mixed(rival.name)}`, tells: FORMER_WORDS.tells, pays: r.repaid ? 0 : former.renown ?? 0 } };
+  // Somebody who knows how you ride goes by that, so how their house rides would only mislead.
+  const { former } = rival, riding = former?.knows ? null : ridingOf(now, rival, houseOf), known = former && { former: { about: `${former.first && offer.stage ? `${FORMER_WORDS.asked} ` : ''}${former.knows ? FORMER_WORDS.knows(rival.name, former.knows.call, former.knows.times, former.knows.of) : FORMER_WORDS.mixed(rival.name)}`, tells: FORMER_WORDS.tells, pays: r.repaid ? 0 : former.renown ?? 0 } };
   const grudge = offer.stage && yours ? grudgeBetween(now, offer.stage.id, yours.id, rival.id) : null;
   if (grudge) {
     const mine = grudge.mine, line = branch(offer.seed, `grudge ${rival.id}`).pick(GRUDGE_WORDS.taunts[mine ? 'yours' : 'theirs']).replace(/{rival}/g, rival.name).replace(/{knight}/g, yours!.name);
     const why = mine ? GRUDGE_WORDS.why[grudge.why](rival.name, yours!.name) : GRUDGE_WORDS.why[grudge.why](yours!.name, rival.name);
-    return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true, ...known };
+    return { feud, record: `${why} ${recordLine(r)}`, taunt: line, riding, temper: temperOf(now, offer, rival), renown: grudgePays(now, offer.stage!.id, yours!.id, rival.id)!, last: true, ...known };
   }
   const own = former && FORMER_TAUNTS[former.how][former.first ? 'first' : 'again'];
   const taunt = branch(offer.seed, `taunt ${rival.id}`).pick(own ?? lines).replace(/{rival}/g, rival.name).replace(/{knight}/g, yours?.name ?? 'your knight');
-  return { ...known, feud, record: left ? `${left}${r.met ? ` ${recordLine(r)}` : ''}` : r.cart ? `${recordLine(r)} ${cartLine(r, offer.season)}` : recordLine(r), taunt, riding: ridingOf(now, rival, houseOf), temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
+  return { ...known, feud, record: left ? `${left}${r.met ? ` ${recordLine(r)}` : ''}` : r.cart ? `${recordLine(r)} ${cartLine(r, offer.season)}` : recordLine(r), taunt, riding, temper: temperOf(now, offer, rival), renown: offer.competition === 'grudge' && !offer.claim ? settlingPays(now, rival.id) : 0 };
 }

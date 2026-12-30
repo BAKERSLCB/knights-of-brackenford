@@ -80,6 +80,8 @@ export const FORMER_WORDS = {
   /** What they know, with nothing left out, so that it can be used. */
   knows: (rival: string, call: Call, times: number, of: number): string => `${rival} knows how you ride. You have ${CALL[call]} in ${times} of your last ${of} passes, and they will try to beat that one.`,
   mixed: (rival: string): string => `${rival} knows how you ride, but you mix your calls too well for it to help.`,
+  /** Instead of how their house rides, once you have spied on them. */
+  seen: 'They know how you ride, and will go by that.',
   tells: 'You know them too: what they give away is true more often than with anybody else.',
   asked: 'They have asked to be drawn against you.',
   pays: 'They walked out on you. Win, this once, and there is',
