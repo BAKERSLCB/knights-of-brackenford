@@ -169,6 +169,8 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** Make a call and save it. */
   function call(choice: string): LiveBout | null {
+    // Nothing the steward says is worth missing it for.
+    desk.tell(null);
     const old = desk.game(), { game, bout } = callIn(old, choice);
     desk.keep(game);
     // Not saved, not played: otherwise closing the game would be a second go.

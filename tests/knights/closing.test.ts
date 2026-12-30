@@ -1,15 +1,18 @@
 // Closing the house when the device won't save: the house must stay open and say so, and the last good save must stay as it was.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHECKS, gameFrom, newGame, nextWeek, saveOf, type Undone } from '../../src/knights/game';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHECKS, gameFrom, LINES, newGame, nextWeek, saveOf, SCREENS, type Undone } from '../../src/knights/game';
 import { HouseSaves } from '../../src/knights/save';
 import { openGame } from '../../src/knights/ui/shell';
 import { closeTopMost } from '../../src/ui/back';
 import { installLocks } from '../helpers/writerLocks';
 import { StubNode, stubDocument } from '../ui/stubDom';
 
+/** Somebody in the village has finished what they were doing. */
+const done = vi.hoisted(() => vi.fn());
 vi.mock('../../src/knights/ui/town', () => ({ townPicture: () => ({ node: new StubNode('div'), draw: () => {}, stage: {
-  setHouse: () => {}, setWeek: () => {}, setLand: () => {}, setRuins: () => {}, setHomes: () => {}, setTime: () => {}, follow: () => {}, cover: () => {}, reveal: () => {}, pop: () => {}, portrait: () => null, centreTile: () => ({ x: 5, y: 5 }), cast: { cheer: () => {} }, ghost: null, selected: null,
+  setHouse: () => {}, setWeek: () => {}, setLand: () => {}, setRuins: () => {}, setHomes: () => {}, setTime: () => {}, follow: () => {}, cover: () => {}, reveal: () => {}, pop: done, portrait: () => null, centreTile: () => ({ x: 5, y: 5 }), cast: { cheer: () => {} }, ghost: null, selected: null,
 } }) }));
+vi.mock('../../src/knights/joust/canvas', async (real) => ({ ...await real<object>(), toCanvas: () => new StubNode('canvas') }));
 vi.mock('../../src/knights/ui/homecoming', () => ({ homecomings: () => ({ node: new StubNode('div'), look: () => {}, frame: () => {}, stop: () => {} }) }));
 /** Whatever the week would leave undone. Nothing, for most of these: they are about saving. */
 let left: Undone[] = [];
@@ -22,6 +25,9 @@ const kept = new Map<string, string>();
 /** The screen's next frame, run by hand. */
 let frame: (now: number) => void = () => {}, clock = 0;
 const frames = (n: number): void => { clock = Math.max(clock, performance.now()); for (let i = 0; i < n; i++) frame(clock += 100); };
+/** What the shell and the autosave are listening for. */
+const heard = new Map<string, Set<() => void>>(), hear = (name: string, run: () => void): void => { heard.set(name, (heard.get(name) ?? new Set()).add(run)); };
+const happen = (type: string): void => { for (const run of heard.get(type) ?? []) (run as (e: { type: string }) => void)({ type }); };
 let full = false, held = new Set<string>();
 const storage = {
   getItem: (k: string) => kept.get(k) ?? null, removeItem: (k: string) => { kept.delete(k); },
@@ -30,12 +36,13 @@ const storage = {
 const saves = (): HouseSaves => new HouseSaves({ checks: CHECKS, storage: () => storage });
 
 beforeEach(() => {
-  left = []; kept.clear(); kept.set('nrl-save-1', 'rugby'); full = false;
+  left = []; heard.clear(); done.mockClear(); kept.clear(); kept.set('nrl-save-1', 'rugby'); full = false;
   ({ held } = installLocks()); stubDocument();
-  Object.assign(document, { visibilityState: 'visible', addEventListener: () => {}, removeEventListener: () => {} });
+  Object.assign(document, { visibilityState: 'visible', addEventListener: hear, removeEventListener: () => {} });
   const page = { addEventListener: () => {}, removeEventListener: () => {}, setTimeout, clearTimeout, location: { reload: () => {} }, devicePixelRatio: 1 };
   vi.stubGlobal('window', page);
-  for (const name of ['addEventListener', 'removeEventListener', 'cancelAnimationFrame']) vi.stubGlobal(name, () => 0);
+  for (const name of ['removeEventListener', 'cancelAnimationFrame']) vi.stubGlobal(name, () => 0);
+  vi.stubGlobal('addEventListener', hear);
   vi.stubGlobal('requestAnimationFrame', (run: (now: number) => void) => { frame = run; return 1; });
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -63,6 +70,8 @@ async function stored(): Promise<number> {
   return gameFrom(read.sections)!.house.week;
 }
 
+/** Let the village run until some of them have finished something. */
+const untilDone = (n = 1): Promise<void> => vi.waitFor(async () => { frames(60); await Promise.resolve(); expect(done.mock.calls.length).toBeGreaterThanOrEqual(n); }, 20_000);
 /** The week in the newest copy on the phone, read without opening the house a second time. */
 const storedNow = async (): Promise<number> => Math.max(...[...kept].filter(([k]) => k.startsWith('brackenford-save-1-')).map(([, v]) => JSON.parse(v).sections.house.week as number));
 
@@ -125,9 +134,7 @@ describe('closing a house that can’t be saved', () => {
     await tap('Village');
     closeTopMost();
     expect(find('Close without saving')).toBeTruthy();
-    const saved = vi.mocked(console.error).mock.calls.length;
-    // Long enough for the residents to finish something, which changes the game and tries to save it.
-    await vi.waitFor(async () => { frames(60); await Promise.resolve(); expect(vi.mocked(console.error).mock.calls.length).toBeGreaterThan(saved); }, 20_000);
+    await untilDone();
     expect(find('Close without saving')).toBeTruthy();
     await tap('Settings');
     expect(find('Close without saving')).toBeUndefined();
@@ -166,6 +173,81 @@ describe('closing a house that can’t be saved', () => {
     full = false;
     expect(await stored()).toBe(2);
   }, 30_000);
+});
+
+describe('a week going by in the village', () => {
+  it('is not saved as each of them finishes, and is saved when the game is put away', async () => {
+    const { tap } = await stuck();
+    full = false;
+    await tap('Village');
+    const before = new Map(kept);
+    await untilDone(3);
+    expect(kept).toEqual(before);
+    Object.assign(document, { visibilityState: 'hidden' }); happen('visibilitychange');
+    expect(kept).not.toEqual(before);
+    expect(await storedNow()).toBe(3);
+  }, 30_000);
+});
+
+describe('a page whose file is not there', () => {
+  const settings = SCREENS.find((s) => s.id === 'settings')!;
+  afterEach(() => vi.restoreAllMocks());
+  const without = async (online: boolean) => {
+    const at = await stuck(), reload = vi.fn();
+    full = false; await at.tap('Try again'); await at.tap('Village');
+    vi.spyOn(settings, 'load').mockRejectedValue(new Error('404'));
+    vi.stubGlobal('navigator', { onLine: true }); vi.stubGlobal('location', { pathname: '/', reload });
+    vi.stubGlobal('fetch', () => (online ? Promise.resolve({ ok: true }) : Promise.reject(new Error('no signal'))));
+    await at.tap('Settings');
+    return { ...at, reload };
+  };
+  it('offers the newer edition once the week is saved, and keeps offering it', async () => {
+    const { tap, find, trouble, reload } = await without(true);
+    await vi.waitFor(() => expect(trouble.hidden).toBe(false));
+    expect(trouble.textContent).toContain('There is a newer edition');
+    expect(await storedNow()).toBe(3);
+    await tap('Next week');
+    expect(find('Reload')).toBeTruthy();
+    // A reload would lose what can't be saved.
+    full = true; await tap('Reload');
+    expect(reload).not.toHaveBeenCalled();
+    full = false; await tap('Try again'); await tap('Reload');
+    expect(reload).toHaveBeenCalledOnce();
+    await tap('Back to work');
+  }, 60_000);
+  it('says to try again when there is no signal', async () => {
+    const { host, trouble } = await without(false);
+    await vi.waitFor(() => expect(host.querySelector('.kh-say')!.textContent).toContain('Try it again'));
+    expect(trouble.hidden).toBe(true);
+  }, 30_000);
+});
+
+describe('what the steward says', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const on = (host: StubNode): boolean => host.querySelector('.kh-steward')!.className.includes('is-on');
+  it('goes a moment after a tap that came too soon, instead of staying for good', async () => {
+    vi.useFakeTimers(); Object.assign(window, { setTimeout, clearTimeout });
+    const made = await saves().start(1, saveOf(newGame({ seed: 7, name: 'House Test', colours: 'lastlight-teal' })));
+    if (!made.ok) throw new Error(made.message);
+    const host = new StubNode('div'); (document.body as unknown as StubNode).appendChild(host);
+    openGame(host as never, made.house, newGame({ seed: 7, name: 'House Test', colours: 'lastlight-teal' }), () => {});
+    expect(host.querySelector('.kh-steward')!.textContent).toBe(LINES.village);
+    vi.advanceTimersByTime(300); happen('pointerdown');
+    expect(on(host)).toBe(true);
+    vi.advanceTimersByTime(3000);
+    expect(on(host)).toBe(false);
+  });
+  it('makes room for itself on a page, and goes without being asked', async () => {
+    const { host, tap, find } = await stuck();
+    await tap('Knights'); await tap('Your knights');
+    await vi.waitFor(() => expect(find('Send them away')).toBeTruthy(), 20_000);
+    expect(on(host)).toBe(true);
+    // A choice low in the list starts its card from the top.
+    const card = host.querySelector('.kh-knight')! as unknown as { scrollTop: number }; card.scrollTop = 300;
+    host.all().filter((n) => n.className.includes('kh-pick') && n.tagName === 'BUTTON').pop()!.click();
+    expect(card.scrollTop).toBe(0);
+    await vi.waitFor(() => expect(on(host)).toBe(false), { timeout: 8000 });
+  }, 40_000);
 });
 
 describe('ending a week with something undone', () => {

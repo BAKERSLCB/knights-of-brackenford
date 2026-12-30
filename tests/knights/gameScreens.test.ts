@@ -25,6 +25,10 @@ describe('the look', () => {
     expect(slides.length).toBeGreaterThan(1);
     expect(slides.filter((t) => !t.startsWith('translateY('))).toEqual([]);
   });
+  it('moves a page down for the steward, so the strip covers nothing on it', () => {
+    expect(GAME_CSS).toMatch(/\.kh-steward\.is-on\) > \.kh-over \.kn-screen > \.kn-head \{ margin-bottom: var\(--kh-said/);
+    expect(GAME_CSS).toMatch(/:has\(\.kh-over \.kn-screen\) \.kh-steward \{ top: var\(--kh-head/);
+  });
   it('keeps every line of the steward short enough for the strip', () => {
     for (const line of Object.values(LINES)) expect(line.length, line).toBeLessThanOrEqual(90);
   });

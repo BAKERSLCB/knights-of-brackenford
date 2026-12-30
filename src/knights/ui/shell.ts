@@ -15,11 +15,18 @@ import { openVillage } from './screens/village';
 
 /** The steward's face: an old hand from the same dice as everybody else's. */
 const GRUDGE = makeRecruit(4021, { order: 'Commander' });
-/** A line stays up at least this long, so the tap that brought it doesn't take it away. */
-const HEARD_MS = 900, SAY_MS = 4200;
+/** A line stays up at least this long, so the tap that brought it doesn't take it away. A tap that comes too soon still sees it off, LATE_MS later. */
+const HEARD_MS = 900, LATE_MS = 2500, SAY_MS = 4200;
+/** On a page the line makes room for itself, so it goes without being asked, and never while a finger is still down on what would move. */
+const PAGE_MS = 6000, LIFT_MS = 600;
+/** On a small phone it hangs over the very rider it says to watch, so in a joust it goes sooner. */
+const JOUST_MS = 4500;
+/** How long the site has to answer before it counts as no signal. */
+const ASK_MS = 4000;
+const HEARD_BY = ['pointerdown', 'click', 'keydown'] as const;
 
 export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left: () => void): void {
-  let game = first, up: { id: string; view: OpenScreen } | null = null, asked = 0, closed = false, leaving = false, raf = 0, last = performance.now(), saying = 0, heardAt = 0;
+  let game = first, up: { id: string; view: OpenScreen } | null = null, asked = 0, closed = false, leaving = false, raf = 0, last = performance.now(), saying = 0, heardAt = 0, hushing = 0, onPage = false, outOfDate = false;
   const over = el('div', { class: 'kh-over' }), said = el('div', { class: 'kh-say', attrs: { role: 'status', 'aria-live': 'polite' } });
   const steward = el('div', { class: 'kn kh-steward', attrs: { role: 'status', 'aria-live': 'polite' } });
   const trouble = el('div', { class: 'kn kh-trouble', attrs: { role: 'alert' } });
@@ -28,24 +35,43 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   /** Opening a page or starting a week is staying: the way out without saving goes, until they ask to leave again. */
   const stay = (): void => { leaving = false; out.remove(); };
   showNamesOf(first);
+  const warn = (text: string, ...ways: HTMLElement[]): void => { trouble.replaceChildren(el('span', { text }), ...ways); trouble.hidden = false; };
   const autosave = startAutosave(saved, () => saveOf(game), (problem) => {
     console.error('House not saved:', problem.reason, problem.detail ?? '');
     const again = problem.reason === 'changed' || problem.reason === 'closed';
-    trouble.replaceChildren(el('span', { text: problem.message }), again ? button('Open it again', () => location.reload()).node : button('Try again', () => { desk.saveNow(); }).node,
+    warn(problem.message, again ? button('Open it again', () => location.reload()).node : button('Try again', () => { desk.saveNow(); }).node,
       // They asked to go and couldn't. Nobody is kept in a house because their phone is full.
       ...(leaving && !again ? [out] : []));
-    trouble.hidden = false;
-  }, undefined, () => { trouble.hidden = true; leaving = false; });
+  }, undefined, () => { leaving = false; if (outOfDate) newer(); else trouble.hidden = true; });
+  const newer = (): void => warn('There is a newer edition.', button('Reload', () => { if (desk.saveNow()) location.reload(); }).node);
+
+  /** A page's file didn't come. Once a new version is out the old files are gone for good, and only a reload finds the new ones. */
+  async function missing(error: unknown, turn: number): Promise<void> {
+    console.error(error);
+    // Ask the site itself: a phone in a tunnel says that it is online, and can wait a long time to find out.
+    const there = navigator.onLine && await Promise.race([fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false), new Promise<false>((no) => { setTimeout(no, ASK_MS, false); })]);
+    if (turn !== asked || closed) return;
+    desk.home();
+    if (!there) { desk.say('That page wouldn’t open. Try it again.'); return; }
+    outOfDate = true; desk.saveNow();
+  }
 
   /** Shut the house as it was last saved. */
   function close(): void {
     if (closed) return;
-    closed = true; asked++; drop(); autosave.stop(); saved.close(); clearTimeout(saying); room?.disconnect();
-    cancelAnimationFrame(raf); removeEventListener('pointerdown', heard, true); removeEventListener('keydown', heard, true); root.remove(); left();
+    closed = true; asked++; drop(); autosave.stop(); saved.close(); clearTimeout(saying); clearTimeout(hushing); room?.disconnect();
+    cancelAnimationFrame(raf); for (const e of HEARD_BY) removeEventListener(e, heard, true); removeEventListener('resize', seat); root.remove(); left();
   }
   function drop(): void { const was = up; up = null; over.replaceChildren(); was?.view.close?.(); }
   /** What the steward said about one page is no use on the next. */
-  const hush = (): void => steward.classList.remove('is-on');
+  const hush = (): void => { clearTimeout(hushing); steward.classList.remove('is-on'); };
+  const hushIn = (ms: number): void => { clearTimeout(hushing); if (ms) hushing = window.setTimeout(hush, ms); else hush(); };
+  /** On a page the line sits under the title bar and everything below it moves down (gameStyle.ts), so both heights are measured. */
+  const seat = (): void => {
+    const head = over.querySelector<HTMLElement>('.kn-head');
+    onPage = !!head;
+    if (head) { root.style.setProperty('--kh-head', `${head.offsetHeight}px`); root.style.setProperty('--kh-said', `${steward.offsetHeight}px`); }
+  };
   const desk: Desk<Game> = {
     game: () => game,
     set(next) { if (next === game) return; game = next; showNamesOf(game); autosave.changed(); village.changed(); up?.view.changed?.(); rail.changed(); },
@@ -68,25 +94,29 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
         up = { id, view }; over.replaceChildren(view.node); rail.at(id); village.cover(true);
         setBackLayer(view.node, () => desk.home());
         view.node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
-      }).catch((error: unknown) => { console.error(error); if (!closed) { desk.home(); desk.say('That page wouldn’t open. Try it again.'); } });
+      }, (error: unknown) => missing(error, turn)).catch((error: unknown) => { console.error(error); if (!closed) { desk.home(); desk.say('That page wouldn’t open. Try it again.'); } });
     },
     home() { asked++; drop(); hush(); rail.at(null); village.cover(false); village.changed(); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
     nextWeek() { stay(); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },
     tell(line) {
+      if (line === null) { hush(); return; }
       if (!(line in LINES)) throw new Error(`The steward has no line called ${line}`);
       const heard = hear(game, line as LineId);
       if (!heard) return;
       desk.keep(heard.game); autosave.changed();
-      steward.replaceChildren(face(GRUDGE, game.house.colours, 40), el('p', { text: heard.text })); steward.classList.add('is-on'); heardAt = performance.now();
+      steward.replaceChildren(face(GRUDGE, game.house.colours, 40), el('p', { text: heard.text })); steward.classList.add('is-on'); heardAt = performance.now(); clearTimeout(hushing);
+      // Whatever it is about can still be on its way to the screen.
+      queueMicrotask(() => { if (closed) return; seat(); if (onPage) hushIn(PAGE_MS); else if (over.querySelector('.jl')) hushIn(JOUST_MS); });
     },
     // Closing before it is saved would lose whatever the last save missed. A save that fails says so itself.
     leave() { if (closed) return; leaving = true; if (desk.saveNow()) close(); },
   };
   // The steward's line goes at the next tap, wherever it lands, and never takes the tap for itself.
-  const heard = (): void => { if (performance.now() - heardAt > HEARD_MS) hush(); };
-  addEventListener('pointerdown', heard, true); addEventListener('keydown', heard, true);
+  const heard = (e: Event): void => { if (steward.classList.contains('is-on')) hushIn(performance.now() - heardAt < HEARD_MS ? LATE_MS : onPage && e.type === 'pointerdown' ? LIFT_MS : 0); };
+  for (const e of HEARD_BY) addEventListener(e, heard, true);
+  addEventListener('resize', seat);
 
   const village = openVillage(desk), rail = openRail(desk, [village.node, over]), root = el('main', { class: 'kn kh', attrs: { 'aria-label': game.house.name } }, village.node, over, steward, ...rail.nodes, said, trouble);
   oneTapAtATime(root);

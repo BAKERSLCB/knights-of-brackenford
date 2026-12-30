@@ -1,5 +1,5 @@
 // src/knights/ui/screens/knights.ts — your knights: a list down the left, one in full on the right. `about` is a knight's id.
-import { el } from '../../../ui/dom';
+import { el, hintScroll } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
 import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
@@ -153,7 +153,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   function draw(): void {
     const game = desk.game(), { house } = game, k = knightIn(house, shown) ?? house.knights[0]!;
     purse.replaceChildren(`${house.knights.length} knights, `, crowns(wageBill(house)), ' a week');
-    rows.replaceChildren(...house.knights.map((o) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(o === k) }, onClick: () => { shown = o.id; sure = false; leading = false; asked = 'nothing'; draw(); } },
+    rows.replaceChildren(...house.knights.map((o) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(o === k) }, onClick: () => { shown = o.id; sure = false; leading = false; asked = 'nothing'; draw(); card.scrollTop = 0; } },
       face(asSeen(game, o), house.colours, 44), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: o.name }), el('small', { text: `${o.captain ? 'Captain' : o.order}, ${whereabouts(house, o.id).at === 'hurt' ? 'hurt' : sulking(o, turnOf(house)) ? 'sulking' : inShort(game, o.id)}` }),
         isRestless(o.loyalty) ? toned('bad', LOYALTY_NAMES[loyaltyWord(o.loyalty.now)]) : el('small', { text: LOYALTY_NAMES[loyaltyWord(o.loyalty.now)] })))));
     const go = button(sure ? 'Sure? They won’t be back' : 'Send them away', () => {
@@ -193,8 +193,9 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     );
   }
   draw();
-  const node = screen({ title: 'Your knights', status: [purse], body: [el('div', { class: 'kh-split is-list' }, rows, card)],
+  const node = screen({ title: 'Your knights', status: [purse], body: [el('div', { class: 'kh-split is-list is-apart' }, rows, card)],
     right: isOpen(desk.game(), 'hiring') ? [button('Hire a knight', () => desk.go('hiring')).node] : [] });
   if (desk.game().house.knights.some((k) => retiring(desk.game(), k.id))) desk.tell('retiring');
-  return { node, changed: draw };
+  const unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);
+  return { node, changed: draw, close() { unwatchRows(); unwatchCard(); } };
 }

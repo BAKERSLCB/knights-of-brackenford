@@ -14,6 +14,7 @@ The labs keep their own styles.
 | **Buttons sit in the bottom corners** | `screen({ left, right })`. The ways round go left; the main button goes last on the right. Over the village or a joust, use `thumbs(left, right, true)` |
 | **A double tap is one tap** | `oneTapAtATime(root)` in `oneTap.ts`, already on for the title and the whole house. The second tap never presses a button the first one brought up |
 | **One gold button a screen** | `kind: 'main'` |
+| **A choice in a long list shows the top of its card** | Add `is-apart` to a `kh-split`: the list and the card scroll on their own. Set the card's `scrollTop` to 0 on each choice |
 | **A button you can't press says why** | `hire.block('Needs 40 more crowns')`. It gets a padlock and stays readable |
 | **Every shake and flash has a calm version** | `shake` and `flash` for part of a page, `shakeAt` and `flashAt` for a canvas. Calm follows the phone's Reduce motion setting: a gold edge replaces a shake, a faint tint replaces a flash |
 | **Never more than three flashes a second,** calm or not | `flash` sees to it. On a canvas, ask the same `pageGate(performance.now())` from `ui/motion.ts` first |
@@ -56,6 +57,8 @@ const ride = button('Ride', enter, { kind: 'main', note: 'Costs 10 crowns' });
 root.append(screen({ title: 'The Pig Fair Tilt', body: [change(3, 'Strength')], right: [ride.node] }));
 ```
 
+- **A phone held upright** gets a card with a rider standing on the wall of it (`src/ui/orientation.ts`; the picture is `sideways.ts`). The words are
+  **Draft**. With Reduce motion on, the picture stays as it is instead of turning.
 - **Text size:** the setting itself is `src/ui/textSize.ts`. The house needs to save the choice and
   call `applyTextSize` when it loads.
 - **Your own CSS:** test it with `expect(comfortProblems(MY_CSS)).toEqual([])` from

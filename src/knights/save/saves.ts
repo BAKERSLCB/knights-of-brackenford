@@ -20,7 +20,7 @@ const MESSAGES = {
   damaged: 'This save is damaged and can’t be opened. It has been left as it was.',
   newer: 'This house was saved by a newer version of the game. Update the game to open it.',
   busy: 'This house is open in another tab. Close it there first.',
-  full: 'This device has no room left to save. Nothing already saved was lost.',
+  full: 'This device has no room left to save. Nothing already saved was lost. Deleting an old house on the title page makes room.',
   blocked: 'This device won’t let the game use its storage, so houses can’t be loaded or saved.',
   changed: 'This house was saved somewhere else after you opened it. Open it again to carry on.',
   invalid: 'Something in this house doesn’t add up, so it wasn’t saved. Your last save is safe.',

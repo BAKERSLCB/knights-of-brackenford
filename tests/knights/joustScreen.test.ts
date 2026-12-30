@@ -183,11 +183,14 @@ describe('a signature move', () => {
     const into = enterCompetition({ ...fresh, house }, onThisWeek(fresh)[0]!.id, ['torra']);
     if (!into.ok) throw new Error(into.message);
     let game: Game = into.game;
-    const desk = { game: () => game, set: (g) => { game = g; }, keep: (g) => { game = g; }, saveNow: () => true, tell: () => {}, home: () => {} } as Partial<Desk<Game>> as Desk<Game>;
+    const told = vi.fn(), desk = { game: () => game, set: (g) => { game = g; }, keep: (g) => { game = g; }, saveNow: () => true, tell: told, home: () => {} } as Partial<Desk<Game>> as Desk<Game>;
     const contest = openContest(desk), at = contest.node as unknown as StubNode;
     run(100);
     at.querySelector('.jl-move')!.click();
+    expect(told).toHaveBeenLastCalledWith('tell');
     at.querySelector('[data-call="high"]')!.click();
+    // The steward is out of the way before they meet.
+    expect(told).toHaveBeenLastCalledWith(null);
     expect(currentJoust(game.competitions.running!)?.passes[0]!.asked?.left).toBe('long-goodbye');
     contest.close?.();
   });

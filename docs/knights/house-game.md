@@ -41,7 +41,8 @@ A screen is a file in `src/knights/ui/screens/` that exports `open(desk, about?)
   [lodgers](lodgers.md) use it.
 - **Build it from `screen()`, `button()` and `picker()`** in `src/knights/ui/`. One gold button at most, in the bottom right.
 - **The desk** is everything round it. `desk.set(game)` saves by itself. Call `desk.saveNow()` before showing the outcome of
-  a choice, and take the choice back if it says no. `desk.tell('line')` is the steward, once per house.
+  a choice, and take the choice back if it says no. `desk.tell('line')` is the steward, once per house. `desk.keep(game)` changes it without
+  saving: the village uses it as the week goes by, because watching the week and skipping it come to the same.
 - **After sending knights off, or after a competition, just go `home()`.** The village sees it and plays the ride out or home ([homecoming.md](homecoming.md)).
 - **The village is always underneath,** and stops while another screen is up.
 
@@ -83,8 +84,10 @@ Open the game. The plain address and `#house` both lead here. Three slots, each 
 - **A minute in the village at 1× is one week.** At the end of it everyone waits for you to press Next week.
 - **Closing the game anywhere is safe,** in the middle of a joust or any other contest included: each call is saved
   before it is shown.
-- **If the phone won't save, the house stays open** and says why. Try again, or close without saving and go back to the
-  last good save.
+- **If the phone won't save, the house stays open** and says why, and what would make room. Try again, or close without saving and go
+  back to the last good save.
+- **After an update, a tab that was already open can't find pages it hasn't opened yet.** The house is saved, and a strip along the foot offers
+  **Reload**. With no signal it says to try again instead. It asks the site which of the two it is, and not only the phone.
   The message has a strip along the foot, and every page and contest ends above it, so it never covers Settings or Back.
   On the shortest phones the contests drop a line or two to fit: whose turn it is in the Popinjay, and each move's hint in the odd ones.
 - **On an iPhone:** `npm run e2e:webkit -- --house-only` plays the first day in Safari's engine: finger sizes, the notch,
@@ -156,7 +159,11 @@ liege's and the lodgers' own tuning files. A test keeps any two from landing in 
 
 - **A new place in the menu has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
   says it as the screen first opens, and the dot goes. Something new inside a building has a row on the village's notice instead.
-- **The steward's line goes at the next tap or when the page changes,** and on a page it lies over the title bar.
+- **The steward's line never covers what you came to read** (**Draft**, for Leon to try). On a page it has a row of its own under the title
+  bar, everything below moves down for it, and it goes after 6 seconds or at a tap. In the village it stands at the left, clear of the
+  notices, until a tap. In a contest it goes as soon as you call (`desk.tell(null)`), and in a joust after 4.5 seconds anyway, because
+  on a small phone it hangs over the rider it says to watch. A tap in its first 0.9 seconds doesn't count, but it still goes 2.5 seconds
+  later. Only `translateY` is ever animated on it: anything else crashed WebKit 26.0.
 - **The Crier comes to you every week.** To read it again, it is under Post.
 - **A second house starts the same gentle way.** The storyboard wanted everything there from the start for that one. Not built.
 

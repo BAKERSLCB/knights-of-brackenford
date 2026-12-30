@@ -21,8 +21,8 @@ export interface Desk<G> {
   nextWeek(): void;
   /** A short line that goes away by itself. */
   say(text: string): void;
-  /** Have the steward say one of their lines (steward.ts), if this house hasn't heard it. */
-  tell(line: string): void;
+  /** Have the steward say one of their lines (steward.ts), if this house hasn't heard it. Null when it is time to stop talking. */
+  tell(line: string | null): void;
   /** Save, close the house and go back to the title. */
   leave(): void;
 }

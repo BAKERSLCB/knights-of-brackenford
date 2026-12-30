@@ -272,7 +272,8 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
       desk.keep(game); stage.follow(villageOf(game));
       let paid = false;
       for (const e of events) if (e.kind === 'leave') { stage.pop(e.resident, e.gains); if (e.gains.stats) stage.cast.cheer(e.resident, ms); paid ||= !!(e.gains.stats || e.gains.coins); }
-      if (paid) desk.set({ ...game });
+      // Kept, not saved: watching a week or skipping it comes to the same, and hiding the app, ending the week or leaving all save it.
+      if (paid) changed();
       sun.style.transform = `scaleX(${weekPart(game).toFixed(3)})`; stage.setTime(weekPart(game)); daily.step(steps * TICK_MS, timeOfYear(game.house), weekPart(game));
       if (panel) fill();
     }

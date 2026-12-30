@@ -195,6 +195,8 @@ describe('the board', () => {
   });
   it('keeps the phone comfort rules, and pays in crowns', () => {
     expect(comfortProblems(QUESTS_CSS)).toEqual([]);
+    // A long list scrolls instead of squashing the titles that need two lines.
+    expect(QUESTS_CSS).toMatch(/\.qs-list \{ grid-auto-rows: max-content/);
     expect(rewardWords({ kind: 'coins', amount: 5 })).toBe('5 crowns');
   });
 });

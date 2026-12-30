@@ -20,7 +20,7 @@ export const QUESTS_CSS = `
 .kn .qs-list, .kn .qs-one { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: grid; align-content: start; gap: var(--kn-size-gap); padding: 2px 2px 8px; }
 .kn .qs-one { gap: 6px; padding-bottom: 4px; }
 .kn .qs > .nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
-.kn .qs-list h2 { color: var(--kn-soft); }
+.kn .qs-list { grid-auto-rows: max-content; } .kn .qs-list h2 { color: var(--kn-soft); }
 .kn .qs-list .kn-btn { width: 100%; align-items: flex-start; text-align: left; padding: 7px 12px 7px 16px; box-shadow: inset 6px 0 0 var(--qs-kind); }
 .kn .qs-list b { font: 400 var(--kn-text-name)/.95 var(--kn-pixel); }
 .kn .qs-list .kn-btn[aria-pressed] { background: var(--kn-panel); color: var(--kn-text); } .kn .qs-list .kn-btn[aria-pressed="true"] { background: var(--kn-raised); border: 2px solid var(--kn-gold); }
@@ -28,7 +28,7 @@ export const QUESTS_CSS = `
 .kn .qs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; } .kn .qs-head h2 { font-size: var(--kn-text-title); }
 .kn .qs-recall { color: var(--kn-soft); } .kn .qs-recall b, .kn .qs-more { color: var(--kn-gold); font-weight: 600; }
 .kn .qs-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; } .kn .qs-facts dt { color: var(--kn-soft); }
-.kn .qs-party { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.kn .qs-party { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)); gap: 6px; }
 .kn .qs-party .kn-btn { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-content: center; justify-items: start; gap: 2px 6px; padding: 3px 4px; text-align: left; } .kn .qs-party .kh-face { grid-row: span 2; } .kn .qs-party b { align-self: end; }
 .kn .qs-party b { font: 400 var(--kn-text-name)/1 var(--kn-pixel); } .kn .qs-party .kn-btn[aria-pressed="true"] :is(small, [data-tone]) { color: inherit; }
 .kn .qs-party .kn-btn[aria-disabled="true"] .kh-face { filter: grayscale(1) brightness(.6); }
