@@ -27,6 +27,10 @@ const no = (message: string): Done => ({ ok: false, message });
 /** Whether there is anything left to do about this week's stage. A week at home can look after itself. */
 const toDo = (game: Game): boolean => onTheRoad(game) || stageNow(game) !== null && (!game.stages.trip || game.competitions.running !== null || nextUp(game) !== null);
 
+/** The day is over and nobody has been to look at how it went, or at whether to go straight on. */
+export const unseenEnd = (game: Game): boolean => { const stop = stageNow(game), { trip } = game.stages; return !!stop && trip?.stage === stop.id && !trip.seen && !game.competitions.running && !nextUp(game); };
+export const seeEnd = (game: Game): Game => (unseenEnd(game) ? { ...game, stages: { ...game.stages, trip: { ...game.stages.trip!, seen: true } } } : game);
+
 /** What a stage is called. */
 export function placeName(game: Pick<Game, 'house' | 'neighbours'>, { host }: Pick<Stop, 'host'>): string {
   if (!host) return SAY.nobody;
@@ -154,7 +158,7 @@ export const stages: System<Game, 'stages'> = {
     { id: 'stages', when: 'competitions', run: (game) => { const stop = stageNow(game); const by = tentsBy(game); return countEmpty(holdTheRest(stop ? neverArrived(game, placeName(game, stop)) : by ? endOfTents(game, placeName(game, by)) : game)); } },
   ],
   screens: [{ id: 'stage', label: 'This week', when: (game) => isOpen(game, 'knights'), waiting: toDo, load: () => import('../ui/screens/stage'),
-    notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : tentsBy(game) ? ONWARD.title : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
+    notice: (game) => { const stop = stageNow(game); return onTheRoad(game) ? null : tentsBy(game) ? ONWARD.title : stop ? (game.competitions.running || (game.stages.trip && !nextUp(game) && !unseenEnd(game)) ? null : placeName(game, stop)) : onTour(game) && isOpen(game, 'knights') && !game.competitions.calendar.some((o) => o.week === game.house.week) ? SAY.week.title : null; } },
   { id: 'road', label: 'The road', load: () => import('../ui/screens/road'), notice: (game) => (onTheRoad(game) && !game.competitions.running ? roadStory(game)!.title : null) },
   { id: 'camp', label: 'The camp', load: () => import('../ui/screens/camp'), notice: (game) => (campOpen(game) ? CAMP_WORDS.door : null) }],
   morning: (game) => { const { trip } = game.stages; return theyArrive(wakeInTents({ ...game, stages: { ...game.stages, ...(game.stages.season === game.house.season ? {} : { season: game.house.season, results: [], jousters: {}, cups: {} }), missed: [], drill: [] } }, trip, (stop) => placeName(game, stop))); },

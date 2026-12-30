@@ -4,7 +4,7 @@
 import { captainOf } from '../captain';
 import { turnOf } from '../house';
 import { homecomingOf, KEEPSAKES, offQuesting, offTo, PRIZE_OF, questHomecoming, titleHomecoming, type Homecoming, type KeepsakeId } from '../homecoming';
-import { textOf, type Competition } from '../tourney';
+import { textOf, type Competition, type Offer } from '../tourney';
 import { offerIn, type Finished } from './competitions';
 import { homeThisWeek } from './quests';
 import { seasonEnd } from './stages';
@@ -46,6 +46,7 @@ function titleRide(game: Game): Ride | null {
   const ids = house.knights.map((k) => k.id).filter((id) => !not.has(id)).sort((a, b) => rank(a) - rank(b));
   return { key: `title/${house.season}`, party: titleHomecoming(ids.length ? ids : house.knights.map((k) => k.id)) };
 }
+const atIt = ({ hosted, stage, road, cup }: Offer): boolean => !!(hosted || stage || road || cup);
 /** Everybody who has come home lately or is on the way out. The village shows each once. */
 export function ridesIn(game: Game): Ride[] {
   const { competitions: { finished, running }, quests, house } = game, turn = turnOf(house), title = titleRide(game);
@@ -59,8 +60,8 @@ export function ridesIn(game: Game): Ride[] {
   return [
     ...homeThisWeek(game).map((n): Ride => ({ key: `quest/${turn}/${n.questId}`, party: questHomecoming(n, turn) })), ...back,
     ...quests.out.map((trip): Ride => ({ key: `out/${trip.offer.id}`, party: offQuesting(trip) })),
-    // Nobody rides out to a tourney in their own yard.
-    ...(running && !running.offer.hosted ? [{ key: `out/${running.offer.id}`, party: offTo(textOf(running.offer).title, running.mine), next: 'contest' as const, competition: running }] : []),
+    // Nobody rides out to a tourney in their own yard, or to one they are at already.
+    ...(running && !atIt(running.offer) ? [{ key: `out/${running.offer.id}`, party: offTo(textOf(running.offer).title, running.mine), next: 'contest' as const, competition: running }] : []),
   ];
 }
 

@@ -1,6 +1,6 @@
 // src/knights/ui/screens/entry.ts — one competition and who to send. `about` is the offer's id.
 import { el } from '../../../ui/dom';
-import { armouryOpen, betterArrows, chances, decreeNow, dressesFor, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, scoutText, tipFor, unfit, prizesFor, seatsFor, toMine, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { armouryOpen, bestPick, betterArrows, chances, decreeNow, dressesFor, enterCompetition, feeFor, finishedIn, hintText, horseWarnings, leavesOut, legsAfter, legsIn, offerIn, othersAt, ratedFor, scoutText, tipFor, unfit, prizesFor, seatsFor, toMine, whyNot, whyNotEnter, wouldBreak, youWatched, asSeen, type Asked, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { kitWords } from '../../armoury';
 import { feelingBetween } from '../../bonds';
 import { PAIR_FEELING } from '../../pairs';
@@ -21,16 +21,14 @@ import { button, screen, toned } from '../parts';
 import { readyPage } from '../ready';
 import { MOOD_WORDS } from '../rivalMoods';
 import { twistNote } from '../twist';
-import { howMany, isBig, legsText, LEGS_WORDS, list, percent, plural, shapeOf, whoFor } from '../words';
+import { howMany, isBig, legsText, LEGS_WORDS, list, oddsText, percent, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
 import { houseNamed } from '../houseNames';
 
-/** Who to have picked already: the best of those who can go, on the legs they have today. On the first day that is Torra, who is sensible. */
+/** Who to have picked already: whoever is best to send. On the first day that is Torra, who is sensible. */
 export function firstPick(game: Game, offer: Offer): string[] {
-  const numbers = numbersOf(offer), free = game.house.knights.filter((k) => whyNot(game, offer, k.id) === null);
-  if (free.length < numbers.enter[0]) return [];
-  const best = [...free].sort((a, b) => ratedFor(game, offer, b) - ratedFor(game, offer, a)), torra = free.find((k) => k.id === 'torra');
-  return (turnOf(game.house) === 1 && numbers.enter[0] === 1 && torra ? [torra] : best.slice(0, numbers.enter[0])).map((k) => k.id);
+  const torra = turnOf(game.house) === 1 && numbersOf(offer).enter[0] === 1 && game.house.knights.some((k) => k.id === 'torra' && whyNot(game, offer, k.id) === null);
+  return torra ? ['torra'] : bestPick(game, offer);
 }
 
 const lowerFirst = (s: string): string => s[0]!.toLowerCase() + s.slice(1);
@@ -63,8 +61,8 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     if (!done.ok) { desk.say(done.message); return; }
     desk.set(toMine(done.game));
     const saved = desk.saveNow();
-    // The village shows them riding out, then opens it. Not to a tourney in your own yard, or when they are there already, or for anyone who asked for less motion.
-    if (saved && (offer.hosted || offer.road || offer.claim || offer.cup || isCalm() || (offer.stage && (offer.stage.no > 1 || start.stages.trip?.how === 'host')))) desk.go('contest'); else if (saved) desk.home();
+    // The village shows them riding out, then opens it. Not to a tourney in your own yard, or when they are there already, as they are at any stage, or for anyone who asked for less motion.
+    if (saved && (offer.hosted || offer.stage || offer.road || offer.claim || offer.cup || isCalm())) desk.go('contest'); else if (saved) desk.home();
     if (picked.includes('pip')) desk.tell('pip');
   };
   /** What everybody wears, once it's known who is going. What was chosen is kept while they go back and forth. */
@@ -78,7 +76,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', wanted = offer.stage ? grudgeNote(start, offer.stage.id, k.id) : null, odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
     const node = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) toggle(k.id); } },
       face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), odds));
-    return { k, why, odds, node };
+    return { k, why, odds, node, all: null as number | null };
   });
   function toggle(id: string): void {
     // Where only one can go, a tap swaps them. Otherwise the last seat is given up for the new one.
@@ -87,7 +85,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   }
   function show(): void {
     for (const c of cards) if (!c.why) c.node.setAttribute('aria-pressed', String(picked.includes(c.k.id)));
-    const why = whyNotEnter(desk.game(), offer!, picked), cost = fee * picked.length;
+    const why = whyNotEnter(desk.game(), offer!, picked);
     ride.block(why);
     // Every knight you send takes somebody else's place.
     others.replaceChildren(...(teams ? houseList(othersAt(start, offer!, picked), seen) : othersAt(start, offer!, picked).map((r) => other(r, seen(r), onHorse && !!offer!.stage))));
@@ -96,7 +94,12 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     weary.replaceChildren(...(feeling ? [toned(feeling === 'notSpeaking' ? 'bad' : 'good', PAIR_FEELING[feeling])] : []), ...legsNow(going), ...(onHorse ? horseWarnings(desk.game(), offer!, picked, asked).map(({ tone, text }) => toned(tone, text)) : []), ...legsNext(going));
     oaths.replaceChildren(...unfit(desk.game(), picked).map((k) => toned('bad', BRINGS_WORDS.quinceWarns(k.name))), ...going.flatMap((k) => { const rule = wouldBreak(desk.game(), k.id, { competition: offer!.competition }); return rule ? [toned('bad', `Breaks your word to ${k.name}: ${rule}`)] : []; }),
       ...leavesOut(desk.game(), offer!, picked).map((k) => toned('bad', `Leaves out ${k.name}, and breaks your word: you said they would ride in this.`)));
-    total.replaceChildren(howMany(offer!, seats), '. ', ...(fee ? [`${plural(picked.length, 'knight')} for `, crowns(cost)] : ['Free to enter']));
+    cost();
+  }
+  /** What they pay, and the chance of winning the lot for anybody whose card is too kind to say. */
+  function cost(): void {
+    const all = cards.find((c) => c.k.id === picked[0])?.all ?? null;
+    total.replaceChildren(howMany(offer!, seats), '. ', ...(fee ? [`${plural(picked.length, 'knight')} for `, crowns(fee * picked.length)] : ['Free to enter']), ...(all === null || picked.length > 1 ? [] : [`. ${percent(all)} to win it all`]));
   }
 
   // Both are said in the foot, where they can always be seen and nothing moves under a finger.
@@ -140,7 +143,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const c = run === rated ? waiting.shift() : undefined;
     if (closed || !c) return;
     if (numbers.enter[0] > 1) c.odds.textContent = `Rated ${ratedFor(start, offer, c.k)}`;
-    else { const o = chances(desk.game(), offer, [c.k.id], 60, asked); c.odds.textContent = o ? `${percent(o.win)} chance of winning${offer.stage ? `, about ${plural(Math.round(o.points), 'point')}` : ''}` : `Rated ${ratedFor(start, offer, c.k)}`; }
+    else { const o = chances(desk.game(), offer, [c.k.id], 60, asked); const t = o && oddsText(o, !!offer.stage); c.odds.textContent = t?.says ?? `Rated ${ratedFor(start, offer, c.k)}`; c.all = t?.all ?? null; if (picked.includes(c.k.id)) cost(); }
     setTimeout(() => next(run), 0);
   };
   /** From the top, since what they wear changes it. */

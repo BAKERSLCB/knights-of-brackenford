@@ -367,13 +367,13 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   function prizes(game: Game, c: Competition, r: CompetitionResult, talk: readonly RivalNews[]): HTMLElement {
     const earned = earnedText(c), lame = lameText(c);
-    const { house } = game, land = seatCameTo(game, c) ?? cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust', beaten = beatenWords(game, c, r);
+    const { house } = game, land = seatCameTo(game, c) ?? cameOf(game, c), best = r.finishes[0]!, { asHouse: team, riders, shape } = numbersOf(c.offer), jousting = sportFor(r.competition) === 'joust', beaten = beatenWords(game, c, r);
     return el('section', { class: `kn-card kn-paper kh-result${best.place === 1 ? ' is-won' : ''}` },
       ...(team ? [el('h2', { text: best.for })] : []),
       ...r.finishes.map((f) => {
         const k = knightIn(house, f.knightId)!, rode = r.record[k.id]!, hurt = afterBaths(game.keep, weeksHurt(house.diary.lines, [k.id]));
         return el('div', { class: 'kh-who' }, face(withReaction(asSeen(game, k), f.place === 1 ? 'victory' : 'defeat'), house.colours, 72), el('div', {}, el('h2', { text: team ? k.name : `${k.name}: ${f.for}` }),
-          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || land || riders === 2 || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
+          el('p', { text: fought(c, k.id) ?? (!jousting ? `${ORDINAL[f.place]} of ${riders}.` : `${team || land || shape === 'bridge' || shape === 'duel' || !ORDINAL[f.place] ? '' : `${ORDINAL[f.place]} place. `}Won ${rode.won} of ${plural(rode.ridden - (lame ? 1 : 0), 'joust')}${rode.unhorsings ? `, and put ${rode.unhorsings} on the ground` : ''}.`) }),
           ...(beaten?.id === k.id ? [el('p', { class: 'kh-beaten', text: beaten.says })] : []),
           el('p', {}, ...(r.xp[k.id] && learns(k.age) ? [change(r.xp[k.id]!, 'experience')] : [])), ...(hurt ? [toned('bad', `Hurt for ${plural(hurt, 'week')}`)] : [])));
       }),

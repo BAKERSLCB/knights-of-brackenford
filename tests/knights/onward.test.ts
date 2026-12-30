@@ -1,7 +1,7 @@
 // Going straight on: when it is offered, what it means, the week in tents, and what an empty house comes home to.
 import { describe, expect, it } from 'vitest';
 import {
-  atCourt, buildRoom, doingNow, doWith, couldCome, jobsNow, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
+  atCourt, boardNow, buildRoom, doingNow, doWith, couldCome, jobsNow, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
   tentsBy, undone, whyNotDrill, whyNotGo, type Game,
 } from '../../src/knights/game';
 import { countEmpty, leftOver } from '../../src/knights/game/onward';
@@ -53,6 +53,10 @@ describe('home, or straight on', () => {
 });
 
 describe('the week in tents', () => {
+  it('has a row of its own on the village’s notice, and isn’t put with what would keep: it is only this week', () => {
+    const { rows, later } = boardNow(there);
+    expect(rows).toContainEqual({ screen: 'stage', text: ONWARD_WORDS.title }); expect(later.map((r) => r.screen)).not.toContain('stage');
+  });
   it('puts them by the next host with what is left on the wagon, and keeps them there for the stage', () => {
     expect(camped(inTheField)).toBe(true);
     expect(tentsBy(inTheField)!.week).toBe(inTheField.house.week + 1);

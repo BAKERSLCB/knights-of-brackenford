@@ -1,11 +1,20 @@
 // src/knights/ui/words.ts — how the screens put things. Everything a competition says about itself, in plain words.
-import { legsCost, numbersOf, SHAPE_NAMES, type Legs, type Offer } from '../tourney';
+import { legsCost, numbersOf, SHAPE_NAMES, type Legs, type Offer, type Outlook } from '../tourney';
 import type { Finished, Game } from '../game';
 import { knightIn } from '../house';
 
 export const list = (words: readonly string[]): string => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 export const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 export const percent = (part: number): string => `${Math.round(part * 100)}%`;
+/** Under this, the chance of winning a whole knockout, or holding a whole bridge, says nothing but "don't", so an entry page says how the first of it looks. */
+const LONG_SHOT = 0.1;
+/** What it says, by the chance of getting past them. */
+const AGAINST: readonly (readonly [from: number, says: (them: string) => string])[] = [[0.65, (t) => `Should beat ${t}`], [0.4, (t) => `About even against ${t}`], [0.2, (t) => `${t} is better, on paper`], [0, (t) => `Needs ${t} to sneeze`]];
+/** How somebody's day looks, and `all`, their chance of winning the lot, where that has been left out of it. */
+export function oddsText({ win, points, first }: Outlook, stage: boolean): { says: string; all: number | null } {
+  const long = win < LONG_SHOT && first !== undefined;
+  return { says: `${long ? AGAINST.find(([from]) => first.win >= from)![1](first.name) : `${percent(win)} chance of winning`}${stage ? `, about ${plural(Math.round(points), 'point')}` : ''}`, all: long ? win : null };
+}
 export const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'] as const;
 
 export const LEGS_WORDS: Readonly<Record<Legs, string>> = { fresh: 'Fresh', fine: 'Fine', tired: 'Tired', spent: 'Spent' };

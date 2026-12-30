@@ -38,12 +38,13 @@ A screen is a file in `src/knights/ui/screens/` that exports `open(desk, about?)
 - **`post(game)`** instead gives an `inside` screen a row at the top of the Post page, for anyone who writes to you.
   `waiting(game)` puts a dot on its place in the menu.
 - **`notice(game)`** puts a button on the village's notice while something there is waiting for an answer. The
-  [lodgers](lodgers.md) use it.
+  [lodgers](lodgers.md) use it. [What goes where on it](#the-notice) is worked out for you.
 - **Build it from `screen()`, `button()` and `picker()`** in `src/knights/ui/`. One gold button at most, in the bottom right.
 - **The desk** is everything round it. `desk.set(game)` saves by itself. Call `desk.saveNow()` before showing the outcome of
   a choice, and take the choice back if it says no. `desk.tell('line')` is the steward, once per house. `desk.keep(game)` changes it without
   saving: the village uses it as the week goes by, because watching the week and skipping it come to the same.
 - **After sending knights off, or after a competition, just go `home()`.** The village sees it and plays the ride out or home ([homecoming.md](homecoming.md)).
+  An event at a stage goes straight to the contest: they are there already.
 - **The village is always underneath,** and stops while another screen is up.
 
 ## The menu
@@ -105,6 +106,21 @@ Open the game. The plain address and `#house` both lead here. Three slots, each 
 - **[The Armoury](armoury.md#the-armoury-page)** is where horses and gear are bought, mended and made better.
 - **A melee or a castle is one screen from the entry desk to the prize-giving.** Every beat is saved before it is shown, and coming
   back to one part way waits for you to press Play.
+
+## The notice
+
+**Draft:** the order, the four rows and what counts as standing are first guesses for Leon. `boardNow(game)` in `src/knights/game/board.ts` works it out.
+
+1. **One card,** bigger than the rest: the contest you are halfway through, or this week's stage. It is in the host's colours, with their face and name,
+   or yours when you are the host. The Grand Tourney has its cup. After the last event it says "How it ended" until you have looked.
+2. **What ends this week,** by the same list as [what is still undone](#what-is-still-undone). It is never folded away.
+3. **What is new.**
+4. **"Whenever you like",** one row that unfolds: anything that will still be there next week. It is only used for two or more.
+
+- **At most four rows come before the fold,** the card included, unless more than that end this week.
+- **A standing offer** is news for its first week or two, then goes in the fold. `KEEPS` says which screens those are, and for how long. A new screen that
+  only ever says "you could" belongs in it.
+- **"How it ended"** is `seen` on the trip in the save. A save from before it has not been seen, so it shows once.
 
 ## What is still undone
 

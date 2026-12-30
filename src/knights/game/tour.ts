@@ -62,8 +62,10 @@ export function whyNotStage(game: Pick<Game, 'stages' | 'competitions'>, offer: 
   if (trip.how === 'alone') return kit === 'joust' ? null : SAY.no.alone;
   return trip.how === 'wagon' && kit && !trip.cargo.includes(kit) ? SAY.no.left[kit] ?? SAY.no.away : null;
 }
+/** How many more events somebody has in them today. */
+export const leftToday = (game: Pick<Game, 'competitions' | 'stages' | 'keep'>, id: string): number => TOUR.most + (hasRoom(game.keep, 'costumes') ? 1 : 0) - doneToday(game, id);
 /** Why this one can't, or null. */
-export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house' | 'keep'>, offer: Offer, id: string): string | null => (offer.stage && doneToday(game, id) >= TOUR.most + (hasRoom(game.keep, 'costumes') ? 1 : 0) ? SAY.no.twice(knightIn(game.house, id)?.name ?? '') : null);
+export const whyNotTwice = (game: Pick<Game, 'competitions' | 'stages' | 'house' | 'keep'>, offer: Offer, id: string): string | null => (offer.stage && leftToday(game, id) <= 0 ? SAY.no.twice(knightIn(game.house, id)?.name ?? '') : null);
 
 /** What the wagon means for an event, to go on the competition. Nothing, at your own place. */
 export const campFor = (game: Pick<Game, 'stages'>, offer: Offer): Pick<Competition, 'camp' | 'watched' | 'scouted' | 'loosened'> => {

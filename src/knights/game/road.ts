@@ -154,7 +154,8 @@ export function roadRidden(game: Game, c: Competition): Game {
 
 const fill = (game: Game, says: string, { who, house, thing, family }: { who?: string | null | undefined; house?: HouseId | undefined; thing?: CargoId | undefined; family?: FamilyId | undefined }): string => {
   const text = says.split('{who}').join((who && knightIn(game.house, who)?.name) || 'Somebody').split('{house}').join(house ? houseName(game, house) : 'They').split('{thing}').join(thing ? thingName(thing) : 'nothing much').split('{family}').join(family ? FAMILIES[family].name : 'They');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  // A name like "the Fennimores" can start any sentence, not only the first.
+  return text.replace(/(^|[.!?] )([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 };
 /** The river found nothing it liked. */
 const dropLoss = ({ loses: _, ...rest }: Outcome): Outcome => rest;
