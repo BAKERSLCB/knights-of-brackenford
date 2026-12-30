@@ -58,6 +58,7 @@ export function finalText(c: Competition): string {
   const bout = numbersOf(c.offer).shape === 'knockout' ? c.bouts[c.bouts.length - 1] : undefined;
   if (!bout) return SAY.final.ranked(at(1), at(2));
   const won = bout.winner === bout.left, { left, right } = bout.score;
+  if (bout.by === 'floored' || bout.by === 'yield' || bout.by === 'judges') return SAY.final[({ floored: 'floored', yield: 'yielded', judges: 'judged' } as const)[bout.by]](at(1), at(2));
   return bout.by === 'walkover' ? SAY.final.walkover(at(1), at(2)) : bout.fallen === (won ? bout.right : bout.left) ? SAY.final.fell(at(1), at(2)) : SAY.final.joust(at(1), at(2), won ? left : right, won ? right : left);
 }
 

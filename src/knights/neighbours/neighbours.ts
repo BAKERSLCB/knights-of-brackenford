@@ -6,7 +6,7 @@
 import type { HouseId } from '../../art/knights/palette';
 import { change, knightIn, letGo, note, overallOf, turnOf, whereabouts, type HouseState, type WeekStep } from '../house';
 import { branch, chance } from '../people/roll';
-import { blowsIn, isPassing, rivalHouses, textOf, type Competition } from '../tourney';
+import { blowsIn, isPassing, numbersOf, rivalHouses, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { LETTER_IDS, LETTERS, NEIGHBOUR_IDS, type LetterId } from './content';
 import { lordOf, type LordId } from './lords';
@@ -86,7 +86,8 @@ export function startNeighbours(h: HouseState, turn = turnOf(h)): NeighboursStat
 export function hearResult(s: NeighboursState, c: Competition): NeighboursState {
   const met = new Map(s.met.map((m) => [m.house, m] as const)), title = textOf(c.offer).title;
   for (const { house } of s.neighbours) {
-    const faced = c.bouts.flatMap((b) => {
+    // Their letters are all about jousts, so nobody writes about a fight on foot.
+    const faced = numbersOf(c.offer).sport === 'foot' ? [] : c.bouts.flatMap((b) => {
       const mine = c.mine.find((id) => id === b.left || id === b.right), other = c.entrants.find((e) => e.id === (mine === b.left ? b.right : b.left));
       const me = c.entrants.find((e) => e.id === mine);
       return me && other && other.house === house && !isPassing(other) ? [{ house, youWon: b.winner === me.id, knight: me.name, rider: other.name, title }] : [];

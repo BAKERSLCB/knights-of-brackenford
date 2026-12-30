@@ -3,7 +3,7 @@ import type { CargoId, CompetitionId } from '../tourney';
 
 export const CARGO: Readonly<Record<CargoId, { name: string; does: string; without: string }>> = {
   joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
-  armour: { name: 'Armour and clubs', does: 'For the melee and the castle. It rattles the whole way.', without: 'Nobody can enter the melee or the castle.' },
+  armour: { name: 'Armour and clubs', does: 'For anything on foot: the melee, the castle, and one against one. It rattles the whole way.', without: 'Nobody can enter anything on foot.' },
   bows: { name: 'Bows', does: 'For the parrot, and for hats.', without: 'Nobody can shoot at anything.' },
   smith: { name: 'The smith and anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
   healer: { name: 'A healer', does: 'Gets anybody who was only a bit hurt back on their feet the same day.', without: 'Whoever is hurt sits out the rest, and some of next week.' },
@@ -14,7 +14,7 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
 };
 
 /** An event in one word, for a line that adds up several. */
-export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots' };
+export const SHORT: Readonly<Partial<Record<CompetitionId, string>>> = { lists: 'joust', melee: 'melee', castle: 'castle', popinjay: 'popinjay', pies: 'pies', dragons: 'dash', poetry: 'poetry', hats: 'hats', chariots: 'chariots', foot: 'last one standing' };
 
 export const STAGE_WORDS = {
   nobody: 'The Grand Tourney', at: (house: string) => `${house}’s stage`, yours: 'Your own stage',
@@ -57,6 +57,7 @@ export const STAGE_WORDS = {
   final: {
     houses: (won: string, lost: string, up: number) => `${won} beat ${lost} in the final, with ${up} still standing.`,
     joust: (won: string, lost: string, a: number, b: number) => `${won} beat ${lost} in the final, ${a} to ${b}.`,
+    floored: (won: string, lost: string) => `${won} was the last one standing. ${lost} was the other one.`, yielded: (won: string, lost: string) => `${lost} gave up, and ${won} was the last one standing.`, judged: (won: string, lost: string) => `Nobody would fall over, so the judges gave it to ${won} over ${lost}.`,
     fell: (won: string, lost: string) => `${won} put ${lost} on the grass in the final.`,
     walkover: (won: string, lost: string) => `${won} won the final by turning up. ${lost} had no horse left.`,
     ranked: (won: string, second: string) => `${won} won it, and ${second} came second.`, won: (who: string) => `${who} won it.`,

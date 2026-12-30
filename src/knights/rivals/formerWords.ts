@@ -75,11 +75,15 @@ export const FORMER_NEWS: Readonly<Record<'won' | 'lost', Readonly<Record<Partin
   },
 };
 
+/** The same after a fight on foot, where nobody had a horse to lose. */
+export const FORMER_ON_FOOT = { won: '{rival} used to be yours. Today you beat them, and they have gone to sit somewhere else.', lost: '{rival} has beaten you, with a swing they learned in your yard.' } as const;
 const CALL: Readonly<Record<Call, string>> = { high: 'aimed high', brace: 'set the shield', spur: 'spurred on' };
 export const FORMER_WORDS = {
   /** What they know, with nothing left out, so that it can be used. */
   knows: (rival: string, call: Call, times: number, of: number): string => `${rival} knows how you ride. You have ${CALL[call]} in ${times} of your last ${of} passes, and they will try to beat that one.`,
   mixed: (rival: string): string => `${rival} knows how you ride, but you mix your calls too well for it to help.`,
+  /** For a fight on foot, where how you ride is no use to anybody. */
+  onFoot: (rival: string): string => `${rival} knows how you ride. That is no help to anybody on foot.`,
   /** Instead of how their house rides, once you have spied on them. */
   seen: 'They know how you ride, and will go by that.',
   tells: 'You know them too: what they give away is true more often than with anybody else.',

@@ -1,4 +1,5 @@
 // src/knights/tourney/field.ts — who else turns up: the seven rival houses, who they send, and the draw.
+import type { FootKit } from '../pairs/types';
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { STAT_IDS } from '../../art/knights/roster';
 import { birthday, confusable, learns, makeRecruit, makeUnlike, moveEarned, ORDERS, overallAs, SIGNATURE_MOVES, type Order, type Recruit, type Stats, type Tier, type Ways } from '../people';
@@ -25,6 +26,8 @@ export interface WasYours extends Pick<HouseKnight, 'record' | 'joined' | 'ways'
 /** A rival rider: everything a hired knight has, so they can be drawn and have a story. Only one of your first four has no face of their own. */
 export interface Rival extends Omit<Recruit, 'look'> {
   look: Look;
+  /** What they fight with on foot. */
+  foot?: FootKit;
   /** They used to be yours. */
   yours?: WasYours;
   house: HouseId;
@@ -135,8 +138,8 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, spare, after, former }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
+const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, spare, after, former }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
 /** A rival as they turn up on the day, tired or not. */
 export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
 /** How much further down the queue a rival's legs put them. */

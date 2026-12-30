@@ -1,7 +1,7 @@
 // Somebody to see to the armoury for the bots in gameBots.ts. They buy, mend, upgrade and choose through the same calls the Armoury page and
 // the entry desk make, so they meet the same prices, workshops, racks and horse dealer that you do. What it comes to: docs/knights/balance.md.
 import type { Orders } from '../../src/knights/chariots';
-import { bestAgainst, horseLegs, kitOf, OLD_SET, ready, upgradeOf, usualKit, type Choices, type FOR_SALE, type Wearing } from '../../src/knights/armoury';
+import { bestAgainst, horseLegs, isForFoot, kitOf, OLD_SET, ready, upgradeOf, usualKit, type Choices, type FOR_SALE, type Wearing } from '../../src/knights/armoury';
 import * as G from '../../src/knights/game';
 import type { Game } from '../../src/knights/game';
 import { mindsGiving } from '../../src/knights/game/minds';
@@ -39,6 +39,11 @@ export function shop(game: Game, { keep, saving }: Shopper): Game {
     if (next.ok) { game = next.game; if (spare() + (slot === 'cart' ? EARNS : 0) * wageBill(game.house) < 0) game = was; }
     break;
   }
+  // Something heavier than the old sword, once there is a season behind them.
+  if (G.footOn() && game.house.season > 1 && !game.armoury.things.some((t) => t.slot === 'weapon' && isForFoot(t))) {
+    const next = G.buyThing(game, 'weapon', 'spear'), was = game;
+    if (next.ok) { game = next.game; if (spare() < 0) game = was; }
+  }
   const stalls = G.atDealer(game) ?? [], has = (slot: Worn, kind: string): number => game.armoury.things.filter((t) => t.slot === slot && t.kind === kind).length;
   const missing = WANTS.filter(([slot, kind], i) => has(slot, kind) <= WANTS.slice(0, i).filter(([s, k]) => s === slot && k === kind).length);
   for (const [slot, kind] of missing) {
@@ -66,6 +71,17 @@ export function harnessed(game: Game, offer: Offer, ids: readonly string[]): G.R
   let racing = best((['inside', 'hunt', 'save'] as Orders[]).map((orders) => ({ crew: usual, orders })));
   for (const place of ['part', 'held'] as const) { const other = owned(place).filter((id) => id !== racing.crew[place]); if (other.length) racing = best([racing, ...other.map((id) => ({ ...racing, crew: { ...racing.crew, [place]: id } }))]); }
   return racing;
+}
+/** The same for a fight on foot: whatever the house has that looks best against these rivals, weapon first. */
+export function armed(game: Game, offer: Offer, id: string): G.Asked {
+  const points = (asked: G.Asked): number => G.chances(game, offer, [id], 12, asked)?.points ?? 0;
+  let best: { asked: G.Asked; at: number } = { asked: {}, at: points({}) };
+  for (const place of ['weapon', 'armour'] as const) for (const c of G.choicesFor(game, offer, [id], best.asked, id, place)) {
+    if (c.why || c.chosen) continue;
+    const asked = G.putOn(game, offer, [id], best.asked, id, place, c), at = points(asked);
+    if (at > best.at) best = { asked, at };
+  }
+  return best.asked;
 }
 /**
  * What a careful player puts each rider in: whatever does best against what these rivals had on when last seen, or what their house likes, on this ground.

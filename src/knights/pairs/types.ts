@@ -21,9 +21,17 @@ export type WayToFight = (typeof WAYS_TO_FIGHT)[number];
 /** What whoever is left does when the other goes down. */
 export const IF_DOWN = ['fetch', 'leave', 'yield'] as const;
 export type IfDown = (typeof IF_DOWN)[number];
-export interface Orders { way: WayToFight; down: IfDown }
+/** How somebody fights with nobody beside them: straight in, waiting to hit back, or tiring them out. Each beats one and loses to another. */
+export const STANCES = ['rush', 'wait', 'wear'] as const;
+export type Stance = (typeof STANCES)[number];
+/** What a side is told. `stance` is for one against one, where there is nobody for the rest to be about: then `yield` means stopping when they are nearly done, and anything else means fighting on. */
+export interface Orders { way: WayToFight; down: IfDown; stance?: Stance }
 /** What a side actually did in one exchange. */
 export type Doing = WayToFight | IfDown;
+
+/** One thing somebody fights with or in. `id` is which of a house's it is, if it owns it. */
+export interface FootPiece<K extends string> { kind: K; step?: Step; id?: string }
+export interface FootKit { weapon: FootPiece<PairWeapon>; armour: FootPiece<PairArmour> }
 
 /** One of a pair, and what they came with. The house may own any of it, or it may be the old set. */
 export interface PairFighter {
@@ -56,7 +64,7 @@ export interface PairMan {
 }
 
 /** The choices made before the fight, and `wind`, which is what they cost. */
-export type Because = 'weapon' | 'shield' | 'armour' | 'way' | 'down' | 'wind';
+export type Because = 'weapon' | 'shield' | 'armour' | 'way' | 'down' | 'wind' | 'stance';
 /** The choice that decided something, and whose it was. */
 export interface Reason { why: Because; side: Side }
 
@@ -71,6 +79,8 @@ export interface PairBlow {
   floored: boolean;
   /** Armour took most of it. */
   turned: boolean;
+  /** Straight back at whoever has just missed. Only in one against one. */
+  counter?: true;
   /** The choice it would have gone differently without. Null when it was only a good swing or a bad one. */
   because: Reason | null;
 }

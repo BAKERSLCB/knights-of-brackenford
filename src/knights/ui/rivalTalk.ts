@@ -18,6 +18,6 @@ export function talkCard(game: Game): HTMLElement | null {
   const them = riderIn(game, c, nextJoust(c)!.right);
   if (!isStranger(them) && !talk.former && !knownAtAll(recordOf(game.rivals, them.id))) return null;
   return el('section', { class: 'kn-card kn-paper kh-who kh-talk' }, face(talk.temper ? inTemper(them, talk.temper) : them, them.house, 72),
-    el('div', {}, el('h2', { text: talk.taunt }), el('p', { text: talk.record }), ...(talk.former ? [toned('mixed', talk.former.about), el('p', { class: 'kn-soft', text: talk.former.tells })] : []), ...(talk.riding ? [el('p', { class: 'kn-soft', text: talk.riding.text })] : []),
+    el('div', {}, el('h2', { text: talk.taunt }), el('p', { text: talk.record }), ...(talk.former ? [toned('mixed', talk.former.about), ...(talk.former.tells ? [el('p', { class: 'kn-soft', text: talk.former.tells })] : [])] : []), ...(talk.riding ? [el('p', { class: 'kn-soft', text: talk.riding.text })] : []),
       ...(talk.renown ? [el('p', {}, el('span', { text: talk.last ? `${GRUDGE_WORDS.talk} ` : 'Win, and that is the end of it: ' }), change(talk.renown, 'renown'))] : []), ...(talk.former?.pays ? [el('p', {}, el('span', { text: `${FORMER_WORDS.pays} ` }), change(talk.former.pays, 'renown'))] : [])));
 }

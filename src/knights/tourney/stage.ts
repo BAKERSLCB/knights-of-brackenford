@@ -6,6 +6,7 @@
 // own. What a stage does to your week (the wagon, who has ridden already) is in src/knights/stages/.
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { anyBuild, asBehind, asDriver, turnout, type Build } from '../chariots';
+import { anyFoot } from '../pairs/foot';
 import { branch } from '../people/roll';
 import type { StyleId } from '../rivals/styles';
 import type { CompetitionId } from './content';
@@ -67,7 +68,7 @@ const equipped = (offer: Offer, { brought }: RivalHouse): boolean => { const kit
 
 /** Everybody at one event of a stage, in the order of the draw. Some locals make up the numbers for you if you stay out, and for any house without the kit, in colours nobody else has. */
 export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
-  const { riders, teams, races } = numbersOf(offer), each = teams || races ? riders / (rivals.length + 1) : 1;
+  const { riders, teams, races, sport } = numbersOf(offer), each = teams || races ? riders / (rivals.length + 1) : 1;
   const ours = [...yours], spare = HOUSE_IDS.filter((h) => h !== house && !rivals.some((r) => r.house === h)), colours = yours.length ? house : spare[0]!;
   while (ours.length < each) ours.push(wanderer(offer, ours.length, house, colours, yours.length ? T.lent : T.local));
   const locals = (crew: Entrant[]): Entrant[] => (races ? inChariot(crew, anyBuild(branch(offer.seed, `local chariot${crew === ours ? '' : ` ${crew[0]!.id}`}`))) : crew);
@@ -78,7 +79,9 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
     if (at >= 0) return locals(Array.from({ length: each }, (_, n) => wanderer(offer, from + n, house, spare[at + 1]!, T.local)));
     return races ? crewOf(offer, h, house, from, yours) : sends(offer, h, each, house, from, yours);
   });
-  return inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
+  const all = inEarnest(everybody(offer, ours, theirs, yours.length > 0, teams === true || races === true));
+  // Locals and anybody lent bring whatever was behind the door.
+  return sport === 'foot' ? all.map((e) => (e.foot ? e : { ...e, foot: anyFoot(branch(offer.seed, `foot ${e.id}`)) })) : all;
 }
 
 /** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
@@ -108,14 +111,14 @@ export function housePoints(c: Pick<Competition, 'offer' | 'entrants'>, places: 
 type Pick_ = CompetitionId | 'odd' | 'secret';
 const ODD: readonly CompetitionId[] = ['pies', 'dragons', 'poetry', 'hats'];
 const LIKES: Readonly<Record<StyleId, readonly Pick_[] | 'last'>> = {
-  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'melee'], noon: ['popinjay', 'melee'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'melee'],
+  soup: ['popinjay', 'melee'], hedge: 'last', cows: ['castle', 'foot'], noon: ['popinjay', 'foot'], bills: ['chariots', 'popinjay'], moon: ['odd', 'secret'], blunt: ['chariots', 'melee'],
 };
 /** Nobody's first season has chariots in it, so these two hold something else until the next one. */
 const LIKES_FIRST: Readonly<Partial<Record<StyleId, readonly Pick_[]>>> = { bills: ['popinjay', 'castle'], blunt: ['melee', 'castle'] };
 /** What you hold if you never choose, and what a copycat copies before there is anything to copy. */
 export const USUAL: readonly CompetitionId[] = ['popinjay', 'melee'];
 /** What can be held besides the joust. */
-export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD, 'chariots'];
+export const HOST_EVENTS: readonly CompetitionId[] = ['popinjay', 'melee', 'castle', ...ODD, 'chariots', 'foot'];
 
 export interface Tour {
   yours: HouseId;

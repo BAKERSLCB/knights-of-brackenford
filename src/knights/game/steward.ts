@@ -19,6 +19,7 @@ export const LINES = {
   knockout: "Win and you go again. That's the catch.",
   melee: 'Everybody in, on foot. Guard the flag, mind your toes.',
   chariots: 'You can’t help them once it starts. I have always found that relaxing.',
+  foot: 'One of theirs, one of ours, no horse to blame. Look at what they’re holding first.',
   castle: 'It took a month to build. Try to leave some of it.',
   knights: 'They get better if you leave them at home. So would I.',
   tired: 'Riding every week wears them to a nub. There are others, you know.',

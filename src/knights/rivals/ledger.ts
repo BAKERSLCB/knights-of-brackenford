@@ -8,7 +8,8 @@ import { branch } from '../people/roll';
 import { blowsIn, isOver, type Blow, type Bout, type Competition, type RivalHouse } from '../tourney';
 import type { HouseOf } from '../houses';
 import { isPassing } from '../tourney/field';
-import { FORMER_NEWS } from './formerWords';
+import { numbersOf } from '../tourney/offer';
+import { FORMER_NEWS, FORMER_ON_FOOT } from './formerWords';
 import { grewLines, lostLines, settledLines, swornLines } from './content';
 import { grudgeBetween, rivalIn, settledAt, swornAt } from './grudges';
 import { RIVALS_TUNING as T } from './tuning';
@@ -151,7 +152,7 @@ export function noteCompetition(ledger: RivalLedger, c: Competition): Noted {
     }
     if (former && !offer.cup && jousts.length) {
       const won = jousts.some((b) => b.winner !== id), renown = won && former.renown && !before.repaid ? former.renown : 0;
-      if (former.first || renown) news.push({ kind: 'former', rivalId: id, feud: levelAt(after.heat), line: say([FORMER_NEWS[won ? 'won' : 'lost'][former.how]]), renown });
+      if (former.first || renown) news.push({ kind: 'former', rivalId: id, feud: levelAt(after.heat), line: say([numbersOf(offer).sport === 'foot' ? FORMER_ON_FOOT[won ? 'won' : 'lost'] : FORMER_NEWS[won ? 'won' : 'lost'][former.how]]), renown });
       after = { ...after, faced: true, ...(renown ? { repaid: true as const } : {}) };
     }
     rivals[id] = after;

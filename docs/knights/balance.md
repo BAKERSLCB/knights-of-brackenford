@@ -766,7 +766,7 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 
 ## The whole tour
 
-30 December 2026, with every step in but [pairs](pairs.md), whose place on the tour waits for a choice of fight ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)).
+30 December 2026, with every step in but [pairs](pairs.md) ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)). [One against one](#with-one-against-one) joined the tour after these were measured.
 Sensible houses for ten seasons, without a player's calls. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
 
 | | Before, 48 houses | After, 96 houses | Target |
@@ -817,6 +817,27 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 - **Horses lost** is at the edge: 0.9 here, and 1.1 over 96 other houses with `reins` still at 25. Nothing was changed for it.
 - **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
 - **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
+
+### With one against one
+
+30 December 2026. [Last Knight Standing](pairs.md#one-against-one) took the melee's place at Lady Catchpole's and Lord Lull's. The same 96 houses, ten seasons, and nothing else changed.
+
+| | Before | With it | Target |
+|---|---|---|---|
+| Titles in season ten | 31% | 27% | 25% to 35% |
+| Titles, seasons eight to ten | 24% | 26% | |
+| Titles in ten seasons | 1.2 | 1.5 | |
+| First places, seasons eight to ten | 16% | 17% | 15% to 20% |
+| Weeks owing wages | 0.4% | 0.7% | up to 2% |
+| Rides on Tired legs in season ten | 25% | 21% | 20% to 35% |
+| Rooms in the keep | 2.1 | 2.3 | at least 1 |
+| Horses lost in ten seasons | 0.9 | 0.9 | 1 to 3 |
+
+- **It is won 23% of the time,** the same all career long, where an even share is 12.5%. Rivals keep their best rider for the joust, you can send your best fighter, and the page tells you
+  how each house fights. The bots always answer that, and take the best weapon the house has. A careful house ought to do well at it.
+- **In a second season** your best fighter wins 37 in 100, against rivals six points worse on average. The entry page says 33.
+- The rest of the events moved by less than their luck.
+- If the castle is made harder, this is the event that can pay for it.
 
 ## Bids at court
 

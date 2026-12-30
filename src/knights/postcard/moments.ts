@@ -9,7 +9,7 @@ import { printCrier, type CrierWeek, type Story } from '../crier';
 import { asSeen, drawnAs, riderIn, type Game, type Homecoming } from '../game';
 import { knightIn, type HouseKnight } from '../house';
 import { nameList, questDef } from '../quests';
-import { blowsIn, crewIn, textOf, isStranger, type Blow, type Bout, type Competition, type CompetitionId } from '../tourney';
+import { blowsIn, crewIn, numbersOf, textOf, isStranger, type Blow, type Bout, type Competition, type CompetitionId } from '../tourney';
 import { STAGE_WORDS } from '../stages';
 import { ALT } from './words';
 
@@ -19,8 +19,8 @@ export function storyFigure(game: Game, story: Story): HouseKnight | undefined {
   if (!k) return undefined;
   const who = asSeen(game, k);
   switch (story.kind) {
-    case 'win': case 'questWon': case 'unhorsing': case 'ownSide': case 'smash': return withReaction(who, 'victory');
-    case 'loss': case 'questLost': case 'fall': case 'crash': case 'runnerUp': case 'held': return withReaction(who, 'defeat');
+    case 'win': case 'questWon': case 'unhorsing': case 'ownSide': case 'smash': case 'flattens': return withReaction(who, 'victory');
+    case 'loss': case 'questLost': case 'fall': case 'crash': case 'flattened': case 'runnerUp': case 'held': return withReaction(who, 'defeat');
     default: return who;
   }
 }
@@ -63,7 +63,8 @@ const LANDS_IN: Partial<Readonly<Record<CompetitionId, Landing>>> = { pigfair: '
 
 /** Somebody worth looking at coming off a horse, or null. */
 function falling(game: Game, c: Competition, b: Bout | undefined): { picture: Picture; alt: string } | null {
-  if (!b?.fallen) return null;
+  // There has to be a horse to come off.
+  if (!b?.fallen || numbersOf(c.offer).sport === 'foot') return null;
   const rider = withReaction(riderIn(game, c, b.winner), 'victory');
   const faller = withReaction(riderIn(game, c, b.fallen), 'defeat');
   const masked = isStranger({ id: b.fallen }), into = LANDS_IN[c.offer.competition] ?? 'grass';

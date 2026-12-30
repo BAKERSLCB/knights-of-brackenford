@@ -3,15 +3,16 @@
 import { dressed as livery, figureFrame, gearArt, type Figure, type HouseId } from '../../art/knights';
 import { SLOTS, type Slot } from '../../match/joust';
 import { el } from '../../ui/dom';
-import { kitWords } from '../armoury';
+import { footOf, footWords, kitWords } from '../armoury';
 import { CAMP_WORDS } from '../camp';
-import { asDressed, certainPieces, choicesFor, dressPlaces, getReady, gotSince, habitSeen, horseWarnings, lastSeen, putOn, SCREENS, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
+import { asDressed, certainPieces, choicesFor, dressPlaces, footHabit, getReady, gotSince, habitSeen, horseWarnings, isOnFoot, lastSeen, putOn, SCREENS, setsFor, tipFor, unready, watchedKit, type Asked, type Choice, type Desk, type Game, type Place, type Rider } from '../game';
 import { BRINGS_WORDS } from '../families';
 import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
 import { toCanvas } from '../joust/canvas';
 import { isPassing, textOf, type Offer } from '../tourney';
 import { face } from './faces';
+import { onFootStill } from './foot';
 import { eventGround } from './ground';
 import { mark } from './marks';
 import { button, iconButton, screen, toned } from './parts';
@@ -35,7 +36,7 @@ export interface ReadyOpts {
 
 const PLACES: Readonly<Record<Place, { name: string; ask: string }>> = {
   horse: { name: 'Horse', ask: 'Which horse?' }, armour: { name: 'Armour', ask: 'Which armour?' }, shield: { name: 'Shield', ask: 'Which shield?' },
-  lance: { name: 'Lances', ask: 'Which lances?' }, saddle: { name: 'Saddle', ask: 'Which saddle?' }, treasure: { name: 'For luck', ask: 'Something odd, for luck?' }, spare: { name: 'Spare', ask: 'One spare thing, to swap between jousts' },
+  lance: { name: 'Lances', ask: 'Which lances?' }, saddle: { name: 'Saddle', ask: 'Which saddle?' }, weapon: { name: 'Weapon', ask: 'Which weapon?' }, treasure: { name: 'For luck', ask: 'Something odd, for luck?' }, spare: { name: 'Spare', ask: 'One spare thing, to swap between jousts' },
 };
 const pictures = new Map<string, HTMLCanvasElement>();
 /** A thing on its own, in the house's colours. */
@@ -49,7 +50,7 @@ function picture({ slot, kind, coat, find, step }: Choice, house: HouseId, { emb
 }
 
 export function readyPage({ desk, offer, ids, others, asked: before, onAsked, onBack, onRide }: ReadyOpts): HTMLElement {
-  const game = desk.game(), { colours } = game.house, places = dressPlaces(game, offer);
+  const game = desk.game(), { colours } = game.house, places = dressPlaces(game, offer), onFoot = isOnFoot(offer);
   /** With the house's own badge and pattern on. */
   const drawn = (c: Choice): HTMLElement => picture(c, colours, asDressed(game, offer, ids, {}, ids[0]!).look);
   let asked = before, rider = ids[0]!, place: Place | null = null;
@@ -64,10 +65,10 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
 
   /** One rider, and everything they have on. */
   function wardrobe(): HTMLElement[] {
-    const missing = unready(game, offer, ids, asked, rider), knight = knightIn(game.house, rider)!, art = toCanvas(figureFrame(asDressed(game, offer, ids, asked, rider), { house: colours, state: 'idle', frame: 0, mode: 'mounted' }));
+    const missing = unready(game, offer, ids, asked, rider), knight = knightIn(game.house, rider)!, figure = asDressed(game, offer, ids, asked, rider), art = onFoot ? onFootStill(figure, footOf(game.armoury, setsFor(game, ids, asked)[rider]), colours) : toCanvas(figureFrame(figure, { house: colours, state: 'idle', frame: 0, mode: 'mounted' }));
     const tabs = ids.length < 2 ? [] : [el('div', { class: 'kn-picker kh-riders', attrs: { role: 'group', 'aria-label': 'Who to dress' } }, ...ids.map((id) => el('button', { class: 'kn-btn kn-plain', attrs: { type: 'button', 'aria-pressed': String(id === rider), 'data-rider': id }, onClick: () => { rider = id; show(`[data-rider="${id}"]`); } }, el('span', { class: 'kn-label' }, mark('chosen'), nameOf(id)))))];
     return [...tabs, el('div', { class: 'kh-wardrobe' },
-      el('div', { class: 'kh-mounted', attrs: { role: 'img', 'aria-label': `${knight.name}, dressed and mounted` } }, art),
+      el('div', { class: 'kh-mounted', attrs: { role: 'img', 'aria-label': `${knight.name}, dressed${onFoot ? ' to fight on foot' : ' and mounted'}` } }, art),
       el('div', { class: 'kh-slots-worn', attrs: { role: 'group', 'aria-label': `What ${knight.name} takes` } }, ...places.map((at) => {
         const on = choices(rider, at).find((c) => c.chosen), why = missing[at];
         return el('button', { class: 'kn-btn kn-plain kh-worn', attrs: { type: 'button', 'data-place': at }, onClick: () => { place = at; show('.kh-options-head .kn-btn'); } },
@@ -89,6 +90,10 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
 
   /** What there is to answer. */
   function expected(r: Rider): HTMLElement {
+    if (onFoot) {
+      const habit = footHabit(game, r.id);
+      return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...(habit ? [el('span', { text: `${footWords(habit.foot)}.` }), el('small', { text: `Not promised, but ${habit.lord} likes these` })] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
+    }
     const tip = tipFor(game, offer);
     if (tip?.id === r.id) return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), el('span', { text: `${kitWords(tip.kit)}.` }), toned('good', `${BRINGS_WORDS.finchOf(r.name)}.`), ...(tip.habit ? [el('small', { text: tip.habit })] : [])));
     const watched = watchedKit(game, r.id);
@@ -96,7 +101,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
     const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
     return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...certainPieces(game, r.id).map((piece) => toned('good', CAMP_WORDS.sure(piece))), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
-  const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
+  const alone = others.length === 1, them = el('section', { class: 'kh-expected' }, el('h2', { text: onFoot ? 'What the others usually bring' : alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
 
   const squire = button('Get them ready', () => {
     // From what they usually wear, not from whatever has been tried on since.
@@ -108,7 +113,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   return screen({
     title: `Ready for ${lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
     body: [el('style', { text: READY_CSS }), ...eventGround(game, offer), el('div', { class: 'kh-getting-ready' }, main, them)],
-    left: [squire.node, ...shop, el('div', {}, risks, said)], right: [button('Ride', onRide, { kind: 'main' }).node],
+    left: [squire.node, ...shop, el('div', {}, risks, said)], right: [button(onFoot ? 'March out' : 'Ride', onRide, { kind: 'main' }).node],
   });
 }
 /** "The Pig Fair" in the middle of a sentence. */

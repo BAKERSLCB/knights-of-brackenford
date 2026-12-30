@@ -10,6 +10,7 @@ import { asArcher, marksmanship, shoot, skipTo, STANDS, startPopinjay, type Popi
 import { asBehind, asDriver, ORDERS_GIVEN, runRace, type Entrant as Crew, type Orders, type Race } from '../chariots';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
+import { fightFoot, FOOT_TUNING, SOLO_CALLS, stillHurt, type FootDay, type SoloCall } from '../pairs';
 import { joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
 import { lineUp } from './races';
@@ -58,7 +59,7 @@ export interface PairResult {
   /** How the winner did it, in a joust: what earns a signature move. */
   way?: Way;
   /** What goes down with the bout for the rest of the day. */
-  after?: Pick<Bout, 'used' | 'worn' | 'toll' | 'early'>;
+  after?: Pick<Bout, 'used' | 'worn' | 'toll' | 'early' | 'sore' | 'dented'>;
 }
 
 /** Everybody in one bout. Runs in the `contest` shape, with your knights first: a side is everyone in the same colours. */
@@ -213,6 +214,32 @@ const chariots: FieldSport<RaceDay, Orders> = {
   result: ({ race }) => race && { places: race.places!.flatMap((i, n) => { const { driver, behind } = race.carts[i]!.who; return [{ id: driver.id, place: n + 1 }, { id: behind.id, place: n + 1 }]; }), did: {}, hurt: 0 },
 };
 
+/** What the last fight today left somebody with, once whoever is looking after them has had a go. Yours have a healer if the wagon did. */
+function soreIn(today: Competition | undefined, id: string): number {
+  const sore = [...(today?.bouts ?? [])].reverse().find((b) => b.sore?.[id] !== undefined)?.sore![id] ?? 0, healer = !!today?.mine.includes(id) && (!today.camp || today.camp.includes('healer'));
+  return stillHurt({ full: sore, health: 0 }, healer);
+}
+/** One against one on foot. There is one call, which is what they are told, and then it is up to them. */
+const foot: PairSport<FootDay, SoloCall> = {
+  kind: 'pair', noun: 'fight', calls: SOLO_CALLS,
+  // Hitting, and not being hit.
+  rating: ({ stats: s }) => Math.round((s.strength + s.melee + s.defense + s.speed) / 4),
+  start: (seed, [left, right], today) => {
+    const ready = ({ id, name, house, stats, style, foot: kit }: Entrant): FootDay['left'] => { const hurt = soreIn(today, id); return { id, name, house, stats, ...(style ? { style } : {}), ...(kit ? { foot: kit } : {}), ...(hurt ? { hurt } : {}) }; };
+    return { seed, left: ready(left!), right: ready(right!), fight: null, call: null };
+  },
+  play: fightFoot,
+  callsOf: ({ call }) => (call ? [call] : []),
+  result: ({ fight }) => {
+    if (!fight?.verdict) return null;
+    const { men, verdict: { winner, by }, exchanges } = fight, [left, right] = men, hard = exchanges.flatMap((x) => x.blows).filter((b) => b.hurt >= FOOT_TUNING.dents);
+    return {
+      winner, by, score: { left: left!.health, right: right!.health }, fallen: by === 'floored' ? other(winner) : null,
+      after: { sore: Object.fromEntries(men.map((m) => [m.who.id, m.full - m.health])), dented: men.filter((m) => m.who.armour.kind !== 'light' && hard.some((b) => b.on === m.who.id)).map((m) => m.who.id) },
+    };
+  },
+};
+
 /** Archers take turns in an order of their own, so this remembers which of them is yours. */
 interface MyPopinjay { me: string; game: Popinjay }
 const myShots = ({ me, game }: MyPopinjay): Popinjay['shots'] => game.shots.filter((s) => s.archer === me);
@@ -226,7 +253,7 @@ const popinjay: FieldSport<MyPopinjay, Stand> = {
   result: (m) => m.game.verdict && { places: m.game.verdict.places, did: { [m.me]: { turns: myShots(m).length, mishaps: 0 } }, hurt: 0 },
 };
 
-export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots };
+export const SPORTS = { joust, pies: odd('pies'), dragons: odd('dragons'), poetry: odd('poetry'), hats: odd('hats'), popinjay, melee, castle, chariots, foot };
 export type SportId = keyof typeof SPORTS;
 export const SPORT_IDS = Object.keys(SPORTS) as SportId[];
 

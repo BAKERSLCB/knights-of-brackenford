@@ -7,8 +7,8 @@ import { TWIST_IDS, type TwistId } from './twists';
 import type { Offer } from './types';
 
 const BACKBONE = new Set(Object.values(T.season.backbone));
-/** What can be held by itself, away from the tour. Chariots need all eight houses. */
-export const ANYWHERE_IDS: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].races);
+/** What can be held by itself, away from the tour. Chariots need all eight houses, and a fight on foot came in with the tour. */
+export const ANYWHERE_IDS: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].races && COMPETITION_NUMBERS[id].sport !== 'foot');
 const SIDESHOWS = ANYWHERE_IDS.filter((id) => !BACKBONE.has(id));
 /** Open to one knight of any class from a house nobody has heard of. */
 const openToAll = (id: CompetitionId): boolean => {
