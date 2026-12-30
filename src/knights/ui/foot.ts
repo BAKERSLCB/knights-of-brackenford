@@ -4,7 +4,7 @@ import type { Figure, HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { footWords } from '../armoury';
 import { footHabit, pairHabit, riderIn, type Game } from '../game';
-import { comesIn, DOWN_AFTER, DOWN_INFO, HABIT_SAYS, IF_DOWN, NEARLY_INFO, OLD_FOOT, PAIR_FEELING, pairsComeIn, STANCE_INFO, STANCES, WAY_INFO, WAY_SAYS, WAYS_TO_FIGHT, type FootEntrant, type FootKit, type IfDown, type Stance, type WayToFight } from '../pairs';
+import { comesIn, DOWN_AFTER, DOWN_INFO, HABIT_SAYS, IF_DOWN, NEARLY_INFO, OLD_FOOT, PAIR_FEELING, PRACTISED, pairsComeIn, STANCE_INFO, STANCES, WAY_INFO, WAY_SAYS, WAYS_TO_FIGHT, type FootEntrant, type FootKit, type IfDown, type Stance, type WayToFight } from '../pairs';
 import { stoodStill } from '../pairs/screen';
 import { toCanvas } from '../joust/canvas';
 import { currentFoot, currentPairs, type Bout, type Competition } from '../tourney';
@@ -76,7 +76,7 @@ export function pairToPair(game: Game, c: Competition, now: ToldPair, onTold: (t
       el('p', { text: habit ? WAY_SAYS[habit.way](habit.lord) : `Nobody can say what ${theirs.map((e) => e.name).join(' and ')} will do. They haven’t discussed it.` }),
       ...choose('How to fight', WAYS_TO_FIGHT, WAY_INFO, told.way, (way) => tell({ way })),
       el('h3', { text: 'And when one goes down?' }), ...choose('When one goes down', IF_DOWN, after, told.down, (down) => tell({ down })),
-      el('small', { text: 'They do as they’re told about six times in ten.' }), ...(feeling ? [toned(feeling === 'notSpeaking' ? 'bad' : 'good', PAIR_FEELING[feeling])] : [])),
+      el('small', { text: `They do as they’re told about six times in ten. ${PRACTISED}` }), ...(feeling ? [toned(feeling === 'notSpeaking' ? 'bad' : 'good', PAIR_FEELING[feeling])] : [])),
     side(theirs, false));
 }
 

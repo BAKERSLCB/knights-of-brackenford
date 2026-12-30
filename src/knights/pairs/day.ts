@@ -15,10 +15,10 @@ export type PairCall = (typeof PAIR_CALLS)[number];
 export const pairCall = (way: WayToFight, down: IfDown): PairCall => `${way}.${down}`;
 export function pairTold(call: PairCall): { way: WayToFight; down: IfDown } { const [way, down] = call.split('.') as [WayToFight, IfDown]; return { way, down }; }
 
-/** What each lord or lady's pairs are taught. Nobody taught Lord Oddwick's (`moon`). */
+/** What each lord or lady's pairs are taught. Nobody taught Lord Oddwick's (`moon`). None of them throws it in: that loses seven fights in ten. */
 export const PAIR_HABITS: Readonly<Partial<Record<StyleId, { way: WayToFight; down: IfDown }>>> = {
   soup: { way: 'backs', down: 'fetch' }, hedge: { way: 'each', down: 'leave' }, cows: { way: 'both', down: 'fetch' },
-  noon: { way: 'backs', down: 'yield' }, bills: { way: 'each', down: 'yield' }, blunt: { way: 'both', down: 'leave' },
+  noon: { way: 'backs', down: 'leave' }, bills: { way: 'each', down: 'fetch' }, blunt: { way: 'both', down: 'leave' },
 };
 /** What beats each way of fighting. */
 export const ANSWER_TO: Readonly<Record<WayToFight, WayToFight>> = { both: 'backs', backs: 'each', each: 'both' };
@@ -31,12 +31,13 @@ const styleOf = ({ team }: PairSide): StyleId | undefined => team.find((e) => e.
 /** What two people do with nobody to tell them: their house's habit more often than not, or, with no habit, whatever beats what the others are known for. */
 function ownCall(us: PairSide, them: PairSide, dice: Rng): PairCall {
   const style = styleOf(us), habit = style && PAIR_HABITS[style], keeps = chance(dice, FOOT_TUNING.loyal), any = pairCall(dice.pick(WAYS_TO_FIGHT), dice.pick(IF_DOWN)), foe = styleOf(them), theirs = foe && PAIR_HABITS[foe]?.way;
-  return style ? (habit && keeps ? pairCall(habit.way, habit.down) : any) : theirs ? pairCall(ANSWER_TO[theirs], 'fetch') : any;
+  return style ? (habit ? pairCall(keeps ? habit.way : pairTold(any).way, habit.down) : any) : theirs ? pairCall(ANSWER_TO[theirs], 'fetch') : any;
 }
 /** What the ones on the right have made up their minds to do, for somebody who has watched them. */
 export const theirCall = ({ seed, left, right }: Pick<PairsDay, 'seed' | 'left' | 'right'>): PairCall => ownCall(right, left, branch(seed, 'right decides'));
 
-const fighter = ({ id, name, house, stats, foot = OLD_FOOT, hurt }: FootEntrant): PairFighter => ({ id, name, house, stats, ...foot, ...(hurt ? { hurt } : {}) });
+const drilled = (stats: FootEntrant['stats']): FootEntrant['stats'] => Object.fromEntries(Object.entries(stats).map(([s, n]) => [s, Math.min(99, n + PAIRS_DAY.drilled)])) as FootEntrant['stats'];
+const fighter = ({ id, name, house, stats, style, foot = OLD_FOOT, hurt }: FootEntrant): PairFighter => ({ id, name, house, stats: style ? drilled(stats) : stats, ...foot, ...(hurt ? { hurt } : {}) });
 const sideOf = ({ team, feeling }: PairSide, call: PairCall): PairsSide => ({ team: team.map(fighter), orders: pairTold(call), ...(feeling ? { feeling } : {}) });
 /** Tell the two on the left, or let them decide, and fight it to the finish. */
 export function fightDay(d: PairsDay, call?: PairCall): PairsDay {

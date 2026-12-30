@@ -3,6 +3,7 @@
 import type { Feeling } from '../bonds';
 import { SIDES } from '../../match/joust';
 import { isSolo } from './solo';
+import { PAIRS_DAY } from './tuning';
 import type { Exchange, Fetch, IfDown, PairArmour, PairBlow, PairMan, PairsFight, PairWeapon, Side, Stance, WayToFight } from './types';
 
 export interface Choice { name: string; about: string }
@@ -36,6 +37,8 @@ export const DOWN_AFTER: Readonly<Record<IfDown, string>> = {
 export const PAIR_FEELING: Readonly<Record<Feeling, string>> = {
   friends: 'Friends. They hit a bit better, and are good at getting each other up.', rivals: 'Rivals. They hit a bit better, to show the other one.', notSpeaking: 'Not Speaking. They fight worse, and are bad at getting each other up.',
 };
+/** Every house but yours does this for fun. */
+export const PRACTISED = `The other houses’ pairs practise together all year. They fight ${PAIRS_DAY.drilled} points better at everything.`;
 /** One against one: how somebody fights. */
 export const STANCE_INFO: Readonly<Record<Stance, Choice>> = {
   rush: { name: 'Go at them', about: 'Beats somebody wearing you down. Loses to somebody waiting for it.' },

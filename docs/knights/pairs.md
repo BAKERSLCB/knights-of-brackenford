@@ -114,18 +114,20 @@ one against one on purpose. A first season has none. The numbers and words are d
 - **What they carry.** Both can take a weapon and armour the house owns, and one axe is only one axe. The old sword and the old padded coat are always there.
 - **Before each fight** you see all four of them, what they hold, how sore they are, and how that house was taught to fight. Then you choose how yours fight and what happens
   if one goes down. Nothing can be told once it starts.
-- **Each house has a habit** (`PAIR_HABITS` in `day.ts`) and keeps to it about six times in ten:
+- **Each house has a habit** (`PAIR_HABITS` in `day.ts`) and keeps to it seven times in ten or a little more, though its knights only do as they're told six times in ten. None of them throws it in, which loses seven fights in ten:
 
 | House | How its pairs fight | If one goes down |
 |---|---|---|
 | Lady Marrowfat | Back to back | Go back for them |
 | Lord Grubb | One each | Leave them |
 | Lady Catchpole | Two on one | Go back for them |
-| Lord Lull | Back to back | Throw it in |
-| Lady Strake | One each | Throw it in |
+| Lord Lull | Back to back | Leave them |
+| Lady Strake | One each | Go back for them |
 | Lady Blunt | Two on one | Leave them |
 | Lord Oddwick | Nobody has asked | Nobody has asked |
 
+- **The other houses practise:** their pairs are 3 points better at everything for the day (`PAIRS_DAY.drilled`), and the page says so.
+- **Knowing is worth something:** the answer to a house's habit wins 16 fights in 100 more than the way that loses to it.
 - **Left alone,** yours do whatever beats that habit, and go back for each other.
 - **Everybody stays sore.** Half the hurt goes between fights, or all but one point of it with a healer. The house you meet next has had a fight too.
 - **What it leaves behind.** Dents and broken weapons, as in one against one, and what they think of each other:
