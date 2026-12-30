@@ -2,10 +2,11 @@
 // from how things stand and from the long memory, so to move one, write a fact with the family in `to` (`putOnRecord`) and give
 // its kind a row in MOOD_MOVES. The numbers and words are src/knights/families/moods.ts.
 import { BRINGS, BRINGS_WORDS, FAMILIES, MOOD, MOOD_MOVES, MOOD_TEXT, MOOD_WORDS, type FamilyId, type MoodWord } from '../families';
-import { SEASON, turnOf } from '../house';
+import { dayOf, seasonAt, seasonsSince, turnOf } from '../house';
 import { involving, strength, tell } from '../memory';
 import { helps, livesHere, nextTo } from './brings';
-import { homeOf, settlerIn } from './families';
+import { homeOf, onRaw, settlerIn } from './families';
+import { usIn } from './memory';
 import type { Game } from './systems';
 
 export interface MoodReason { text: string; points: number }
@@ -17,13 +18,13 @@ export const moodWord = (now: number): MoodWord => MOOD_WORDS[Math.max(0, Math.m
 function standing(game: Game, id: FamilyId): MoodReason[] {
   const s = settlerIn(game, id), turn = turnOf(game.house), out: MoodReason[] = [];
   if (!s) return out;
-  const { friend, foe } = FAMILIES[id], seasons = (since: number): number => Math.floor((turn - since) / SEASON.weeks);
+  const { friend, foe } = FAMILIES[id], seasons = (since: number): number => seasonsSince(since, dayOf(game.house));
   if (homeOf(game, id)) {
     const years = Math.min(MOOD.years, seasons(s.settled ?? s.since));
     out.push({ text: MOOD_TEXT.home, points: MOOD.home });
     if (years) out.push({ text: MOOD_TEXT.years(years), points: years * MOOD.year });
     // Hobb has never paid anybody, so what the others pay is only gossip to him.
-    const { felt, dues } = game.estate, weeks = id === 'hobb' ? 0 : Math.min(Math.abs(felt), turn - (s.settled ?? s.since));
+    const { felt, dues } = game.estate, weeks = id === 'hobb' || onRaw(game, id) ? 0 : Math.min(Math.abs(felt), turn - (s.settled ?? s.since));
     if (weeks && felt < 0) out.push({ text: MOOD_TEXT.heavy(weeks, dues !== 'heavy'), points: weeks * MOOD.heavy });
     if (weeks && felt > 0) out.push({ text: MOOD_TEXT.light(weeks, dues !== 'light'), points: weeks * MOOD.light });
   } else {
@@ -32,16 +33,16 @@ function standing(game: Game, id: FamilyId): MoodReason[] {
   }
   if (friend && settlerIn(game, friend)) out.push({ text: MOOD_TEXT.friend(FAMILIES[friend].name), points: MOOD.friend });
   if (foe && settlerIn(game, foe)) out.push({ text: (FAMILIES[foe].one ? MOOD_TEXT.foeOne : MOOD_TEXT.foe)(FAMILIES[foe].name), points: MOOD.foe });
-  if (id !== 'cole' && game.estate.felt >= 0 && helps(game, 'cole') && Math.ceil(turn / SEASON.weeks) > Math.ceil((settlerIn(game, 'cole')?.settled ?? turn) / SEASON.weeks)) out.push({ text: BRINGS_WORDS.cole, points: BRINGS.cole.mood });
+  if (id !== 'cole' && game.estate.felt >= 0 && helps(game, 'cole') && game.house.season > seasonAt({ ...dayOf(game.house), turn: settlerIn(game, 'cole')?.settled ?? turn })) out.push({ text: BRINGS_WORDS.cole, points: BRINGS.cole.mood });
   return out;
 }
 
 /** What you have done to them, or let happen, as far as it is still felt. */
-function remembered({ memory, house }: Game, id: FamilyId): MoodReason[] {
-  const turn = turnOf(house);
+function remembered(game: Game, id: FamilyId): MoodReason[] {
+  const { memory, house } = game, turn = turnOf(house);
   return involving(memory, { person: id }).flatMap((f): MoodReason[] => {
     const points = f.to.people.includes(id) ? (MOOD_MOVES[f.what] ?? 0) * strength(f, turn) : 0;
-    return points ? [{ text: tell(memory, f, house.colours, id), points }] : [];
+    return points ? [{ text: tell(memory, f, usIn(game), id), points }] : [];
   });
 }
 

@@ -3,12 +3,12 @@
 //
 // Some of it happens here as a week ends. The rest is asked for where it is used: `helps(game, 'pike')` at the smith's, and so on.
 // Either way it goes through `helps`, so a family in the barn, or one that is Grumbling, brings nothing at all.
-import { HOUSES, type Figure, type HouseId } from '../../art/knights';
+import { type Figure, type HouseId } from '../../art/knights';
 import { isHouseId } from '../../art/knights/palette';
 import { isPlotId } from '../../art/knights/village/plots';
 import { add, COAT_KIND, isHorse, ready, rollHorse, roomFor, type HorseSelf } from '../armoury';
 import { BRINGS as B, BRINGS_WORDS as W, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
-import { atHome, change, giveXp, knightIn, note, overallOf, SEASON, turnOf, type HouseKnight } from '../house';
+import { atHome, change, giveXp, knightIn, note, overallOf, dayOf, fallsNow, seasonAt, turnOf, weekFor, weeksIn, type HouseKnight } from '../house';
 import { WORDS as HOUSE_WORDS } from '../house/words';
 import { HARVEST } from '../estate';
 import { beside, groundOf, type PlotId } from '../land';
@@ -17,13 +17,15 @@ import { WEIGHTS } from '../memory';
 import { learns } from '../people';
 import { diceFor } from '../quests/dice';
 import { isPassing, tireBy, type Rival } from '../tourney';
-import { familyOn, freePlots, homeOf, settlerIn } from './families';
+import { familyOn, freePlots, homeOf, onRaw, rawUntil, settlerIn } from './families';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { isOpen } from './opening';
+import { soulsOf } from './souls';
 import { yardOf } from './smith';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 /** Somebody too old to ride, with a cottage of their own. */
 export interface OldHand {
@@ -57,7 +59,7 @@ export interface BringsState {
   lately: readonly Did[];
 }
 
-const seasonAt = (turn: number): number => Math.ceil(turn / SEASON.weeks);
+const seasonOf = (game: Pick<Game, 'house'>, turn: number): number => seasonAt({ ...dayOf(game.house), turn });
 const set = (game: Game, change: Partial<BringsState>): Game => ({ ...game, brings: { ...game.brings, ...change } });
 const news = (game: Game, text: string): Game => ({ ...game, house: note(game.house, { what: 'news', text }) });
 /** Write it down against whoever did it, and put it in the week's paper too if it is worth reading there. */
@@ -65,7 +67,7 @@ const did = (game: Game, who: string, text: string, { pop, paper = true }: { pop
   set(paper ? news(game, text) : game, { lately: [...game.brings.lately, { who, turn: turnOf(game.house), text, ...(pop ? { pop } : {}) }] });
 const mark = (game: Game, what: string): Game => set(game, { done: { ...game.brings.done, [what]: turnOf(game.house) } });
 const thisWeek = (game: Game, what: string): boolean => game.brings.done[what] === turnOf(game.house);
-const thisSeason = (game: Game, what: string): boolean => seasonAt(game.brings.done[what] ?? 0) === game.house.season;
+const thisSeason = (game: Game, what: string): boolean => what in game.brings.done && seasonOf(game, game.brings.done[what]!) === game.house.season;
 
 // ── Who helps ──────────────────────────────────────────────────────────────
 
@@ -75,6 +77,7 @@ export const livesHere = (game: Game, id: FamilyId): boolean => isOpen(game, 'co
 export function whyNoHelp(game: Game, id: FamilyId): string | null {
   if (!homeOf(game, id)) return W.noHome;
   if (!livesHere(game, id)) return W.building;
+  if (onRaw(game, id)) return W.raw(rawUntil(game, homeOf(game, id)!));
   return ['furious', 'grumbling'].includes(moodOf(game, id).word) ? W.unhappy : null;
 }
 /** Whether this family does what it does for you today. Ask it before anything a family brings. */
@@ -108,7 +111,7 @@ export const inTheCrowd = (game: Game): FamilyId[] => game.families.here.map((s)
 /** What the families beside them get from Widow Crabb's bees. */
 export const beesHelp = (game: Game): readonly FamilyId[] => (helps(game, 'crabb') ? nextTo(game, 'crabb') : []);
 /** Families who eat no grain in winter, because nobody asks. */
-export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook')] : []);
+export const fedByRooks = (game: Game): readonly FamilyId[] => (helps(game, 'rook') ? ['rook', ...nextTo(game, 'rook').filter((id) => !onRaw(game, id))] : []);
 /** Whether there is wool for grain, and mutton for a supper. */
 export const hasMutton = (game: Game): boolean => helps(game, 'sallow');
 
@@ -154,7 +157,7 @@ export const atLooseEnds = (game: Game, { id, name, title, overall, house, look,
 
 /** Before anybody trains: the wool goes to market. */
 function toMarket(game: Game): Game {
-  if (game.house.week !== B.sallow.week || !helps(game, 'sallow')) return game;
+  if (!fallsNow(game.house, B.sallow.week) || !helps(game, 'sallow')) return game;
   const { sacks } = B.sallow;
   return did({ ...game, estate: { ...game.estate, store: game.estate.store + sacks } }, 'sallow', W.sallow(sacks), { pop: `+${sacks} sacks` });
 }
@@ -184,11 +187,11 @@ function foaling(game: Game, turn: number, last: boolean): Game {
   const { foal } = game.brings, helping = helps(game, 'harrow');
   if (foal && !settlerIn(game, 'harrow')) return did(set(game, { foal: null }), 'harrow', W.leftWith(foal.horse.name));
   if (!foal) {
-    if (!helping || last || game.house.week < B.harrow.week || thisSeason(game, 'foal')) return game;
-    const taken = game.armoury.things.flatMap((t) => t.horse?.name ?? []), horse = rollHorse(diceFor(game.house.seed, turn, 'brings:foal'), turn, taken);
+    if (!helping || last || game.house.week < weekFor(game.house, B.harrow.week) || thisSeason(game, 'foal')) return game;
+    const taken = game.armoury.things.flatMap((t) => t.horse?.name ?? []), horse = rollHorse(diceFor(game.house.seed, turn, 'brings:foal'), dayOf(game.house), taken);
     return did(mark(set(game, { foal: { horse, born: turn } }), 'foal'), 'harrow', W.born(horse.name, horse.coat), { pop: 'A foal!' });
   }
-  if (!helping || (!last && seasonAt(foal.born) === game.house.season)) return game;
+  if (!helping || (!last && seasonOf(game, foal.born) === game.house.season)) return game;
   if (!roomForFoal(game)) return thisSeason(game, 'noStall') ? game : did(mark(game, 'noStall'), 'harrow', W.noStall(foal.horse.name));
   // It has never been ridden, so its working life starts next week, all of it here.
   const { armoury } = add(game.armoury, { slot: 'horse', kind: COAT_KIND[foal.horse.coat], horse: { ...foal.horse, since: turn + 1 } });
@@ -196,16 +199,16 @@ function foaling(game: Game, turn: number, last: boolean): Game {
 }
 
 /** The week of the season something happens in, a different one each season. */
-const weekFor = (game: Game, what: string): number => 2 + Math.floor(diceFor(game.house.seed, game.house.season, `brings:when:${what}`).next() * (SEASON.weeks - 2));
+const theirWeek = (game: Game, what: string): number => 2 + Math.floor(diceFor(game.house.seed, game.house.season, `brings:when:${what}`).next() * (weeksIn(game.house) - 2));
 /** What is a nuisance about them, which goes on however they feel. */
 function nuisances(start: Game, turn: number, last: boolean): Game {
   let game = start;
   const { week, seed } = game.house, tire = (id: string, by: number): Game => ({ ...game, legs: { tiredness: { ...game.legs.tiredness, [id]: tireBy(game.legs.tiredness[id], by) } } });
-  if (livesHere(game, 'mossop') && weekFor(game, 'mossop') === week) {
+  if (livesHere(game, 'mossop') && theirWeek(game, 'mossop') === week) {
     const home = atHome(game.house), k = home.length ? diceFor(seed, turn, 'brings:mossop').pick(home) : null;
     if (k) { game = tire(k.id, B.mossop.slow); game = did(game, 'mossop', W.mossop(k.name)); }
   }
-  if (livesHere(game, 'crabb') && weekFor(game, 'crabb') === week) {
+  if (livesHere(game, 'crabb') && theirWeek(game, 'crabb') === week) {
     const about = game.armoury.things.filter(isHorse).filter((t) => ready(t, turn)), t = about.length ? diceFor(seed, turn, 'brings:crabb').pick(about) : null;
     if (t) game = did({ ...game, armoury: { ...game.armoury, things: game.armoury.things.map((o) => (o.id === t.id ? { ...t, horse: { ...t.horse, tired: tireBy(t.horse.tired, B.crabb.stung) } } : o)) } }, 'crabb', W.crabb(t.horse.name));
   }
@@ -216,12 +219,12 @@ function nuisances(start: Game, turn: number, last: boolean): Game {
 /** What the harvest and the winter owed to somebody, said when it is in the barn. The sacks themselves are counted in estate.ts. */
 function broughtIn(start: Game, last: boolean): Game {
   let game = start;
-  if (game.house.week === HARVEST.week) {
+  if (fallsNow(game.house, HARVEST.week)) {
     if (helps(game, 'tull') && groundOf(homeOf(game, 'tull')!) === 'soil') game = did(game, 'tull', W.tull(B.tull.sacks), { pop: `+${B.tull.sacks} sacks` });
     const near = beesHelp(game);
     if (near.length) game = did(game, 'crabb', W.crabbHelped(near.map((id) => FAMILIES[id].name)), { pop: 'A better harvest' });
   }
-  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + FAMILIES[id].souls.length, 0)), { pop: 'Supper' }) : game;
+  return last && fedByRooks(game).length ? did(game, 'rook', W.rook(fedByRooks(game).reduce((n, id) => n + soulsOf(game, id).length, 0)), { pop: 'Supper' }) : game;
 }
 
 /** Once everything else in the week has happened: the pie, the foal, what Cael hears, and who has moved in or out. */
@@ -233,7 +236,7 @@ function weekOver(start: Game, turn: number, last: boolean): Game {
   }
   game = nuisances(broughtIn(foaling(game, turn, last), last), turn, last);
   const cael = FAMILIES.reed.kin!;
-  if (last && livesHere(game, 'reed') && knightIn(game.house, cael)) {
+  if (last && livesHere(game, 'reed') && !onRaw(game, 'reed') && knightIn(game.house, cael)) {
     const what = helps(game, 'reed') ? 'wellKept' : 'badlyKept';
     game = did(putOnRecord(game, [{ what, by: ours(game, 'reed'), to: ours(game, cael), weight: WEIGHTS[what] }]), 'reed', what === 'wellKept' ? W.reedGood : W.reedBad, what === 'wellKept' ? { pop: 'Cael is pleased' } : {});
   }
@@ -259,7 +262,7 @@ function remembering(game: Game, turn: number): Game {
   const about = new Set([...game.houses.houses.flatMap((h) => h.riders.map((r) => r.id)), ...(loose ? [loose.id] : [])]), here = (id: string): boolean => !!knightIn(game.house, id);
   return set(game, {
     felled: Object.fromEntries(Object.entries(felled).flatMap(([id, who]) => { const left = who.filter(here); return about.has(id) && left.length ? [[id, left]] : []; })),
-    done: Object.fromEntries(Object.entries(done).filter(([, t]) => seasonAt(t) === game.house.season)), lately: lately.filter((d) => turn - d.turn < B.lately),
+    done: Object.fromEntries(Object.entries(done).filter(([, t]) => seasonOf(game, t) === game.house.season)), lately: lately.filter((d) => turn - d.turn < B.lately),
     loose: loose && turn - loose.turn < B.hands.asks ? loose : null, drill: drill && here(drill) ? drill : null,
   });
 }
@@ -291,4 +294,4 @@ export const brings: System<Game, 'brings'> = {
 };
 /** Whose name to put over something they did. */
 export const whoDid = (game: Game, who: string): string => (isFamilyId(who) ? FAMILY_WORDS.up(FAMILIES[who].name) : game.brings.old.find((o) => o.id === who)?.name ?? '');
-export const rodeFor = ({ from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(HOUSES[from].name) : W.hand.retired);
+export const rodeFor = (game: Game, { from }: Pick<OldHand, 'from'>): string => (from ? W.hand.rival(houseName(game, from)) : W.hand.retired);

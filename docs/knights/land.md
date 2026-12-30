@@ -1,7 +1,7 @@
 # Land and villagers
 
 The land round the village, who holds it, and the people who live on it. All seven pieces of the first version are
-built. Every number and name is Draft.
+built, and so are claims, [children who grow up](#children-who-grow-up) and [hard winters](#hard-winters). Every number and name is Draft.
 
 | Piece | Issue | State |
 |---|---|---|
@@ -12,6 +12,9 @@ built. Every number and name is Draft.
 | 5. Families at court | #186 | Built |
 | 6. What they bring | #187 | Built |
 | 7. Balance | #188 | Measured and tuned. One target is missed: see [Done when](#the-rest-of-the-first-version) |
+| 8. Claims on land | #189 | Built: see [Claims](#claims) |
+| 10. Rival houses that fall | #191 | Built: see [Houses that fall](#houses-that-fall) |
+| 12. Losing your own house | #193 | Built: see [Losing your own house](#losing-your-own-house) |
 
 ## The map
 
@@ -44,7 +47,7 @@ Damp Meadow and Crooked Wood. The others are wild until a quest wins them, in th
   one is scrub. Tap either for its name, its ground and whose it is.
 - You can hold twelve. Land won after that is paid in crowns: 72.
 - A plot pays nothing by itself. A family living on it pays [dues](#dues-food-and-moods).
-- Each rival house has five plots round its own village, kept as a number. Nothing uses them yet.
+- Each rival house has five plots round its own village, kept as a number. [Claims](#claims) move them.
 
 **What to call**
 
@@ -57,7 +60,7 @@ Damp Meadow and Crooked Wood. The others are wild until a quest wins them, in th
 | Change what stands on a cleared plot | `plotDecor(id, lived)` in the same file |
 | Add to what tapping a plot shows | the `plot` part of `fill()` in `src/knights/ui/screens/village.ts` |
 
-- **`movePlot` is the only thing that changes an owner.** Quests use it now. Anything later that moves land uses it
+- **`movePlot` is the only thing that changes an owner.** Quests and [claims](#claims) use it. Anything later that moves land uses it
   too, and adds its reason to `LandWhy` in `types.ts` and `WHY_WORDS` in `words.ts`.
 - It gives back `ok: false` and the same house if the plot wasn't theirs to lose. Say what happened in your own words:
   it only writes in the diary when land comes to you.
@@ -147,7 +150,7 @@ The Land page opens in week 8, with the court. The numbers are in `src/knights/e
 |---|---|
 | **Dues** | Light 3, fair 5 or heavy 8 crowns a week from each family with a plot. One rate for everybody, changed once a season. They replace the rent. Hobb pays nothing, and neither does an empty plot or anybody furious |
 | **Work in town** | A settled family runs the field, the mill or the market. A devoted one can run two, and makes more. Two thirds of what they make comes to you. Knights stop working there, and train |
-| **Harvest** | Week 9. 11 sacks from a family on good soil, 2 from each grown pair of hands, 5 from each field in town. Happier families bring in more. One year in four is wet, and one in four is golden |
+| **Harvest** | Week 9. 11 sacks from a family on good soil, 2 from each grown pair of hands, 5 from each field in town. Happier families bring in more. One year in four is wet, and one in four is golden. Now and then [it fails](#hard-winters) |
 | **Winter** | Weeks 10 to 12. Everybody eats a sack a week, knights too. Grain costs 3 crowns a sack before the harvest, 4 after it and 6 in the snow |
 | **Running out** | What is left is shared, and every family drops about a step. Once a winter |
 | **Harvest supper** | Uses a sack a mouth, out of whatever the winter doesn't need. Every family remembers it |
@@ -176,6 +179,50 @@ A test keeps it that way.
 | Know what the store holds and what it needs | `larder(game)` |
 | Know who is about to go | `leavesOn(game, id)`, or null |
 | Know who runs a building | `game.village.runs` |
+
+## Children who grow up
+
+Eight of the people on your land come as children. They get a year older each season, wherever you put their family.
+
+- **At fourteen they come to court and ask to be a page,** before any stranger does, under their own name. The Tulls' Tam has business of his
+  own at court first, so he may ask at fifteen. Their family remembers what you say.
+- **Say yes** and they move into the keep, and become a [page](pages.md) like any other. The season after they turn sixteen, they ride for you.
+  Their page, and *Raised here*, say which family they grew up in.
+- **Say no, or send them home later,** and they do a grown day's work at harvest from then on.
+- **Anybody who never got to ask** is grown at sixteen.
+- Families take their children with them if they leave. A page stays.
+- In an older save, children start growing in the season it is opened.
+
+| To | Use |
+|---|---|
+| Know who lives in a family's cottage today | `soulsOf(game, id)`, never `FAMILIES[id].souls`: it has their age, and leaves out pages, riders and the dead |
+| Know where one person is | `whereIs(game, soulId('tull', 2))` |
+| Know which family a knight grew up in | `grewUpAs(knightId)`, or null |
+
+Somebody's place in their family is in saves, so never change the order of `souls`. A family doesn't bring a quarrel or a wish to court if the words are
+about somebody who has left home (`speaksOfGone`). Numbers and words: `src/knights/families/growing.ts`. Rules: `src/knights/game/souls.ts`.
+
+## Hard winters
+
+From season three, about one year in seven the harvest fails, and never two years running. Nobody can die in any other kind of winter.
+
+1. **Week 5: it is foretold.** Hobb goes quiet, and the Land page says that the harvest will be about a third of what it should be. Grain is still at its cheapest.
+2. **Week 9: the harvest fails.** The Land page says what will happen if the barn stays empty.
+3. **The barn runs out.** Every family goes hungry, as in any winter, and the news names whoever won't last another week of it.
+4. **A week later, if there still isn't enough,** they die. The Land page, the menu and the card before *Next week* all say so first.
+
+- **There is always a way out that needs no money and no luck.** *Half bread for the house* costs every knight about 4 loyalty, and nobody dies that winter.
+- **One person at most, and never a child,** nor whoever speaks for a family, nor anybody on their own. `HARD.frail` is the list, in order. If none of them live here, nobody dies.
+- **Every family remembers it.** It costs them about a step of mood, on top of going hungry.
+- The weeks above are of a short season, as everywhere on this page.
+
+| To | Use |
+|---|---|
+| Know whether this harvest will fail, or did | `hardYear(game)` |
+| Know who dies as this week ends, if nothing is done | `atRisk(game)`, or null |
+| Empty the barn, in a raid for example | lower `game.estate.store`. Nobody dies of it without the week's warning |
+
+Numbers: `HARD` in `src/knights/estate/tuning.ts`. Rules: `src/knights/game/estate.ts`.
 
 ## What they bring
 
@@ -218,6 +265,179 @@ while they are grumbling or furious. The trouble goes on however they feel. All 
 | Say that somebody did something | `did` in `src/knights/game/brings.ts`. With `pop` it goes up over their roof |
 | Know what each is doing in played games | `npx vite-node tests/knights/bringsBots.ts` |
 
+## Raids
+
+From the second season, seven seasons in ten have one raid. It comes in a week when everybody is at somebody else's stage, never at
+yours and never in the last week. **You are told a full week ahead**, in the news and on the village's notice, with the plot they are after.
+They never pick one that another house has [claimed](#claims), or new land with nothing on it yet.
+A raid takes the place of [the usual trouble at home](road.md#minding-the-land) that week.
+
+| What to do | What happens |
+|---|---|
+| **Stand and fight** | Seen off: 12 crowns that they drop, 3 renown, and every family that came thinks more of you. Not seen off: they get what they came for, you lose 2 renown, and whoever was in front may be hurt for a week |
+| **Hide everything** | Nothing burns. It costs 12 crowns and 2 renown, for certain |
+| **Pay them** | 26 crowns, and 6 more each season. Nobody comes this year. Next year they are certain to, with 4 more |
+
+Both sides are counted in hands, and the page shows everybody's. Even sides are an even chance, and each hand is worth 4.5%.
+
+- **A knight who stays at home** is one hand for every 24 points overall. "Who goes?" counts again as you choose who takes the wagon.
+- **A family** is one hand if they are Content, two if Settled, three if Devoted. **Grumbling and Furious families stay indoors.** The Vanes bring two more.
+- **A watch** is four hands, for this raid only.
+
+What they take goes by the ground, and stays on the map until it is put right or the season ends. The plot pays no dues until then.
+
+| They find | They |
+|---|---|
+| A crop, before the harvest | Burn it. That plot has no harvest this year, even once it is mended |
+| Anything on tilled land, after the harvest | Carry off up to 8 sacks of grain |
+| Grazing | Drive the animals off |
+| Timber | Take the logs |
+
+Putting it right costs 24 crowns, and the family thinks a lot more of you. If a house that doesn't like you sent them, you only find out
+by winning, and it pays 20 crowns for you not to mention it.
+
+## Uprisings
+
+A week when at least half of your families are Grumbling or Furious counts towards an uprising, once there are three or more of them. Any other
+week takes one off. Farmer Hobb never joins in.
+
+| Bad weeks | Step | You hear |
+|---|---|---|
+| 4 | Muttering | In the news, and on Your land |
+| 8 | Meetings in the barn | The same |
+| 12 | Pitchforks | Somebody comes to court and **names the day, four weeks off**. It is on the village's notice from then on |
+
+**Your land** shows the step, how long until the next, and what would help. If fewer than half are unhappy when the day comes, nobody marches. You
+can also stand everybody a barrel, or give them light dues when they come to court.
+
+On the day, the whole crowd is in front of the keep:
+
+| Answer | What happens |
+|---|---|
+| **Give them what they want** | Light dues for the rest of the season, 6 crowns a family, 2 renown lost, and they remember that you listened |
+| **Send somebody out to talk** | It goes by their piety. If it works they go home happier, for 2 renown. If not, a third of the grain goes, and 4 renown |
+| **Keep the gates shut** | Nobody pays dues for four weeks, you lose 5 renown, and nobody forgets it |
+| Nothing | As if the talking had failed |
+
+**Nobody dies in either, and no family leaves because of one.** Wars are not part of this: they still need a design.
+
+| To | Use |
+|---|---|
+| Ask if a raid is coming, or is today | `raidComing(game)`, `raidToday(game)` |
+| Ask what happened to a plot | `ruinOn(game, plot)`. `cantPay(game, id)` says why a family is excused dues |
+| Ask how somebody's season went on their land | `troubleIn(game, season)`: raids lost, and uprisings |
+| Count the sides | `sidesFor(game, raid, party)` |
+| Ask how close they are to marching | `unrestNow(game)` |
+| Change a number or a joke | `src/knights/trouble/` |
+| Know how often it happens | `npx vite-node tests/knights/troubleBots.ts` |
+
+## Claims
+
+Between seasons you can claim a plot from another house, and they can claim one of yours. One joust settles it, champion against champion.
+The page is behind Your land, and opens in season three. The numbers are `CLAIMS` in `src/knights/claims/tuning.ts`.
+
+| | Yours on theirs | Theirs on yours |
+|---|---|---|
+| **When** | Week 1, once a season | A herald comes in week 1, and the joust is in week 3 |
+| **Costs** | 50 crowns | Nothing to ride. 120 crowns to send them away |
+| **Win** | The plot, and 4 renown. A family on it comes too, Grumbling | You keep it, and 4 renown |
+| **Lose** | 6 renown | The plot. Whoever lives there goes back to the barn |
+| **If nobody rides** | Nothing happens | They take it. If everybody you have is hurt or away, they go home |
+
+- **You need a reason.** A family that left you lives there, or you had one and a half times their points last season. Failing those, a
+  house that is [shaky](#houses-that-fall) can be claimed from, and another has sometimes moved a hedge: that is a lie, and it is theirs. Coming after you for land you took is theirs too.
+- **Nobody is claimed below three plots,** and nobody ever claims the three you started with, or a plot your [showground](hosting.md#the-showground) stands on. They go for the last plot you won.
+- **New land brings nothing for two seasons:** no dues, no grain, and nobody new can move in. A family that came with it eats from its own store until then.
+- **Every plot you take makes all seven houses wary for four seasons.** They ride half a point better at everything for each, rounded up, and two at most.
+  They are also likelier to claim yours: 12% a season, and 12% more for each plot, up to 60%. Whoever you took it from is the likeliest.
+- **The lord remembers it for good** (`landTaken`), and the Rivals page says so. Land you lose to them is remembered on your side too (`landLost`).
+- **It isn't on the calendar and gives no points.** It is an offer like any other, with `Offer.claim` on it, so the entry page, the joust and
+  the prize-giving are the ordinary ones. `finish` hands it to `claimRidden`.
+
+| To | Use |
+|---|---|
+| Know what you could claim, and why not | `claimable(game)`, or `whyNotClaim(game, house)` |
+| Know about a claim on your land | `againstYou(game)`, and `claimIsDue(game)` in the week it is ridden |
+| Know whether a plot is still new | `isRaw(game, plot)`, and `rawUntil` for the season it starts paying |
+| Know who is wary, and how much | `waryNow(game)`. The plots you took lately are `game.claims.took` |
+| Bring a family with a plot | `comeWith(game, id, plot)` in `src/knights/game/families.ts` |
+| Measure it again | `npx vite-node tests/knights/claimBots.ts` |
+
+[What it does over ten seasons](balance.md#claims-on-land).
+
+## Houses that fall
+
+A rival house can go under. Its seat stays, with the same colours, village and way of riding, and somebody new has it, with a new name for it.
+So the calendar always has seven. The numbers are `FALLS` in `src/knights/falls/tuning.ts`, and the rules are in `src/knights/game/falls.ts`.
+
+**Steady, stretched, shaky, fallen.** As each season ends, a bad one takes a house down a step and a good one brings it back up a step. The diary
+says so every time, with the reason, and the Rivals page shows the step until it changes. A season is bad if any of these happened:
+
+| | |
+|---|---|
+| `broke` | They couldn't pay their riders one week |
+| `last` | They came in the bottom two of the seven |
+| `land` | You took land from them with a [claim](#claims) |
+| `trouble` | Something on their own land. Nothing in the game causes it yet: wars would, with `troubleFor` |
+
+- **Nobody falls before the end of season four,** within four seasons of the last fall, or twice. A house that would have stays shaky.
+- **You can lend a house in trouble 150 crowns,** once a season. It makes up for one of those things, and the lord thinks better of you. 180 comes back a year later, if they are still there.
+- **You can push.** A shaky house can be claimed from for being shaky. If it falls within two seasons of you taking its land, you gain up to two more
+  plots, with whoever lives on them. They make the other houses wary, as claimed plots do.
+- **The riders go.** One stays. The best comes to your gate, for four weeks. The rest look for work with the other houses.
+- **The new lord starts fresh:** 900 crowns, five plots, no opinion of you, no memory of what you took from the last one, and letters of their own.
+- **What happened before the fall keeps the old name,** in the diary, the long memory and the news. `houseThen(game, house, turn)` says what it was.
+- **Whoever lost it comes to court once,** five to sixteen weeks later.
+
+**A house's name can change, so never read it from `HOUSES`.** Use `houseName(game, house)` in the rules and `houseNamed(house)` on a page. A test looks for it.
+
+| To | Use |
+|---|---|
+| Know how a house is standing, and why | `standingOf(game, house)`, and `woesText(why)` for the words |
+| Make a house's season a bad one | `troubleFor(game, house)`. One is enough, and more makes a loan less use |
+| Know whether a house has fallen | `fallOf(game, house)`, or `game.falls.fell` for all of them |
+| Know who runs a house | `lordAt(game, house)`. `seatOf(who)` is whose seat it was first |
+| Take a plot from a house for you | `landFrom(game, house, why)` |
+| Measure it again | `npx vite-node tests/knights/fallBots.ts` |
+
+[How often it happens](balance.md#houses-that-fall).
+
+## Losing your own house
+
+The same steps apply to you, more slowly. It is never the end of a game. The numbers are `SEAT` in `src/knights/seat/tuning.ts`, the rules are in
+`src/knights/game/seat.ts`, and the page is behind Your land.
+
+**A bad season needs two of these, and one of them has to be `owed` or `risen`.** Those two are in your own hands. The others can be bad luck, and bad luck alone never costs you
+the keep. Any other season clears your name, back to steady.
+
+| | |
+|---|---|
+| `owed` | Four weeks or more that ended with wages owing |
+| `last` | Last of the eight |
+| `land` | A plot lost to a [claim](#claims) |
+| `raided` | [Raiders](#raids) got what they came for |
+| `risen` | An [uprising](#uprisings) reached the gate |
+
+- **Three bad seasons running, and you lose the keep.** So there are two whole seasons of warnings: stretched, then shaky. The diary, the page and, once you are
+  shaky, the village all say so. It can't happen before the end of season four, or within three seasons of getting the keep back.
+- **The house that likes you least moves in.** The rent, the village's takings, the dues and the harvest go to them.
+- **You leave with your three most loyal knights,** at least 200 crowns, no debts, and the family that is fondest of you, if any is Settled or better. The other knights look for a house. Pages and the coach come too, but no new child asks for a bed.
+- **Everything you left waits:** land, buildings, families, cottages, rooms and the showground. None of it can be changed, and nobody can claim, raid or rise up on it.
+- **From the barn you can still** ride, travel, hire up to six knights, go on quests, and answer letters and the court. There are no claims, feasts, building or shows of your own.
+- **One joust wins it back.** Once a season, from week nine of the season after, your champion rides against theirs. Their champion is 4 points worse at everything for every
+  season you have been out. It is an offer like a claim's, with `Offer.claim.seat` on it, and `finish` hands it to `seatRidden`.
+- **Your liege gives it back after three whole seasons** if nobody has won it.
+
+| To | Use |
+|---|---|
+| Know whether the player has a keep | `game.house.turnedOut`, or `game.seat.away` for who has it and what is waiting |
+| Know how safe they are | `game.seat.step`, and `slipsNow(game)` for what has gone wrong this season |
+| Add something that needs the keep or the land | Say no while `turnedOut` is set. `SEAT_WORDS.no` has the words |
+| Know how many knights there is room for | `bedsIn(house)`, never `HOUSE.most` |
+| Measure it again | `npx vite-node tests/knights/seatBots.ts`, and `SEAT_HEEDS=1` for houses that act on the warnings |
+
+[How often it happens](balance.md#losing-your-own-house).
+
 ## Saves
 
 A save keeps its own copy of the ground. `onThisLand` swaps in today's as a house opens, so new lanes and woods need no
@@ -236,7 +456,7 @@ place and every field became a plot, and play six weeks beside the same village 
 crowns can't buy, one family they are friends with and one they can't stand. No game shows all of them.
 
 - Families share the one village place at court each week, and go in the long memory as knights do.
-- Nobody dies and nobody rises up in the first version. They only leave.
+- Nobody rises up in the first version. They only leave. [Uprisings](#uprisings) came after it, and so did [hard winters](#hard-winters), when somebody can die.
 
 **Done when**
 
@@ -251,5 +471,4 @@ crowns can't buy, one family they are friends with and one they can't stand. No 
 
 ## Later
 
-Not to be started until the first version has been played: claims on land (#189), children and hard winters (#190), houses
-that fall (#191), raids and uprisings (#192), and losing your own house (#193).
+[Raids](#raids) and [uprisings](#uprisings) (#192), and children and hard winters (#190), are built. Wars, which end by moving plots, still need a design.

@@ -1,6 +1,8 @@
 // src/knights/house/holdings.ts — land coming to your house and leaving it. `movePlot` is the only thing that changes who owns a plot.
-import { groundOf, LAND, LAND_WORDS, plotsOf, transfer, type LandMove, type PlotId } from '../land';
-import { change, note, turnOf } from './house';
+import { groundOf, LAND, LAND_WORDS, plotsOf, toppedUp, transfer, type LandMove, type PlotId } from '../land';
+import { change, note } from './house';
+import { turnOf } from './time';
+import type { HouseId } from '../../art/knights/palette';
 import type { HouseState } from './types';
 
 export interface Moved { house: HouseState; /** False if it wasn't theirs to lose, and nothing has changed. */ ok: boolean; /** The plot by your village that changed hands, if it was one of those. */ plot: PlotId | null }
@@ -12,3 +14,5 @@ export function movePlot(h: HouseState, move: LandMove): Moved {
   const house = { ...h, land: done.land }, { plot } = done;
   return { house: move.to === 'you' && plot ? note(house, { what: 'news', text: LAND_WORDS.won(plot, groundOf(plot), plotsOf(house.land, 'you').length) }) : house, ok: true, plot };
 }
+/** The liege makes a rival's land up to this many plots. None of it is round your village. */
+export const topUpLand = (h: HouseState, who: HouseId, to: number): HouseState => ({ ...h, land: toppedUp(h.land, who, to) });

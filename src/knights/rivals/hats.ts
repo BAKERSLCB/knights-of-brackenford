@@ -67,10 +67,11 @@ export function hatsBefore(rack: HatRack, ledger: RivalLedger, offer: Offer, jou
   // The Masked Stranger dares nobody: it would give the game away.
   if (isPassing(them) || offer.competition === 'stranger') return null;
   const rng = branch(offer.seed, `hats ${joust}`), daring = rng.next();
-  const [stake] = atStake(rack, mine.id, them.id, houseOf);
+  // Both can be in the other house's hat. Then it is about the one to bring home, and says what goes back.
+  const stakes = atStake(rack, mine.id, them.id, houseOf), home = stakes.find((t) => t.by === them.id), worn = stakes.find((t) => t.by === mine.id), stake = home ?? worn;
   if (stake) {
-    const theirs = stake.by === mine.id;
-    return { kind: theirs ? 'theirs' : 'yours', line: fill(rng.pick(HAT_TALK[theirs ? 'theirs' : 'yours']), mine, them, stake.hat), win: stake.hat, lose: theirs ? stake.hat : null };
+    const kind = home ? 'yours' : 'theirs';
+    return { kind, line: fill(rng.pick(HAT_TALK[kind]), mine, them, stake.hat), win: stake.hat, lose: worn?.hat ?? null };
   }
   if (!inOwnHat(rack, mine) || !inOwnHat(rack, them) || daring >= T.dares[feudOf(asOf(ledger, offer.season), them.id)]) return null;
   return { kind: 'dare', line: fill(rng.pick(HAT_TALK.dare), mine, them, them.hat!), win: them.hat!, lose: mine.hat };

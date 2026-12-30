@@ -5,7 +5,7 @@
 // order when a save is opened. The stored save is untouched until the next save, and even then
 // the copy before it stays. An upgrade must pass on sections it does not know.
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** The parts of a save an upgrade may change. */
 export interface UpgradableSave {
@@ -58,5 +58,11 @@ function settleTheLand(save: UpgradableSave): UpgradableSave {
   return { ...save, sections: { ...save.sections, house: { ...house, ...paid, land: { plots, away: Object.fromEntries(houses.filter((id) => id !== house.colours).map((id) => [id, apiece])) } } } };
 }
 
+/** Version 4 has long seasons, with a tour. The one being played finishes as it began, so a house keeps how many of its seasons were short: this one and every one before it. */
+function countTheSeasons(save: UpgradableSave): UpgradableSave {
+  const { house } = save.sections;
+  return isObject(house) && Number.isInteger(house.season) ? { ...save, sections: { ...save.sections, house: { ...house, short: house.season } } } : save;
+}
+
 /** `UPGRADES[n]` turns a version n save into version n + 1. */
-export const UPGRADES: Readonly<Record<number, (save: UpgradableSave) => UpgradableSave>> = { 1: growTheMap, 2: settleTheLand };
+export const UPGRADES: Readonly<Record<number, (save: UpgradableSave) => UpgradableSave>> = { 1: growTheMap, 2: settleTheLand, 3: countTheSeasons };

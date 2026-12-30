@@ -2,12 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   answerAtCourt, atCourt, cantSay, CHECKS, gameFrom, MATTERS, newGame, nextWeek, OPENS, priceOf, saveOf, sceneAt, SCREENS, waitingAtCourt, type Game, type Visit,
+  rivalsOf, topple,
 } from '../../src/knights/game';
 import { atLooseEnds } from '../../src/knights/game/brings';
 import { add, longTogether } from '../../src/knights/armoury';
-import { COURT, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
+import { COURT, mainWeeks, MATTER_NAMES, VILLAGERS, type MatterId } from '../../src/knights/court';
 import { affair, AFFAIR_IDS, FAMILY_IDS } from '../../src/knights/families';
-import { atHome, knightIn, turnOf, whereabouts } from '../../src/knights/house';
+import { makeChild } from '../../src/knights/pages';
+import { makeRng } from '../../src/utils/rng';
+import { atHome, knightIn, movePlot, turnOf, whereabouts } from '../../src/knights/house';
 import { involving, record, why, type Party } from '../../src/knights/memory';
 import { COMPETITIONS } from '../../src/knights/tourney';
 import { COURT_CSS } from '../../src/knights/ui/courtStyle';
@@ -44,6 +47,10 @@ const fedUp = (g: Game): Game => { const to: Party = { house: YOURS, people: ['t
 /** Everybody has come and stayed: the Tulls are gone, and the Coles miss them. */
 const withEverybody = (g: Game): Game => { const now = turnOf(g.house); return { ...g, families: { here: FAMILY_IDS.filter((id) => id !== 'tull').map((id) => ({ id, since: 1, plot: id === 'hobb' ? 'hobb' as const : null })), gone: [{ id: 'tull', since: 1, left: Math.max(1, now - 20), to: 'emerald', why: 'noPlot' }] } }; };
 const withTulls = (g: Game): Game => ({ ...withEverybody(g), families: { here: [...withEverybody(g).families.here, { id: 'tull', since: 1, plot: null }], gone: [] } });
+/** Somebody small has come to ask. */
+const withChild = (g: Game): Game => ({ ...g, pages: { ...g.pages, asking: makeChild(makeRng(5), g.house.knights) } });
+/** Cael has one season left. */
+const lastOne = (g: Game): Game => ({ ...g, ageing: { ...g.ageing, notices: { cael: turnOf(g.house) + 9 } } });
 const must = (done: ReturnType<typeof answerAtCourt>): Game => { if (!done.ok) throw new Error(done.message); return done.game; };
 const kinds = (g: Game, id: string): string[] => involving(g.memory, { person: id }).filter((f) => ['granted', 'refused', 'unanswered'].includes(f.what)).map((f) => f.what);
 
@@ -52,7 +59,7 @@ describe('who comes', () => {
     for (let seed = 1; seed <= 12; seed++) {
       let g = start(seed);
       for (; turnOf(g.house) < OPENS.court; g = nextWeek(g)) expect(waitingAtCourt(g)).toEqual([]);
-      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (COURT.mainEvents.includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
+      for (let i = 0; i < 24; i++, g = nextWeek(g)) if (mainWeeks(g.house).includes(g.house.week)) expect(g.court.waiting.every((v) => v.since < turnOf(g.house))).toBe(true);
     }
   });
   it('leaves about one week in three empty, and is never more than three people', () => {
@@ -60,7 +67,8 @@ describe('who comes', () => {
     expect(Math.max(...court)).toBe(COURT.most);
     const empty = mean(court.map((n) => Number(n === 0)));
     expect(empty).toBeGreaterThan(0.25); expect(empty).toBeLessThan(0.4);
-  }, 60_000);
+    // The tour's seasons are half as long again, and this came within two seconds of a minute on GitHub.
+  }, 120_000);
   it('is never the same person twice in a morning, or twice within three weeks unless it can’t wait, even if nobody is ever answered', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const last = new Map<string, number>();
@@ -87,7 +95,7 @@ describe('who comes', () => {
 
 describe('somebody in their last season', () => {
   const end = weeksOn(start(), 11), told: Game = nextWeek({ ...end, ageing: { notices: {}, best: {} } });
-  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 12 } } });
+  const says = (g: Game, id: string): Game => ({ ...g, ageing: { ...g.ageing, notices: { [id]: turnOf(g.house) - 1 + 18 } } });
   const m = MATTERS.find((o) => o.id === 'lastSeason')!;
   it('comes the morning after they said so, and nobody loses anything by not answering', () => {
     const g = says(told, 'cael'), [c] = m.callers(g);
@@ -111,15 +119,17 @@ describe('every matter', () => {
     leftAtHome: ['cael', ['torra']], quarrel: ['cael', ['pip']], thanks: ['cael', ['pip']], lastSeason: ['cael', ['pip']], contract: ['cael', []], turnip: ['hobb', ['pip']], snoring: ['maud', ['torra']], bellRope: ['agnes', ['cael']],
     portrait: ['quill', ['cael', 'torra']], wedding: ['joan', ['pip']], gooseBed: ['cael', ['torra']],
     sameHorse: ['cael', ['torra']], smithsTime: ['wat', ['cael', 'torra']],
-    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askHand: ['hobb', []],
+    askWork: ['tull', []], askShelter: ['reed', []], askPlot: ['tull', []], askLeave: ['tull', []], demands: ['tull', []], comeHome: ['cole', ['pip']], askCottage: ['cael', []], askPage: ['page', []], askCoach: ['cael', []], askHand: ['hobb', []], exile: ['exile', []], landClaim: ['perkin', []],
     ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, [affair(id).first.by, [affair(id).knight ?? 'pip']]])),
   };
   it('has a name for "why?", and no two things share one id', () => {
     expect(MATTERS.map((m) => m.id).sort()).toEqual(Object.keys(MATTER_NAMES).sort());
     for (const id of Object.keys(MATTER_NAMES)) expect(id in COMPETITIONS, id).toBe(false);
   });
+  /** Somebody lost their house six weeks ago. */
+  const fallen = (g: Game): Game => { const now = topple(g, rivalsOf(g)[0]!.house); return { ...now, falls: { ...now.falls, fell: now.falls.fell.map((f) => ({ ...f, turn: turnOf(g.house) - 6 })) } }; };
   /** Two broken things, a horse somebody loves and one on its last legs: whatever the matter needs to be about. */
-  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, askPlot: withFamily, askLeave: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
+  const stage: Partial<Record<MatterId, (g: Game) => Game>> = { sameHorse: withHorse(1), horseOffer: withHorse(1), oldHorse: withHorse(-100), smithsTime: withBroken, exile: fallen, askPlot: withFamily, askPage: withChild, askCoach: lastOne, askLeave: (g) => fedUp(withFamily(g)), demands: (g) => fedUp(withFamily(g)), comeHome: (g) => withEverybody(weeksOn(g, 16)), landClaim: (g) => ({ ...g, house: movePlot(g.house, { from: 'wild', to: 'you', why: 'quest' }).house, claims: { mine: null, took: [], theirs: { house: g.houses.houses[0]!.house, why: 'back', plot: 'rows', heard: turnOf(g.house), rides: turnOf(g.house) + 2, ended: null } } }), askHand: (g) => atLooseEnds(g, g.houses.houses[0]!.riders[0]!), ...Object.fromEntries(AFFAIR_IDS.map((id) => [id, withTulls])) };
   for (const m of MATTERS) {
     const [who, others] = about[m.id] ?? ['cael', []];
     it(`${m.id}: two or three answers, each with a cost or somebody to remember it, and one an empty purse can give`, () => {
@@ -151,8 +161,8 @@ describe('every matter', () => {
 describe('an answer', () => {
   it('is remembered in words, by the one who won and the one who lost', () => {
     const { game, visit } = visited('gooseBed', 'cael', ['torra']), after = must(answerAtCourt(game, visit, 0)), at = turnOf(game.house);
-    expect(why(after.memory, 'cael', { house: YOURS }, at, YOURS).join(' ')).toContain('You said yes to Cael about the goose.');
-    expect(why(after.memory, 'torra', { house: YOURS }, at, YOURS).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
+    expect(why(after.memory, 'cael', { house: YOURS }, at, after.house).join(' ')).toContain('You said yes to Cael about the goose.');
+    expect(why(after.memory, 'torra', { house: YOURS }, at, after.house).join(' ')).toContain('You said no to Torra about the goose, and sided with Cael.');
   });
   it('can be given only once, even after closing the game', () => {
     const { game, visit } = visited('turnip', 'hobb', ['pip']), after = saved(must(answerAtCourt(game, visit, 0)));

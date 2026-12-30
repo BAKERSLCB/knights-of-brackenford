@@ -151,7 +151,7 @@ describe('looking after one', () => {
 });
 
 describe('getting ready with one', () => {
-  const week4 = (): { game: Game; offer: Offer } => { const g = weeksOn(start(), 3), { twist: _, ...first } = onThisWeek(g)[0]!, offer: Offer = { ...first, competition: 'quarterday' }; return { offer, game: { ...g, house: { ...g.house, crowns: 900, renown: 90 }, competitions: { ...g.competitions, calendar: [offer] } } }; };
+  const week4 = (): { game: Game; offer: Offer } => { const g = weeksOn(start(), 3), { twist: _, stage: __, ...first } = onThisWeek(g)[0]!, offer: Offer = { ...first, competition: 'quarterday' }; return { offer, game: { ...g, house: { ...g.house, crowns: 900, renown: 90 }, competitions: { ...g.competitions, calendar: [offer] } } }; };
   it('has a place of its own once there is something to put in it, for one rider at a time', () => {
     const { game, offer } = week4(), ids = ['torra', 'cael']; expect(dressPlaces(game, offer)).not.toContain('treasure');
     const g = bringHome(game, gearOf('horn'), TORRA), horn = theFind(g.armoury, 'horn')!; expect(dressPlaces(g, offer)).toContain('treasure');

@@ -1,6 +1,6 @@
 // src/knights/liege/liege.ts — the liege: a decree each season, your answer, his visits, and his favour.
 // Pure: every function takes a state and gives back a new one, and the same seed always has the same moods.
-import { atHome, change, giveXp, note, send, spend, wageBill, WAGES, type HouseState, type WeekStep } from '../house';
+import { atHome, change, giveXp, note, send, spend, wageBill, WAGES, weekFor, type HouseState, type WeekStep } from '../house';
 import { diceFor } from '../quests/dice';
 import { questDef, type QuestState } from '../quests';
 import { BANDS, DECREE_IDS, DECREES, WORDS, type Band, type DecreeId } from './content';
@@ -54,9 +54,11 @@ function visitWeek(seed: number, d: Standing): number | null {
   return dice.next() < d.visitChance && soonest <= last ? dice.int(soonest, last) : null;
 }
 
+/** His week is one of a short season's, and falls at the same time of year in a long one. */
+const comes = (house: HouseState, d: Standing, week: number): boolean => { const on = visitWeek(house.seed, d); return on !== null && weekFor(house, on) === week; };
 function visit<G extends HasLiege>(game: G, week: number): G {
   const { house, liege } = game, d = liege.decree;
-  if (d.visited || visitWeek(house.seed, d) !== week) return game;
+  if (d.visited || !comes(house, d, week)) return game;
   const good = d.answer === 'obey', now = please({ ...liege, decree: { ...d, visited: week } }, good ? FAVOUR.seen : FAVOUR.caught), text = DECREES[d.id];
   return { ...game, liege: now.liege, house: note(house, { what: 'news', text: `Your liege came to visit. ${good ? text.obeyed : text.caught}${WORDS.favour(now.by)}` }) };
 }

@@ -1,11 +1,12 @@
 // src/knights/game/smith.ts — the Armoury page's half of the armoury: what the house can buy, sell, mend and make better, what stands in
 // the way, and what the smith, the fletcher and the horses do as a week ends. The rules are in src/knights/armoury/shop.ts and dealer.ts.
 import {
-  ARMOURY_TUNING as T, buy, dealerAt, FOR_SALE, horsesOn, improve, lookedAt, mend, mendNow, mendQueue, mendTakes, nameOf, priceOf, roomFor, sell, takes, thingIn, upgradeOf,
-  type Deal, type ForSale, type Kinds, type Thing, type ThingSlot, type Yard,
+  ARMOURY_TUNING as T, builtOf, buy, dealerAt, goodsFor, horsesOn, improve, lookedAt, mend, mendNow, mendQueue, mendTakes, nameOf, priceOf, roomFor, sell, takes, thingIn, upgradeOf,
+  type Deal, type ForSale, type Kinds, type Sold, type Thing, type ThingSlot, type Yard,
 } from '../armoury';
-import { change, spend, turnOf, WAGES, type WeekStep } from '../house';
+import { change, dayOf, spend, turnOf, WAGES, type WeekStep } from '../house';
 import { WORDS } from '../house/words';
+import { racesOn } from './chariots';
 import { pikeDid, pikeIsFree, pikePrice, smithyWeeks } from './brings';
 import { soldTheirs } from './minds';
 import type { Game } from './systems';
@@ -21,9 +22,9 @@ export const yardOf = ({ village: { buildings } }: Pick<Game, 'village'>): Yard 
   const has = (id: keyof Yard): boolean => buildings.some((b) => b.id === id);
   return { stables: has('stables'), armoury: has('armoury'), smithy: has('smithy'), fletcher: has('fletcher') };
 };
-/** It has gone to an event that isn't over, worn or packed. */
+/** It has gone to an event that isn't over: worn, packed, or on the chariot. */
 export const isOut = ({ competitions: { running } }: Pick<Game, 'competitions'>, id: string): boolean =>
-  !!running && running.entrants.some((e) => running.mine.includes(e.id) && [...Object.values(e.kit ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id));
+  !!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
 const isAway = ({ away }: Thing, turn: number): boolean => !!away && away.until > turn;
 const poor = (g: Pick<Game, 'house'>, crowns: number): string | null => (crowns > g.house.crowns ? `Costs ${crowns - g.house.crowns} more than you have` : null);
 
@@ -88,10 +89,13 @@ function settle(game: Game, why: string | null, deal: () => Deal, text: string):
 }
 const GONE: Done = { ok: false, message: 'That has gone.' };
 
-export function buyThing<S extends (typeof FOR_SALE)[number]>(game: Game, slot: S, kind: Kinds[S]): Done {
+/** What the shop has out today. */
+export const onSale = (): ReturnType<typeof goodsFor> => goodsFor(racesOn());
+export function buyThing<S extends Sold>(game: Game, slot: S, kind: Kinds[S], goods = onSale()): Done {
+  if (!goods.some((g) => g.slot === slot && g.kind === kind)) return { ok: false, message: 'Nobody sells those yet' };
   return settle(game, whyNotBuy(game, slot, priceOf(slot, kind)), () => buy(game.armoury, { slot, kind }), `Bought: ${lower(nameOf({ slot, kind, step: 0 }))}`);
 }
-export const atDealer = ({ armoury, house }: Pick<Game, 'armoury' | 'house'>): readonly ForSale[] | null => horsesOn(armoury, house.seed, turnOf(house));
+export const atDealer = ({ armoury, house }: Pick<Game, 'armoury' | 'house'>): readonly ForSale[] | null => horsesOn(armoury, house.seed, dayOf(house));
 export function buyHorse(game: Game, id: string): Done {
   const horses = atDealer(game), it = horses?.find((h) => h.id === id);
   if (!it) return GONE;
@@ -101,7 +105,7 @@ export function buyHorse(game: Game, id: string): Done {
   }, `Bought ${it.horse.name}`);
 }
 /** Having looked at his horses, nobody needs telling that he's here. */
-export const seeDealer = (game: Game): Game => { const armoury = lookedAt(game.armoury, game.house.seed, turnOf(game.house)); return armoury === game.armoury ? game : { ...game, armoury }; };
+export const seeDealer = (game: Game): Game => { const armoury = lookedAt(game.armoury, game.house.seed, dayOf(game.house)); return armoury === game.armoury ? game : { ...game, armoury }; };
 
 /** Weeks the next step would take, or 0 for the same day. */
 export const improveWeeks = (game: Game, what: Thing | 'lances'): number => { const { weeks = 0 } = upgradeOf(what, game.armoury.lances) ?? {}; return takes(what) === 'smithy' ? smithyWeeks(game, weeks) : weeks; };
@@ -121,7 +125,7 @@ export function sellThing(game: Game, id: string): Done {
   const t = thingIn(game.armoury, id), why = t && whyNotSell(game, t);
   if (!t) return GONE;
   if (why) return { ok: false, message: why };
-  const { armoury, crowns } = sell(game.armoury, id, turnOf(game.house));
+  const { armoury, crowns } = sell(game.armoury, id, dayOf(game.house));
   return { ok: true, game: soldTheirs({ ...game, armoury, house: crowns ? change(game.house, { crowns }, `Sold: ${t.horse ? t.horse.name : lower(nameOf(t))}`) : game.house }, game, t) };
 }
 

@@ -1,11 +1,11 @@
 // src/knights/game/contracts.ts — contracts in the house game: talking about a new one, signing it, and what happens when
 // nobody does. The numbers and the sums are src/knights/contracts/. A contract is kept on the knight, and what is saved
 // here is only whoever has walked out and is still looking for a house.
-import { HOUSES, isHouseId } from '../../art/knights';
+import { isHouseId } from '../../art/knights';
 import {
-  askFor, canTalk, CONTRACT_WORDS, CONTRACTS, lastSeasonOf, lengthsFor, newContract, releaseFor, signingFee, type Ask, type Contract, type Length,
+  askFor, canTalk, CONTRACT_WORDS, CONTRACTS, lastSeasonOf, talksFrom, lengthsFor, newContract, releaseFor, signingFee, type Ask, type Contract, type Length,
 } from '../contracts';
-import { askingWage, change, freeNext, hiredKnight, knightIn, note, overallOf, resign, SEASON, turnOf, walkOut, type HouseKnight, type HouseState, type WeekStep } from '../house';
+import { askingWage, change, freeNext, hiredKnight, knightIn, note, overallOf, resign, dayOf, endOf, startOf, walkOut, type HouseKnight, type HouseState, type WeekStep } from '../house';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { makeRecruit } from '../people';
@@ -17,6 +17,7 @@ import { ours, putOnRecord } from './memory';
 import { givePromise, promiseWorth, refusesPromise } from './promises';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
+import { houseName } from '../neighbours';
 
 /** Somebody who used to be yours, whole, so that they are the same person wherever they turn up. */
 export interface FreeKnight { knight: HouseKnight; /** The turn they left. */ since: number }
@@ -35,7 +36,7 @@ export function wouldHave(game: Game, k: HouseKnight): number {
 export const askOf = (game: Game, k: HouseKnight): Ask | null => askFor(askingWage(k), loyaltyWord(k.loyalty.now), wouldHave(game, k));
 
 /** Whether they are ready to talk about a new contract. They may still say no: see `whyNoTalk`. */
-export const inTalks = (game: Game, k: HouseKnight): boolean => canTalk(k.contract, turnOf(game.house)) && !retiring(game, k.id);
+export const inTalks = (game: Game, k: HouseKnight): boolean => canTalk(k.contract, dayOf(game.house)) && !retiring(game, k.id);
 /** Everybody whose contract ends this season and who hasn't signed another, soonest to be missed first. Nobody before the talks open. */
 export const contractsEnding = (game: Game): HouseKnight[] => game.house.knights.filter((k) => inTalks(game, k)).sort((a, b) => overallOf(b) - overallOf(a));
 /** Your knights who are going whatever anybody pays for them: retiring, or packed. */
@@ -46,7 +47,7 @@ export function whyNoTalk(game: Game, k: HouseKnight): string | null {
   const { no } = CONTRACT_WORDS;
   if (k.contract.over) return no.over(k.name);
   if (retiring(game, k.id)) return no.retiring(k.name);
-  if (!inTalks(game, k)) return no.closed(k.name);
+  if (!inTalks(game, k)) return no.closed(k.name, talksFrom(dayOf(game.house)));
   if (!askOf(game, k)) return no.leaving(k.name);
   return game.house.owed > 0 ? no.owing : null;
 }
@@ -58,7 +59,7 @@ export function termsFor(game: Game, k: HouseKnight, seasons: Length, withReleas
   const ask = askOf(game, k);
   if (!ask) return null;
   const word = promise ? promiseWorth(game, k.id, promise) : 0, wage = Math.max(1, Math.round((withRelease ? ask.wage : ask.tied) * (1 - word)));
-  return { seasons, wage, word, fee: signingFee(wage, seasons), contract: newContract(turnOf(game.house), seasons, withRelease ? releaseFor(wage) : undefined) };
+  return { seasons, wage, word, fee: signingFee(wage, seasons), contract: newContract(dayOf(game.house), seasons, withRelease ? releaseFor(wage) : undefined) };
 }
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
@@ -84,22 +85,22 @@ const withContract = (h: HouseState, id: string, contract: Contract, wage?: numb
 
 /** As the talks open, a rival house may meet one release price. That knight's contract then ends with the season, so there are weeks to talk them round. */
 function meets(game: Game, turn: number): Game {
-  const dice = diceFor(game.house.seed, turn, 'release'), wanted = game.house.knights.filter((k) => k.contract.release !== undefined && !lastSeasonOf(k.contract, turn) && !retiring(game, k.id));
+  const dice = diceFor(game.house.seed, turn, 'release'), wanted = game.house.knights.filter((k) => k.contract.release !== undefined && !lastSeasonOf(k.contract, dayOf(game.house)) && !retiring(game, k.id));
   for (const k of [...wanted].sort((a, b) => overallOf(b) - overallOf(a))) {
     const word = loyaltyWord(k.loyalty.now), odds = word === 'devoted' ? 0 : Math.min(CONTRACTS.meets.most, CONTRACTS.meets.each * wouldHave(game, k)) / (word === 'loyal' ? 2 : 1), roll = dice.next(), pick = dice.next();
     if (roll >= odds) continue;
     const keen = rivalsOf(game).filter(({ riders }) => riders.reduce((n, r) => n + r.overall, 0) / riders.length < overallOf(k)), { house } = keen[Math.floor(pick * keen.length)]!;
-    const contract: Contract = { ...k.contract, until: turn - 1 + SEASON.weeks - ((turn - 1) % SEASON.weeks), met: house };
-    return { ...game, house: note(withContract(game.house, k.id, contract), { what: 'news', knightId: k.id, text: CONTRACT_WORDS.met(k.name, HOUSES[house].name, k.contract.release!) }) };
+    const contract: Contract = { ...k.contract, until: endOf(game.house, game.house.season), met: house };
+    return { ...game, house: note(withContract(game.house, k.id, contract), { what: 'news', knightId: k.id, text: CONTRACT_WORDS.met(k.name, houseName(game, house), k.contract.release!) }) };
   }
   return game;
 }
 
 /** They go: to whoever paid for them, or off to look for a house. */
 function goes(game: Game, k: HouseKnight, turn: number): Game {
-  const { met, release } = k.contract, to = met && isHouseId(met) ? met : undefined, text = to ? CONTRACT_WORDS.bought(k.title, HOUSES[to].name) : CONTRACT_WORDS.walked(k.title);
+  const { met, release } = k.contract, to = met && isHouseId(met) ? met : undefined, text = to ? CONTRACT_WORDS.bought(k.title, houseName(game, to)) : CONTRACT_WORDS.walked(k.title);
   let next: Game = { ...game, house: walkOut(game.house, k.id, text) };
-  if (to && release) next = { ...next, house: change(next.house, { crowns: release }, `${HOUSES[to].name} paid for ${k.name}`) };
+  if (to && release) next = { ...next, house: change(next.house, { crowns: release }, `${houseName(game, to)} paid for ${k.name}`) };
   next = putOnRecord(next, [{ what: 'ranOut', by: ours(game), to: ours(game, k.id), ...(to ? { other: { house: to, people: [] } } : {}), weight: WEIGHTS.ranOut }], game);
   const there = to ? joinRivals(next, k, to, release) : null;
   return there ? there.game : { ...next, contracts: { free: [...next.contracts.free, { knight: k, since: turn }] } };
@@ -118,7 +119,7 @@ function runOut(game: Game, turn: number): Game {
   if (!stay.length) return next;
   for (const k of stay) {
     const wage = Math.max(k.wage, askOf(game, k)?.tied ?? k.wage);
-    next = { ...next, house: note(withContract(next.house, k.id, { signed: turn, until: turn + SEASON.weeks }, wage), { what: wage > k.wage ? 'raise' : 'news', knightId: k.id, text: CONTRACT_WORDS.stayed(k.name, wage) }) };
+    next = { ...next, house: note(withContract(next.house, k.id, { signed: turn, until: endOf(game.house, game.house.season + 1) }, wage), { what: wage > k.wage ? 'raise' : 'news', knightId: k.id, text: CONTRACT_WORDS.stayed(k.name, wage) }) };
   }
   return putOnRecord(next, [{ what: 'noContract', by: ours(next), to: ours(next, ...stay.map((k) => k.id)), weight: WEIGHTS.noContract }]);
 }
@@ -126,8 +127,8 @@ function runOut(game: Game, turn: number): Game {
 /** Whether they are worth a good deal more than they are paid. */
 export const isUnderpaid = (k: HouseKnight): boolean => askingWage(k) >= k.wage * CONTRACTS.underpaid;
 /** Everybody who has been here all season on far too little, and minds. */
-function minds(game: Game, turn: number): Game {
-  const ids = game.house.knights.filter((k) => k.joined <= turn - SEASON.weeks + 1 && !k.contract.over && isUnderpaid(k)).map((k) => k.id);
+function minds(game: Game): Game {
+  const ids = game.house.knights.filter((k) => k.joined <= startOf(game.house, game.house.season) && !k.contract.over && isUnderpaid(k)).map((k) => k.id);
   return ids.length ? putOnRecord(game, [{ what: 'underpaid', by: ours(game), to: ours(game, ...ids), weight: WEIGHTS.underpaid }]) : game;
 }
 
@@ -141,7 +142,7 @@ function volunteers(game: Game, turn: number): Game {
   const dice = diceFor(house.seed, turn, 'volunteers'), came: HouseKnight[] = [];
   while (came.length < CONTRACTS.volunteers) {
     const r = makeRecruit(Math.floor(dice.next() * 4294967296), { tier: 'prospect' });
-    if (![...came, ...house.waiting, ...game.hiring.candidates.map((c) => c.recruit)].some((o) => o.id === r.id || o.name === r.name)) came.push(hiredKnight({ ...r, background: CONTRACT_WORDS.volunteer }, turn + 1, 1));
+    if (![...came, ...house.waiting, ...game.hiring.candidates.map((c) => c.recruit)].some((o) => o.id === r.id || o.name === r.name)) came.push(hiredKnight({ ...r, background: CONTRACT_WORDS.volunteer }, { ...dayOf(house), turn: turn + 1 }, 1));
   }
   return { ...game, house: note({ ...house, knights: came }, { what: 'joined', text: CONTRACT_WORDS.volunteers(came.map((k) => k.name).join(' and ')) }) };
 }
@@ -154,7 +155,7 @@ function looks(game: Game, turn: number): Game {
     if (!last && diceFor(g.house.seed, turn, `looking:${f.knight.id}`).next() >= CONTRACTS.finds) return g;
     const there = joinRivals(g, f.knight);
     if (!there && !last) return g;
-    const next = there ? { ...there.game, house: note(there.game.house, { what: 'news', text: CONTRACT_WORDS.joined(f.knight.title, HOUSES[there.house].name) }) } : g;
+    const next = there ? { ...there.game, house: note(there.game.house, { what: 'news', text: CONTRACT_WORDS.joined(f.knight.title, houseName(game, there.house)) }) } : g;
     return { ...next, contracts: { free: next.contracts.free.filter((o) => o.knight.id !== f.knight.id) } };
   }, game);
 }
@@ -163,8 +164,8 @@ const step: WeekStep<Game> = {
   // After everybody's birthday (ageing.ts), so that nobody misses theirs by leaving.
   id: 'contracts', when: 'season', run: (start, { turn, week, lastOfSeason }) => {
     let game = looks(seesOut(start), turn);
-    if (lastOfSeason) game = minds(runOut(game, turn), turn);
-    if (week === CONTRACTS.talks - 1) game = meets(game, turn + 1);
+    if (lastOfSeason) game = minds(runOut(game, turn));
+    if (week === talksFrom(dayOf(game.house)) - 1) game = meets(game, turn + 1);
     game = game.house.knights.filter((k) => k.contract.over && freeNext(game.house, k.id)).reduce((g, k) => goes(g, k, turn), game);
     return volunteers(game, turn);
   },
@@ -178,7 +179,7 @@ export const contracts: System<Game, 'contracts'> = {
   check: (v) => (isRecord(v) ? firstProblem([Array.isArray(v.free) && v.free.every(isFree), 'somebody looking for a house makes no sense']) : 'not an object'),
   steps: [step],
   screens: [{
-    id: 'contract', label: 'New contract', place: 'inside', hello: 'contract',
+    id: 'contract', label: 'New contract', hello: 'contract',
     notice: (game) => { const [first, ...more] = contractsEnding(game); return first ? (more.length ? `${more.length + 1} contracts are ending` : `${first.name}\u2019s contract is ending`) : null; },
     load: () => import('../ui/screens/contract'),
   }],

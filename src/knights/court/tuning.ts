@@ -1,18 +1,20 @@
 // src/knights/court/tuning.ts — every number in the morning court. First guesses, for the bots to correct.
+import { weeksIn, type Years } from '../house/time';
+
 export const COURT = {
   /** Never more people than this in a morning, whoever is left from last week included. */
   most: 3,
   /** How many of them can be there because of how they feel. The rest is left for somebody silly. */
   feelings: 2,
   /** Mornings when nobody new comes, unless something ends that week. */
-  quiet: 0.18,
+  quiet: 0.22,
   /** Whether each one with something on their mind comes this week, or waits for another. */
   comes: 0.8,
   /** Whether somebody silly comes, if there is room. */
   silly: 0.7,
   /** Weeks before the same person is back, unless something ends. */
   away: 3,
-  /** The weeks of a main event, when only something that ends gets in. */
+  /** The weeks of a main event in a short season (house/time.ts), when only something that ends gets in. */
   mainEvents: [4, 12] as readonly number[],
   /** Weeks somebody with a feeling waits after the first. Somebody silly goes home as the week ends. */
   waits: 1,
@@ -50,3 +52,6 @@ export const TEMPER = {
   /** Weeks between two people asking for a week off. It is the easiest thing to want. */
   legsAgain: 9,
 } as const;
+
+/** The weeks of the great days, when everybody has something better to do than complain. A long season has one. */
+export const mainWeeks = (house: Years & { season: number }): readonly number[] => (house.season <= house.short ? COURT.mainEvents : [weeksIn(house)]);

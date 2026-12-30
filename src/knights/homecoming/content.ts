@@ -4,15 +4,15 @@ import type { CompetitionId } from '../tourney';
 /** Prizes that move in. The art is in src/art/knights/village/keepsakes.ts. */
 export const KEEPSAKES = [
   'goose', 'cheese', 'pig', 'mask', 'cup', 'goat',
-  'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'egg', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot',
+  'boots', 'bigcup', 'plaque', 'hedge', 'colours', 'roses', 'plank', 'chair', 'pie', 'egg', 'bust', 'scarecrow', 'mudflag', 'fort', 'parrot', 'wheel',
 ] as const;
 export type KeepsakeId = (typeof KEEPSAKES)[number];
 
 /** Win one of these and its prize lives in the village from then on. */
 export const PRIZE_OF: Partial<Readonly<Record<CompetitionId, KeepsakeId>>> = {
-  goose: 'goose', cheese: 'cheese', pigfair: 'pig', stranger: 'mask', quarterday: 'cup', grand: 'goat',
+  goose: 'goose', cheese: 'cheese', pigfair: 'pig', stranger: 'mask', quarterday: 'cup', lists: 'cup', grand: 'goat',
   novices: 'boots', heavies: 'bigcup', grudge: 'plaque', neighbours: 'hedge', banners: 'colours', garden: 'roses', bridge: 'plank', ogre: 'chair',
-  pies: 'pie', dragons: 'egg', poetry: 'bust', hats: 'scarecrow', melee: 'mudflag', castle: 'fort', popinjay: 'parrot',
+  pies: 'pie', dragons: 'egg', poetry: 'bust', hats: 'scarecrow', melee: 'mudflag', castle: 'fort', popinjay: 'parrot', chariots: 'wheel',
 };
 /** What a quest sends home on the cart. None of it stays: the house has already put it to use. */
 export const QUEST_CARGO = ['luggage', 'turf', 'scroll', 'gear', 'chest'] as const;
@@ -25,6 +25,7 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
   pigfair: 'won the Pig Fair. One of the pigs came too.',
   stranger: 'beat the Masked Stranger and kept the mask. The baker looks pale.',
   quarterday: 'won the cup. Somebody find it a shelf.',
+  lists: 'won the joust, and the last word all the way home.',
   grand: 'won the Grand Tourney. Somebody has already named a goat.',
   novices: 'won the Squeaky Boots Cup. You can hear it coming.',
   heavies: 'won the Immovable Cup. The horses would like a chair.',
@@ -40,6 +41,7 @@ export const WINS: Partial<Readonly<Record<CompetitionId, string>>> = {
   hats: 'won the Hat Shoot. The verger is fine.',
   melee: 'won the field, and brought most of it home.',
   castle: 'took the castle, and quite a lot of it is stuck in their hair.',
+  chariots: 'won the chariots. One of the wheels came home by itself.',
   popinjay: 'won the Popinjay. The parrot is taking it badly.',
 };
 /** For a competition nobody has written a line for yet. */

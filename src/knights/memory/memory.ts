@@ -2,8 +2,10 @@
 // every function takes the memory and gives back a new one, or an answer.
 import { HOUSES, type HouseId } from '../../art/knights/palette';
 import { MATTER_NAMES, type MatterId } from '../court/words';
-import { SEASON } from '../house/tuning';
+import { seasonAt, weekAt, type Years } from '../house/time';
 import type { AmbitionId } from '../loyalty/types';
+import type { PlotId } from '../land/types';
+import { PLOT_NAMES } from '../land/words';
 import { AMBITIONS } from '../loyalty/words';
 import { promiseIn } from '../promises/types';
 import { PROMISE_TEXT } from '../promises/words';
@@ -19,8 +21,8 @@ export const newMemory = (): Memory => ({ facts: [], names: {} });
 const isKnown = ({ what }: Fact): boolean => FACT_KINDS.includes(what);
 const isScar = (f: Fact): boolean => !isKnown(f) || SCARS[f.what];
 
-/** How much it still counts, whichever way: half as much after each season, or always the same for a scar. */
-export const strength = (f: Fact, turn: number): number => Math.abs(f.weight) * (isScar(f) ? 1 : MEMORY.fade ** (Math.max(0, turn - f.turn) / SEASON.weeks));
+/** How much it still counts, whichever way: half as much after twelve weeks, or always the same for a scar. */
+export const strength = (f: Fact, turn: number): number => Math.abs(f.weight) * (isScar(f) ? 1 : MEMORY.fade ** (Math.max(0, turn - f.turn) / MEMORY.weeks));
 
 // ── Writing ────────────────────────────────────────────────────────────────
 
@@ -54,6 +56,8 @@ export const involving = (m: Memory, ...all: readonly Who[]): Fact[] =>
 export const reasons = (m: Memory, who: Who, them: Who, turn: number): Fact[] => involving(m, who, them).filter((f) => knownTo(f, who))
   .sort((a, b) => strength(b, turn) - strength(a, turn) || b.turn - a.turn).slice(0, MEMORY.reasons);
 
+/** Your own house, as far as telling anybody anything goes. A `HouseState` will do. */
+export interface Us extends Years { colours: HouseId; /** What a house was called on that turn, for houses that have changed hands. */ called?(house: HouseId, turn: number): string }
 /** What it was about, in words. A quest and a competition can share an id, so quests are kept as "quest:geese". */
 function titleOf({ what, about = '' }: Fact): string {
   if (what === 'wish') return AMBITIONS[about as AmbitionId]?.told ?? 'got what they wanted';
@@ -61,6 +65,7 @@ function titleOf({ what, about = '' }: Fact): string {
   if (promise) return PROMISE_TEXT[promise].about;
   // Whoever it reached them through, or the horse's name.
   if (what === 'felt' || what === 'horseDied' || what === 'horseRisked' || what === 'rivalHorse' || what === 'horseGiven' || what === 'horseSold') return about;
+  if (what === 'landTaken' || what === 'landLost') return PLOT_NAMES[about as PlotId] ?? '';
   // A quest's title can be a whole sentence, so it goes in quotes.
   const quest = about.startsWith('quest:') ? QUESTS[about.slice(6) as QuestId] : undefined;
   return quest ? `\u201c${quest.title}\u201d` : COMPETITIONS[about as CompetitionId]?.title ?? MATTER_NAMES[about as MatterId] ?? '';
@@ -69,16 +74,16 @@ function titleOf({ what, about = '' }: Fact): string {
  * One fact in plain words, as told to the player: "You left Cael out of the Grand Tourney and sent Bram. Season 1, week 12."
  * `about` is whoever the talk is of, so that a week which hit the whole house is told as theirs.
  */
-export function tell(m: Memory, f: Fact, yours: HouseId, about?: string): string {
+export function tell(m: Memory, f: Fact, { colours: yours, short, called = (house) => HOUSES[house].name }: Us, about?: string): string {
   const names = ({ house, people }: Party): string => {
-    if (!people.length) return house === yours ? 'You' : `the house of ${HOUSES[house].name}`;
+    if (!people.length) return house === yours ? 'You' : called(house, f.turn) === HOUSES[house].name ? `the house of ${HOUSES[house].name}` : called(house, f.turn);
     const [last, ...rest] = (about !== undefined && people.includes(about) ? [about] : [...people]).map((id) => m.names[id] ?? SOMEBODY).reverse();
     return rest.length ? `${rest.reverse().join(', ')} and ${last}` : last!;
   };
   const title = titleOf(f), by = names(f.by), to = names(f.to), other = f.other ? names(f.other) : null;
   const inside = (name: string): string => name.replace(/^(You$|The )/, (start) => start.toLowerCase());
   const said = TELL[f.what]({ by, to: inside(to), other: other && inside(other), about: inside(title), good: f.weight > 0 });
-  return `${said[0]!.toUpperCase()}${said.slice(1)} ${WHEN(Math.ceil(f.turn / SEASON.weeks), ((f.turn - 1) % SEASON.weeks) + 1)}`;
+  return `${said[0]!.toUpperCase()}${said.slice(1)} ${WHEN(seasonAt({ turn: f.turn, short }), weekAt({ turn: f.turn, short }))}`;
 }
 /** The answer to "why?": `reasons`, in words. */
-export const why = (m: Memory, person: string, them: Who, turn: number, yours: HouseId): string[] => reasons(m, { person }, them, turn).map((f) => tell(m, f, yours, person));
+export const why = (m: Memory, person: string, them: Who, turn: number, us: Us): string[] => reasons(m, { person }, them, turn).map((f) => tell(m, f, us, person));

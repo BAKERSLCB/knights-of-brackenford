@@ -1,14 +1,21 @@
 // src/knights/ui/screens/land.ts — your land: what families pay, what there is to eat, and how everybody feels about it.
 // The rules are src/knights/game/estate.ts and moods.ts. Changing the dues takes two taps, because it can only be done once a season.
 import { el } from '../../../ui/dom';
+import { CLAIM_WORDS } from '../../claims';
 import { DUES, DUES_IDS, ESTATE_WORDS as W, HARVEST, type DuesId } from '../../estate';
 import { FAMILIES, FAMILY_WORDS, type FamilyId } from '../../families';
-import { buyGrain, duesAt, freePlots, harvestSupper, homeOf, larder, moodOf, oldHands, payers, runName, runPays, setDues, supperTakes, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { againstYou, atRisk, halfBread, hardYear, whyNotHalf, buyGrain, cantPay, claimsOpen, duesAt, freePlots, harvestSupper, homeOf, isRaw, larder, moodOf, oldHands, payers, runName, runPays, setDues, strikeLeft, supperTakes, theirClaim, whyNoSupper, whyNotDues, type Desk, type Game, type OpenScreen } from '../../game';
+import { weekFor } from '../../house';
+import { MOVES } from '../../loyalty';
+import { RAID_WORDS, UNREST_WORDS } from '../../trouble';
 import { whatTheyDo, whatTheyTeach } from '../brings';
 import { crowns, face } from '../faces';
 import { mark } from '../marks';
 import { moodOfThem, type Asked } from '../moods';
 import { button, screen, toned } from '../parts';
+import { SEAT_WORDS } from '../../seat';
+import { houseNamed } from '../houseNames';
+import { TROUBLE_CSS, unrestCard } from '../trouble';
 import { familyLook } from '../villagers';
 import { plural } from '../words';
 
@@ -33,11 +40,11 @@ function doing(game: Game, id: FamilyId): string {
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
-  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), people = el('section'), status = el('span');
+  const dues = el('section', { class: 'kn-card' }), grain = el('section', { class: 'kn-card' }), claims = el('section', { class: 'kn-card' }), people = el('section'), unrest = el('div'), seat = el('section', { class: 'kn-card' }), status = el('span');
   let sure: DuesId | null = null, asked: { id: FamilyId; much: Asked } | null = null;
 
   function drawDues(game: Game): void {
-    const { dues: now } = game.estate, blocked = whyNotDues(game), n = payers(game).length, sulk = game.families.here.filter((s) => s.id !== 'hobb' && homeOf(game, s.id)).length - n, empty = freePlots(game).length;
+    const { dues: now } = game.estate, blocked = whyNotDues(game), n = payers(game).length, others = game.families.here.map((s) => s.id).filter((id) => { const home = homeOf(game, id); return id !== 'hobb' && home && !isRaw(game, home); }), hit = others.filter((id) => cantPay(game, id) === 'ruined').length, sulk = strikeLeft(game) ? 0 : others.length - hit - n, empty = freePlots(game).length;
     const choices = DUES_IDS.map((id) => {
       const { name, about } = W.dues[id], on = id === now, check = sure === id;
       const b = button(check ? `Sure? ${name}` : name, () => {
@@ -51,12 +58,17 @@ export function open(desk: Desk<Game>): OpenScreen {
       b.node.querySelector('small')!.before(el('span', {}, ...(n ? [crowns(duesAt(game, id)), ` a week, ${W.rate(DUES.rate[id])}`] : [crowns(DUES.rate[id]), ' a week from each plot'])));
       return b.node;
     });
-    dues.replaceChildren(el('h2', { text: 'Dues' }), el('p', {}, ...(n ? [`${W.paying(n)} `] : sulk ? [] : [`${W.nobodyPays} `]), ...(sulk ? [toned('bad', W.sulking(sulk)), ' '] : []), W.once), el('div', { class: 'kh-dues', attrs: { role: 'group', 'aria-label': 'Dues' } }, ...choices),
+    dues.replaceChildren(el('h2', { text: 'Dues' }), el('p', {}, ...(n ? [`${W.paying(n)} `] : sulk ? [] : [`${W.nobodyPays} `]), ...(sulk ? [toned('bad', W.sulking(sulk)), ' '] : []), ...(strikeLeft(game) ? [toned('bad', UNREST_WORDS.strike(strikeLeft(game))), ' '] : hit ? [toned('bad', RAID_WORDS.excused(hit)), ' '] : []), W.once), el('div', { class: 'kh-dues', attrs: { role: 'group', 'aria-label': 'Dues' } }, ...choices),
       el('p', { class: 'kn-soft', text: `${empty ? `${W.empty(empty)} ` : ''}${W.hobbFree}` }));
   }
 
+  /** What a hard year says: that it is coming, that it is here, or who won't see the end of it. */
+  function hard(game: Game): HTMLElement[] {
+    const risk = atRisk(game), reaped = weekFor(game.house, HARVEST.week), half = game.estate.half === game.house.season;
+    return !hardYear(game) ? [] : [el('p', {}, half ? toned('good', W.halfOn) : toned('bad', risk ? W.risk(risk.name) : game.house.week <= reaped ? W.omenCard(reaped) : W.hardCard))];
+  }
   function drawGrain(game: Game): void {
-    const l = larder(game), { harvest, short } = game.estate, { season, week } = game.house, hungry = short === season;
+    const l = larder(game), { harvest, short } = game.estate, { season, week } = game.house, reaped = weekFor(game.house, HARVEST.week), hungry = short === season;
     const fact = (name: string, n: string): HTMLElement => el('div', {}, el('dt', { text: name }), el('dd', { text: n }));
     const says = hungry ? toned('bad', W.short) : l.needs === 0 ? el('span', { text: W.after }) : l.short ? toned('bad', W.shortBy(l.short)) : toned('good', W.plenty);
     // Each button is the whole job: what is missing, or as much of it as there is money for.
@@ -65,11 +77,12 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (can < 1) buy.block(W.poor(l.price, game.house.crowns));
     const supper = button(W.supper, () => { const done = harvestSupper(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.supperNews); } else desk.say(done.message); }, { note: W.supperMore(supperTakes(game)) });
     supper.block(whyNoSupper(game));
+    const half = button(W.half, () => { const done = halfBread(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.halfNews); } else desk.say(done.message); }, { note: W.halfMore(-MOVES.halfBread!.points) });
     const from = harvest?.season === season ? harvest : null;
     grain.replaceChildren(el('h2', { text: 'Grain' }),
-      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= HARVEST.week ? [fact(`Harvest, week ${HARVEST.week}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
-      el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
-      el('div', { class: 'kh-row' }, ...(l.short && !hungry ? [buy.node] : []), supper.node));
+      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
+      ...hard(game), el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
+      el('div', { class: 'kh-row' }, ...(l.short && (!hungry || hardYear(game)) ? [buy.node] : []), ...(whyNotHalf(game) ? [] : [half.node]), supper.node));
   }
 
   function drawPeople(game: Game): void {
@@ -87,12 +100,28 @@ export function open(desk: Desk<Game>): OpenScreen {
     }), ...oldHands(game).map((o) => el('li', { class: 'kn-card', attrs: { 'aria-label': o.title } }, el('div', { class: 'kh-who' }, face(o.figure, o.from ?? game.house.colours, 48), el('div', {}, el('h3', { text: o.title }), el('p', { class: 'kn-soft', text: `${FAMILY_WORDS.lives(o.plot)}.` }))), ...whatTheyTeach(game, o)))));
   }
 
+  /** The way to the claims, and whatever is going on there. */
+  function drawClaims(game: Game): void {
+    const a = againstYou(game);
+    claims.hidden = !claimsOpen(game);
+    claims.replaceChildren(el('h2', { text: CLAIM_WORDS.land }), a ? el('p', {}, toned('bad', theirClaim(game, a))) : el('p', { class: 'kn-soft', text: CLAIM_WORDS.landPitch }), el('div', { class: 'kh-row' }, button(CLAIM_WORDS.see, () => desk.go('claims')).node));
+  }
+
+  /** How safely you are standing, and the way to the page about it. */
+  function drawSeat(game: Game): void {
+    const { away, step } = game.seat, { name, about } = SEAT_WORDS.step[step];
+    seat.replaceChildren(el('h2', { text: SEAT_WORDS.land.title }), el('p', {}, away ? toned('bad', SEAT_WORDS.away.says(houseNamed(away.house))) : toned(step === 'steady' ? 'good' : step === 'shaky' ? 'bad' : 'mixed', `${name}. ${about}`)), el('div', { class: 'kh-row' }, button(away ? SEAT_WORDS.land.barn : SEAT_WORDS.land.see, () => desk.go('seat')).node));
+  }
+
   function draw(): void {
     const game = desk.game();
     status.replaceChildren(crowns(game.house.crowns));
-    drawDues(game); drawGrain(game); drawPeople(game);
+    drawDues(game); drawGrain(game); drawClaims(game); drawPeople(game); drawSeat(game);
+    // Somebody else is collecting the dues.
+    if (game.house.turnedOut) for (const part of [dues, grain, claims]) part.hidden = true; else { dues.hidden = false; grain.hidden = false; }
+    unrest.replaceChildren(...unrestCard(desk)); unrest.hidden = !unrest.childElementCount;
   }
   draw();
-  const node = screen({ title: 'Your land', back: { name: 'Back to the village', go: () => desk.home() }, status: [status], body: [el('style', { text: LAND_CSS }), el('div', { class: 'kh-land' }, dues, grain, people)] });
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, ...(desk.game().house.turnedOut ? [seat] : []), dues, grain, claims, ...(desk.game().house.turnedOut ? [] : [seat]), people)] });
   return { node, changed: draw };
 }

@@ -1,6 +1,6 @@
 // src/knights/estate/tuning.ts — every number about dues, the harvest, the winter and the work in town. First guesses, for the bots to correct.
 import type { BuildingId } from '../../art/knights/village/catalogue';
-import type { MoodWord } from '../families';
+import type { MoodWord, SoulId } from '../families';
 import type { DuesId, WeatherId } from './types';
 
 export const DUES = {
@@ -27,13 +27,23 @@ export const TOWN = {
 } as const;
 
 export const HARVEST = {
-  /** The week it comes in. The weeks after it are winter. */
+  /** The week it comes in, of a short season (house/time.ts), as everything here is. The weeks after it are winter. */
   week: 9,
   /** Sacks from a plot of good soil with a family on it, from each grown pair of hands anywhere on your land, and from each field in town. */
   plot: 11, hand: 2, town: 5,
-  weather: { wet: 0.8, usual: 1, golden: 1.2 } satisfies Readonly<Record<WeatherId, number>>,
+  weather: { ruined: 0.35, wet: 0.8, usual: 1, golden: 1.2 } satisfies Readonly<Record<WeatherId, number>>,
   /** How often it is wet, and how often golden. */
   odds: { wet: 0.25, golden: 0.25 },
+} as const;
+
+/** A year when the harvest fails. It is always foretold, and it is the only kind of winter anybody can die in. */
+export const HARD = {
+  /** The first season there can be one, and how likely each season is after that. Never two running. */
+  from: 3, chance: 0.15,
+  /** The week of a short season it is foretold in, with the grain still cheap. */
+  told: 5,
+  /** Who goes first when there is nothing in the store: the old, and whoever gives theirs away. Never a child, never the head of a family, never anybody on their own. */
+  frail: ['cole:2', 'sallow:1', 'brandt:1', 'mossop:1', 'larch:1', 'harrow:1'] as readonly SoulId[],
 } as const;
 
 export const WINTER = {

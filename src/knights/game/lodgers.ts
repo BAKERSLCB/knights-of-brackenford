@@ -3,7 +3,7 @@
 // pay it and its panel can say so.
 import { building } from '../../art/knights/village/catalogue';
 import type { Rng } from '../../utils/rng';
-import { atHome, change, giveXp, note, TRAINING, turnOf, type HouseState } from '../house';
+import { atHome, change, giveXp, note, turnOf, type HouseState } from '../house';
 import { ADVICE, DRAGON, FINDS, GRIFFIN, isLodgerId, KEY, LODGER_IDS, LODGER_TEXT, LODGER_WORDS, LODGERS, QUIRKS, type LodgerId } from '../lodgers';
 import { learns } from '../people';
 import type { QuestId } from '../quests';
@@ -82,8 +82,8 @@ function opinions(house: HouseState, dice: Rng): HouseState {
   const keen = home.filter((k) => learns(k.age)), pupil = dice.pick(keen.length ? keen : home), others = home.filter((k) => k !== pupil), told = giveXp(note(house, { what: 'news', knightId: pupil.id, text: LODGER_WORDS.advice(pupil.name, dice.pick(ADVICE)) }), pupil.id, KEY.advice, LODGER_TEXT.key.short, 'key');
   if (!others.length || dice.next() >= KEY.locks) return told;
   const { id, name } = dice.pick(others);
-  // What they learnt in the yards before the door shut, they keep.
-  return note({ ...told, taught: { ...told.taught, [id]: Math.max(TRAINING.week, told.taught?.[id] ?? 0) } }, { what: 'news', knightId: id, text: LODGER_WORDS.locked(name) });
+  // What they learnt in the yards before the door shut, they keep. More than any week can teach, so none is left however fast they learn by the time it comes.
+  return note({ ...told, taught: { ...told.taught, [id]: Number.MAX_SAFE_INTEGER } }, { what: 'news', knightId: id, text: LODGER_WORDS.locked(name) });
 }
 
 /** Last thing in the week: a building may be singed for the next one, and the gate gets busy or quiet. */
@@ -113,7 +113,7 @@ export const lodgers: System<Game, 'lodgers'> = {
   check: (v) => (isRecord(v) ? firstProblem([isList(v.here, 'since') && isList(v.gate, 'until'), 'somebody strange has got in'], [isRecord(v.gone) && Object.entries(v.gone).every(([id, t]) => isLodgerId(id) && Number.isInteger(t)), 'nobody knows who has gone']) : 'not an object'),
   steps: [{ id: 'lodgers', when: 'village', run: (game, { dice }) => busyWeek(game, dice) }, { id: 'lodgers-gate', when: 'season', run: (game, { dice }) => weekOver(game, dice) }],
   screens: [{
-    id: 'lodgers', label: 'Lodgers', place: 'inside', at: 'keep', when: ({ lodgers: l }) => l.here.length + l.gate.length > 0,
+    id: 'lodgers', label: 'Lodgers', at: 'keep', when: ({ lodgers: l }) => l.here.length + l.gate.length > 0,
     notice: ({ lodgers: { gate: [who] } }) => (who ? `At the gate: ${LODGER_TEXT[who.id].short}` : null),
     load: () => import('../ui/screens/lodgers'),
   }],

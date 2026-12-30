@@ -47,17 +47,17 @@ vi.mock('../../src/knights/tourney/tuning', async (original) => {
   return { ...real, COMPETITION_NUMBERS: Object.fromEntries(Object.entries<CompetitionNumbers>(real.COMPETITION_NUMBERS).map(([id, n]) => [id, { ...n, sport: n.shape === 'contest' ? 'queue' : 'coins', ...(id === 'pies' ? { enter: [1, 2] } : {}) }])) };
 });
 
-const { barred, COMPETITION_IDS, COMPETITION_NUMBERS, currentBout, currentContest, currentJoust, isOver, makeCall, nextJoust, outlook, playCall, rating, rideNext, rideOut, settle, SHAPES, skipToMine, suitability } = await import('../../src/knights/tourney');
+const { barred, ANYWHERE_IDS, COMPETITION_NUMBERS, currentBout, currentContest, currentJoust, isOver, makeCall, nextJoust, outlook, playCall, rating, rideNext, rideOut, settle, SHAPES, skipToMine, suitability } = await import('../../src/knights/tourney');
 const { flat, open, seeds, team } = await import('./tourneyBots');
 const inSave = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 /** In the queue, a second knight of yours always gets hurt. */
 const hurts = (mine: readonly string[], shape: string): { knightId: string; weeks: number }[] => (shape === 'contest' && mine.includes('k1') ? [{ knightId: 'k1', weeks: 1 }] : []);
-const PAIRS = COMPETITION_IDS.filter((id) => COMPETITION_NUMBERS[id].shape !== 'contest'), FIELDS = COMPETITION_IDS.filter((id) => COMPETITION_NUMBERS[id].shape === 'contest');
+const PAIRS = ANYWHERE_IDS.filter((id) => COMPETITION_NUMBERS[id].shape !== 'contest'), FIELDS = ANYWHERE_IDS.filter((id) => COMPETITION_NUMBERS[id].shape === 'contest');
 
 describe('a sport that is not a joust', () => {
   it('runs in every shape, and pays, teaches and hurts by its own rules', () => {
     const seen = new Set<string>();
-    for (const id of COMPETITION_IDS) for (const seed of seeds(12)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(12)) {
       const n = COMPETITION_NUMBERS[id], c = rideOut(open(id, seed)), r = settle(c);
       expect(isOver(c), id).toBe(true); expect(r.finishes, id).toHaveLength(c.mine.length); expect(r.hurts, id).toEqual(hurts(c.mine, n.shape));
       for (const f of r.finishes) { expect(f.place).toBeGreaterThanOrEqual(1); expect(f.place).toBeLessThanOrEqual(n.riders); }
@@ -80,7 +80,7 @@ describe('a sport that is not a joust', () => {
   });
 
   it('plays the same after a reload, at every call', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(4)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(4)) {
       let c = skipToMine(open(id, seed));
       for (let i = seed; !isOver(c); i++) {
         const call = (COMPETITION_NUMBERS[id].shape === 'contest' ? ['high', 'low'] : ['heads', 'tails'])[i % 2]!, a = playCall(c, call), b = playCall(inSave(c), call);

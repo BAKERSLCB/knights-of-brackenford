@@ -2,17 +2,19 @@
 // heads. Used by hats.test.ts; for the table, run:
 //   HAT_SURVEY=30 npx vite-node tests/knights/hatBots.ts
 import { enterCompetition, finish, hatTalk, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, takeDare, toMine, whyNotEnter, type Game } from '../../src/knights/game';
+import { letItPass, setOut } from './onTour';
 
 export interface HatYears { dares: number; won: number; lost: number; home: number; returned: number; /** Hats on the wrong heads as each season ends. */ out: number[] }
 
 export function hatYears(seed: number, seasons: number, each: (game: Game) => void = () => {}): HatYears {
   const years: HatYears = { dares: 0, won: 0, lost: 0, home: 0, returned: 0, out: [] };
   let game: Game = newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
-  for (let week = 1; week <= seasons * 12; week++) {
+  while (game.house.season <= seasons) {
+    game = setOut(game);
     for (const offer of onThisWeek(game)) {
       const ids = game.house.knights.map((k) => k.id), team = [ids.slice(0, 3), ...ids.map((id) => [id])].find((t) => whyNotEnter(game, offer, t) === null);
       const entry = team && enterCompetition(game, offer.id, team);
-      if (!entry?.ok) continue;
+      if (!entry?.ok) { game = letItPass(game, offer); continue; }
       game = toMine(entry.game);
       while (!isOver(game.competitions.running!)) {
         const talk = hatTalk(game), before = game.hats.taken;
@@ -26,7 +28,7 @@ export function hatYears(seed: number, seasons: number, each: (game: Game) => vo
       game = finish(game).game;
     }
     game = nextWeek(game);
-    if (week % 12 === 0) years.out.push(game.hats.taken.length);
+    if (game.house.week === 1) years.out.push(game.hats.taken.length);
   }
   return years;
 }

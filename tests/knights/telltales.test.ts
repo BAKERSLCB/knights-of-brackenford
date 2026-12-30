@@ -10,6 +10,7 @@ import { CLIPS } from '../../src/art/knights/clips';
 import { namedKnight } from '../../src/knights/house/knight';
 import { makeRecruit, TRAITS } from '../../src/knights/people';
 import { KNIGHT_IDS } from '../../src/art/knights/roster';
+import { day_ } from './days';
 
 type Buf = { data: Uint8ClampedArray; w: number; h: number };
 const IDS = Object.keys(TELLTALES) as Telltale[], ANN = makeRecruit(5, { order: 'Templar' });
@@ -41,7 +42,7 @@ describe('which traits show', () => {
   });
 
   it('gives most of the eight named knights something', () => {
-    expect(KNIGHT_IDS.filter((id) => telltalesOf(namedKnight(id, 0)).length > 0).length).toBeGreaterThanOrEqual(7);
+    expect(KNIGHT_IDS.filter((id) => telltalesOf(namedKnight(id, day_(1))).length > 0).length).toBeGreaterThanOrEqual(7);
   });
 });
 

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TextSize } from '../../src/core/state';
 import { KNIGHT_IDS, KNIGHTS, type Figure } from '../../src/art/knights';
-import { enterCompetition, newGame, onThisWeek, type Desk, type Game } from '../../src/knights/game';
+import { enterCompetition, finish, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, tentIn, toMine, whyNotEnter, type Desk, type Game } from '../../src/knights/game';
 import { openJoust, tellsInWords, type FilmControls, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';
 import { lesson, showing } from '../../src/knights/joust/tells';
 import { joustEffects, makeRecruit, moveEffects } from '../../src/knights/people';
@@ -13,6 +13,9 @@ import { filmTools } from '../../src/labs/knights/joust/film';
 import { matchFor } from '../../src/labs/knights/joust/state';
 import { habitsOf, jouster, ridePass, startJoust, tellOf, withAsk, type Call, type JoustMatch } from '../../src/match/joust';
 import { StubNode, stubDocument } from '../ui/stubDom';
+import { letItPass, setOut } from './onTour';
+
+vi.mock('../../src/knights/ui/faces', async (real) => ({ ...(await real<object>()), face: () => new StubNode('span') }));
 
 const named = { left: KNIGHTS.torra, right: KNIGHTS.bram };
 const bout = (seed = 2): JoustMatch => matchFor({ left: 'torra', right: 'bram', seed });
@@ -88,6 +91,23 @@ describe('what traits show', () => {
   });
 });
 
+describe('a spy', () => {
+  const spied = (seed: number): JoustMatch => startJoust({ seed, left: jouster('torra'), right: { ...jouster('bram'), effects: [{ id: 'tent-spy', name: 'Spied on', when: { pass: 'first' }, line: '', rules: [{ kind: 'tell', honest: 1 }] }] } });
+  const WILL: Record<Call, string> = { high: 'will aim high', brace: 'will set the shield', spur: 'will spur on' };
+  it('says the first call outright and is right, with tells in words or without, then says no more', () => {
+    for (let seed = 1; seed <= 12; seed++) for (const words of [false, true]) {
+      const s = show({ joust: spied(seed), scout: 'the cook', words }); run(1300);
+      const told = said(s); call(s, 'high');
+      expect(told).toBe(`The cook says Bram ${WILL[s.joust().passes[0]!.calls.right]}.`);
+      if (s.joust().verdict) { s.close(); continue; }
+      run(9000); press(s, 'Next pass'); run(1300);
+      expect(said(s)).not.toContain('The cook'); expect(node(s).querySelector('.jl-prompt')!.textContent).not.toContain('The cook');
+      s.close();
+    }
+  });
+  it('is not mentioned when nobody went', () => { const s = show(); run(1300); expect(said(s)).toBe('Watch Bram: the lance, the seat, the horse.'); });
+});
+
 describe('a signature move', () => {
   const armed = (seed = 3): JoustMatch => startJoust({ seed, left: { ...jouster('torra'), effects: moveEffects('long-goodbye') }, right: jouster('bram') });
   const button = (s: JoustScreen) => node(s).querySelector('.jl-move')! as StubNode & { hidden: boolean };
@@ -135,6 +155,26 @@ describe('a signature move', () => {
     at.querySelector('.jl-move')!.click();
     at.querySelector('[data-call="high"]')!.click();
     expect(currentJoust(game.competitions.running!)?.passes[0]!.asked?.left).toBe('long-goodbye');
+    contest.close?.();
+  });
+
+  it('takes the tent away once they ride out, so no key can press its buttons under the joust', () => {
+    let game: Game = newGame({ seed: 3, name: 'House Test', colours: 'lastlight-teal' });
+    for (let weeks = 0; weeks < 12 && !tentIn(game); weeks++) {
+      game = setOut(weeks ? nextWeek(game) : game);
+      for (const offer of onThisWeek(game)) {
+        const rider = game.house.knights.find((k) => whyNotEnter(game, offer, [k.id]) === null), into = rider && enterCompetition(game, offer.id, [rider.id]);
+        if (!into?.ok) { game = letItPass(game, offer); continue; }
+        for (game = toMine(into.game); !isOver(game.competitions.running!) && !tentIn(game);) game = toMine(leaveThemToIt(game));
+        if (tentIn(game)) break;
+        game = finish(game).game;
+      }
+    }
+    const desk = { game: () => game, set: (g) => { game = g; }, keep: (g) => { game = g; }, saveNow: () => true, tell: () => {}, home: () => {} } as Partial<Desk<Game>> as Desk<Game>;
+    const contest = openContest(desk), at = contest.node as unknown as StubNode, press = (words: string): void => at.all().find((n) => n.tagName === 'BUTTON' && n.textContent.startsWith(words))!.click();
+    press('To the tent'); expect(at.textContent).toContain('Ride out');
+    press('Ride out'); run(100);
+    expect(at.querySelector('.jl')).not.toBeNull(); expect(at.textContent).not.toContain('Ride out');
     contest.close?.();
   });
 });

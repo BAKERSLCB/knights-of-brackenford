@@ -1,17 +1,17 @@
 // src/knights/ui/screens/rivals.ts — the seven rival houses: a list down the left, one in full on the right, and
 // whatever other systems add (rivalParts.ts). `about` is a house's id, a rider's id, or a part's page.
-import { HOUSES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { openAt, retiring, rivalBook, type Desk, type Game, type HousePage, type OpenScreen, type RiderPage } from '../../game';
-import { FEUD_NAMES, type RivalRecord } from '../../rivals';
+import { cartLine, FEUD_NAMES, type RivalRecord } from '../../rivals';
 import { dressed, face } from '../faces';
 import { picker, screen, toned } from '../parts';
 import { PARTS, said, seenAs, type RivalPart } from '../rivalParts';
 import { plural } from '../words';
+import { houseNamed } from '../houseNames';
 
 /** "You have won 2 of 5 jousts, and 1 of 3 this season." */
-export function recordText({ met, won, metNow, wonNow }: RivalRecord): string {
-  if (!met) return 'You have never met.';
+export function recordText({ met, won, metNow, wonNow, cart }: RivalRecord): string {
+  if (!met) return cart ? 'You have never jousted.' : 'You have never met.';
   const all = `You have won ${won} of ${plural(met, 'joust')}`;
   return `${all}${metNow === met ? ', all this season' : metNow ? `, and ${wonNow} of ${metNow} this season` : ''}.`;
 }
@@ -26,7 +26,7 @@ const metText = ({ met, won }: Pick<HousePage, 'met' | 'won'>): string => (met ?
 export const open = (desk: Desk<Game>, about?: string): OpenScreen => openWith(PARTS, desk, about);
 
 export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: string): OpenScreen {
-  const pages = parts.flatMap((p) => p.page ?? []);
+  const pages = parts.flatMap((p) => (p.page && (p.page.when?.(desk.game()) ?? true) ? [p.page] : []));
   let page = pages.find((p) => p.id === about)?.id ?? 'houses', shown = openAt(rivalBook(desk.game()), about).house;
   const list = el('div', { class: 'kh-roster', attrs: { role: 'group', 'aria-label': 'Rival houses' } }), card = el('div', { class: 'kh-rivals' });
   const houses = el('div', { class: 'kh-split is-list' }, list, card), other = el('div', { class: 'kh-rivals' });
@@ -34,7 +34,7 @@ export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: 
 
   function rider(game: Game, { rider: r, record, feud, honour }: RiderPage): HTMLElement {
     return el('li', { class: 'kn-card' }, face(seenAs(parts, game, r), r.house, 64), el('div', {},
-      el('h3', { text: r.title }), el('p', { class: 'kn-soft', text: `${r.order}, rated ${r.overall}, aged ${r.age}` }), ...(retiring(game, r.id) ? [el('p', {}, toned('mixed', 'Riding their last season'))] : []), el('p', { text: recordText(record) }),
+      el('h3', { text: r.title }), el('p', { class: 'kn-soft', text: `${r.order}, rated ${r.overall}, aged ${r.age}` }), ...(retiring(game, r.id) ? [el('p', {}, toned('mixed', 'Riding their last season'))] : []), el('p', { text: record.cart ? `${recordText(record)} ${cartLine(record, game.house.season)}` : recordText(record) }),
       ...(feud ? [el('p', {}, toned('mixed', honour ? `${FEUD_NAMES[feud]}. A Matter of Honour would be with them.` : FEUD_NAMES[feud]))] : record.settled ? [el('p', {}, toned('good', 'Settled, and no hard feelings'))] : []),
       ...said(parts, (p) => p.rider?.(game, r))));
   }
@@ -43,15 +43,15 @@ export function openWith(parts: readonly RivalPart[], desk: Desk<Game>, about?: 
     tabs.show(page); houses.hidden = !!extra; other.hidden = !extra;
     if (extra) { other.replaceChildren(...extra.draw(desk)); return; }
     list.replaceChildren(...book.map((h) => dressed(el('button', { class: 'kn-btn kn-plain kh-pick kh-flag', attrs: { type: 'button', 'aria-pressed': String(h === at) }, onClick: () => { shown = h.house; draw(); } },
-      el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: HOUSES[h.house].name }), el('small', { text: h.feud ? `${metText(h)}. ${FEUD_NAMES[h.feud]}` : metText(h) }))), h.house)));
+      el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: houseNamed(h.house) }), el('small', { text: [...parts.flatMap((p) => p.brief?.(game, h) ?? []), metText(h), ...(h.feud ? [FEUD_NAMES[h.feud]] : [])].join('. ') }))), h.house)));
     card.replaceChildren(
-      dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: at.riding?.name ? `${HOUSES[at.house].name}: ${at.riding.name}` : HOUSES[at.house].name }), el('p', { text: ridingText(at) }), ...said(parts, (p) => p.house?.(game, at))), at.house),
+      dressed(el('section', { class: 'kn-card kh-flag' }, el('h2', { text: at.riding?.name ? `${houseNamed(at.house)}: ${at.riding.name}` : houseNamed(at.house) }), el('p', { text: ridingText(at) }), ...said(parts, (p) => p.house?.(game, at, desk))), at.house),
       el('ul', { class: 'kh-foes' }, ...at.riders.map((r) => rider(game, r))));
   }
   draw();
   const right = said(parts, (p) => p.button?.(desk));
   const node = screen({
-    title: 'Your rivals', back: { name: 'Back to the village', go: () => desk.home() }, body: [houses, other],
+    title: 'Your rivals', body: [houses, other],
     ...(pages.length ? { left: [tabs.node] } : {}), ...(right.length ? { right } : {}),
   });
   return { node, changed: draw };

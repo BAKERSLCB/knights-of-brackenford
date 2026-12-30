@@ -12,9 +12,9 @@ Every knight is yours for one to three seasons. Then they sign again, or they wa
 
 | When | What happens |
 |---|---|
-| Somebody joins | You choose one, two or three seasons. One takes 15% off the fee and three adds 20%. This season counts as the first, unless it is week 7 or later |
-| Week 8 of the last season | Talks open. The village's notice, their page and the [morning court](court.md) all say so |
-| Week 12 ends | Anybody with nothing signed walks out, for nothing |
+| Somebody joins | You choose one, two or three seasons. One takes 15% off the fee and three adds 20%. This season counts as the first, unless the talks are about to open |
+| Week 8 of the last season (12 in a long one) | Talks open. The village's notice, their page and the [morning court](court.md) all say so |
+| The season ends | Anybody with nothing signed walks out, for nothing |
 | The three weeks after | They find a rival house, and ride for it from then on |
 
 - **Your first four:** Cael one season, Torra and Aldous two, Pip three.

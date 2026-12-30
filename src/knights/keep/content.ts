@@ -23,7 +23,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   guests: {
     name: 'Guest wing',
-    rule: 'You hold a Quarter-Day of your own in week 6 of every season.',
+    rule: 'For every three people who came to your own stage of the tour before, four do now, and they all pay at the gate.',
     about: 'Eight riders, eight horses, and one of them always wants a different pillow.',
   },
   cheese: {
@@ -48,7 +48,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   costumes: {
     name: 'Dressing-up room',
-    rule: 'Any knight can enter any competition, whatever their class and however good they are.',
+    rule: 'A knight can do three events in one day on the tour, the third as their own cousin. Nobody asks anybody’s class, either.',
     about: 'False beards, borrowed halos, and a sash that says BEGINNER.',
   },
   press: {
@@ -58,7 +58,7 @@ export const ROOMS: Readonly<Record<RoomId, RoomText>> = {
   },
   pages: {
     name: 'Pages’ loft',
-    rule: 'At each season’s end a beginner moves in for no fee, if there is a bed. They do want wages.',
+    rule: 'Two more beds for pages, and somebody always comes to ask for one.',
     about: 'Straw, a ladder, and somebody’s mother waving from the road.',
   },
 };
@@ -73,8 +73,6 @@ export const KEEP_WORDS = {
   cup: (title: string): string => `A new cup on the shelf: ${title}`,
   press: (title: string): string => `${title}, as your own paper remembers it`,
   chapter: (name: string): string => `${name} finished a book and has started thinking there may be more to learn.`,
-  page: (title: string): string => `${title} moved into the pages’ loft, with one bag and a great many questions.`,
-  noBed: 'A page came to the door, saw there was no bed, and went home.',
   no: {
     full: 'All four rooms are taken. Pull one down first.',
     twice: 'You have one of those already.',

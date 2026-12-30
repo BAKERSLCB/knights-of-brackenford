@@ -1,5 +1,5 @@
-// src/knights/tourney/calendar.ts — a season's competitions, all announced on its first day so you can
-// plan around them. Several can share a week: which knight goes where is the player's puzzle.
+// src/knights/tourney/calendar.ts — the calendar from before the tour (stage.ts has today's). Kept for a season that was
+// under way when the tour came in, the labs, the bots, and the road to come. All announced on its first day so you can plan around them. Several can share a week: which knight goes where is the player's puzzle.
 import { branch } from '../people/roll';
 import { COMPETITION_IDS, type CompetitionId } from './content';
 import { COMPETITION_NUMBERS, TOURNEY_TUNING as T } from './tuning';
@@ -7,7 +7,9 @@ import { TWIST_IDS, type TwistId } from './twists';
 import type { Offer } from './types';
 
 const BACKBONE = new Set(Object.values(T.season.backbone));
-const SIDESHOWS = COMPETITION_IDS.filter((id) => !BACKBONE.has(id));
+/** What can be held by itself, away from the tour. Chariots need all eight houses. */
+export const ANYWHERE_IDS: readonly CompetitionId[] = COMPETITION_IDS.filter((id) => !COMPETITION_NUMBERS[id].races);
+const SIDESHOWS = ANYWHERE_IDS.filter((id) => !BACKBONE.has(id));
 /** Open to one knight of any class from a house nobody has heard of. */
 const openToAll = (id: CompetitionId): boolean => {
   const c = COMPETITION_NUMBERS[id];

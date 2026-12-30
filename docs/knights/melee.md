@@ -21,6 +21,11 @@ The house and practice screens use the [same paired poses](character-design.md#r
 
 Try `#meleelab?team=bram,cael,osric,pip&place=fbbs&seed=82` without shouting. Torra ducks the axe and counters with her shield. For Corin use `#meleelab?team=recruit,cael,osric,hesper&place=fbbs&seed=84&recruit=29`.
 
+## On tour
+
+Eight teams of four, one from each house, in three rounds. You fight your own, and the other fights are told in a line.
+See [the season](season.md).
+
 ## Fighting on
 
 Once per melee, a heavy blade or axe hit can take a weapon arm. The first eligible exchange wins. Compare strikes from both teams against the target’s full wind and show the strongest qualifying hit last. The current visual threshold is half the target’s full wind. Skip misses, arrows, blunt weapons, any exchange with a knockdown and the deciding exchange.

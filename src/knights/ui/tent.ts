@@ -1,10 +1,10 @@
-// src/knights/ui/tent.ts — the tent between rounds: the state both riders are in, four jobs, and time for
-// one. The rules are in src/knights/tourney/tent.ts. This only shows a `Tent` and says what was tapped.
+// src/knights/ui/tent.ts — the tent between rounds: both riders side by side, then the jobs for yours
+// in one row, with time for one of them. The rules are in src/knights/tourney/tent.ts. This only shows a `Tent` and says what was tapped.
 import { HOUSES, type HouseId } from '../../art/knights/palette';
 import { el } from '../../ui/dom';
 import { isFind, kitWords, pieceName, textOf } from '../armoury';
 import type { Kit } from '../../match/joust';
-import { pointless, TENT_JOBS, type Tent, type TentJob, type Wear } from '../tourney';
+import { pointless, spyFor, TENT_JOBS, type Tent, type TentJob, type Wear } from '../tourney';
 import { button, screen, toned, type Button } from './parts';
 import { ensureHouseStyles } from './style';
 import { TENT_CSS } from './tentStyle';
@@ -23,18 +23,20 @@ export interface TentScreenOpts {
 }
 
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
-/** Pip can't watch the rival practise while riding. */
-const spy = (knight: string): string => (knight === 'Pip' ? 'Send the cook to spy' : 'Send Pip to spy');
 const JOBS: Readonly<Record<TentJob, { label(t: Tent): string; note(t: Tent): string }>> = {
   mend: { label: () => 'Mend the shield', note: () => 'Good as new, if you like nails' },
   rest: { label: () => 'Rest the horse', note: () => 'Fresh again, and one scrape on a spur breaks the lance' },
-  calm: { label: () => 'Calm the knight', note: (t) => `Being out-called bothers ${t.knight.name} less, once` },
+  calm: { label: (t) => `Calm ${t.knight.name}`, note: (t) => `Being out-called bothers ${t.knight.name} less, once` },
   swap: { label: ({ bag }) => (bag ? `Swap to the ${lower(pieceName(bag.slot, bag.piece))}` : 'Swap the spare'), note: ({ bag }) => (bag ? textOf({ slot: bag.slot, kind: bag.piece.kind, step: bag.piece.step, ...(isFind(bag.piece.find) ? { find: bag.piece.find } : {}) }).about : '') },
-  spy: { label: (t) => spy(t.knight.name), note: (t) => `${t.rival.name}'s first tell will be the truth` },
+  spy: { label: (t) => `Send ${spyFor(t.knight)} to spy`, note: (t) => `Find out ${t.rival.name}'s first move before you make yours` },
 };
 
 export const shieldWords = ({ cracks }: Wear): string => (cracks <= 0 ? 'Shield in one piece' : cracks === 1 ? 'Shield is cracked' : cracks === 2 ? 'Shield has two cracks' : 'Shield is mostly cracks');
 export const horseWords = ({ spurs }: Wear, tired = false): string => (spurs <= 0 ? (tired ? 'Horse came out tired' : 'Horse is fresh') : spurs < 2 ? 'Horse is puffed' : spurs < 3 ? 'Horse is tired' : 'Horse would like a word');
+/** The jobs there is no call for, in a line, so nobody wonders where they went. `why` is what `pointless()` says. */
+const SKIPPED: Readonly<Record<TentJob, (t: Tent) => string>> = { mend: ({ noSmith }) => (noSmith ? 'No mending' : 'Nothing to mend'), rest: () => 'No need to rest the horse', calm: () => 'No need for calm', swap: () => 'No spare', spy: () => 'No spying' };
+/** What happens next, once a job is chosen. */
+export const chosenWords = (job: TentJob, { knight, rival }: Pick<Tent, 'knight' | 'rival'>): string => { const spy = spyFor(knight); return job === 'spy' ? `${spy.charAt(0).toUpperCase()}${spy.slice(1)} will tell you what ${rival.name} is up to as the joust starts` : 'That is all there is time for'; };
 /** What the squire will do if you don't choose. */
 export const squireWords = (job: TentJob | null): string => (job === 'mend' ? 'The squire will mend the shield' : job === 'rest' ? 'The squire will rest the horse' : 'The squire will have a sit down');
 
@@ -50,10 +52,10 @@ function shield(house: HouseId, cracks: number): SVGSVGElement {
   return svg;
 }
 
-function rider(who: Tent['knight'], wear: Wear, kit: Kit | undefined, more: string | null): HTMLElement {
+function rider(whose: string, who: Tent['knight'], wear: Wear, kit: Kit | undefined, more: string | null): HTMLElement {
   const line = (bad: boolean, words: string): HTMLElement => el('li', {}, toned(bad ? 'bad' : 'good', words));
   return el('section', { class: 'kn-card kn-tent-rider' }, shield(who.house, wear.cracks), el('div', {},
-    el('h2', { text: who.name }), el('ul', {}, line(wear.cracks > 0, shieldWords(wear)), line(wear.spurs > 0 || kit?.horse?.tired === true, horseWords(wear, kit?.horse?.tired))), ...(kit ? [el('small', { text: `${kitWords(kit)}.` })] : []), ...(more ? [el('small', { text: more })] : [])));
+    el('h2', {}, el('span', { text: who.name }), el('small', { class: 'kn-tent-whose', text: whose })), el('ul', {}, line(wear.cracks > 0, shieldWords(wear)), line(wear.spurs > 0 || kit?.horse?.tired === true, horseWords(wear, kit?.horse?.tired))), ...(kit || more ? [el('small', { text: [...(kit ? [`${kitWords(kit)}.`] : []), ...(more ? [`${more}.`] : [])].join(' ') })] : [])));
 }
 
 /** The whole screen. Put it on the page and take it away again when `onRide` is called. */
@@ -61,23 +63,23 @@ export function tentScreen({ tent, kits, onJob, onRide, back }: TentScreenOpts):
   ensureHouseStyles();
   const { knight, rival, wear, rivalWear, rivalJob } = tent;
   const on = kits?.() ?? {}, theirs = rivalJob === 'mend' ? 'Being mended now' : rivalJob === 'rest' ? 'Being rested now' : null;
-  const jobs = TENT_JOBS.filter((id) => id !== 'swap' || tent.bag).map((id): { id: TentJob; b: Button } => {
-    const b = button(JOBS[id].label(tent), () => { const now = onJob(id); if (now) show(now.chosen); }, { note: JOBS[id].note(tent) });
-    b.block(pointless(id, wear, tent.bag));
-    return { id, b };
-  });
-  const ride = el('div'), hint = el('span', { class: 'kn-soft kn-tent-hint', attrs: { 'aria-live': 'polite' } });
+  const all = TENT_JOBS.filter((id) => id !== 'swap' || tent.bag).map((id) => ({ id, why: pointless(id, wear, tent.bag, tent.noSmith, tent.blind) }));
+  const jobs = all.filter((j) => j.why === null).map(({ id }): { id: TentJob; b: Button } => ({ id, b: button(JOBS[id].label(tent), () => { const now = onJob(id); if (now) show(now.chosen); }, { note: JOBS[id].note(tent) }) }));
+  const skipped = all.flatMap(({ id, why }) => (why === null ? [] : [`${SKIPPED[id](tent)}: ${lower(why)}.`])).join(' ');
+  const ride = el('div'), hint = el('span', { class: 'kn-soft', attrs: { 'aria-live': 'polite' } });
   function show(chosen: TentJob | null): void {
     for (const { id, b } of jobs) b.node.setAttribute('aria-pressed', String(id === chosen));
-    hint.textContent = chosen ? 'That is all there is time for' : squireWords(tent.squire);
+    hint.textContent = chosen ? chosenWords(chosen, tent) : `Or choose nothing. ${squireWords(tent.squire)}`;
   }
   ride.append(button('Ride out', onRide, { kind: 'main' }).node);
   show(tent.chosen);
   return screen({
-    ...(back ? { back } : {}), title: `The tent before the ${tent.label.charAt(0).toLowerCase()}${tent.label.slice(1)}`, status: [el('span', { class: 'kn-soft', text: 'Time for one job' })],
+    ...(back ? { back } : {}), title: `The tent before the ${tent.label.charAt(0).toLowerCase()}${tent.label.slice(1)}`,
     body: [el('style', { text: TENT_CSS }), el('div', { class: 'kn-tent' },
-      el('div', { class: 'kn-tent-kit' }, rider(knight, wear, on.knight, null), rider(rival, rivalWear, on.rival, theirs)),
-      el('div', { class: 'kn-tent-jobs', attrs: { role: 'group', 'aria-label': 'Choose one job' } }, ...jobs.map((j) => j.b.node)))],
-    left: [hint], right: [ride],
+      el('div', { class: 'kn-tent-kit' }, rider('your rider', knight, wear, on.knight, null), rider('the rival', rival, rivalWear, on.rival, theirs)),
+      el('section', { class: 'kn-tent-work' }, el('div', { class: 'kn-tent-say' }, el('h2', { text: `${knight.name} has time for one job` }), hint),
+        el('div', { class: 'kn-tent-jobs', attrs: { role: 'group', 'aria-label': `Choose one job for ${knight.name}` } }, ...jobs.map((j) => j.b.node)),
+        ...(skipped ? [el('small', { text: skipped })] : [])))],
+    right: [ride],
   });
 }

@@ -40,6 +40,11 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `leftOut` | They are among your best three for it, could have ridden, and sat at home with nothing on | −1 / −2 |
 | `unpaid` | A week ended with wages owing | −2 |
 | `spent` | You sent them to a competition or on a quest while Spent | −2 |
+| `plume` | They were the [best jouster of the season](season.md#the-gold-plume) | 2 |
+| `cups` | They won two [morning cups](season.md#the-morning-cup) in a season | 1 |
+| `noRematch` | They were badly beaten, [wanted another go](season.md#grudges-that-travel) at whoever is in `other`, and were left out of the whole stage | −1 |
+| `thrown` | They were [knocked out of a chariot](chariots.md#what-it-leaves-behind) by whoever is in `by` | −1 |
+| `wrecked` | They were in a chariot that somebody wrecked | −2 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |
 | `kept` | You kept it, or an [oath](recruits.md#oaths-with-small-print). `about` says which promise, and an oath has none | 2 |
@@ -66,6 +71,13 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `rivalHorse` (scar) | A rival's horse died against your rider, and their house remembers | −3 |
 | `friendGone` | A [family](land.md#families) you turned away was liked by one that lives here, who is in `to`. The one that went is in `other` | −3, or −1 if they never got past the gate |
 | `foeGone` | The same, and they couldn't stand them | 3 or 1 |
+| `landTaken` (scar) | You [claimed](land.md#claims) a plot from this house, in `to`, and won it. `about` is the plot | −3 |
+| `landLost` (scar) | They claimed one of yours and won it, or you gave in | −3 |
+| `seatLost` (scar) | Another house, in `by`, moved into your [keep](land.md#losing-your-own-house) | −3 |
+| `seatBack` (scar) | You got it back from the house in `to` | −2 |
+| `cameAlong` (scar) | They went to the barn with you | 3 |
+| `scandal` (scar) | You were [caught tilting](hosting.md#tilting-it-your-way) your own stage. One for each house, in `to` | −2 |
+| `newLord` | A family came with land you won. You beat the lord they had | −3 |
 | `sold` (scar) | You sold them to a neighbour who wrote | −3 |
 
 - **Being left out counts when you sent nobody,** unless the house couldn't have entered. A knight who was hurt, away, Tired,

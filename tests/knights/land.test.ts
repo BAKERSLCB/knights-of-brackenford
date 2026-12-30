@@ -96,7 +96,7 @@ describe('what it does', () => {
 
 describe('older saves', () => {
   const file = readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8'), before = (JSON.parse(file) as { sections: { house: Record<string, unknown> & { crowns: number } } }).sections.house;
-  const moved = (land: unknown): HouseState => UPGRADES[2]!({ summary: {}, sections: { house: { ...before, land } } }).sections.house as HouseState;
+  const moved = (land: unknown): HouseState => UPGRADES[3]!(UPGRADES[2]!({ summary: {}, sections: { house: { ...before, land } } })).sections.house as HouseState;
   it('open with the land they won cleared', () => {
     expect(before.land).toBe(3);
     const read = decodeSave(file, CHECKS); if (read.status !== 'ok') throw new Error(read.status);

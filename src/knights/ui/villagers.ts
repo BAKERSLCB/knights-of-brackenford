@@ -14,6 +14,9 @@ export const VILLAGER_LOOKS: Readonly<Record<VillagerId, Figure>> = {
   agnes: person({ skin: 'deep', hair: 'crop', hairColour: 'black', beard: 'none', expression: 'stern', iris: 'brown', headgear: 'coif' }, { emblem: 'cross' }),
   quill: person({ skin: 'pale', hair: 'curls', hairColour: 'chestnut', beard: 'moustache', expression: 'wry', iris: 'green', headgear: 'none' }, { build: 'nimble', emblem: 'star' }),
   wat: person({ skin: 'brown', hair: 'crop', hairColour: 'black', beard: 'full', expression: 'wry', iris: 'brown', headgear: 'none' }, { build: 'heavy', emblem: 'star' }),
+  // Never seen: whoever has lost a house has a face of their own (lordFaces.ts).
+  exile: person({ skin: 'fair', hair: 'curls', hairColour: 'grey', beard: 'none', expression: 'stern', iris: 'brown', headgear: 'none' }),
+  perkin: person({ skin: 'tan', hair: 'curls', hairColour: 'chestnut', beard: 'none', expression: 'bright', iris: 'green', headgear: 'cap' }, { build: 'nimble', emblem: 'star' }),
   joan: person({ skin: 'olive', hair: 'braids', hairColour: 'brown', beard: 'none', expression: 'bright', iris: 'amber', headgear: 'wrap' }, { emblem: 'pie' }),
 };
 

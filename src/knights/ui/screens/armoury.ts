@@ -3,10 +3,12 @@
 import { gearArt, stallArt, type Badge } from '../../../art/knights';
 import { dressed as patterned } from '../../../art/knights/arms';
 import { el, hintScroll } from '../../../ui/dom';
-import { ARMOURY_TUNING as T, dealerBack, FOR_SALE, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Step, type Thing, type ThingSlot } from '../../armoury';
-import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
+import { ARMOURY_TUNING as T, dealerBack, horseLegs, horseWords, KIND_TEXT, knowsRider, mendQueue, mendTakes, nameOf, OLD_SET, priceOf, roomFor, STEP_NAMES, textOf, thingIn, upgradeOf, whyNotUse, worth, type ForSale, type Outing, type Sold, type Step, type Thing, type ThingSlot } from '../../armoury';
+import { byPike, improveWeeks, mendPrice, atDealer, busyWith, buyHorse, buyThing, improveThing, isOut, mendedIn, mendThing, onSale, promisedTo, seeDealer, sellingText, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf, type Desk, type Game, type OpenScreen } from '../../game';
+import type { WeaponKind } from '../../chariots/types';
+import { WEAPON_TEXT } from '../../chariots/words';
 import { BRINGS_WORDS } from '../../families';
-import { SEASON, turnOf } from '../../house';
+import { dayOf, turnOf, weekAt } from '../../house';
 import { toCanvas } from '../../joust/canvas';
 import { crowns } from '../faces';
 import { isCalm } from '../motion';
@@ -30,14 +32,18 @@ export const ARMOURY_CSS = `
 .kn .ar-top { display: flex; align-items: center; gap: 12px; } .kn .ar-top > canvas { flex: none; width: 96px; height: 88px; border-radius: 8px; background: #6d4a35; } .kn .ar-top > div { display: grid; gap: 4px; min-width: 0; }
 .kn .ar-steps { display: flex; flex-wrap: wrap; gap: 4px; font-size: var(--kn-text-small); } .kn .ar-steps span { padding: 2px 7px; border: 1px solid var(--kn-line); border-radius: 6px; color: var(--kn-soft); } .kn .ar-steps .is-got { border-color: var(--kn-gold); color: var(--kn-gold); } .kn .ar-steps .is-now { background: var(--kn-gold); color: var(--kn-onGold); font-weight: 600; }
 .kn .ar-past { display: grid; gap: 4px; font-size: var(--kn-text-small); line-height: 1.3; }
-@media (max-width: 760px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 250px; } .kn .ar-top > canvas { width: 72px; height: 66px; } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (orientation: portrait) and (max-width: 700px) { .kn .ar { grid-template-columns: minmax(0, 1fr); } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kn .ar-card { top: auto; bottom: -10px; order: 2; max-height: 44dvh; box-shadow: 0 -8px 16px rgb(20 26 44 / .7); } .kn-screen:has(.ar) > .kn-thumbs { flex-direction: column; align-items: stretch; gap: 8px; } }
+@container kn-page (max-width: 760px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 250px; } .kn .ar-top > canvas { width: 72px; height: 66px; } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container kn-page (max-width: 560px) { .kn .ar { grid-template-columns: minmax(0, 1fr) 200px; } .kn .ar-stalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container kn-page (orientation: portrait) and (max-width: 700px) { .kn .ar { grid-template-columns: minmax(0, 1fr); } .kn .ar-stalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kn .ar-card { top: auto; bottom: -10px; order: 2; max-height: 44dvh; box-shadow: 0 -8px 16px rgb(20 26 44 / .7); } .kn-screen:has(.ar) > .kn-thumbs { flex-direction: column; align-items: stretch; gap: 8px; } }
 `;
 const STYLE_ID = 'kn-armoury-styles', FRAME_MS = 160;
 
 type Page = 'yours' | 'shop' | 'dealer';
 type Horse = Pick<ForSale, 'kind' | 'horse'> & { step: Step };
-const SHELVES: Readonly<Record<(typeof FOR_SALE)[number], string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles' };
+const SHELVES: Readonly<Record<Sold, string>> = { armour: 'Armour', shield: 'Shields', saddle: 'Saddles', cart: 'Carts', part: 'To bolt on', weapon: 'For whoever stands behind' };
+/** Beside each, what it has to do with a race. */
+const NOTE: Partial<Readonly<Record<Sold, string>>> = { cart: 'Nobody lends one', part: 'One to a cart' };
+const raceText = (kind: string): string => WEAPON_TEXT[kind as WeaponKind].about;
 const inWeeks = (n: number): string => (n === 1 ? 'next week' : `in ${n} weeks`);
 const kindText = (slot: ThingSlot, kind: string): { name: string; about: string } => textOf({ slot, kind });
 /** The house has one of these already, for nothing, however many it needs. */
@@ -91,7 +97,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   }
   const tired = (t: Thing): boolean => !!t.horse && horseLegs(t) === 'tired';
   /** Its age and habit, in a sentence each. */
-  const lifeOf = (horse: Horse['horse'], turn: number): HTMLElement => el('p', { text: horseWords(horse, turn).map((w) => w.replace(/\.?$/, '.')).join(' ') });
+  const lifeOf = (horse: Horse['horse']): HTMLElement => el('p', { text: horseWords(horse, dayOf(desk.game().house)).map((w) => w.replace(/\.?$/, '.')).join(' ') });
   const riderOf = ({ armoury, house }: Game, t: Thing): string[] => house.knights.filter((k) => Object.values(armoury.wearing[k.id] ?? {}).includes(t.id)).map((k) => k.name);
 
   function act(done: ReturnType<typeof improveThing>, said: string): boolean {
@@ -134,10 +140,10 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const t = thingIn(a, shown.yours ?? undefined);
     if (shown.yours === 'lances') { lancesCard(game); return; }
     if (!t) { card.replaceChildren(el('p', { text: 'All of this belongs to the house. Tap something to see it, mend it, or have it made better.' }), el('p', { class: 'kn-soft', text: 'Behind it all is the old set: a borrowed horse, a padded coat, a big shield and a low saddle. It’s free, there’s always enough of it, and it never breaks.' })); return; }
-    const s = state(game, t), who = riderOf(game, t), knows = house.knights.filter((k) => knowsRider(t, k.id)).map((k) => k.name), gets = worth(t, turn), text = textOf(t), finer = textOf({ ...t, step: Math.min(2, t.step + 1) as Step }), past = [...t.outings].reverse(), broken = !!t.mend, word = promisedTo(game, t), felt = sellingText(game, t);
+    const s = state(game, t), who = riderOf(game, t), knows = house.knights.filter((k) => knowsRider(t, k.id)).map((k) => k.name), gets = worth(t, dayOf(house)), text = textOf(t), finer = textOf({ ...t, step: Math.min(2, t.step + 1) as Step }), past = [...t.outings].reverse(), broken = !!t.mend, word = promisedTo(game, t), felt = sellingText(game, t);
     card.replaceChildren(
       top(artOf(t), nameOf(t), ...(t.horse ? [el('small', { text: text.name })] : []), steps(t.step)),
-      ...(s ? [toned('bad', `${s}.`)] : tired(t) ? [toned('bad', 'Tired. A week at home will do it good.')] : []), ...(t.horse ? [lifeOf(t.horse, turn)] : []), el('p', { text: text.about }),
+      ...(s ? [toned('bad', `${s}.`)] : tired(t) ? [toned('bad', 'Tired. A week at home will do it good.')] : []), ...(t.horse ? [lifeOf(t.horse)] : []), el('p', { text: text.about }),
       ...(knows.length ? [toned('good', `Knows ${list(knows)}.`)] : []),
       ...(who.length ? [el('p', { class: 'kn-soft', text: t.horse ? `${list(who)} usually rides this one.` : `${list(who)} usually takes it out.` })] : []),
       ...(broken && !whyNotMend(game, t) ? [el('p', { class: 'kn-soft', text: 'The smith starts with whatever was used last. Mend this now to put it first.' })] : []),
@@ -164,13 +170,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   // ── The shop ───────────────────────────────────────────────────────────
   function shop(game: Game): void {
-    const goods = FOR_SALE.flatMap((slot) => Object.keys(KIND_TEXT[slot]).map((kind) => ({ id: `${slot}.${kind}`, slot, kind }))), it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
+    const goods = onSale().map((g) => ({ id: `${g.slot}.${g.kind}`, ...g })), slots = [...new Set(goods.map((g) => g.slot))], races = slots.includes('cart'), it = goods.find((g) => g.id === shown.shop) ?? goods.find((g) => !likeOld(g.slot, g.kind))!;
     shown.shop = it.id;
     const own = (slot: ThingSlot, kind: string): number => game.armoury.things.filter((t) => t.slot === slot && t.kind === kind).length;
-    shelves.replaceChildren(...FOR_SALE.map((slot) => shelf(SHELVES[slot], '', el('div', { class: 'ar-pegs' }, ...goods.filter((g) => g.slot === slot).map((g) => spot(g.id, thingArt(slot, g.kind, 0), kindText(slot, g.kind).name, [crowns(priceOf(slot, g.kind)), ...(own(slot, g.kind) ? [`You have ${own(slot, g.kind)}`] : [])], 'ar-peg is-shop'))))),
-      el('p', { class: 'kn-soft', text: 'Lances are on your own racks, and horses come with the dealer. Swords, axes and carts go on sale with the first event that uses them.' }));
+    shelves.replaceChildren(...slots.map((slot) => shelf(SHELVES[slot], NOTE[slot] ?? '', el('div', { class: 'ar-pegs' }, ...goods.filter((g) => g.slot === slot).map((g) => spot(g.id, thingArt(slot, g.kind, 0), kindText(slot, g.kind).name, [crowns(priceOf(slot, g.kind)), ...(own(slot, g.kind) ? [`You have ${own(slot, g.kind)}`] : [])], 'ar-peg is-shop'))))),
+      el('p', { class: 'kn-soft', text: `Lances are on your own racks, and horses come with the dealer. ${races ? 'Swords, spears and maces' : 'Swords, axes and carts'} go on sale with the first event that uses them.` }));
     const { slot, kind } = it, text = kindText(slot, kind), price = priceOf(slot, kind), fine = upgradeOf({ slot, kind, step: 0 } as Thing)!, master = upgradeOf({ slot, kind, step: 1 } as Thing)!;
-    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: text.about }),
+    card.replaceChildren(top(thingArt(slot, kind, 0), text.name, crowns(price)), el('p', { text: slot === 'weapon' ? raceText(kind) : text.about }), ...(races && slot === 'shield' && kind === OLD_SET.shield.kind ? [el('p', { class: 'kn-soft', text: `On a chariot: ${raceText('shield')}` })] : []),
+      ...(slot === 'cart' || slot === 'part' ? [el('p', { class: 'kn-soft', text: `In a wreck a Plain one is lost, and a better one drops a step.${slot === 'cart' ? ' One of the horses might not get up.' : ''}` })] : []),
       ...(likeOld(slot, kind) ? [el('p', { class: 'kn-soft', text: 'No better than the old one you have for free, until you have it made better.' })] : []),
       el('div', { class: 'kh-row' }, thingArt(slot, kind, 1), thingArt(slot, kind, 2), el('small', { text: `Fine for ${fine.crowns} more, and Master for ${master.crowns} on top.` })));
     const go = button('Buy it', () => act(buyThing(desk.game(), slot, kind as never), `${text.name} bought. It’s on the rack.`), { kind: 'main', note: `${price} crowns` });
@@ -179,7 +186,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   // ── The dealer ─────────────────────────────────────────────────────────
   function dealer(game: Game): void {
-    const horses = atDealer(game), turn = turnOf(game.house), back = dealerBack(turn), week = ((back - 1) % SEASON.weeks) + 1;
+    const horses = atDealer(game), turn = turnOf(game.house), back = dealerBack(turn), week = weekAt({ ...dayOf(game.house), turn: back });
     if (!horses?.length) {
       shelves.replaceChildren(shelf('Horse dealer', '', el('div', { class: 'ar-stalls' }, ...Array.from({ length: T.dealer.brings }, () => empty(stallOf(), horses ? 'Sold' : 'Nobody here')))));
       card.replaceChildren(el('h2', { text: horses ? 'He has sold the lot' : 'He isn’t here' }), el('p', { text: `The horse dealer is ${turn < T.dealer.from ? 'first ' : ''}expected ${inWeeks(back - turn)}, in week ${week}. He brings ${T.dealer.brings}, and stays for ${plural(T.dealer.stays, 'week')} or until somebody recognises one.` }));
@@ -188,7 +195,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const it = horses.find((h) => h.id === shown.dealer) ?? horses[0]!, text = kindText('horse', it.kind); shown.dealer = it.id;
     const last = (turn - T.dealer.from) % T.dealer.every === T.dealer.stays - 1;
     shelves.replaceChildren(shelf('Horse dealer', last ? 'Leaves at the end of this week' : 'Here next week too', el('div', { class: 'ar-stalls' }, ...horses.map((h) => spot(h.id, stallOf({ coat: h.horse.coat, step: 0 }), h.horse.name, [kindText('horse', h.kind).name, crowns(h.crowns)], 'ar-stall')))));
-    card.replaceChildren(top(thingArt('horse', it.horse.coat, 0), it.horse.name, el('small', { text: `${text.name}, ${it.horse.coat}` }), crowns(it.crowns)), lifeOf(it.horse, turn), el('p', { text: text.about }),
+    card.replaceChildren(top(thingArt('horse', it.horse.coat, 0), it.horse.name, el('small', { text: `${text.name}, ${it.horse.coat}` }), crowns(it.crowns)), lifeOf(it.horse), el('p', { text: text.about }),
       el('p', { class: 'kn-soft', text: `Eats ${T.eats} crowns a week. With stables, ${T.upgrade.horse * T.upgrade.share[0]} trains a horse to Fine, and ${T.upgrade.horse * T.upgrade.share[1]} more to Master.` }));
     const go = button(`Buy ${it.horse.name}`, () => { const done = buyHorse(desk.game(), it.id); if (done.ok) { page = 'yours'; shown.yours = done.game.armoury.things[done.game.armoury.things.length - 1]!.id; } act(done, `${it.horse.name} has moved in, and has eaten the welcome sign.`); }, { kind: 'main', note: `${it.crowns} crowns` });
     go.block(whyNotBuy(game, 'horse', it.crowns)); right.append(go.node);
@@ -208,7 +215,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     if (p === 'dealer') { desk.keep(seeDealer(desk.game())); if (atDealer(desk.game())) desk.tell('dealer'); }
     draw(); for (const n of [shelves.closest('.kn-body'), card]) if (n) n.scrollTop = 0;
   }
-  const node = screen({ title: 'The armoury', back: { name: 'Back to the village', go: () => desk.home() }, status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node], right: [right] });
+  const node = screen({ title: 'The armoury', status: [room, purse], body: [el('div', { class: 'ar' }, shelves, card)], left: [ways.node], right: [right] });
   hintScroll(card); turnTo(page);
   const clock = isCalm() ? 0 : window.setInterval(paint, FRAME_MS);
   return { node, changed: draw, close: () => clearInterval(clock) };

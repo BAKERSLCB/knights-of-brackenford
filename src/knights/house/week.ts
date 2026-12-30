@@ -9,9 +9,10 @@ import type { Rng } from '../../utils/rng';
 import { diceFor } from '../quests/dice';
 import { healer, overslept, trainingRate } from './habits';
 import { afterWeek } from '../bonds';
-import { atHome, bonded, change, giveXp, knightIn, newTally, note, remember, turnOf, wageBill } from './house';
+import { atHome, bonded, change, giveXp, knightIn, newTally, note, remember, wageBill } from './house';
 import { fillBeds, payGifts } from './spoils';
-import { SEASON, TRAINING, WAGES } from './tuning';
+import { turnOf, weeksIn } from './time';
+import { TRAINING, WAGES } from './tuning';
 import type { HouseState, Line } from './types';
 import { WORDS } from './words';
 
@@ -20,7 +21,7 @@ export const WEEK_ORDER = ['village', 'training', 'healing', 'wages', 'competiti
 export type WeekPlace = (typeof WEEK_ORDER)[number];
 
 export interface HasHouse { house: HouseState }
-export interface Moment { turn: number; season: number; week: number; /** The Grand Tourney's week. */ lastOfSeason: boolean; /** This step's own dice, this week. */ dice: Rng }
+export interface Moment { turn: number; /** See time.ts. */ short: number; season: number; week: number; /** The Grand Tourney's week. */ lastOfSeason: boolean; /** This step's own dice, this week. */ dice: Rng }
 export interface WeekStep<G extends HasHouse> { id: string; when: WeekPlace; run(game: G, at: Moment): G }
 
 /**
@@ -80,7 +81,7 @@ export function weekSteps<G extends HasHouse>(extra: readonly WeekStep<G>[] = []
 
 /** Close the diary into a summary and open the next week, or the next season. */
 function turnOver(h: HouseState): HouseState {
-  const { season, week, crowns, renown, diary } = h, { taught: _, ...rest } = h, over = week >= SEASON.weeks, turn = turnOf(h) + 1;
+  const { season, week, crowns, renown, diary } = h, { taught: _, ...rest } = h, over = week >= weeksIn(h), turn = turnOf(h) + 1;
   return {
     ...rest, ...(over ? { season: season + 1, week: 1, tally: newTally(season + 1), seasons: [...h.seasons, h.tally] } : { week: week + 1 }),
     busy: Object.fromEntries(Object.entries(h.busy).filter(([, b]) => b.freeFrom > turn)),
@@ -91,7 +92,7 @@ function turnOver(h: HouseState): HouseState {
 
 /** Finish this week and start the next. The same game and the same steps always give the same week. */
 export function endWeek<G extends HasHouse>(game: G, extra: readonly WeekStep<G>[] = []): G {
-  const { seed, season, week } = game.house, turn = turnOf(game.house), lastOfSeason = week >= SEASON.weeks;
-  const done = weekSteps(extra).reduce((g, s) => s.run(g, { turn, season, week, lastOfSeason, dice: diceFor(seed, turn, `step:${s.id}`) }), game);
+  const { seed, season, week, short } = game.house, turn = turnOf(game.house), lastOfSeason = week >= weeksIn(game.house);
+  const done = weekSteps(extra).reduce((g, s) => s.run(g, { turn, short, season, week, lastOfSeason, dice: diceFor(seed, turn, `step:${s.id}`) }), game);
   return { ...done, house: turnOver(done.house) };
 }

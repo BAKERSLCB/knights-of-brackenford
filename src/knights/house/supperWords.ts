@@ -14,7 +14,7 @@ import type { QuestId, QuestKind } from '../quests';
 import type { CompetitionId } from '../tourney';
 
 export const SUPPER_TOPICS = [
-  'won', 'mixed', 'lost', 'fell', 'contest', 'questWon', 'questLost', 'unpaid', 'backPay', 'joined', 'left', 'raise', 'fit', 'stat', 'quiet', 'empty',
+  'won', 'lame', 'mixed', 'lost', 'fell', 'contest', 'questWon', 'questLost', 'unpaid', 'backPay', 'joined', 'left', 'raise', 'fit', 'stat', 'quiet', 'empty',
 ] as const;
 export type SupperTopic = (typeof SUPPER_TOPICS)[number];
 
@@ -28,7 +28,7 @@ export interface SupperLine {
 
 const WHO = ['name', 'other'];
 export const TOPIC_WORDS: Readonly<Record<SupperTopic, readonly string[]>> = {
-  won: [...WHO, 'event'], mixed: [...WHO, 'event'], lost: [...WHO, 'event'], fell: [...WHO, 'event'], contest: [...WHO, 'event'],
+  won: [...WHO, 'event'], lame: [...WHO, 'event'], mixed: [...WHO, 'event'], lost: [...WHO, 'event'], fell: [...WHO, 'event'], contest: [...WHO, 'event'],
   questWon: [...WHO, 'quest'], questLost: [...WHO, 'quest'],
   unpaid: WHO, backPay: WHO, joined: WHO, left: WHO, raise: WHO, fit: WHO, stat: WHO, quiet: WHO, empty: [],
 };
@@ -44,6 +44,7 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     horse: { say: '{name} says the horse did most of it. The horse was not offered any pie.' },
     grand: { on: ['grand'], say: '{name} won everything at the Grand Tourney and still had to wash up. It was {name}\'s turn.' },
     quarterday: { on: ['quarterday'], say: '"It\'s only a cup," says {name}, drinking out of it slowly, where everyone can see.' },
+    lists: { on: ['lists'], say: '{name} beat a champion from every house that dared, and is now beating {other} at spoons.' },
     novices: { on: ['novices'], say: 'The boots were the loudest thing in the hall, until {name} started talking.' },
     heavies: { on: ['heavies'], say: '{name} won by refusing to move, and is doing it again now, in front of the pie.' },
     pigfair: { on: ['pigfair'], say: 'A pig has followed {name} home. {name} says it\'s a fan.' },
@@ -66,6 +67,13 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     aldous: { by: ['aldous'], say: 'Aldous has drawn {event} on the tablecloth, with arrows. Nobody may move the gravy.' },
     darling: { by: ['crowd-darling', 'show-off'], say: '{name} waved on the way in to supper. {name} waved at the stew.' },
     fuss: { by: ['no-fuss'], say: '{name} won, and has asked us not to make a thing of it. We have made a cake of it.' },
+  },
+  /** Never lost a joust, but their horse went lame, so that was the end of their knockout. The horse gets better. */
+  lame: {
+    horse: { say: '{name} won every joust there was a horse for.' },
+    foot: { say: '{name} offered to ride the next one on foot. {name} says it was a perfectly good offer.' },
+    bucket: { say: 'The horse has a foot in a bucket and the best blanket in the house. {name} has a chair.' },
+    who: { say: '"Unbeaten," says {name}, about {event}. {other} has asked where the cup is.' },
   },
   /** Won at least one and lost at least one. */
   mixed: {
@@ -108,6 +116,7 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     high: { say: '{other} wondered how high up a horse is. {name} sent word from the infirmary: "Higher."' },
     fuss: { say: '{name} says the physician is making a fuss. {name} says it lying down, and very quietly.' },
     grand: { on: ['grand'], say: '{name}\'s mother was at the Grand Tourney. She has written. It\'s four pages.' },
+    lists: { on: ['lists'], say: '{name} came off in front of all eight houses. {other} says it saves writing to them.' },
     novices: { on: ['novices'], say: '{name} now knows which end of the lance is which. It was the other one.' },
     heavies: { on: ['heavies'], say: '"I didn\'t fall," says {name}, from bed. "I was put down, like a wardrobe."' },
     pigfair: { on: ['pigfair'], say: '{name} has the infirmary to themselves tonight. It isn\'t the injury. It\'s the smell.' },
@@ -124,7 +133,7 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     daredevil: { by: ['daredevil'], say: '{name} would do it again. {name} tried to, on the way to the infirmary.' },
     glassJaw: { by: ['glass-jaw'], say: 'The infirmary keeps a bed made up for {name}. It has a little name plate now.' },
   },
-  /** An odd contest. The diary doesn't say how it went, and they may be hurt, so say nothing about either. */
+  /** Anything that isn't jousting. The diary doesn't say how it went, and they may be hurt, so say nothing about either. */
   contest: {
     looked: { say: '{name} says it went better than it looked. {event} looked like a lot.' },
     word: { on: ['pies'], say: '{name} would like everybody to stop saying "pie".' },
@@ -134,6 +143,11 @@ export const SUPPER_LINES: Readonly<Record<SupperTopic, Readonly<Record<string, 
     rhyme: { on: ['poetry'], say: '{name} rhymed "valour" with "more or less". It is still being discussed.' },
     encore: { on: ['poetry'], say: '{other} says that what {name} did at {event} is not to be done in the hall.' },
     ready: { on: ['hats'], say: '{name} says a scarecrow should be ready for anything.' },
+    parrot: { on: ['popinjay'], say: '{name} says the parrot looked at them first.' },
+    beams: { on: ['popinjay'], say: '{name} can\'t stop looking up. {other} has gone to check the beams for parrots.' },
+    cow: { on: ['chariots'], say: '{name} would like it known that there was a cow. Everybody keeps asking about the cow.' },
+    corner: { on: ['chariots'], say: '{name} still leans over whenever somebody passes the salt round a corner.' },
+    wall: { on: ['chariots'], say: '{other} asked how close the wall was. {name} has some of it in a jar.' },
     hats: { on: ['hats'], say: 'Since {event}, {other} keeps a hand on their hat whenever {name} is mentioned.' },
   },
   questWon: {

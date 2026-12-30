@@ -15,10 +15,12 @@ and mix are drafts. Nothing here is connected to the main game. The four odd one
 
 ## How a season works
 
-Twelve weeks, all announced on the first day so you can plan. Weeks 4 and 8 have a Quarter-Day Tourney
-and week 12 has the Grand Tourney. An ordinary week has two other competitions and a big week has one
-beside the main event. A knight can only be in one place, so who goes where is the puzzle.
-Once a season the house can add [a tourney of its own](hosting.md).
+**Since 29 December 2026 a season is a tour of the eight houses: see [season.md](season.md).** It holds the joust, the melee, the castle,
+archery, [the chariot race](chariots.md) and the four odd ones. The bridge, the ogre and the Masked Stranger are met [on the road](road.md) there. Everything else on this page is off the calendar until the side shows are built, but the rules
+still work, and a house saved in the middle of an old season finishes it as it was:
+
+Twelve weeks, all announced on the first day. Weeks 4 and 8 have a Quarter-Day Tourney and week 12 has the Grand Tourney. An ordinary
+week has two other competitions and a big week has one beside the main event (`seasonCalendar()` in `calendar.ts`).
 
 ## Harder each season
 
@@ -26,7 +28,7 @@ Leon's call, 26 December 2026. Your knights get better every season, so the comp
 each season** after the first: a Quarter-Day is 50 in season one, 50.5 in season two and 54.5 in season ten. It is `harder` in
 `tuning.ts`, and `numbersOf(offer)` adds it, so ask there and never read a level from the table when there is an offer to hand.
 
-- **The level decides who turns up.** Better rivals come, and better wandering knights make up the numbers. The entry page already shows
+- **The level decides who turns up, except on tour,** where the rival houses send their own and get better by themselves. Elsewhere, Better rivals come, and better wandering knights make up the numbers. The entry page already shows
   who is coming and your chances against them. Fees, prizes and who may enter stay the same.
 - **Not the Squeaky Boots Cup,** which is for beginners whatever the year, **or a tourney of your own,** which goes by the purse you put up.
 - **The race to the Grand Tourney** counts stars from the level in the table, so no competition is worth more later on.
@@ -147,6 +149,7 @@ of the eight in each row is in bold, and so is anyone level with them.
   the twist already.
 - The house game shows it on the calendar and the entry page (`src/knights/ui/twist.ts`).
 - Twists only go on jousts. The other sports have no hook for them yet.
+- [The ground a stage is ridden on](season.md#the-ground) uses the same hook, but does something different to each kind of horse.
 - Horses drawn from a hat is left out until horses have stats.
 
 ## The melee
@@ -171,7 +174,7 @@ seasons in 100, and a season has about 16 jousts where it had 17.
 
 ## Who you meet
 
-Seven rival houses of two to five named riders each. They start with three. Riders are bought, signed, let go and retire, and
+Seven rival houses of four to eight named riders each. They start with six. Riders are bought, signed, let go and retire, and
 what a house does with its week is on [a page of its own](houses.md). Now and then a wandering knight makes up the numbers. Nobody wears your colours.
 
 They live in the save, in the `houses` section (`src/knights/houses/`). The seed deals them once, as a house is
@@ -273,6 +276,8 @@ the day and the tent between rounds later. The joust never asks where an effect 
 | `bar` | Which calls they can make |
 | `edge` | What out-calling the rival, or being out-called, is worth |
 | `tire` | How fast spurring tires the horse |
+| `dodge` | How much harder they are to hit, in the same units as a fast horse |
+| `level` | A pass that would be level is theirs by this many points |
 | `gap` | How much of a better rival's lead counts |
 | `tell` | How often their tell is true |
 | `guess` | Their tell points anywhere, and means nothing |
@@ -294,6 +299,7 @@ the house's armoury, or the old set. See [armoury.md](armoury.md).
 
 A knight who keeps winning the same way earns a move with a name. It bends one thing for one pass, once a
 competition, and you choose when. Rivals have them too. Every joust won counts towards exactly one move.
+Six of the eight took more wins when a house rode about 32 jousts a season. On tour it rides about 14.
 
 Each cell is wins in a hundred more than the same rider without the move, measured as for the traits above.
 "Reads" also spends the move at the first chance. "Worked" is how often it was used and changed something,
@@ -301,14 +307,14 @@ in even jousts.
 
 | Move | Earned by | What it does | Even | Even, reads | 40 v 60 | 60 v 40 | Worked |
 |---|---|---|---:|---:|---:|---:|---:|
-| The Long Goodbye | 5 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +8 | +11 | +6 | 25% |
-| The Runaway Wardrobe | 3 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +7 | +6 | +7 | +4 | 35% |
+| The Long Goodbye | 3 falls from Aim high | With Aim high, any solid hit is a fall | +10 | +8 | +11 | +6 | 25% |
+| The Runaway Wardrobe | 2 falls from Spur on | With Spur on, a scrape or a broken lance cracks the shield | +7 | +6 | +7 | +4 | 35% |
 | Closed for Lunch | 2 falls from Set shield | With Set shield, the rival can do no better than a scrape | +5 | +5 | +5 | +3 | 25% |
-| The Unwanted Encore | 3 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +4 | +9 | +4 | +2 | 19% |
+| The Unwanted Encore | 2 wins in sudden death or by the judges | From the last pass on, out-calling the rival is worth three times as much | +4 | +9 | +4 | +2 | 19% |
 | The Second Breakfast | 2 wins on points from behind | When behind, a broken lance scores four | +4 | +4 | +4 | +3 | 13% |
 | The Tin Opener | 2 wins on points with two cracked shields | A scrape cracks the shield instead | +7 | +6 | +8 | +4 | 28% |
-| Nobody Home | 4 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +6 | +7 | +5 | 30% |
-| The Sensible Option | 10 other wins on points | A miss breaks the lance anyway | +6 | +5 | +6 | +4 | 26% |
+| Nobody Home | 2 wins on points with the rival on one or none | A lance that would break on them misses instead | +7 | +6 | +7 | +5 | 30% |
+| The Sensible Option | 5 other wins on points | A miss breaks the lance anyway | +6 | +5 | +6 | +4 | 26% |
 
 - The rows are in `src/knights/people/moves.ts`. The first move takes about 12 wins, whoever the knight is.
 - The best three or four rivals have a move from the first day, each a different one. The rest earn theirs: in
@@ -329,7 +335,7 @@ is time for **one job**. Everything is as good as new again at the next competit
 | Mend the shield | Every crack goes | It is cracked |
 | Rest the horse | It is fresh again, and in the next joust one scrape on a spur breaks the lance | It has been spurred a lot, and you mean to spur again |
 | Calm the knight | In the next joust, the first time being out-called would change the hit, less than half of it counts | You don't trust yourself to read the rival |
-| Send Pip to spy | The rival's tell in the first pass is certain to be true | You read tells and the rival is hard to read |
+| Send Pip to spy | The rival's tell in the first pass is certain to be true, and the joust opens with it in words: "Pip says Adelind will aim high." | You read tells and the rival is hard to read |
 | Swap to the spare | Whatever they packed goes on, and what it replaces goes in the bag ([armoury.md](armoury.md#getting-ready)) | They packed the answer to this rival |
 
 Wins in a hundred in the next joust, both riders at 50 in every stat, 10,000 jousts each. "Reads" is a
@@ -362,6 +368,10 @@ rider who answers the tell.
   const tent = tentIn(game);
   if (tent) root.append(tentScreen({ tent, onJob: (job) => { save(game = doJob(game, job)); return tentIn(game); }, onRide: openTheJoust }));
   ```
+- **What it shows.** Both riders side by side, marked as yours and the rival, and one row of jobs under "Torra has
+  time for one job". A job there is no call for isn't a button: a line under the row says why.
+- **The spy** is Pip, or the cook when Pip is riding (`spyFor()`). `scoutOf(competition)` names whoever was sent, for
+  `openJoust()` to pass on. In fog what you see means nothing, so there is no spying.
 - **The spare** is only offered to somebody who packed one. A swap is written on the `Bout` as `swapped`, and `kitOn()` works out what they have on from that.
 - The odds in the table further down hardly moved: at most two wins in a hundred either way.
 
@@ -369,7 +379,7 @@ rider who answers the tell.
 
 Rules in `src/knights/rivals/`, tests in `tests/knights/rivals.test.ts`. The numbers are drafts.
 
-The house keeps a ledger of every joust with each of the 21 rivals. Each meeting adds bad blood: 1 for a
+The house keeps a ledger of every joust with every rival. Each meeting adds bad blood: 1 for a
 win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
 
 | Level | Called | Bad blood | Extra renown for settling it |
@@ -385,7 +395,7 @@ win, 2 for a loss, 3 for a loss that ends in the mud. That sets the feud level:
   That holds however good they are, so its difficulty changes as your grudges do. With no such feud, the
   opponent is picked as before.
 - **Winning it settles the feud,** pays the extra renown and starts them again at 0. Losing makes it worse.
-  Beating them anywhere else doesn't settle it.
+  Beating them anywhere else doesn't settle it, unless it is [a grudge that has come along](season.md#grudges-that-travel) on the tour. That ends it whoever wins, and is how feuds end now.
 - **Their face says it first.** `fightingTalk` also gives the rival's temper, and `inTemper(rival, temper)` draws it:
 
   | Temper | When | What you see |
@@ -451,6 +461,8 @@ It wins 6 and loses 3, and ends each season with one to three hats on the wrong 
 `HAT_SURVEY=30 npx vite-node tests/knights/hatBots.ts`.
 
 ## The race to the Grand Tourney
+
+**On tour nobody sees this table: [the gold plume](season.md#the-gold-plume) finds the best jouster instead.** Everybody may enter the Grand Tourney, one champion a house. Places are earned in an old season only.
 
 Rules in `src/knights/tourney/circuit.ts`, tests in `circuit.test.ts` and `gameCircuit.test.ts`. The numbers are drafts.
 
@@ -626,4 +638,4 @@ there to 41%.
 - A knight keeps the first signature move they earn. Should a later one be able to replace it?
 - Are twists on a third of jousts the right amount, and may the Grand Tourney have one? It can now.
 - Is seven places and a local hero the right split, and should the hero be your choice or the best of yours?
-- Should beating a rival in a big final settle a feud too, or only A Matter of Honour?
+- Should beating a rival in a big final settle a feud too, or only A Matter of Honour and a grudge on the tour?

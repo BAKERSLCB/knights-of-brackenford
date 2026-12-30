@@ -19,9 +19,9 @@ export function hatPage(desk: Desk<Game>, ride: () => void): HTMLElement | null 
   };
   const who = (r: Rider): HTMLElement => el('div', { class: 'kh-who' }, face(r, r.house, 72), el('b', { text: r.name }));
   const win = { dare: `Win and ${me.name} wears the ${theirs}`, theirs: `Win and ${me.name} keeps the ${theirs}`, yours: `Win and the ${theirs} comes home` }[talk.kind];
-  const lose = !talk.lose ? null : dare ? `Lose and ${them.name} wears ${me.name}’s ${HAT_NAMES[talk.lose.headgear]}` : `Lose and the ${theirs} goes back`;
+  const lose = !talk.lose ? null : dare ? `Lose and ${them.name} wears ${me.name}’s ${HAT_NAMES[talk.lose.headgear]}` : `Lose and the ${HAT_NAMES[talk.lose.headgear]} goes back`;
   return screen({
-    title: dare ? 'A dare' : 'There’s a hat on this one', back: { name: 'Back to the village', go: () => desk.home() },
+    title: dare ? 'A dare' : 'There’s a hat on this one',
     body: [el('section', { class: 'kn-card kn-paper kh-dare' },
       el('div', { class: 'kh-row' }, who(me), el('span', { text: 'against' }), who(them)),
       el('h2', { text: talk.line }), el('p', { class: 'kn-soft', text: talkBefore(game)?.record ?? '' }),

@@ -1,16 +1,24 @@
 // src/knights/armoury/shop.ts — buying, selling, mending and making better. Pure, and the same for your house and a rival's: an armoury in,
 // and an armoury out with what it cost. Whether there are the crowns, the building or the room is asked first, by whoever is paying.
 import type { Step } from '../../match/joust';
-import { SEASON } from '../house/tuning';
+import { seasonsSince, type Day } from '../house/time';
 import { add, priceOf, upgradeOf, type NewThing } from './armoury';
+import { KIND_TEXT } from './content';
+import { CREW_WEAPONS } from './crew';
 import { ARMOURY_TUNING as T } from './tuning';
 import type { Armoury, Thing, ThingSlot } from './types';
 
 /** `crowns` is what it cost, or for a sale what it brought in. */
 export interface Deal { armoury: Armoury; crowns: number }
 
-/** What the shop has out. Weapons and carts join it with the first event that uses them: nobody should pay for something that does nothing. */
+/** What the shop always has out. */
 export const FOR_SALE = ['armour', 'shield', 'saddle'] as const satisfies readonly ThingSlot[];
+/** What it has out once there are races to enter: nobody should pay for something that does nothing. */
+export const FOR_RACES = ['cart', 'part', 'weapon'] as const satisfies readonly ThingSlot[];
+export type Sold = (typeof FOR_SALE)[number] | (typeof FOR_RACES)[number];
+export interface Goods { slot: Sold; kind: string }
+/** Everything on the shelves. The weapons that are no use on a cart wait for the event that uses them. */
+export const goodsFor = (races: boolean): Goods[] => (races ? [...FOR_SALE, ...FOR_RACES] : FOR_SALE).flatMap((slot) => (slot === 'weapon' ? CREW_WEAPONS : Object.keys(KIND_TEXT[slot])).map((kind) => ({ slot, kind })));
 
 const change = (a: Armoury, id: string, by: (t: Thing) => Thing): Armoury => ({ ...a, things: a.things.map((t) => (t.id === id ? by(t) : t)) });
 const find = (a: Armoury, id: string): Thing => { const t = a.things.find((o) => o.id === id); if (!t) throw new Error(`Nothing called ${id} in the armoury`); return t; };
@@ -48,11 +56,11 @@ export function mend(a: Armoury, id: string, turn: number): Deal {
 export const mendNow = (a: Armoury, id: string): Armoury => change(a, id, ({ mend: _, first: __, ...t }) => t);
 
 /** What somebody would give you for it: half of what went in, less for a horse who has been about a while, and less what it needs doing to it. */
-export function worth({ paid, horse, mend: broken = 0 }: Thing, turn: number): number {
-  const seasons = horse ? Math.max(0, Math.floor((turn - horse.since) / SEASON.weeks)) : 0;
+export function worth({ paid, horse, mend: broken = 0 }: Thing, d: Day): number {
+  const seasons = horse ? seasonsSince(horse.since, d) : 0;
   return Math.max(0, Math.floor(paid * T.sellsFor * Math.max(0, 1 - seasons * T.horseAges)) - broken);
 }
-export const sell = (a: Armoury, id: string, turn: number): Deal => ({ armoury: { ...a, things: a.things.filter((t) => t.id !== id) }, crowns: worth(find(a, id), turn) });
+export const sell = (a: Armoury, id: string, d: Day): Deal => ({ armoury: { ...a, things: a.things.filter((t) => t.id !== id) }, crowns: worth(find(a, id), d) });
 
 /** Everything that is ready on this turn is back on its peg. */
 export function workDone(a: Armoury, turn: number): Armoury {

@@ -1,20 +1,21 @@
 // Birthdays: who learns, who holds, who fades, and that nobody, yours or a rival, ever goes without a season's notice.
 import { describe, expect, it } from 'vitest';
 import { asSeen, CHECKS, gameFrom, newGame, nextWeek, retiring, rivalBook, rivalsOf, saidSo, saveOf, type Game } from '../../src/knights/game';
-import { atHome, giveStat, giveXp, hiredKnight, hurt, knightIn, overallOf, retire, send, turnOf, type HouseKnight } from '../../src/knights/house';
+import { atHome, dayOf, giveStat, giveXp, hiredKnight, hurt, knightIn, overallOf, retire, send, weeksIn, type HouseKnight } from '../../src/knights/house';
 import { AGEING, birthday, hasHadEnough, hiringFee, learns, makeRecruit, reachOf, yearsOf } from '../../src/knights/people';
 import { RIVALS_TUNING, type RivalRecord } from '../../src/knights/rivals';
 import type { Rival } from '../../src/knights/tourney';
 import { makeRng } from '../../src/utils/rng';
 import { STAT_IDS } from '../../src/art/knights';
 import { signedForGood } from './forGood';
+import { HOUSES_TUNING } from '../../src/knights/houses';
 
 const start = (seed = 11): Game => signedForGood(newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' }));
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const weeks = (g: Game, n: number): Game => { for (let i = 0; i < n; i++) g = nextWeek(g); return g; };
 const change = (g: Game, id: string, more: Partial<HouseKnight>): Game => ({ ...g, house: { ...g.house, knights: g.house.knights.map((k) => (k.id === id ? { ...k, ...more } : k)) } });
 /** The game in the last week of its season, with nothing else having happened. */
-const lastWeek = (g: Game): Game => ({ ...g, house: { ...g.house, week: 12 } });
+const lastWeek = (g: Game): Game => ({ ...g, house: { ...g.house, week: weeksIn(g.house) } });
 const said = (g: Game): string[] => g.house.lastWeek!.lines.map((l) => l.text);
 const riders = (g: Game): Rival[] => rivalsOf(g).flatMap((h) => h.riders);
 const met = (): RivalRecord => ({ met: 5, won: 2, metNow: 5, wonNow: 2, heat: RIVALS_TUNING.levels[3], owed: true, settled: 0, last: { season: 1, week: 1 } });
@@ -78,8 +79,10 @@ describe('retiring', () => {
         const before = lastWeek(g), was = [...before.house.knights, ...riders(before)];
         g = nextWeek(before);
         const now = new Set([...g.house.knights, ...riders(g)].map((k) => k.id));
-        for (const { id } of was) if (!now.has(id) && !g.houses.moves.some((m) => m.what === 'left' && m.who!.id === id)) expect(told.get(id), id).toBe(season - 1);
-        for (const h of rivalsOf(g)) { expect(h.riders.length).toBeGreaterThanOrEqual(2); expect(h.riders.length).toBeLessThanOrEqual(5); }
+        // The best rider of a house that has fallen is at your gate, not in a cottage.
+        const asking = new Set(g.hiring.candidates.map((c) => c.recruit.id));
+        for (const { id } of was) if (!now.has(id) && !asking.has(id) && !g.houses.moves.some((m) => m.what === 'left' && m.who!.id === id)) expect(told.get(id), id).toBe(season - 1);
+        for (const h of rivalsOf(g)) { expect(h.riders.length).toBeGreaterThanOrEqual(3); expect(h.riders.length).toBeLessThanOrEqual(HOUSES_TUNING.riders.most); }
         for (const id of now) if (retiring(g, id) && !told.has(id)) told.set(id, season);
         expect(new Set(riders(g).map((r) => r.id)).size).toBe(riders(g).length);
       }
@@ -93,8 +96,8 @@ describe('retiring', () => {
     const g = gameFrom(older)!, after = nextWeek(g);
     expect(g.ageing).toEqual({ notices: {}, best: {} });
     expect(knightIn(after.house, 'aldous')).toBeDefined(); expect(retiring(after, 'aldous')).toBe(true); expect(saidSo(after).map((k) => k.id)).toContain('aldous');
-    expect(knightIn(weeks(after, 11).house, 'aldous')).toBeDefined(); expect(saidSo(nextWeek(after))).toEqual([]);
-    const gone = weeks(after, 12);
+    expect(knightIn(weeks(after, 17).house, 'aldous')).toBeDefined(); expect(saidSo(nextWeek(after))).toEqual([]);
+    const gone = weeks(after, 18);
     expect(knightIn(gone.house, 'aldous')).toBeUndefined(); expect(gone.ageing.notices).not.toHaveProperty('aldous');
   });
 
@@ -125,7 +128,7 @@ describe('retiring', () => {
   it('never leaves you with nobody', () => {
     const g = atTheEnd(), alone: Game = { ...g, house: { ...g.house, knights: g.house.knights.filter((k) => k.id === 'aldous') } }, after = nextWeek(alone);
     expect(after.house.knights).toHaveLength(1); expect(atHome(after.house)).toHaveLength(1);
-    const company = { ...after, house: { ...after.house, knights: [...after.house.knights, hiredKnight(makeRecruit(9, { tier: 'prospect' }), turnOf(after.house))] } };
+    const company = { ...after, house: { ...after.house, knights: [...after.house.knights, hiredKnight(makeRecruit(9, { tier: 'prospect' }), dayOf(after.house))] } };
     expect(nextWeek(company).house.knights.map((k) => k.id)).not.toContain('aldous');
     expect(retire(g.house, 'nobody')).toBe(g.house);
   });

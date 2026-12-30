@@ -5,8 +5,8 @@ import type { StatId } from '../../art/knights/roster';
 import { isPassing } from './field';
 import { sportOf, type SportId } from './sports';
 import { numbersOf } from './offer';
-import { TOURNEY_TUNING } from './tuning';
-import type { Competition, Entrant } from './types';
+import { TOUR, TOURNEY_TUNING } from './tuning';
+import type { Competition, Entrant, Offer } from './types';
 
 const T = TOURNEY_TUNING.legs;
 
@@ -30,12 +30,15 @@ export function onTheirLegs<E extends Entrant>(e: E): E {
 /** What a day at this sport takes out of a rider. */
 export const tiringOf = (sport: SportId = 'joust'): number => (T.hard.includes(sport) ? T.ride : T.odd);
 export const tireBy = (tiredness = 0, by: number): number => Math.min(T.most, tiredness + by);
-/** After one week at home. */
-export const restedBy = (tiredness = 0, age = 0): number => Math.max(0, tiredness - (age > T.older.than ? T.older.rest : T.rest));
+/** After one week at home, or somewhere that gives back this much less. */
+export const restedBy = (tiredness = 0, age = 0, less = 0): number => Math.max(0, tiredness - (age > T.older.than ? T.older.rest : T.rest) + (tiredness ? less : 0));
+
+/** The share of that a day at this one costs. Two rounds before breakfast are a third of the real thing. */
+export const shareOf = ({ cup }: Pick<Offer, 'cup'>): number => (cup ? TOUR.cup.tires : 1);
 
 /** Everybody who really rode in a finished competition is more tired for it. Whoever was still in the queue for the bridge is not. */
 export function tireFrom(all: Weariness, c: Competition): Weariness {
-  const numbers = numbersOf(c.offer), by = tiringOf(numbers.sport), everyone = sportOf(numbers).kind === 'field';
+  const numbers = numbersOf(c.offer), by = tiringOf(numbers.sport) * shareOf(c.offer), everyone = sportOf(numbers).kind === 'field';
   const rode = c.entrants.filter(({ id }) => (c.mine.includes(id) || !isPassing({ id })) && (everyone || c.bouts.some((b) => b.left === id || b.right === id)));
   return { ...all, ...Object.fromEntries(rode.map(({ id }) => [id, tireBy(all[id], by)])) };
 }

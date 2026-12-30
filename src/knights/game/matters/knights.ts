@@ -1,12 +1,13 @@
 // src/knights/game/matters/knights.ts — what your own knights come to court about. Most of it is something you did,
 // read from the long memory, and all of it goes back in.
+import { usIn } from '../memory';
 import { feelingBetween, settled, tiesAmong } from '../../bonds';
 import { taughtBy } from '../../captain';
-import { atHome, giveXp, knightIn, overallOf, SEASON, turnOf, wageBill, type HouseKnight, type HouseState } from '../../house';
+import { atHome, giveXp, knightIn, overallOf, dayOf, weeksIn, turnOf, wageBill, type HouseKnight, type HouseState } from '../../house';
 import { strength, why, type Fact } from '../../memory';
 import { COMPETITIONS, type CompetitionId } from '../../tourney';
 import { learns } from '../../people';
-import { CONTRACT_WORDS, CONTRACTS } from '../../contracts';
+import { CONTRACT_WORDS, talksFrom } from '../../contracts';
 import { saidSo } from '../ageing';
 import { askOf, contractsEnding, lengthsOf, signed, termsFor } from '../contracts';
 import { legsIn } from '../legs';
@@ -138,7 +139,7 @@ export const enough: Matter = {
   }),
   scene(game, { who }) {
     const k = the(game, who), friend = game.house.knights.find((o) => feelingBetween(k, o) === 'friends');
-    const kept = why({ ...game.memory, facts: game.memory.facts.filter((f) => f.weight < 0) }, who, { house: game.house.colours }, turnOf(game.house), game.house.colours);
+    const kept = why({ ...game.memory, facts: game.memory.facts.filter((f) => f.weight < 0) }, who, { house: game.house.colours }, turnOf(game.house), usIn(game));
     return {
       says: `I\u2019ve kept a list. ${kept[0] ?? ''} That\u2019s only the top one. I\u2019m not angry. I\u2019m just reading it out.`,
       answers: [
@@ -203,8 +204,8 @@ function lesson(h: HouseState, pupil: string, { id, name }: HouseKnight): HouseS
  */
 export const contract: Matter = {
   id: 'contract', again: 0,
-  callers: (game) => contractsEnding(game).filter((k) => home(game).includes(k) && turnOf(game.house) - lastCame(game, 'contract', k.id) >= SEASON.weeks - CONTRACTS.talks + 1)
-    .map((k): Caller => ({ who: k.id, pull: 3 + overallOf(k) / 100, ...(game.house.week === SEASON.weeks ? { ends: true } : {}) })),
+  callers: (game) => contractsEnding(game).filter((k) => home(game).includes(k) && turnOf(game.house) - lastCame(game, 'contract', k.id) >= weeksIn(game.house) - talksFrom(dayOf(game.house)) + 1)
+    .map((k): Caller => ({ who: k.id, pull: 3 + overallOf(k) / 100, ...(game.house.week === weeksIn(game.house) ? { ends: true } : {}) })),
   scene(game, { who }) {
     const k = the(game, who), ask = askOf(game, k), owing = game.house.owed > 0;
     if (!ask) {

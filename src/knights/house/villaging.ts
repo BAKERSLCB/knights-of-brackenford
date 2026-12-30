@@ -79,10 +79,11 @@ function run<G extends HasTown>(game: G, ticks: number): { game: G; events: Vill
   const v = villageOf(game), events = advance(v, ticks);
   let { house } = game, taught = house.taught ?? {};
   for (const e of events) {
-    if (e.kind === 'dawn') house = earn(house, e.coins, WORDS.keep);
+    // Whoever has your keep has its rent, and everything the village takes.
+    if (e.kind === 'dawn' && !house.turnedOut) house = earn(house, e.coins, WORDS.keep);
     if (e.kind !== 'leave') continue;
     const { coins, stats, lessons } = e.gains;
-    if (coins) house = earn(house, coins, WORDS.village);
+    if (coins && !house.turnedOut) house = earn(house, coins, WORDS.village);
     if (lessons) taught = { ...taught, [e.resident]: Object.values(lessons).reduce((n, l) => n + l * LESSON_XP, taught[e.resident] ?? 0) };
     if (!stats) continue;
     const yard = building(v.buildings.find((b) => b.uid === e.building)!.id).name.toLowerCase();
@@ -118,7 +119,7 @@ export type Built<G> = { ok: true; game: G; /** The building. */ uid: number } |
 
 /** Try something on the village, then settle up with the house. */
 function works<G extends HasTown>(game: G, act: (v: Village) => Check & { uid?: number }, uid: number, pay: (h: HouseState) => HouseState): Built<G> {
-  const v = villageOf(game), check = act(v);
+  const v = villageOf(game), check = game.house.turnedOut ? { ok: false as const, why: 'lost' as const } : act(v);
   if (!check.ok) return { ok: false, message: refusalWords(v, check), check };
   const house = pay(game.house);
   return { ok: true, uid, game: { ...game, house, village: townOf(house, v, game.village.practice) } };

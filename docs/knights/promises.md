@@ -17,7 +17,7 @@ Something you say now and pay for later. Every number is a first guess.
 | "Nobody will take your place" | You hire nobody better of their class before the season ends | |
 | "I won't sell you" | You don't sell them or send them away before their contract ends | |
 | "You'll be captain" | You make them [captain](captain.md) by the end of next season | The captaincy |
-| "I'll find you a pupil" | They teach a page by the end of next season. **Off until there are pages (#148)** | A pupil |
+| "I'll find you a pupil" | They teach a page by the end of next season. | A pupil |
 
 - **One to each knight, four in the house.** An oath counts as that knight's one, but not towards the four.
 - **With fewer than 4 weeks left,** a promise about the season is about the next one.
@@ -40,7 +40,7 @@ Something you say now and pay for later. Every number is a first guess.
 
 | What would break it | Where it says so |
 |---|---|
-| Finishing the week | A line in the village's notice, a dot on Knights, their page, and Next week asks for a second tap |
+| Finishing the week | A line in the village's notice, a dot on Knights, their page, and the card that Next week brings up ([What is still undone](house-game.md#what-is-still-undone)) |
 | Entering the Grand Tourney without them, or something else that week | The entry page |
 | A quest that would still be going | The quest board, before you send them |
 | Hiring somebody better | The hiring page |
@@ -52,7 +52,7 @@ saying so first, and there have been none.
 ## Adding to it
 
 - **Something that keeps one,** such as `makeCaptain`: call `keepWord(game, knightId, 'captain')`. It does nothing if they weren't promised it.
-  A promise nothing can keep yet, such as the pupil, stays off with `ready` in `KINDS`.
+  A promise nothing can keep yet stays off with `ready` in `KINDS`.
 - **Offering one somewhere new:** `promisesFor(game, id)` says what they would take, `promiseTerms` says it in words, and `givePromise` gives it.
   In an answer at court, set `promise` and the court does the rest.
 - **A price:** `promiseWorth(game, id, promise)` is the share of the wage they ask for that it can stand in for.

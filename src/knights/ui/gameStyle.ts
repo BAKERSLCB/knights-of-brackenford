@@ -17,9 +17,27 @@ export const GAME_CSS = `
 .kh .kh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .kh .kh-gap { margin-top: 16px; } .kh .kn-body h2 + * { margin-top: 6px; }
 
+/* The menu down the left. The village and the pages start where it ends, so for them there is no notch on that side. */
+.kh { --kh-rail: calc(68px + env(safe-area-inset-left, 0px)); }
+.kh:has(> .kh-rail) > :is(.kh-over, .kh-village) { left: var(--kh-rail); --kn-notch-l: 0px; }
+.kh .kh-rail { position: absolute; z-index: 5; inset: 0 auto var(--kh-foot) 0; width: var(--kh-rail); display: flex; flex-direction: column; gap: 2px; padding: calc(4px + env(safe-area-inset-top, 0px)) 3px calc(4px + env(safe-area-inset-bottom, 0px)) calc(3px + env(safe-area-inset-left, 0px)); overflow: hidden auto; overscroll-behavior: contain; background: var(--kn-panel); border-right: 1px solid var(--kn-line); }
+.kh .kh-tab { position: relative; flex: 1 0 48px; min-width: 0; padding: 0; border: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; color: var(--kn-text); font: 600 var(--kn-text-small)/1 "Inter", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kh .kh-tab img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; } .kh .kh-tab.is-on { background: var(--kn-gold); color: var(--kn-onGold); }
+.kh .kh-tab:focus-visible { outline: 3px solid var(--kn-text); outline-offset: -3px; }
+.kh .kh-tab.is-waiting::after { content: ""; position: absolute; top: 3px; right: 6px; width: 14px; height: 14px; border: 2px solid var(--kn-panel); border-radius: 50%; background: var(--kn-gold); }
+.kh .kh-menu { position: absolute; z-index: 4; inset: 0 0 var(--kh-foot) var(--kh-rail); }
+.kh .kh-menu-shade { position: absolute; inset: 0; background: rgb(20 26 44 / .5); }
+.kh .kh-menu-list { position: absolute; inset: 0 auto 0 0; width: 262px; max-width: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); background: var(--kn-panel); border-right: 1px solid var(--kn-line); } .kh .kh-menu-list:focus { outline: none; } .kh .kh-menu-list h2 { padding: 0 12px; font-size: var(--kn-text-title); line-height: 1; }
+.kh .kh-places { display: grid; align-content: start; gap: 6px; overflow: hidden auto; overscroll-behavior: contain; padding: 5px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.kh .kh-place { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 12px; text-align: left; } .kh .kh-place small { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .kh .kh-place[aria-current] { background: var(--kn-gold); border-color: var(--kn-gold); color: var(--kn-onGold); }
+@media (max-height: 340px) { .kh .kh-tab { gap: 2px; } .kh .kh-tab img { width: 24px; height: 24px; } }
+/* A contest being fought has the whole screen, and a way out of its own. The page it came from can still be there underneath. */
+.kh:has(> .kh-over > .kh-fill > :is(.jl, .oc, .pj)) > :is(.kh-rail, .kh-menu) { display: none; } .kh:has(> .kh-over > .kh-fill > :is(.jl, .oc, .pj)) > .kh-over { left: 0; --kn-notch-l: initial; }
+
 /* The village's corners */
 .kh .kh-purse { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: var(--kn-side-l); display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 12px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-panel); font: 400 var(--kn-text-name)/1 var(--kn-pixel); pointer-events: none; }
 .kh .kh-sun { width: 52px; height: 7px; border-radius: 4px; background: var(--kn-ink); overflow: hidden; } .kh .kh-sun i { display: block; height: 100%; background: var(--kn-gold); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 640px) { .kh .kh-sun { display: none; } }
 .kh .kh-corner { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: var(--kn-side-r); display: flex; gap: 8px; }
 .kh .kh-corner .kn-mark { display: none; }
 .kh .kn-btn.is-waiting::after { content: ""; position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border: 2px solid var(--kn-ink); border-radius: 50%; background: var(--kn-gold); }
@@ -41,22 +59,31 @@ export const GAME_CSS = `
 .kh .kh-mini li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; }
 .kh .kh-placing { position: absolute; left: var(--kn-side-l); right: var(--kn-side-r); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; max-width: 660px; display: flex; align-items: center; gap: 8px; } .kh .kh-placing > div { flex: 1; min-width: 0; }
 
-/* Words that come and go */
-.kh .kh-say { position: absolute; z-index: 5; top: calc(60px + env(safe-area-inset-top, 0px)); left: 50%; max-width: min(420px, 60%); padding: 8px 14px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-ink); pointer-events: none; }
-.kh .kh-steward { position: absolute; z-index: 4; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, 62%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
-.kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
-.kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+/* What is still undone, before the week ends. The rows scroll and the two buttons stay put. */
+.kh .kh-undone { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: calc(8px + env(safe-area-inset-top, 0px)) var(--kn-side-r) calc(8px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)) var(--kn-side-l); background: rgb(20 26 44 / .6); }
+.kh .kh-undone[hidden] { display: none; }
+.kh .kh-undone > .kn-card { width: min(520px, 100%); max-height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; } .kh .kh-undone > .kn-card:focus { outline: none; }
+.kh .kh-undone-list { display: grid; grid-auto-rows: max-content; gap: 6px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; } .kh .kh-undone-list .kn-btn { justify-content: start; text-align: left; }
+.kh .kh-undone-list.nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.kh .kh-undone-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* Words that come and go. Only the rise is animated: 'translate' centres them, so it can change at once when a page opens and the steward's
+   strip moves to the title bar. With both in one animated transform, WebKit 26.0 crashed when the strip moved halfway through it. */
+.kh .kh-say { position: absolute; z-index: 6; top: calc(60px + env(safe-area-inset-top, 0px)); left: calc(50% + var(--kh-rail) / 2); max-width: min(420px, 60%); padding: 8px 14px; border: 1px solid var(--kn-line); border-radius: 10px; background: var(--kn-ink); pointer-events: none; }
+.kh .kh-steward { position: absolute; z-index: 3; left: calc(50% + var(--kh-rail) / 2); bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, 62%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
+.kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; translate: -50% 0; transform: translateY(6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
+.kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
 /* On a page the strip lies over the title bar, clear of everything there is to press or read below it. */
-.kh:has(.kh-over .kn-screen) .kh-steward { top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(var(--kn-side-r) + 96px); max-width: 48%; transform: none; }
+.kh:has(.kh-over .kn-screen) .kh-steward { top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(var(--kn-side-r) + 96px); max-width: 48%; translate: none; }
 @media (orientation: portrait) { .kh:has(.kh-over .kn-screen) .kh-steward { right: var(--kn-side-r); max-width: calc(100% - 84px); } }
 /* Clear of the building being placed */
 .kh:has(.is-placing) .kh-steward { top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; }
 /* Leave the first rider’s salute clear and keep the tip still when the pennant goes away. */
-.kh:has(.jl) .kh-steward { left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: 50%; transform: none; }
+.kh:has(.jl) .kh-steward { left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: 50%; translate: none; }
 @media (orientation: portrait) { .kh:has(.jl) .kh-steward { top: calc(110px + env(safe-area-inset-top, 0px)); max-width: calc(100% - var(--kn-side-l) - var(--kn-side-r) - var(--jl-salute-width) - 16px); } }
 .kh:has(.ml) .kh-steward { top: calc(88px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (orientation: portrait) { .kh:has(.ml) .kh-steward { top: calc(166px + env(safe-area-inset-top, 0px)); } }
-.kh .kh-trouble { position: absolute; z-index: 6; inset: auto 0 0; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px var(--kn-side-r) calc(4px + env(safe-area-inset-bottom, 0px)) var(--kn-side-l); background: var(--kn-ink); border-top: 2px solid var(--kn-bad); }
+.kh .kh-trouble { position: absolute; z-index: 7; inset: auto 0 0; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px var(--kn-side-r) calc(4px + env(safe-area-inset-bottom, 0px)) var(--kn-side-l); background: var(--kn-ink); border-top: 2px solid var(--kn-bad); }
 .kh .kh-trouble .kn-btn { flex: none; } .kh .kh-trouble > span { min-width: 0; line-height: 1.25; }
 @media (max-width: 700px) { .kh .kh-trouble { gap: 8px; } .kh .kh-trouble .kn-btn { max-width: 8.5em; padding: 4px 10px; } .kh .kh-trouble > span { font-size: var(--kn-text-small); } }
 /* Everything else ends above it, so it never covers a button. The shell keeps --kh-trouble at its height. Whatever
@@ -95,6 +122,7 @@ export const GAME_CSS = `
 
 /* Lists of people */
 .kh .kh-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; } .kh .kh-split.is-list { grid-template-columns: 220px minmax(0, 1fr); }
+@container kn-page (max-width: 560px) { .kh .kh-split.is-list { grid-template-columns: 172px minmax(0, 1fr); } }
 .kh :is(.kh-picks, .kh-roster) { display: grid; gap: 8px; } .kh .kh-picks { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
 .kh .kh-pick { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 10px 5px 5px; text-align: left; } .kh .kh-pick-words { display: grid; justify-items: start; min-width: 0; } .kh .kh-pick-words .kn-toned { font-size: var(--kn-text-small); } .kh .kh-pick .kh-odds { color: inherit; font-weight: 600; }
 .kh .kh-pick[aria-pressed="true"] small, .kh .kh-pick[aria-pressed="true"] [data-tone] { color: inherit; }
@@ -103,6 +131,7 @@ export const GAME_CSS = `
 .kh .kh-pay { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
 .kh .kh-others-title { margin-top: 14px; } .kh .kh-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 8px; } .kh .kh-others li { display: flex; align-items: center; gap: 10px; padding-left: 5px; min-width: 0; } .kh .kh-others li > div { min-width: 0; display: grid; } .kh .kh-mood { font-weight: 600; }
 .kh .kh-notice { display: grid; gap: 6px; } .kh .kh-total { align-self: center; }
+.kh .kh-ground { display: grid; gap: 4px; } .kh .kh-ground p { margin: 0; }
 .kh .kh-twist { display: grid; gap: 2px; padding: 6px 0; border-block: 1px dashed var(--kn-edge); }
 .kh .kh-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .kh .kh-who > div { min-width: 0; display: grid; gap: 3px; }
 /* At the gate, reading down the board never pushes a new candidate off the screen. */
@@ -117,7 +146,7 @@ export const GAME_CSS = `
 .kh .kh-tryout small { text-align: center; }
 .kh .kh-rehearse { display: flex; gap: 8px; }
 .kh .kh-rehearse button { flex: 1; padding-inline: 4px; }
-@media (max-width: 740px) { .kh .kh-intro { grid-template-columns: 1fr; } .kh .kh-tryout { width: 222px; } }
+@container kn-page (max-width: 700px) { .kh .kh-intro { grid-template-columns: 1fr; } .kh .kh-tryout { width: 222px; } }
 .kh .kh-knight { display: grid; gap: 10px; } .kh .kh-knight > .kh-row:last-child .kn-careful { margin-left: auto; }
 .kh .kh-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; } .kh .kh-stats li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 2px 8px; } .kh .kh-stats :is(.kh-bar, small) { grid-column: 2 / -1; }
 .kh .kh-bar { position: relative; display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--kn-line) var(--room), var(--kn-ink) var(--room)); overflow: hidden; } .kh .kh-bar i { display: block; height: 100%; background: var(--kn-gold); }
@@ -147,12 +176,38 @@ export const GAME_CSS = `
 .kh .kh-week { padding: 8px 10px; border: 1px solid var(--kn-line); border-radius: 8px; display: grid; gap: 4px; align-content: start; } .kh .kh-week small { display: block; }
 .kh .kh-week.is-big { border: 2px solid var(--kn-bad); } .kh .kh-week.is-now { background: var(--kn-raised); border-color: var(--kn-gold); } .kh .kh-week.is-gone { color: var(--kn-soft); }
 
+/* The first round has room for two side by side. */
+.kh .kh-board > section:only-child { max-width: none; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } .kh .kh-board > section:only-child > h3 { grid-column: 1 / -1; }
+/* The tour: what is on, the houses' table, and the wagon */
+.kh .kh-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; } .kh .kh-event { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--kn-line); border-radius: 8px; background-color: var(--kn-panel); } .kh .kh-event > div { min-width: 0; display: grid; }
+.kh .kh-event.is-next { border: 2px solid var(--kn-gold); } .kh .kh-event.is-over { padding-left: 20px; box-shadow: inset 6px 0 0 var(--cloth), inset 9px 0 0 var(--trim); } .kh .kh-tour.is-told small:last-child:not(:first-of-type), .kh .kh-tour.is-told > :not(.is-mine) small { display: block; } .kh .kh-ahead { margin-bottom: 10px; } .kh .kh-event-yours { color: var(--kn-gold); } .kh .kh-event-points { flex: none; font-weight: 700; }
+.kh .kh-tour { gap: 4px; } .kh .kh-tour > li { padding-block: 4px; } .kh .kh-side { padding-left: 16px !important; }
+.kh .kh-packing { display: grid; gap: 10px; } .kh .kh-packed { display: grid; gap: 4px; justify-items: center; text-align: center; } .kh .kh-packed > div:first-child { width: 100%; max-width: 380px; } .kh .kh-spaces { font-weight: 700; }
+.kh .kh-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 8px; } .kh .kh-pack { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; text-align: left; } .kh .kh-pack > span { flex: 1; min-width: 0; } .kh .kh-pack .kn-label { white-space: nowrap; } .kh .kh-pack small { display: block; } .kh .kh-pack[aria-pressed="true"] small { color: inherit; }
+.kh .kh-cargo { flex: none; width: 36px; height: 30px; image-rendering: pixelated; }
+.kh .kh-load { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; min-height: 48px; padding: 4px 5px 5px; border: 4px solid #6b4a2a; border-top: 0; border-radius: 0 0 6px 6px; background: #3d2917; }
+.kh .kh-crate { display: grid; place-items: center; border: 2px solid #4a2f18; border-radius: 3px; background: #b98a52; } .kh .kh-space { border: 2px dashed #7d5a35; border-radius: 3px; }
+.kh .kh-wheels { display: flex; justify-content: space-between; padding: 0 14%; margin-top: -8px; } .kh .kh-wheels i { width: 34px; height: 34px; border: 5px solid #8a5a2b; border-radius: 50%; background: radial-gradient(circle, #8a5a2b 0 5px, transparent 5.5px), linear-gradient(90deg, transparent 43%, #6b4a2a 43% 57%, transparent 57%), linear-gradient(transparent 43%, #6b4a2a 43% 57%, transparent 57%), #241811; }
+
+/* The road: the picture, what you can do about it, and exactly what each of those does */
+.kh .kh-road { display: grid; grid-template-columns: minmax(0, 304px) minmax(0, 1fr); gap: 14px; align-items: start; } .kh .kh-road-view { display: grid; gap: 8px; position: sticky; top: 0; } .kh .kh-road-view canvas { display: block; width: 100%; aspect-ratio: 256 / 160; image-rendering: pixelated; border: 3px solid #f4ead2; border-radius: 4px; }
+.kh .kh-road-ways { display: grid; gap: 8px; } .kh .kh-road-way { align-items: flex-start; gap: 2px; padding: 8px 12px; text-align: left; } .kh .kh-road-way small { display: block; } .kh .kh-road-way[aria-pressed="true"] :is(small, [data-tone]) { color: inherit; }
+/* The knights stay in sight while the list of things to do goes by. */ .kh .kh-tents > :last-child { position: sticky; top: 0; align-self: start; }
+.kh .kh-onward { display: grid; gap: 6px; } .kh .kh-onward-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; } .kh .kh-onward-row > div { display: grid; gap: 2px; }
+.kh .kh-road-pick { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--kn-gold); border-radius: 8px; } .kh .kh-road-end { display: grid; gap: 8px; } .kh .kh-home-watch { display: grid; gap: 4px; } .kh .kh-home-was { margin-bottom: 12px; }
+@container kn-page (max-width: 640px) { .kh .kh-road { grid-template-columns: minmax(0, 1fr); } .kh .kh-road-view { position: static; } }
+
+/* The evening before: eight camps, and what is on each wagon */
+.kh .kh-camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 6px; } .kh .kh-camps > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 6px 8px 6px 18px; border-radius: 8px; background: var(--kn-panel); } .kh .kh-camp-lord { display: block; }
+.kh .kh-tent { display: grid; gap: 8px; } .kh .kh-tent .kh-picks { grid-template-columns: minmax(0, 1fr); } .kh .kh-tent .kh-pick { align-items: flex-start; }
+.kh .kh-camp-load { flex: none; display: grid; grid-template-columns: repeat(3, 24px); gap: 2px 4px; } .kh .kh-camp-load canvas { width: 24px; height: 20px; }
+
 /* A competition */
 .kh .kh-board { display: flex; gap: 14px; overflow: auto hidden; align-items: flex-start; } .kh .kh-board > section { flex: 1 0 196px; max-width: 290px; display: grid; gap: 8px; }
 .kh .kh-bout { padding: 4px 8px; border: 1px solid var(--kn-line); border-radius: 8px; background: var(--kn-panel); } .kh .kh-bout.is-next { border: 2px solid var(--kn-gold); }
 .kh .kh-bout p { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; } .kh .kh-bout .is-out { color: var(--kn-soft); } .kh .kh-bout .is-through { font-weight: 700; }
 .kh .kh-rider { display: inline-flex; align-items: center; gap: 8px; min-width: 0; } .kh .kh-rider.is-mine > span:nth-child(2) { color: var(--kn-gold); }
-.kh .kh-dare { display: grid; gap: 10px; } .kh .kn-body .kh-dare h2 + * { margin-top: 0; } .kh :is(.kh-hat-news, .kh-talk) { margin-bottom: 12px; } .kh .kn-body .kh-talk > div > * { margin-top: 0; }
+.kh :is(.kh-dare, .kh-cup) { display: grid; gap: 10px; } .kh .kn-body :is(.kh-dare, .kh-cup) h2 + * { margin-top: 0; } .kh :is(.kh-hat-news, .kh-talk, .kh-cup) { margin-bottom: 12px; } .kh .kn-body .kh-talk > div > * { margin-top: 0; }
 .kh .kh-result { display: grid; gap: 12px; margin-bottom: 12px; } .kh .kh-bill { margin-bottom: 12px; } .kh .kh-farewell { display: flex; align-items: center; gap: 24px; } .kh .kh-farewell canvas { width: min(38%, 260px); image-rendering: pixelated; flex: none; } .kh .kh-farewell div { display: grid; gap: 10px; } .kh .kh-bill ul { list-style: none; margin: 0; padding: 0; } .kh .kh-bill li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; } .kh .kh-winnings { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 .kh .kh-pile { display: inline-flex; align-items: flex-end; height: 1em; } .kh .kh-pile .kh-coin + .kh-coin { margin-left: -.34em; } .kh .kh-pile .kh-coin:nth-child(even) { transform: translateY(-.16em); } .kh .kh-pile:empty { display: none; }

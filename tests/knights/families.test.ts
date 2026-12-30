@@ -85,7 +85,7 @@ describe('what you tell them', () => {
     expect(books).toContain(JSON.stringify(FAMILIES.tull.heard).slice(1, -1));
   });
   it('is felt by whoever lives here and likes them, or can\u2019t stand them, and the button says so', () => {
-    const g = on('mossop', on('cole', on('tull'))), told = (o: Game, id: FamilyId): string[] => involving(o.memory, { person: id }).map((f) => tell(o.memory, f, o.house.colours, id));
+    const g = on('mossop', on('cole', on('tull'))), told = (o: Game, id: FamilyId): string[] => involving(o.memory, { person: id }).map((f) => tell(o.memory, f, o.house, id));
     expect(minds(g, 'tull')).toEqual({ badly: ['cole'], gladly: ['mossop'] }); expect(minds(g, 'rook')).toEqual({ badly: [], gladly: [] });
     const turn = turnOf(g.house), visit = { matter: 'askPlot', who: 'tull', about: [], since: turn, until: turn } as const, asked: Game = { ...g, court: { ...g.court, waiting: [visit] } }, { answers } = sceneAt(asked, visit), no = answers.length - 1;
     expect(priceOf(asked, answers[no]!).does.join('. ')).toContain('The Coles will mind. The Mossops will be glad');

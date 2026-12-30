@@ -2,7 +2,7 @@
 // promises are in src/knights/promises/. One is kept on the knight (`promise`) until it is kept or broken, and its share of the week
 // belongs to hiring.ts, so there is nothing here for systems.ts to list. Oaths that strangers ask for are in oaths.ts.
 import { captainOf } from '../captain';
-import { atHome, knightIn, note, overallOf, SEASON, turnOf, whereabouts, type HouseKnight, type WeekStep } from '../house';
+import { atHome, knightIn, note, overallOf, dayOf, endOf, seasonAt, turnOf, whereabouts, type HouseKnight, type WeekStep } from '../house';
 import { WEIGHTS, type Fact } from '../memory';
 import type { Recruit } from '../people';
 import { aboutPromise, fillPromise, KINDS, PROMISE_IDS, PROMISE_TEXT, PROMISE_WORDS, promiseIn, PROMISES, type GivenWord, type PromiseId } from '../promises';
@@ -23,12 +23,11 @@ const holding = (game: Game, id: string, promise: GivenWord | null): Game => ({ 
 
 // ── Giving your word ───────────────────────────────────────────────────────
 
-const seasonEnd = (turn: number): number => Math.ceil(turn / SEASON.weeks) * SEASON.weeks;
 /** The last turn a promise made today would be about. */
 function runsTo(game: Game, id: PromiseId, k: { id: string; contract?: { until: number } }): number {
-  const turn = turnOf(game.house), end = seasonEnd(turn), { runs } = KINDS[id];
+  const turn = turnOf(game.house), end = endOf(game.house, game.house.season), { runs } = KINDS[id];
   if (runs === 'contract' && k.contract && k.contract.until > turn) return k.contract.until;
-  return runs === 'season' && end - turn >= PROMISES.notice ? end : end + SEASON.weeks;
+  return runs === 'season' && end - turn >= PROMISES.notice ? end : endOf(game.house, game.house.season + 1);
 }
 
 /** Whether they saw you break a promise, or it was theirs, in the last season. */
@@ -64,7 +63,7 @@ export function givePromise(game: Game, knightId: string, id: PromiseId): Done {
 
 /** "this season", or whichever season it is about. */
 function whenOf(game: Game, until: number): string {
-  const season = Math.ceil(until / SEASON.weeks);
+  const season = seasonAt({ ...dayOf(game.house), turn: until });
   return PROMISE_WORDS.when(season - game.house.season, season);
 }
 /** What it would say if you made it today: your words, and what would keep it. */

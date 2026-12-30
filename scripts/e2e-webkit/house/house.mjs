@@ -60,6 +60,9 @@ export async function runHouse(browser) {
     await context.addInitScript(likeAPhone, { safe, text });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    // Playwright only says that a step timed out, so a dead page looks like a slow one.
+    let crashed = '';
+    page.on('crash', () => { crashed = ' (the browser\'s page crashed)'; });
     page.setDefaultTimeout(15000);
     // A second tap within 400ms in the same place is taken for a double tap and ignored (src/knights/ui/oneTap.ts).
     const tap = async (name) => { await page.waitForTimeout(450); await page.getByRole('button', { name, exact: true }).first().tap(); };
@@ -78,6 +81,18 @@ export async function runHouse(browser) {
       await page.waitForFunction(() => window.__sounds.every((s) => s.state === 'running'), null, { timeout: 5000 });
       await look('new-house');
       await tap('Move in');
+      // The menu is all there from the first day, and Back closes a list before anything else.
+      await tap('Keep');
+      await page.locator('.kh-place', { hasText: 'Week 8' }).waitFor();
+      assert.equal(await page.locator('.kh-place').count(), 6, `${tag}: every place in the keep has its row`);
+      await look('menu');
+      await page.goBack();
+      await page.locator('.kh-menu').waitFor({ state: 'hidden' });
+      await page.locator('.kh-village:not([inert])').waitFor();
+      await tap('Settings');
+      await page.locator('.kh-over .kn-screen').waitFor();
+      await look('settings');
+      await tap('Village');
       await tap('Build');
       await look('placing');
       await tap('Place');
@@ -91,6 +106,7 @@ export async function runHouse(browser) {
 
       await tap('Ride');
       await page.locator('.jl-calls').waitFor();
+      assert.ok(!await page.locator('.kh-rail').isVisible(), `${tag}: a joust has the whole screen`);
       await look('joust');
       const clear = await page.evaluate(() => {
         const [a, b] = ['.kh-steward.is-on', '.jl-caller'].map((s) => document.querySelector(s).getBoundingClientRect());
@@ -127,7 +143,7 @@ export async function runHouse(browser) {
     } catch (error) {
       failed++;
       await page.screenshot({ path: join(dir, 'failure.png') }).catch(() => {});
-      log(`FAIL ${tag}: ${error.stack}`);
+      log(`FAIL ${tag}${crashed}: ${error.stack}`);
     } finally {
       await context.close();
     }

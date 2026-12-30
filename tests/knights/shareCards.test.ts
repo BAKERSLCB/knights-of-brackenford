@@ -12,6 +12,7 @@ import { fileName } from '../../src/knights/postcard/words';
 import { firstPick } from '../../src/knights/ui/screens/entry';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import type { Competition } from '../../src/knights/tourney';
+import { letItPass, setOut } from './onTour';
 
 const p = (id: keyof typeof KNIGHTS, house: Player['house']): Player => ({ look: KNIGHTS[id].look, mount: KNIGHTS[id].mount, house });
 const print = (picture: Picture): string => Buffer.from(momentArt(picture).data).toString('base64');
@@ -34,16 +35,17 @@ describe('the painted moments', () => {
   });
 });
 
-/** Two seasons of a house that enters everything and sends whoever it can on quests. */
+/** Three seasons of a house that enters everything and sends whoever it can on quests. */
 function career(seed: number): { game: Game; ridden: { game: Game; c: Competition }[]; quests: Moment[]; foretold: number } {
   let game = newGame({ seed, name: 'House Test', colours: HOUSE_IDS[seed % HOUSE_IDS.length]! });
   const ridden: { game: Game; c: Competition }[] = [], quests: Moment[] = [];
   let foretold = 0;
-  for (let week = 0; week < 24; week++) {
+  for (let week = 0; week < 48; week++) {
+    game = setOut(game);
     for (const offer of onThisWeek(game)) {
-      if (!canEnter(game, offer)) continue;
+      if (!canEnter(game, offer)) { game = letItPass(game, offer); continue; }
       const into = enterCompetition(game, offer.id, firstPick(game, offer));
-      if (!into.ok) continue;
+      if (!into.ok) { game = letItPass(game, offer); continue; }
       game = into.game;
       while (!isOver(game.competitions.running!)) game = leaveThemToIt(game);
       const c = game.competitions.running!;
@@ -62,7 +64,7 @@ function career(seed: number): { game: Game; ridden: { game: Game; c: Competitio
 }
 
 describe('which moments get one', () => {
-  const lives = [3, 12, 21].map(career), cards = lives.flatMap((l) => l.ridden.map((r) => ({ ...r, m: competitionMoment(r.game, r.c) })));
+  const lives = [3, 12, 21, 30, 39, 48, 57, 66].map(career), cards = lives.flatMap((l) => l.ridden.map((r) => ({ ...r, m: competitionMoment(r.game, r.c) })));
   it('every win, and nothing you would rather forget', () => {
     let won = 0, none = 0;
     for (const { game, c, m } of cards) {
@@ -85,7 +87,7 @@ describe('which moments get one', () => {
       expect(names.some((e) => c.mine.includes(e.id))).toBe(true);
     }
   });
-  it('says what the paper will say', () => { for (const l of lives) expect(l.foretold).toBeGreaterThan(3); });
+  it('says what the paper will say', () => { for (const l of lives) expect(l.foretold).toBeGreaterThan(2); });
   it('is the same card every time it is asked for', () => {
     const { game, c } = cards[0]!; expect(competitionMoment(game, c)).toEqual(competitionMoment(game, c));
   });

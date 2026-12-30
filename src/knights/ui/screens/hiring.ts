@@ -3,7 +3,7 @@ import { STAT_NAMES } from '../../../art/knights';
 import { el, hintScroll } from '../../../ui/dom';
 import { afterHiring, asksFor, givePromise, hasSaid, hireSworn, isOpen, promisesFor, promiseTerms, refusesOath, takeOn, takesPlaceOf, wearing, type Desk, type Game, type OpenScreen } from '../../game';
 import { CONTRACT_WORDS, CONTRACTS, feeFor, LENGTHS, type Length } from '../../contracts';
-import { hire, HOUSE, knightIn, overallOf, type HouseState } from '../../house';
+import { bedsIn, hire, knightIn, overallOf, type HouseState } from '../../house';
 import { keyStats, learns, OATHS, type Candidate, type Recruit } from '../../people';
 import { crowns, face } from '../faces';
 import { hiringPreview } from '../hiringPreview';
@@ -50,8 +50,8 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
 
   function draw(): void {
-    const { house, hiring: { candidates } } = desk.game(), c = joined ? undefined : candidates.find((o) => o.recruit.id === shown) ?? candidates[0], free = HOUSE.most - house.knights.length;
-    purse.replaceChildren(crowns(house.crowns)); beds.textContent = `${house.knights.length} of ${HOUSE.most} beds taken`;
+    const { house, hiring: { candidates } } = desk.game(), c = joined ? undefined : candidates.find((o) => o.recruit.id === shown) ?? candidates[0], free = bedsIn(house) - house.knights.length;
+    purse.replaceChildren(crowns(house.crowns)); beds.textContent = `${house.knights.length} of ${bedsIn(house)} beds taken`;
     rows.replaceChildren(
       el('div', { class: 'kh-roster', attrs: { role: 'group', 'aria-label': 'Knights for hire' } }, ...candidates.map((o) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(o === c) }, onClick: () => { shown = o.recruit.id; joined = null; draw(); card.scrollTop = 0; } },
         face(o.recruit, o.recruit.house, 44), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: o.recruit.name }), el('small', { text: `${o.recruit.order}, ${o.recruit.overall}` }), el('small', {}, crowns(o.recruit.fee)))))),
@@ -95,7 +95,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   draw();
   // On the very first visit he has something else to say.
   if (isOpen(desk.game(), 'oaths') && hasSaid(desk.game(), 'hiring')) desk.tell('oaths');
-  const node = screen({ title: 'Knights for hire', back: { name: 'Back to the village', go: () => desk.home() }, status: [purse, beds], body: [el('div', { class: 'kh-split is-list kh-hiring' }, rows, card)], left: [button('Your knights', () => desk.go('knights')).node], right: [right] });
+  const node = screen({ title: 'Knights for hire', status: [purse, beds], body: [el('div', { class: 'kh-split is-list kh-hiring' }, rows, card)], left: [button('Your knights', () => desk.go('knights')).node], right: [right] });
   const motion = typeof matchMedia === 'function' ? matchMedia(CALM_QUERY) : null;
   motion?.addEventListener?.('change', draw);
   const unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);

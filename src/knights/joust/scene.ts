@@ -66,10 +66,10 @@ export class JoustScene {
   }
 
   /** Dress the yard and both riders for a match. */
-  dress(m: JoustMatch, figures: Cast['figures'], field?: CompetitionId): void {
-    const cast = castOf(m, figures, field), was = this.cast;
+  dress(m: JoustMatch, figures: Cast['figures'], field?: CompetitionId, under?: Cast['under']): void {
+    const cast = castOf(m, figures, field, under), was = this.cast;
     // The same two again: keep their pictures.
-    if (!was || was.field !== cast.field || SIDES.some((s) => was.figures[s] !== cast.figures[s] || was.houses[s] !== cast.houses[s])) this.cast = cast;
+    if (!was || was.field !== cast.field || was.under !== cast.under || SIDES.some((s) => was.figures[s] !== cast.figures[s] || was.houses[s] !== cast.houses[s])) this.cast = cast;
     this.costume();
   }
 

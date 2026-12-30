@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KNIGHT_IDS, KNIGHTS, STAT_IDS } from '../../src/art/knights/roster';
 import {
-  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, SEASON, send,
+  applyResult, askingWage, atHome, change, endWeek, giveStat, giveXp, HOUSE, hire, hurt, knightIn, letGo, namedKnight, newHouse, overallOf, questsStep, send,
   sendOnQuest, spend, SPOILS, takeSpoils, TRAINING, turnOf, WAGES, wageBill, WEEK_ORDER, weekSteps, whereabouts, type CompetitionResult, type HouseState, type Line, type Outcome, type WeekStep,
 } from '../../src/knights/house';
 import { plotsOf } from '../../src/knights/land';
@@ -10,6 +10,7 @@ import { makeHousehold, makeRecruit } from '../../src/knights/people';
 import { QUEST_IDS, questDef, QUESTS, rewardFor, startQuests, type QuestId } from '../../src/knights/quests';
 import { makeRng } from '../../src/utils/rng';
 import { middle, playHouse, STYLES } from './houseBots';
+import { day_, SEASON } from './days';
 
 /** Everything inside is frozen, so a rule that edits what it was given throws. */
 function deepFreeze<T>(x: T): T {
@@ -55,7 +56,7 @@ describe('a new house', () => {
 describe('the knights', () => {
   it('holds all eight named knights, each with room to grow and a fair wage', () => {
     for (const id of KNIGHT_IDS) {
-      const k = namedKnight(id, 1);
+      const k = namedKnight(id, day_(1));
       expect(k).toMatchObject({ id, name: KNIGHTS[id].name, stats: KNIGHTS[id].stats, look: KNIGHTS[id].look, mount: KNIGHTS[id].mount, wage: askingWage(k) });
       for (const s of STAT_IDS) { expect(k.ceilings[s]).toBeGreaterThan(k.stats[s]); expect(k.ceilings[s]).toBeLessThanOrEqual(99); }
     }
@@ -396,10 +397,11 @@ describe('what quests bring home', () => {
 
 describe('the money, over whole careers', () => {
   const SEASONS = 6, SEEDS = 24;
-  const careers = (style: keyof typeof STYLES, seasons = SEASONS): ReturnType<typeof playHouse>[] => Array.from({ length: SEEDS }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
+  const careers = (style: keyof typeof STYLES, seasons = SEASONS, houses = SEEDS): ReturnType<typeof playHouse>[] => Array.from({ length: houses }, (_, i) => playHouse(i * 7919 + 1, seasons, STYLES[style]));
 
   it('keeps a sensibly run house out of debt and short of a fortune, with a full house in the end', () => {
-    const all = careers('sensible'), owing = all.reduce((n, c) => n + c.owing, 0) / (SEEDS * SEASONS * 12);
+    // The middle of 24 houses is out by a week or more either way, so this one plays 48.
+    const all = careers('sensible', SEASONS, 48), owing = all.reduce((n, c) => n + c.owing, 0) / all.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     for (let y = 0; y < SEASONS; y++) {
       const inHand = all.map((c) => c.seasons[y]!.crowns / c.seasons[y]!.bill);
@@ -412,7 +414,7 @@ describe('the money, over whole careers', () => {
   }, 60_000);
 
   it('lets a house answer quests as well without going broke or running away with it', () => {
-    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / (SEEDS * 3 * 12);
+    const busy = careers('questing', 3), owing = busy.reduce((n, c) => n + c.owing, 0) / busy.reduce((n, c) => n + c.weeks, 0);
     expect(owing).toBeLessThan(0.08);
     expect(busy.reduce((n, c) => n + plotsOf(c.house.land, 'you').length, 0)).toBeGreaterThan(3 * SEEDS);
     expect(middle(busy.map((c) => c.seasons[2]!.crowns / c.seasons[2]!.bill))).toBeLessThan(18);

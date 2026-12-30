@@ -14,7 +14,7 @@ const LEAF: Ramp = [0x1f5230, 0x2f7238, 0x48953f, 0x72b94d, 0xa9dc6c], EARTH: Ra
 const SCALE: Ramp = [0x4a2560, 0x6e3a8c, 0x9556b4, 0xbd82d6, 0xe6bdf2], TURNIP = 0xb05a8c;
 
 /** The ones that only stand there. */
-type Plain = 'mask' | 'cup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'luggage' | 'turf' | 'scroll' | 'gear';
+type Plain = 'mask' | 'cup' | 'chest' | 'boots' | 'bigcup' | 'plaque' | 'hedge' | 'colours' | 'roses' | 'plank' | 'chair' | 'pie' | 'bust' | 'scarecrow' | 'mudflag' | 'fort' | 'parrot' | 'wheel' | 'luggage' | 'turf' | 'scroll' | 'gear';
 export type KeepsakePose =
   | { id: 'goose'; honk: boolean } | { id: 'pig'; step: number } | { id: 'goat'; chew: boolean } | { id: Plain }
   /** The egg rocks from side to side: -1, 0 or 1. */
@@ -138,6 +138,11 @@ export function keepsakeArt(k: KeepsakePose): PixelBuffer {
       b.poly(RIND, 1, -4, -26, -9, -18, -5, -19); b.ball(LEAF, -1, -28, 4.4, 5.4); b.stamp(); b.ball(LEAF, 3, -33, 3.6, 3.4); b.stamp(); b.poly(GOLD, 3, 6, -35, 9, -32, 6, -31); b.dot(INK, 4, -34); b.line(GOLD[3], -4, -29, -2, -25);
       // The shot that won it.
       b.line(WOOD[3], -11, -31, 2, -27); b.line(CREAM[4], -13, -33, -10, -31, -13, -30); b.stamp(null); break;
+    case 'wheel':
+      // Nobody has found the rest of it.
+      for (let n = 0; n < 8; n++) { const a = (n / 8) * Math.PI * 2 + 0.2; b.line(WOOD[n % 2 ? 2 : 3], 0, -13, Math.cos(a) * 10, -13 + Math.sin(a) * 10); }
+      for (let n = 0; n < 40; n++) { const a = (n / 40) * Math.PI * 2, x = Math.cos(a) * 11, y = -13 + Math.sin(a) * 11; if (n > 30 && n < 35) continue; b.ball(n % 10 === 0 ? IRON : WOOD, x, y, 1.9); }
+      b.stamp(); b.ball(GOLD, 0, -13, 3); b.stamp(); b.dot(INK, 0, -13); b.limb(LEAF, [-9, 0], [-6, -4], 1.3); b.limb(LEAF, [8, 0], [9, -3], 1.2); b.stamp(null); break;
     case 'luggage':
       for (const [x, y, w, h, r] of [[-11, 0, 20, 9, LEATHER], [-8, -9, 15, 7, RIND], [-4, -16, 9, 5, WOOD]] as const) { b.poly(r, (_x, py) => (py < y - h + 2 ? 3 : 2), x, y - h, x + w, y - h, x + w, y, x, y); b.stamp(); b.line(GOLD[3], x + 3, y - h, x + 3, y - 1); b.line(GOLD[3], x + w - 3, y - h, x + w - 3, y - 1); b.stamp(null); }
       break;

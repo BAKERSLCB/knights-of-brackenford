@@ -2,8 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { endWeek, knightIn, newHouse, send, type HouseState } from '../../src/knights/house';
 import {
-  answerLetter, cantAnswer, FEELING_LIMITS, FEELINGS, feelingOf, hearResult, LETTER_IDS, letterOf, LETTERS_TUNING as T, NEIGHBOUR_IDS, neighboursStep, OCCASIONS, startNeighbours,
-  type HasNeighbours, type LetterId, type Meeting, type NeighbourId, type Post,
+  answerLetter, cantAnswer, FEELING_LIMITS, FEELINGS, feelingOf, hearResult, LETTER_IDS, letterOf, LETTERS_TUNING as T, lordOf, NEIGHBOUR_IDS, neighboursStep, OCCASIONS, startNeighbours,
+  type HasNeighbours, type LetterId, type Meeting, type LordId, type Post,
 } from '../../src/knights/neighbours';
 import { enter, rideOut, rivalHouses, seasonCalendar, type Competition } from '../../src/knights/tourney';
 import { letterLabRequested } from '../../src/labs/knights/route';
@@ -17,8 +17,8 @@ const seeds = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1
 const house = (seed = 7): HouseState => newHouse({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 const start = (seed = 7): HasNeighbours => { const h = house(seed); return deepFreeze({ house: h, neighbours: startNeighbours(h) }); };
 const week = (g: HasNeighbours): HasNeighbours => deepFreeze(endWeek(g, [neighboursStep()]));
-const seat = (g: HasNeighbours, who: NeighbourId): HasNeighbours['neighbours']['neighbours'][number] => g.neighbours.neighbours.find((n) => n.who === who)!;
-const feel = (g: HasNeighbours, who: NeighbourId, feeling: number): HasNeighbours => ({ ...g, neighbours: { ...g.neighbours, neighbours: g.neighbours.neighbours.map((n) => (n.who === who ? { ...n, feeling } : n)) } });
+const seat = (g: HasNeighbours, who: LordId): HasNeighbours['neighbours']['neighbours'][number] => g.neighbours.neighbours.find((n) => n.who === who)!;
+const feel = (g: HasNeighbours, who: LordId, feeling: number): HasNeighbours => ({ ...g, neighbours: { ...g.neighbours, neighbours: g.neighbours.neighbours.map((n) => (n.who === who ? { ...n, feeling } : n)) } });
 /** One letter on the table, and nothing else. */
 const holding = (letter: LetterId, over: Partial<Post> = {}, g = start()): HasNeighbours =>
   ({ ...g, neighbours: { ...g.neighbours, post: [{ letter, house: seat(g, letterOf(letter).from).house, turn: 1, details: {}, ...over }] } });
@@ -53,7 +53,7 @@ describe('the letters', () => {
   it('only uses words it will be given, and fits on a phone', () => {
     for (const id of LETTER_IDS) {
       const l = letterOf(id), words = [l.text, ...l.answers.flatMap((a) => [a.say, a.then])], used = words.flatMap((w) => [...w.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!));
-      const given = l.on === 'gloat' || l.on === 'sulk' ? ['knight', 'rider', 'title'] : l.offer ? ['knight', 'price'] : [];
+      const given = l.on === 'gloat' || l.on === 'sulk' || l.on === 'wreck' ? ['knight', 'rider', 'title'] : l.offer ? ['knight', 'price'] : [];
       expect(used.filter((u) => !given.includes(u)), id).toEqual([]);
       expect(l.text.length, id).toBeLessThanOrEqual(300);
       for (const a of l.answers) { expect(a.say.length, id).toBeLessThanOrEqual(60); expect(a.then.length, id).toBeLessThanOrEqual(120); }
@@ -113,19 +113,20 @@ describe('when a letter comes', () => {
           seen.add(p.letter);
           if (l.after) expect(typeof g.neighbours.past[l.after as LetterId]?.answer).toBe('number');
           if (l.on === 'feud' || l.on === 'friend') expect(feelingOf(seat(g, l.from))).toBe(l.on);
-          expect(['gloat', 'sulk']).not.toContain(l.on);
+          expect(['gloat', 'sulk', 'wreck']).not.toContain(l.on);
           const last = was.neighbours.past[p.letter];
           if (last) expect(p.turn - last.turn).toBeGreaterThanOrEqual(T.rest[l.on]);
         }
         // Kind to half of them and rude to the rest, so every feeling turns up.
         for (const p of g.neighbours.post) {
-          const { answers, from } = letterOf(p.letter), kind = NEIGHBOUR_IDS.indexOf(from) % 2 === 0;
+          const { answers, from } = letterOf(p.letter), kind = (NEIGHBOUR_IDS as readonly string[]).indexOf(from) % 2 === 0;
           const best = answers.map((a, i) => ({ i, f: a.feeling, ok: !a.sell && cantAnswer(g.house, p, a) === null })).filter((a) => a.ok).sort((a, b) => (kind ? b.f - a.f : a.f - b.f))[0]!;
           if (n++ % 5) g = answer(g, p.letter, best.i).game;
         }
       }
     }
-    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !['gloat', 'sulk'].includes(letterOf(id).on));
+    // Whoever takes a house over writes only once they have it: falls.test.ts.
+    const missing = LETTER_IDS.filter((id) => !seen.has(id) && !lordOf(letterOf(id).from).of && !['gloat', 'sulk', 'wreck'].includes(letterOf(id).on));
     expect(missing.filter((id) => letterOf(id).on === 'quiet')).toEqual([]);
     expect([...seen].some((id) => letterOf(id).on === 'feud')).toBe(true);
     expect([...seen].some((id) => letterOf(id).on === 'friend')).toBe(true);
@@ -137,7 +138,7 @@ describe('when a letter comes', () => {
       for (const seed of seeds(60)) {
         const g = start(seed), to = g.neighbours.neighbours.find((n) => n.house !== g.neighbours.post[0]!.house)!, after = week(pretendMet(g, to.house, youWon));
         expect(after.neighbours.met).toEqual([]);
-        const p = after.neighbours.post.find((x) => ['gloat', 'sulk'].includes(letterOf(x.letter).on));
+        const p = after.neighbours.post.find((x) => ['gloat', 'sulk', 'wreck'].includes(letterOf(x.letter).on));
         if (!p) continue;
         came++;
         expect(p.house).toBe(to.house);

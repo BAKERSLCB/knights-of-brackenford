@@ -11,6 +11,7 @@ import {
   bestFirst, chanceFor, fitOf, nextWeek, previewQuest, QUEST_IDS, QUESTS, questDef, reasonFor, rewardFor, sendQuest, startQuests, suitability, traitReasons, whereabouts as questWhereabouts,
   type QuestId, type QuestKnight, type QuestState,
 } from '../../src/knights/quests';
+import { day_ } from './days';
 
 /** The usual four, all young enough to learn, with only the traits given here. */
 function house(traits: Record<string, readonly string[]> = {}, seed = 7): HouseState {
@@ -62,7 +63,7 @@ describe('habits', () => {
 describe('the eight named knights', () => {
   it('have two traits each, that fit them, are about different things, and do something', () => {
     for (const id of KNIGHT_IDS) {
-      const k = namedKnight(id, 1), got = k.traits.map(trait);
+      const k = namedKnight(id, day_(1)), got = k.traits.map(trait);
       expect([k.traits, k.age]).toEqual([NAMED_TRAITS[id], NAMED_AGE[id]]);
       expect(got).toHaveLength(2);
       expect(got[0]!.about).not.toBe(got[1]!.about);

@@ -23,6 +23,8 @@ export const BONDS = {
     beaten: 0.4,
     /** Two of yours lost every joust at the same competition: friends. The judges were blind. */
     bothLost: 0.3,
+    /** Two in one chariot who won, and two who crashed it together. */
+    raceWon: 0.6, crashed: 0.4,
     /** Each week, somebody at home takes somebody's pie. */
     pie: 0.1,
   },

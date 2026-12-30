@@ -73,7 +73,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
   let game = o.game, settled = game.shots.some((s) => s.archer === me) ? game.shots.length : 0, film: Film | null = null, t = 0;
   let phase: PopinjayPhase = 'call', speed: Speed = o.speed ?? 1, last = performance.now(), raf = 0, closed = false, wantsSize = true, said = '';
 
-  // ── Top: six plates in the order they shoot ──────────────────────────────
+  // ── Top: a plate each in the order they shoot ──────────────────────────────
   // The stage and the plates share this screen's copy, never the caller's cast.
   const figures = { ...o.figures };
   const plates = game.archers.map(({ id, name, house }) => {
@@ -117,7 +117,7 @@ export function openPopinjay(host: HTMLElement, o: PopinjayScreenOptions): Popin
     if (phase === 'call') {
       const turn = nextTurn(game)!, after = game.archers[(game.shots.length + 1) % game.archers.length]!;
       dock.replaceChildren(
-        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }), game.shots.length < T.archers ? POPINJAY_TEXT.how : `${after.name} shoots next.`),
+        el('p', { class: 'pj-prompt' }, el('b', { text: `Your arrow, ${names[me]!}` }), game.shots.length < game.archers.length ? POPINJAY_TEXT.how : `${after.name} shoots next.`),
         el('div', { class: 'pj-stands', attrs: { role: 'group', 'aria-label': 'Where to stand' } }, ...STANDS.map((stand) => {
           const { text, wins } = standNote(turn, stand), b = button(STAND_INFO[stand].name, () => call(stand), { note: text, class: `pj-stand${wins ? ' is-win' : ''}` }).node;
           b.setAttribute('data-stand', stand);

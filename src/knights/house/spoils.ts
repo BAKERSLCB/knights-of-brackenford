@@ -3,9 +3,10 @@
 import { makeRecruit, type Recruit } from '../people';
 import { diceFor } from '../quests/dice';
 import { questDef, type QuestId, type RewardItem } from '../quests';
-import { change, note, turnOf, welcome } from './house';
+import { bedsIn, change, note, welcome } from './house';
+import { turnOf } from './time';
 import { movePlot } from './holdings';
-import { HOUSE, SPOILS } from './tuning';
+import { SPOILS } from './tuning';
 import type { HouseState } from './types';
 import { WORDS } from './words';
 
@@ -47,6 +48,6 @@ export const payGifts = (h: HouseState): HouseState => Object.entries(h.patrons)
 
 /** Anyone waiting moves in as soon as there is a bed. */
 export function fillBeds(h: HouseState): HouseState {
-  const moving = h.waiting.slice(0, Math.max(0, HOUSE.most - h.knights.length));
+  const moving = h.waiting.slice(0, Math.max(0, bedsIn(h) - h.knights.length));
   return moving.reduce(welcome, moving.length ? { ...h, waiting: h.waiting.slice(moving.length) } : h);
 }

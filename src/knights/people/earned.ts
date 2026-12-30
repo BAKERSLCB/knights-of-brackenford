@@ -28,7 +28,7 @@ export const EARNED_NAMES = [
   { id: 'immovable', name: 'the Immovable', deeds: ['won:heavies'], times: 1, because: '{name} won the Immovable Cup. They have put it on a high shelf, and nobody can move that either.' },
   { id: 'roses', name: 'of the Unharmed Roses', deeds: ['won:garden'], times: 1, because: '{name} won the Duke\'s Garden Party without touching a petal. The head gardener wept.' },
   { id: 'ironed', name: 'the Well-Ironed', deeds: ['won:banners'], times: 2, because: '{name} has won the Clash of Banners twice. Their banner has never had a crease in it.' },
-  { id: 'mantelpiece', name: 'of the Full Mantelpiece', deeds: ['won:quarterday'], times: 2, because: '{name} has won two Quarter-Day cups. One of them is holding the door open.' },
+  { id: 'mantelpiece', name: 'of the Full Mantelpiece', deeds: ['won:quarterday', 'won:lists'], times: 3, because: '{name} has won three cups. One of them is holding the door open.' },
   { id: 'cheese', name: 'the Big Cheese', deeds: ['won:cheese'], times: 2, because: '{name} has won two cheeses the size of a squire. The squire has asked everyone to stop measuring.' },
   { id: 'last-word', name: 'the Last Word', deeds: ['won:grudge'], times: 2, because: '{name} has settled two matters of honour and had the last word both times. It was "hat".' },
   { id: 'advocate', name: 'the Goose\'s Advocate', deeds: ['won:goose'], times: 2, because: '{name} has won two trials by joust. The goose now asks for them by name.' },

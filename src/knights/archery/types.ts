@@ -34,6 +34,8 @@ export interface Turn {
   archer: Archer;
   /** Which of their arrows this is, from 1. */
   number: number;
+  /** How many archers there are. */
+  of: number;
   left: number;
   /** 0 to 3, shown before they choose. */
   wind: number;

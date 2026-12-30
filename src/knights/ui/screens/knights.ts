@@ -2,13 +2,16 @@
 import { el } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, giveRaise, ifCaptain, ifTheyWent, inTalks, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
-import { askingWage, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
+import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { FAMILIES } from '../../families';
+import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
 import { weeksUntil } from '../../tourney';
-import { argument, knownAs, learns, OATHS, sulking } from '../../people';
+import { PAGE_WORDS } from '../../pages';
+import { argument, knownAs, learns, OATHS, sulking, trait } from '../../people';
 import { crowns, face } from '../faces';
+import { STAGE_WORDS } from '../../stages';
 import { contractText } from './contract';
 import { signed } from '../marks';
 import { button, screen, toned } from '../parts';
@@ -38,7 +41,7 @@ function ridesWhat({ armoury, house }: Game, k: HouseKnight): string {
   const t = thingIn(armoury, armoury.wearing[k.id]?.horse);
   if (!isHorse(t)) return 'Rides whatever the village lends.';
   const legs = horseLegs(t);
-  return `Rides ${t.horse.name}, a ${t.horse.coat}, ${ageOf(t.horse, turnOf(house))} years old${knowsRider(t, k.id) ? ', who knows them' : ''}${legs === 'tired' || legs === 'spent' ? `. ${LEGS_WORDS[legs]} just now` : ''}.`;
+  return `Rides ${t.horse.name}, a ${t.horse.coat}, ${ageOf(t.horse, dayOf(house))} years old${knowsRider(t, k.id) ? ', who knows them' : ''}${legs === 'tired' || legs === 'spent' ? `. ${LEGS_WORDS[legs]} just now` : ''}.`;
 }
 
 /** How old they are, and what that means. */
@@ -109,6 +112,13 @@ function following(desk: Desk<Game>, k: HouseKnight, sure: boolean, ask: (sure: 
       : el('div', { class: 'kh-row' }, choose.node, ...(sure ? [toned('bad', rippleText(ifCaptain(game, k.id) ?? []))] : [])));
 }
 
+/** Who taught them, if they were a page here, whom they are teaching and whom they have taught. */
+function schooling(desk: Desk<Game>, k: HouseKnight): HTMLElement[] {
+  const game = desk.game(), land = grewUpAs(k.id), was = raisedHere(game, k.id), now = pageOf(game, k.id), done = pupilsOf(game, k.id).map((r) => r.name);
+  return [...(land ? [el('p', { text: PAGE_WORDS.fromLand(FAMILIES[land.family].name) })] : []), ...(was ? [el('p', { text: PAGE_WORDS.grewUp(was.by?.name ?? null, was.trait ? trait(was.trait).name : null) })] : []), ...(done.length ? [el('p', { text: PAGE_WORDS.taught(list(done)) })] : []),
+    ...(now ? [el('div', { class: 'kh-row' }, el('span', { text: PAGE_WORDS.teaching(now.who.name, now.who.age) }), button('See the pages', () => desk.go('pages')).node)] : [])];
+}
+
 /** What you swore to them, how it is going, and the way out of it. */
 function promise(desk: Desk<Game>, k: HouseKnight, draw: () => void): HTMLElement[] {
   const game = desk.game(), o = oathOn(game, k);
@@ -158,7 +168,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     const may = letGo(house, k.id);
     go.block(may.ok ? null : may.message);
     // A promise that is about to be broken comes first, so nobody has to look for it.
-    const { record: r } = k, word = wordTo(desk, k, draw), late = wordOn(game, k)?.atRisk === true, felt = sure ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
+    const { record: r } = k, crash = crashOf(game, k.id), word = wordTo(desk, k, draw), late = wordOn(game, k)?.atRisk === true, felt = sure ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
     card.replaceChildren(
       el('div', { class: 'kh-who' }, face(asSeen(game, k), house.colours, 84), el('div', {}, el('h2', { text: k.title }), el('p', { text: `${k.byname ? `${knownAs(k)}. ` : ''}${k.order}, rated ${overallOf(k)}` }), el('p', {}, where(game, k)), el('p', { class: 'kn-soft', text: `${k.background ? `${k.background} ` : ''}${ridesWhat(game, k)}` }))),
       ...(late ? word : []),
@@ -167,6 +177,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       loyaltyOf(game, k, asked, (next) => { asked = next; draw(); card.querySelector<HTMLElement>('.kh-loyal .kn-btn')?.focus({ preventScroll: true }); card.querySelector('.kh-why')?.scrollIntoView({ block: 'nearest' }); }),
       wantOf(k),
       following(desk, k, leading, (next) => { leading = next; sure = false; draw(); card.querySelector<HTMLElement>('.kh-following .kn-btn')?.focus({ preventScroll: true }); }),
+      ...schooling(desk, k),
       legsOf(game, k),
       ...promise(desk, k, draw),
       ...(late ? [] : word),
@@ -175,12 +186,14 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       ...traitList(k.traits),
       ...tie(k, house.knights),
       el('p', { text: r.ridden ? `Won ${r.won} of ${plural(r.ridden, 'joust')} and put ${r.unhorsings} on the ground.` : 'Has not ridden for you yet.' }),
+      ...(crash ? [el('p', { text: crash })] : []),
+      ...(hasPlume(game, k.id) ? [el('p', {}, toned('good', STAGE_WORDS.plume.wears))] : []), ...(isKnown(game, k.id) ? [el('p', {}, toned('good', STAGE_WORDS.cup.isKnown))] : []),
       ...(felt ? [el('p', { class: 'kh-felt' }, toned('bad', felt))] : []),
       el('div', { class: 'kh-row kh-go' }, el('span', {}, 'Wage ', crowns(k.wage), ' a week'), ...(isUnderpaid(k) ? [toned('bad', `Worth ${askingWage(k)} now, and minds it as each season ends`)] : []), ...(learns(k.age) ? [el('span', { text: `${Math.max(0, TRAINING.perPoint - k.xp)} experience to the next point` })] : []), go.node),
     );
   }
   draw();
-  const node = screen({ title: 'Your knights', back: { name: 'Back to the village', go: () => desk.home() }, status: [purse], body: [el('div', { class: 'kh-split is-list' }, rows, card)],
+  const node = screen({ title: 'Your knights', status: [purse], body: [el('div', { class: 'kh-split is-list' }, rows, card)],
     right: isOpen(desk.game(), 'hiring') ? [button('Hire a knight', () => desk.go('hiring')).node] : [] });
   if (desk.game().house.knights.some((k) => retiring(desk.game(), k.id))) desk.tell('retiring');
   return { node, changed: draw };

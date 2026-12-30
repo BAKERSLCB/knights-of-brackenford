@@ -1,16 +1,17 @@
 // The tent between rounds (src/knights/tourney/tent.ts): wear that carries over, one job before the next
 // joust, rivals who live by the same rules, and a reload that changes nothing.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CALLS, counterTo, simulateJoust, tellOf, type Jouster, type JoustMatch } from '../../src/match/joust';
 import {
-  chooseJob, currentJoust, enter, isOver, makeCall, nextJoust, outlook, pointless, rideNext, rideOut, rivalHouses, settle, skipToMine, squiresJob, tentNow, TENT_JOBS, wearOf,
+  chooseJob, currentJoust, enter, isOver, makeCall, nextJoust, outlook, pointless, rideNext, rideOut, rivalHouses, settle, skipToMine, scoutOf, squiresJob, tentNow, TENT_JOBS, wearOf,
   type Competition, type CompetitionId, type TentJob, type Wear,
 } from '../../src/knights/tourney';
 import { outOfTheTent } from '../../src/knights/tourney/tent';
 import { doJob, enterCompetition, isOver as over, leaveThemToIt, newGame, nextWeek, onThisWeek, tentIn, toMine, whyNot, type Game } from '../../src/knights/game';
 import { comfortProblems } from '../../src/knights/ui/rules';
-import { horseWords, shieldWords, squireWords } from '../../src/knights/ui/tent';
+import { chosenWords, horseWords, shieldWords, squireWords, tentScreen } from '../../src/knights/ui/tent';
 import { TENT_CSS } from '../../src/knights/ui/tentStyle';
+import { StubNode, stubDocument } from '../ui/stubDom';
 import { flat, RICH } from './tourneyBots';
 
 const seeds = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
@@ -112,6 +113,21 @@ describe('the tent', () => {
   });
 });
 
+describe('the spy', () => {
+  it('is Pip, or the cook when Pip is riding, and nobody unless one was sent', () => {
+    const c = find('cheese', () => true), asPip = (x: Competition): Competition => inSave(JSON.parse(JSON.stringify(x).replace(/"k1"/g, '"pip"')) as Competition);
+    expect(scoutOf(c)).toBeNull(); expect(scoutOf(chooseJob(c, 'calm'))).toBeNull(); expect(scoutOf(chooseJob(c, 'spy'))).toBe('Pip');
+    const told = chooseJob(asPip(c), 'spy');
+    expect(scoutOf(told)).toBe('the cook');
+    expect(currentJoust(told)!.riders.right.effects!.find((e) => e.id === 'tent-spy')!.line).toMatch(/^The cook/);
+  });
+  it('stays in when there is fog, because nothing they saw would be true', () => {
+    const c = find('cheese', () => true), foggy: Competition = { ...c, offer: { ...c.offer, twist: 'fog' } };
+    expect(tentNow(foggy)!.blind).toBe(true); expect(() => chooseJob(foggy, 'spy')).toThrow(/see a thing/); expect(tentNow(chooseJob(foggy, 'calm'))!.chosen).toBe('calm');
+    expect(scoutOf({ ...foggy, tent: { knight: tentNow(foggy)!.knight.id, job: 'spy' } })).toBeNull();
+  });
+});
+
 describe('reloading', () => {
   it('gives the same tent, the same joust and the same prizes, whatever you choose', () => {
     for (const id of ['quarterday', 'cheese', 'bridge'] as const) for (const seed of seeds(8)) {
@@ -184,6 +200,22 @@ describe('a knight in the house game', () => {
 
 describe('the tent screen', () => {
   it('is comfortable on a phone', () => { expect(comfortProblems(TENT_CSS)).toEqual([]); });
+  describe('shows', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    const shown = (c: Competition): StubNode => { stubDocument(); return tentScreen({ tent: tentNow(c)!, onJob: (job) => tentNow(chooseJob(c, job)), onRide: () => {} }) as unknown as StubNode; };
+    const jobs = (n: StubNode): string[] => n.querySelector('.kn-tent-jobs')!.childNodes.map((b) => (b as StubNode).textContent);
+    it('only the jobs worth doing, all under your knight\'s name, and says why the rest are missing', () => {
+      const fresh = find('bridge', (x) => tentNow(x)!.wear.cracks === 0 && tentNow(x)!.wear.spurs === 0), n = shown(fresh), { knight } = tentNow(fresh)!;
+      expect(jobs(n)).toHaveLength(2); expect(n.textContent).toContain(`${knight.name} has time for one job`);
+      expect(n.textContent).toContain('Nothing to mend: not a scratch on it.'); expect(n.textContent).toContain('your rider'); expect(n.textContent).toContain('the rival');
+      expect(jobs(shown(find('bridge', (x) => tentNow(x)!.wear.cracks > 0 && tentNow(x)!.wear.spurs > 0)))).toHaveLength(4);
+    });
+    it('where the spy\'s news will turn up, as soon as one is sent', () => {
+      const c = find('bridge', () => true), n = shown(c), row = n.querySelector('.kn-tent-jobs')!.childNodes as StubNode[];
+      row.find((b) => b.textContent.includes('spy'))!.click();
+      expect(n.textContent).toContain(chosenWords('spy', tentNow(c)!));
+    });
+  });
   it('says what state things are in', () => {
     const words = [0, 1, 2, 3].map((n) => [shieldWords({ cracks: n, spurs: 0 }), horseWords({ cracks: 0, spurs: n })]);
     expect(new Set(words.map((w) => w[0])).size).toBe(4); expect(new Set(words.map((w) => w[1])).size).toBe(4);

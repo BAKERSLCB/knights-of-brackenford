@@ -3,7 +3,7 @@
 import { diceFor } from '../quests/dice';
 import { questDef, type News } from '../quests';
 import { weeksHurt } from '../house';
-import { isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
+import { blowsIn, isOver, numbersOf, settle, textOf, type Competition } from '../tourney';
 import type { Rng } from '../../utils/rng';
 import { ADS, HEADLINES, HURT_NOTES } from './content';
 import { CRIER, NEWSWORTHY } from './tuning';
@@ -45,7 +45,7 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
   const add = (kind: StoryKind, who: string | null, words: Lead['words'] = {}, extra = 0): void => {
     const hurt = who ? weeksHurt(lines, [who]) : 0, name = who ? nameOf(who) : '';
     out.push(lead(kind, c.offer.id, who, { house, event, ...(who ? { name } : {}), ...words }, {
-      ...(c.offer.hosted ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
+      ...(c.offer.hosted || c.offer.claim ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
     }));
   };
   if (asHouse) add(result.finishes[0]!.place === 1 ? 'houseWin' : 'houseLoss', null, {}, result.finishes[0]!.place === 1 ? prize : 0);
@@ -55,6 +55,10 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
     else if (shape === 'bridge' && won >= CRIER.heldFrom) add('held', knightId, { count: String(won) });
     else if (place === 2 && riders > 2 && shape !== 'bridge') add('runnerUp', knightId);
     else add('loss', knightId);
+  }
+  for (const { on, by } of blowsIn(c)) {
+    const [first] = on.people;
+    if (first && by && mine(by.who.id) !== mine(first.id)) add(mine(first.id) ? 'crash' : 'smash', mine(first.id) ? first.id : by.who.id, { rival: nameOf(mine(first.id) ? by.who.id : first.id) });
   }
   for (const b of c.bouts) {
     const loser = b.winner === b.left ? b.right : b.left, words = { rival: nameOf(mine(b.winner) ? loser : b.winner) };
@@ -78,7 +82,7 @@ function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
   const out: Lead[] = [], house = h.name;
   if (h.owed > 0) out.push(lead('unpaid', 'wages', null, { house, owed: String(h.owed) }));
   for (const { what, text, knightId, at } of lines) {
-    if (what !== 'joined' && what !== 'left' && what !== 'retired' && what !== 'retiring' && what !== 'raise' && what !== 'fit' && what !== 'feast' && what !== 'horse') continue;
+    if (what !== 'joined' && what !== 'left' && what !== 'retired' && what !== 'retiring' && what !== 'raise' && what !== 'fit' && what !== 'feast' && what !== 'scandal' && what !== 'horse' && what !== 'fell' && what !== 'feud') continue;
     // The line for a new knight has no id on it, only their name in full.
     const k = h.knights.find((o) => (knightId ? o.id === knightId : what === 'joined' && text.includes(o.title)));
     if (!k && (what === 'raise' || what === 'fit' || what === 'retiring')) continue;

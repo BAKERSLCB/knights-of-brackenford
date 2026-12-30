@@ -18,5 +18,5 @@ export const duties: System<Game, 'duties'> = {
   check: (v) => (isRecord(v) ? firstProblem([isRecord(v.jobs) && Object.values(v.jobs).every(isDuty), 'a job nobody has heard of']) : 'not an object'),
   steps: [dutiesStep<Game>()],
   // Only while there is somebody in bed: a button in the corner, and one on the building if there is one.
-  screens: [{ id: 'infirmary', label: 'Infirmary', place: 'home', at: 'infirmary', when: ({ house, duties: jobs }) => infirmary(house, jobs).length > 0, load: () => import('../ui/screens/infirmary') }],
+  screens: [{ id: 'infirmary', label: 'Infirmary', at: 'infirmary', when: ({ house, duties: jobs }) => infirmary(house, jobs).length > 0, load: () => import('../ui/screens/infirmary') }],
 };

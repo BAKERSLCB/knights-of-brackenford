@@ -48,13 +48,13 @@ describe('the castle on the calendar', () => {
     expect(Math.max(...times)).toBe(1); expect(times.filter((n) => n === 1).length / times.length).toBeGreaterThan(0.9);
   });
 
-  it('is yours against five from one other house, hired hands in their colours making up the numbers', () => {
+  it('is yours against five from one other house, all of them its own', () => {
     const houses = new Set<string>();
     for (const seed of seeds(40)) {
       const c = open('castle', seed), theirs = c.entrants.slice(TEAM);
       expect(c.entrants.slice(0, TEAM).map((e) => e.id)).toEqual(c.mine);
       expect(theirs).toHaveLength(TEAM); expect(new Set(theirs.map((e) => e.house)).size).toBe(1); expect(theirs[0]!.house).not.toBe(RICH.house);
-      expect(theirs.map((e) => e.id.startsWith('wanderer'))).toEqual([false, false, false, true, true]);
+      expect(theirs.map((e) => e.id.startsWith('wanderer'))).toEqual([false, false, false, false, false]);
       houses.add(theirs[0]!.house);
     }
     expect(houses.size).toBeGreaterThan(3);

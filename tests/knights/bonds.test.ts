@@ -218,7 +218,7 @@ describe('in the house', () => {
     for (const s of seeds(24)) {
       const { house } = playHouse(s, 3, STYLES.sensible);
       sound(house.knights); knights += house.knights.length;
-      expect(turnOf(house)).toBe(37);
+      expect(turnOf(house)).toBe(12 + 2 * 18 + 1);
       for (const t of tiesAmong(house.knights)) count[t.feeling]++;
     }
     const all = count.friends + count.rivals + count.notSpeaking;

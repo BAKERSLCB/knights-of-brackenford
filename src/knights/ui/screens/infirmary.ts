@@ -63,7 +63,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     ward.replaceChildren(...(patients.length ? patients.map(bed) : [el('p', { text: 'Every bed is empty. The surgeon is alphabetising the leeches.' })]));
   }
   draw();
-  const node = screen({ title: 'The infirmary', back: { name: 'Back to the village', go: () => desk.home() }, status: [count],
+  const node = screen({ title: 'The infirmary', status: [count],
     body: [style, el('p', { text: 'One gentle job each, paid when the week ends. It won’t keep anybody in bed longer.' }), ward] });
   return { node, changed: draw };
 }

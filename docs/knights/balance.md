@@ -464,10 +464,365 @@ Leon's call, 26 December 2026 ([the rule](competitions.md#harder-each-season)). 
 - **It costs weak houses most.** One that ignores its village owes wages in 3.5% of weeks, and the careless one in 5.5%, up from 2.1% and 4.5%.
 - **48 houses are too few for this.** One point a season gave 41% in the first 48, just before the dues came down, and 36% in 96 after.
 
+## On tour
+
+[The tour](season.md), 29 December 2026. 32 sensible houses for ten seasons, without a player's calls. The tables further up are from the old
+calendar, where a house chose which rivals to meet, so their 43% can't be compared with this.
+
+| | Season 1 | 5 | 6 | 10 | Target for ten |
+|---|---|---|---|---|---|
+| Season titles | 0% | 6% | 22% | **31%** | About 30% |
+
+| In season ten | |
+|---|---|
+| First places | **19%** (target 15% to 20%) |
+| Usual place in the table | 2.9 |
+| Firsts in the popinjay / melee / joust / castle | 15% / 10% / 8% / 29% |
+| Firsts in the odd contests, and at the Grand Tourney | 10% to 15%, and 10% |
+| Rides on Tired legs | 20% |
+
+It owes wages in 2.3% of weeks, and 87,900 crowns come in over the ten seasons.
+
+- **The castle is the easiest to win and the joust the hardest.** Nothing has been done about either yet.
+- **Rivals get 0.7 better a season, up to 6.** `lift` in `src/knights/tourney/tuning.ts` is the one number to move if titles come too easily.
+- **Signature moves needed fewer wins,** because a house rides far fewer jousts: about 2.4 moves a house after five seasons, against 6.4 before.
+- **Feuds ended nowhere** when this was measured. [Grudges](season.md#grudges-that-travel) settle them now.
+
+## After pages
+
+[Pages and a coach](pages.md), 29 December 2026. 48 houses of each kind for ten seasons. "Raises its own" takes in every page it has a bed for and hires few; "buys stars" hires
+the best anybody will sell it and takes in nobody.
+
+| | Raises its own, before | Raises its own, with pages | Buys stars |
+|---|---|---|---|
+| First places over ten seasons | 16% | 18% | 9% |
+| First places in season ten | 25% | 28% | 9% |
+| Grand Tourneys in ten seasons | 1.0 | 1.1 | 0.9 |
+| Weeks owing wages | 5.7% | 2.6% | |
+
+- **Grand Tourneys come out about level**, which was the aim: 1.1 against 0.9, and with this many houses that is hardly a difference.
+- **First places don't.** A house that raises its own wins twice as many. The gap was there before pages (16% against 9%), so pages didn't make it, and barely widened it.
+- **It isn't training or the size of the house.** Cutting a week's training by nearly a third left both where they were, and so did letting the house that buys have twelve knights.
+- **It isn't what a star costs, either.** With `PAY.premium` cut from 0.04 to 0.025 (24 houses), buying went from 9% to 11% and raising stayed at 17%. Nobody knows yet what it is.
+## After hard winters
+
+[Children who grow up](land.md#children-who-grow-up) and [hard winters](land.md#hard-winters), 29 December 2026, before claims. Ten seasons.
+
+| | Sensible | Takes families in, then never feeds them |
+|---|---|---|
+| Houses | 12 | 10 |
+| Had a year when the harvest failed | 9 | 8 |
+| People who starved, for each house | **0** | 1.0 |
+| Riders who grew up on the land, for each house | 1.8 | 1.6 |
+
+48 sensible houses won 24% of first places in season ten and 0.9 Grand Tourneys each. With pages and no hard winters it was 25% and 1.1, which is within the noise.
+
+- **Three sensible houses in twelve never had a rider off their own land,** because no family with a child near fourteen came.
+- **A house that looks after its barn never loses anybody.** The sensible ones didn't need half bread once.
+
+## In camp
+
+[The evening before a stage](camp.md), 29 December 2026. 96 houses for ten seasons in every column. "Reads" does whatever is worth most to it that evening.
+
+| | Before | Reads the choices | Always an early night | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 27% | **27%** | 24% | 25% to 35% |
+| Season titles, all ten seasons | 10% | 8% | 9% | |
+| First places in season ten | 21% | **21%** | 19% | 15% to 20% |
+| Rides on Tired legs in season ten | 32% | 34% | 34% | 20% to 35% |
+| Weeks owing wages | 1.5% | 1.5% | 2.3% | 0% to 2% |
+| Average loyalty in season ten | 81 | 81 | 77 | |
+
+- **An evening is never a chore.** Going to bed early every time costs about nothing: the gaps between the last two columns are inside the noise (about 6 in 100 for one season's titles).
+- **Dining is chosen 74% of the time,** then your own table (10%), the horses (9%) and your own people (8%). That is too often, and is looked at again once there is more to do.
+- **Watching a rival is worth 6 jousts in 100** against the rider you watched (27% won, was 21%, in 134,400 jousts against the best rider there). Knowing what they wear is
+  worth 1 of them, and tells that are true more often the other 5. The bots answer three tells in four. They watch on 8% of evenings, when the best rider is close enough to beat.
+- **Houses that leave a kit at home** haven't made the first places easier: somebody local shoots about as well.
+
+### The deal tent
+
+[Deals](deals.md), 29 December 2026, with claims on land in the game. 96 houses for ten seasons in the first two columns and 24 in the last two, which were measured before claims.
+
+| | Never deals | Deals when it is worth it | Trades every time | Tempts every time | Target |
+|---|---|---|---|---|---|
+| Season titles in season ten | 17% | 16% | 17% | 21% | 25% to 35% |
+| First places in season ten | 18% | 18% | | | 15% to 20% |
+| Points a season | 93 | 92 | 90 | | |
+| Rides on Tired legs in season ten | 34% | 35% | | | 20% to 35% |
+| Weeks owing wages | 2.3% | 0.2% | | 10.1% | 0% to 2% |
+| Crowns in season ten | 2,287 | 2,409 | 2,503 | 1,874 | |
+| Average loyalty in season ten | 77 | 80 | | 49 | |
+
+- **Nobody gets rich in the tent.** A house that trades at every chance ends with about as much as one that never does.
+- **It pays the wages.** Selling one spare knight is what a poor house does instead of owing, and that is where the difference in weeks owing comes from.
+- **Going after other people's riders costs you your own.** A house that does it every time ends with loyalty at 49, and owes wages one week in ten.
+- **A deal is struck on 5% of evenings.** The bots only sell somebody outside their best seven, or when they can't pay. Selling out of the best five made them worse.
+- **Titles are below the target in both columns.** They were 27% before land could be claimed. That is for the balance of the whole season, and not for the tent.
+
+### Something underhand
+
+[Cheating in the dark](camp.md#something-underhand), 29 December 2026. 96 houses for ten seasons that do it when it is worth it, and 48 that do it every evening.
+
+| | When it is worth it | Something every time | Target |
+|---|---|---|---|
+| Season titles in season ten | 26% | 21% | no better than playing fair |
+| First places in season ten | 19% | 17% | 15% to 20% |
+| Points a season | 94 | 96 | |
+| Weeks owing wages | 0.3% | 2.7% | 0% to 2% |
+| Crowns in season ten | 2,420 | 2,404 | |
+| Average loyalty in season ten | 80 | 68 | |
+
+- **It doesn't pay to live by it.** A house that does it every evening wins no more, owes wages more often, and is less liked by its own.
+- **What an evening is spent on now:** dining 51%, watching a rival 12%, your own table 11%, something underhand 9%, your own people 7%, the horses 6% and the deal tent 5%.
+  Dining was 74% when there were four things to do. It is still about half, because everybody can do it and it nearly always helps.
+
+### Going straight on
+
+[Camping by the next host](onward.md), 29 December 2026. The same 168 seasons, each played twice from the same Monday: once always going home, and once going
+straight on whenever it looks worth it. A house does that 1.8 times a season, about three chances in ten.
+
+| | Always home | Straight on when it is worth it | Difference |
+|---|---|---|---|
+| Points a season | 96.3 | 98.2 | 1.9 more, give or take 1.2 |
+| Season titles | 6% | 6% | none |
+| Crowns at the end | 1,580 | 1,608 | 28 more, give or take 28 |
+| How good the house is, on average | 60.1 | 59.9 | 0.2 less |
+
+- **Always going straight on is a bad idea.** 24 houses that did it for ten seasons won none of their last titles, and had 72 points a season against about 90.
+- **What it cost at first, and doesn't now:** nobody in tents practised or earned what they would have in the village, and the best people looking for work left while you were
+  away. They practise now, the locals pay for odd jobs, and whoever is looking for work waits.
+- **It still costs a little skill.** You take people on a week or two later, and over ten seasons that adds up. 48 houses that chose won 25% of their tenth titles, and 48 that
+  always went home won 31%. With so few houses those two are too close to call, and both are inside the target of 25% to 35%. Everything is balanced together
+  in [#287](https://github.com/ch-leon/knights-of-brackenford/issues/287).
+- **The bots go home before the Grand Tourney.** Going straight on to it costs 2 to 3 points, because it wants the best of the whole house, and rested.
+
+## On the road
+
+[The road](road.md), 29 December 2026. 48 sensible houses for ten seasons. They take the best people for the day, leave somebody at home, and read what each choice on
+the road does. They let the bridge and the ogre go unless they have a fair chance.
+
+| | Before | With the road, nothing changed | As it is now | Target |
+|---|---|---|---|---|
+| Season titles in season ten | 31% | 8% | **27%** | About 30% |
+| First places in season ten | 19% | 12% | **17%** | 15% to 20% |
+| Usual place in season ten | 2.9 | 5.3 | 3.2 | |
+| Rides on Tired legs in season ten | 20% | 33% | 31% | |
+| Weeks owing wages | 2.3% | 0.0% | 1.7% | Few |
+
+The first column is 32 houses and the second is 12, so read the second as "far too hard" and no closer.
+
+- **What was wrong first was the bots' party,** which the game suggests to you as well. It took the fewest people an event allows, so walls were stormed three
+  against five. Now it takes full sides, and castles went from 10% of firsts back to 22%.
+- **Then two numbers.** A day's road tires 4 and a long one 8 (they were 5 and 10), and rivals get 0.5 better a season, up to 4 (it was 0.7, up to 6).
+- **The bridge is held to the end 25% of the time** by a house that only tries with a fair chance. The Stranger loses 28% of the time.
+- **Four houses in 48 owed wages for more than one week in twenty.** The rest hardly ever did.
+
+## On all sorts of ground
+
+[The ground](season.md#the-ground), 29 December 2026. 96 sensible houses for ten seasons, before it and with it. They pick a horse for the ground, and so do the rivals. No number was changed to fit it in.
+
+| | Before | With it | Target |
+|---|---|---|---|
+| Season titles in season ten | 27% | 26% | About 30% |
+| First places in season ten | 20% | 21% | 15% to 20% |
+| Usual place in season ten | 3.3 | 3.6 | |
+| Weeks owing wages | 1.6% | 1.2% | Few |
+
+All of it is within the noise of 96 houses.
+
+## After raids and uprisings
+
+[Raids](land.md#raids) and [uprisings](land.md#uprisings), 29 December 2026. The same 48 sensible houses for ten seasons, before and after.
+
+| | Before | After |
+|---|---|---|
+| Season titles in season ten | 27% | 29% |
+| First places in season ten | 21% | 22% |
+| Rooms built | 2.1 | 2.1 |
+| Weeks owing wages | 1.7% | 2.2% |
+
+These differences are within luck, so nothing else was changed. What each kind of player meets in ten seasons, over 8 houses each:
+
+| Plays | Raids | Seen off | Lost | Hidden from | Uprisings |
+|---|---|---|---|---|---|
+| Sensibly | 6.9 | 5.6 | 1.1 | 0.1 | 0 |
+| Heavy dues, but kind at court | 6.9 | 4.1 | 1.1 | 1.6 | 0 |
+| Ignores their families | 6.9 | 3.6 | 3.3 | 0 | 0.4 |
+| Heavy dues, ignores them and lets them go hungry | 6.9 | 4.4 | 2.5 | 0 | 4.6 |
+
+**No uprising or raid came without its warning** in any of them.
+
+## Claims on land
+
+[Claims](land.md#claims), 29 December 2026. 64 houses for ten seasons. "Never claims" is a sensible house that leaves everybody's land alone. "Sensible" claims when it has a
+fair chance. "Takes everything" is the worst there could be: every claim there is a reason for, won without a joust, whoever it would have sent.
+
+| | Never claims | Sensible | Takes everything | Limit |
+|---|---|---|---|---|
+| Claims made, and won | 0 | 1.9, 1.0 | 3.8, 3.8 | |
+| Claimed from, and lost | 0.8, 0.5 | 0.9, 0.7 | 1.8, 1.2 | |
+| Plots in season ten | 11.3 | 11.4 | 11.3 | 12 |
+| First places in season ten | 22% | 21% | **17%** | 45% |
+| Season titles in season ten | 31% | 25% | 14% | |
+
+- **Land can't win you everything.** Whoever takes the most does worse, because all seven houses ride harder at them. The first try was twice as hard on them,
+  a point for each plot and up to four, and was eased.
+- **By season ten nearly everybody has all their land** from quests. A claim gets you some of it sooner, in seasons three to seven, or gets a family back.
+- **If claims turn out not to be worth it,** `harder` and `hardest` in `src/knights/claims/tuning.ts` are the numbers to lower. There is plenty of room under the limit.
+
+## Houses that fall
+
+[Houses that fall](land.md#houses-that-fall), 29 December 2026, before raids. 48 houses for ten seasons, played three ways: no claims, a claim with a fair chance, and every claim it can.
+
+| | Never claims | Sensible | Claims all it can | Target |
+|---|---|---|---|---|
+| Houses that fell in ten seasons | 1.5 | 1.6 | 1.5 | 1 or 2 |
+| Careers with none, one, two, more | 0, 25, 23, 0 | 0, 21, 27, 0 | 0, 22, 26, 0 | |
+| Falls you pushed, of all of them | 0 of 71 | 22 of 75 | 30 of 74 | |
+| Falls without every step shown first | 0 | 0 | 0 | 0 |
+| First places in season ten | 19% | 17% | 20% | under 45% |
+
+- **About half of all careers see the first fall as season four ends,** the soonest there can be. The second is mostly in seasons eight and nine.
+- **Coming near the bottom does most of it.** It was only last place at first, and 10 careers in 24 saw no house fall. The number is `bottom`.
+- **Winning every claim** there is still brings 18% of first places in season ten.
+
+## Losing your own house
+
+[Losing your own house](land.md#losing-your-own-house), 29 December 2026. 96 houses for ten seasons, played five ways. The first two act on the warning: once they are stretched and owe wages, they let the
+dearest knight go. "Ignores it" is the same sensible house, carrying on. "Careless" hires anybody and ignores court, the liege, the land and the rooms. "Cruel" takes heavy dues and feeds nobody.
+
+| | Sensible | Four knights | Sensible, ignores it | Careless | Cruel | Target |
+|---|---|---|---|---|---|---|
+| Houses that lost the keep | **0** | **0** | 3 | 12 | 30 | none that are sensible |
+| Soonest it was lost | | | season 8 | season 7 | season 5 | not before 4 |
+| Seasons begun on the last warning | 1% | 0% | 1% | 3% | 6% | |
+| Jousts for the keep, and won | | | 5, 1 | 20, 4 | 60, 20 | |
+
+- **Bad luck alone can't do it.** At first any two things made a bad season, and 3 sensible houses in 96 lost the keep, one of them only by coming last, being raided and losing land. Now one of the
+  two has to be wages owed or an uprising.
+- **The three that ignored the warning had owed wages for years,** up to 17 weeks of a season. Letting the dearest knights go saved all of them.
+- **Coming last is not enough by itself.** A house of four knights came last in more than half of its seasons and kept its keep.
+- **A house that is badly run stays badly run in the barn,** which is why few of them win it back. The holder's champion gets worse each season, and the keep is given back after three.
+
+## Hosting properly
+
+[Your own stage](hosting.md), 30 December 2026, with everything above in: the showground, the camp, claims, raids, falling houses, pages and losing the keep. 96 houses
+for ten seasons, played four ways. `away` never hosts and never builds a showground, `penny` only ever puts up the smallest prize, and `anyhow` picks a show
+without looking.
+
+| | Never hosts | Sensible | Smallest prize | Anything | Target |
+|---|---|---|---|---|---|
+| Titles in season ten | 25% | 36% | 29% | 29% | 25% to 35% |
+| Titles, seasons eight to ten | 17% | 25% | 25% | 19% | |
+| First places in season ten | 20% | 23% | 22% | 21% | 15% to 20% |
+| Weeks owing wages | 0.2% | 0.3% | 0.0% | 0.3% | up to 2% |
+| Rides on Tired legs in season ten | 38% | 29% | 29% | 32% | 20% to 35% |
+| Crowns at the end of season ten | 2,470 | 2,937 | 2,726 | 2,449 | |
+| Rooms in the keep | 2.3 | 2.4 | 2.4 | 2.1 | at least 1 |
+
+About 4 points of titles in one season is noise. A sensible house holds 6.9 shows in ten seasons: 53% good, 42% ordinary and 5% bad, against a target of 50, 40 and 10. Half of
+them make 210 crowns or more after everything.
+
+**Before this,** hosting was a mistake: with 64 houses, never hosting won 27% of titles in season ten and hosting 14%. The showground cost more than it brought back. Now every
+piece costs about a third less, more people come, there is room for half as many again, and supper is lighter. Only numbers in `tuning.ts` files changed.
+
+**Still off** at the time. [The whole tour](#the-whole-tour) is where it stands now:
+
+- **First places are over their range,** and titles are at the top of theirs.
+- **The smallest prize does as well as choosing** over seasons eight to ten. It should do worse. Picking anything does do worse.
+- **Most houses hold the same two events.** The Hat Shoot suits nearly every house best by season six, because archery is one stat and everybody's archer is good by then. With
+  somewhere to hold everything, eight houses choose between three pairs. The aim is four.
+
+## Chariots on the tour
+
+[Chariots](chariots.md#on-the-tour), 30 December 2026. 48 sensible houses for ten seasons. They took the place of castle and melee stages, which a careful house did well in:
+about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `lift`, how much better the rivals get each season, went down from 0.5.
+
+| Season ten | No chariots, 0.5 | Chariots, 0.5 | 0.3 | **0.2** | 0.1 | Target |
+|---|---|---|---|---|---|---|
+| Season titles | 25% | 6% | 13% | **19%** | 21% | About 30% |
+| First places | 21% | 13% | 15% | **19%** | 17% | 15 to 20% |
+| Place in the season | 3.5 | 5.3 | 4.7 | **4.0** | 3.9 | |
+| Weeks owing wages, all ten seasons | 0.8% | 5.4% | 1.5% | **0.9%** | 2.8% | 2% at most |
+
+- **Read titles with care:** 48 houses can be out by 6 in 100 either way, and the 0.5 column was measured a few merges earlier.
+- **Titles are still short,** and `lift` has little left to give. What would help is points: racing is where a careful house falls behind. [The whole tour](#the-whole-tour) did something about it.
+- **With [what a race leaves behind](chariots.md#what-it-leaves-behind)** (hurts, grudges and quarrels), the same 48 houses won 15% of titles and 16% of first places in season
+  ten, came 4.4 on average, and owed wages in 2.5% of weeks. That is a little worse each time, and all of it within luck.
+- **Where the points go.** 32 careful houses, seasons three to eight, 373 race days:
+
+  | | Careful house | A rival | Rivals who won |
+  |---|---|---|---|
+  | Reached the final (an even share is 50%) | 44% | 49% | |
+  | Won the day (an even share is 12.5%) | 8% | 13% | |
+  | Out of their heat before the end | 32% | 24% | |
+  | Points | 3.0 | 3.7 | 10 |
+  | How good the driver is, and the knight behind | 59, 61 | 62, 64 | 66, 68 |
+  | Steps their things had been made better, in all | 2.7 | 3.8 | 3.9 |
+  | Nothing bolted on | 76% | 14% | 12% |
+
+  So winners have better knights for the job, an axle, and a pole or a big shield. The careful bots mostly race with nothing bolted on, which a person needn't.
+- The bots buy a cart in the third season. Sooner, and they can't finish their showground.
+
+## The whole tour
+
+30 December 2026, with every step in but [pairs](pairs.md), whose place on the tour waits for a choice of fight ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)).
+Sensible houses for ten seasons, without a player's calls. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
+
+| | Before, 48 houses | After, 96 houses | Target |
+|---|---|---|---|
+| Titles in season ten | 19% | 31% | 25% to 35% |
+| Titles, seasons eight to ten | 15% | 24% | |
+| Titles in ten seasons | 0.8 | 1.2 | |
+| First places, seasons eight to ten | 14% | 16% | 15% to 20% |
+| Weeks owing wages | 0.1% to 0.6% | 0.4% | up to 2% |
+| Rides on Tired legs in season ten | 26% to 29% | 25% | 20% to 35% |
+| Rooms in the keep | 1.8 to 2.0 | 2.1 | at least 1 |
+| Horses lost in ten seasons | 0.7 to 1.1 | 0.9 | 1 to 3 |
+
+**Days won at each event,** seasons eight to ten. An even share is 12.5%.
+
+| | Castle | Hats | Popinjay | Chariots | Joust | Poetry | Dragons | Melee | Pies |
+|---|---|---|---|---|---|---|---|---|---|
+| Before | 28% | | | 9% | 13% | | | 10% | |
+| After | 38% | 22% | 16% | 13% | 15% | 12% | 16% | 13% | 10% |
+
+**What was wrong.** Every rival house ended up with one champion far better than anybody of yours, and the rest level. Six careful houses against their rivals, by rating:
+
+| | Best rider | Best three | Best five |
+|---|---|---|---|
+| Yours in season ten, before | 68 | 66 | 64 |
+| A rival's in season ten, before | 75 | 67 | 62 |
+| Yours, after | 69 | 66 | 64 |
+| A rival's, after | 72 | 66 | 61 |
+
+They had them by season three. Rivals hire a stranger every time they lose somebody, and more than one in eight of those was a star. The joust is the event with the most days in it, and
+one great rider is all it takes, so that was where the points went.
+
+**What changed:**
+
+- `strangers.tiers.star` 3 to 1: about one stranger in twenty is a star.
+- `rail` from 59 and 5 to 55 and 3, so all the rival houses together are held nearer to where a careful house can get.
+- `reins` 25 to 40: rival lords choose worse crews, which is most of what a careful house has over them in a chariot.
+- **A fault:** a ram, a pole or a cart part bought after your first race was never put on unless you did it by hand. It goes on by itself now, and somewhere you left empty on purpose stays empty.
+- The bots choose their chariot's parts, as a person would.
+
+**Tried and left out:** `whim` at 12 and 20 (rivals choosing champions worse) moved nothing outside luck. Slower young riders and no `lift` closed half as much of the gap. Letting the best jouster into
+the castle's five, along with `reins` at 40, took castles from 35% to 30% of days won and titles in ten seasons from 1.2 to 1.0. A weaker gate did nothing to storms.
+
+**Still off:**
+
+- **The castle is won more than twice as often as the melee,** the pies or the joust. It comes round about twice a season, a careful house has a good five for it, and rivals who send five have six riders to choose
+  from. Making it harder costs titles, so it wants another event to get easier first.
+- **Horses lost** is at the edge: 0.9 here, and 1.1 over 96 other houses with `reins` still at 25. Nothing was changed for it.
+- **The Hat Shoot and the popinjay** are still most of what houses [hold themselves](#hosting-properly).
+- **Titles in one season** are out by 4 or 5 points either way with 96 houses. Read the ten seasons together.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
 
+- **Buying stars wins half as often as raising your own.** [After pages](#after-pages) says what has been ruled out.
 - **A house that never hires is still the richest,** though it now saves 9 weeks of wages, the limit. It enters 26 competitions a season, against 39 for up to twelve knights, and costs half as much. Tired legs have narrowed it.
 - **Weak houses pay for the harder seasons.** They owe wages a little more often ([the table](#half-a-point-harder-each-season)). Nothing past
   season ten has been measured with the live rule.

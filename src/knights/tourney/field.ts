@@ -6,11 +6,13 @@ import type { Rng } from '../../utils/rng';
 import { branch } from '../people/roll';
 import { COMPETITIONS } from './content';
 import { onTheirLegs, type Legs } from './legs';
+import { tilted } from './tilt';
 import { numbersOf } from './offer';
 import { dealStyles, type StyleId } from '../rivals/styles';
-import { suitability } from './sports';
+import { rating, suitability } from './sports';
 import { TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
-import type { Entrant, Offer } from './types';
+import type { Build } from '../chariots/types';
+import type { CargoId, Entrant, Offer } from './types';
 import type { HouseKnight } from '../house/types';
 import type { Look } from '../../art/knights/roster';
 import type { Kit } from '../../match/joust';
@@ -31,14 +33,28 @@ export interface Rival extends Omit<Recruit, 'look'> {
   style: StyleId;
   /** They are the one you have a Matter of Honour with. See `callOut` in src/knights/rivals. */
   grudge?: boolean;
+  /** Your knight they go looking for at a stage, or who is looking for them, and `after` if they are the one with the grudge. See `seeking` in src/knights/rivals. */
+  seeks?: string;
+  after?: string;
   /** They have a place in this season's Grand Tourney. See `invite` in circuit.ts. */
   invited?: boolean;
   /** How tired they are this week, if it matters. */
   legs?: Legs;
+  /** Events they have already done today, at a stage. */
+  today?: number;
   /** What they are riding with this week. */
   kit?: Kit;
 }
-export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ style: StyleId; riders: readonly Rival[] }
+export interface RivalHouse { house: HouseId; /** How everybody in it rides. */ style: StyleId; riders: readonly Rival[]; /** What is on their wagon at this stage, if it matters. They stay out of anything they brought no kit for. See src/knights/camp/. */ brought?: readonly CargoId[]; /** What they would race this week. Without one, it is whatever their lord or lady likes. */ chariot?: Build }
+
+/** How much better than they were born everybody in a rival house is by this season. */
+export const liftBy = (season: number): number => Math.min(T.rivals.lift.most, Math.round(T.rivals.lift.each * Math.max(0, season - 1)));
+/** A rider this many points better at everything, ceiling and all. */
+export function lifted<R extends Pick<Rival, 'stats' | 'ceilings' | 'overall' | 'order'>>(r: R, points: number): R {
+  if (!points) return r;
+  const up = (s: Stats): Stats => Object.fromEntries(STAT_IDS.map((id) => [id, Math.max(1, Math.min(99, s[id] + points))])) as unknown as Stats, stats = up(r.stats);
+  return { ...r, stats, ceilings: up(r.ceilings), overall: overallAs(stats, r.order) };
+}
 
 /** A rider some seasons on: a little better at everything, up to their ceilings. */
 export function grown(r: Rival, seasons: number, points: number = T.rivals.growth): Rival {
@@ -54,29 +70,29 @@ export function grown(r: Rival, seasons: number, points: number = T.rivals.growt
  * already have a signature move, each a different one; `withMoves` adds the ones the others earn.
  */
 export function rivalHouses(seed: number, season: number, yours: HouseId): RivalHouse[] {
-  const rng = branch(seed, 'rivals'), all: Recruit[] = [], strengths = rng.shuffle(T.rivals.houses);
+  const rng = branch(seed, 'rivals'), more = branch(seed, 'more rivals'), all: Recruit[] = [], strengths = rng.shuffle(T.rivals.houses);
   const others = rng.shuffle(HOUSE_IDS).filter((h) => h !== yours), styles = dealStyles(seed), famous = branch(seed, 'moves').shuffle(SIGNATURE_MOVES).map((m) => m.id);
   return strengths.map((tiers, i) => {
     const house = others[i]!, style = styles[i]!;
-    const riders = tiers.map((tier, n): Rival => {
-      const made = makeUnlike(rng, all, confusable, { tier });
+    const deal = (tier: Tier, n: number, dice: Rng): Rival => {
+      const made = makeUnlike(dice, all, confusable, { tier });
       all.push(made);
       // Only a name to tell them apart by. It is theirs for life, whichever house they end up in.
       return grown({ ...made, id: `rival-${i}-${n}`, house, style, ...(tier === 'star' ? { move: famous.pop()! } : {}) }, season - 1);
-    });
-    return { house, style, riders };
-  });
+    };
+    return { house, style, riders: tiers.map((tier, n) => deal(tier, n, rng)), deal };
+  }).map(({ deal, ...h }) => ({ ...h, riders: [...h.riders, ...T.rivals.more.map((tier, n) => deal(tier, h.riders.length + n, more))] }));
 }
 
 /** A birthday for a rival, by the same rules as your own knights: better while they are learning, and worse once they fade. */
-export function yearOlder(r: Rival, dice: Rng): Rival {
-  const { who, lost } = birthday(r, dice);
+export function yearOlder(r: Rival, dice: Rng, lift = 0): Rival {
+  const { who: aged, lost } = birthday(r, dice), who = lifted(aged, lift);
   if (learns(who.age)) return grown(who, 1, T.rivals.learns);
-  return Object.keys(lost).length ? { ...who, overall: overallAs(who.stats, who.order) } : who;
+  return Object.keys(lost).length || lift ? { ...who, overall: overallAs(who.stats, who.order) } : who;
 }
 
 /** Where a stranger is going, and what sort of stranger. `lean` is 1 to bring the better of several, -1 for the worse, and 0 for whoever comes first. */
-export interface Wanted { house: HouseId; style: StyleId; tier: Tier; lean?: number; /** Nobody past learning. */ young?: boolean }
+export interface Wanted { house: HouseId; style: StyleId; tier: Tier; lean?: number; /** Nobody past learning. */ young?: boolean; /** How much better the houses are by now. See `liftBy`. */ lift?: number }
 /** How many turn up to choose from, when it matters who does. */
 const TRIES = 4;
 
@@ -84,11 +100,11 @@ const TRIES = 4;
  * Somebody nobody here has met, for a rival house. `riders` is everybody they must not be mixed up with, and `known` is names they can't
  * have. A star has a signature move already, one that nobody else has if there is one left.
  */
-export function stranger(seed: number, id: string, { house, style, tier, lean = 0, young = false }: Wanted, riders: readonly Rival[], known: readonly string[]): Rival {
+export function stranger(seed: number, id: string, { house, style, tier, lean = 0, young = false, lift = 0 }: Wanted, riders: readonly Rival[], known: readonly string[]): Rival {
   const rng = branch(seed, `newcomer ${id}`);
   const one = (): Recruit => { for (;;) { const r = makeUnlike(rng, riders, confusable, { tier }); if (!known.includes(r.name) && !(young && r.age > T.rivals.youngest[tier])) return r; } };
   const made = lean ? Array.from({ length: TRIES }, one).reduce((a, b) => ((b.overall - a.overall) * lean > 0 ? b : a)) : one();
-  return joins(made, id, house, style, tier === 'star' ? famousMove(rng, riders) : undefined);
+  return joins(lifted(made, lift), id, house, style, tier === 'star' ? famousMove(rng, riders) : undefined);
 }
 function famousMove(rng: Rng, riders: readonly Rival[]): string {
   const moves = SIGNATURE_MOVES.map((m) => m.id), spare = moves.filter((m) => !riders.some((r) => r.move === m));
@@ -99,7 +115,7 @@ export const joins = (r: Recruit, id: string, house: HouseId, style: StyleId, mo
 
 /** The `n`th of those who come as a season begins, to take a retired rider's place. */
 export const newcomer = (seed: number, season: number, n: number, wanted: Wanted, riders: readonly Rival[], known: readonly string[]): Rival =>
-  stranger(seed, `rival-s${season}-${n}`, { ...wanted, young: true }, riders, known);
+  stranger(seed, `rival-s${season}-${n}`, { lift: liftBy(season), ...wanted, young: true }, riders, known);
 /** Somebody a rival house sends for in the middle of a season. Only one comes to a house in a week. */
 export const sentFor = (seed: number, turn: number, wanted: Wanted, riders: readonly Rival[], known: readonly string[]): Rival =>
   stranger(seed, `rival-t${turn}-${wanted.house}`, wanted, riders, known);
@@ -116,10 +132,10 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, spare }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(spare ? { spare } : {}) });
+const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, spare, after }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}) });
 /** A rival as they turn up on the day, tired or not. */
-const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
+export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
 /** How much further down the queue a rival's legs put them. */
 const stays = ({ legs }: Pick<Rival, 'legs'>): number => (legs === 'tired' || legs === 'spent' ? T.legs.rivalStays[legs] : 0);
 
@@ -131,11 +147,11 @@ export const isPassing = ({ id }: Pick<Entrant, 'id'>): boolean => id === 'stran
 const masked = (e: Entrant, yours: HouseId): Entrant => ({ ...e, id: 'stranger', name: COMPETITIONS.stranger.title, house: yours === 'dragon' ? 'shadow' : 'dragon' });
 
 /** Someone passing through, good enough for this company and allowed to ride. A house short of a knight lends them its colours. */
-function wanderer(offer: Offer, n: number, yours: HouseId, hiredBy?: HouseId): Entrant {
+export function wanderer(offer: Offer, n: number, yours: HouseId, hiredBy?: HouseId, level = numbersOf(offer).level): Entrant {
   const numbers = numbersOf(offer), rng = branch(offer.seed, `wanderer ${n}`);
   let best: Recruit | null = null, gap = Infinity;
   for (let i = 0; i < 40 && gap > T.field.near; i++) {
-    const r = makeRecruit(rng.int(0, 0x7fffffff), { order: rng.pick(numbers.orders ?? ORDERS.filter((o): o is Order => o !== 'Commander')) }), off = Math.abs(suitability(numbers, r) - numbers.level);
+    const r = makeRecruit(rng.int(0, 0x7fffffff), { order: rng.pick(numbers.orders ?? ORDERS.filter((o): o is Order => o !== 'Commander')) }), off = Math.abs(suitability(numbers, r) - level);
     if (!barred(numbers, r) && off < gap) { best = r; gap = off; }
   }
   if (!best) throw new Error(`Nobody could be found for ${offer.competition}`);
@@ -147,6 +163,9 @@ export function fieldFor(offer: Offer, houses: readonly RivalHouse[], places: nu
   // Nobody can tell how tired a mask is.
   const rivals: readonly RivalHouse[] = offer.competition === 'stranger' ? houses.map((h) => ({ ...h, riders: h.riders.map(({ legs: _, ...r }) => r) })) : houses;
   const numbers = numbersOf(offer), { level, asHouse } = numbers, rng = branch(offer.seed, 'field');
+  // For a plot of land, the other house sends the best jouster it has, on the legs they have.
+  const { claim } = offer, champion = claim && rivals.find((h) => h.house === claim.house)?.riders.map(turnsUp).reduce((a, b) => (rating(b) > rating(a) ? b : a));
+  if (champion) return [champion].slice(0, places);
   // A grudge is personal: whoever it is with turns up, however good they are.
   const caller = offer.competition === 'grudge' && rivals.flatMap((h) => h.riders).find((r) => r.grudge && !barred(numbers, r));
   if (caller) return [turnsUp(caller)].slice(0, places);
@@ -171,5 +190,7 @@ export function drawFor(offer: Offer, mine: readonly Entrant[], others: readonly
   if (shape === 'bridge') return [...yours, ...[...others].sort((a, b) => suitability(numbers, a) - suitability(numbers, b))];
   if (shape !== 'knockout') return [...yours, ...others];
   const rest = branch(offer.seed, 'draw').shuffle(others), apart = riders === 8 ? [0, 4, 2, 6] : [0, 2];
+  // A host with a hat of their own: the worst of them comes out second, to meet whoever came out first.
+  if (yours.length && tilted(offer, 'draw')) { const worst = rest.reduce((a, b) => (suitability(numbers, b) < suitability(numbers, a) ? b : a)); rest.splice(rest.indexOf(worst), 1); rest.unshift(worst); }
   return Array.from({ length: riders }, (_, i) => { const at = apart.indexOf(i); return at >= 0 && at < yours.length ? yours[at]! : rest.shift()!; });
 }

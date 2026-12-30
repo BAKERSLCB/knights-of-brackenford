@@ -15,16 +15,22 @@ export type Rule =
   | { kind: 'turn'; lance: 'own' | 'rival'; from: Outcome; to: Outcome }
   /** What their own lance scores for an outcome, in place of the usual points. */
   | { kind: 'worth'; outcome: Outcome; points: number }
+  /** A pass that would be level is theirs by this many points, unless the rival has one of these too. */
+  | { kind: 'level'; points: number }
   /** They can't make this call. Asked to, they do something else. */
   | { kind: 'bar'; call: Call }
   /** Multiplies what it is worth to out-call the rival (`won`), or to be out-called (`lost`). */
   | { kind: 'edge'; won?: number; lost?: number }
   /** Each spur tires their horse this many times over: 0 for never, 2 for twice as fast. */
   | { kind: 'tire'; times: number }
+  /** Taken off the rival's chance to land, as a horse's `dodge` is in kitTuning.ts. Below nought makes them easier to hit. */
+  | { kind: 'dodge'; by: number }
   /** The share of a rival's lead in each stat that still counts against them. */
   | { kind: 'gap'; share: number }
   /** How often their tell is true, whatever their nerve. */
   | { kind: 'tell'; honest: number }
+  /** Somebody has watched them practise: how much more often their tell is true, on top of the rest. */
+  | { kind: 'watched'; more: number }
   /** Nobody can see them properly: their tell points anywhere, and says nothing about what they will do. */
   | { kind: 'guess' }
   /**

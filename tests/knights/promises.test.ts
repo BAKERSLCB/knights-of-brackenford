@@ -4,7 +4,7 @@ import {
   aboutToBreak, answerPost, CHECKS, doubts, enterCompetition, gameFrom, givePromise, giveRaise, hireSworn, keepWord, leavesOut, makeCaptain, newGame, nextWeek, promisesFor, promiseTerms, promiseWorth, refusesPromise, saveOf, SCREENS, sendAway, takeOn,
   takesPlaceOf, whyLoyal, wouldBreak, type Desk, type Game,
 } from '../../src/knights/game';
-import { HOUSE, knightIn, overallOf, SEASON, turnOf, type HouseKnight } from '../../src/knights/house';
+import { HOUSE, knightIn, overallOf, turnOf, type HouseKnight } from '../../src/knights/house';
 import { LEANINGS } from '../../src/knights/loyalty';
 import { makeRecruit, OATH_IDS, type Recruit } from '../../src/knights/people';
 import { aboutPromise, KINDS, PROMISE_IDS, PROMISE_TEXT, PROMISE_WORDS, PROMISES, type PromiseId } from '../../src/knights/promises';
@@ -13,6 +13,8 @@ import { open as knightsPage } from '../../src/knights/ui/screens/knights';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { signedForGood } from './forGood';
 import { PLANS, play } from './gameBots';
+import { SEASON } from './days';
+import { readyFor } from './onTour';
 
 vi.mock('../../src/knights/ui/faces', () => ({ face: () => new StubNode('span'), statIcon: () => new StubNode('span'), crowns: (n: number) => new StubNode('span', String(n)) }));
 vi.mock('../../src/knights/joust/canvas', () => ({ toCanvas: () => new StubNode('canvas') }));
@@ -56,8 +58,8 @@ describe('giving your word', () => {
   });
   it('is about next season when there isn’t time left in this one, and lasts as long as a contract', () => {
     const until = (g: Game, id: PromiseId): number => get(must(givePromise(g, 'torra', id)), 'torra').promise!.until;
-    expect(until(weeksOn(start(), 7), 'grand')).toBe(12); expect(until(weeksOn(start(), 8), 'grand')).toBe(24); expect(until(start(), 'stay')).toBe(24);
-    expect(until(having(start(), 'torra', { contract: { signed: 1, until: 36 } } as Partial<HouseKnight>), 'stay')).toBe(36);
+    expect(until(weeksOn(start(), 7), 'grand')).toBe(12); expect(until(weeksOn(start(), 8), 'grand')).toBe(30); expect(until(start(), 'stay')).toBe(30);
+    expect(until(having(start(), 'torra', { contract: { signed: 1, until: 48 } } as Partial<HouseKnight>), 'stay')).toBe(48);
     const g = weeksOn(start(), 8);
     expect(promiseTerms(g, get(g, 'torra'), 'grand').rule).toContain('next season');
   });
@@ -70,7 +72,7 @@ describe('the Grand Tourney', () => {
     expect(aboutToBreak(g).map((k) => k.id)).toEqual(['torra']);
     expect(leavesOut(g, offer, ['cael']).map((k) => k.id)).toEqual(['torra']); expect(leavesOut(g, offer, ['torra'])).toEqual([]);
     expect(wouldBreak(g, 'torra', { competition: 'goose' })).toContain('Grand Tourney'); expect(wouldBreak(g, 'torra', { competition: 'grand' })).toBeNull();
-    const riding = must(enterCompetition(g, offer.id, ['torra']));
+    const riding = must(enterCompetition(readyFor(g, 'grand'), offer.id, ['torra']));
     expect(aboutToBreak(riding)).toEqual([]);
     const kept = nextWeek(riding);
     expect(facts(kept, 'kept')).toEqual([['torra']]); expect(get(kept, 'torra').promise).toBeUndefined();

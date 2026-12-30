@@ -6,12 +6,13 @@ import { answerAtCourt, buyGrain, CHECKS, duesAt, gameFrom, harvestNow, harvestS
 import { fedUp } from '../../src/knights/game/estate';
 import { moodWord } from '../../src/knights/game/moods';
 import { ours, putOnRecord } from '../../src/knights/game/memory';
-import { turnOf } from '../../src/knights/house';
+import { turnOf, weekAt } from '../../src/knights/house';
 import type { PlotId } from '../../src/knights/land';
 import { LAND_CSS } from '../../src/knights/ui/screens/land';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { gainWords, offerOf } from '../../src/knights/village';
 import { play, PLANS } from './gameBots';
+import { inYearOne } from './days';
 
 const start = (seed = 1): Game => newGame({ seed, name: 'Hill', colours: 'emerald' });
 const weeks = (g: Game, n: number): Game => { for (let i = 0; i < n; i++) g = nextWeek(g); return g; };
@@ -113,7 +114,7 @@ describe('the harvest', () => {
     expect(g.estate.harvest?.season).toBe(1); expect(g.house.week).toBe(10);
     const before = g.estate.store, eats = eatenBy(mouthsIn(g), 1), after = nextWeek(g);
     expect(after.estate.store).toBe(Math.max(0, before - eats));
-    expect([9, 10, 12, 1].map(isWinter)).toEqual([false, true, true, false]); expect([1, 10, 11, 12].map(winterLeft)).toEqual([3, 3, 2, 1]);
+    expect([9, 10, 12, 1].map((w) => isWinter(inYearOne(w)))).toEqual([false, true, true, false]); expect([1, 10, 11, 12].map((w) => winterLeft(inYearOne(w)))).toEqual([3, 3, 2, 1]);
     expect(harvestNow(two, 'golden').sacks).toBeGreaterThan(harvestNow(two).sacks);
   });
   it('runs out if nobody minds the store: everybody goes hungry once that winter, and remembers', () => {
@@ -125,9 +126,9 @@ describe('the harvest', () => {
     const fed = done(buyGrain(rich(g), larder(g).short)); expect(larder(fed).short).toBe(0); expect(facts(weeks(fed, 3))).toBe(0);
   });
   it('costs more the longer you leave it, and never less than nothing', () => {
-    expect([8, 10, 11].map(grainPrice)).toEqual([WINTER.price.early, WINTER.price.late, WINTER.price.snow]);
+    expect([8, 10, 11].map((w) => grainPrice(inYearOne(w)))).toEqual([WINTER.price.early, WINTER.price.late, WINTER.price.snow]);
     expect(buyGrain(two, 0)).toMatchObject({ ok: false }); expect(buyGrain({ ...two, house: { ...two.house, crowns: 1 } }, 5)).toMatchObject({ ok: false });
-    expect(done(buyGrain(two, 5)).house.crowns).toBe(two.house.crowns - 5 * grainPrice(two.house.week));
+    expect(done(buyGrain(two, 5)).house.crowns).toBe(two.house.crowns - 5 * grainPrice(two.house));
   });
   it('can end in a supper, once, that everybody remembers', () => {
     expect(whyNoSupper(two)).not.toBeNull();
@@ -153,7 +154,7 @@ describe('leaving', () => {
     let n = nextWeek(g); expect(waitingAtCourt(n).some((v) => v.matter === 'askLeave' && v.who === 'tull')).toBe(true);
     // Nobody answers. That is still a warning, and the Land page says when.
     n = nextWeek(n); const told = n.estate.warned.tull!, goes = leavesOn(n, 'tull')!;
-    expect(told).toBeGreaterThan(0); expect(goes - told).toBeGreaterThanOrEqual(LEAVING.notice); expect(goes % 12).toBe(0);
+    expect(told).toBeGreaterThan(0); expect(goes - told).toBeGreaterThanOrEqual(LEAVING.notice); expect(weekAt({ turn: goes, short: 1 })).toBe(goes <= 12 ? 12 : 18);
     n = sore(n, 'tull'); while (turnOf(n.house) <= goes) { expect(settlerIn(n, 'tull')).toBeTruthy(); n = nextWeek(sore(n, 'tull', 1)); }
     expect(settlerIn(n, 'tull')).toBeUndefined(); expect(n.families.gone.find((o) => o.id === 'tull')?.why).toBe('unhappy');
   });

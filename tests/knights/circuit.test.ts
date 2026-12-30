@@ -1,7 +1,7 @@
 // The race to the Grand Tourney (src/knights/tourney/circuit.ts): points, the contests you skip, and who gets a place.
 import { describe, expect, it } from 'vitest';
 import {
-  COMPETITION_IDS, COMPETITION_NUMBERS, enter, finishWeek, invite, isOver, newCircuit, placings, pointsFrom, pointsShort, raceTable, rideOut, rideWithout, rivalHouses, score, starsOf,
+  ANYWHERE_IDS, COMPETITION_NUMBERS, enter, finishWeek, invite, isOver, newCircuit, placings, pointsFrom, pointsShort, raceTable, rideOut, rideWithout, rivalHouses, score, starsOf,
   TOURNEY_TUNING, uninvited, type Circuit, type RaceRow, type RivalHouse,
 } from '../../src/knights/tourney';
 import { ordinal } from '../../src/utils/ordinal';
@@ -18,7 +18,7 @@ const invited = (houses: readonly RivalHouse[]): string[] => houses.flatMap((h) 
 
 describe('points', () => {
   it('go to everybody with a name who rode, and more for harder competitions', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(5)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(5)) {
       const c = rideOut(open(id, seed)), points = pointsFrom(c);
       if (id === 'grand') { expect(points).toEqual({}); continue; }
       for (const k of c.mine) expect(points[k], id).toBeGreaterThanOrEqual(T.rode);
@@ -47,7 +47,7 @@ describe('points', () => {
 
 describe('a competition you skip', () => {
   it('is ridden by a full field without you, whatever it is, the same way every time', () => {
-    for (const id of COMPETITION_IDS) for (const seed of seeds(6)) {
+    for (const id of ANYWHERE_IDS) for (const seed of seeds(6)) {
       const c = rideWithout(offerOf(id, seed), HOUSES, RICH.house);
       if (id === 'stranger') { expect(c).toBeNull(); continue; }
       expect(isOver(c!)).toBe(true); expect(c!.mine).toEqual([]);

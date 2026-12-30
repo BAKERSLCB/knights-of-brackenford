@@ -9,6 +9,8 @@ import { HOUSE_SIZE, type Tier } from '../people';
 export const HOUSE = {
   /** The most knights a house can hold. */
   most: HOUSE_SIZE,
+  /** In the borrowed barn, while somebody else has your keep. */
+  barn: 6,
   /** You can't send your last knight away. */
   fewest: 1,
   /** Who is there when you open the door: a heavy, an archer, a beginner and somebody sensible. */
@@ -17,8 +19,6 @@ export const HOUSE = {
   crowns: 400,
   renown: 0,
 } as const;
-
-export const SEASON = { weeks: 12 } as const;
 
 export const TRAINING = {
   /** Experience for a week at home with nothing else on. A joust pays about 10, and 10 more for winning it. */
@@ -67,7 +67,7 @@ export const SUPPER = {
   own: 3,
   /** How often each thing is what they talk about, against whatever else happened. `stat`, `quiet` and `empty` only come up when nothing else did. */
   weight: {
-    fell: 10, won: 8, contest: 8, questWon: 8, questLost: 8, unpaid: 6, joined: 6, left: 6, lost: 5, mixed: 5, backPay: 4, fit: 3, raise: 2, stat: 3, quiet: 2, empty: 1,
+    fell: 10, won: 8, lame: 8, contest: 8, questWon: 8, questLost: 8, unpaid: 6, joined: 6, left: 6, lost: 5, mixed: 5, backPay: 4, fit: 3, raise: 2, stat: 3, quiet: 2, empty: 1,
   },
 } as const;
 

@@ -1,16 +1,20 @@
 // src/knights/game/court.ts — the morning court: up to three people who come to see you after the week's paper. This
 // picks them, puts a price on every answer, and does what you chose. What they come about is in matters/.
-import { COURT, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, type VillagerId } from '../court';
+import { COURT, mainWeeks, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, type VillagerId } from '../court';
 import { FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
 import { change, knightIn, letGo, note, send, turnOf, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
+import type { Recruit } from '../people';
 import { diceFor } from '../quests/dice';
 import { MATTERS, type Answer, type Mark, type Matter, type Scene, type Upshot } from './matters';
 import { ifTheyWent, rippleText } from './captain';
 import { settlerIn } from './families';
+import { camped } from './onward';
 import { letFollow, ours, putOnRecord } from './memory';
 import { isOpen } from './opening';
 import { givePromise, refusesPromise } from './promises';
+import { lordOf } from '../neighbours';
+import { lastExile } from './falls';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
 
@@ -21,32 +25,38 @@ export interface CourtState {
   /** The last turn each person came, by their id, and about each thing: "quarrel" for anybody and "quarrel/cael" for one of yours. */
   came: Readonly<Record<string, number>>;
 }
-export type Person = { knight: HouseKnight } | { villager: VillagerId } | { family: FamilyId };
+export type Person = { knight: HouseKnight } | { villager: VillagerId } | { family: FamilyId } | { child: Recruit };
 
 const matterOf = (id: string): Matter | undefined => MATTERS.find((m) => m.id === id);
+/** Whoever has come to ask to be a page. Who they are is in `pages.asking`, because nobody else knows them yet. */
+const CHILD = 'page';
 const isVillager = (id: string): id is VillagerId => Object.keys(VILLAGERS).includes(id);
 /** Anybody who isn't one of your knights. */
-const isOutsider = (id: string): boolean => isVillager(id) || isFamilyId(id);
+const isOutsider = (id: string): boolean => isVillager(id) || isFamilyId(id) || id === CHILD;
 
 // ── Who is there ───────────────────────────────────────────────────────────
 
 /** Whether everybody in it is still in the house. */
-const here = (game: Game, v: Pick<Visit, 'who' | 'about'>): boolean => (isOutsider(v.who) || !!knightIn(game.house, v.who)) && v.about.every((id) => knightIn(game.house, id));
+const here = (game: Game, v: Pick<Visit, 'who' | 'about'>): boolean => (v.who === CHILD ? game.pages.asking !== null : isOutsider(v.who) || !!knightIn(game.house, v.who)) && v.about.every((id) => knightIn(game.house, id));
 /** And whether there is anything left to say about it. */
 const holds = (game: Game, v: Visit): boolean => { const m = matterOf(v.matter); return m !== undefined && here(game, v) && (m.stands?.(game, v) ?? true); };
 /** Everybody still waiting for an answer, first come first. */
 export const waitingAtCourt = (game: Game): Visit[] => game.court.waiting.filter((v) => holds(game, v));
-/** Whoever the paper sends you to this morning. In the week of a main event, only somebody whose last week it is. */
-export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) => !COURT.mainEvents.includes(game.house.week) || v.until <= turnOf(game.house));
-export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : { knight: knightIn(game.house, who)! });
-const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? VILLAGERS[v.who].name : isFamilyId(v.who) ? FAMILIES[v.who].head : knightIn(game.house, v.who)!.name);
+/** Whoever the paper sends you to this morning. In the week of a main event, or while you are in tents, only somebody whose last week it is. */
+export const atCourt = (game: Game): Visit[] => waitingAtCourt(game).filter((v) => !(camped(game) || mainWeeks(game.house).includes(game.house.week)) || v.until <= turnOf(game.house));
+/** Everybody you could see today. Whoever can wait is told you are away, and comes back. */
+export const seenToday = (game: Game): Visit[] => (camped(game) ? atCourt(game) : waitingAtCourt(game));
+export const personAt = (game: Game, { who }: Pick<Visit, 'who'>): Person => (isVillager(who) ? { villager: who } : isFamilyId(who) ? { family: who } : who === CHILD ? { child: game.pages.asking! } : { knight: knightIn(game.house, who)! });
+/** Somebody from the village, by name. Whoever has lost their house goes by their own. */
+export const villagerAt = (game: Game, id: VillagerId): { name: string; role: string } => { const f = id === 'exile' ? lastExile(game) : null; return f ? { name: lordOf(f.who).name, role: VILLAGERS.exile.role } : VILLAGERS[id]; };
+export const nameAt = (game: Game, v: Visit): string => (isVillager(v.who) ? villagerAt(game, v.who).name : isFamilyId(v.who) ? FAMILIES[v.who].head : v.who === CHILD ? game.pages.asking!.name : knightIn(game.house, v.who)!.name);
 export const sceneAt = (game: Game, v: Visit): Scene => matterOf(v.matter)!.scene(game, v);
 
 /** The people for a new morning. Whoever was put off last week still has their place. */
 function morning(game: Game): Game {
   const { house, court: { came } } = game, turn = turnOf(house), left = waitingAtCourt(game).filter((v) => v.until >= turn);
   if (!isOpen(game, 'court')) return game;
-  const dice = diceFor(house.seed, turn, 'court'), main = COURT.mainEvents.includes(house.week), quiet = dice.next() < COURT.quiet;
+  const dice = diceFor(house.seed, turn, 'court'), main = mainWeeks(house).includes(house.week), quiet = dice.next() < COURT.quiet;
   const since = (key: string): number => turn - (came[key] ?? -Infinity);
   // Each has their own dice, so adding a matter doesn't reshuffle who else comes.
   const all = MATTERS.flatMap((m) => m.callers(game).map((c) => ({ m, c, roll: diceFor(house.seed, turn, `court:${m.id}:${c.who}`).next() })))
@@ -66,7 +76,7 @@ function morning(game: Game): Game {
     }
   };
   letIn(ends, COURT.most);
-  if (!main && !quiet) { letIn(feel, COURT.feelings); letIn(silly, 1); }
+  if (!main && !quiet) { letIn(feel, COURT.feelings); if (!camped(game)) letIn(silly, 1); }
   const visit = ({ m, c }: One): Visit => ({ matter: m.id, who: c.who, about: c.about ?? [], since: turn, until: turn + (c.ends || m.silly ? 0 : COURT.waits) });
   const seen = Object.fromEntries(picked.flatMap(({ m, c }): [string, number][] => [[c.who, turn], [m.id, turn], ...(m.silly ? [] : [[`${m.id}/${c.who}`, turn] as [string, number]])]));
   return { ...game, court: { waiting: [...picked.map(visit), ...left].sort((a, b) => a.until - b.until), came: Object.fromEntries(Object.entries({ ...came, ...seen }).filter(([, t]) => turn - t < COURT.remembers)) } };
@@ -120,7 +130,7 @@ const goes = (game: Game, v: Visit): Game => ({ ...game, court: { ...game.court,
 
 /** Give somebody at court their answer. Save the game before you show `then`. */
 export function answerAtCourt(game: Game, v: Visit, choice: number): { ok: true; game: Game; then: string } | { ok: false; message: string } {
-  const here = waitingAtCourt(game).find((o) => same(o, v)), a = here && sceneAt(game, here).answers[choice];
+  const here = seenToday(game).find((o) => same(o, v)), a = here && sceneAt(game, here).answers[choice];
   if (!here || !a) return { ok: false, message: COURT_WORDS.gone };
   const message = cantSay(game, a, v.who);
   return message ? { ok: false, message } : { ok: true, game: goes(cameOf(game, here, a), here), then: a.then };
@@ -144,8 +154,8 @@ export const court: System<Game, 'court'> = {
   morning,
   // It opens by itself after the paper. The notice is the way back to anybody you put off.
   screens: [{
-    id: 'court', label: 'Morning court', place: 'inside', hello: 'court',
-    notice: (game) => { const [first, ...more] = waitingAtCourt(game); return first ? COURT_WORDS.notice(nameAt(game, first), more.length) : null; },
+    id: 'court', label: 'Morning court', when: (game) => seenToday(game).length > 0, hello: 'court',
+    notice: (game) => { const [first, ...more] = seenToday(game); return first ? COURT_WORDS.notice(nameAt(game, first), more.length) : null; },
     load: () => import('../ui/screens/court'),
   }],
 };

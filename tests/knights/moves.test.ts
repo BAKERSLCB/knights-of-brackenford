@@ -11,6 +11,7 @@ import { CHECKS, enterCompetition, finish, gameFrom, isOver, newGame, nextWeek, 
 import { asJouster } from '../../src/knights/tourney/sports';
 import { COMPETITION_NUMBERS, currentJoust, enter, makeCall, nextJoust, rideNext, rideOut, rivalHouses, settle, skipToMine, withMoves, type Competition, type Entrant } from '../../src/knights/tourney';
 import { flat, RICH } from './tourneyBots';
+import { letItPass, setOut } from './onTour';
 
 const seeds = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
 const rider = (id: string, effects: readonly Effect[] = [], level = 50): Jouster =>
@@ -199,9 +200,11 @@ describe('a career', () => {
     let g = signedForGood(newGame({ seed: 7, name: 'Brackenford', colours: 'lastlight-teal' })), used = 0;
     const news: string[] = [];
     for (let w = 0; w < weeks; w++) {
-      for (const offer of onThisWeek(g).filter((o) => (COMPETITION_NUMBERS[o.competition].sport ?? 'joust') === 'joust')) {
+      g = setOut(g);
+      for (const offer of onThisWeek(g)) {
+        if ((COMPETITION_NUMBERS[offer.competition].sport ?? 'joust') !== 'joust') { g = letItPass(g, offer); continue; }
         const id = g.house.knights.find((k) => whyNot(g, offer, k.id) === null && whyNotEnter(g, offer, [k.id]) === null)?.id, went = id && enterCompetition(g, offer.id, [id]);
-        if (!went || !went.ok) continue;
+        if (!went || !went.ok) { g = letItPass(g, offer); continue; }
         g = toMine(went.game);
         while (!isOver(g.competitions.running!)) {
           const now = currentJoust(g.competitions.running!)!, call = counterTo(tellOf(now, 'right')!.suggests), move = askable(now, 'left').find((a) => a.calls.includes(call))?.effect.id;
@@ -217,7 +220,7 @@ describe('a career', () => {
   }
 
   it('teaches your knights a move, tells you once, and lets you spend it; the rivals keep theirs over the winter', () => {
-    const { game, news, used } = play(26), have = game.house.knights.filter((k) => k.move);
+    const { game, news, used } = play(32), have = game.house.knights.filter((k) => k.move);
     expect(have.length).toBeGreaterThan(0); expect(news).toHaveLength(have.length); expect(used).toBeGreaterThan(0);
     for (const k of have) {
       const m = moveOf(k.move)!;

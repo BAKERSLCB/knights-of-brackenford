@@ -8,8 +8,10 @@ import { ordinal } from '../../utils/ordinal';
 import { branch } from '../people/roll';
 import { isOver, placings, rideOut } from './competition';
 import type { CompetitionId } from './content';
+import { pointsAt, stageDraw } from './stage';
 import { drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { legsCost } from './legs';
+import { numbersOf } from './offer';
 import { rating } from './sports';
 import { COMPETITION_NUMBERS, TOURNEY_TUNING as T } from './tuning';
 import type { Competition, Entrant, Offer } from './types';
@@ -33,6 +35,9 @@ export function starsOf(competition: CompetitionId): number {
 /** What each named rider takes from a finished competition. Your own tourney counts for nothing: nobody marks their own homework. The Masked Stranger never gets any, because the table would say who they are. */
 export function pointsFrom(c: Competition, stars = c.offer.hosted ? 0 : starsOf(c.offer.competition)): Record<string, number> {
   if (!isOver(c)) throw new Error('This competition is still going');
+  // On the tour only the jousts count, for the best jouster of the year.
+  if (c.offer.stage) return numbersOf(c.offer).shape !== 'knockout' ? {} : Object.fromEntries(placings(c).filter(({ id }) => c.mine.includes(id) || !isPassing({ id })).map(({ id, place }) => [id, pointsAt(c.offer, place)]));
+  if (c.offer.road || c.offer.claim || c.offer.cup) return {};
   const { competition } = c.offer, { rode, wins, contest } = T.circuit, out: Record<string, number> = {};
   if (!stars) return out;
   const places = COMPETITION_NUMBERS[competition].shape === 'contest' ? placings(c) : [], upTo = (list: readonly number[], i: number): number => list[Math.min(i, list.length - 1)]!;
@@ -56,6 +61,7 @@ export const score = (circuit: Circuit, c: Competition): Circuit => (c.offer.sea
 /** A competition you kept out of, ridden to the end. `away` is whoever is riding elsewhere this week. Null for the Masked Stranger, who only comes for you. */
 export function rideWithout(offer: Offer, rivals: readonly RivalHouse[], yours: HouseId, away: ReadonlySet<string> = new Set()): Competition | null {
   if (offer.competition === 'stranger') return null;
+  if (offer.stage) return rideOut({ offer, entrants: stageDraw(offer, [], rivals, yours), mine: [], bouts: [], calls: [] });
   const { shape, riders } = COMPETITION_NUMBERS[offer.competition];
   const free = rivals.map((h) => ({ ...h, riders: h.riders.filter((r) => !away.has(r.id)) }));
   let others: Entrant[];
@@ -74,7 +80,7 @@ export function rideWithout(offer: Offer, rivals: readonly RivalHouse[], yours: 
  * best of whoever is left over rides in the next county, and `elsewhere` is that. Only the rested go. The same week always goes the same way.
  */
 export function finishWeek(circuit: Circuit, week: WeekOut): { circuit: Circuit; missed: Competition[]; elsewhere: Competition | null } {
-  const { seed, number, offers, ridden, rivals, yours } = week, away = new Set<string>(), missed: Competition[] = [];
+  const { seed, number, offers, ridden, rivals, yours, quiet } = week, away = new Set<string>(), missed: Competition[] = [];
   let at = circuit;
   const seen = (c: Competition): void => { for (const e of c.entrants) away.add(e.id); at = score(at, c); };
   ridden.forEach(seen);
@@ -87,7 +93,7 @@ export function finishWeek(circuit: Circuit, week: WeekOut): { circuit: Circuit;
   const idle = rivals.flatMap((h) => h.riders).filter((r) => !away.has(r.id) && !legsCost(r.legs)).sort((a, b) => rating(b) - rating(a));
   const competition = sizes.find((size) => COMPETITION_NUMBERS[size].riders <= idle.length);
   let elsewhere: Competition | null = null;
-  if (number < T.season.weeks && competition) {
+  if (!quiet && number < T.season.weeks && competition) {
     // Nobody is paid and nobody here sees it.
     const offer: Offer = { id, competition, season: circuit.season, week: number, seed: branch(seed, id).int(0, 0x7fffffff) };
     elsewhere = rideOut({ offer, entrants: drawFor(offer, [], idle.slice(0, COMPETITION_NUMBERS[competition].riders)), mine: [], bouts: [], calls: [] });
@@ -107,6 +113,8 @@ export interface WeekOut {
   /** For the Grand Tourney's week, passed through `invite` first. */
   rivals: readonly RivalHouse[];
   yours: HouseId;
+  /** On the tour, everybody who is anybody is at the stage, and nobody rides in the next county. */
+  quiet?: boolean;
 }
 
 export interface RaceRow {
