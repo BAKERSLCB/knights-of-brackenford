@@ -27,7 +27,7 @@ import { atTheGate, fightOf, foughtBeast, PEN_CSS, penBoard } from '../beasts';
 import { CREW_CSS } from '../crewStyle';
 import { endedAs, faceToFace, FOOT_CSS, foughtAsPair, foughtOnFoot, pairToPair, type ToldOnFoot, type ToldPair } from '../foot';
 import { competitionPostcard } from '../../postcard';
-import { beastAt, beastCall, blowsIn, crewIn, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
+import { beastAt, beastCall, blowsIn, crewIn, firstEver, groundOf, nextRace, currentContest, currentJoust, laterToday, currentMelee, currentPopinjay, currentStorm, isFinal, kitOn, nextTie, numbersOf, QUIRKS, scoutOf, underfoot, type Bout, type NextTie, type Competition, type CompetitionResult, type Entrant, type LiveBout, type SportId, textOf } from '../../tourney';
 import { face } from '../faces';
 import { drawHorse } from '../horses';
 import { hatPage, hatStory } from '../hatDare';
@@ -221,7 +221,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     // The joust only covers this page. Left there, a key could still press its buttons.
     node.replaceChildren();
     playing = openJoust(node, {
-      joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, under: underfoot(c.offer, isFinal(c)), speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(), scout: scoutOf(c),
+      joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, under: underfoot(c.offer, isFinal(c)), speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(firstEver(c.offer)), scout: scoutOf(c),
       tools: { start: [back()] },
       onCall: (choice, before, move) => {
         const sign = tellOf(before, 'right'), bout = call(withAsk(choice, move));

@@ -28,6 +28,12 @@ describe('tells in words', () => {
     s = await reopen(); expect(s.wordyTells()).toBe(true);
   });
 
+  it('is on for a new house\'s first joust, unless the player has said not to', async () => {
+    const s = await reopen();
+    expect(s.wordyTells(true)).toBe(true); expect(s.wordyTells()).toBe(false);
+    s.changeSettings({ tellWords: false }); expect(s.wordyTells(true)).toBe(false);
+  });
+
   it('ignores a kept value that makes no sense, and settings from before there was a choice', async () => {
     for (const old of ['{"textSize":"larger","muted":true,"tellWords":"yes"}', '{"textSize":"larger","muted":true}']) {
       kept.set('brackenford-settings', old);

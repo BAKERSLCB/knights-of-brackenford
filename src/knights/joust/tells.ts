@@ -4,7 +4,7 @@
 // to trust them. The words are for anyone who asks for them, and always there for a screen reader.
 // Nothing here knows whether a tell is true until the pass has been ridden.
 import type { Fidget, Nerves } from '../../art/knights';
-import { habitsOf, tellOf, type Habits, type Jouster, type JoustMatch, type Side, type Sign } from '../../match/joust';
+import { callEdge, habitsOf, tellOf, type Habits, type Jouster, type JoustMatch, type Side, type Sign } from '../../match/joust';
 import type { TextSize } from '../../ui/textSize';
 
 /** What a rider shows while they wait. */
@@ -26,6 +26,13 @@ export function lesson(before: JoustMatch, side: Side, bluffed: boolean): string
   if (!tell) return '';
   const moral = bluffed && nerves === 'whistles' ? ' Never trust a whistler.' : !bluffed && nerves === 'sweats' ? ' Sweat rarely lies.' : '';
   return `${rider.name}'s ${SEEN[tell.sign]} was ${bluffed ? 'a bluff' : 'honest'}.${moral}`;
+}
+
+/** What the caller shouts when the player out-calls the rival and has the better of the pass for it. A different one each pass, and the same one in a replay. */
+const SAW = ['You saw that coming.', 'Called it.', 'Read them like a menu.', 'Somebody was paying attention.'] as const;
+export function sawIt({ seed, passes }: JoustMatch): string | null {
+  const pass = passes[passes.length - 1];
+  return pass?.edge === 'left' && callEdge(pass.calls.left, pass.calls.right) > 0 ? SAW[(seed + pass.number) % SAW.length]! : null;
 }
 
 /** Whether to print tells in words. The player's own choice wins; without one, bigger text asks for them. */

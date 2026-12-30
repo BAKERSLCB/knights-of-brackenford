@@ -31,8 +31,8 @@ export function changeSettings(change: Partial<Settings>): void {
   try { browserStorage()?.setItem(KEY, JSON.stringify(now)); } catch { /* It still holds until the page closes. */ }
 }
 
-/** Whether the joust prints tells: the player's choice, or on for bigger text. */
-export const wordyTells = (): boolean => tellsInWords(settings().tellWords, settings().textSize);
+/** Whether the joust prints tells: the player's choice, or on for bigger text. `first` is a new house's first joust, which prints them unless the player has said not to. */
+export const wordyTells = (first = false): boolean => tellsInWords(settings().tellWords ?? (first || undefined), settings().textSize);
 
 const thump = (): Buzz => buzz ??= new Buzz({ on: () => settings().buzz, calm: isCalm });
 /** Is there anything in this device to buzz with? */

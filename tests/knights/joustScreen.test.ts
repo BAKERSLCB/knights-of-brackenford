@@ -4,7 +4,7 @@ import type { TextSize } from '../../src/ui/textSize';
 import { KNIGHT_IDS, KNIGHTS, type Figure } from '../../src/art/knights';
 import { enterCompetition, finish, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, tentIn, toMine, whyNotEnter, type Desk, type Game } from '../../src/knights/game';
 import { openJoust, tellsInWords, type FilmControls, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';
-import { lesson, showing } from '../../src/knights/joust/tells';
+import { lesson, sawIt, showing } from '../../src/knights/joust/tells';
 import { joustEffects, makeRecruit, moveEffects } from '../../src/knights/people';
 import { currentJoust, enter, makeCall, rivalHouses, type Competition, type Offer } from '../../src/knights/tourney';
 import { open as openContest } from '../../src/knights/ui/screens/contest';
@@ -14,7 +14,7 @@ import { soundtrackFor } from '../../src/knights/sound/joust';
 import { riderAt } from '../../src/knights/joust/script';
 import { filmTools } from '../../src/labs/knights/joust/film';
 import { matchFor } from '../../src/labs/knights/joust/state';
-import { habitsOf, jouster, ridePass, startJoust, tellOf, withAsk, type Call, type JoustMatch } from '../../src/match/joust';
+import { callEdge, habitsOf, jouster, ridePass, startJoust, tellOf, withAsk, type Call, type JoustMatch } from '../../src/match/joust';
 import { StubNode, stubDocument } from '../ui/stubDom';
 import { letItPass, setOut } from './onTour';
 
@@ -314,6 +314,21 @@ describe('reading the rival', () => {
   });
 });
 
+describe('a good call', () => {
+  const lines = (seed: number, left: Call): string[] => { const s = show({ joust: bout(seed) }), out: string[] = []; call(s, left); for (let i = 0; i < 70; i++) { run(100); if (out[out.length - 1] !== said(s)) out.push(said(s)); } return out; };
+  it('is shouted about before the caller says what it did, and only when it won the pass', () => {
+    let good = 0;
+    for (const seed of [2, 5, 7, 13]) for (const left of ['high', 'brace', 'spur'] as const) {
+      const m = ridePass(bout(seed), { left }), pass = m.passes[0]!, shout = sawIt(m), told = lines(seed, left), at = told.indexOf(pass.headline);
+      expect(shout !== null).toBe(pass.edge === 'left' && callEdge(left, pass.calls.right) > 0);
+      expect(told[at - 1]).toBe(shout ?? (pass.fallen ? 'Contact!' : 'Here they come!')); good += shout ? 1 : 0;
+      open.pop()!.close();
+    }
+    expect(good).toBeGreaterThanOrEqual(4);
+  });
+  it('is said a different way each time', () => { expect(new Set(Array.from({ length: 200 }, (_, seed) => sawIt(ridePass(bout(seed), { left: 'brace' }))).filter(Boolean)).size).toBe(4); });
+});
+
 describe('reporting each call', () => {
   it('will not take a call the day has ruled out, and says why', () => {
     const paint = { id: 'twist-paint', name: 'Wet Paint', line: '{name} will not touch it.', rules: [{ kind: 'bar', call: 'brace' }] } as const;
@@ -421,7 +436,7 @@ describe('reviewing the last pass in the joust lab', () => {
   const shots = [
     ['quarterday', 'torra', 'bram', 2, 'spur', 'unhorse', 5, 0, 'right', 'left'],
     ['stranger', 'iri', 'aldous', 2, 'spur', 'unhorse', 5, 0, 'right', 'left'],
-    ['bridge', 'iri', 'aldous', 15, 'brace', 'unhorse', 2, 5, 'left', 'right'],
+    ['bridge', 'iri', 'aldous', 15, 'brace', 'unhorse', 3, 5, 'left', 'right'],
     ['grand', 'torra', 'bram', 1, 'spur', 'shatter', 0, 2, null, null],
     ['pigfair', 'torra', 'bram', 67, 'high', 'miss', 0, 0, null, null],
   ] as const;
@@ -451,8 +466,11 @@ describe('reviewing the last pass in the joust lab', () => {
     press(s, '−1'); expect(film.time).toBeCloseTo(1050);
     press(s, 'Contact');
     expect(film.time).toBe(script.contact);
-    expect(scores()).toEqual([String(a), String(b)]);
+    // Nobody is told about a fall while both of them are still in the saddle.
+    expect(scores()).toEqual(fallen ? ['0', '0'] : [String(a), String(b)]); if (fallen) expect(said(s)).toBe('Contact!');
+    if (fallen) { film.seek(film.landing! - 20); expect(scores()).toEqual(['0', '0']); expect(said(s)).toBe('Contact!'); expect(node(s).querySelectorAll('.jl-pop')).toHaveLength(0); }
     press(s, 'Landing'); expect(film.time).toBe(film.landing ?? script.contact);
+    expect(scores()).toEqual([String(a), String(b)]); expect(said(s)).not.toBe('Contact!');
     press(s, 'Horse'); expect(film.time).toBe(600);
     expect(scores()).toEqual(['0', '0']);
     s.pause(true); s.pause(false); run(200);

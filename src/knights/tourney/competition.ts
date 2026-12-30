@@ -4,7 +4,7 @@
 // ridden again from its dice and your calls so far, so reloading can't change a pass you have called.
 // What is being played is up to the sport (sports.ts), so nothing here knows how to joust or eat a pie.
 import type { HouseId } from '../../art/knights/palette';
-import { withAsk, type Call, type JoustMatch } from '../../match/joust';
+import { tellsTrue, withAsk, type Call, type JoustMatch } from '../../match/joust';
 import type { Popinjay, Stand } from '../archery';
 import { CONTEST_IDS, type Contest, type Move } from '../contest';
 import type { Muster } from '../melee';
@@ -17,7 +17,7 @@ import { barred, drawFor, fieldFor, isPassing, type RivalHouse } from './field';
 import { cupDraw, facing, housePoints, stageDraw } from './stage';
 import { legsHurt, onTheirLegs } from './legs';
 import { lessonOf } from './lesson';
-import { numbersOf } from './offer';
+import { firstEver, numbersOf } from './offer';
 import { CHARIOT_TUNING } from '../chariots';
 import { blowsIn, nextRace, racePlaces, raceTold, ranFrom } from './races';
 import { knockout, RUNNING, type Pairing } from './shapes';
@@ -98,14 +98,29 @@ export type LiveBout = { [K in SportId]: { sport: K; match: ReturnType<(typeof S
 const live = (c: Competition, match: unknown): LiveBout => ({ sport: sportIn(c), match }) as LiveBout;
 
 const seedFor = (c: Competition, bout: string): number => branch(c.offer.seed, bout).int(0, 0x7fffffff);
+/** A new house's first joust, on whichever dice come first with a rival who means what they show. They have names of their own, so nothing else is thrown again. */
+function plainly(c: Competition, start: (seed: number) => JoustMatch): JoustMatch {
+  let m = start(seedFor(c, 'joust 0'));
+  for (let i = 1; i <= 40 && !tellsTrue(m, 'right'); i++) m = start(seedFor(c, `joust 0 again ${i}`));
+  return m;
+}
 /** Played again from its dice and the calls so far. */
 function replay(c: Competition, p: Pairing | null): unknown {
   const sport = sportOf(rowOf(c)), tie = nextTie(c), race = nextRace(c);
   if (rowOf(c).races) { if (!race) throw new Error('Everybody has raced'); return c.calls.reduce((m, call) => sport.play(m, call), sport.start(race.seed, [], c)); }
   if (rowOf(c).teams && !tie) throw new Error('Everybody has fought');
   const against = (a: readonly Entrant[], b: readonly Entrant[]): Entrant[] => [...a.map((e) => facing(e, b)), ...b.map((e) => facing(e, a))];
-  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right)), c) : p ? sport.start(seedFor(c, `${sportIn(c)} ${c.bouts.length}`), against([find(c, p.left)], [find(c, p.right)]), c) : sport.start(seedFor(c, 'contest'), c.entrants, c);
-  return c.calls.reduce((m, call) => sport.play(m, call), start);
+  const met = (p: Pairing) => (seed: number): unknown => sport.start(seed, against([find(c, p.left)], [find(c, p.right)]), c);
+  const start = tie ? sport.start(seedFor(c, `tie ${c.ties?.length ?? 0}`), against(teamOf(c, tie.left), teamOf(c, tie.right)), c) : !p ? sport.start(seedFor(c, 'contest'), c.entrants, c)
+    : firstEver(c.offer) && sportIn(c) === 'joust' && !c.bouts.length ? plainly(c, met(p) as (seed: number) => JoustMatch) : met(p)(seedFor(c, `${sportIn(c)} ${c.bouts.length}`));
+  let m = start;
+  for (const call of c.calls) {
+    const next = sport.play(m, call);
+    // Calls are only kept for a bout nobody has won yet. If the joust's numbers have changed since, and one of these would win it now, that pass is asked for again.
+    if (p && pairSport(c)?.result(next)) break;
+    m = next;
+  }
+  return m;
 }
 
 /** The bout you make the calls in, as it stands. In a `contest` it is still there once it is over, to be looked at, but not in a knockout between houses. */

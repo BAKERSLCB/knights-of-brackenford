@@ -24,21 +24,21 @@ const own = (a: Armoury, id: string): Thing => a.things.find((t) => t.id === id)
 
 describe('the joust with gear in it', () => {
   it('leaves a joust without any exactly as it was', () => {
-    // Ridden before there was any gear, and written down.
+    // Ridden before there was any gear, and written down. Written again when a right call was made worth more: the same riders won.
     const said = Array.from({ length: 12 }, (_, seed) => { const m = simulateJoust({ seed, left: jouster('a'), right: jouster('b') }); return `${m.verdict!.winner[0]}${m.score.left}-${m.score.right}`; });
     expect(said).toMatchInlineSnapshot(`
       [
         "r2-5",
-        "l4-3",
+        "l9-5",
         "l5-0",
         "l4-3",
-        "r4-5",
-        "l7-4",
+        "r4-6",
+        "l8-4",
         "l5-6",
         "r3-5",
         "r2-7",
-        "r1-7",
-        "r4-9",
+        "r1-6",
+        "r3-11",
         "l5-2",
       ]
     `);

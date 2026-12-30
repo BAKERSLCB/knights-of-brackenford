@@ -1,7 +1,7 @@
 // The mounted joust (src/match/joust) and the film #joustlab makes of it.
 import { describe, expect, it, vi } from 'vitest';
 import {
-  attack, BEATS, callEdge, CALLS, counterTo, habitsOf, honesty, jouster, JOUST_TUNING, leanings, other, OUTCOMES, passInfo, ridePass, simulateJoust, SIDES, SIGNS, startJoust, tellOf,
+  attack, BEATS, callEdge, CALLS, counterTo, habitsOf, honesty, jouster, JOUST_TUNING, leanings, other, OUTCOMES, passInfo, ridePass, simulateJoust, SIDES, SIGNS, startJoust, tellOf, tellsTrue,
   type Call, type CallPlan, type Jouster, type JoustMatch, type JoustSetup, type Outcome, type Side,
 } from '../../src/match/joust';
 import { bareheaded, FALL_FRAMES, fallFrame, HELMET_SIZE, helmetFrame, helmetTurn, KNIGHTS, KNIGHT_IDS, knightFrame, spriteKey } from '../../src/art/knights';
@@ -128,8 +128,8 @@ describe('the live call', () => {
       expect(callEdge(c, c)).toBe(0);
       expect(callEdge(c, BEATS[c])).toBe(1);
       expect(callEdge(BEATS[c], c)).toBe(-1);
-      expect(winRate(c, BEATS[c]), `${c} v ${BEATS[c]}`).toBeGreaterThan(0.58);
-      expect(winRate(c, BEATS[c]), `${c} v ${BEATS[c]}`).toBeLessThan(0.85);
+      expect(winRate(c, BEATS[c]), `${c} v ${BEATS[c]}`).toBeGreaterThan(0.68);
+      expect(winRate(c, BEATS[c]), `${c} v ${BEATS[c]}`).toBeLessThan(0.88);
     }
   });
 
@@ -244,14 +244,29 @@ describe('what the calls are worth', () => {
     return counterTo(face === 'poker' && suggests === counterTo(favourite) ? favourite : suggests);
   };
 
-  it('pays someone who reads tells about 60%, and someone who calls at random about 50%', () => {
+  it('pays someone who reads tells about 66%, and someone who calls at random about 50%', () => {
     const reader = wins(read), random = wins((m) => CALLS[(Math.imul(m.seed + m.passes.length * 7, 0x9e3779b1) >>> 8) % 3]);
-    expect(reader).toBeGreaterThan(0.58); expect(reader).toBeLessThan(0.63);
+    expect(reader).toBeGreaterThan(0.64); expect(reader).toBeLessThan(0.69);
     expect(random).toBeGreaterThan(0.48); expect(random).toBeLessThan(0.52);
   });
 
   it('pays no one for making the same call every time', () => {
     for (const c of CALLS) expect(wins(always(c)), c).toBeLessThan(0.52);
+  });
+
+  it('wins most passes they call right, and hardly ever loses a joust they call right all the way', () => {
+    const flat: Jouster = { id: 'flat', name: 'Rider', house: 'dragon', stats: { strength: 50, speed: 50, defense: 50, melee: 50, nerve: 50 } };
+    const all = seeds(4000).map((seed) => simulateJoust({ seed, left: flat, right: flat }, { left: (m) => counterTo(next(m)) })), passes = all.flatMap((m) => m.passes);
+    const share = (side: Side): number => passes.filter((p) => p.edge === side).length / passes.length, lost = all.filter((m) => m.verdict!.winner === 'right').length / all.length;
+    expect(share('left')).toBeGreaterThan(0.55); expect(share('right')).toBeLessThan(0.22);
+    // Some luck is left in it.
+    expect(lost).toBeLessThan(0.22); expect(lost).toBeGreaterThan(0.12);
+  });
+
+  it('never makes anybody certain, however well they know the rival', () => {
+    const rider = jouster('bram'), known = { ...rider, effects: [{ id: 'w', name: 'Watched', line: '', rules: [{ kind: 'watched' as const, more: 1 }] }] };
+    const true_ = seeds(3000).filter((seed) => tellsTrue(startJoust({ seed, left: rider, right: known }), 'right')).length / 3000;
+    expect(true_).toBeCloseTo(JOUST_TUNING.tell.max, 1); expect(true_).toBeLessThan(0.96);
   });
 
   it('answers each tell best with the call that beats it', () => {

@@ -466,7 +466,7 @@ Leon's call, 26 December 2026 ([the rule](competitions.md#harder-each-season)). 
 
 ## On tour
 
-[The tour](season.md), 29 December 2026. 32 sensible houses for ten seasons, without a player's calls. The tables further up are from the old
+[The tour](season.md), 29 December 2026. 32 sensible houses for ten seasons, answering three tells in four. The tables further up are from the old
 calendar, where a house chose which rivals to meet, so their 43% can't be compared with this.
 
 | | Season 1 | 5 | 6 | 10 | Target for ten |
@@ -767,7 +767,7 @@ about 5.8 points a time at the castle, against 2 to 3 from a chariot race. So `l
 ## The whole tour
 
 30 December 2026, with every step in but [pairs](pairs.md) ([#286](https://github.com/ch-leon/knights-of-brackenford/issues/286)). [One against one](#with-one-against-one) joined the tour after these were measured.
-Sensible houses for ten seasons, without a player's calls. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
+Sensible houses for ten seasons, answering three tells in four. Rerun it with `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts`, about ten minutes on four cores.
 
 | | Before, 48 houses | After, 96 houses | Target |
 |---|---|---|---|
@@ -913,6 +913,46 @@ the castle's five, along with `reins` at 40, took castles from 35% to 30% of day
 **Why it got easy** is a guess: knights you send away fill beds in rival houses that would have gone to strangers, and one against one is won nearly twice as often as an even share. Neither was taken out to check.
 
 **Still off:** one against one is won a little more than twice as often as the pies, the dragons and the beasts.
+
+### After a right call was worth more
+
+30 December 2026. [Out-calling a rival](competitions.md#what-a-right-call-is-worth) is worth more, which made the tour too easy, so the rivals get better faster. Ten seasons each.
+"Before" is the 192 houses of [After everything met](#after-everything-met) and "Now" is the same 192. The middle column is 48 other houses, who won 25% of season-ten titles before the calls changed.
+
+| | Before | The calls alone | Now | Target |
+|---|---|---|---|---|
+| Titles in season ten | 29% | 46% | 30% | 25% to 35% |
+| Titles, seasons eight to ten | 25% | 40% | 27% | |
+| Titles in ten seasons | 1.3 | 2.2 | 1.4 | |
+| First places, seasons eight to ten | 18% | 21% | 17% | 15% to 20% |
+| Joust days won, ten seasons | 14% | 19% | 17% | |
+| Joust days won, seasons eight to ten | 17% | 24% | 19% | |
+| Weeks owing wages | 0.2% | 0.2% | 0.2% | up to 2% |
+| Rides on Tired legs in season ten | 20% | | 20% | 20% to 35% |
+| Rooms in the keep | 2.2 | | 2.4 | at least 1 |
+| Horses lost in ten seasons | 1.1 | | 1.0 | 1 to 3 |
+
+**What changed:** `lift` 0.45 to 0.9 a season, and up to 8 in all, not 4. What a right call is worth stays as it was built. Draft.
+
+**Tried first:** 0.8 up to 7 left titles in season ten at 40% (152 houses). 1 up to 9 gave 35%, and first places at 16% (52 houses).
+
+**The `level` of the Champions' Joust does nothing here.** At a stage every house sends whom it likes, so 85 and 56 gave exactly the same seasons.
+
+**A house that never reads the rival pays for some of it.** `sensible` answers three tells in four, here and in every table of the tour so far. `handsOff` leaves every call to the knights. 48 houses each:
+
+| Leaves the calls to the knights | Before | Now |
+|---|---|---|
+| Titles in season ten | 23% | 19% |
+| Titles in ten seasons | 1.0 | 0.7 |
+| First places, seasons eight to ten | 15% | 13% |
+
+**The first season is no harder.** `lift` starts in the second. 300 new houses each:
+
+| Season one | Before | Now |
+|---|---|---|
+| Jousts won, three tells in four | 57% | 59% |
+| Jousts won, calls left to the knights | 51% | 50% |
+| Titles, three tells in four / left to the knights | 8% / 4% | 8% / 4% |
 
 ## Bids at court
 

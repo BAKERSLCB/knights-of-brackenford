@@ -10,7 +10,7 @@ import { STAGES } from '../../src/knights/stages';
 import { asKnown } from '../../src/knights/game/ready';
 import { ridersNow } from '../../src/knights/game/competitions';
 import { hintText as hintTextOf } from '../../src/knights/game/camp';
-import { ridePass, SLOTS, tellOf } from '../../src/match/joust';
+import { JOUST_TUNING, ridePass, SLOTS, tellOf } from '../../src/match/joust';
 import type { HouseId } from '../../src/art/knights';
 import { currentJoust, currentMelee, numbersOf, TENT_TUNING, type CargoId, type Stop } from '../../src/knights/tourney';
 import { withSites } from './onTour';
@@ -188,7 +188,7 @@ describe('watching somebody practise', () => {
     while (nextUp(fine)) fine = sitOut(fine);
     expect(hadText(fine)).toBeNull();
   });
-  it('makes their tells more honest against yours, by a third and no more', () => {
+  it('makes their tells more honest against yours, by a third, and never for certain', () => {
     let day = unseen;
     while (nextUp(day)!.id !== joust.id) day = sitOut(day);
     const who = partyNow(day)[0]!, c = must(enterCompetition(day, joust.id, [who.id])).competitions.running!, me = c.entrants.find((e) => e.id === who.id)!, them = c.entrants.find((e) => e.id === foe.id)!, rest = c.entrants.filter((e) => e !== me && e !== them);
@@ -202,7 +202,7 @@ describe('watching somebody practise', () => {
       return right / 3000;
     };
     const plain = truth(false), better = truth(true);
-    expect(better).toBeCloseTo(Math.min(1, plain + TENT_TUNING.watched.more), 1);
+    expect(better).toBeCloseTo(Math.min(JOUST_TUNING.tell.max, plain + TENT_TUNING.watched.more), 1);
     expect(better).toBeGreaterThan(plain);
     // Nobody else in the field gives anything away.
     const other = currentJoust({ ...c, bouts: [], entrants: [me, rest[0]!, them, ...rest.slice(1)] })!;

@@ -1,7 +1,8 @@
 // src/match/joust/tuning.ts — every number in the joust, and what moving it does.
 //
 // Stats are read as their distance from 50. "Aim" is the chance a lance lands at all. "Heft" is how
-// hard a landed lance bites: it tips the weights below from glances towards cracks and falls.
+// hard a landed lance bites: it tips the weights below from glances towards cracks and falls. `edge`
+// in both is what out-calling the rival is worth, and the most of what the player is good at.
 import type { Call, Outcome } from './types';
 
 export interface CallKnobs {
@@ -22,8 +23,8 @@ export const JOUST_TUNING = {
   /** After this many level sudden-death passes the judges give it to the rider with more nerve. */
   suddenDeathCap: 5,
   points: { miss: 0, glance: 1, shatter: 2, crack: 3, unhorse: 5 } satisfies Record<Outcome, number>,
-  aim: { base: 0.76, melee: 0.004, rivalSpeed: 0.002, nerve: 0.004, edge: 0.075, min: 0.3, max: 0.96 },
-  heft: { strength: 0.012, speed: 0.006, defense: 0.012, edge: 0.22, cracked: 0.25 },
+  aim: { base: 0.76, melee: 0.004, rivalSpeed: 0.002, nerve: 0.004, edge: 0.1, min: 0.3, max: 0.96 },
+  heft: { strength: 0.012, speed: 0.006, defense: 0.012, edge: 0.4, cracked: 0.25 },
   /** Outcome weights of a landed lance at zero heft, and how steeply heft moves each. */
   landed: { glance: 0.42, shatter: 0.4, crack: 0.13, unhorse: 0.045 },
   lift: { glance: -1.1, shatter: 0.1, crack: 0.8, unhorse: 1.5 },
@@ -44,7 +45,8 @@ export const JOUST_TUNING = {
    * What the rival gives away before a pass. `honest` is how often the tell is true at 50 nerve:
    * raise it and reading tells wins more. Each point of nerve above 50 takes `nerve` off and each
    * below adds it, within `min` and `max`. A rider at or above `open` is called easy to read, at or
-   * below `poker` hard to read; those two change only the words.
+   * below `poker` hard to read; those two change only the words. Having watched them practise never takes it past
+   * `max`: a right call is worth too much for anybody to be certain of three.
    */
   tell: { honest: 0.76, nerve: 0.005, min: 0.55, max: 0.92, open: 0.85, poker: 0.66 },
 } as const;

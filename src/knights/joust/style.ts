@@ -62,7 +62,8 @@ export const JOUST_CSS = `
 .jl-salutes canvas:last-child { transform: scaleX(-1); border-color: var(--right-cloth); border-bottom-color: var(--gold); }
 .jl-fired { display: flex; justify-content: space-between; gap: 8px; padding: 6px max(8px, var(--r)) 0 max(8px, var(--l)); }
 .jl-bent { display: grid; gap: 4px; align-content: start; justify-items: start; max-width: 32%; } .jl-bent:last-child { justify-items: end; }
-.jl-pop { display: grid; gap: 1px; padding: 4px 10px 5px 12px; border-radius: 6px; background: var(--panel); box-shadow: inset 5px 0 0 var(--left-cloth, var(--gold)); font-size: 12px; line-height: 15px; }
+/* Three classes deep, or the house screens take the padding off. */
+.jl .jl-fired .jl-pop { display: grid; gap: 1px; padding: 4px 10px 5px 12px; border-radius: 6px; background: var(--panel); box-shadow: inset 5px 0 0 var(--left-cloth, var(--gold)); font-size: 12px; line-height: 15px; }
 .jl-bent:last-child .jl-pop { box-shadow: inset 5px 0 0 var(--right-cloth, var(--gold)); }
 .jl-pop b { font: 400 19px/18px "Jersey 10", "Inter", sans-serif; color: var(--gold); }
 .jl-pop.is-good b { color: #9df28a; } .jl-pop.is-bad b { color: #ff9d8c; } .jl-why .is-good { color: #9df28a; } .jl-why .is-bad { color: #ff9d8c; }
@@ -75,6 +76,10 @@ export const JOUST_CSS = `
   align-self: center; max-width: calc(100% - max(16px, var(--l) + var(--r) + 16px)); padding: 3px 16px 4px;
   background: var(--gold); color: #2a1c10; font: 400 21px/1.1 "Jersey 10", "Inter", sans-serif; text-align: center; border-radius: 8px 8px 0 0; white-space: nowrap; pointer-events: none;
 }
+/* A good call. Scaled and not set larger, so the picture above keeps its size. */
+.jl .jl-caller.is-loud { background: #fff6d8; transform: scale(1.35); transform-origin: bottom; }
+@media (prefers-reduced-motion: no-preference) { .jl .jl-caller.is-loud { animation: jl-loud 260ms cubic-bezier(0.23, 1, 0.32, 1); } }
+@keyframes jl-loud { from { transform: scale(1.8); } }
 
 .jl .jl-spoken { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

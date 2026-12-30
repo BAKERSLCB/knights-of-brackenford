@@ -85,7 +85,7 @@ describe('what knowing a house is worth', () => {
     expect(Math.abs(ignored - 0.5), 'ignored').toBeLessThan(0.035);
     expect(known, 'known').toBeGreaterThan(ignored);
     expect(all, 'both').toBeGreaterThan(read);
-    expect(all, 'both').toBeLessThan(0.66);
+    expect(all, 'both').toBeLessThan(0.74);
   });
 });
 

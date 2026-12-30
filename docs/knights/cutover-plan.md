@@ -237,7 +237,7 @@ That is a good curve for a management game. Training clearly pays, and favourite
    your equal. Now the rival gives something away before each pass: a levelled lance (aiming
    high), a low hunched seat (setting the shield) or a horse pawing the turf (spurring on). It
    is right about three times in four, less often for a rider with a cool nerve. Over 24,000
-   jousts between equals, someone who answers the tell wins 60%, random calls win 50%, and no
+   jousts between equals, someone who answers the tell won 60% (66% since [a right call was worth more](competitions.md#what-a-right-call-is-worth)), random calls win 50%, and no
    single call wins more than 50%. A bluff is always bait: the call that beats what it shows
    loses to what they really do, so it pays to doubt a tell that doesn't suit a rider who
    bluffs a lot. The table above still holds.
