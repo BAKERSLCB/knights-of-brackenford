@@ -24,7 +24,7 @@ import { sumsLine } from '../sums';
 import { eventRow, jousters, seasonHouses, stageHouses } from '../tourTable';
 import { trophyLine, trophyNews } from '../trophies';
 import { ifHid, ifLost, ifWon, raidTold, scales, TROUBLE_CSS } from '../trouble';
-import { editLoad, loaded, programme } from '../departure';
+import { editLoad, loaded, missedEvents, programme } from '../departure';
 import { WAGON_CSS } from '../wagonStyle';
 import { LEGS_WORDS, list, percent, plural } from '../words';
 import { houseNamed } from '../houseNames';
@@ -81,10 +81,11 @@ export function open(desk: Desk<Game>): OpenScreen {
     go.block(whyNotGo(game, yours ? 'host' : 'wagon', cargo));
     const other = (label: string, press: () => void): HTMLElement => button(label, press, { class: 'kh-other-way' }).node;
     const right = yours ? el('div', { class: 'kh-knight' }, el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])) : loaded(game, cargo, edit);
+    const trophies = trophyLine(desk, stop);
     const page = screen({
       title: placeName(game, stop), whose: host(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
       body: [el('style', { text: WAGON_CSS }),
-        el('div', { class: 'kh-departure' }, programme(stop, yours ? null : cargo, noCart, trophyLine(desk, stop)), right),
+        el('div', { class: 'kh-departure' }, programme(stop, yours ? null : cargo, noCart, trophies), right),
         ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []),
         ...sumsLine(game), ...boastQuote(game, stop), ...grudgeCards(game, stop.id),
         el('div', { class: 'kh-travel-notes' }, ...groundNote(game, stop),
@@ -95,6 +96,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       right: [ready, go.node],
     });
     page.classList.add('kh-setting');
+    if (stop.events.length > 2 && trophies.length && !yours) page.classList.add('kh-long-day');
     node.replaceChildren(page);
     desk.tell('stage');
   }
@@ -121,11 +123,13 @@ export function open(desk: Desk<Game>): OpenScreen {
       const { concern: c, who, chance } = mindedBy(game, concern, party);
       watch.replaceChildren(el('b', { text: `${home.title}: ${lower(c.title)}` }), el('p', { text: c.pitch }), el('p', { text: `${home.takes(statWord(c.takes))} ${who ? home.minds(who.name, percent(chance)) : home.empty(percent(chance))}` }), toned('good', `${home.if} ${homeText(c.good)}`), toned('bad', `${home.else} ${homeText(c.bad)}`));
     }
+    const missed = only ? [] : missedEvents(stop, cargo);
+    const pitch = missed.length ? toned('bad', SAY.page.missed(list(missed))) : only ? SAY.ways.alone.pitch : people.pitch;
     const wants = stop.events.filter((o) => !o.stage!.secret && (only ? kitFor(o) === 'joust' : !kitFor(o) || cargo.includes(kitFor(o)!))).map((o) => people.needs(numbersOf(o).enter[1], textOf(o).title));
     node.replaceChildren(screen({
       title: only ? people.titleOne : people.title, back: { name: 'Back', go: again }, status: [el('span', { text: ROAD.far[howFar(game, stop)] }), ...purse()],
       body: [el('div', { class: 'kh-split' },
-        el('div', { class: 'kh-knight' }, el('p', { text: only ? SAY.ways.alone.pitch : people.pitch }), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${!only && cupOffer(game) ? `${SAY.cup.needs} ` : ''}${ROAD.legs[howFar(game, stop)]}` }), ...(concern || raid ? [el('style', { text: TROUBLE_CSS }), watch] : [])),
+        el('div', { class: 'kh-knight' }, el('p', {}, pitch), el('p', { class: 'kn-soft', text: `${wants.join(' ')} ${!only && cupOffer(game) ? `${SAY.cup.needs} ` : ''}${ROAD.legs[howFar(game, stop)]}` }), ...(concern || raid ? [el('style', { text: TROUBLE_CSS }), watch] : [])),
         el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': people.title } }, ...cards.map((c) => c.card)))],
       left: [count], right: [go.node],
     }));

@@ -44,6 +44,7 @@ Nothing in a lab is saved, and labs never open in a release build.
 | Address | What it is |
 |---|---|
 | [`/#storylab`](http://localhost:5173/#storylab) | [Torra’s season](docs/knights/story-playtest.md). Play eight chapters from a boast to a farewell without opening a saved house |
+| [`/#wagonlab`](http://localhost:5173/#wagonlab) | [Compare five wagons](docs/knights/wagon-lab.md) or [try the week-six departure](http://localhost:5173/#wagonlab?week=6) in a practice house |
 | [`/#knightslab`](http://localhost:5173/#knightslab) | The knights: art, animations and colours |
 | [`/#knightslab?view=village`](http://localhost:5173/#knightslab?view=village) | The village: place buildings and watch knights use them (`&town=full` for a busy one) |
 | [`/#joustlab`](http://localhost:5173/#joustlab) | Ride a joust, one call at a time (`?left=torra&right=bram&seed=12`) |

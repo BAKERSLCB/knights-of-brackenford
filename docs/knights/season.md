@@ -253,7 +253,8 @@ race and the tables follow the programme.
 Tap the picture or **Edit load** to unpack something or fill a space. The picture and the slip underneath
 change together. The page names events you would miss and says how much room to free. **Done** keeps the
 load for the party page, even if you go back and even if you emptied it. **Back** in the editor discards
-the edit. Nobody travels or pays until **Set off**.
+the edit. The party page repeats any missed events before you set off. You can still travel to watch.
+Nobody travels or pays until **Set off**.
 
 | Choice | What it means |
 |---|---|

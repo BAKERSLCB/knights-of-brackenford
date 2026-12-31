@@ -4,6 +4,8 @@ export const WAGON_CSS = `
 .kh .kh-departure { margin-bottom: 14px; }
 .kh .kh-programme, .kh .kh-loaded, .kh .kh-programme .kh-events, .kh .kh-packed { display: grid; gap: var(--kn-size-gap); min-width: 0; }
 @container kn-page (min-width: 671px) { .kh .kh-programme .kh-events { gap: 18px; margin-bottom: 10px; } }
+.kh .kh-long-day .kh-programme, .kh .kh-long-day .kh-events { gap: 5px; margin-bottom: 0; }
+.kh .kh-long-day .kn-body.nrl-scroll-more { mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
 .kh .kh-contest-title { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; justify-content: space-between; }
 .kh .kh-contest-title h2 { font-size: var(--kn-text-title); line-height: 1; }
 .kh .kh-contest-title h2 + * { margin: 0; }
@@ -58,6 +60,13 @@ export const WAGON_CSS = `
   [data-text-size="larger"] .kh .kh-contest-title h2 { font-size: var(--kn-text-name); }
 }
 @container kn-page (max-width: 670px) {
+  .kh .kh-long-day .kh-programme { display: contents; }
+  .kh .kh-long-day .kh-departure { row-gap: 4px; grid-template-rows: auto 1fr auto; }
+  .kh .kh-long-day .kh-programme .kh-events { grid-column: 1; grid-row: 2 / 4; }
+  .kh .kh-long-day .kh-loaded { grid-column: 2; grid-row: 1 / 3; gap: 4px; }
+  .kh .kh-long-day .kh-trophy { grid-column: 2; grid-row: 3; }
+  .kh .kh-long-day .kh-wagon { max-height: 23dvh; object-fit: cover; object-position: 50% 62%; }
+  .kh .kh-long-day .kh-slip { padding-block: 2px; }
   .kh .kh-departure { gap: 10px; grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); }
   .kh .kh-contest-title h2 { font-size: var(--kn-text-name); }
   .kh .kh-contest { gap: 6px; padding: 5px 7px; }
