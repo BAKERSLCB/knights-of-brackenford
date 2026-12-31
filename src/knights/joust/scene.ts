@@ -11,6 +11,8 @@ import { SIDES, type JoustMatch, type Side } from '../../match/joust';
 import { css } from './backdrop';
 import { flashAt, pageGate } from '../ui/motion';
 import { impact, type Contacts } from './impact';
+import type { Following } from '../crowd';
+import { Rail } from './following';
 import { IsoView } from './isoView';
 import { Particles } from './particles';
 import { cheerTime, landingTime, motionTime, riderAt, scriptFor, shakeAt, waiting, type Script } from './script';
@@ -31,6 +33,7 @@ export class JoustScene {
   private cast: Cast | null = null;
   private queue: (() => void)[] = [];
   private script: Script | null = null;
+  private rail: Rail | null = null;
   private t = 0;
   private opening = true;
   private rival: Showing = {};
@@ -66,7 +69,8 @@ export class JoustScene {
   }
 
   /** Dress the yard and both riders for a match. */
-  dress(m: JoustMatch, figures: Cast['figures'], field?: CompetitionId, under?: Cast['under']): void {
+  dress(m: JoustMatch, figures: Cast['figures'], field?: CompetitionId, under?: Cast['under'], following?: Following | null): void {
+    if (this.rail?.fans !== following) this.rail = following ? new Rail(following) : null;
     const cast = castOf(m, figures, field, under), was = this.cast;
     // The same two again: keep their pictures.
     if (!was || was.field !== cast.field || was.under !== cast.under || SIDES.some((s) => was.figures[s] !== cast.figures[s] || was.houses[s] !== cast.houses[s])) this.cast = cast;
@@ -220,6 +224,7 @@ export class JoustScene {
     const hit = s && s.pass.outcome !== 'miss', glow = hit ? flashAt(since, this.still) : 0;
     if (glow && this.lit === null) this.lit = pageGate(performance.now());
     this.view.paint({ ctx, w, h, ox, oy, shot: cam, hits: this.hits, alpha: this.lit ? glow : 0 }, {
+      followers: this.rail?.picture(this.view.id, s, this.t, this.still, this.opening) ?? null,
       motion: s ? motionTime(s, this.t) : null,
       riders: { left: at('left'), right: at('right') }, cheer, beat: beat ? 1 : 0, bits: this.bits,
       burst: hit && since >= -120 ? { sinceRelease: since - s.stop } : null,

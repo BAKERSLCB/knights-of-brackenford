@@ -91,6 +91,16 @@ export const KNIGHT_SOUNDS = {
     tones: voices([310, 365, 262, 440, 405], 1.35, 1.1, 0.06, 0.16),
     noises: [{ filter: 'bandpass', freqStart: 700, freqEnd: 1700, Q: 0.9, start: 0, duration: 1.4, gain: 0.4, attack: 0.22 }],
   },
+  chant: {
+    tones: voices([283, 335, 421, 378], 1.07, .32, .08, .036),
+    noises: [{ filter: 'bandpass', freqStart: 950, freqEnd: 1350, Q: 1.4, start: 0, duration: .29, gain: .14, attack: .048 }],
+  },
+  yip: {
+    tones: [430, 875, 1290].map((freq, i): SfxTone => ({
+      type: 'triangle', freq, freqEnd: freq * .58, start: i * .006, duration: .14, gain: .12 / (i + 1), attack: .018,
+    })),
+    noises: [knock(950, 1.8, 0, .12, .18)],
+  },
   quack: {
     tones: [0.065, 0.075, 0.1, 0.05, 0.033].map((gain, i): SfxTone => ({
       type: 'triangle', freq: 326 * (i + 1), freqEnd: 180 * (i + 1), start: 0, duration: 0.244, gain, attack: 0.036,

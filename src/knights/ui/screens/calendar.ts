@@ -1,8 +1,8 @@
 // src/knights/ui/screens/calendar.ts — the season on one sheet: what is on this week, big enough to tap, and everything after it.
 import { el } from '../../../ui/dom';
-import { canEnter, feeFor, finishedIn, latest, onThisWeek, onTour, placeName, prizesFor, metAnybody, stageNow, tableAt, titles, tourOf, type Desk, type Game, type OpenScreen } from '../../game';
+import { canEnter, feeFor, finishedIn, knightOfSeason, latest, onThisWeek, onTour, placeName, prizesFor, metAnybody, stageNow, tableAt, titles, tourOf, type Desk, type Game, type OpenScreen } from '../../game';
 import { weeksIn } from '../../house';
-import { STAGE_WORDS } from '../../stages';
+import { STAGE_WORDS, TABLE_WORDS } from '../../stages';
 import { textOf, twistOf, type Offer, type Stop } from '../../tourney';
 import { crowns } from '../faces';
 import { groundNote, groundWords } from '../ground';
@@ -35,6 +35,7 @@ function tourCard(desk: Desk<Game>): HTMLElement {
 
 export function open(desk: Desk<Game>): OpenScreen {
   const game = desk.game(), { house, competitions: { calendar } } = game, tour = onTour(game), stops = tourOf(game), won = titles(game), plain = onThisWeek(game).filter((o) => !o.stage);
+  const knight = knightOfSeason(game, house.season - 1);
   const weeks = Array.from({ length: weeksIn(house) }, (_, i) => i + 1).map((week) => {
     const stop = stops.find((s) => s.week === week), on = calendar.filter((o) => o.week === week && !o.stage), now = week === house.week, big = stop ? !stop.host || stop.host === house.colours : on.some(isBig);
     const best = stop && game.stages.results.find((r) => r.id === stop.id && r.done);
@@ -46,7 +47,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   const node = screen({
     title: `Season ${house.season}`, status: [crowns(house.crowns), el('span', { text: `Week ${house.week} of ${weeksIn(house)}` }), ...(metAnybody(game) ? [button('Your rivals', () => desk.go('rivals')).node] : [])],
     body: [el('h2', { text: 'On this week' }), el('div', { class: 'kh-offers' }, ...plain.map((o) => offerCard(desk, o)), ...(tour && (stageNow(game) || !plain.length) ? [tourCard(desk)] : [])),
-      ...(tour ? [el('h2', { class: 'kh-gap', text: STAGE_WORDS.page.table }), ...(won ? [el('p', { text: `Your house has won ${plural(won, 'season')}.` })] : []), seasonHouses(game), jousters(game)] : []), el('h2', { class: 'kh-gap', text: 'The whole season' }), el('ol', { class: 'kh-weeks' }, ...weeks)],
+      ...(tour ? [el('h2', { class: 'kh-gap', text: STAGE_WORDS.page.table }), ...(won ? [el('p', { text: `Your house has won ${plural(won, 'season')}.` })] : []), seasonHouses(game), jousters(game), ...(knight ? [el('p', { text: TABLE_WORDS.roll(knight.name, knight.season) })] : [])] : []), el('h2', { class: 'kh-gap', text: 'The whole season' }), el('ol', { class: 'kh-weeks' }, ...weeks)],
     left: latest(game) ? [button('This week’s Crier', () => desk.go('crier')).node] : [],
   });
   return { node };

@@ -135,9 +135,11 @@ export function basilisk(b: Brush, mood: Mood, short = false): void {
 /** A soldier's worst nightmare, 13 pixels tall at size 1. */
 const GOOSE = ['......kkk...', '.....kwwwk..', '.....kwkwoo.', '.....kwwkoo.', '......kwk...', '......kwk...', 'k....kwwk...', 'kwkkkwwwwk..', 'kwwwwwwwwk..', '.kwswwwwwk..', '..kssswwk...', '...kkkkk....', '....o.o.....'];
 const HONK = ['.........kk.', '......kkkwok', '.....kwwwkoo', '.....kwkwk..', '.....kwwkoo.', '......kwk...', 'kk...kwwk...', 'kwkkkwwwwk..', 'kwwwwwwwwk..', '.kwswwwwwk..', '..kssswwk...', '...kkkkk....', '....o.o.....'];
-export function goose(b: Brush, x: number, y: number, honk: boolean, left: boolean, scarf?: Livery): void {
+export function goose(b: Brush, x: number, y: number, honk: boolean, left: boolean, scarf?: Livery, large = false): void {
   const rows = (honk ? HONK : GOOSE).map((r) => (left ? [...r].reverse().join('') : r));
-  b.grid(scarf ? rows.map((r, j) => (j >= 4 && j <= 6 ? r.replace(/w/g, 'c') : r)) : rows, { k: INK, w: 0xffffff, s: 0xc9cfdd, o: 0xf39a35, ...(scarf ? { c: scarf.cloth[3] } : {}) }, x, y - 6); b.stamp(null);
+  const art = scarf ? rows.map((r, j) => (j >= 4 && j <= 6 ? r.replace(/w/g, 'c') : r)) : rows;
+  const big = (row: string): string => row.replace(/./g, '$&$&');
+  b.grid(large ? art.flatMap((r) => [big(r), big(r)]) : art, { k: INK, w: 0xffffff, s: 0xc9cfdd, o: 0xf39a35, ...(scarf ? { c: scarf.cloth[3] } : {}) }, x, y - (large ? 13 : 6)); b.stamp(null);
 }
 
 const TROLL: Ramp = [0x2f3a44, 0x4b5f62, 0x71897f, 0x9db39a, 0xd4dfbd];

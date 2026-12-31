@@ -4,7 +4,7 @@ import type { StyleId } from '../rivals/styles';
 import type { Feeling } from '../bonds/types';
 import type { Beast } from '../beasts/types';
 import type { Build, Cart, Orders as RaceOrders } from '../chariots/types';
-import type { Kit, Piece, Slot } from '../../match/joust';
+import type { JoustMatch, Kit, Piece, Slot } from '../../match/joust';
 import type { Aid } from '../pairs/day';
 import type { FootKit } from '../pairs/types';
 import type { HouseId } from '../../art/knights/palette';
@@ -202,6 +202,8 @@ export interface Competition {
   mine: readonly string[];
   /** Finished bouts, in order. Always empty in a `contest`, which is played again from its calls. */
   bouts: readonly Bout[];
+  /** The best fall of yours in a stretch ridden in one go. The house takes the film before the hats change hands. */
+  fall?: { at: number; match: JoustMatch };
   /** The fights so far, in a knockout between houses. */
   ties?: readonly Tie[];
   /** The races so far, on a day of chariots: two heats and a final. */

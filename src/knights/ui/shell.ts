@@ -4,7 +4,7 @@ import { el } from '../../ui/dom';
 import { setBackLayer } from '../../ui/back';
 import { ROTATE_ON_CLASS } from '../../ui/orientation';
 import { showNamesOf } from './houseNames';
-import { haveRead, hear, LINES, nextWeek, saveOf, SCREENS, unread, type Desk, type Game, type LineId, type OpenScreen } from '../game';
+import { atLongTable, haveRead, hear, LINES, nextWeek, saveOf, SCREENS, unread, type Desk, type Game, type LineId, type OpenScreen } from '../game';
 import { makeRecruit } from '../people';
 import { startAutosave, type OpenHouse } from '../save';
 import { turnOf } from '../house';
@@ -81,7 +81,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   /** The paper, unless there is somebody nobody went back for. They come first, and the house only turns the page when the player does. */
   function monday(): void {
     const grave = unread(game);
-    if (!grave) { desk.go('crier'); return; }
+    if (!grave) { desk.go(atLongTable(game) ? 'longTable' : 'crier'); return; }
     asked++; drop(); hush(); said.classList.remove('is-on');
     const node = farewell(game, grave, () => { desk.set(haveRead(game, grave.id)); desk.saveNow(); monday(); });
     up = { id: 'farewell', view: { node } }; over.replaceChildren(node); rail.at(null); village.cover(true);
@@ -114,7 +114,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
         // What was said in the village would cover the top of the page.
         said.classList.remove('is-on');
         up = { id, view }; over.replaceChildren(view.node); rail.at(id); village.cover(true);
-        setBackLayer(view.node, () => desk.home());
+        setBackLayer(view.node, view.back ?? (() => desk.home()));
         view.node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
       }, (error: unknown) => missing(error, turn)).catch((error: unknown) => { console.error(error); if (!closed) { desk.home(); desk.say('That page wouldn’t open. Try it again.'); } });
     },
@@ -162,5 +162,5 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   };
   raf = requestAnimationFrame(loop);
   // Closed before it was read, so it is still to be read.
-  if (unread(game)) monday(); else desk.tell('village');
+  if (unread(game) || atLongTable(game)) monday(); else desk.tell('village');
 }

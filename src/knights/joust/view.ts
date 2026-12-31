@@ -41,6 +41,8 @@ export interface Moment {
   riders: Readonly<Record<Side, RiderAt>>;
   /** Time since the audible response. Negative keeps everyone seated. */
   cheer?: number;
+  /** The house's regulars, boots at (64, 90). */
+  followers?: HTMLCanvasElement | null;
   /** The scenery beat. */
   beat: 0 | 1;
   bits: Particles;

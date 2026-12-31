@@ -132,6 +132,25 @@ the grass.** Whoever has the most after the Grand Tourney wears a gold plume all
 - Counting: `src/knights/stages/plume.ts`. In the game: `src/knights/game/plume.ts`, where `hasPlume(game, id)` says who wears it.
   The feather: `src/art/knights/plume.ts`. Numbers: `STAGES.plume`. Tests: `plume.test.ts`. A save from before it starts counting from its next joust.
 
+## The Long Table
+
+After the Grand, the eight houses hear the standings from last to first over supper. The cup goes round once. The herald reads the table and
+Gold Plume already settled by the tour, even if you stayed home. **Skip supper** goes straight to the season paper. The champion still gets
+the ride home. The new season is already under way.
+
+- **Fall of the Year** shows the last pass of one actual fall of yours, with the riders, kit, ground and calls from that day. Sudden death
+  comes first, then the first pass, then the widest gap on points. An equal fall leaves the earlier one in place. Before the smith or the
+  hat collector gets to work, a better fall is held aside until the horse news arrives. If a horse died at that event, the old film stays.
+  No qualifying fall means no replay.
+- **Knight of the Season** is your call. Pick one of your knights and give the award, or pass it over. The favourite makes a face if passed
+  over for somebody else. The Calendar and the season paper remember your choice. A knight can win on their last night. Only someone who
+  actually retired gets a farewell.
+- A save keeps the current toast and the vote. Leaving supper clears the seating plan and film. The roll of honour stays with the house.
+  Before you go, the map shows the actual stops and weeks of next season. A house that lost someone below gets a quiet morning instead.
+
+See `src/knights/game/longTable.ts`, `src/knights/ui/screens/longTable.ts` and `tests/knights/longTable.test.ts`. The timing and the herald’s
+words live in `src/knights/stages/tuning.ts` and `tableWords.ts`.
+
 ## Grudges that travel
 
 Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.

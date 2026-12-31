@@ -53,6 +53,9 @@ same event.
 - A headline or ad stays away for eight weeks while there is another to use. After that, the one unused longest comes back.
 - Nothing is told twice in the same words in one paper. If every line for a small story has gone already, that story is left out.
 - If a fall or a quest hurt somebody, the story says for how long.
+- **Draft, #376.** The [goose rescue](quests.md#something-took-the-goose) has its own headline for each
+  ending. Watch the fight opens this week's rescue or Something in the Woods from the foot of the paper.
+  A death below still has the page to itself.
 
 **Draft:** the scores and words for the season, the best house, the plume, the new knight, the land and the friends are first
 guesses, and so are the extra lines for the melee and the castle.

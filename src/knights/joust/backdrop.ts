@@ -170,8 +170,8 @@ export class Backdrop {
   }
 
   /** Everything behind the riders. (ox, foot) is where the world's (0, 0) falls on the canvas. */
-  behind(ctx: Ctx, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1, cheer = -1, ms = 0): void {
-    if (this.scenery) return this.scenery.behind(ctx, w, h, ox, foot, camera, beat, cheer, ms);
+  behind(ctx: Ctx, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1, cheer = -1, ms = 0, followers?: HTMLCanvasElement | null): void {
+    if (this.scenery) return this.scenery.behind(ctx, w, h, ox, foot, camera, beat, cheer, ms, followers);
     const horizon = foot + STANDS_FOOT;
     const [high, mid, low] = this.look?.night ? ['#161c44', '#1e2856', '#2b3a6c'] : ['#7cc4ea', '#a3d8f0', '#c9eaf5'];
     ctx.fillStyle = high; ctx.fillRect(0, 0, w, h);

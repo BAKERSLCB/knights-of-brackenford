@@ -15,7 +15,7 @@ export interface CrierLine {
   head: string;
   under: string;
   /** Only for these competitions, these kinds of quest, these ways home from Barrow Hill, or somebody the skeletons brought up. They are used before the general ones. */
-  on?: readonly (CompetitionId | QuestKind | Delved | 'broughtUp')[];
+  on?: readonly (CompetitionId | QuestKind | Delved | 'broughtUp' | 'gooseHunt')[];
 }
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
@@ -160,6 +160,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     shelf: { head: 'No cup for {name}', under: 'The shelf cleared before {event} will be used for jam.' },
   },
   questWon: {
+    gooseHunt: { on: ['gooseHunt'], head: 'Goose appoints itself constable', under: 'First arrest, the boot. Second arrest, {lead}.' },
     search: { on: ['search'], head: 'Lost thing found', under: '{lead} led the hunt. It was in the last place they looked. They then stopped looking.' },
     war: { on: ['war'], head: 'War over, washing-up begins', under: '{lead} is back, victorious, and wants to know who moved the good chair.' },
     court: { on: ['court'], head: '{lead} behaves at function', under: 'Not one complaint. The Crier has asked twice.' },
@@ -168,6 +169,7 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     back: { head: '{lead} returns in triumph', under: 'The story of "{quest}" can be heard nightly, whether you like it or not.' },
   },
   questLost: {
+    gooseHunt: { on: ['gooseHunt'], head: 'Goose still at large', under: '{lead} blames the knot. The knot is unavailable for comment.' },
     search: { on: ['search'], head: 'Thing still lost', under: '{lead} came home without it, and with a limp.' },
     war: { on: ['war'], head: 'War goes to other side', under: 'They had more people, says {lead}. They also had a plan.' },
     court: { on: ['court'], head: 'Incident at function', under: '{lead} has been asked not to describe it, and has described it to everyone.' },

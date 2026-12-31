@@ -1,6 +1,6 @@
 // src/knights/quests/types.ts — the shapes the quest rules work in. Plain data only, so a save can hold it later.
 import type { FindId } from '../armoury/finds';
-import type { GearId, StatId } from '../../art/knights/roster';
+import type { Figure, GearId, StatId } from '../../art/knights/roster';
 import type { Bond } from '../bonds';
 import type { QuestId } from './content';
 
@@ -40,7 +40,7 @@ export type RoadAnswer = 'push' | 'safe';
 export interface Expedition {
   offer: Offer;
   /** Best suited first: the first of them leads. */
-  party: readonly { id: string; name: string; /** Weeks hurt if it fails, when their traits make it more or less than the quest's own. */ hurtWeeks?: number }[];
+  party: readonly { id: string; name: string; /** Weeks hurt if it fails, when their traits make it more or less than the quest's own. */ hurtWeeks?: number; /** A replay can outlast a knight's contract. */ figure?: Figure }[];
   chance: number;
   /** Crowns on top of what the quest pays, for a party with a nose for it. */
   extraCoins?: number;

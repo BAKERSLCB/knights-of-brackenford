@@ -2,7 +2,7 @@
 import { KNIGHT_IDS, KNIGHTS, type KnightId } from '../../../art/knights/roster';
 import { NAMED_TRAITS } from '../../../knights/house';
 import { afterQuest, afterWeek, BONDS, type Cause, type Feeling } from '../../../knights/bonds';
-import { atHome, bestFirst, nextPart, QUEST_IDS, QUEST_TUNING, questDef, startQuests, storyOf, type Ending, type QuestKnight, type QuestState } from '../../../knights/quests';
+import { atHome, bestFirst, nextPart, QUEST_IDS, QUEST_TUNING, questDef, questSlot, startQuests, storyOf, type Ending, type QuestKnight, type QuestState } from '../../../knights/quests';
 import { diceFor } from '../../../knights/quests/dice';
 import { QUEST_LAB_HASH } from '../route';
 
@@ -24,7 +24,7 @@ export function turnBonds(house: readonly QuestKnight[], state: QuestState): { h
   let now = house;
   for (const n of news) {
     if (n.kind !== 'returned') continue;
-    const next = afterQuest(now, n.party.map((k) => k.id), n.success, week, diceFor(seed, week, `bonds:${n.questId}`));
+    const next = afterQuest(now, n.party.map((k) => k.id), n.success, week, diceFor(seed, week, `bonds:${questSlot(n.questId)}`));
     now = next.knights; lines.push(...next.lines.map((l) => l.text));
   }
   const next = afterWeek(now, atHome(state, now).map((k) => k.id), week - 1, diceFor(seed, week, 'bonds'));
@@ -38,9 +38,12 @@ export function seedFromHash(hash: string, fallback: number): number {
 }
 export const hashFor = (seed: number): string => `${QUEST_LAB_HASH}?seed=${seed}`;
 
-/** `&after=siege-failure` opens on the next part of that story, as if the quest had just ended that way. Anything else is an ordinary game. */
+/** `view=goose` tries a week-three invitation here alone. `after=siege-failure` opens on the next part of that story. */
 export function openingFrom(hash: string, seed: number): QuestState {
-  const state = startQuests(seed), [quest, ending] = (new URLSearchParams(hash.split('?')[1] ?? '').get('after') ?? '').split('-');
+  const state = startQuests(seed), query = new URLSearchParams(hash.split('?')[1] ?? ''), [quest, ending] = (query.get('after') ?? '').split('-');
+  if (query.get('view') === 'goose') {
+    return { ...state, week: 3, offers: [{ id: 'gooseHunt-3', questId: 'gooseHunt', since: 3, lastWeek: 5 }], news: [{ kind: 'arrived', questId: 'gooseHunt' }] };
+  }
   const questId = QUEST_IDS.find((id) => id === quest), first = questId && storyOf(questId);
   const next = questId && (ending === 'success' || ending === 'failure') ? nextPart(questId, ending) : undefined;
   if (!questId || !first || !next) return state;

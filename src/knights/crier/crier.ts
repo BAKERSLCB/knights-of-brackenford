@@ -77,7 +77,7 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
   if (n.kind !== 'returned') return [];
   const { title, kind } = questDef(n.questId), first = n.party[0]!, hurt = n.success ? 0 : weeksHurt(lines, n.party.map((k) => k.id));
   return [lead(n.success ? 'questWon' : 'questLost', `quest ${n.questId}`, first.id, { house, quest: title, lead: first.name }, {
-    on: kind, report: n.story, ...(hurt ? { hurt: fill(HURT_NOTES.party, { weeks: weeks(hurt) }) } : {}),
+    on: n.questId === 'gooseHunt' ? n.questId : kind, report: n.story, ...(hurt ? { hurt: fill(HURT_NOTES.party, { weeks: weeks(hurt) }) } : {}),
   })];
 }
 
@@ -142,7 +142,11 @@ export function printCrier(week: CrierWeek): Edition | null {
     if (stories.push(story) > CRIER.others) break;
   }
   // Nobody wants to be sold a turnip that week, or to hear what the neighbours did.
-  const plain = stories.some((s) => s.kind === 'lostBelow'), shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
+  const plain = stories.some((s) => s.kind === 'lostBelow');
+  // The rescue report has already settled the question of where the goose is.
+  const rescue = week.quests?.some((q) => q.kind === 'returned' && q.questId === 'gooseHunt');
+  const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS))
+    .filter((a) => !rescue || (a !== 'goose' && a !== 'foundGoose'));
   const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, plain ? 0 : CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
   return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length && !plain ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
 }

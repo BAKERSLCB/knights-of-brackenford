@@ -37,6 +37,7 @@ import { lostStage } from '../hosting';
 import { standsIn } from './shows';
 import { rememberCrashes, rememberPair, rememberResult } from './memory';
 import { eventOver } from './stages';
+import { offerFall, settleFall } from './longTable';
 import { roadOffer, roadRidden } from './road';
 import { cupWon } from './cup';
 import { claimOffers, claimRidden, waryBy } from './claims';
@@ -274,7 +275,16 @@ const running = (game: Game): Competition => {
   return c;
 };
 /** Every joust ridden comes through here, so a hat changes heads the moment it is won. */
-const carryOn = (game: Game, c: Competition): Game => settleHats(with_(game, game.house, { running: c }), running(game).bouts.length);
+function carryOn(game: Game, c: Competition): Game {
+  const from = running(game).bouts.length;
+  // Take the picture before the loser hands over their hat, and before the smith takes the broken kit away.
+  if (c.fall) {
+    const { fall, ...rest } = c;
+    game = offerFall(game, rest, fall);
+    c = rest;
+  }
+  return settleHats(with_(game, game.house, { running: c }), from);
+}
 
 /** Ride everybody else's jousts, up to your next one or the end. */
 export const toMine = (game: Game): Game => carryOn(game, skipToMine(running(game)));
@@ -318,16 +328,17 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   for (const [who, ways] of Object.entries(result.ways)) if (!c.mine.includes(who)) rivalWays[who] = addWays(rivalWays[who] ?? {}, ways);
   // The smith's bill comes once the prize is in, so that the lances can be paid for out of it.
   const { game: mended, bill: broke } = settleGear({ ...game, house }, c, result), { game: home, horses, bill } = afterRacing(settleHorses(mended, c), broke, c, result);
-  const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(horses.some((h) => h.what === 'died') ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberPair(rememberCrashes(rememberResult(afterThem(over, c), c, result), c), c), c) };
+  const mourns = horses.some((h) => h.what === 'died');
+  const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(mourns ? { mourns: true as const } : {}) }] });
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberPair(rememberCrashes(rememberResult(settleFall(afterThem(over, c), mourns), c, result), c), c), c) };
 }
 
 export { isOver, nextJoust };
 
 /** Anyone who can turn up at a competition, with all it takes to draw them. */
 export interface Rider extends Figure { id: string; name: string; title: string; house: HouseId; /** Only if they are tired enough for it to matter. */ legs?: Legs; /** They used to be yours. */ former?: Former }
-export const riderIn = (game: Game, c: Competition, id: string): Rider => {
-  const e = c.entrants.find((o) => o.id === id)!, kit = kitOn(c, id);
+export const riderIn = (game: Game, c: Competition, id: string, at?: number): Rider => {
+  const e = c.entrants.find((o) => o.id === id)!, kit = kitOn(c, id, at);
   return riderAs(game, c.offer, kit ? { ...e, kit } : e, c.mine.includes(id));
 };
 
