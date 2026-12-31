@@ -77,6 +77,9 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   thrown: ({ by, to }) => `${by} knocked ${to} out of a moving cart.`,
   wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
   // Two who fought as a pair. Whoever was left is cross with whoever gave the order.
+  leftBelow: ({ by, to }) => `${by} left ${to} under Barrow Hill.`,
+  fetched: ({ by, to }) => `${by} went back down Barrow Hill for ${to}.`,
+  lostBelow: ({ by, to, other }) => `${by} never went back for ${other ?? 'somebody'}, and ${to} knew them.`,
   wentBack: ({ by, to }) => `${by} went back for ${to} in the pairs, and got them up.`,
   leftThere: ({ by, to, other }) => `${by} told ${other ?? 'somebody'} to leave ${to} on the floor, and they were kicked there.`,
   noRematch: ({ by, to, other }) => `${by} never gave ${to} another go at ${other ?? 'somebody'}.`,

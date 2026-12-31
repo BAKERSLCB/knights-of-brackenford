@@ -29,13 +29,14 @@ const say = (text: string, k: Pick<HouseKnight, 'name'>): string => text.split('
  * Write these down, and let everybody they happened to feel it. Anything that ought to move a knight's loyalty goes through here:
  * give the fact a row in src/knights/loyalty/tuning.ts. `were` is the game with everybody still in it, for when one has just gone: whoever
  * looked up to them feels that too. Then whatever moved the captain, or somebody's hero, reaches whoever feels it with them.
+ * With `died` they mourn as they would for anybody, but nobody left them, so nothing is written against whoever has gone.
  */
-export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], were: Game = game): Game {
+export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], were: Game = game, { died = false } = {}): Game {
   if (!facts.length) return game;
   const { house } = game, turn = turnOf(house), gone = were.house.knights.filter((k) => !knightIn(house, k.id));
   const missed = gone.flatMap((k): Omit<Fact, 'turn'>[] => {
     const left = admirersOf(k.id, were.house.knights).filter((o) => knightIn(house, o.id)).map((o) => o.id);
-    return left.length ? [{ what: 'heroLeft', by: ours(game, k.id), to: ours(game, ...left), weight: WEIGHTS.heroLeft }] : [];
+    return left.length && !died ? [{ what: 'heroLeft', by: ours(game, k.id), to: ours(game, ...left), weight: WEIGHTS.heroLeft }] : [];
   });
   const move = (knights: readonly HouseKnight[], by: readonly Omit<Fact, 'turn'>[]): HouseKnight[] => {
     const dated = by.map((f) => ({ turn, ...f }));
@@ -189,7 +190,7 @@ export function sendAway(game: Game, id: string): { ok: true; game: Game } | { o
 /** Sell a knight to this house, there and then, wherever they are. The deal tent uses this, and so should anybody else who takes a bid. */
 export function sellKnight(game: Game, id: string, to: HouseId, crowns: number, text: string): { ok: true; game: Game } | { ok: false; message: string } {
   const at = whereabouts(game.house, id);
-  if (at.at === 'busy' && at.errand.kind === 'delve') return { ok: false, message: 'They’re down the hole. Nobody can shake hands on it.' };
+  if (at.at === 'busy' && (at.errand.kind === 'delve' || at.errand.kind === 'below')) return { ok: false, message: 'They’re down the hole. Nobody can shake hands on it.' };
   // At a stage they are busy being there, and a sale is the one thing that gets them out of it.
   const { [id]: _, ...busy } = game.house.busy, k = knightIn(game.house, id), gone = letGo({ ...game.house, busy }, id);
   if (!gone.ok || !k) return gone.ok ? { ok: false, message: 'They don’t live here any more.' } : gone;

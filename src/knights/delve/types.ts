@@ -73,6 +73,10 @@ export interface FloorLog { floor: number; door: Door; front: string; end: Delve
 
 /** How much worse than the plain hole this one is, and how much better it pays. Left out, it is the plain one. */
 export interface Deeper { /** Added to how fierce everything is. */ readonly hard?: number; /** Multiplies the crowns behind every door. */ readonly pays?: number }
+/** Somebody who was left where they fell, and what put them there. `floor` is the one they were left on. */
+export interface Left { readonly who: PairFighter; readonly floor: number; readonly foe: Foe; readonly tell: string }
+/** Going back for them. They are on floor `floor`, and what put them there is behind one of its doors. */
+export interface FetchSetup { seed: number; party: readonly PairFighter[]; bag: readonly Thing[]; hard?: number; fetch: Left }
 export interface TripSetup extends Deeper { seed: number; party: readonly PairFighter[]; bag: readonly Thing[] }
 export interface Trip extends Deeper {
   readonly seed: number;
@@ -87,4 +91,8 @@ export interface Trip extends Deeper {
   readonly log: readonly FloorLog[];
   /** How it ended, and null until it has. `back` is a trip nobody saw to the end: they came up from the doors with nothing. */
   readonly out: 'home' | 'carried' | 'back' | null;
+  /** Whoever was left behind on this trip. Never more than one. */
+  readonly left?: Left;
+  /** Whoever this trip is for. It pays nothing, goes no deeper than they are, and leaves nobody. */
+  readonly fetch?: Left;
 }

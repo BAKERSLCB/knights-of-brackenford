@@ -205,12 +205,24 @@ export function story(t: Trip): string {
 /** Why the hole is shut to you, first that is true. */
 export const WHY_NOT = {
   season: 'Shut until next season. They’re tidying up.', barn: 'Not while somebody else has the keep.', away: 'Open on a week at home.', running: 'Finish the joust first.', few: 'It takes three who can stand.',
-  early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', gear: 'Somebody has moved that. Pack again.',
+  early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', somebody: (n: string): string => `Not with ${n} down there.`, blocked: (week: number): string => `Blocked until week ${week}.`, alone: 'It takes somebody who can stand.', gear: 'Somebody has moved that. Pack again.',
 } as const;
 /** What the books say, and why anybody got better or was hurt. */
 export const BOOKS = {
   open: 'Barrow Hill is open', under: 'Three of yours are down the hole', errand: 'Down the hole', at: 'Barrow Hill', training: 'Barrow Hill', hurt: 'under Barrow Hill',
   home: (floor: number): string => `Barrow Hill: home from floor ${floor}`, carried: 'Barrow Hill: carried out', back: 'Barrow Hill: home without the crowns',
+  left: (n: string, week: number): string => `${n} was left under Barrow Hill. The way opens in week ${week}.`,
+  fetched: (n: string): string => `${n} is back from under Barrow Hill`, notYet: (n: string): string => `Barrow Hill: home without ${n}`,
+  broughtUp: (n: string): string => `Nobody could stand, so the skeletons brought ${n} up`, lost: (n: string): string => `${n} did not come back up`,
+  still: (n: string): string => `${n} is still down the hole`,
+} as const;
+/** For somebody who didn't come back up. Told plainly: who they were, never how it went, and nothing that is a joke about it. */
+export const REMEMBERED = {
+  won: { 'won:grand': 'Won the Grand Tourney.', 'won:quarterday': 'Won at Quarter-Day.', 'won:lists': 'Won a stage of the tour.' },
+  jousts: (n: number): string => (n === 1 ? 'Won a joust.' : `Won ${n} jousts.`),
+  anybody: 'Never once left a gate open.',
+  /** By trait. */
+  traits: {} as Readonly<Record<string, string>>,
 } as const;
 /** The page a house plays it from. */
 export const PAGE = {

@@ -63,6 +63,7 @@ const ONCE: readonly ThingSlot[] = ['horse', 'armour', 'cart', 'treasure'];
 const weeks = (n: number): string => (n === 1 ? 'next week' : `in ${n} weeks`);
 /** Why nobody can use this now, or null if they can. */
 export function whyNotUse({ slot, mend, away, used, horse, find }: Thing, turn: number): string | null {
+  if (away?.why === 'below') return 'Down the hole';
   if (away && away.until > turn) return `${{ mending: find ? 'Being mended' : 'With the smith', upgrading: slot === 'horse' ? 'In training' : 'Being worked on', lame: 'Lame', lent: 'Lent out' }[away.why]}, back ${weeks(away.until - turn)}`;
   if (mend) return 'Needs mending';
   if (used === turn && ONCE.includes(slot)) return 'Already been out this week';

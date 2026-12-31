@@ -2,7 +2,7 @@
 // Rules only, with nothing to draw, so the whole house game's bots can use it too. The surveys are in delveBots.ts.
 import { STAT_IDS, type StatId } from '../../src/art/knights/roster';
 import {
-  answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, heard, knows, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startTrip, stillUp, tellOf,
+  TELLS, answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, gotThem, hardFor, DELVE_HOUSE_TUNING, heard, knows, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startFetch, startTrip, stillUp, tellOf,
   type Answer, type Door, type Foe, type Lore, type Thing, type Trip, type Which,
 } from '../../src/knights/delve';
 import { PAIR_ARMOURS, PAIR_WEAPONS, type PairArmour, type PairFighter, type PairWeapon } from '../../src/knights/pairs';
@@ -51,13 +51,13 @@ function guess(d: Door, who: ReturnType<typeof delver>, lore: Lore | null): numb
 }
 const total = (t: Trip): number => standing(t).reduce((n, d) => n + d.health, 0);
 
-/** What `think` minds about, in health: somebody going down, using something up, running in, going on, cutting it fine, and what one free swing takes off. Found by trying. */
-export const THUMB = { carry: 16.8, keep: 7.3, run: -4, slow: 1.6, worry: 1, free: 12 };
+/** What `think` minds about, in health: `below` is how many times worse it is past the Black Door, where carrying costs crowns, and `lame` what more they want left to go on with somebody down. Then somebody going down, using something up, running in, going on, cutting it fine, and what one free swing takes off. Found by trying. */
+export const THUMB = { below: 1.3, lame: 3, carry: 16.8, keep: 7.3, run: -4, slow: 1.6, worry: 1, free: 12 };
 /** By the two bars, the way anybody could: finish it if you have more left than it has, get out if you haven't, and never waste what
  *  works. Close to the best there is (`well`), and a great deal quicker. */
 export function think(t: Trip, lore: Lore | null = null): Answer {
   const f = t.fight!, all = answers(t), me = delver(t, f.front), k = T.foes[f.door.foe], suit = (a: Answer): number => (a.is !== 'use' ? 0 : lore && !knows(lore, f.door.foe, 'thing') ? 1.2 : a.thing === 'bread' && f.door.foe === 'goose' ? 9 : k.stops[a.thing] ?? 0), left = stillUp(f).reduce((n, i) => n + f.pack[i]!.health, 0), use = [...all].sort((a, b) => suit(b) - suit(a)).find((a) => a.is === 'use')!;
-  const { carry, keep, run, slow, worry, free } = THUMB, odds = rushOdds(t, f), at = { ...f, left }, risk = (cost: number, has: number): number => Math.min(cost, has) + carry * Math.min(1, Math.max(0, cost / has - worry));
+  const { keep, run, slow, worry, free } = THUMB, carry = THUMB.carry * (t.floor > T.black ? THUMB.below : 1), odds = rushOdds(t, f), at = { ...f, left }, risk = (cost: number, has: number): number => Math.min(cost, has) + carry * Math.min(1, Math.max(0, cost / has - worry));
   const fresh = Math.min(99, ...standing(t).filter((d) => d !== me).map((d) => reckon({ ...f, left: Math.max(1, left - 3) }, d, lore)));
   const each = all.flatMap((a): { a: Answer; cost: number }[] => {
     if (a.is === 'finish') return [{ a, cost: (1 - odds) * (me.health * 0.8 + carry + fresh * 0.8) }];
@@ -108,8 +108,8 @@ export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => v
   return { trip: t, took: { crowns: t.pile, floors: t.log.length, home: t.out === 'home', down: fallen(t).length, rounds, asked, swapped } };
 }
 /** How much three of them want left in them before the next floor. Found by trying: see `best`. */
-const WANT = [0, 14, 17, 20, 25, 27];
-const enough = (t: Trip, care: number): boolean => total(t) >= WANT[t.floor]! + care + (fallen(t).length ? 3 : 0);
+export const WANT = [0, 14, 17, 20, 25, 27];
+const enough = (t: Trip, care: number): boolean => !!t.fetch || total(t) >= WANT[t.floor]! + care + (fallen(t).length ? (t.floor >= T.black ? THUMB.lame : 3) : 0);
 
 function choose(t: Trip, h: Habit, dice: Rng, lore: Lore | null): [Which, string] {
   const doors = doorsOf(t), up = standing(t), fresh = [...up].sort((a, b) => b.health - a.health || b.wind - a.wind)[0]!;
@@ -132,6 +132,17 @@ function choose(t: Trip, h: Habit, dice: Rng, lore: Lore | null): [Which, string
     case 'think': which = front(doors[0]).worth + prize(doors[0]) >= front(doors[1]).worth + prize(doors[1]) ? 0 : 1;
   }
   return [which, front(doors[which]!).id];
+}
+
+/** Going back for somebody of the same house, with this many of them, packed for what they know is there. They are `worse` than the best three by that much, because one of those is down there. The share of tries that get them out. */
+export function fetches(tries: number, many: 1 | 2 | 3, level: number, { floor = 5, answer: how = 'think' as Habit['answer'], from = 1, worse = 6 } = {}): number {
+  let got = 0;
+  for (let i = 0; i < tries; i++) {
+    const seed = from + i * 7, foe = FOES[i % FOES.length]!, f = T.foes[foe], kits = [[f.weapon.good, f.armour.good], ...USUAL.slice(1)] as unknown as Packing, [a, b, c] = party(kits, level - worse), left = { ...a!, id: 'left', name: 'Dot' };
+    const start = startFetch({ seed, party: [a!, b!, c!].slice(0, many), bag: USUAL_BAG, hard: hardFor(level) - DELVE_HOUSE_TUNING.fetch.easier, fetch: { who: left, floor, foe, tell: TELLS.find((t) => t.of.includes(foe))!.id } });
+    if (gotThem(playOut(start, { ...THINKS, answer: how }).trip)) got++;
+  }
+  return got / tries;
 }
 
 /** Whichever set does best against everything down there, minding most about what can be heard from the top. */
