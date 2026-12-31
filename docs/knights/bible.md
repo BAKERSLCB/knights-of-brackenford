@@ -178,6 +178,9 @@ empty-handed**.
 
 ## 9. Tourneys and competitions
 
+**Decided** (31 December 2026). Let Leon play the [six event prototypes](fair.md) before choosing which, if any, go on the tour.
+The current calendar stays in place for the playtest.
+
 **Decided** (23 December 2026): there are **a lot of different types of tourneys and
 competitions to enter**. This is where Knights differs most from NRL Sim, which has one
 fixture a week. The backbone was an eight-rider knockout every fourth week, and the season
@@ -209,6 +212,7 @@ Several can fall in the same week. A knight can only be in one place, so choosin
 
 - What can you do live in a joust? A lance aim, a shield set, a spur? (These three are built.)
 - Are the first four odd ones right, and which come next?
+- Which of the six trials earns a rematch? Should any replace the Popinjay?
 
 ## 10. World and tone
 
@@ -285,3 +289,4 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-30 | A knight against a beast goes in as an event, after the one-on-one ([beasts.md](beasts.md)) | Leon |
 | 2026-12-31 | A knight can die in the dungeon only by being left behind on the deepest floors, below the Black Door, at most one a trip ([delve.md](delve.md)) | Leon |
 | 2026-12-31 | A knight can lose a limb for good only from a choice whose price is written on the button, at most once a season | Leon |
+| 2026-12-31 | Prototype the new events for a playtest before choosing any for the tour ([fair.md](fair.md)) | Leon |

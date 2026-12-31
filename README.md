@@ -38,6 +38,8 @@ The [phone checks](docs/knights/story-playtest.md#repeat-the-checks) cover the f
 
 ## The labs
 
+[Try the six event prototypes](https://bakerslcb.github.io/knights-of-brackenford/#fairlab). Change a call with **Same draw** and use **Play notes** to keep a verdict. **Wagon & yard** leads to the other practice screens.
+
 Each part of Knights can also be tried on its own. Run `npm run dev` and open one of these.
 Nothing in a lab is saved, and labs never open in a release build.
 
@@ -45,6 +47,8 @@ Nothing in a lab is saved, and labs never open in a release build.
 |---|---|
 | [`/#storylab`](http://localhost:5173/#storylab) | [Torra’s season](docs/knights/story-playtest.md). Play eight chapters from a boast to a farewell without opening a saved house |
 | [`/#wagonlab`](http://localhost:5173/#wagonlab) | [Compare five wagons](docs/knights/wagon-lab.md) or [try the week-six departure](http://localhost:5173/#wagonlab?week=6) in a practice house |
+| [`/#fairlab`](http://localhost:5173/#fairlab) | [The Trial Grounds](docs/knights/fair.md). Six events, repeatable draws and play notes |
+| [`/#yardlab`](http://localhost:5173/#yardlab) | [Practice yard](docs/knights/yard.md). Raise a horse, train a companion, track a stray and sell to returning merchants |
 | [`/#knightslab`](http://localhost:5173/#knightslab) | The knights: art, animations and colours |
 | [`/#knightslab?view=village`](http://localhost:5173/#knightslab?view=village) | The village: place buildings and watch knights use them (`&town=full` for a busy one) |
 | [`/#joustlab`](http://localhost:5173/#joustlab) | Ride a joust, one call at a time (`?left=torra&right=bram&seed=12`) |

@@ -1,6 +1,6 @@
 # A practice yard
 
-**Draft for #410.** This lab opens a spare book and purse. It never loads or saves a house. A reload starts again, and a release build ignores the address. The tabs share animals, money and weeks until you leave. **Reset** repeats the same seed or moves to the next one.
+**Draft for #410.** This lab opens a spare book and purse. It never loads or saves a house. A reload starts again, and a release build ignores the address. The tabs share animals, money and weeks until you leave. **Reset** repeats the same seed or moves to the next one. **Trials** opens the [six event prototypes](fair.md) in a new tab. The yard reads the device’s text-size setting. Changing practice tabs never changes that setting.
 
 ## The stud book · #413
 

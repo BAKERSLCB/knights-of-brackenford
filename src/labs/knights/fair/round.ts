@@ -1,4 +1,5 @@
 import type { KnightSound } from '../../../knights/sound/presets';
+import { DOUBLE } from '../../../knights/ui/oneTap';
 import { el } from '../../../ui/dom';
 import { nextDraw, type Note, type Report } from './book';
 import { FAIR, type EventId } from './words';
@@ -11,6 +12,7 @@ export interface Desk {
   next(): void;
   notes(): void;
   play(name: KnightSound): void;
+  busy(active: boolean): void;
 }
 export interface Entry {
   id: EventId;
@@ -36,7 +38,7 @@ export function enter<S>(id: EventId, trial: Trial<S>): Entry {
 }
 
 function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)'), report: Report = { seed, calls: [] };
+  const motion = matchMedia('(prefers-reduced-motion: reduce)'), report: Report = { seed, calls: [], active: true };
   const left = el('b'), right = el('b'), turn = el('span'), image = canvas(), ctx = painter(image);
   const board = el('div', { class: 'fg-score' }, left, turn, right);
   const beat = el('p', { class: 'fg-beat' }), message = el('p', { class: 'fg-message' });
@@ -46,7 +48,7 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
   desk.field.replaceChildren(stage);
 
   let now = trial.start(seed), before = now, call = -1, at = performance.now(), last = -100, frame = 0;
-  let moving = false, closed = false;
+  let moving = false, closed = false, refocus = false;
   let cues: ReturnType<NonNullable<Trial<S>['sounds']>> = [], cursor = 0;
 
   function choose(index: number): void {
@@ -54,7 +56,8 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
     if (closed || moving || !choice || choice.blocked || card.result) return;
     if (!report.calls.length) desk.note.runs.push(report);
     report.calls.push(choice.label);
-    moving = true;
+    moving = true; desk.busy(true);
+    refocus = !!calls.querySelector('button:focus-visible');
     for (const b of calls.querySelectorAll('button')) {
       b.disabled = true;
       b.classList.toggle('is-chosen', b === calls.children[index]);
@@ -100,17 +103,19 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
   function tick(t: number): void {
     if (closed) return;
     const calm = motion.matches, elapsed = Math.max(0, t - at);
-    const progress = moving ? Math.min(1, elapsed / (calm ? 220 : trial.duration ?? 1450)) : 1;
+    const progress = moving ? Math.min(1, elapsed / (calm ? DOUBLE.ms : trial.duration ?? 1450)) : 1;
     if (moving && !calm) {
       while (cursor < cues.length && cues[cursor]![0] <= progress) {
         const [when, name] = cues[cursor++]!;
         if (progress - when < 0.12) desk.play(name);
       }
     }
-    if (moving && progress === 1) {
-      moving = false; read();
+    const arrived = moving && progress === 1;
+    if (arrived) {
+      moving = false; desk.busy(false); read();
+      if (refocus && document.activeElement === document.body) calls.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true });
     }
-    if (moving || calm || t - last >= 80 || frame === 0) {
+    if (arrived || frame === 0 || (!calm && (moving || t - last >= 80))) {
       ctx.save();
       trial.paint(ctx, { before, now, call, progress: calm ? 1 : progress, seconds: calm ? 0 : elapsed / 1000, calm });
       ctx.restore();
@@ -122,5 +127,8 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
   function redraw(): void { cancelAnimationFrame(frame); frame = 0; tick(performance.now()); }
   motion.addEventListener('change', redraw);
   read(); redraw();
-  return () => { closed = true; cancelAnimationFrame(frame); motion.removeEventListener('change', redraw); };
+  return () => {
+    closed = true; delete report.active; desk.busy(false);
+    cancelAnimationFrame(frame); motion.removeEventListener('change', redraw);
+  };
 }

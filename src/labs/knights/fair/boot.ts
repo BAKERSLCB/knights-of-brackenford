@@ -1,18 +1,22 @@
 import { GEAR_ICONS } from '../../../art/knights/assets';
 import { openKnightsAudio } from '../../../knights/sound/engine';
 import { oneTapAtATime } from '../../../knights/ui/oneTap';
-import { el } from '../../../ui/dom';
+import { settings as preferences } from '../../../knights/ui/settings';
+import { applyTextSize } from '../../../ui/textSize';
+import { el, hintScroll } from '../../../ui/dom';
 import { FAIR_LAB_HASH } from '../route';
 import { entry, firstDraw, fromHash, hashFor, type Book } from './book';
 import { cover } from './covers';
 import { trials } from './events';
+import { destinations } from './places';
 import { showNotes } from './notes';
 import { button, type Entry } from './round';
 import { EVENTS, FAIR, type EventId } from './words';
 import './fair.css';
 
 export function bootFairLab(): { root: HTMLElement; stop(): void } {
-  const book: Book = {}, settings = { muted: false, volume: 0.42 };
+  applyTextSize(preferences().textSize);
+  const book: Book = {}, settings = { muted: preferences().muted, volume: 0.42 };
   const { audio, close } = openKnightsAudio(() => settings);
   const head = el('header'), field = el('div', { class: 'fg-field' });
   const page = el('div', { class: 'fg-page' }, head, field), root = el('main', { class: 'fg' }, page);
@@ -21,30 +25,39 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
   let leave: (() => void) | undefined;
   let current: EventId | undefined;
   let panel: HTMLElement | undefined;
+  let clearHints: Array<() => void> = [];
   const idList = trials.map((t) => t.id);
 
-  function hideNotes(): void {
+  let returnTo: HTMLButtonElement;
+  function hidePanel(): void {
+    clearHints.forEach((stop) => stop()); clearHints = [];
     panel?.remove(); panel = undefined;
     page.hidden = false;
     if (!current) menu();
-    head.querySelector<HTMLButtonElement>('.fg-book')?.focus({ preventScroll: true });
+    returnTo.focus({ preventScroll: true });
   }
-  function notes(): void {
+  function showPanel(node: HTMLElement, source: HTMLButtonElement): void {
     if (panel) return;
-    panel = showNotes(book, idList, current, hideNotes);
+    panel = node; returnTo = source;
     page.hidden = true;
     root.append(panel);
+    clearHints = Array.from(panel.querySelectorAll<HTMLElement>('.fg-notes nav, .fg-editor'), hintScroll);
+    panel.querySelector('nav button[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
     panel.querySelector('button')?.focus();
   }
+  function notes(): void {
+    showPanel(showNotes(book, idList, current, hidePanel), notebook);
+  }
 
-  const sound = button(FAIR.sound, () => {
+  const sound = button(settings.muted ? FAIR.silent : FAIR.sound, () => {
     settings.muted = !settings.muted;
     audio.applyMasterGain();
     sound.textContent = settings.muted ? FAIR.silent : FAIR.sound;
     sound.setAttribute('aria-pressed', String(!settings.muted));
     if (!settings.muted) audio.playSfx('horn');
   }, 'fg-sound');
-  sound.setAttribute('aria-pressed', 'true');
+  sound.setAttribute('aria-pressed', String(!settings.muted));
+  const more = button(FAIR.more, () => showPanel(destinations(hidePanel), more));
   const notebook = button(FAIR.notes, notes, 'fg-book');
   const medal = el('img', { attrs: { src: GEAR_ICONS.chalice, alt: '' } });
   const heading = (text: string) => {
@@ -58,7 +71,7 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
   function menu(): void {
     leave?.(); leave = undefined; current = undefined;
     address(FAIR_LAB_HASH);
-    head.replaceChildren(medal, heading(FAIR.title), el('span', { class: 'fg-aside', text: FAIR.practice }), notebook);
+    head.replaceChildren(medal, heading(FAIR.title), el('span', { class: 'fg-aside', text: FAIR.practice }), more, notebook);
     field.replaceChildren(el('section', { class: 'fg-menu', attrs: { 'aria-label': 'Try an event' } }, ...trials.map((t) => {
       const { title, hook } = EVENTS[t.id], n = book[t.id], seed = n?.runs[n.runs.length - 1]?.seed ?? firstDraw(t.id);
       const b = button('', () => start(t, seed), 'fg-card');
@@ -76,6 +89,7 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
       el('span', { class: 'fg-draw', text: FAIR.draw(seed) }), sound, notebook);
     leave = t.open(seed, {
       field, note: entry(book, t.id), notes, play: (name) => audio.playSfx(name),
+      busy: (active) => { notebook.disabled = active; },
       again: (draw) => start(t, draw),
       next: () => {
         const next = trials[(trials.indexOf(t) + 1) % trials.length]!;
@@ -85,17 +99,18 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
   }
   function visit(): void {
     if (!location.hash || location.hash.split('?')[0] !== FAIR_LAB_HASH) { location.reload(); return; }
-    if (panel) hideNotes();
     const { event, seed } = fromHash(location.hash), t = trials.find((trial) => event === trial.id);
+    if (panel) hidePanel();
     if (t) start(t, seed); else menu();
   }
   function back(e: KeyboardEvent): void {
-    if (e.key === 'Escape') { if (panel) hideNotes(); else if (current) menu(); }
+    if (e.key === 'Escape') { if (panel) hidePanel(); else if (current) menu(); }
   }
   window.addEventListener('hashchange', visit);
   window.addEventListener('keydown', back);
   visit();
   return { root, stop() {
+    clearHints.forEach((stop) => stop());
     leave?.(); close(); root.remove();
     window.removeEventListener('hashchange', visit);
     window.removeEventListener('keydown', back);

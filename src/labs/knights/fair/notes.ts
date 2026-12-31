@@ -1,7 +1,7 @@
 import { el } from '../../../ui/dom';
 import { entry, notesFor, type Book } from './book';
 import { button } from './round';
-import { EVENTS, FAIR, VERDICTS, type EventId } from './words';
+import { EVENTS, FAIR, QUESTIONS, VERDICTS, type EventId } from './words';
 
 /** All feedback stays in this page. The player chooses whether to copy it out. */
 export function showNotes(book: Book, ids: EventId[], select: EventId | undefined, close: () => void): HTMLElement {
@@ -19,7 +19,8 @@ export function showNotes(book: Book, ids: EventId[], select: EventId | undefine
     }
   }, 'fg-gold');
   const update = (): void => {
-    text.value = notesFor(book);
+    const content = notesFor(book);
+    text.value = content ? `${window.innerWidth} × ${window.innerHeight}\n${content}` : '';
     copy.disabled = !text.value;
     copy.textContent = FAIR.copy;
   };
@@ -33,7 +34,7 @@ export function showNotes(book: Book, ids: EventId[], select: EventId | undefine
       });
       return b;
     }));
-    const noteBox = el('textarea', { attrs: { maxlength: '500', 'aria-label': FAIR.question, placeholder: FAIR.placeholder } });
+    const noteBox = el('textarea', { attrs: { maxlength: '500', 'aria-label': QUESTIONS[id], placeholder: FAIR.placeholder } });
     noteBox.value = note.note;
     noteBox.oninput = () => { note.note = noteBox.value; update(); };
     const sync = (): void => {
@@ -44,9 +45,9 @@ export function showNotes(book: Book, ids: EventId[], select: EventId | undefine
         b.querySelector('small')!.textContent = book[key]?.verdict ?? FAIR.tries(book[key]?.runs.length ?? 0);
       });
     };
-    editor.replaceChildren(el('h2', { text: EVENTS[id].title }), votes, el('label', { text: FAIR.question }, noteBox),
+    editor.replaceChildren(el('h2', { text: EVENTS[id].title }), votes, el('label', { text: QUESTIONS[id] }, noteBox),
       el('p', { text: FAIR.guide }), text);
-    sync();
+    sync(); editor.scrollTop = 0;
   }
   for (const id of ids) {
     const b = button(EVENTS[id].title, () => show(id));

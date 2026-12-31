@@ -11,10 +11,20 @@ describe('the practice grounds', () => {
     expect(fairLabRequested('#fairlab?event=pig')).toBe(false);
   });
   it('accepts shareable draws and refuses malformed event names or seeds', () => {
+    expect(fromHash('#fairlab?event=hunt')).toEqual({ event: 'hunt', seed: 9 });
+    expect(fromHash('#fairlab?event=castle&seed=0')).toEqual({ event: 'castle', seed: 55 });
     expect(fromHash(hashFor('race', 72))).toEqual({ event: 'race', seed: 72 });
     expect(fromHash('#fairlab?event=__proto__&seed=-9')).toEqual({ seed: 11 });
     expect(fromHash('#fairlab?event=melee&seed=123abc')).toEqual({ event: 'melee', seed: 11 });
     expect(nextDraw(99_999_999)).toBe(1);
+  });
+  it('distinguishes opening the notebook mid-turn from leaving the field', () => {
+    const book: Book = {};
+    const run = { seed: 9, calls: ['Cut through'], active: true };
+    entry(book, 'hunt').runs.push(run);
+    expect(notesFor(book)).toContain('Draw 9 · Cut through · In play');
+    run.active = false;
+    expect(notesFor(book)).toContain('Draw 9 · Cut through · Left early');
   });
   it('keeps the calls of each run beside the verdict without using a save slot', () => {
     const book: Book = {};

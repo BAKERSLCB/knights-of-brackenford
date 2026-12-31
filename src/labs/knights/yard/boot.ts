@@ -1,6 +1,9 @@
+import { settings } from '../../../knights/ui/settings';
+import { hintScroll } from '../../../ui/dom';
+import { applyTextSize } from '../../../ui/textSize';
 import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { h, reloadOnHop } from '../controls';
-import { YARD_LAB_HASH } from '../route';
+import { FAIR_LAB_HASH, YARD_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
 import { visitAt } from './market';
 import { market } from './marketPages';
@@ -46,16 +49,17 @@ function animate(canvas: HTMLCanvasElement, sheet: Sheet): () => void {
 }
 
 export function bootYardLab() {
+  applyTextSize(settings().textSize);
   document.title = 'The yard · Practice';
   const style = h('style', { text: KNIGHTS_LAB_CSS + YARD_CSS }), root = h('main', { class: 'kl yd' });
   document.head.append(style); document.body.append(root); oneTapAtATime(root);
   const unhop = reloadOnHop(YARD_LAB_HASH);
   const trial = fromHash(location.hash);
-  let y = startYard(trial.seed), view = trial.view, stopArt: (() => void) | undefined;
+  let y = startYard(trial.seed), view = trial.view, closePage: (() => void) | undefined;
   let current = pages[view], lastVisit = -1;
 
   function open(page: Page): void {
-    stopArt?.();
+    closePage?.();
     current = page;
     const desk: Desk = {
       y, view, open, visit: (to, start) => { view = to; open(start ?? pages[to]); },
@@ -90,7 +94,10 @@ export function bootYardLab() {
         actions: [act('Back', () => open(back)), act('New seed', () => desk.reset(y.seed % 99999999 + 1)), act('Restart', () => desk.reset(y.seed), true)],
       }));
     };
-    const bar = h('header', {}, h('span', { class: 'yd-head', text: 'Practice yard' }), nav,
+    const trials = h('a', { class: 'yd-trials', text: 'Trials', attrs: {
+      href: FAIR_LAB_HASH, target: '_blank', rel: 'noopener', 'aria-label': 'Event trials in a new tab',
+    } });
+    const bar = h('header', {}, trials, h('span', { class: 'yd-head', text: 'Practice yard' }), nav,
       h('span', { class: 'yd-week', text: 'Week ' + y.week }),
       h('span', { class: 'yd-crowns', text: String(y.crowns), attrs: { 'aria-label': y.crowns + ' crowns' } }), act('Reset', restart, false, !!sheet.lock));
     const canvas = h('canvas', { attrs: { width: '256', height: '160', 'aria-hidden': 'true' } });
@@ -100,11 +107,12 @@ export function bootYardLab() {
     const footer = h('footer', {}, h('div', {}, ...(sheet.tools ?? [])), h('div', {}, ...sheet.actions));
     const focused = root.contains(document.activeElement);
     root.replaceChildren(bar, h('div', { class: 'yd-spread' }, picture, choice), footer);
-    stopArt = animate(canvas, sheet);
+    const stopArt = animate(canvas, sheet), stopHint = hintScroll(choice);
+    closePage = () => { stopArt(); stopHint(); };
     if (focused) name.focus({ preventScroll: true });
     history.replaceState(null, '', location.pathname + location.search + hashFor({ view, seed: y.seed }));
   }
 
   open(current);
-  return { root, stop() { stopArt?.(); unhop(); root.remove(); style.remove(); } };
+  return { root, stop() { closePage?.(); unhop(); root.remove(); style.remove(); } };
 }

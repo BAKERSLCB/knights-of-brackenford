@@ -17,6 +17,7 @@ export interface Report {
   seed: number;
   calls: string[];
   finish?: string;
+  active?: boolean;
 }
 export interface Note {
   verdict?: Verdict;
@@ -33,7 +34,7 @@ export function notesFor(book: Book): string {
     const note = book[id];
     if (!note || !(note.runs.length || note.note.trim() || note.verdict)) continue;
     lines.push([EVENTS[id].title, note.verdict, note.note.trim()].filter(Boolean).join(' · '));
-    for (const r of note.runs) lines.push(`${FAIR.draw(r.seed)} · ${r.calls.join(' → ')} · ${r.finish ?? 'Left early'}`);
+    for (const r of note.runs) lines.push(`${FAIR.draw(r.seed)} · ${r.calls.join(' → ')} · ${r.finish ?? (r.active ? FAIR.inPlay : FAIR.abandoned)}`);
     lines.push('');
   }
   return lines.join('\n').trim();
