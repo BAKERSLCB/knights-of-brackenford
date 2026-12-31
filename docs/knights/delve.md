@@ -206,7 +206,7 @@ What leaving does to ten seasons of a house is under [After the hole](balance.md
 
 The first eligible visit is certain. After that the house gets one roll on the trip's `wall` dice, one chance in three on the first floor won below the Black Door. Walking past or choosing **Leave it** spends the offer for that season. It costs nothing and the same treasure waits for another visit.
 
-Tap the glint to see who it is, what they can get and how much health they would have left. **Leave it** is the gold button. **Reach in. It will cost the hand, for good.** is on the other side of the screen from the glint. Neither works for half a second. Only that second choice takes 4 health and the shield hand. The house saves both the price and the treasure before the snap. A failed write leaves the knight and the offer as they were.
+Tap the glint to see who it is, what they can get and how much health they would have left. Even on a resumed trip, the steward stays clear of the portrait and question. This also applies when you decide whether to carry somebody home. **Leave it** is the gold button. **Reach in. It will cost the hand, for good.** is on the other side of the screen from the glint. Neither works for half a second. Only that second choice takes 4 health and the shield hand. The house saves both the price and the treasure before the snap. A failed write leaves the knight and the offer as they were.
 
 | In order, once each | Crowns | Renown |
 |---|---:|---:|

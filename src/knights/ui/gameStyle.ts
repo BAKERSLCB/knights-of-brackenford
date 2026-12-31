@@ -88,6 +88,8 @@ export const GAME_CSS = `
 .kh:has(> .kh-steward.is-on) > .kh-over .kn-screen > .kn-head { margin-bottom: var(--kh-said, 0px); transition: none; }
 /* Clear of the building being placed */
 .kh:has(.is-placing) .kh-steward { top: calc(60px + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* On the stairs a quick tap can bring up a choice before the steward has finished speaking. */
+.kh:has(.dv.is-asking) > .kh-steward { display: none; }
 /* Leave the first rider’s salute clear and keep the tip still when the pennant goes away. */
 .kh:has(.jl) .kh-steward { --kn-notch-l: initial; left: calc(max(8px, var(--kn-side-l)) + var(--jl-salute-width) + 8px); top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; max-width: calc(100% - 2 * (max(8px, var(--kn-side-l), var(--kn-side-r)) + var(--jl-salute-width) + 8px)); padding: 4px 12px 4px 5px; }
 @media (max-width: 700px) { .kh:has(.jl) .kh-steward { gap: 8px; } .kh:has(.jl) .kh-steward p { font-size: var(--kn-text-small); line-height: 1.25; } }
