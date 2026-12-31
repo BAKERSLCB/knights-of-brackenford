@@ -15,14 +15,14 @@ import { looseAt, type Dir, type Loose, type Stain } from '../../pairs/screen/fi
 import type { Bearing, State } from '../../pairs/screen/poses';
 import { DELVE_TUNING } from '../tuning';
 import type { Foe, Loot, Trip } from '../types';
-import { ENDS, FETCH, FOE_INFO, RUSH, sayBite, sayBlow, THING_INFO } from '../words';
+import { DOOR_WORDS, ENDS, FETCH, FOE_INFO, RUSH, sayBite, sayBlow, THING_INFO } from '../words';
 
 export type Tone = 'good' | 'bad' | 'plain';
 /** Somebody's id, or which of whatever it is. */
 export type Who = string | number;
 export interface DelvePop { at: number; on: Who; text: string; tone: Tone }
 export interface DelveLine { at: number; text: string; tone: Tone }
-export type DelveNoise = 'enter' | 'comes' | 'miss' | 'shield' | 'clang' | 'scrape' | 'shoved' | 'bite' | 'maul' | 'floor' | 'face' | 'glance' | 'crash' | 'roar' | 'rush' | 'thud' | 'helm' | 'drop' | 'swing' | 'cut' | 'deep' | 'kill' | 'topple' | 'net' | 'meat' | 'bread' | 'torch' | 'swap' | 'flee' | 'clap' | 'loot' | 'lift';
+export type DelveNoise = 'enter' | 'alarm' | 'comes' | 'miss' | 'shield' | 'clang' | 'scrape' | 'shoved' | 'bite' | 'maul' | 'floor' | 'face' | 'glance' | 'crash' | 'roar' | 'rush' | 'thud' | 'helm' | 'drop' | 'swing' | 'cut' | 'deep' | 'kill' | 'topple' | 'net' | 'meat' | 'bread' | 'torch' | 'swap' | 'flee' | 'clap' | 'loot' | 'lift';
 /** Something to hear, and to see fly. `dir` is the way it was going. */
 export interface DelveCue { at: number; noise: DelveNoise; x: number; y: number; up: number; dir: Dir; on: Who }
 
@@ -143,7 +143,10 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
   /** Out through the far wall, or wherever it goes. */
   const leave = (i: number, at: number, long: number): void => { const b = pack[i]!; face(b, at, 1); go(b, at + 60, at + 60 + long, OFF); b.gone = at + 60 + long; for (const h of b.held) h.to = Math.min(h.to, at); };
 
-  cues.push({ at: 60, noise: 'enter', x: 60, y: 0, up: 30, dir: 1, on: 0 }); say(160, says.shows);
+  if (f.door.alert) cue(20, 'alarm', 0);
+  cues.push({ at: 60, noise: 'enter', x: 60, y: 0, up: 30, dir: 1, on: 0 });
+  if (f.door.alert) say(160, `${DOOR_WORDS.rang} ${says.shows}`, 'bad');
+  else say(160, says.shows);
 
   let t = INTRO;
   for (const r of f.rounds) {
@@ -202,8 +205,15 @@ export function filmFloor(before: Trip, now: Trip, figureOf: (id: string) => Fig
         }
       } else if (a.is === 'bite') {
         // ── It comes ───────────────────────────────────────────────────────
-        const i = a.by, b = pack[i]!, s = side(i), again = r.acts.indexOf(a) > 0 && r.acts[r.acts.indexOf(a) - 1]!.is === 'bite', hits = Math.max(clock + (foe === 'bear' || foe === 'troll' ? 620 : again ? 400 : 540), front.x[front.x.length - 1]![0] + 40, b.x[b.x.length - 1]![0] + 280), kx = endOf(front), bx = endOf(b), near = way.near + (many ? 0 : 2), to = clamp(kx + s * near, FAR.from - 40, FAR.to + 40), sword = everybody.find((d) => d.who.id === front.id)!.who.weapon.kind === 'sword', { how } = a, out = (by: number): void => go(b, hits + 60, hits + 340, clamp(kx + s * (near + by), FAR.from, FAR.to));
-        if (way.charges) { go(b, clock + 20, hits - 420, clamp(bx + s * 14, FAR.from, FAR.to), 1); go(b, hits - 410, hits - 10, to); } else { go(b, clock + 20, hits - 300, kx + s * (near + 26), 1); go(b, hits - 290, hits, to); }
+        const i = a.by, b = pack[i]!, s = side(i), again = r.acts.indexOf(a) > 0 && r.acts[r.acts.indexOf(a) - 1]!.is === 'bite';
+        // A second wolf or skeleton can be right across the room. Allow its run-up before the snap.
+        const kx = endOf(front), bx = endOf(b), near = way.near + (many ? 0 : 2), to = clamp(kx + s * near, FAR.from - 40, FAR.to + 40);
+        const ready = Math.max(clock + 20, b.x[b.x.length - 1]![0] + 1), from = kx + s * (near + 26);
+        const hits = Math.max(clock + (foe === 'bear' || foe === 'troll' ? 620 : again ? 400 : 540), front.x[front.x.length - 1]![0] + 40,
+          ready + (way.charges ? 460 : 300 + Math.ceil(Math.abs(from - bx))));
+        const sword = everybody.find((d) => d.who.id === front.id)!.who.weapon.kind === 'sword', { how } = a, out = (by: number): void => go(b, hits + 60, hits + 340, clamp(kx + s * (near + by), FAR.from, FAR.to));
+        if (way.charges) { go(b, ready, hits - 420, clamp(bx + s * 14, FAR.from, FAR.to), 1); go(b, hits - 410, hits - 10, to); }
+        else { go(b, ready, hits - 300, from, 1); go(b, hits - 290, hits, to); }
         face(b, hits - 460, back(s)); face(front, hits - 460, s); b.lunges.push(hits); cue(hits - 400, 'comes', i, 30, back(s));
         front.acts.push({ is: 'clash', at: hits, move: how === 'clang' ? 'block' : how === 'dodge' || how === 'miss' ? 'duck' : how === 'scrape' ? 'parry' : 'strike', attacking: false });
         cue(hits, a.floored ? 'floor' : ({ maul: 'maul', bite: 'bite', scrape: 'scrape', shove: 'shoved', clang: sword ? 'shield' : 'clang', dodge: 'miss', miss: 'miss' } as const)[how], front.id, 36, back(s));

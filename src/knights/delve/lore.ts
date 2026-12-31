@@ -5,10 +5,10 @@ import { suits } from './delve';
 import { branch } from '../people/roll';
 import { DELVE_TUNING } from './tuning';
 import { ARM_NAME, COAT_NAME, TELLS, tellOf, THING_INFO, TIPS } from './words';
-import { THINGS, type Foe } from './types';
+import { THINGS, type Foe, type Trip } from './types';
 import type { PairFighter } from '../pairs';
 
-export type Fact = 'weapon' | 'armour' | 'thing';
+export type Fact = 'weapon' | 'armour' | 'thing' | `saw.${string}`;
 /** `facts` are `troll.weapon` and so on, `tells` the clues whose owner is known, and `met` whatever they have been in a room with. */
 export interface Lore { facts: Set<`${Foe}.${Fact}`>; tells: Set<string>; met: Set<Foe>; best: number; trips: number }
 /** Everybody has met a boar. The Beast Pen has them, and they mind the same things down here. */
@@ -21,14 +21,32 @@ export function newLore(): Lore {
 }
 export function learn(lore: Lore, foe: Foe, ...facts: readonly Fact[]): void { for (const x of facts.length ? facts : (['weapon', 'armour', 'thing'] as const)) lore.facts.add(`${foe}.${x}`); }
 /** They have been in a room with it. */
-export function meet(lore: Lore, foe: Foe, tell: string): void { lore.met.add(foe); lore.tells.add(tell); learn(lore, foe); }
+export function meet(lore: Lore, foe: Foe, tell: string): void {
+  lore.met.add(foe); lore.tells.add(tell); learn(lore, foe);
+  // A feather seen on a basilisk's door isn't evidence of a goose. Keep the pair, even when the clue was familiar.
+  learn(lore, foe, `saw.${tell}`);
+}
 export const knows = (lore: Lore, foe: Foe, fact: Fact): boolean => lore.facts.has(`${foe}.${fact}`);
+/** Only clues actually followed, never guessed from a tip or from an older house's separate lists. */
+export const sightings = (lore: Lore, foe: Foe): string[] => TELLS.filter((t) => knows(lore, foe, `saw.${t.id}`)).map((t) => t.text);
 /** Anything at all about it. */
 export const knownFoe = (lore: Lore, foe: Foe): boolean => knows(lore, foe, 'weapon') || knows(lore, foe, 'armour');
 /** What a clue could be, as far as anybody knows. */
 export const could = (lore: Lore, tell: string): readonly Foe[] => (lore.tells.has(tell) ? tellOf(tell).of.filter((f) => knownFoe(lore, f)) : []);
 /** What a clue is, when it can only be one thing and that is known. */
 export const surely = (lore: Lore, tell: string): Foe | null => { const all = could(lore, tell); return all.length === 1 && tellOf(tell).of.length === 1 ? all[0]! : null; };
+
+/** One thing that helps, with what they still have to hand first. Never look behind the door. */
+export function counter(lore: Lore, tell: string, { bag, party }: Pick<Trip, 'party' | 'bag'>): { name: string; ready: boolean } | null {
+  const foe = surely(lore, tell);
+  if (!foe) return null;
+  const { weapon, armour, stops } = DELVE_TUNING.foes[foe], up = party.filter((p) => p.health > 0);
+  const tool = knows(lore, foe, 'thing') && bag.find((t) => stops[t] || (t === 'bread' && foe === 'goose'));
+  if (tool) return { name: THING_INFO[tool].short, ready: true };
+  const arms = knows(lore, foe, 'weapon') && { name: ARM_NAME[weapon.good], ready: up.some((p) => p.who.weapon.kind === weapon.good) };
+  const coat = knows(lore, foe, 'armour') && { name: COAT_NAME[armour.good], ready: up.some((p) => p.who.armour.kind === armour.good) };
+  return arms && arms.ready ? arms : coat && coat.ready ? coat : arms || coat || null;
+}
 /** Whether what somebody has is right for it, as far as anybody knows. Nought is neither, or nobody has said. */
 export const suitsKnown = (lore: Lore, foe: Foe, kit: Pick<PairFighter, 'weapon' | 'armour'>): ReturnType<typeof suits> => { const s = suits(foe, kit); return { weapon: knows(lore, foe, 'weapon') ? s.weapon : 0, armour: knows(lore, foe, 'armour') ? s.armour : 0 }; };
 

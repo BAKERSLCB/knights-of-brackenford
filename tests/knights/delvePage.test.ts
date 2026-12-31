@@ -6,12 +6,13 @@ import { add } from '../../src/knights/armoury';
 import { rankStories } from '../../src/knights/crier';
 import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, doorsOf, fallen, FETCH, goHome, HAND, homeWith, isBelow, lastFloor, leave, LEAVE, openDoor, standing, type Trip } from '../../src/knights/delve';
 import { HUSH } from '../../src/knights/delve/screen';
-import { atSmith, fetchNow, fetchWeek, goDown, goFetch, haveRead, mayLeave, nextWeek, newGame, packFor, reachIn, step, wallIn, whyNotDown, whyNotFetch, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
+import { atSmith, fetchNow, fetchWeek, gameFrom, goDown, goFetch, haveRead, mayLeave, nextWeek, newGame, packFor, reachIn, saveOf, step, wallIn, whyNotDown, whyNotFetch, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
 import { barrowIn } from '../../src/knights/ui/barrow';
 import { NOT_FORGOTTEN } from '../../src/knights/ui/delveFarewell';
 import { nextPiece, open } from '../../src/knights/ui/screens/delve';
 import { StubNode, stubDocument } from '../ui/stubDom';
+import { signedForGood } from './forGood';
 
 const ctx = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'getImageData' || k === 'createImageData' ? (...a: number[]) => ({ data: new Uint8ClampedArray(4 * (a[2] ?? a[0]!) * (a[3] ?? a[1]!)) }) : String(k).startsWith('create') ? () => ({ addColorStop: () => {} }) : () => {}), set: () => true });
 const FIVE = newGame({ seed: 7, name: 'Brackenford', colours: 'lastlight-teal', knights: ['torra', 'pip', 'aldous', 'bram', 'cael'] as never });
@@ -57,6 +58,54 @@ describe('the page', () => {
     s.until(s.ended); expect(s.node.words()).toContain('Deepest yet'); expect(s.node.words()).not.toContain('Same hole');
     last(s.all('is-real')[0]!.all().filter((n) => n.tagName === 'BUTTON')).click(); expect(s.at.home).toBe(1);
   });
+  it('shows the cost before choosing a door, then marks exactly who would ring the heavy bell', () => {
+    const g = below(), t = g.delve.trip!.now;
+    const resume = (now: Trip) => sitting({ ...g, delve: { ...g.delve, trip: { before: now, now } } });
+    const ready = resume({ ...t, seed: 35, bag: ['net'] }), spent = resume({ ...t, seed: 35, bag: [] });
+    expect(ready.all('dv-door')[0]!.words()).toContain('Net kept · Easier');
+    expect(spent.all('dv-door')[0]!.words()).toContain('No net · Fiercer');
+    expect(spent.all('dv-door')[1]!.words()).toContain('Quiet');
+    const s = resume({ ...t, seed: 317, party: t.party.map((p, i) => i ? p : { ...p, health: DELVE_TUNING.bell.lift - 1 }) });
+    const heavy = s.all('dv-door')[1]!;
+    expect(heavy.words()).toContain(`${DELVE_TUNING.bell.lift}+ ♥ or fiercer`);
+    heavy.click();
+    expect(s.all('dv-first').map((n) => n.words().includes('Rings!'))).toEqual([true, false, false]);
+    s.all('dv-door')[0]!.click();
+    expect(s.all('dv-first').some((n) => n.words().includes('Rings!'))).toBe(false);
+    expect(s.at.saves).toBe(0);
+  });
+  it('brings an unknown clue back on the other door next season, even after a full phone and a reload', () => {
+    const reload = (g: Game): Game => gameFrom(JSON.parse(JSON.stringify(saveOf(g).sections)))!;
+    let g = signedForGood(newGame({ seed: 3, name: 'Juniper', colours: 'lastlight-teal' }));
+    while (turnOf(g.house) < 17) g = nextWeek(g);
+    const clue = 'A rattle in step with you.', fact = 'skeletons.saw.skeletons.2', s = sitting(g), begin = s.all('dv-big')[0]!;
+    begin.click(); begin.click();
+    const unseen = s.all('dv-door')[1]!;
+    expect(unseen.words()).toContain(clue); expect(unseen.words()).not.toContain('Skeletons');
+    unseen.click(); expect(s.all('dv-ask')[0]!.words()).toContain('Nobody knows');
+    const first = s.all('dv-first')[0]!;
+    first.click(); first.click(); expect(s.at.saves).toBe(2); s.until(() => s.dock().length > 0);
+    const hold = s.all('is-hold')[0]!, before = s.at.game;
+    s.at.full = true; hold.click();
+    expect(s.at.game).toBe(before); expect(before.delve.facts).not.toContain(fact);
+    s.at.full = false; hold.click(); hold.click();
+    const stairs = reload(s.at.game), reloaded = sitting(stairs);
+    expect(stairs.delve.facts.filter((x) => x === fact)).toHaveLength(1);
+    expect(stairs.delve.trip!.now.pile).toBe(23);
+    const home = last(reloaded.dock());
+    home.click(); home.click();
+    expect(reloaded.at.saves).toBe(1); expect(reloaded.at.game.house.crowns).toBe(stairs.house.crowns + 23);
+    g = reload(reloaded.at.game);
+    expect(sitting(g).all('kh-hole-notes')[0]!.words()).toContain(clue);
+    while (g.house.season < 3) g = nextWeek(g);
+    const later = sitting(reload(g));
+    later.all('dv-big')[0]!.click();
+    const recognised = later.all('dv-door')[0]!.words();
+    for (const text of [clue, 'Skeletons', 'No mace']) expect(recognised).toContain(text);
+    expect(later.all('dv-door')[1]!.words()).toContain('✓ Sword');
+    last(later.all('dv-notes-button')).click();
+    expect(later.all('dv-notes')[0]!.words()).toContain(clue);
+  });
   it('shows nothing and changes nothing when it can’t be saved', () => {
     const s = sitting(OPEN); s.at.full = true; s.all('dv-big')[0]!.click(); expect(s.doors()).toBe(false); expect(s.at.game).toBe(OPEN);
     s.at.full = false; s.all('dv-big')[0]!.click(); expect(s.doors()).toBe(true); const at = s.at.game;
@@ -96,7 +145,9 @@ function play(from: Game, want: (t: Trip) => boolean, say = 'hold'): Game {
     for (let i = 0; i < 40; i++) {
       const t = g.delve.trip?.now; if (!t || t.at === 'over') break; if (want(t)) return g;
       if (t.at === 'stairs' && !canGoDeeper(t)) break;
-      const up = standing(t); g = step(g, t.at === 'doors' ? openDoor(t, ((seed >> 1) % 2) as 0 | 1, up[(seed + t.floor) % up.length]!.who.id) : t.at === 'fight' ? answer(t, answers(t).find((a) => a.is === say) ?? { is: 'hold' }) : deeper(t));
+      // Try the quiet route as well as a fixed side. The party set out with an empty bag.
+      const which = seed % 2 && !t.fetch && t.at === 'doors' ? (doorsOf(t)[0].bell ? 1 : 0) : ((seed >> 1) % 2) as 0 | 1;
+      const up = standing(t); g = step(g, t.at === 'doors' ? openDoor(t, which, up[(seed + t.floor) % up.length]!.who.id) : t.at === 'fight' ? answer(t, answers(t).find((a) => a.is === say) ?? { is: 'hold' }) : deeper(t));
     }
   }
   throw new Error('It never happened');
