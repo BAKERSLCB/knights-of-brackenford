@@ -5,7 +5,7 @@ import { bootNativeMirror } from './core/storage/native';
 import { IOS_CODE } from './core/storage/platform';
 import {
   chariotLabRequested, chariotStudyRequested, contestLabRequested, delveLabRequested, joustLabRequested, knightsLabRequested, letterLabRequested, liegeLabRequested,
-  meleeLabRequested, beastLabRequested, pairsLabRequested, popinjayLabRequested, questLabRequested, ransomLabRequested, recruitLabRequested, siegeLabRequested,
+  meleeLabRequested, beastLabRequested, pairsLabRequested, popinjayLabRequested, questLabRequested, ransomLabRequested, recruitLabRequested, siegeLabRequested, storyLabRequested,
 } from './labs/knights/route';
 
 /** Each lab: does this address ask for it, and how it opens. */
@@ -15,6 +15,7 @@ const LABS: readonly (readonly [requested: (hash: string) => boolean, open: () =
   [questLabRequested, async () => (await import('./labs/knights/quests/boot')).bootQuestLab()],
   [meleeLabRequested, async () => (await import('./labs/knights/melee/boot')).bootMeleeLab()],
   [ransomLabRequested, async () => (await import('./labs/knights/ransom/boot')).bootRansomLab()],
+  [storyLabRequested, async () => (await import('./labs/knights/story/boot')).bootStoryLab()],
   [pairsLabRequested, async () => (await import('./labs/knights/pairs/boot')).bootPairsLab()],
   [beastLabRequested, async () => (await import('./labs/knights/beasts/boot')).bootBeastLab()],
   [delveLabRequested, async () => (await import('./labs/knights/delve/boot')).bootDelveLab()],

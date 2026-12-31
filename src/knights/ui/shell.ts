@@ -29,7 +29,8 @@ const JOUST_MS = 4500;
 const ASK_MS = 4000;
 const HEARD_BY = ['pointerdown', 'click', 'keydown'] as const;
 
-export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left: () => void): void {
+export function openGame(host: HTMLElement, saved: Pick<OpenHouse, 'save' | 'close'>, first: Game, left: () => void,
+  practice?: { screen: string; about?: string }): void {
   let game = first, up: { id: string; view: OpenScreen } | null = null, asked = 0, closed = false, leaving = false, raf = 0, last = performance.now(), saying = 0, heardAt = 0, hushing = 0, onPage = false, outOfDate = false;
   const over = el('div', { class: 'kh-over' }), said = el('div', { class: 'kh-say', attrs: { role: 'status', 'aria-live': 'polite' } });
   const steward = el('div', { class: 'kn kh-steward', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -92,6 +93,7 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
     node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
   }
   const desk: Desk<Game> = {
+    ...(practice && { practice: true }),
     game: () => game,
     set(next) {
       if (next === game) return;
@@ -164,5 +166,6 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
   };
   raf = requestAnimationFrame(loop);
   // Closed before it was read, so it is still to be read.
-  if (unread(game) || atLongTable(game)) monday(); else desk.tell('village');
+  if (practice) { village.cover(true); desk.go(practice.screen, practice.about); }
+  else if (unread(game) || atLongTable(game)) monday(); else desk.tell('village');
 }

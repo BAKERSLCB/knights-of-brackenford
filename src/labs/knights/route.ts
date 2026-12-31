@@ -11,6 +11,7 @@ export const POPINJAY_LAB_HASH = '#popinjaylab';
 export const LIEGE_LAB_HASH = '#liegelab';
 export const MELEE_LAB_HASH = '#meleelab';
 export const RANSOM_LAB_HASH = '#ransomlab';
+export const STORY_LAB_HASH = '#storylab';
 export const PAIRS_LAB_HASH = '#pairslab';
 export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
@@ -64,6 +65,11 @@ export function meleeLabRequested(hash: string): boolean {
 /** A supper after the melee. Testing builds only. */
 export function ransomLabRequested(hash: string): boolean {
   return requested(hash, RANSOM_LAB_HASH);
+}
+
+/** One career in practice, without a slot. Testing builds only. */
+export function storyLabRequested(hash: string): boolean {
+  return requested(hash, STORY_LAB_HASH);
 }
 
 /** `#pairslab`, with or without options (`#pairslab?seed=12`). Never in a release build. */

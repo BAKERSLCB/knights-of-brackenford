@@ -25,9 +25,10 @@ function read(): Settings {
 let now: Settings | null = null, sound: KnightsAudio | null = null, buzz: Buzz | null = null;
 export const settings = (): Settings => now ??= read();
 
-export function changeSettings(change: Partial<Settings>): void {
+export function changeSettings(change: Partial<Settings>, remember = true): void {
   now = { ...settings(), ...change };
   applyTextSize(now.textSize); sound?.applyMasterGain();
+  if (!remember) return;
   try { browserStorage()?.setItem(KEY, JSON.stringify(now)); } catch { /* It still holds until the page closes. */ }
 }
 

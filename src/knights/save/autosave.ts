@@ -22,7 +22,7 @@ export interface Autosave {
  * phone or closes the tab. `collect` gathers the whole house as it stands. Every save that
  * fails goes to `onProblem`, because the player has to know, and every one that works to `onSaved`.
  */
-export function startAutosave(house: OpenHouse, collect: () => HouseChange, onProblem: (problem: Failed<SaveProblem>) => void,
+export function startAutosave(house: Pick<OpenHouse, 'save' | 'close'>, collect: () => HouseChange, onProblem: (problem: Failed<SaveProblem>) => void,
   page: AutosavePage = { doc: document, win: window }, onSaved: () => void = () => undefined): Autosave {
   let queued = false;
   let stopped = false;
