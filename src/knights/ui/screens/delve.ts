@@ -5,15 +5,17 @@ import { tryOnArt } from '../../../art/knights/delve';
 import { FITTINGS, type Fitting } from '../../../art/knights/roster';
 import { el } from '../../../ui/dom';
 import { FINDS } from '../../armoury';
-import { BOOKS, DELVE_HOUSE_TUNING, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, HAND, knownFoe, LEAVE, PAGE, sightings, story, type Trip } from '../../delve';
+import { BOOKS, DELVE_HOUSE_TUNING, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, HAND, knownFoe, LEAVE, PAGE, SHOVEL, sightings, story, type Trip } from '../../delve';
 import { DARK_CSS, foeLikeness, inTheDark, openDelve, type DelvePerson, type DelveScreen, type Kit, type Packing } from '../../delve/screen';
-import { asDelver, asSeen, atSmith, fitHand, fetchNow, fetchWeek, goDown, goFetch, lastChance, legsIn, loreOf, mayLeave, nobodyStands, packFor, passWall, piecesFor, reachIn, seedOf, wallIn, step, whyNotDown, whyNotFetch, type Below, type Desk, type Game, type OpenScreen, type Pack } from '../../game';
+import { asDelver, asSeen, atSmith, fitHand, fetchNow, fetchWeek, goDown, goFetch, holdsShovel, lastChance, legsIn, loreOf, mayLeave, nobodyStands, packFor, passWall, piecesFor, reachIn, seedOf, wallIn, step, whyNotDown, whyNotFetch, type Below, type Desk, type Game, type OpenScreen, type Pack } from '../../game';
 import { atHome, dayOf, knightIn, turnOf, weekAt, type HouseKnight } from '../../house';
 import { toCanvas } from '../../joust/canvas';
+import { tap } from '../../joust/hud';
 import { MOVES } from '../../loyalty';
 import { learns } from '../../people';
 import { OLD_FOOT, type FootKit, type PairFighter } from '../../pairs';
 import { NOT_FORGOTTEN, notForgotten } from '../delveFarewell';
+import { chalked, depthTable, shovel } from '../depthTable';
 import { face } from '../faces';
 import { button, iconButton, screen, toned } from '../parts';
 import { houseAudio } from '../settings';
@@ -106,12 +108,26 @@ function smith(desk: Desk<Game>, k: HouseKnight): HTMLElement {
 }
 
 function theTrip(desk: Desk<Game>): OpenScreen {
-  const node = el('div', { class: 'kh-fill' }); let page = aTrip(desk, node, again);
+  const node = el('div', { class: 'kh-fill' });
+  let board: HTMLElement | null = null, opener: HTMLButtonElement | null = null;
+  let page = aTrip(desk, node, again, showBoard);
+  /** Keep the actual packing page underneath. Reading the table must not unpack the bag. */
+  function back(): void {
+    if (!board) return desk.home();
+    board.remove(); board = null; page.root.inert = false; opener?.focus({ preventScroll: true });
+  }
+  function showBoard(from: HTMLButtonElement): void {
+    if (board || (page.stage() !== 'pack' && page.stage() !== 'end')) return;
+    desk.tell(null); page.root.inert = true; opener = from;
+    const name = page.stage() === 'pack' ? SHOVEL.return : SHOVEL.ending;
+    board = screen({ title: SHOVEL.table, back: { name, go: back }, body: [depthTable(desk.game())] });
+    node.append(board); board.querySelector?.('button')?.focus({ preventScroll: true });
+  }
   /** One that didn't work, and straight back down. */
-  function again(): void { page.close(); page = aTrip(desk, node, again); }
-  return { node, close: () => page.close() };
+  function again(): void { page.close(); page = aTrip(desk, node, again, showBoard); }
+  return { node, back, close: () => page.close() };
 }
-function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void): DelveScreen {
+function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void, showBoard: (from: HTMLButtonElement) => void): DelveScreen {
   const start = desk.game(), { trip, below } = start.delve, { house } = start;
   const person = (k: HouseKnight, stats = asDelver(start, k, OLD_FOOT).stats): DelvePerson => { const legs = legsIn(start, k.id); return { id: k.id, name: k.name, figure: asSeen(start, k), stats, ...(!trip && (legs === 'tired' || legs === 'spent') ? { note: LEGS_WORDS[legs] } : {}) }; };
   // Whoever is down there already is as they were when they went, even if they have left the house since.
@@ -119,11 +135,17 @@ function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void): DelveScr
   const folk = trip ? [...trip.now.party.map((d) => d.who), ...(trip.now.left ? [trip.now.left.who] : [])].map(asWas) : atHome(house).map((k) => person(k)), them = trip ? trip.now.fetch : below;
   const { party, bag }: Pack = trip ? { party: trip.now.party.filter((d) => d.who.id !== trip.now.fetch?.who.id).map(({ who: { id, weapon, armour } }) => ({ who: id, kit: { weapon, armour } })), bag: trip.now.bag } : packFor(start);
   const save = (to: Game): boolean => saveWith(desk, to);
+  const badge = iconButton(shovel(), SHOVEL.table, () => showBoard(badge));
+  const board = () => {
+    if (atSmith(desk.game()) || desk.game().delve.below) return null;
+    const link = tap(SHOVEL.title, () => showBoard(link));
+    return link;
+  };
   const under = them ? FETCH.when : lastChance(start) ? PAGE.lastChance : folk.length === DELVE_TUNING.party ? PAGE.empty : PAGE.once;
   return openDelve(node, {
     folk, house: house.colours, lore: loreOf(start.delve), audio: houseAudio(), under, nextSeed: (seed) => seed, ...(them ? { fetch: { who: asWas(them.who), floor: them.floor, foe: them.foe } } : {}),
     pack: { seed: trip?.now.seed ?? seedOf(start), party: party.map((p) => toKit(p.who, p.kit)), bag },
-    tools: [iconButton('‹', 'Back to the village', () => desk.home())],
+    tools: [iconButton('‹', 'Back to the village', () => desk.home()), ...(them ? [] : [badge])],
     next: (p, slot, what) => nextPiece(desk.game(), p, slot, what), joins: (p, who) => kitFor(desk.game(), p, who),
     game: {
       resume: trip,
@@ -135,7 +157,8 @@ function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void): DelveScr
       },
       // The rules hand back the same game when they won't have it.
       commit: (now) => { const was = desk.game(), to = step(was, now); return to !== was && save(to); },
-      ending: (t) => ending(desk.game(), t),
+      ending: (t) => { desk.tell(null); return ending(desk.game(), t); },
+      board,
       leave: () => atSmith(desk.game()) ? desk.go('delve') : desk.home(),
       wall: () => wallIn(desk.game()),
       reach: (offer) => { const to = reachIn(desk.game(), offer); return save(to) ? to.delve.trip!.now : null; },
@@ -158,8 +181,9 @@ export function ending(game: Game, t: Trip): Node[] {
   const things = [...(last.renown ? [PAGE.renown(last.renown)] : []), ...(last.find ? [`The ${FINDS[last.find].name}`] : [])], lost = below && knightIn(game.house, below.who.id);
   if (last.treasure) things.push(HAND.treasure[last.treasure], HAND.pays(DELVE_HOUSE_TUNING.wall[last.treasure]));
   const title = t.fetch ? (got ? FETCH.home(t.fetch.who.name) : out === 'home' ? FETCH.without(t.fetch.who.name) : ENDS.carried) : out === 'home' ? PAGE.won(last.crowns) : ENDS.carried;
+  const note = [last.record && PAGE.deepest, !t.fetch && !below && chalked(game)].filter(Boolean).join(' · ');
   return [
-    el('h2', {}, title, ...(last.record ? [el('small', { text: PAGE.deepest })] : [])), el('p', { text: story(t) }),
+    el('h2', {}, title, ...(note ? [el('small', { text: note })] : [])), el('p', { text: story(t) }),
     el('ul', { class: 'dv-met', attrs: { 'aria-label': 'What they met' } }, ...foes),
     el('div', { class: 'dv-came' }, el('ul', { class: 'dv-us', attrs: { 'aria-label': 'Who went' } }, ...faces), ...(things.length ? [el('ul', { class: 'dv-got' }, ...things.map((text) => el('li', { text })))] : []),
       ...(lost ? [el('div', { class: 'dv-still' }, inTheDark(face(asSeen(game, lost), game.house.colours, 72)), el('span', { text: t.fetch ? tryAgain(game) : LEAVE.fetch(fetchWeek(game, below)) }))] : [])),
@@ -170,10 +194,11 @@ const tryAgain = (game: Game): string => (nobodyStands(game) ? FETCH.stands : wh
 
 /** The hill with its door shut: why, who is still down there if anybody is, how deep anybody has got, what they found out, and who isn't forgotten. */
 function shut(desk: Desk<Game>, about?: string): HTMLElement {
-  const game = desk.game(), { deepest, below } = game.delve, lore = loreOf(game.delve), hill = toCanvas(barrowHillArt(deepest?.floor ?? 0, undefined, below ? 'burning' : undefined, game.delve.hand?.taken.includes('cat'))), why = whyNot(game), graves = notForgotten(game);
+  const game = desk.game(), { deepest, below } = game.delve, lore = loreOf(game.delve), hill = toCanvas(barrowHillArt(deepest?.floor ?? 0, undefined, below ? 'burning' : undefined, game.delve.hand?.taken.includes('cat'), !below && holdsShovel(game))), why = whyNot(game), graves = notForgotten(game);
   hill.classList.add('is-hill'); hill.setAttribute('aria-hidden', 'true');
   const on = why === null ? [button(below ? FETCH.go(below.who.name) : PAGE.down, () => desk.go('delve'), { kind: 'main' }).node] : [];
-  const node = screen({ title: PAGE.title, right: on, body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-hole' },
+  const table = below || about === NOT_FORGOTTEN ? [] : [button(SHOVEL.title, () => desk.go('rivals', 'depths')).node];
+  const node = screen({ title: PAGE.title, left: table, right: on, body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-hole' },
     el('div', {}, hill, el('p', { class: 'kn-soft', text: deepest ? PAGE.record(deepest.floor, list(deepest.names), deepest.season) : PAGE.nobody })),
     el('div', {}, below ? stillThere(game, below, why) : el('p', { class: 'kh-hole-why', text: why ?? BOOKS.open }), el('h2', { text: PAGE.notes }),
       el('ul', { class: 'kh-hole-notes' }, ...FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {}, foeLikeness(f), el('strong', { text: FOE_INFO[f].name }), ...(['good', 'bad'] as const).map((how) => toned(how, fit(lore, f, how))),

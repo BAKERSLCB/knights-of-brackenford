@@ -2,6 +2,24 @@
 
 What the village shows before and after a competition or a quest. **Draft:** Leon has not reviewed the look or the jokes yet.
 
+## Coming back to a house
+
+**Draft, [#402](https://github.com/BAKERSLCB/knights-of-brackenford/issues/402).** From week five, after eight hours away, the steward
+can leave a short note beside the village notice. He uses the last result or standing, names anyone hurt or in need of a rest,
+and offers one job. If the week is about to cost you something, that comes before planning for the next host. Empty lines drop out.
+If somebody will starve this week, their name takes the whole note. **See the grain** opens Land at the warning, grain and half bread choices, ahead of unrest and dues.
+Tap the job to open it, tap the cross to dismiss, or carry on with any other tap. There is no timer.
+
+The [shell](../../src/knights/ui/shell.ts) uses the chosen [save](save.md) on **Carry on**, or the time the tab went into the
+background if the village is still open. A quick reload, a missing date or a clock going backwards stays quiet. The
+[reminder](../../src/knights/ui/reminder.ts) reads the house as it stands. It saves nothing and never turns the week.
+Open pages, village choices and homecomings stay put. Rescue, a descent, a fitting, an unfinished contest, the road, camp,
+a memorial and the long table all take precedence. There is no queued reminder after them.
+
+Try the [phone scenes](../../scripts/e2e-webkit/house/returning.mjs) with a day away. In Briarwood, seed 3, week 7, Pip
+has come back without the goose and will be fit in week 10. **Plan for week 8** opens Lord Grubb’s stage plan.
+Dismiss and reload for the quiet version. In seed 7, season 2, week 7, the village offers to fetch Aldous instead.
+
 ## Riding out
 
 - **To a competition:** press Ride and they leave by the keep's gate, behind the banner, and away down the south road. The competition opens

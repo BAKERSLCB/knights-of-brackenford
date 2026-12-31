@@ -68,6 +68,8 @@ export interface DelveGame {
   pass?(offer: Wall): Trip | null;
   /** What the card at the end says. */
   ending(t: Trip): Node[];
+  /** An optional look at the board after a house trip. */
+  board?(): HTMLButtonElement | null;
   leave(): void;
   /** Whoever the house could leave from here, the week they could be fetched in, and whether that is the last one before the Grand Tourney. */
   mayLeave(t: Trip): { id: string; week: number; last: boolean } | null;
@@ -372,7 +374,13 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   function finish(): void {
     const t = trip!, home = t.out === 'home'; go('end');
     if (!learnt && t.log.length) { const { foe, tell } = t.log[t.log.length - 1]!.door; meet(lore, foe, tell); }
-    if (o.game) { const { ending, leave: village, again } = o.game, more = t.fetch && !gotThem(t) ? again() : null; card.classList.toggle('is-lost', !home); card.classList.add('is-real'); card.replaceChildren(...ending(t), el('div', { class: 'pf-buttons' }, tap('Home', village, { class: more ? '' : 'pf-go' }), ...(more ? [tap(FETCH.again, more, { class: 'pf-go' })] : []))); card.focus({ preventScroll: true }); return; }
+    if (o.game) {
+      const { ending, leave: village, again } = o.game, more = t.fetch && !gotThem(t) ? again() : null;
+      const board = !t.fetch && !t.left ? o.game.board?.() : null;
+      card.classList.toggle('is-lost', !home); card.classList.add('is-real');
+      card.replaceChildren(...ending(t), el('div', { class: 'pf-buttons' }, ...(board ? [board] : []), tap('Home', village, { class: more ? '' : 'pf-go' }), ...(more ? [tap(FETCH.again, more, { class: 'pf-go' })] : [])));
+      card.focus({ preventScroll: true }); return;
+    }
     const record = home && t.pile > lore.best, was = lore.best; if (record) lore.best = t.pile;
     const lost = t.log.reduce((n, l) => n + l.crowns, 0), lastOne = t.log[t.log.length - 1]!, info = FOE_INFO[lastOne.door.foe];
     card.classList.toggle('is-lost', !home); card.replaceChildren(

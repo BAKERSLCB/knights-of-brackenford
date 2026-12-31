@@ -63,14 +63,14 @@ The middle four open a list. **Nothing in it comes or goes:**
 ## The Rivals page
 
 `src/knights/ui/screens/rivals.ts` is the one page about the seven rival houses: riders, records, feuds and how
-each house rides. It opens from the menu, the calendar and the keep once you have met a rival. `rivalBook(game)` holds the facts, and it opens at
+each house rides. It opens from the menu, the calendar and the keep once you have met a rival. The menu also opens it from the second spring for anyone who has yet to meet one. `rivalBook(game)` holds the facts, and it opens at
 the rival a Matter of Honour would be with, or the house you have met most. `desk.go('rivals', id)` opens it at a
 house or a rider.
 
 Anything else about rivals joins it as a `RivalPart` in `src/knights/ui/rivalParts.ts`, so nobody needs a second page:
 how they look today, a line under a rider or a house, a page of its own beside the houses, or a button to another screen.
 So far: hats won and lost (`rivalHats.ts`), moods (`rivalMoods.ts`), the race to the Grand Tourney (`rivalRace.ts`, not there on the tour, opened by
-`desk.go('rivals', 'race')`), and a button to the Masked Stranger's case once you have met them (`rivalStranger.ts`).
+`desk.go('rivals', 'race')`), [the golden shovel](delve.md#the-golden-shovel) from the second spring (`depthTable.ts`, opened by `desk.go('rivals', 'depths')`), and a button to the Masked Stranger's case once you have met them (`rivalStranger.ts`).
 
 Everywhere else, `riderIn(game, competition, id)` gives back anyone at a competition ready to draw: in the hat they won,
 and wearing their mood. The joust, the board, the dare and the other sports all draw what it returns. The entry screen lists who else is going with

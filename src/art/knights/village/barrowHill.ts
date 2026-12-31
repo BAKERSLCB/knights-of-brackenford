@@ -3,6 +3,7 @@
 import { noise2, PixelBuffer } from '../../pixel';
 import { Brush } from '../brush';
 import { drawCat } from '../delve/wall';
+import { drawShovel } from '../delve/shovel';
 import { GOLD, IRON, WOOD, type Ramp } from '../palette';
 import { LOOKS, type Season } from './seasons';
 
@@ -14,7 +15,7 @@ const AT = [-41, -26, -9.5, 9.5, 26, 41] as const, FIRST = [2, 3, 1, 4, 0, 5] as
 const top = (x: number): number => -TALL * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / WIDE) ** 2.3));
 
 /** `door` is the one in the doorway: burning, or low, which is the other half of a blink. */
-export function barrowHillArt(lit: number, season: Season = 'summer', door?: 'burning' | 'low', cat = false): PixelBuffer {
+export function barrowHillArt(lit: number, season: Season = 'summer', door?: 'burning' | 'low', cat = false, shovel = false): PixelBuffer {
   const b = new Brush(W, H, X, FOOT), { grass, rough } = LOOKS[season], TURF: Ramp = [rough.dark, grass.dark, grass.mid, grass.light, grass.hi], on = new Set<number>(FIRST.slice(0, Math.max(0, lit)));
   const edge: number[] = []; for (let x = -WIDE; x <= WIDE; x += 2) edge.push(x, top(x));
   // Lit from the top left, like everything else, and broken up so that it's grass and not a pudding.
@@ -36,6 +37,7 @@ export function barrowHillArt(lit: number, season: Season = 'summer', door?: 'bu
     b.poly(light ? FLAME : IRON, light ? (_x, py) => (py > y - 6 ? 2 : 3) : 1, x + 3, y - 9, x + 8, y - 9, x + 8, y - 3, x + 3, y - 3); b.stamp(); b.line(light ? GOLD[1] : IRON[2], x + 3, y - 10, x + 7, y - 10); b.dot(light ? FLAME[4] : IRON[0], x + 5, y - 6); b.dot(light ? FLAME[4] : IRON[0], x + 5, y - 7); b.stamp(null);
   });
   if (cat) b.at(-34, -18, 0, () => drawCat(b, true));
+  if (shovel) b.at(33, -16, 12, () => drawShovel(b));
   return b.out;
 }
 

@@ -53,6 +53,8 @@ export interface VillageScreen {
   node: HTMLElement;
   frame(ms: number): void;
   changed(): void;
+  /** A reminder must never get in front of a choice, a ride or a lesson. */
+  idle(): boolean;
   /** Another screen is over it. */
   cover(on: boolean, watch?: string): void;
 }
@@ -313,7 +315,8 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on, watch) {
+  const idle = (): boolean => !covered && !panel && !watching && !openTiles && home.node.hidden && asking.node.hidden && !node.hasAttribute('inert');
+  return { node, frame, changed, idle, cover(on, watch) {
     covered = on; node.toggleAttribute('inert', on); asking.close();
     if (on) { cancel(); show(null); home.stop(); }
     else {
