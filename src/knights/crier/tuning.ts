@@ -40,6 +40,8 @@ export const CRIER = {
   ads: 3,
   /** Needs more than `ads` times this many ads. No line or ad comes back within this many editions while there is another to use. */
   memory: 8,
+  /** The first four weeks stay as they were. Form counts event wins at this many completed stages. */
+  sport: { from: 5, form: 2 },
   /** Challengers beaten on a bridge before losing it counts as a good try. */
   heldFrom: 2,
 } as const;

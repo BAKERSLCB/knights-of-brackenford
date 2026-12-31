@@ -1,7 +1,7 @@
 # The Brackenford Crier
 
 The week's results as a village news sheet instead of a table: one big story, up to two small ones, what the week
-did to the purse, and three small ads. It comes to you at the start of every week.
+did to the purse, and three small ads. The sporting column sometimes takes the place of one ad. It comes to you at the start of every week.
 
 - Rules: `src/knights/crier/`. Every number is in `tuning.ts`, every headline and ad in `content.ts`.
 - The week that prints it: `src/knights/game/crier.ts`. The page: `src/knights/ui/screens/crier.ts`.
@@ -65,6 +65,30 @@ story goes above even the list.
 
 The same week always prints the same paper.
 
+## The sporting press
+
+**Draft, #377.** After a stage the Crier may spend one small ad’s worth of space on sport. It uses the spare
+half of a row where possible, or sits beside the remaining ads. The three news places and the books stay as
+they were. No column in the first four weeks of a new game, on a quiet week, when a horse or house is lost,
+or when a knight is missing below. A subject waits until it has dropped out of the last eight editions.
+
+| Column | What prompted it |
+|---|---|
+| Wat and Geoffrey’s prediction | The first official table of the season, beside the very words put up on the wall in spring. A season without a forecast gets none in hindsight. |
+| Over the fence | A rival who actually met one of yours in the joust has a word about the result. |
+| Transfer rumour | The pie queue wonders whether the losing house might buy the winner of the final. Both must be rivals, and neither rider may be in this week’s register of moves. Completed deals still go in Comings and goings. |
+| The Crier’s form book | Most events won over the last two completed stages, counting equal records as joint places. It prints a house whose wins and position both improved, with its official place alongside. |
+| Team of the week | The two named finalists from the joust, picked to ride together for once. |
+
+Walkovers and masked or passing riders get no quotes. The reporter takes colours from the draw and names from
+the houses on the day. The page keeps each portrait, so even a sale at court leaves this morning’s paper alone.
+The [postcard](postcards.md) keeps the column’s words. If a knight with [a ladle](delve.md) wins a jousting
+competition, the existing win story can mention it. The knight must have ridden and won a bout with it fitted.
+
+The sporting desk reads completed stages, public bouts and moves, and the spring forecast. It never asks about
+a bid, a letter or a private grievance. The editor is in `src/knights/crier/sport.ts`, with lines in `words.ts`.
+`tests/knights/sporting.test.ts` follows a seeded house through the short year and its first full season.
+
 ## The hole
 
 Everything under Barrow Hill is one event, so a week has one story out of it at most: that somebody was left, never a joke about the rest of that trip beside it.
@@ -86,14 +110,14 @@ A line that fills in `{note}.` can take a note with or without its own full stop
 
 ## What it reads
 
-- `printed()` calls `printCrier({ house, quests: quests.news, competitions, back })` each new week. The week's lines come from
+- `printed()` calls `printCrier({ house, quests: quests.news, competitions, back, elsewhere, sport })` each new week. The week's lines come from
   `house.lastWeek`, and unpaid wages from `house.owed`.
 - **To make a story out of a line in the books**, give it a `what` of its own that is also a story kind, and put any name or
   number its headlines need in `told`. The champions, the plume, the new knight and the rest are done like this.
 - **The week's finished competitions** are kept until the week ends, and passed in. The week summary says a knight rode
   two and won one, but not who fell, into what, or who did it.
 - The last eight editions are saved, and passed as `back`. An edition is plain data.
-- `knightId` on a story is whose portrait to draw. It is null when there is nobody to draw. For a `lostBelow` they are in `delve.graves`, and not in the house.
+- `portrait` is the printed likeness. Older editions use `knightId` to find the knight if they are still here. A `lostBelow` gets its likeness from `delve.graves`.
 - Headlines are in sentence case. For capitals use CSS, so screen readers still read words.
 - `elsewhere` is "Comings and goings", a line or two about [the rival houses](houses.md#comings-and-goings). It is missing in a week when
   they did nothing worth printing. Those lines arrive already written, and don't compete with the stories.

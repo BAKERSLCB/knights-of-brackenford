@@ -108,7 +108,8 @@ export async function momentCard(game: Game, m: Moment): Promise<HTMLCanvasEleme
 
 /** The front page, portrait and all. */
 export async function crierCard(game: Game, paper: Edition): Promise<HTMLCanvasElement> {
-  const { lead, others, ads, season, week } = paper, { house } = game;
+  const { lead, others, sport, season, week } = paper, { house } = game;
+  const ads = sport ? [{ text: `${sport.title}. ${sport.text} ${sport.source}` }, ...paper.ads] : paper.ads;
   const portraits = new Map<Story, CanvasImageSource[]>();
   await Promise.all([letters(), ...[lead, ...others].map(async (s) => {
     const k = storyFigure(game, s);

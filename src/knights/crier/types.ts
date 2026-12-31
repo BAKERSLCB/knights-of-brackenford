@@ -1,4 +1,5 @@
 // src/knights/crier/types.ts — what the Crier reads, and what it prints. Plain data only, so a save can hold an edition.
+import type { Figure, HouseId } from '../../art/knights';
 import type { Competition } from '../tourney';
 import type { News } from '../quests';
 
@@ -26,6 +27,8 @@ export interface CrierWeek {
   quests?: readonly News[];
   /** What the other houses have been up to, a line or two, already written. */
   elsewhere?: readonly string[];
+  /** One short column about a public result. Takes the place of one small ad if there is room for it. */
+  sport?: Column | null;
   /** Earlier editions, oldest first, so the paper doesn't repeat itself. The last few are enough. */
   back?: readonly Edition[];
 }
@@ -48,8 +51,21 @@ export interface Story {
   under: string;
   /** Whose portrait goes beside it, if they still live here. For a `lostBelow` they don't, and it is kept with their grave (game/below.ts). */
   knightId: string | null;
+  /** As they looked when this went to press. Older papers only have their id. */
+  portrait?: Figure;
   /** The quest's own account of itself, for a tap. */
   report?: string;
+}
+
+/** The two finalists may well ride for somebody else by the time anyone reads this. */
+export interface Sitter { id: string; name: string; house: HouseId; figure: Figure }
+export interface Column {
+  kind: 'forecast' | 'form' | 'team' | 'barb' | 'rumour';
+  title: string;
+  text: string;
+  /** The result that prompted this week's opinion, in the clerk's words. */
+  source: string;
+  faces: readonly Sitter[];
 }
 
 export interface Edition {
@@ -62,6 +78,7 @@ export interface Edition {
   others: readonly Story[];
   /** "Comings and goings": what the rival houses did. Missing when they did nothing worth printing. */
   elsewhere?: readonly string[];
+  sport?: Column;
   /** What the week did to the purse and the name of the house. */
   crowns: Change;
   renown: Change;

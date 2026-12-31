@@ -26,5 +26,8 @@ export function plumePostcard(game: Game): HTMLElement[] {
   return m ? [momentButton(game, m)] : [];
 }
 export const questPostcard = (game: Game, news: Homecoming): HTMLElement => momentButton(game, questMoment(game, news));
-export const crierPostcard = (game: Game, paper: Edition): HTMLElement =>
-  postcardButton(() => ({ alt: `${PAPER_NAME}. ${[paper.lead, ...paper.others].map((s) => `${s.headline}. ${s.under}`).join(' ')}`, file: fileName(paper.season, paper.week), paint: () => crierCard(game, paper) }));
+export const crierPostcard = (game: Game, paper: Edition): HTMLElement => postcardButton(() => {
+  const lines = [paper.lead, ...paper.others].map((s) => `${s.headline}. ${s.under}`);
+  if (paper.sport) lines.push(`${paper.sport.title}. ${paper.sport.text} ${paper.sport.source}`);
+  return { alt: `${PAPER_NAME}. ${lines.join(' ')}`, file: fileName(paper.season, paper.week), paint: () => crierCard(game, paper) };
+});

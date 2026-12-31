@@ -108,5 +108,5 @@ export function afterDark(game: Game, offer: Offer, houses: readonly RivalHouse[
 }
 
 /** Being caught, yours or theirs, for the Crier's column about the week just gone. */
-export const scandals = (game: Pick<Game, 'house' | 'memory' | 'falls' | 'neighbours'>, turn: number): string[] => game.memory.facts.filter((f) => f.turn === turn && ((f.what === 'caught' && f.by.house === game.house.colours) || (f.what === 'tricked' && !f.knows)))
+export const scandals = (game: Pick<Game, 'house' | 'memory' | 'falls' | 'neighbours'>, turn: number): string[] => game.memory.facts.filter((f) => f.turn === turn && !f.knows && ((f.what === 'caught' && f.by.house === game.house.colours) || f.what === 'tricked'))
   .map((f) => (f.what === 'caught' ? SAY.crier.yours(game.house.name, houseThen(game, f.to.house, f.turn)) : SAY.crier.theirs(houseThen(game, f.by.house, f.turn), game.house.name)));
