@@ -96,7 +96,7 @@ Each kind has one scene that suits any quest of that kind: a misty moor, two cam
 wedding in a great hall, and something large in the woods. A quest worth its own picture gets a new scene and
 a row in `OWN` in `index.ts`. Until then it uses its kind's, and so does any quest added later.
 
-All 24 quests have their own now, and so has every later part of a story. The creatures are in `beasts.ts`, and everybody else (villagers, monks, a duke, a
+All 25 board quests have their own now, and so has every later part of a story. The creatures are in `beasts.ts`, and everybody else (villagers, monks, a duke, a
 baron, several aunts) is in `folk.ts`: pick a gown, a hat, a face and what their arms are doing.
 
 The board and `#questlab?view=postcards` play one 1.6-second action when a player opens the lake,
@@ -105,8 +105,30 @@ and a dragon makes the guests jump. Each result has its own reaction. Only the s
 The foreground party and background are painted once. The moving layer uses the same working
 buffer at 20 frames a second. Changing selection, leaving or opening the share page stops playback.
 
-`postcardAlt()` still names the party sent, even if a knight has gone. Only those still in the house
-are painted. Reduce Motion, shared pictures and the other scenes keep the original `postcardArt()` still.
+`postcardAlt()` names everyone sent, even if a knight has gone. Unless the return carries a likeness,
+only those still in the house are painted. Reduce Motion, shared pictures and the other scenes keep the
+original `postcardArt()` still.
+
+### Something took the goose
+
+**Draft, #376.** A boot and some feathers lead the party to the humming thing in the woods.
+The best suited knight shoots at the cord. When it breaks, the goose takes matters into its own beak.
+When it holds, the party comes back hurt and empty-handed. The Goose War is a different quest.
+
+- **When it appears.** The rescue and Something in the Woods take turns in the same draw, including
+  when an offer lapses. They share the rest, odds and roll. Both take two weeks, pay 75 crowns and
+  12 renown before personal bonuses, or cost three weeks in bed before traits and the baths.
+  Neither has a letter or a follow-up. The other board draws keep their old dice.
+- **Where to watch.** On the morning the party comes home choose Watch the fight in Quests or in
+  that week's Crier. The arrow goes for the cord or the beast. Pause, replay or skip to the result.
+  Reduce Motion gives four stills with Next. Those pictures use the returning party, including
+  anyone who retired that winter. The game settles the trip once as the week turns. The film
+  reads that week's news and has no command to send anyone, hurt anyone or pay the house.
+- **How to try it.** A new house with seed 3 has the rescue in week five. Send Cael, Pip and Torra
+  for the rescue or Pip alone for the other ending. For the **week-three experiment only**,
+  open `#questlab?view=goose&seed=3` in development. It uses the lab's own roster, saves nothing
+  and leaves the first four weeks of a real house alone.
+- See `src/art/knights/quests/woods.ts`, `src/knights/ui/woodFight.ts` and `tests/knights/woods.test.ts`.
 
 ## The stand-in tourney
 

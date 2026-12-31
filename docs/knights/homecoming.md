@@ -35,7 +35,7 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
 
 | Win | What moves in |
 |---|---|
-| Trial by Joust | The goose, which patrols the square |
+| Trial by Joust or [Something took the goose](quests.md#something-took-the-goose) | One goose on patrol in the square. A successful rescue fills an empty post. A failed one leaves the patrol as it was. |
 | The Cheese Round | A cheese. The hens finish it in eight weeks |
 | The Pig Fair Tilt | A pig |
 | The Masked Stranger | The mask, on a post |

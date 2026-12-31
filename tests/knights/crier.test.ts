@@ -162,7 +162,7 @@ describe('the editor', () => {
 
   it('writes up quests, with the full account kept for a tap', () => {
     for (const id of Object.keys(QUESTS) as QuestId[]) {
-      expect(print({ house: house(), quests: [quest(id, true)] }).lead).toMatchObject({ kind: 'questWon', line: `questWon.${QUESTS[id].kind}`, knightId: 'pip', report: 'What went on.' });
+      expect(print({ house: house(), quests: [quest(id, true)] }).lead).toMatchObject({ kind: 'questWon', line: `questWon.${id === 'gooseHunt' ? id : QUESTS[id].kind}`, knightId: 'pip', report: 'What went on.' });
       expect(print({ house: house({}, [{ what: 'hurt', knightId: 'pip', weeks: 2, text: 'x' }]), quests: [quest(id, false)] }).lead.under).toMatch(/for 2 weeks\.$/);
     }
     expect(kinds({ house: house(), quests: [{ kind: 'arrived', questId: 'geese' }] })).toEqual(['quiet']);

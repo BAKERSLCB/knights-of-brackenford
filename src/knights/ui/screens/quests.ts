@@ -2,13 +2,14 @@
 // and who should go, and who is still out there. One list on the left, the chosen one on the right.
 import { postcardAlt, sceneFor, type Ending } from '../../../art/knights/quests';
 import { showPostcard } from '../showPostcard';
+import { woodFight } from '../woodFight';
 import { el, hintScroll } from '../../../ui/dom';
 import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
 import { bondReasons, bondText } from '../../bonds';
 import { theFind, type Thing } from '../../armoury';
 import { downTheHole, knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
 import { afterBaths, type Keep } from '../../keep';
-import { KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
+import { inTheWoods, KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
 import { questPostcard } from '../../postcard';
 import { questFigures } from '../../postcard/moments';
 import { crowns, face } from '../faces';
@@ -86,7 +87,9 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   if (!document.getElementById(STYLE_ID)) document.head.append(el('style', { text: QUESTS_CSS, attrs: { id: STYLE_ID } }));
   const node = el('div', { attrs: { style: 'display:contents' } });
   let picture: ReturnType<typeof showPostcard> | undefined, pictureKey = '';
-  let sure = false, chosen = about ?? null, party: string[] = [], lastTapped: string | null = null, unhint: (() => void)[] = [];
+  let film: ReturnType<typeof woodFight> | undefined;
+  const rescue = desk.game().quests.offers.find((o) => o.questId === 'gooseHunt');
+  let sure = false, chosen = about ?? (rescue && !homeThisWeek(desk.game()).length ? rescue.id : null), party: string[] = [], lastTapped: string | null = null, unhint: (() => void)[] = [];
 
   // Keep just the current card across redraws. A different party must get a fresh picture.
   function postcard(game: Game, id: QuestId, ending: Ending, who: readonly { id: string; name: string }[]): HTMLElement {
@@ -211,15 +214,40 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
 
   /** What they brought home for the armoury this time, if it is still there. */
   const foundOn = (game: Game, n: Homecoming): Thing | undefined => (n.success ? n.reward.flatMap((r) => (r.kind === 'gear' ? theFind(game.armoury, r.gear.find) ?? [] : [])).find((t) => t.found?.by === n.party[0]?.id && turnOf(game.house) - t.found!.turn <= 1) : undefined);
+  function damage(game: Game, n: Homecoming): string {
+    const still = n.party.flatMap(({ id, name }) => { const w = whereabouts(game.house, id); return w.at === 'hurt' ? [{ name, weeks: w.weeks }] : []; });
+    return still.length ? hurtWords(still) : 'Hurt, and mended since';
+  }
   function returned(game: Game, n: Homecoming): HTMLElement[] {
-    const names = nameList(n.party.map((k) => k.name)), still = n.party.flatMap(({ id, name }) => { const w = whereabouts(game.house, id); return w.at === 'hurt' ? [{ name, weeks: w.weeks }] : []; });
+    const names = nameList(n.party.map((k) => k.name));
     return [heading(n.questId), el('div', { class: 'qs-tale' }, postcard(game, n.questId, n.success ? 'won' : 'lost', n.party), el('div', {},
       el('h2', { text: n.success ? `${names} did it` : `${names} came home hurt` }), el('p', { text: n.story }),
-      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r, r.kind === 'gear' && !foundOn(game, n) ? alreadyHas(game, r.gear) : null)))) : [el('li', {}, toned('bad', still.length ? hurtWords(still) : 'Hurt, and mended since')), el('li', { text: 'Nothing to show for it' })])),
+      el('ul', { class: 'qs-spoils' }, ...(n.success ? n.reward.map((r) => el('li', {}, toned('good', rewardWords(r, r.kind === 'gear' && !foundOn(game, n) ? alreadyHas(game, r.gear) : null)))) : [el('li', {}, toned('bad', damage(game, n))), el('li', { text: 'Nothing to show for it' })])),
       ...(n.more ? [el('p', { class: 'qs-more', text: 'You haven\'t heard the last of this.' })] : [])))];
   }
 
+  function watch(n: Homecoming): void {
+    const game = desk.game(), who = questFigures(game, n.party, 'away');
+    if (film || !who.length) return;
+    const summary = n.success ? inShort(n.reward) : damage(game, n);
+    chosen = `home-${n.questId}`;
+    picture?.stop(); picture = undefined; unhint.forEach((off) => off()); unhint = [];
+    film = woodFight(n, who, game.house.colours, summary, () => {
+      film?.close(); film = undefined;
+      choose(`home-${n.questId}`);
+      node.querySelector<HTMLElement>('.qs-watch')?.focus({ preventScroll: true });
+    });
+    node.replaceChildren(film.node);
+    // Coming here straight from the Crier can trigger the board's first greeting after open().
+    queueMicrotask(() => {
+      if (!film?.node.isConnected) return;
+      desk.tell(null);
+      film.node.querySelector('button')?.focus({ preventScroll: true });
+    });
+  }
+
   function draw(focus?: string): void {
+    if (film) return;
     const game = desk.game(), all = questList(game), scroll = SCROLLERS.map((s) => node.querySelector(s)?.scrollTop ?? 0);
     const now = all.find((p) => keyOf(p) === chosen) ?? all[0];
     if (now && keyOf(now) !== chosen) { chosen = keyOf(now); party = []; }
@@ -233,6 +261,9 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     if (now?.what === 'home') {
       const find = foundOn(game, now.news);
       if (find) left.push(button('Look at it in the armoury', () => desk.go('armoury', find.id)).node);
+      if (inTheWoods(now.news.questId) && questFigures(game, now.news.party, 'away').length) {
+        left.push(button('Watch the fight', () => watch(now.news), { kind: 'main', class: 'qs-watch' }).node);
+      }
       right.push(questPostcard(game, now.news));
     }
     const m = now?.what === 'out' ? mail(game).find((o) => o.trip === now.trip) : undefined;
@@ -245,6 +276,8 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     unhint = SCROLLERS.map((s, i) => { const box = node.querySelector<HTMLElement>(s)!; box.scrollTop = scroll[i]!; return hintScroll(box); });
     if (focus) node.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }
-  draw();
-  return { node, changed: () => draw(), close: () => { picture?.stop(); unhint.forEach((off) => off()); } };
+  const shown = homeThisWeek(desk.game()).find((n) => inTheWoods(n.questId) && about === `watch-${n.questId}`);
+  if (shown) watch(shown);
+  if (!film) draw();
+  return { node, changed: () => draw(), close: () => { film?.close(); picture?.stop(); unhint.forEach((off) => off()); } };
 }

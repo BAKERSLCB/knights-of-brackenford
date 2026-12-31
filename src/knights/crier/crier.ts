@@ -77,7 +77,7 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
   if (n.kind !== 'returned') return [];
   const { title, kind } = questDef(n.questId), first = n.party[0]!, hurt = n.success ? 0 : weeksHurt(lines, n.party.map((k) => k.id));
   return [lead(n.success ? 'questWon' : 'questLost', `quest ${n.questId}`, first.id, { house, quest: title, lead: first.name }, {
-    on: kind, report: n.story, ...(hurt ? { hurt: fill(HURT_NOTES.party, { weeks: weeks(hurt) }) } : {}),
+    on: n.questId === 'gooseHunt' ? n.questId : kind, report: n.story, ...(hurt ? { hurt: fill(HURT_NOTES.party, { weeks: weeks(hurt) }) } : {}),
   })];
 }
 

@@ -41,11 +41,12 @@ import { trial } from './trial';
 import { valley } from './valley';
 import { war } from './war';
 import { wellBottom } from './wellBottom';
+import { rescue } from './woods';
 
 export { ENDINGS, MOST, type Ending } from './scene';
 export { CARD } from './stage';
 
-export const SCENES = { search, war, court, monster, lake, cellar, road, bathhouse, maze, tor, ford, dragonWedding, bridge, barrow, chapel, wellBottom,
+export const SCENES = { search, war, court, monster, rescue, lake, cellar, road, bathhouse, maze, tor, ford, dragonWedding, bridge, barrow, chapel, wellBottom,
   mist, marsh, digging, inn, smallCastle, valley, trial, frogPond, hillRoad, barricade, contest,
   pondRepublic, bedCastle, standingDinner, sockWagon, longStay, beekeeping, magpieNest, hatHoard, weathercock, duets, poems, namingDay, twoFamilies } as const satisfies Record<QuestKind, Scene> & Record<string, Scene>;
 export type SceneId = keyof typeof SCENES;
@@ -53,7 +54,7 @@ export const SCENE_IDS = Object.keys(SCENES) as readonly SceneId[];
 
 /** Quests with a scene all to themselves. */
 const OWN: Readonly<Partial<Record<QuestId, SceneId>>> = {
-  serpent: 'lake', cellar: 'cellar', giant: 'road', basilisk: 'bathhouse', hedge: 'maze', griffin: 'tor', geese: 'ford', dragonWedding: 'dragonWedding',
+  gooseHunt: 'rescue', serpent: 'lake', cellar: 'cellar', giant: 'road', basilisk: 'bathhouse', hedge: 'maze', griffin: 'tor', geese: 'ford', dragonWedding: 'dragonWedding',
   trolls: 'bridge', barrow: 'barrow', ghost: 'chapel', well: 'wellBottom',
   lute: 'mist', toe: 'marsh', cheese: 'digging', heir: 'inn',
   siege: 'smallCastle', duke: 'valley', champion: 'trial', matchmaker: 'frogPond',

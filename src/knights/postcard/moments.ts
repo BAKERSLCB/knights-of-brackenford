@@ -25,17 +25,18 @@ export function storyFigure(game: Game, story: Story): HouseKnight | undefined {
   }
 }
 
-/** Both the quest board and the postcard show the people who are still here. */
-export function questFigures(game: Game, party: readonly { id: string }[], ending: Ending): HouseKnight[] {
+/** A recorded cast survives retirement. For older postcards use the people still here. */
+export function questFigures(game: Game, party: readonly { id: string; figure?: Figure }[], ending: Ending): Figure[] {
   const reaction = ending === 'won' ? 'victory' : ending === 'lost' ? 'defeat' : undefined;
-  return party.flatMap(({ id }) => {
+  return party.flatMap(({ id, figure }) => {
+    if (figure) return [withReaction(figure, reaction)];
     const k = knightIn(game.house, id);
     return k ? [withReaction(asSeen(game, k), reaction)] : [];
   });
 }
 
 /** The painted part: a competition's moment, or a quest's scene. */
-export type Art = { kind: 'moment'; picture: Picture } | { kind: 'quest'; scene: SceneId; ending: 'won' | 'lost'; who: readonly HouseKnight[] };
+export type Art = { kind: 'moment'; picture: Picture } | { kind: 'quest'; scene: SceneId; ending: 'won' | 'lost'; who: readonly Figure[] };
 
 export interface Moment {
   headline: string;

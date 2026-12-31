@@ -1,7 +1,7 @@
 // src/knights/house/questing.ts — where the quest rules meet the house. The quests keep their own board. The
 // house decides who is free, takes everything they win and heals the hurt. The quests' purse is only the lab's.
 import { afterQuest } from '../bonds';
-import { callHome, nameList, nextWeek, previewQuest, questDef, sendQuest, type QuestState } from '../quests';
+import { callHome, nameList, nextWeek, previewQuest, questDef, questSlot, sendQuest, type QuestState } from '../quests';
 import { diceFor } from '../quests/dice';
 import { bonded, callBack, change, hurt, note, remember, send } from './house';
 import { turnOf } from './time';
@@ -42,7 +42,7 @@ export function questsStep<G extends HasQuests>(): WeekStep<G> {
       house = takeSpoils(house, n.questId, n.reward, game.delve?.graves);
       for (const k of n.party) house = remember(house, k.id, n.success ? [`did:${n.questId}`] : [`failed:${n.questId}`, 'failed-quest']);
       for (const k of n.party) house = hurt(house, k.id, n.hurtWeeks, questDef(n.questId).title);
-      house = bonded(house, afterQuest(house.knights, n.party.map((k) => k.id), n.success, turnOf(house), diceFor(house.seed, turnOf(house), `bonds:${n.questId}`)));
+      house = bonded(house, afterQuest(house.knights, n.party.map((k) => k.id), n.success, turnOf(house), diceFor(house.seed, turnOf(house), `bonds:${questSlot(n.questId)}`)));
     }
     // The house does the mending, and some of its knights mend faster or slower. The quests' own list follows it.
     const next = turnOf(house) + 1, bed = Object.entries(house.hurt).filter(([, fit]) => fit > next).map(([id, fit]) => [id, quests.week + fit - next]);
