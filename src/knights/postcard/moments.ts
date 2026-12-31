@@ -3,12 +3,13 @@
 import type { Figure, HouseId } from '../../art/knights';
 import { withReaction } from '../../art/knights/reaction';
 import { ON_PODIUM, type Landing, type Picture, type Player } from '../../art/knights/moments';
-import { sceneFor, type Ending, type SceneId } from '../../art/knights/quests';
+import type { Ending } from '../../art/knights/quests';
+import type { PixelBuffer } from '../../art/pixel';
 import { coatsOf, lookOf, type Drawn } from '../chariots/screen/rig';
 import { printCrier, type CrierWeek, type Story } from '../crier';
-import { asSeen, drawnAs, riderIn, type Game, type Homecoming } from '../game';
+import { asSeen, drawnAs, riderIn, type Game } from '../game';
 import { knightIn } from '../house';
-import { nameList, questDef } from '../quests';
+import { nameList } from '../quests';
 import { blowsIn, crewIn, numbersOf, textOf, isStranger, type Blow, type Bout, type Competition, type CompetitionId } from '../tourney';
 import { STAGE_WORDS } from '../stages';
 import { ALT } from './words';
@@ -36,7 +37,7 @@ export function questFigures(game: Game, party: readonly { id: string; figure?: 
 }
 
 /** The painted part: a competition's moment, or a quest's scene. */
-export type Art = { kind: 'moment'; picture: Picture } | { kind: 'quest'; scene: SceneId; ending: 'won' | 'lost'; who: readonly Figure[] };
+export type Art = { kind: 'moment'; picture: Picture } | { kind: 'quest'; paint(): PixelBuffer };
 
 export interface Moment {
   headline: string;
@@ -53,7 +54,7 @@ export interface Moment {
 }
 
 /** What the Crier would lead with if this were all that happened. The same dice as the real paper, so if it does lead the paper it reads the same there. */
-function writtenUp({ house, crier }: Game, week: number, season: number, news: Pick<CrierWeek, 'competitions' | 'quests'>): Story {
+export function writtenUp({ house, crier }: Game, week: number, season: number, news: Pick<CrierWeek, 'competitions' | 'quests'>): Story {
   const { crowns, renown } = house, quiet = { season, week, crowns: { from: crowns, to: crowns }, renown: { from: renown, to: renown }, lines: [] };
   // Only the papers from before it: a story isn't told differently because it has been told.
   const back = crier.back.filter((e) => e.season < season || (e.season === season && e.week < week));
@@ -126,14 +127,4 @@ export function plumeMoment(game: Game): Moment | null {
   if (!plume || !k) return null;
   const { season, week, colours } = game.house;
   return { headline, under: under(k.name, plume.points === 1 ? '1 point' : `${plume.points} points`), art: { kind: 'moment', picture: podium(undefined, [{ ...asSeen(game, k), house: colours }]).picture }, alt: alt(k.name), occasion, season, week, about: k.id };
-}
-
-/** Somebody home from a quest, however it went. A disaster is the better card. */
-export function questMoment(game: Game, news: Homecoming): Moment {
-  const { questId, success, party } = news, { title, kind } = questDef(questId), ending = success ? 'won' : 'lost' as const, scene = sceneFor({ id: questId, kind });
-  // They came home as last week ended, so that is the week it belongs to.
-  const { season, week } = game.house.lastWeek ?? game.house;
-  const story = writtenUp(game, week, season, { quests: [news] });
-  const who = questFigures(game, party, ending);
-  return { headline: story.headline, under: story.under, art: { kind: 'quest', scene, ending, who }, alt: ALT.quest(scene, ending, nameList(party.map((k) => k.name))), occasion: title, season, week, about: story.knightId };
 }

@@ -29,6 +29,14 @@ export default defineConfig({
   // default, set here so the native build can never regress it.
   build: {
     sourcemap: false,
+    // The village asks for all six stats at the title and all six tabs on entry. Keep these small icons
+    // and the starting faces under Vite's ordinary size limit. Other pictures get their own URL,
+    // even the little ones, so we don't have to fetch them all just to read the asset list.
+    assetsInlineLimit(id) {
+      const picture = /\/art\/knights\/assets\/(.*\.png)$/.exec(id.replaceAll('\\', '/'))?.[1];
+      if (picture && !/^(?:icons\/(?:stat-\w+|menu-\w+|gear-(?:lance|helm|key))|expressions\/ready-\w+)\.png$/.test(picture)) return false;
+      return undefined;
+    },
     // Vite 5's default browsers. Vite 7 raised its own to Safari 16 and Chrome 107, which
     // would stop the game opening on older phones, so the list is kept here.
     target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],

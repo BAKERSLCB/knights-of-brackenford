@@ -2,7 +2,7 @@
 //
 // Each is cut from docs/knights/chibi-order-sheet.jpg by tools/slice.mjs (see README.md). They are
 // the reference the drawn knights are held to. The original portraits remain in the imported lab. Vite turns
-// each one into a URL; nothing is fetched until something shows it.
+// each one into a URL. Only the small pictures used on day one travel in the script (vite.config.ts).
 import { GEAR_IDS, KNIGHT_IDS, STAT_IDS, type GearId, type KnightId, type StatId } from './roster';
 
 const FILES = import.meta.glob<string>('./assets/**/*.png', { eager: true, query: '?url', import: 'default' });
