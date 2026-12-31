@@ -3,6 +3,8 @@
 Four against four on foot ([bible](bible.md), section 9). The names, numbers and jokes are drafts.
 Play it at `#meleelab`, or in the [house game](house-game.md) when [The Great Muddy Melee](competitions.md) comes round.
 
+The [Ransom Day experiment](ransom.md) uses this same record in `#ransomlab`. Captains go home as usual in the house game.
+
 On a recorded knockdown, a removable helmet or cap flies from its owner's head, turns and bounces twice. It rests beside the bareheaded knight until they get up. Calm mode cuts straight to that resting pose. Misses, glancing hits and blows arriving too late cannot dislodge it. As in the joust, secured headgear stays put. This is a visual gag and changes neither equipment nor injuries. See the [character guide](character-design.md#combat-and-consequences).
 
 - Rules: `src/knights/melee/`. Every number is in `tuning.ts` and every word in `words.ts`.
