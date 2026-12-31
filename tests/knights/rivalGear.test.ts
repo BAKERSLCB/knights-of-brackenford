@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CHECKS, gameFrom, gotSince, houseOfRider, newGame, nextWeek, rivalsOf, saveOf, type Game } from '../../src/knights/game';
 import { ridersNow } from '../../src/knights/game/competitions';
 import { afterThem } from '../../src/knights/game/rivalGear';
-import { ARMOURY_TUNING, edgeOf, EMPTY, inLastSeason, isHorse, OLD_SET, plainKit, whyNotUse } from '../../src/knights/armoury';
+import { ARMOURY_TUNING, bestAgainst, edgeOf, EMPTY, inLastSeason, isHorse, OLD_SET, plainKit, whyNotUse, type Choices } from '../../src/knights/armoury';
 import { turnOf } from '../../src/knights/house';
 import { billOf, gotText, HOUSES_TUNING, kitsNow, lessons, watched, type HouseGear } from '../../src/knights/houses';
 import { choose, gearAfter, gearWeek } from '../../src/knights/houses/gear';
@@ -21,6 +21,46 @@ const gearOf = (g: Game, h: Pick<RivalHouse, 'house'>): HouseGear => g.houses.bo
 const styled = (g: Game, style: string): RivalHouse => rivalsOf(g).find((h) => h.style === style)!;
 const FOE: Kit = { horse: { kind: 'heavy' }, armour: { kind: 'plate' }, shield: { kind: 'tower' }, lance: { kind: 'oak' }, saddle: { kind: 'low' } };
 const week = (gear: HouseGear, h: RivalHouse, turn: number, purse = 900) => gearWeek(gear, h, { purse, bill: billOf(h), plan: 'glory', seed: 11, turn, ...SHORT, lastOfSeason: turn % 12 === 0, buys: true });
+
+describe('remembering a horse in the gear odds', () => {
+  const known = { ...OLD_SET, horse: { ...OLD_SET.horse, known: true } } as const;
+  const tired = { ...OLD_SET, horse: { ...OLD_SET.horse, tired: true } } as const;
+  const both = { ...OLD_SET, horse: { ...known.horse, tired: true } } as const;
+  const sets = [OLD_SET, known, tired, both];
+  const choices: Choices = { horse: [OLD_SET.horse], armour: [OLD_SET.armour], shield: [OLD_SET.shield], lance: [OLD_SET.lance], saddle: [OLD_SET.saddle] };
+
+  it('counts both conditions on either side in either order', () => {
+    // A steady horse has the same odds on both grounds. Ask about the same pairs in opposite orders.
+    const pairs = sets.flatMap((a) => sets.map((b) => [a, b] as const));
+    const firm = pairs.map(([a, b]) => edgeOf(a, b));
+    const fast = [...pairs].reverse().map(([a, b]) => edgeOf(a, b, 'fast'));
+    for (const rival of sets) {
+      expect(edgeOf(rival, rival)).toBeCloseTo(0.5);
+      for (const [worse, better] of [[tired, OLD_SET], [both, known], [OLD_SET, known], [tired, both]] as const) {
+        expect(edgeOf(better, rival)).toBeGreaterThan(edgeOf(worse, rival));
+        expect(edgeOf(rival, better)).toBeLessThan(edgeOf(rival, worse));
+      }
+    }
+    expect(fast.reverse()).toEqual(firm);
+  });
+  it('compares otherwise identical horses and keeps the one already chosen on a tie', () => {
+    const pick = (from: Kit, other: Kit) => bestAgainst({ ...choices, horse: [other.horse!] }, [OLD_SET], from);
+    expect(pick(tired, OLD_SET).horse).toBe(OLD_SET.horse);
+    expect(pick(OLD_SET, known).horse).toBe(known.horse);
+    expect(pick(tired, both).horse).toBe(both.horse);
+    const twin = { ...known, horse: { ...known.horse, step: 0, id: 'another' } } as const;
+    expect(edgeOf(twin, tired)).toBe(edgeOf(known, tired));
+    expect(pick(known, twin)).toBe(known);
+  });
+  it('keeps Aldous on long lances in week six of seed 34 after comparing the old set', () => {
+    const rack: Choices = { ...choices, shield: [OLD_SET.shield, { kind: 'curved' }], lance: [OLD_SET.lance, { kind: 'oak' }, { kind: 'hollow' }] };
+    bestAgainst(rack, [OLD_SET], OLD_SET);
+    const fast = { ...known.horse, kind: 'fast' } as const;
+    const rivals: Kit[] = [{ ...OLD_SET, horse: fast, shield: { kind: 'curved' }, lance: { kind: 'hollow' } },
+      { ...OLD_SET, horse: fast, armour: { kind: 'plate' }, saddle: { kind: 'straps' } }, known];
+    expect(bestAgainst(rack, rivals, OLD_SET).lance?.kind).toBe('long');
+  });
+});
 
 describe('guessing how one set does against another', () => {
   it('is even against itself, and fair to both sides', () => {
