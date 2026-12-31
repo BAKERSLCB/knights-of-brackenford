@@ -8,9 +8,9 @@ import type { Game } from './systems';
  * The armoury opens in week 4, from its own tuning file, and is the only thing that shares a week with a big day.
  * His lordship and the lodgers choose their own first week, in their own tuning files: 9 and 10. A quest can bring a lodger sooner.
  * A tourney of your own waits for the second season, when there is money for one, and oaths come the week after. The keep's rooms follow, so
- * that the first season has room for the people at the morning court.
+ * that the first season has room for the people at the morning court. The hole is last of all.
  */
-export const OPENS = { calendar: 2, knights: 3, quests: 5, hiring: 6, post: 7, court: 8, feast: 11, hosting: 13, oaths: 14, rooms: 15, pages: 16 } as const;
+export const OPENS = { calendar: 2, knights: 3, quests: 5, hiring: 6, post: 7, court: 8, feast: 11, hosting: 13, oaths: 14, rooms: 15, pages: 16, delve: 17 } as const;
 export type Opening = keyof typeof OPENS;
 
 export const isOpen = (game: Pick<Game, 'house'>, what: Opening): boolean => turnOf(game.house) >= OPENS[what];

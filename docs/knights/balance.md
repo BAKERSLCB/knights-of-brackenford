@@ -1103,6 +1103,28 @@ The first two are the same inside luck, so the fairs are a choice and not a chor
 - **"Without" is lower than the 31% under [The whole tour](#the-whole-tour),** measured the same day over the same 96 houses. Fixes to the rules went in between ([#333](https://github.com/ch-leon/knights-of-brackenford/pull/333)), and which of them did it, if any, wasn't traced.
 - **Why titles went up wasn't traced.** A likely part of it: knights you send away now fill beds in rival houses that would have gone to strangers, and some strangers are stars. 96 houses swing by 4 or 5 points on their own.
 
+## After the hole
+
+31 December 2026. [The hole under Barrow Hill](delve.md#in-a-real-house), once a season, ten seasons, 24 houses each. `sensible` reads the clues and goes when four are at home and its best three aren't tired. `upstairs` is the same house and never goes.
+`GAME_PLANS=sensible GAME_SURVEY=12 GAME_FROM=12 npx vite-node tests/knights/gameBots.ts` is one part of it.
+
+| A trip, `sensible` | Season 2 | Season 3 | Seasons 4 to 7 | Seasons 8 to 10 |
+|---|---|---|---|---|
+| Crowns | 113 | 163 | 193 | 273 |
+| Target | | 150 to 250 | | 220 to 400 |
+| Carried out | 33% | 25% | 21% | 14% |
+| Below the Black Door | 29% | 38% | 33% | 43% |
+| Hurt, of the three | 1.8 | 1.7 | 1.7 | 1.4 |
+
+| After ten seasons | `sensible` | `upstairs` | Target |
+|---|---|---|---|
+| Crowns, the middle house (two lots of 12) | 3,477 and 2,443 | 2,961 and 2,547 | never more than 3% richer |
+| Average knight | 66 and 66 | 66 and 64 | the same |
+| Points in season ten | 133 and 124 | 126 and 113 | the same |
+
+- **24 houses can't settle the 3%.** Two lots of the same house are 1,000 crowns apart. It looks level, and a run of 96 is still to do.
+- **The first trip or two go wrong more often** than the bots' plain hole does, because a young house has few good weapons and the old sword and coat are wrong for a good deal of what is down there.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

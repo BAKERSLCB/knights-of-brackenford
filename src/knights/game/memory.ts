@@ -5,7 +5,7 @@ import { houseThen } from './falls';
 import { isHouseId, type HouseId } from '../../art/knights';
 import { feelingBetween } from '../bonds';
 import { admirersOf, captainOf, lookUp, shared } from '../captain';
-import { atHome, bonded, change, knightIn, letGo, note, startOf, turnOf, type HouseKnight, type Line, type WeekStep } from '../house';
+import { atHome, bonded, change, knightIn, letGo, note, startOf, turnOf, whereabouts, type HouseKnight, type Line, type WeekStep } from '../house';
 import { afterFacts, AMBITIONS, because, granted, LOYALTY, loyaltyWord, NEXT, TURNED, type AmbitionId } from '../loyalty';
 import { involving, MAIN_EVENTS, newMemory, record, tell, type Us, WEIGHTS, type Fact, type Party } from '../memory';
 import { answerLetter, type Answered, type LetterId } from '../neighbours';
@@ -188,6 +188,8 @@ export function sendAway(game: Game, id: string): { ok: true; game: Game } | { o
 
 /** Sell a knight to this house, there and then, wherever they are. The deal tent uses this, and so should anybody else who takes a bid. */
 export function sellKnight(game: Game, id: string, to: HouseId, crowns: number, text: string): { ok: true; game: Game } | { ok: false; message: string } {
+  const at = whereabouts(game.house, id);
+  if (at.at === 'busy' && at.errand.kind === 'delve') return { ok: false, message: 'They’re down the hole. Nobody can shake hands on it.' };
   // At a stage they are busy being there, and a sale is the one thing that gets them out of it.
   const { [id]: _, ...busy } = game.house.busy, k = knightIn(game.house, id), gone = letGo({ ...game.house, busy }, id);
   if (!gone.ok || !k) return gone.ok ? { ok: false, message: 'They don’t live here any more.' } : gone;

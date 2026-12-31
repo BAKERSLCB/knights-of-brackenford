@@ -23,7 +23,7 @@ export const tiredRiders = (state: LegsState, houses: readonly RivalHouse[]): Ri
 
 /**
  * The end of a week, once everything has been ridden. `ridden` has tired its riders already, and `others` are the ones ridden
- * without you. A quest tires whoever is on it, hard training whoever is `drilled`, the liege's errands neither tire nor rest, whoever is `watching` the locals all week neither, whoever is in `tents` has slept in one, and everybody else has had a week at home.
+ * without you. A quest tires whoever is on it, hard training whoever is `drilled`, the liege's errands neither tire nor rest, nor does the rest of the week for whoever has been down the hole, which has tired them already, whoever is `watching` the locals all week neither, whoever is in `tents` has slept in one, and everybody else has had a week at home.
  */
 export function afterTheWeek({ tiredness }: LegsState, house: HouseState, rivals: readonly RivalHouse[], ridden: readonly Competition[], others: readonly Competition[], drilled: ReadonlySet<string> = new Set(), tents: ReadonlySet<string> = new Set(), watching: readonly string[] = []): LegsState {
   const now = others.reduce(tireFrom, tiredness), rode = new Set([...ridden, ...others].flatMap((c) => c.entrants.map((e) => e.id))), next: Record<string, number> = {};
@@ -32,7 +32,7 @@ export function afterTheWeek({ tiredness }: LegsState, house: HouseState, rivals
     const at = whereabouts(house, id), n = now[id] ?? 0;
     if (at.at === 'busy' && at.errand.kind === 'quest') return tireBy(n, T.quest);
     if (drilled.has(id)) return tireBy(n, STAGES.drill.tires);
-    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && at.errand.kind === 'duty') ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : 0);
+    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && (at.errand.kind === 'duty' || at.errand.kind === 'delve')) ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : 0);
   };
   for (const k of house.knights) put(k.id, yours(k));
   for (const { id, age } of rivals.flatMap((h) => h.riders)) put(id, rode.has(id) ? now[id] ?? 0 : restedBy(now[id], age));

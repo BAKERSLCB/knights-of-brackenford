@@ -131,6 +131,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 
 | What | When it is on the list |
 |---|---|
+| [The hole](delve.md#in-a-real-house) | Three of yours are down it. No page opens it yet |
 | A competition | You are halfway through one, or could still enter one |
 | A claim on your land | It is ridden this week, nobody has, and somebody could |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |

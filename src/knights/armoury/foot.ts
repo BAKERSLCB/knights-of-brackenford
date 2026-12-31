@@ -23,12 +23,13 @@ export const footWords = ({ weapon, armour }: FootKit): string => [nameOf({ slot
 export interface FootToll { trodden: readonly string[]; dented: readonly string[] }
 const tollOf = ({ bouts, ties = [] }: Pick<Competition, 'bouts' | 'ties'>): FootToll => ({ trodden: [...bouts.flatMap((b) => (b.fallen ? [b.fallen] : [])), ...ties.flatMap((t) => t.floored ?? [])], dented: [...bouts, ...ties].flatMap((b) => b.dented ?? []) });
 /** Everybody home: a bad hit dents good armour, and whoever ends up on the floor has their weapon trodden on. Nothing is ever lost. */
-export function afterFoot(a: Armoury, c: Competition, { turn, at, won, mine = c.mine, toll = tollOf(c) }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[]; /** For a day with no bouts in it. */ toll?: FootToll }): { armoury: Armoury; bill: Bill } {
+export const afterFoot = (a: Armoury, c: Competition, { turn, at, won, mine = c.mine, toll = tollOf(c) }: { turn: number; at: string; won: readonly string[]; mine?: readonly string[]; /** For a day with no bouts in it. */ toll?: FootToll }): { armoury: Armoury; bill: Bill } =>
+  worn(a, c.entrants.flatMap(({ id, name, foot }) => (foot && mine.includes(id) ? [{ id, name, foot }] : [])), { turn, at, won, toll });
+/** The same for anywhere else somebody has been in it: another outing for each thing, and what it did to them. Anything the house has parted with since is left out. */
+export function worn(a: Armoury, wearers: readonly { id: string; name: string; foot: FootKit }[], { turn, at, won, toll }: { turn: number; at: string; won: readonly string[]; toll: FootToll }): { armoury: Armoury; bill: Bill } {
   const bill: Cost[] = [];
   let { things } = a;
-  for (const e of c.entrants) {
-    if (!e.foot || !mine.includes(e.id)) continue;
-    const { id, name: rider, foot: { weapon, armour } } = e;
+  for (const { id, name: rider, foot: { weapon, armour } } of wearers) {
     for (const [piece, hurt, crowns, what] of [[weapon, toll.trodden.includes(id), T.mend.held, 'trodden'], [armour, toll.dented.includes(id), T.mend.armour[armour.kind], 'dented']] as const) {
       const thing = things.find((t) => t.id === piece.id), broke = hurt && crowns > 0;
       if (!thing) continue;

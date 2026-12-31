@@ -71,8 +71,10 @@ export interface DelveFight {
 /** One floor, once it's over. Enough to tell the story from. */
 export interface FloorLog { floor: number; door: Door; front: string; end: DelveEnd; crowns: number; down: readonly string[]; answer: Answer | null; hurt: number; last: string; /** It was won flat out. */ rushed: boolean }
 
-export interface TripSetup { seed: number; party: readonly PairFighter[]; bag: readonly Thing[] }
-export interface Trip {
+/** How much worse than the plain hole this one is, and how much better it pays. Left out, it is the plain one. */
+export interface Deeper { /** Added to how fierce everything is. */ readonly hard?: number; /** Multiplies the crowns behind every door. */ readonly pays?: number }
+export interface TripSetup extends Deeper { seed: number; party: readonly PairFighter[]; bag: readonly Thing[] }
+export interface Trip extends Deeper {
   readonly seed: number;
   readonly party: readonly Delver[];
   readonly bag: readonly Thing[];
@@ -83,6 +85,6 @@ export interface Trip {
   readonly at: 'doors' | 'fight' | 'stairs' | 'over';
   readonly fight: DelveFight | null;
   readonly log: readonly FloorLog[];
-  /** How it ended, and null until it has. */
-  readonly out: 'home' | 'carried' | null;
+  /** How it ended, and null until it has. `back` is a trip nobody saw to the end: they came up from the doors with nothing. */
+  readonly out: 'home' | 'carried' | 'back' | null;
 }

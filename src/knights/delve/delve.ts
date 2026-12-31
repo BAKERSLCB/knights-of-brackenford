@@ -10,16 +10,20 @@ import { THINGS, type Answer, type BiteHow, type BlowHow, type Delver, type Delv
 
 const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 
-export function startTrip({ seed, party, bag }: TripSetup): Trip {
+export function startTrip({ seed, party, bag, hard, pays }: TripSetup): Trip {
   if (!Number.isInteger(seed)) throw new Error('A trip needs a whole-number seed');
   if (party.length !== T.party || new Set(party.map((p) => p.id)).size !== T.party) throw new Error(`It takes ${T.party} different knights`);
   for (const p of party) if (!PAIR_WEAPONS.includes(p.weapon.kind) || !PAIR_ARMOURS.includes(p.armour.kind)) throw new Error(`${p.name} can’t go down there with that`);
   if (bag.length > T.bag || new Set(bag).size !== bag.length || bag.some((b) => !THINGS.includes(b))) throw new Error('That isn’t something you can bring');
-  return { seed: seed >>> 0, party: party.map((who) => ({ who, health: T.health, wind: T.wind.full })), bag: [...bag], floor: 1, pile: 0, at: 'doors', fight: null, log: [], out: null };
+  return { seed: seed >>> 0, party: party.map((who) => ({ who, health: T.health, wind: T.wind.full })), bag: [...bag], floor: 1, pile: 0, at: 'doors', fight: null, log: [], out: null, ...(hard ? { hard } : {}), ...(pays !== undefined && pays !== 1 ? { pays } : {}) };
 }
 
 // ── Who is where ─────────────────────────────────────────────────────────────
-export const doorsOf = (t: Trip): Doors => holeOf(t.seed)[t.floor - 1]!;
+/** The two doors on their floor. The hole itself is shared, so a harder one is always a new pair. */
+export function doorsOf({ seed, floor, hard = 0, pays = 1 }: Pick<Trip, 'seed' | 'floor' | 'hard' | 'pays'>): Doors {
+  const plain = holeOf(seed)[floor - 1]!, as = (d: Door): Door => ({ ...d, fierce: d.fierce + hard, crowns: Math.round(d.crowns * pays) });
+  return hard || pays !== 1 ? [as(plain[0]), as(plain[1])] : plain;
+}
 export const delver = (t: Pick<Trip, 'party'>, id: string): Delver => { const d = t.party.find((p) => p.who.id === id); if (!d) throw new Error(`${id} stayed at home`); return d; };
 export const standing = ({ party }: Pick<Trip, 'party'>): readonly Delver[] => party.filter((d) => d.health > 0);
 export const fallen = ({ party }: Pick<Trip, 'party'>): readonly Delver[] => party.filter((d) => d.health <= 0);
