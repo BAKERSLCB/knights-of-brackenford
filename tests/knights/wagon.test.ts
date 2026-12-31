@@ -1,6 +1,6 @@
 // Week six, from a fresh house. These steps exercise the same stage screen as the live save.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { departureArt } from '../../src/art/knights/road/wagon';
+import { departureArt, roadside } from '../../src/art/knights/road/wagon';
 import { newGame, nextWeek, stageNow, type Desk, type Game } from '../../src/knights/game';
 import { CARGO_IDS, numbersOf, pointsAt, textOf } from '../../src/knights/tourney';
 import { programme } from '../../src/knights/ui/departure';
@@ -121,6 +121,18 @@ describe('setting off', () => {
       item(id).click(); expect(item(id).attrs['aria-pressed']).toBe('false');
     }
   });
+});
+
+it('adds countryside on the two sides without changing a pixel of the wagon', () => {
+  const centre = departureArt(COLOURS, CARGO_IDS, 'cross'), wide = roadside(centre);
+  const margin = (wide.w - centre.w) / 2;
+  expect(margin).toBeGreaterThan(0);
+  expect(wide.h).toBe(centre.h);
+  expect(wide.opaqueCount()).toBe(wide.w * wide.h);
+  for (let y = 0; y < centre.h; y++) {
+    const row = wide.data.subarray((y * wide.w + margin) * 4, (y * wide.w + margin + centre.w) * 4);
+    expect(row.every((channel, i) => channel === centre.data[y * centre.w * 4 + i])).toBe(true);
+  }
 });
 
 it('paints every item and the house colours and badge in the actual picture', () => {

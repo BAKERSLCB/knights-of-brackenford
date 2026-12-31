@@ -250,6 +250,9 @@ Tap an event for its story and the renown. A secret gives away neither its prize
 to see who holds what. It changes hands on the day and does not add to the purse. Ground, travel, the title
 race and the tables follow the programme.
 
+On the first departure the steward speaks under the title. The space left below the line determines how
+much countryside you can see around the wagon. The flag, wheels and load stay in view.
+
 Tap the picture or **Edit load** to unpack something or fill a space. The picture and the slip underneath
 change together. The page names events you would miss and says how much room to free. **Done** keeps the
 load for the party page, even if you go back and even if you emptied it. **Back** in the editor discards
