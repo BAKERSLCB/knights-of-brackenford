@@ -57,6 +57,9 @@ export type OpenResult =
   | { ok: true; house: OpenHouse; summary: HouseSummary; sections: Record<string, unknown>; lastPlayed: number; recovered: boolean }
   | Failed<'empty' | 'damaged' | 'newer' | 'busy' | 'blocked'>;
 export type StartResult = { ok: true; house: OpenHouse } | Failed<'occupied' | 'newer' | 'busy' | SaveProblem>;
+export type CopyResult =
+  | { ok: true; text: string; summary: HouseSummary; lastPlayed: number; recovered: boolean }
+  | Failed<'empty' | 'damaged' | 'newer' | 'blocked'>;
 export type DeleteResult = { ok: true } | Failed<'busy' | 'blocked'>;
 
 type Texts = Record<Copy, string | null>;
@@ -158,7 +161,10 @@ export class OpenHouse {
       // A missing copy is not another tab's work: the browser's data was cleared. Save again.
       if (COPIES.some((copy) => stored[copy] !== null && stored[copy] !== this.seen[copy])) return failed('changed');
       this.storage.setItem(key, text);
-      this.seen[this.target] = this.storage.getItem(key);
+      const after = this.storage.getItem(key);
+      // A cut write can be tried again. A different writer's copy must never become ours to replace or clear.
+      if (after !== null && !text.startsWith(after)) return failed('changed');
+      this.seen[this.target] = after;
     } catch (error) {
       return failed(isFull(error) ? 'full' : 'blocked', String(error));
     }
@@ -211,6 +217,15 @@ export class HouseSaves {
       }
       return { slot, status: read.status, message: MESSAGES[read.status], detail: read.detail };
     });
+  }
+
+  /** The latest usable copy, exactly as saved, including older or unfamiliar sections.
+   * Like listing the houses, this doesn't take a writer's lock or change the time on the slot. */
+  copy(slot: Slot): CopyResult {
+    const read = readSlot(this.storage(), slot, this.checks);
+    if (read.status !== 'ready') return failed(read.status, 'detail' in read ? read.detail : undefined);
+    const { saved, texts, copy, recovered } = read;
+    return { ok: true, text: texts[copy]!, summary: saved.summary, lastPlayed: saved.savedAt, recovered };
   }
 
   /** Load a house to play it. Any other house open in this page is closed. */
@@ -272,15 +287,20 @@ export class HouseSaves {
     for (let n = 0; n < COPIES.length; n++) {
       const saved = house.save(first);
       if (saved.ok) continue;
-      try { this.clear(storage, slot); } catch { /* the reason to report is the save's */ }
+      // Without Web Locks, a tab that arrived between our two writes may own either copy.
+      // Only undo writes we read back ourselves and that are still there.
+      try { this.clear(storage, slot, read.texts); } catch { /* the reason to report is the save's */ }
       house.close();
       return saved;
     }
     return { ok: true, house };
   }
 
-  private clear(storage: StorageLike, slot: Slot): void {
-    for (const copy of COPIES) storage.removeItem(houseSaveKey(slot, copy));
+  private clear(storage: StorageLike, slot: Slot, only?: Texts): void {
+    for (const copy of COPIES) {
+      const key = houseSaveKey(slot, copy);
+      if (!only || (only[copy] !== null && storage.getItem(key) === only[copy])) storage.removeItem(key);
+    }
   }
 
   private async deleteNow(slot: Slot): Promise<DeleteResult> {
