@@ -10,7 +10,8 @@ export function startYard(seed: number = T.seed): Yard {
   const horse = { species: 'horse', born: 0, restsUntil: 0 } as const;
   const hound = { species: 'hound', born: 0, restsUntil: 0 } as const;
   const falcon = { species: 'falcon', born: 0, restsUntil: 0 } as const;
-  return { seed, trips: 0, wellIn: { torra: 0, cael: 0 }, provisions: { bait: 0, net: 0 }, pens: T.pens, week: 1, crowns: T.crowns, stalls: T.stalls, animals: [
+  const deals = { visit: 0, bought: [], request: 'open', memory: {} } as const;
+  const animals: readonly Animal[] = [
     { ...horse, id: 'bramble', name: KNIGHTS.torra.mount.name!, coat: KNIGHTS.torra.mount.coat, habit: 'gates', gifts: [4, 2], worth: 85 },
     { ...horse, id: 'pudding', name: KNIGHTS.cael.mount.name!, coat: KNIGHTS.cael.mount.coat, habit: 'puddles', gifts: [2, 5], worth: 75 },
     { ...horse, id: 'willow', name: 'Willow', coat: 'white', habit: 'hats', gifts: [5, 3], worth: 100 },
@@ -19,7 +20,11 @@ export function startYard(seed: number = T.seed): Yard {
     { ...hound, id: 'pipkin', name: 'Pipkin', coat: 'bay', habit: 'boots', gifts: [2, 5], worth: 31 },
     { ...falcon, id: 'dart', name: 'Dart', coat: 'grey', habit: 'bells', gifts: [5, 3], worth: 38 },
     { ...falcon, id: 'silk', name: 'Silk', coat: 'chestnut', habit: 'shiny', gifts: [3, 4], worth: 42 },
-  ] };
+  ];
+  return {
+    seed, deals, animals, week: 1, trips: 0, crowns: T.crowns, pens: T.pens, stalls: T.stalls,
+    wellIn: { torra: 0, cael: 0 }, provisions: { bait: 0, net: 0 },
+  };
 }
 
 export const advance = (y: Yard, weeks = 1): Yard => y.pending ? y : { ...y, week: y.week + weeks };
@@ -30,7 +35,7 @@ export function rooms(y: Yard, species: Species) {
   const used = y.animals.filter((a) => (a.species === 'horse') === stable && owned(a)).length;
   return { used, limit, free: limit - used };
 }
-const change = (y: Yard, a: Animal): Yard => ({ ...y, animals: y.animals.map((p) => p.id === a.id ? a : p) });
+export const record = (y: Yard, a: Animal): Yard => ({ ...y, animals: y.animals.map((p) => p.id === a.id ? a : p) });
 
 /** Parents and grandparents, including those in other houses now. */
 function family(y: Yard, a: Animal): Set<string> {
@@ -106,16 +111,10 @@ export function teach(y: Yard, id: string, name: string, lesson: Lesson): Yard {
   if (y.pending || !a?.young || !owned(a) || (lesson !== 0 && lesson !== 1)) return y;
   if (nameProblem(y, name, id)) return y;
   const { young: _, ...adult } = a;
-  return advance(change(y, { ...adult, name: name.trim(), lesson }), T.weeksToTeach);
+  return advance(record(y, { ...adult, name: name.trim(), lesson }), T.weeksToTeach);
 }
 export const skill = (a: Animal, index: Lesson): number => a.gifts[index] + (a.lesson === index ? T.bonus : 0);
 export function practice(a: Animal, course: Lesson) {
   const clock = (points: number): number => (T.ride.base - points * T.ride.perPoint) / 10;
   return { before: clock(a.gifts[course]), after: clock(skill(a, course)) };
-}
-export function sell(y: Yard, id: string): Yard {
-  const a = find(y, id);
-  if (!a || unavailable(y, a)) return y;
-  const sale = { buyer: FAMILY[a.species].buyer, week: y.week, crowns: a.worth };
-  return { ...change(y, { ...a, sale }), crowns: y.crowns + sale.crowns };
 }

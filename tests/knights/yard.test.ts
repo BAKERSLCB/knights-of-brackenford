@@ -6,7 +6,8 @@ import { fromHash, hashFor, VIEWS } from '../../src/labs/knights/yard/state';
 import { YARD as T } from '../../src/labs/knights/yard/tuning';
 import type { Pair, Yard } from '../../src/labs/knights/yard/types';
 import { WHY } from '../../src/labs/knights/yard/words';
-import { advance, breed, find, practice, rooms, sell, skill, startYard, teach, unavailable, whyNotPair } from '../../src/labs/knights/yard/yard';
+import { sell } from '../../src/labs/knights/yard/market';
+import { advance, breed, find, practice, rooms, skill, startYard, teach, unavailable, whyNotPair } from '../../src/labs/knights/yard/yard';
 
 const pair: Pair = ['bramble', 'pudding'];
 const latest = (y: Yard) => y.animals[y.animals.length - 1]!;
