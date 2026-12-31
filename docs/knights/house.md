@@ -100,6 +100,24 @@ of it, and a point earned in the pell yard is on the knight who rides. One villa
 
 A retired knight goes home, unless you keep a [cottage](land.md#what-they-bring) for them or they stay as [your coach](pages.md#the-coach).
 
+## The Hall of Legends
+
+**Draft.** From season two, open **Knights → Your knights → Hall of Legends**. The book starts on the first day.
+Hang six favourites, replace any one when the wall is full or take a portrait down. Everyone stays in the book.
+
+- Each season in your service gets a line, even a quiet one. Winning a whole event counts once. Each joust inside it counts
+  separately. A fall is your knight coming off. An unhorsing is somebody they knocked off.
+- A Grand, a Gold Plume, a start in a championship year and a deed from an event or quest can go beside the figures.
+  Your [Knight of the Season](season.md#the-long-table) vote follows the knight, even if you give it after they retire.
+- When a knight leaves, the book keeps their likeness, your colours, their earned name, fitting and last totals.
+  Buying one back continues the same page. The years they rode elsewhere stay out. Someone lost below has a memorial.
+- At the [Long Table](season.md#the-long-table), **Ride once more** offers a friendly joust against a former pupil
+  or a recent opponent who is still around. A delayed retirement gets the same invitation in the Hall on the morning
+  they actually go. It lasts that week. It is safe to skip, replay or quit. No one is paid or hurt and no result is filed.
+
+The rows and six hooks live in `src/knights/hall/book.ts`. The game writes paid results in `game/hall.ts`
+and keeps the exhibition separate in `game/farewellRide.ts`. [Old saves](save.md#changing-the-format) may have gaps.
+
 ## What quests bring home
 
 Crowns and renown go straight in. Everything else does something from the moment it arrives, so a quest never

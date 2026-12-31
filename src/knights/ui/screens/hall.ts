@@ -4,7 +4,7 @@ import { ridePass, withAsk } from '../../../match/joust';
 import { el, hintScroll } from '../../../ui/dom';
 import { careerPage, careers, farewellRide, guestsFor, setPortrait, takeDown, type CareerPage, type Desk, type Game, type OpenScreen } from '../../game';
 import { HAND } from '../../delve';
-import { HOOKS, type SeasonRow } from '../../hall/book';
+import { HALL_WORDS, HOOKS, type SeasonRow } from '../../hall';
 import { seasonAt, weekAt } from '../../house';
 import { openJoust, type JoustScreen } from '../../joust';
 import { toCanvas } from '../../joust/canvas';
@@ -16,9 +16,8 @@ import { button, iconButton, screen } from '../parts';
 import { houseAudio, wordyTells } from '../settings';
 import { plural } from '../words';
 
-const LABEL = { retired: 'Retired', sold: 'Sold', left: 'Left the house', lost: 'In memory' } as const;
 const line = (text: string) => el('p', { text });
-const words = (page: CareerPage) => page.departed ? LABEL[page.departed.how] : page.figure ? 'With us' : 'Roll of honour';
+const words = (page: CareerPage) => page.departed ? HALL_WORDS.away[page.departed.how] : page.figure ? 'With us' : 'Roll of honour';
 function served(game: Game, page: CareerPage): string {
   if (!page.departed) return words(page);
   const day = { turn: page.departed.turn, short: game.house.short };
