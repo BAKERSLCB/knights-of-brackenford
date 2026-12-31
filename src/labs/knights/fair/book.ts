@@ -2,11 +2,12 @@
 import { FAIR_LAB_HASH } from '../route';
 import { EVENTS, FAIR, type EventId, type Verdict } from './words';
 
-export const FIRST_DRAW = 11;
+// The opening courses are playable without having to cycle through draws.
+export const firstDraw = (event: string | null): number => event === 'hunt' ? 9 : 11;
 export function fromHash(hash: string): { event?: EventId; seed: number } {
   const q = new URLSearchParams(hash.split('?')[1]);
   const event = q.get('event'), seed = q.get('seed') ?? '';
-  const draw = /^[1-9]\d{0,7}$/.test(seed) ? Number(seed) : FIRST_DRAW;
+  const draw = /^[1-9]\d{0,7}$/.test(seed) ? Number(seed) : firstDraw(event);
   return event && Object.hasOwnProperty.call(EVENTS, event) ? { event: event as EventId, seed: draw } : { seed: draw };
 }
 export function hashFor(id: EventId, seed: number): string { return `${FAIR_LAB_HASH}?event=${id}&seed=${seed}`; }

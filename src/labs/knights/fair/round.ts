@@ -20,10 +20,11 @@ export interface Entry {
 export const button = (label: string, onClick: () => void, cls = ''): HTMLButtonElement =>
   el('button', { class: cls, text: label, attrs: { type: 'button' }, onClick });
 
-const canvas = () => el('canvas', { attrs: { width: '384', height: '96', 'aria-hidden': 'true' } });
+const canvas = () => el('canvas', { attrs: { width: '768', height: '192', 'aria-hidden': 'true' } });
 function painter(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = c.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
+  ctx.scale(2, 2);
   return ctx;
 }
 

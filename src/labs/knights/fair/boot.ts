@@ -3,7 +3,7 @@ import { openKnightsAudio } from '../../../knights/sound/engine';
 import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { el } from '../../../ui/dom';
 import { FAIR_LAB_HASH } from '../route';
-import { entry, FIRST_DRAW, fromHash, hashFor, type Book } from './book';
+import { entry, firstDraw, fromHash, hashFor, type Book } from './book';
 import { trials } from './events';
 import { showNotes } from './notes';
 import { button, type Entry } from './round';
@@ -59,7 +59,7 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
     address(FAIR_LAB_HASH);
     head.replaceChildren(medal, heading(FAIR.title), el('span', { class: 'fg-aside', text: FAIR.practice }), notebook);
     field.replaceChildren(el('section', { class: 'fg-menu', attrs: { 'aria-label': 'Try an event' } }, ...trials.map((t) => {
-      const { title, hook } = EVENTS[t.id], n = book[t.id], seed = n?.runs[n.runs.length - 1]?.seed ?? FIRST_DRAW;
+      const { title, hook } = EVENTS[t.id], n = book[t.id], seed = n?.runs[n.runs.length - 1]?.seed ?? firstDraw(t.id);
       const b = button('', () => start(t, seed), 'fg-card');
       b.dataset.event = t.id;
       const caption = el('span', { class: 'fg-caption' }, el('b', { text: title }), el('small', { text: hook }));
@@ -76,7 +76,10 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
     leave = t.open(seed, {
       field, note: entry(book, t.id), notes, play: (name) => audio.playSfx(name),
       again: (draw) => start(t, draw),
-      next: () => start(trials[(trials.indexOf(t) + 1) % trials.length]!, FIRST_DRAW),
+      next: () => {
+        const next = trials[(trials.indexOf(t) + 1) % trials.length]!;
+        start(next, firstDraw(next.id));
+      },
     });
   }
   function visit(): void {

@@ -1,0 +1,28 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { entry, fromHash, hashFor, nextDraw, notesFor, type Book } from '../../src/labs/knights/fair/book';
+import { fairLabRequested } from '../../src/labs/knights/route';
+
+describe('the practice grounds', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it('stay behind the lab gate', () => {
+    for (const hash of ['#fairlab', '#fairlab?event=hunt&seed=9']) expect(fairLabRequested(hash)).toBe(true);
+    expect(fairLabRequested('#fairlabs')).toBe(false);
+    vi.stubEnv('VITE_RELEASE', '1');
+    expect(fairLabRequested('#fairlab?event=pig')).toBe(false);
+  });
+  it('accepts shareable draws and refuses malformed event names or seeds', () => {
+    expect(fromHash(hashFor('race', 72))).toEqual({ event: 'race', seed: 72 });
+    expect(fromHash('#fairlab?event=__proto__&seed=-9')).toEqual({ seed: 11 });
+    expect(fromHash('#fairlab?event=melee&seed=123abc')).toEqual({ event: 'melee', seed: 11 });
+    expect(nextDraw(99_999_999)).toBe(1);
+  });
+  it('keeps the calls of each run beside the verdict without using a save slot', () => {
+    const book: Book = {};
+    entry(book, 'castle');
+    expect(notesFor(book)).toBe('');
+    const note = entry(book, 'pig');
+    note.verdict = 'Keep'; note.note = 'The ears!';
+    note.runs.push({ seed: 2, calls: ['Duck'] }, { seed: 2, calls: ['Left', 'Catch'], finish: 'Pip wins' });
+    expect(notesFor(book)).toBe('The Greased Pig · Keep · The ears!\nDraw 2 · Duck · Left early\nDraw 2 · Left → Catch · Pip wins');
+  });
+});
