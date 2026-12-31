@@ -3,6 +3,7 @@
 // every pull request.
 //
 //   npm run e2e:webkit
+//   E2E_SEASON=1 npm run e2e:webkit    also play the whole second season in one slot
 //
 // It builds the game and serves it itself. Playwright's WebKit must be installed
 // (`npx playwright-core install --with-deps webkit`), or name one with WEBKIT_PATH.

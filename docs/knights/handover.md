@@ -2,7 +2,7 @@
 
 **Where the work stands on 31 December 2026,** and what to do next. For whoever picks it up: a person, or an AI agent in a new session.
 
-[Play a house](https://bakerslcb.github.io/knights-of-brackenford/) or [jump into Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab). In practice, start at **The joust**. Brace three times. Watch the stand, then see who wants a rematch in **The Crier**. You can try another chapter without touching a saved house. The phone playtest publishes from `main`.
+[Play a house](https://bakerslcb.github.io/knights-of-brackenford/) or [jump into Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab). In practice, start at **The joust**. Tap **Set shield** on all three passes. Watch the stand, then see who wants a rematch in **The Crier**. You can try another chapter without touching a saved house. The phone playtest publishes from `main`.
 
 ## Start here
 

@@ -8,17 +8,19 @@ import { join } from 'node:path';
 import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
 import { scenes } from './storySteps.mjs';
+import { season } from './season.mjs';
 
 export async function runStory(browser) {
   const saves = join(OUT_ROOT, 'story-saves');
   const cli = createRequire(import.meta.url).resolve('vite-node/cli');
   execFileSync(process.execPath, [cli, 'tests/knights/storySaves.ts'], { stdio: 'inherit', env: { ...process.env, STORY_OUTPUT: saves } });
+  const read = (key) => readFileSync(join(saves, key + '.json'), 'utf8');
   let failed = 0;
   for (const phone of RUNS) {
     for (const [key, play] of Object.entries(scenes)) {
-      const save = readFileSync(join(saves, key + '.json'), 'utf8');
-      if (!await walk(browser, phone, key, save, play)) failed++;
+      if (!await walk(browser, phone, key, read(key), play)) failed++;
     }
+    if (process.env.E2E_SEASON === '1' && !await walk(browser, phone, 'season', read('last'), (s) => season(s, read))) failed++;
   }
   return failed;
 }

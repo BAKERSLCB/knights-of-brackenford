@@ -102,16 +102,41 @@ async function wall(scene) {
   assert.equal(torra(await saved()).byname, 'of the Ladle');
 }
 
-async function lists({ tap, look, find, saved, page }) {
+async function lists(scene) {
+  const { tap, find, saved, reload } = scene;
   await tap(find('.kh-board-notice button'));
+  await ride(scene, true);
+  await reload();
+  assert.deepEqual((await saved()).rivals.calls, ['brace', 'brace', 'brace']);
+}
+
+/** The player makes three calls. Two automatic jousts, a replay and a failed write must add none. */
+export async function ride(scene, interrupt = false) {
+  const { tap, look, find, saved, page } = scene;
   await tap(/^Ride/);
   await waitFor(find('.jl-calls'));
   assert.match(await find('.jl-left').innerText(), /Torra/);
   await look('riders');
+  const brace = find('[data-call="brace"]');
+  assert.match(await brace.innerText(), /Set shield/);
+  if (interrupt) {
+    const before = await saved();
+    await failWrite(scene, brace);
+    const back = await saved();
+    assert.deepEqual(back.rivals, before.rivals);
+    assert.deepEqual(back.competitions, before.competitions);
+  }
   for (let i = 0; i < 3; i++) {
-    await tap(find('[data-call="brace"]'));
+    await tap(brace);
     const next = find('.jl-after .jl-go:visible');
     await waitFor(next);
+    assert.deepEqual((await saved()).rivals.calls, Array(i + 1).fill('brace'));
+    if (interrupt && i === 0) {
+      await tap('Replay');
+      await page.waitForTimeout(450);
+      await waitFor(next);
+      assert.deepEqual((await saved()).rivals.calls, ['brace']);
+    }
     if (i === 2) {
       assert.deepEqual(await page.locator('.jl-score').allTextContents(), ['6', '3']);
       assert.equal(await find('.jl-song').innerText(), 'Torra! Soup for all!');
@@ -126,6 +151,7 @@ async function lists({ tap, look, find, saved, page }) {
   await background(page);
   const g = await saved();
   assert.equal(g.hall.book.torra.years.at(-1).won, 3);
+  assert.deepEqual(g.rivals.calls, ['brace', 'brace', 'brace']);
   assert.equal(torra(g).look.fitted, 'ladle');
 }
 
@@ -167,13 +193,15 @@ async function supper(scene) {
   await tap(find('.hl-choices button'));
   await waitFor(find('.jl-call'));
   await look('farewell');
+  await tap(find('[data-call="brace"]'));
+  await waitFor(find('.jl-after .jl-go:visible'));
   await tap('Skip');
   await waitFor(find('.lt[data-toast="farewell"]'));
   await tap('Skip supper');
   await waitFor(find('.kh-year'));
   const after = await saved();
   assert.deepEqual(after.longTable.honours, [{ id: 'torra', name: 'Torra', season: 2 }]);
-  for (const key of ['hall', 'competitions', 'house', 'village']) assert.deepEqual(after[key], first[key], key + ' changed at supper');
+  for (const key of ['hall', 'competitions', 'house', 'village', 'rivals']) assert.deepEqual(after[key], first[key], key + ' changed at supper');
 }
 
 async function portrait({ tap, visit, find, saved, look, reload }) {
@@ -289,6 +317,7 @@ async function practice({ tap, page, find, look, untouched }) {
   await look('chapters');
   const chapters = page.locator('.ks-book nav button');
   assert.equal(await chapters.count(), 8);
+  assert.match(await chapters.nth(3).innerText(), /Set shield × 3/);
   const settings = async () => tap(find('.kh-tab:has-text("Settings")'));
   for (const [i, selector] of ['.kb-wall', '.dv-wall button', '.kh-fit', '.kh-board', '.kh-lead', '.lt', '.hl-choices', '.hl-sheet'].entries()) {
     await tap(chapters.nth(i));

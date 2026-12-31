@@ -7,6 +7,8 @@ calls as they ride. TypeScript, drawn on a canvas, with no game engine. The name
 **Play it:** [bakerslcb.github.io/knights-of-brackenford](https://bakerslcb.github.io/knights-of-brackenford/),
 updated on every merge to `main`.
 
+[Play Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab) in eight practice chapters without using a save slot. In **The joust**, tap **Set shield** on all three passes. Then open **The Crier** and look for Beatrix’s reply.
+
 **Where it stands:** in development. To play on your own
 computer, run `npm run dev` and open
 [localhost:5173](http://localhost:5173/). It began as a fork of
@@ -31,6 +33,8 @@ npx vitest run tests/knights  # the Knights tests
 npm test                      # every unit test
 npm run build                 # typecheck + production build into dist/
 ```
+
+The [phone checks](docs/knights/story-playtest.md#repeat-the-checks) cover the first day, the opening weeks and saved moments from two seasons. Set `E2E_SEASON=1` for an extra run from one winter to the next in a single slot.
 
 ## The labs
 

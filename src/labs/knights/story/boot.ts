@@ -18,7 +18,7 @@ const entries: Entry[] = [
   { start: 'spring', screen: 'boast', name: 'The boast', icon: 'gear-horn', line: 'Make a promise' },
   { start: 'wall', screen: 'delve', name: 'Barrow Hill', icon: 'gear-key', line: 'Risk a hand' },
   { start: 'home', screen: 'delve', name: 'The smith', icon: 'gear-gauntlet', line: 'Try the ladle' },
-  { start: 'lists', screen: 'contest', name: 'The joust', icon: 'gear-lance', line: 'Brace three times' },
+  { start: 'lists', screen: 'contest', name: 'The joust', icon: 'gear-lance', line: 'Set shield × 3' },
   { start: 'press', screen: 'crier', name: 'The Crier', icon: 'menu-post', line: 'Read the reply' },
   { start: 'bill', screen: 'longTable', name: 'The Long Table', icon: 'gear-chalice', line: 'Give an award' },
   { start: 'farewell', screen: 'hall', about: 'farewell/torra', name: 'One last ride', icon: 'gear-horseshoe', line: 'Pick a rival' },
