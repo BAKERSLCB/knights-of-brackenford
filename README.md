@@ -48,6 +48,7 @@ Nothing in a lab is saved, and labs never open in a release build.
 | [`/#delvelab`](http://localhost:5173/#delvelab) | The hole under Barrow Hill: a first dungeon, deeper or home (`?seed=12`) |
 | [`/#chariotstudylab`](http://localhost:5173/#chariotstudylab) | Bram, Pip, a milestone and a haystack: ten seconds of animation to slow down and step through (`?t=5.2&speed=0.25`) |
 | [`/#letterlab`](http://localhost:5173/#letterlab) | Letters from the rival houses, and how to answer them |
+| [`/#ransomlab`](http://localhost:5173/#ransomlab) | [Ransom Day](docs/knights/ransom.md), a melee and two sides of the bargaining table (`?seed=8&side=right&case=broke`) |
 
 The same seed always gives the same result, so an address is enough to show someone what
 you saw. `src/labs/knights/route.ts` has the full list.
