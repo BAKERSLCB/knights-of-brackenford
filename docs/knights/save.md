@@ -48,6 +48,12 @@ if (!auto.now().ok) return;                         // before each joust pass: s
 Raise `SAVE_VERSION` in `upgrades.ts` and add one step there. There are three so far, for the bigger map, for
 plots of land ([land.md](land.md#saves)) and for longer seasons ([season.md](season.md#saves)). A system can add new fields without a new version if its check allows them to be missing.
 
+The [Hall of Legends](house.md#the-hall-of-legends) adds an optional `hall` section. It keeps the first turn on file, a row for
+each season served, up to three recent rivals, the six places on the wall and a likeness when someone leaves. Only the morning
+of a retirement needs the rider's stats. Older houses keep the joust totals they have. The coach, cottages, graves, former
+riders, an unfinished supper and earlier votes can supply names or faces. Missing seasons stay blank. A name alone never
+decides how or when somebody left.
+
 ## Limits
 
 - **A phone that dies suddenly can lose the last few seconds.** The browser takes a moment to put

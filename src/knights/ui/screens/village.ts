@@ -279,6 +279,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
   }
 
   function frame(passed: number): void {
+    if (covered) return;
     real += passed; spare += passed * pace;
     const steps = Math.floor(spare / TICK_MS);
     if (steps) {

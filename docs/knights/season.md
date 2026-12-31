@@ -144,7 +144,8 @@ the ride home. The new season is already under way.
   No qualifying fall means no replay.
 - **Knight of the Season** is your call. Pick one of your knights and give the award, or pass it over. The favourite makes a face if passed
   over for somebody else. The Calendar and the season paper remember your choice. A knight can win on their last night. Only someone who
-  actually retired gets a farewell.
+  actually retired gets a farewell. If a pupil or rival is available, **Ride once more** opens an exhibition.
+  The [Hall of Legends](house.md#the-hall-of-legends) keeps the vote and the official record. The exhibition changes neither.
 - A save keeps the current toast and the vote. Leaving supper clears the seating plan and film. The roll of honour stays with the house.
   Before you go, the map shows the actual stops and weeks of next season. A house that lost someone below gets a quiet morning instead.
 

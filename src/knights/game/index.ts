@@ -45,6 +45,8 @@ export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, season
 export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, whyNotOn, type Onward } from './onward';
 export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';
+export { careerPage, careers, setPortrait, takeDown, type CareerPage } from './hall';
+export { farewellRide, guestsFor, type Guest } from './farewellRide';
 export { honoursSince, type Honour } from './honours';
 export { titleSums, type TitleSums } from './sums';
 export { houseOfTrophy, ownerOf, settleTrophies, trophiesOpen, trophyAt, trophyOf, trophyRide } from './trophies';

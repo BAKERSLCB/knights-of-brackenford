@@ -5,7 +5,7 @@ import { keepOnTour, tourParchment } from '../../../art/knights/longTable';
 import { CALL_INFO } from '../../../match/joust';
 import { el, hintScroll } from '../../../ui/dom';
 import { ROTATE_ON_CLASS } from '../../../ui/orientation';
-import { atLongTable, leaveTable, nextToast, tableScenes, tourOf, voteFor, type Desk, type FallOfYear, type Game, type OpenScreen, type TableNight, type TableScene } from '../../game';
+import { atLongTable, guestsFor, leaveTable, nextToast, tableScenes, tourOf, voteFor, type Desk, type FallOfYear, type Game, type OpenScreen, type TableNight, type TableScene } from '../../game';
 import { toCanvas } from '../../joust/canvas';
 import { JoustScene } from '../../joust/scene';
 import { houseName, shortHouse } from '../../neighbours';
@@ -160,6 +160,12 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
   /** Optional actions stay beside Next. Returning to this screen picks up at the same toast. */
   function toastActions(scene: TableScene): HTMLElement[] {
+    if (scene.kind === 'farewell' && guestsFor(desk.game(), scene.knight.id).length) {
+      return [button('Ride once more', () => {
+        paused = true;
+        desk.go('hall', `farewell/${scene.knight.id}`);
+      }).node];
+    }
     return scene.kind === 'fall' ? [button(W.replay, present).node] : [];
   }
   function present(): void {

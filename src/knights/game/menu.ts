@@ -32,7 +32,7 @@ export const MENU: readonly Group[] = [
   { id: 'season', label: 'Season', steps: ['entry', 'contest', 'road', 'camp', 'stranger', 'longTable', 'boast'], places: [
     { screen: 'stage', opens: OPENS.knights }, { screen: 'calendar', opens: OPENS.calendar }, { screen: 'quests', opens: OPENS.quests }, { screen: 'rivals', none: 'None met yet' }, { screen: 'trophies', opens: TROPHY_NUMBERS.opens }, { screen: 'delve', opens: OPENS.delve },
   ] },
-  { id: 'knights', label: 'Knights', steps: ['contract'], places: [
+  { id: 'knights', label: 'Knights', steps: ['contract', 'hall'], places: [
     { screen: 'knights', opens: OPENS.knights }, { screen: 'pages', opens: OPENS.pages }, { screen: 'armoury', opens: ARMOURY_TUNING.opens }, { screen: 'hiring', opens: OPENS.hiring }, { screen: 'infirmary', none: 'Nobody hurt' }, { screen: 'names', none: 'None yet' },
   ] },
   { id: 'keep', label: 'Keep', steps: ['grounds', 'claims', 'seat', 'raid', 'uprising'], places: [
