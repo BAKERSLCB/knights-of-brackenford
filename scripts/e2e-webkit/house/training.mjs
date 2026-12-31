@@ -94,7 +94,9 @@ export async function training(scene, failWrite) {
   assert.deepEqual(pip(g).lesson, { stat: 'defense', turn: 5, points: 2 });
   await tap(find('.kh-board-notice button'));
   await tap('Send one jouster');
-  await tap('Who goes?');
+  // The solo shortcut now opens the rider list directly.
+  await find('.kn-head h1:has-text("Which one goes?")').waitFor();
+  await look('solo');
   await tap(card);
   assert.equal(await card.getAttribute('aria-pressed'), 'true');
   assert.match(await card.innerText(), /Rohese/);
