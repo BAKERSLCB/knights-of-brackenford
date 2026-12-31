@@ -68,14 +68,14 @@ export interface HouseKnight extends Figure {
   background?: string;
 }
 
-/** What a knight is doing with their week. One thing only. A `duty` is something the liege wants done, and `court` is something you settled at the morning court. */
-export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court'; id: string; title: string }
+/** What a knight is doing with their week. One thing only. A `duty` is something the liege wants done, `court` is something you settled at the morning court, and `delve` is down the hole. */
+export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court' | 'delve'; id: string; title: string }
 
 /** One thing that happened this week, and why. Lines that move crowns or renown say by how much, and add up to the change. */
 export interface Line {
   /** From `champions` on they are stories for the Crier, and an ordinary line in the books. */
   what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'scandal' | 'fell' | 'feud'
-    | 'champions' | 'season' | 'stageWon' | 'stage' | 'plumeWon' | 'plume' | 'knighted' | 'land' | 'friends';
+    | 'champions' | 'season' | 'stageWon' | 'stage' | 'plumeWon' | 'plume' | 'knighted' | 'land' | 'friends' | 'delve';
   text: string;
   crowns?: number;
   renown?: number;

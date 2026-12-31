@@ -2,6 +2,7 @@
 // different ways. Used to see whether the money, the renown and the winning still make sense once every
 // system adds up. For the tables, run (about a second for each house, and GAME_PLANS=family,plain picks some):
 //   GAME_SURVEY=32 GAME_SEASONS=10 npx vite-node tests/knights/gameBots.ts
+// A long one can be split and run at once: GAME_FROM=16 starts at the seventeenth house.
 // The figures Release 1 is judged on have a command of their own, in releaseBots.ts.
 import type { DuesId } from '../../src/knights/estate';
 import { VILLAGE_H, VILLAGE_W } from '../../src/art/knights/village/layout';
@@ -26,6 +27,7 @@ import { SPREAD_IDS, SPREADS } from '../../src/knights/feast';
 import { EXTRAS, forecast, GATES, gradeOf, HOSTING, PURSES, watched, type ExtraId, type GateId, type Plan as Show, type PurseId } from '../../src/knights/hosting';
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
+import { hardFor, levelOf } from '../../src/knights/delve';
 import { armed, bestTwo, dressed, harnessed, kindsWorn, shop } from './armouryBots';
 import { FAMILY_WORDS, isFamilyId } from '../../src/knights/families';
 import type { SiteId } from '../../src/knights/grounds';
@@ -36,6 +38,7 @@ import { answerDeal, askAround, type FairPlan } from './fairBots';
 import { backup, inTheField, onward, type OnwardPlan } from './onwardBots';
 import { getThere } from './roadBots';
 import { guard } from './troubleBots';
+import { bagFor, BLIND, playOut, THINKS } from './delveBots';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }
@@ -106,8 +109,10 @@ export interface Plan {
   onward?: OnwardPlan | undefined;
   /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
   claims: 'never' | 'calm' | 'all';
+  /** Down the hole once a season, with four or more at home and none of the best three tired: reading the clues, not bothering to, or never. */
+  delves: 'reads' | 'blind' | 'never';
 }
-const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', tilts: 'manners', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', fairs: 'reads', onward: 'reads', claims: 'calm' };
+const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', tilts: 'manners', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', fairs: 'reads', onward: 'reads', claims: 'calm', delves: 'reads' };
 export const PLANS = {
   sensible: SENSIBLE,
   /** The same, but the knights choose their own calls. */
@@ -155,6 +160,8 @@ export const PLANS = {
   penny: { ...SENSIBLE, hosts: 'cheap' }, anyhow: { ...SENSIBLE, hosts: 'anyhow' },
   /** The same, with their own stage all fair, or tilted as far as it goes whenever nobody is watching. */
   fair: { ...SENSIBLE, tilts: 'none' }, crooked: { ...SENSIBLE, tilts: 'all' },
+  /** The same, but never goes down the hole, or goes and pays no heed to what is written on the doors. */
+  upstairs: { ...SENSIBLE, delves: 'never' }, careless: { ...SENSIBLE, delves: 'blind' },
   /** Never has anybody round. */
   away: { ...SENSIBLE, hosts: 'never' },
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
@@ -165,7 +172,7 @@ export const PLANS = {
   /** Keeps six veterans. */
   veterans: { ...SENSIBLE, most: 6, hires: 'veterans', pages: false },
   /** Plays the first screens and never opens the others. */
-  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', tilts: 'none', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false, fairs: 'never', camp: undefined, onward: undefined },
+  plain: { ...SENSIBLE, hires: 'whoever', quests: false, rooms: [], lodgers: 'none', liege: 'ignore', hosts: 'never', tilts: 'none', feasts: false, court: 'ignores', pages: false, signs: false, word: 'never', armoury: 'never', kind: false, dues: 'fair', feeds: false, land: 'ignores', claims: 'never', cup: false, fairs: 'never', camp: undefined, onward: undefined, delves: 'never' },
 } as const satisfies Readonly<Record<string, Plan>>;
 
 /** Promised a place in the Grand Tourney this week, by a house that means it. */
@@ -283,6 +290,15 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
     game = after === game ? G.sitOut(game) : after;
   }
   return plan.onward ? onward(game, plan.onward) : game;
+}
+
+function barrow(game: Game, plan: Plan): Game {
+  if (plan.delves === 'never' || G.whyNotDown(game) || G.lastChance(game) || atHome(game.house).length < 4) return game;
+  const pack = G.packFor(game), seed = G.seedOf(game);
+  if (pack.party.some((p) => G.legsIn(game, p.who) === 'tired' || G.legsIn(game, p.who) === 'spent')) return game;
+  const gone = G.goDown(game, { ...pack, bag: bagFor(seed) }); if (!gone.ok) return game;
+  const { now } = gone.game.delve.trip!, habit = plan.delves === 'reads' ? THINKS : BLIND;
+  return G.step(gone.game, playOut(now, habit, undefined, plan.delves === 'reads' ? G.loreOf(gone.game.delve) : null).trip);
 }
 
 function quest(game: Game, plan: Plan): Game {
@@ -457,7 +473,7 @@ function chores(start: Game, plan: Plan): Game {
 }
 
 export interface Season { /** Where the house ended in the season's table, how many points it had, and how many stages it was the best at. */ place: number; points: number; stages: number; /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
-export interface Career { game: Game; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
+export interface Career { game: Game; /** Every trip down the hole. */ delves: (NonNullable<Game['delve']['last']> & { season: number; hard: number })[]; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
 
 
 /** Where a crown came from or went, from the line in the diary. */
@@ -471,7 +487,7 @@ function source(text: string, what: string): string {
 export function play(seed: number, seasons: number, plan: Plan, start: (g: Game) => Game = (g) => g, /** Something done to the house each Monday, to try a rule out. */ each: (h: HouseState) => HouseState = (h) => h, watch?: Watch): Career {
   let game = start(G.newGame({ seed, name: 'Bot', colours: 'lastlight-teal' })), ledger: Record<string, number> = {};
   const unwanted = new Set<string>(), sets: Sets = { last: {}, changed: 0, of: 0 };
-  const out: Career = { game, evenings: {}, onward: { asked: 0, went: 0 }, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
+  const out: Career = { game, delves: [], evenings: {}, onward: { asked: 0, went: 0 }, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
   const ending: Record<string, number> = {};
   const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) && to.stages.trip?.evening?.deal?.id !== id && !to.memory.facts.some((f) => f.what === 'sold' && f.turn === turnOf(from.house) && f.to.people.includes(id)) }); };
   for (; game.house.season <= seasons; out.weeks++) {
@@ -488,6 +504,8 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     const night = game.stages.trip?.evening?.did;
     if (G.canGoOn(game)) { out.onward.asked++; if (G.goingOn(game).length) out.onward.went++; }
     if (night) out.evenings[night] = (out.evenings[night] ?? 0) + 1;
+    const under = game.delve.last; game = barrow(game, plan);
+    if (game.delve.last && game.delve.last !== under) out.delves.push({ season: game.house.season, ...game.delve.last, hard: hardFor(levelOf(game.house.knights)) });
     if (plan.quests) game = quest(game, plan);
     game = sign(game, plan, unwanted);
     leaving(monday, game, true);
@@ -529,9 +547,11 @@ export const mean = (all: readonly number[]): number => all.reduce((n, x) => n +
 
 const asked = Number(process.env['GAME_SURVEY'] ?? 0);
 if (asked) {
-  const years = Number(process.env['GAME_SEASONS'] ?? 10), only = process.env['GAME_PLANS']?.split(',');
+  const years = Number(process.env['GAME_SEASONS'] ?? 10), first = Number(process.env['GAME_FROM'] ?? 0), only = process.env['GAME_PLANS']?.split(',');
   for (const [name, plan] of Object.entries(PLANS).filter(([n]) => !only || only.includes(n))) {
-    const all = Array.from({ length: asked }, (_, i) => play(i * 7919 + 1, years, plan)), rode = all.flatMap((c) => c.rode);
+    const all = Array.from({ length: asked }, (_, i) => play((i + first) * 7919 + 1, years, plan)), rode = all.flatMap((c) => c.rode);
+    const trips = all.flatMap((c) => c.delves);
+    for (const [from, to] of [[2, 2], [3, 3], [4, 7], [8, 10]] as const) { const then = trips.filter((t) => t.season >= from && t.season <= to); if (then.length) console.log(`the hole, seasons ${from} to ${to}: ${then.length} trips of ${asked * (Math.min(to, years) - from + 1)}, hard ${mean(then.map((t) => t.hard)).toFixed(1)}, ${mean(then.map((t) => t.crowns)).toFixed(0)} crowns, floor ${mean(then.map((t) => t.floor)).toFixed(1)}, carried ${Math.round(100 * mean(then.map((t) => Number(t.out === 'carried'))))}%, below ${Math.round(100 * mean(then.map((t) => Number(t.floor > 4))))}%, hurt ${mean(then.map((t) => Object.keys(t.hurt).length)).toFixed(2)}, renown ${mean(then.map((t) => t.renown)).toFixed(1)}`); }
     const jousts = rode.reduce((n, r) => n + r.ridden, 0), won = rode.reduce((n, r) => n + r.won, 0);
     console.log(`\n${name}: owes wages ${(100 * mean(all.map((c) => c.owing / c.weeks))).toFixed(1)}% of weeks, wins ${Math.round((100 * won) / jousts)}% of jousts, ${(rode.length / asked / years).toFixed(0)} entries a season`);
     console.log(['season', 'knights', 'overall', 'week of wages', 'crowns 10/50/90%', 'weeks in hand', 'renown', 'rooms', 'first places', 'won the Grand', 'titles', 'place', 'points'].map((h) => h.padStart(17)).join(''));

@@ -200,3 +200,15 @@ export function story(t: Trip): string {
   if (deep === 1) return 'One floor. The skeletons had only just sat down.';
   return up.every((d) => d.health >= 10) ? 'All three walked out. Nobody will believe them.' : 'All three walked out. More or less.';
 }
+
+// ── In the house ─────────────────────────────────────────────────────────────
+/** Why the hole is shut to you, first that is true. */
+export const WHY_NOT = {
+  season: 'Shut until next season. They’re tidying up.', barn: 'Not while somebody else has the keep.', away: 'Open on a week at home.', running: 'Finish the joust first.', few: 'It takes three who can stand.',
+  early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', gear: 'Somebody has moved that. Pack again.',
+} as const;
+/** What the books say, and why anybody got better or was hurt. */
+export const BOOKS = {
+  errand: 'Down the hole', at: 'Barrow Hill', training: 'Barrow Hill', hurt: 'under Barrow Hill',
+  home: (floor: number): string => `Barrow Hill: home from floor ${floor}`, carried: 'Barrow Hill: carried out', back: 'Barrow Hill: home without the crowns',
+} as const;

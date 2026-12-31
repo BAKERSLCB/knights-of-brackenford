@@ -92,7 +92,9 @@ const say = (t: Trip, h: Habit, dice: Rng, lore: Lore | null): Answer => {
   return h.answer === 'think' ? think(t, lore) : h.answer === 'well' ? well(t, h.care ?? 0) : h.answer === 'any' ? dice.pick(all) : is(h.answer);
 };
 /** From wherever they have got to, to the end. */
-export function playOn(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): Took {
+export const playOn = (from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): Took => playOut(from, h, seen, lore).took;
+/** The same, with the trip as it was when it was over. */
+export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): { trip: Trip; took: Took } {
   const dice = makeRng(from.seed * 31 + 7); let t = from, doors = from, asked = 0, swapped = 0, rounds = 0;
   const go = (n: Trip): void => { t = n; seen?.(n, doors); };
   for (;;) {
@@ -106,7 +108,7 @@ export function playOn(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => vo
     if (!canGoDeeper(t) || (h.stop === 'think' ? !enough(t, h.care ?? 0) : t.floor >= h.stop)) { t = goHome(t); break; }
     t = deeper(t);
   }
-  return { crowns: t.pile, floors: t.log.length, home: t.out === 'home', down: fallen(t).length, rounds, asked, swapped };
+  return { trip: t, took: { crowns: t.pile, floors: t.log.length, home: t.out === 'home', down: fallen(t).length, rounds, asked, swapped } };
 }
 /** How much three of them want left in them before the next floor. Found by trying: see `best`. */
 const WANT = [0, 14, 17, 20, 25, 27];
