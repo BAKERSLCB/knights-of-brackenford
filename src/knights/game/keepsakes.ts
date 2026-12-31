@@ -18,6 +18,8 @@ export interface KeepsakesState { won: Won }
 
 export function keepsakesIn(game: Game): Won {
   const won: Partial<Record<KeepsakeId, number>> = { ...game.keepsakes.won };
+  // One patrol in the square, even if the house won the Trial by Joust as well.
+  if (won.goose === undefined && homeThisWeek(game).some((n) => n.questId === 'gooseHunt' && n.success)) won.goose = turnOf(game.house);
   for (const f of game.competitions.finished) {
     const offer = offerIn(game, f.id), prize = offer && PRIZE_OF[offer.competition];
     if (prize && f.finishes[0]?.place === 1) won[prize] = Math.max(won[prize] ?? 0, turnOf({ short: game.house.short, season: game.competitions.season, week: f.week }));

@@ -4,9 +4,10 @@
 // To see how a story goes on, name a quest and its ending: #questlab?seed=12&after=siege-failure
 import { GEAR_ICONS, KNIGHTS, PORTRAITS, type KnightId } from '../../../art/knights';
 import {
-  atHome, costOfAbsence, endWeek, fitOf, isTourneyWeek, KIND_NAMES, nameList, nextTourney, partNumber, pitchFor, previewQuest, questDef, reasonFor, recallFor, rewardFor, sendQuest, SOURCE_NAMES, whereabouts,
+  atHome, costOfAbsence, endWeek, fitOf, inTheWoods, isTourneyWeek, KIND_NAMES, nameList, nextTourney, partNumber, pitchFor, previewQuest, questDef, reasonFor, recallFor, rewardFor, sendQuest, SOURCE_NAMES, whereabouts,
   type Expedition, type News, type Offer, type QuestState,
 } from '../../../knights/quests';
+import { woodFight } from '../../../knights/ui/woodFight';
 import { bondText } from '../../../knights/bonds';
 import { button, h, labLink, picture, reloadOnHop } from '../controls';
 import { KNIGHTS_LAB_HASH, QUEST_LAB_HASH } from '../route';
@@ -169,7 +170,9 @@ export function bootQuestLab(): QuestLab {
     go.disabled = !seen?.ok; go.hidden = tab === 'away';
     go.textContent = picked.length > 1 ? `Send ${picked.length}` : 'Send';
   }
+  let film: ReturnType<typeof woodFight> | undefined;
   function showTale(): void {
+    film?.close(); film = undefined;
     const tale = tales[told];
     veil.hidden = !tale;
     for (const part of [top, left, main]) part.inert = !!tale;
@@ -188,6 +191,12 @@ export function bootQuestLab(): QuestLab {
     }
     const def = questDef(tale.questId), names = nameList(tale.party.map((k) => k.name)), title = tale.success ? `${names} did it` : `${names} came home hurt`;
     const spoils = tale.success ? tale.reward.map((r) => h('li', {}, ...(r.kind === 'gear' ? [picture(GEAR_ICONS[r.gear.like])] : []), h('span', { text: rewardText(r) }))) : [...hurtLines(tale.party, tale.hurtWeeks).map((text) => h('li', { class: 'is-hurt', text })), h('li', { text: 'Nothing to show for it' })];
+    if (inTheWoods(tale.questId)) {
+      foot.prepend(button('Watch the fight', () => {
+        film = woodFight(tale, tale.party.map((p) => KNIGHTS[p.id as KnightId]), 'emerald', spoils.map((n) => n.textContent).join(' · '), showTale);
+        veil.replaceChildren(film.node);
+      }));
+    }
     veil.replaceChildren(box({ 'data-won': String(tale.success), 'data-kind': def.kind }, title, h('div', { class: 'ql-postcard' }, postcardPicture(tale.questId, tale.success ? 'won' : 'lost', tale.party.map((k) => k.id))), h('header', {}, h('div', { class: 'ql-faces' }, ...tale.party.map((k) => portrait(k.id, k.name))), h('div', {}, h('h2', { text: title }), h('p', { text: `${def.title} · ${Math.round(tale.chance * 100)}% chance` }))),
       h('p', { text: tale.story }), h('ul', { class: 'ql-spoils', attrs: { 'aria-label': tale.success ? 'Rewards' : 'The damage' } }, ...spoils),
       ...(tale.more ? [h('p', { class: 'ql-more', text: 'You haven\'t heard the last of this.' })] : [])));
@@ -202,6 +211,7 @@ export function bootQuestLab(): QuestLab {
 
   const unhop = reloadOnHop(QUEST_LAB_HASH);
   // Keep an `after` in the address, so a reload opens the same story.
-  begin(state.seed, /[?&]after=/.test(location.hash) && seedFromHash(location.hash, -1) === state.seed ? location.hash : undefined);
-  return { root, state: () => state, stop: () => { unhop(); root.remove(); style.remove(); } };
+  const teaser = new URLSearchParams(location.hash.split('?')[1] ?? '').get('view') === 'goose';
+  begin(state.seed, teaser ? `${hashFor(state.seed)}&view=goose` : /[?&]after=/.test(location.hash) && seedFromHash(location.hash, -1) === state.seed ? location.hash : undefined);
+  return { root, state: () => state, stop: () => { film?.close(); unhop(); root.remove(); style.remove(); } };
 }

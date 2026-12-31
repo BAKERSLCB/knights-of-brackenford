@@ -26,10 +26,16 @@ export function startQuests(seed: number): QuestState {
 
 // ── The board ──────────────────────────────────────────────────────────────
 
+/** Two tales about the humming beast take turns in one place in the draw. Keep its old dice and rest
+ * so the new story can't reshuffle the board, alter any odds or send a second party after it. */
+export const questSlot = (id: QuestId): QuestId => id === 'gooseHunt' ? 'shoes' : id;
+export const inTheWoods = (id: QuestId): id is 'shoes' | 'gooseHunt' => questSlot(id) === 'shoes';
+const boardIds = QUEST_IDS.filter((id) => !isFarOff(id) && questSlot(id) === id);
+
 /** Quests that could turn up now: not on the board, not being done, not seen lately, and not out of turn in a story. A bare board can't be fussy, so then it is whichever has rested longest. */
 function waiting(state: QuestState): QuestId[] {
-  const free = QUEST_IDS.filter((id) => !isFarOff(id) && !state.offers.some((o) => o.questId === id) && !state.out.some((e) => e.offer.questId === id) && isOpen(state, id));
-  const until = (id: QuestId): number => state.resting[id] ?? 0, rested = free.filter((id) => until(id) <= state.week);
+  const free = boardIds.filter((id) => !state.offers.some((o) => questSlot(o.questId) === id) && !state.out.some((e) => questSlot(e.offer.questId) === id) && isOpen(state, id));
+  const until = (id: QuestId): number => Math.max(state.resting[id] ?? 0, id === 'shoes' ? state.resting.gooseHunt ?? 0 : 0), rested = free.filter((id) => until(id) <= state.week);
   if (rested.length || state.offers.length) return rested;
   const soonest = Math.min(...free.map(until));
   return free.filter((id) => until(id) === soonest);
@@ -44,7 +50,9 @@ function postOffer(state: QuestState, dice: Rng, skip: readonly QuestKind[] = []
   const kind = kinds.find((k) => (left -= QUEST_TUNING.kinds[k].often) < 0);
   if (!kind) return state;
   const choices = ready.filter((id) => QUESTS[id].kind === kind);
-  return post(state, choices[Math.floor(questRoll * choices.length)]!);
+  const id = choices[Math.floor(questRoll * choices.length)]!;
+  const bird = state.week >= 3 && (state.resting.gooseHunt ?? 0) <= (state.resting.shoes ?? 0);
+  return post(state, id === 'shoes' && bird ? 'gooseHunt' : id);
 }
 function post(state: QuestState, questId: QuestId): QuestState {
   const offer: Offer = { id: `${questId}-${state.week}`, questId, since: state.week, lastWeek: state.week + questDef(questId).open - 1 };
@@ -146,7 +154,7 @@ function comeHome(state: QuestState, trip: Expedition): QuestState {
   const { questId } = trip.offer, def = questDef(questId), { restDone, restMissed, storyRest } = QUEST_TUNING.board;
   // Called home, it never ended: a story stays where it was, and the quest can turn up again.
   if (trip.called) return rest({ ...state, out: state.out.filter((e) => e !== trip), news: [...state.news, { kind: 'recalled', questId, party: trip.party }] }, questId, restMissed);
-  const success = diceFor(state.seed, trip.offer.since, `fate:${questId}`).next() < trip.chance;
+  const success = diceFor(state.seed, trip.offer.since, `fate:${questSlot(questId)}`).next() < trip.chance;
   const reward = success ? payFor(questId, trip.answer, trip.extraCoins) : [], hurtWeeks = success ? 0 : def.hurt;
   const hurt = { ...state.hurt };
   if (!success) for (const k of trip.party) hurt[k.id] = state.week + (k.hurtWeeks ?? hurtWeeks);
