@@ -5,6 +5,12 @@ import { line, pip, remaining, type Ring } from './rules';
 import { RING as T } from './tuning';
 
 const name = (id: KnightId) => KNIGHTS[id].name;
+function atBell(r: Ring): string {
+  const [best, other] = remaining(r).sort((a, b) => b.guard - a.guard || b.hits - a.hits);
+  if (best!.guard !== other!.guard) return `The bell! ${name(best!.id)} had ${best!.guard} guard to ${name(other!.id)}’s ${other!.guard}.`;
+  if (best!.hits !== other!.hits) return `Guard level. ${name(best!.id)} landed ${best!.hits} hits to ${name(other!.id)}’s ${other!.hits}.`;
+  return best!.id === 'pip' ? 'Guard and hits level at the bell. Exact ties favour Pip.' : 'Guard and hits level. The draw order broke the tie.';
+}
 function last(r: Ring): string {
   const theirs = r.blows.find((b) => b.to === 'pip'), ours = r.blows.find((b) => b.from === 'pip');
   const out = r.field.filter((f) => !f.guard && r.blows.some((b) => b.to === f.id));
@@ -20,13 +26,16 @@ export function card(r: Ring): Card {
     const title = won ? 'Pip takes the field!' : `${name(champion)} wins · Pip came ${ordinal(place)}`;
     const hit = r.blows.find((b) => b.to === 'pip');
     const detail = fallen && hit ? `${name(hit.from)} dropped Pip with a ${hit.force}-point hit. The crowd felt it.`
-      : bell ? 'The bell! Most guard wins, then hits. Pip wins an exact tie.' : 'Seven dented helmets. One very surprised squire.';
-    return { status: [status[0], `${r.beat} exchanges`], prompt: '', calls: [], result: { title, detail, won } };
+      : bell ? atBell(r) : 'Seven dented helmets. One very surprised squire.';
+    return { status: [status[0], r.beat === 1 ? '1 exchange' : `${r.beat} exchanges`], prompt: '', calls: [], result: { title, detail, won } };
   }
   const { foe, prey, plan } = line(r), who = name(foe.id), solo = prey === foe;
+  const fast = foe.guard === 1 ? 'One clean hit will stop it.'
+    : solo && r.wind >= T.charge ? 'A charge can land two hits first.'
+    : me.guard > 1 ? 'Pip can take one hit.' : 'One hit will floor Pip!';
   const advice = {
-    rush: `${who} rushes for 2. ${foe.guard === 1 ? 'One clean hit will stop it.' : r.wind ? 'Brace to counter.' : 'Pip is out of wind!'}`,
-    hook: `${who} hooks for 1, past a guard. Strike first!`,
+    rush: `${who} rushes for 2. ${foe.guard === 1 ? fast : r.wind ? 'Brace to counter.' : 'Pip is out of wind!'}`,
+    hook: `${who} hooks past a brace for 1. ${fast}`,
     rest: `${who} drops guard. Two free hits or time to breathe?`,
   };
   const beat = r.beat === 0 ? 'Eight enter. Last knight standing wins.' : r.beat === T.lastBell - 1

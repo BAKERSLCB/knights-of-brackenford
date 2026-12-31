@@ -31,6 +31,11 @@ describe('The Great Hunt', () => {
     expect(play(over, 0)).toBe(over);
     expect(card(over).calls).toEqual([]);
   });
+  it('shows actual reach against a charge even without the net', () => {
+    const s = run(3, 0, 0, 1);
+    expect(card(s).calls[1]?.hint).toBe('+2 reach');
+    expect(play(s, 1).finish).toMatchObject({ winner: 'pip', effort: 2 });
+  });
   it('every legal path finishes in four calls, without changing earlier states', () => {
     for (let seed = 1; seed <= 30; seed++) {
       let draw = [start(seed)];

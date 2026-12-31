@@ -10,7 +10,7 @@ function layer(c: Ctx, near: boolean, scroll: number): void {
   const art = frames.get(`oak-${near}`, () => oaks(near)), x = -Math.round(scroll) % 384;
   c.drawImage(art, x, 0); c.drawImage(art, x + 384, 0);
 }
-function ribbon(c: Ctx, x: number, y: number): void {
+export function ribbon(c: Ctx, x: number, y: number): void {
   box(c, '#942341', x - 4, y - 3, 9, 6);
   box(c, '#f33c51', x - 3, y - 2, 7, 4);
   box(c, '#ffdc47', x - 1, y - 1, 3, 3);

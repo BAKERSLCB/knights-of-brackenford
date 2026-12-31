@@ -14,7 +14,6 @@ export interface Desk {
 }
 export interface Entry {
   id: EventId;
-  cover(seed: number): HTMLCanvasElement;
   open(seed: number, desk: Desk): () => void;
 }
 export const button = (label: string, onClick: () => void, cls = ''): HTMLButtonElement =>
@@ -28,15 +27,10 @@ function painter(c: HTMLCanvasElement): CanvasRenderingContext2D {
   return ctx;
 }
 
-/** Keep the state type local to its trial. The menu paints the actual opening scene. */
+/** Keep the state type local to its trial. */
 export function enter<S>(id: EventId, trial: Trial<S>): Entry {
   return {
     id,
-    cover(seed) {
-      const c = canvas(), now = trial.start(seed);
-      trial.paint(painter(c), { before: now, now, call: -1, progress: 1, seconds: 0, calm: true });
-      return c;
-    },
     open: (seed, desk) => open(trial, seed, desk),
   };
 }

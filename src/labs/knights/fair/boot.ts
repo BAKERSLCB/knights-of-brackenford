@@ -4,6 +4,7 @@ import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { el } from '../../../ui/dom';
 import { FAIR_LAB_HASH } from '../route';
 import { entry, firstDraw, fromHash, hashFor, type Book } from './book';
+import { cover } from './covers';
 import { trials } from './events';
 import { showNotes } from './notes';
 import { button, type Entry } from './round';
@@ -64,7 +65,7 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
       b.dataset.event = t.id;
       const caption = el('span', { class: 'fg-caption' }, el('b', { text: title }), el('small', { text: hook }));
       if (n?.runs.length || n?.verdict) caption.append(el('span', { class: 'fg-mark', text: n.verdict ?? FAIR.tries(n.runs.length) }));
-      b.append(t.cover(seed), caption);
+      b.append(cover(t.id), caption);
       return b;
     })));
   }

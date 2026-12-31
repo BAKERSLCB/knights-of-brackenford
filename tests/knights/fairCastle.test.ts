@@ -16,6 +16,8 @@ describe('the two flags', () => {
     expect(card(overrun).result?.detail).toContain('steps');
     expect(card(deadHeat).result?.title).toContain('apiece');
     expect(play(deadHeat, 0)).toBe(deadHeat);
+    const timeout = [2, 0, 2, 1, 2, 1].reduce(play, start(1));
+    expect(card(timeout).result?.detail).toContain('2 steps short');
     expect(first).toEqual(start(55));
   });
   it('captains help only their own post and recalls must last the whole battle', () => {

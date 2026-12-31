@@ -6,7 +6,7 @@ import { CASTLE as T } from './tuning';
 import { card } from './words';
 
 const trim = '#ffdb74', wood = '#402437';
-function flag(c: Ctx, red: boolean, x: number, y: number, seconds: number): void {
+export function flag(c: Ctx, red: boolean, x: number, y: number, seconds: number): void {
   const dir = red ? -1 : 1;
   for (let i = 0; i < 33; i++) {
     const top = y + Math.sin(i / 5 - seconds * 6) * i / 18;
@@ -20,7 +20,7 @@ function flag(c: Ctx, red: boolean, x: number, y: number, seconds: number): void
 }
 
 // A team carries its timber low until the last scramble up the wall.
-function gear(c: Ctx, kind: Duty, x: number, y: number, facing: number, lift: number): void {
+export function gear(c: Ctx, kind: Duty, x: number, y: number, facing: number, lift: number): void {
   c.save(); c.translate(x, y); c.scale(facing, 1);
   if (kind === 'ladder') {
     for (let i = -6; i < 36; i++) {

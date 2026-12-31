@@ -10,8 +10,10 @@ export function card(s: Castle): Card {
   const status: Card['status'] = [`Your crew · ${total(s.us)}`, `Red crew · ${total(s.them)}`];
   if (s.end) {
     const { took, won: side } = s.end;
+    const short = T.flag - s.us;
+    const atBell = side === 'level' ? `Both crews were ${short} step${short === 1 ? '' : 's'} short when the bell rang.` : 'Five pushes. The crew closest to a flag wins.';
     const detail = took === 'both' ? (side === 'level' ? 'Both banners fell together. The herald wants a rematch.' : 'Both flags fell. The crew with more steps wins.')
-      : took === 'neither' ? 'Five calls. The crew closest to a flag wins.' : took === 'red' ? 'Bram has asked for a taller castle.' : 'Your flag is halfway down the road.';
+      : took === 'neither' ? atBell : took === 'red' ? 'Bram has asked for a taller castle.' : 'Your flag is halfway down the road.';
     return { status, prompt: '', calls: [], result: { title: (took === 'neither' ? bell : won)[side], won: side === 'us', detail } };
   }
   const { guarded, lane: attack, push } = raid(s);

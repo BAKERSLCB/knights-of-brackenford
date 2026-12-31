@@ -30,6 +30,17 @@ describe('the free-for-all', () => {
     expect(pip(play(rush, 1)).guard).toBeGreaterThan(pip(play(rush, 0)).guard);
     expect(s.field).toEqual(start(11).field);
   });
+  it('shows the cost of stopping a hook with only one guard left', () => {
+    const duel = [2, 3, 3, 1, 0].reduce(play, start(1));
+    expect(card(duel).prompt).toContain('charge');
+    expect(card(play(duel, 0)).result?.won).toBe(false);
+    expect(card(play(duel, 2)).result?.won).toBe(true);
+  });
+  it('names the deciding score at the bell and counts one exchange', () => {
+    expect(card(play(start(2), 0)).status[1]).toBe('1 exchange');
+    const duel = [1, 1, 3, 3, 2, 1, 3, 0].reduce(play, start(3));
+    expect(card(duel).result?.detail).toContain('Pip had 2 guard to Iri’s 1');
+  });
   it('no double falls, no damage out of nowhere, and every plan has one winner', () => {
     for (let seed = 1; seed <= 200; seed++) {
       let s = start(seed);

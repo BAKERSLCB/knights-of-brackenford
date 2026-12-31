@@ -41,11 +41,12 @@ export function card(s: Hunt): Card {
       ...(canBlock(s) ? [{ label: 'Cut her off', hint: `+${H.block} · Torra loses ${H.slow}` }] : []),
     ] };
   const gap = needed - s.pip;
+  const reachHint = (call: 0 | 1 | 2) => `+${H.reach[mood][call]} reach`;
   return { status, beat: outOfReach ? 'Too far for a clean catch. Time for something daft.' : beat, prompt: `${tell[mood]} ${gap > 0 ? `You need +${gap} reach.` : 'You’re in reach!'}`,
     calls: [
-      { label: 'Grab ribbon', hint: `+${H.reach.bolt[0]} if he bolts` },
-      { label: 'Sidestep', hint: `+${H.reach.swerve[1]} on a swerve` },
-      { label: 'Cast net', hint: s.net ? `+${H.reach.charge[2]} on a charge` : 'No net ready', blocked: !s.net },
+      { label: 'Grab ribbon', hint: reachHint(0) },
+      { label: 'Sidestep', hint: reachHint(1) },
+      { label: 'Cast net', hint: s.net ? reachHint(2) : 'No net ready', blocked: !s.net },
       ...(outOfReach ? [{ label: 'Wild dive', hint: `${H.desperate} in ${H.outOf} to win` }] : []),
     ] };
 }
