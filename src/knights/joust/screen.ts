@@ -7,11 +7,13 @@ import { bareheaded } from '../../art/knights/helmet';
 import { withReaction } from '../../art/knights/reaction';
 import { HOUSES, type Figure, type HouseId } from '../../art/knights';
 import { allowedCalls, askable, CALL_INFO, callEdge, CALLS, effectsOn, fullCallOf, habitsOf, isSplit, other, passInfo, SIDES, tellOf, withAsk, type Call, type Habits, type Jouster, type JoustMatch, type Side } from '../../match/joust';
+import { winSong, type Following } from '../crowd';
 import { moveOf } from '../people/moves';
 import type { CompetitionId } from '../tourney/content';
 import type { Underfoot } from '../tourney/ground';
 import { el } from '../../ui/dom';
 import { css } from './backdrop';
+import { SONG_AFTER } from './following';
 import { salutes } from './salute';
 import { plate, tap } from './hud';
 import { JoustScene } from './scene';
@@ -55,6 +57,8 @@ export interface FilmControls {
 export interface JoustScreenOptions {
   /** The joust to ride, fresh or picked up part way. The player is on the left. Riders wear their `house`. */
   joust: JoustMatch;
+  /** Who came to the rail for this bout. */
+  following?: Following | null;
   /** What each rider and their horse look like: a named knight, a hired one or a rival will all do. */
   figures: Readonly<Record<Side, Figure>>;
   /** What each house is called, if any of them has changed its name. */
@@ -131,6 +135,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let match = rideable(o.joust), before = match, { figures, occasion = '', field, under, called = (house: HouseId): string => HOUSES[house].name } = o, speed: Speed = o.speed ?? 1;
   let phase: Phase = 'call', wordy = o.words ?? false, scout = o.scout ?? null, replaying = false, paused = false, wantsSize = true, last = performance.now(), raf = 0, closed = false, said = '';
+  let following = o.following, endingSong: string | null = null;
   /** What anybody's gear did in the pass being shown. */
   let geared: readonly GearPop[] = [];
   /** The signature move going with the next call, if any. */
@@ -147,6 +152,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   // Two copies of the caller: one to look at, and one for a screen reader, which can't watch the rider.
   const caller = el('p', { class: 'jl-caller', attrs: { 'aria-hidden': 'true' } }), spoken = el('p', { class: 'jl-spoken', attrs: { 'aria-live': 'polite' } });
 
+  const song = el('p', { class: 'jl-song', attrs: { 'aria-hidden': 'true' } });
   // ── The dock: calls, then the two calls as ridden, then why ──────────────
   const prompt = el('b'), read = el('span');
   const callButtons = CALLS.map((c) => {
@@ -164,7 +170,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
   const afterDock = el('div', { class: 'jl-dock jl-after' }, why, el('div', { class: 'jl-buttons' }, again, onward, ...endings));
 
   const canvas = el('canvas', { attrs: { role: 'img' } }), stage = el('div', { class: 'jl-stage' }, canvas), scene = new JoustScene(canvas, still, o.view, !!o.inspect);
-  const root = el('main', { class: 'jl' }, stage, head, spoken, el('div', { class: 'jl-foot' }, caller, callDock, rideDock, afterDock)), style = el('style', { text: JOUST_CSS });
+  const root = el('main', { class: 'jl' }, stage, head, spoken, el('div', { class: 'jl-foot' }, el('div', { class: 'jl-lines' }, caller, song), callDock, rideDock, afterDock)), style = el('style', { text: JOUST_CSS });
 
   // ── The joust ────────────────────────────────────────────────────────────
   const name = (side: Side): string => match.riders[side].name;
@@ -173,7 +179,8 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     reactingTo = winner;
     const rider = (side: Side): Figure => withReaction(figures[side], !winner ? undefined : winner === side ? 'victory' : 'defeat');
     const cast = { left: rider('left'), right: rider('right') };
-    scene.dress(match, cast, field, under);
+    scene.dress(match, cast, field, under, following);
+    root.classList.toggle('has-following', !!following);
     for (const side of SIDES) { plates[side].dress(match, cast[side]); root.style.setProperty(`--${side}-cloth`, css(HOUSES[match.riders[side].house as HouseId].cloth)); }
   }
   /** A shield in two pieces isn't coming back for the next pass. */
@@ -209,6 +216,8 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     scene.play(match);
     const film = scene.film!, down = film.pass.fallen;
     if (down) film.helmet = bareheaded(figures[down]) === figures[down] ? 'fixed' : scene.looking === 'side' ? 'duck' : 'roll';
+    if (following && !following.quiet) film.support = following.seats > 3 ? 'many' : 'few';
+    endingSong = following ? winSong(following, match) : null;
     o.audio?.play(film, match.seed + match.passes.length);
     sync();
   }
@@ -280,10 +289,13 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     portraits.show(match, figures, paused ? null : opening ? 'prepare' : result ? 'result' : null, scene.time - (scene.film?.length ?? 0));
     const pops = phase === 'after' || (phase === 'ride' && revealed(POP));
     const saw = phase !== 'call' && !result && revealed() ? sawIt(match) : null, loud = saw !== null && phase === 'ride' && !revealed(SHOUT);
-    const text = loud ? saw : line(wordy), aloud = saw ? `${saw} ${line(true)}` : line(true), shown = scene.film ? openCalls(scene.time) : [], key = `${text}|${aloud}|${shown.length}|${settled()}|${phase}|${pops}`;
+    const greeting = phase === 'call' && !match.passes.length && scene.time >= SONG_AFTER;
+    const chant = paused ? null : greeting ? following?.greeting : result ? endingSong : null;
+    const text = loud ? saw : line(wordy), aloud = saw ? `${saw} ${line(true)}` : line(true), shown = scene.film ? openCalls(scene.time) : [], key = `${chant}|${text}|${aloud}|${shown.length}|${settled()}|${phase}|${pops}`;
     if (key === said) return;
     said = key;
-    caller.classList.toggle('is-loud', loud); caller.textContent = text; spoken.textContent = aloud;
+    song.hidden = !chant; song.textContent = chant ?? ''; song.classList.toggle('is-waiting', greeting && moveButton.hidden);
+    caller.classList.toggle('is-loud', loud); caller.textContent = text; spoken.textContent = chant ? `${aloud} The crowd sings, “${chant}”` : aloud;
     const m = settled() ? match : before, pass = match.passes[match.passes.length - 1];
     for (const side of SIDES) bent[side].replaceChildren(...(pops ? pass!.fired : []).filter((f) => f.side === side).map((f) => el('p', { class: 'jl-pop' }, el('b', { text: f.name }), el('span', { text: f.text }))),
       ...(pops ? geared : []).filter((g) => g.side === side).map((g) => el('p', { class: `jl-pop ${g.good ? 'is-good' : 'is-bad'}` }, el('b', { text: g.name }), el('span', { text: g.text }))));
@@ -295,7 +307,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     }
     const beat = pass && shown.length === 2 ? callEdge(pass.calls.left, pass.calls.right) : null;
     versus.textContent = beat === null ? 'against' : beat > 0 ? 'beats' : beat < 0 ? 'loses to' : 'matches';
-    canvas.setAttribute('aria-label', `The lists. ${aloud}`);
+    canvas.setAttribute('aria-label', `The lists. ${spoken.textContent}`);
   }
 
   function sync(): void {
@@ -382,7 +394,7 @@ export function openJoust(host: HTMLElement, o: JoustScreenOptions): JoustScreen
     load(joust, looks, now = occasion, at = field, on) {
       if (scene.cutting) return false;
       rideable(joust);
-      scene.cut(() => { match = before = joust; scout = null; figures = looks; occasion = now; field = at; under = on; dress(); wait(); });
+      scene.cut(() => { match = before = joust; following = null; scout = null; figures = looks; occasion = now; field = at; under = on; dress(); wait(); });
       return true;
     },
     look(view) {

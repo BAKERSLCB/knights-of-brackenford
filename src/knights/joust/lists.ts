@@ -296,7 +296,7 @@ export function lists(dress: Dressing, look: SideLook, ground: HTMLCanvasElement
     box(c, wash, 0, 0, width, 148);
   });
   return {
-    behind(c: Context, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1, cheer: number, ms: number) {
+    behind(c: Context, w: number, h: number, ox: number, foot: number, camera: number, beat: 0 | 1, cheer: number, ms: number, followers?: HTMLCanvasElement | null) {
       const center = ox + Math.round(camera * .24), top = foot - 169, wind = (Math.floor(ms / 120) % 12 + 12) % 12;
       box(c, night ? '#11173f' : '#649ccc', 0, 0, w, h);
       c.drawImage(sky, ox - half + Math.round(camera * .91), top);
@@ -316,6 +316,8 @@ export function lists(dress: Dressing, look: SideLook, ground: HTMLCanvasElement
         flags[phase % flags.length]![i < 0 ? 'left' : 'right'](c, x, top + 129);
       }
       c.drawImage(front[beat]!, center - half, top);
+      // The house regulars stand on the same ground as the gallery and move with it.
+      if (followers) c.drawImage(followers, center - 64, top + 144 - 90);
       c.drawImage(veil, center - half, top);
       if (night) lampsAt.forEach((x, i) => {
         const art = lamps[(wind + i) % lamps.length]!;

@@ -98,10 +98,10 @@ export class SideView implements JoustView {
     bits.confetti(this.shoot(s, t).x, -150, 380, [css(c.cloth[2]), css(c.cloth[3]), css(c.trim[3]), css(CREAM[3])]);
   }
 
-  paint({ ctx, w, h, ox, oy, hits, alpha, shot }: Plate, { motion, riders, cheer = -1, bits, beat }: Moment): void {
+  paint({ ctx, w, h, ox, oy, hits, alpha, shot }: Plate, { motion, riders, cheer = -1, bits, beat, followers }: Moment): void {
     const take = motion === null ? undefined : this.take;
     const ms = take && motion !== null ? motion - take.s.contact : 0;
-    this.yard.behind(ctx, w, h, ox, oy, shot.x, beat, cheer, take?.s.still ? 0 : motion ?? 0);
+    this.yard.behind(ctx, w, h, ox, oy, shot.x, beat, cheer, take?.s.still ? 0 : motion ?? 0, followers);
     const lane = (side: Side) => {
       const r = riders[side], dir = facing(side);
       const x = ox + Math.round(take ? take.along(side, r.x) : r.x), y = oy + LANE[side];

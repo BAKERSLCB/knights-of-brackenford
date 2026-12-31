@@ -18,6 +18,8 @@ Everything is generated in code from tones and noise. There are no audio files t
    pause one last piece rolls, quickens and settles. The crowd stays out of its way.
 6. **The helmet.** In profile a loose helmet rings against the ground and then the duck, which answers twice. The isometric comparison uses the original three bounces. Fixed hats skip these sounds.
 
+**The people at the rail (draft).** In a [house joust](joust-screen.md#three-people-and-a-dog-draft), two short notes from the home supporters get an answer from the dog when their rider wins. At a loss they sigh. On a fall, wait for the last piece of armour to settle. The chant and yip share the sound switch. Neither adds a buzz.
+
 The village has a smithy, a hen and coins, ready for a screen to use.
 
 ## At home (Draft)
