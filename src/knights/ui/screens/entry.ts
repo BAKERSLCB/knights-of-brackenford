@@ -15,6 +15,7 @@ import { crowns, face } from '../faces';
 import { openCrew } from '../crew';
 import { grudgeNote } from '../grudges';
 import { mark } from '../marks';
+import { yardGain } from '../lessons';
 import { isCalm } from '../motion';
 import { eventGround } from '../ground';
 import { button, screen, toned } from '../parts';
@@ -76,7 +77,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const cards = house.knights.map((k) => {
     const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', wanted = offer.stage ? grudgeNote(start, offer.stage.id, k.id) : null, odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
     const node = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) toggle(k.id); } },
-      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), odds));
+      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), ...yardGain(house, k), odds));
     return { k, why, odds, node, all: null as number | null };
   });
   function toggle(id: string): void {
