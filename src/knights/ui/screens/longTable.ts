@@ -10,7 +10,8 @@ import { toCanvas } from '../../joust/canvas';
 import { JoustScene } from '../../joust/scene';
 import { houseName, shortHouse } from '../../neighbours';
 import { knownAs } from '../../people';
-import { TABLE_TIME as T, TABLE_WORDS as W } from '../../stages';
+import { BOAST_WORDS as B, TABLE_TIME as T, TABLE_WORDS as W } from '../../stages';
+import { hatSupper } from '../boastPicture';
 import { face } from '../faces';
 import { isCalm } from '../motion';
 import { button, thumbs } from '../parts';
@@ -81,7 +82,8 @@ function map(root: HTMLElement, game: Game): Toast {
 
 function room(root: HTMLElement, game: Game, night: TableNight, scene: TableScene): Toast {
   const canvas = el('canvas', { class: 'lt-barn', attrs: { 'aria-hidden': 'true' } }), caption = call('', '');
-  const calm = isCalm(), draw = atSupper(canvas, night, scene, game.house.colours, calm), audio = houseAudio();
+  const calm = isCalm(), audio = houseAudio();
+  const draw = scene.kind === 'boast' ? hatSupper(canvas, night, scene.answer, game.house.colours, calm) : atSupper(canvas, night, scene, game.house.colours, calm);
   root.append(el('div', { class: 'lt-stage' }, canvas), caption);
   function say(name: string, line: string): void {
     caption.querySelector('h2')!.textContent = name;
@@ -90,6 +92,7 @@ function room(root: HTMLElement, game: Game, night: TableNight, scene: TableScen
   let length = 0, last = -1;
   switch (scene.kind) {
     case 'houses': length = T.call * night.houses.length; break;
+    case 'boast': length = T.hat; say(B.hat(scene.answer), B.proof(scene.answer)); break;
     case 'cup': length = T.cup; say(W.cup, W.pass(night.houses[0]!.name)); audio.playSfx('cheer', { gain: 0.5 }); break;
     case 'plume': {
       const { name, points, house } = scene.winner;
@@ -113,6 +116,8 @@ function room(root: HTMLElement, game: Game, night: TableNight, scene: TableScen
           audio.playSfx(i === 0 ? 'horn' : 'drum', { gain: 0.45, pitch: 1 - i * 0.03 });
           last = i;
         }
+      } else if (scene.kind === 'boast' && ms >= T.bite && last < 0) {
+        last = 0; audio.playSfx('thud', { gain: 0.4, pitch: 1.35 }); audio.playSfx('cheer', { gain: 0.55, delay: 0.2 });
       } else if (scene.kind === 'cup' && ms >= T.drop && last < 0) {
         last = 0; say(W.cup, W.drop); audio.playSfx('clankLow', { gain: 0.8 }); audio.playSfx('ooh', { gain: 0.5, delay: 0.1 });
       } else if (scene.kind === 'honour' && scene.disappointed && (calm || ms >= T.slight) && last < 0) {
@@ -169,7 +174,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     if (!night || !scene) { leaving = true; desk.go('crier'); return; }
     const route = scene.kind === 'map', fall = scene.kind === 'fall', vote = scene.kind === 'vote';
     elapsed = last = 0; paused = false;
-    const title = route ? W.map(game.house.season) : fall ? W.fall : vote || scene.kind === 'honour' ? W.award : scene.kind === 'plume' ? W.plume : W.title;
+    const title = route ? W.map(game.house.season) : fall ? W.fall : vote || scene.kind === 'honour' ? W.award : scene.kind === 'plume' ? W.plume : scene.kind === 'boast' ? B.title : W.title;
     const toasts = el('div', { class: 'lt-toasts', attrs: { 'aria-hidden': 'true' } }, ...scenes.map((_, i) => el('i', { class: i < night.at ? 'lt-done' : i === night.at ? 'lt-current' : '' })));
     root.dataset.toast = scene.kind;
     root.replaceChildren(el('header', { class: 'lt-head' }, el('span', { text: route ? W.title : W.year(night.season) }), el('h1', { text: title }), toasts));

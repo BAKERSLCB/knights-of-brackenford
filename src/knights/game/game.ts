@@ -11,6 +11,7 @@ import { isLand, newLand } from '../land';
 import { isOathId } from '../people';
 import { isGivenWord } from '../promises';
 import type { HouseChange, SectionChecks } from '../save';
+import { onTheWall } from './boast';
 import { armsText, type Banner } from './banner';
 import { groundsFromBefore } from './grounds';
 import { earlierHall } from './hall';
@@ -75,6 +76,7 @@ export function gameFrom(sections: Readonly<Record<string, unknown>>): Game | nu
   const game = furnish(settled(contracted(house, dayOf(house))), sections);
   // The first saves with rival houses in them had no books for them.
   const open = { ...game, village: onThisLand(game.village), houses: withBooks(game.houses, game.house.seed, dayOf(game.house)) };
-  const furnished = sections.grounds === undefined ? groundsFromBefore(open) : open;
-  return sections.hall === undefined ? earlierHall(furnished) : furnished;
+  const ready = sections.grounds === undefined ? groundsFromBefore(open) : open;
+  const spring = sections.boast === undefined ? onTheWall(ready) : ready;
+  return sections.hall === undefined ? earlierHall(spring) : spring;
 }
