@@ -141,6 +141,9 @@ export async function nextSpring(s) {
   assert.equal(home.delve.last.crowns, 11);
   assert.equal(home.delve.last.floor, 1);
   assert.ok(home.delve.last.party.includes('pip'));
+  assert.deepEqual(home.delve.depths.now.trips.filter((r) => r.house === home.house.colours),
+    [{ house: home.house.colours, week: 5, floor: 1, out: 'home' }]);
+  assert.deepEqual(home.delve.depths.best, spring.delve.depths.best);
   await reload();
   assert.equal((await saved()).house.crowns, home.house.crowns);
   assert.deepEqual((await saved()).delve, home.delve);
