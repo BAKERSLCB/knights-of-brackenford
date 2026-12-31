@@ -79,10 +79,13 @@ export function open(desk: Desk<Game>): OpenScreen {
     supper.block(whyNoSupper(game));
     const half = button(W.half, () => { const done = halfBread(desk.game()); if (done.ok) { desk.set(done.game); desk.say(W.halfNews); } else desk.say(done.message); }, { note: W.halfMore(-MOVES.halfBread!.points) });
     const from = harvest?.season === season ? harvest : null;
-    grain.replaceChildren(el('h2', { text: 'Grain' }),
-      el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth'))),
-      ...hard(game), el('p', {}, says), ...(from ? [el('p', { class: 'kn-soft', text: W.from(from.plots, from.hands, from.town, from.weather) })] : [el('p', { class: 'kn-soft', text: W.prices })]),
-      el('div', { class: 'kh-row' }, ...(l.short && (!hungry || hardYear(game)) ? [buy.node] : []), ...(whyNotHalf(game) ? [] : [half.node]), supper.node));
+    const facts = el('dl', { class: 'kh-grain' }, fact('In the barn', W.sacks(l.store)), ...(week <= reaped ? [fact(`Harvest, week ${reaped}`, `about ${l.coming}`)] : []), fact('Winter eats', W.sacks(l.needs)), fact('To feed', plural(l.mouths, 'mouth')));
+    const harvestNote = el('p', { class: 'kn-soft', text: from ? W.from(from.plots, from.hands, from.town, from.weather) : W.prices });
+    const choices = el('div', { class: 'kh-row' }, ...(l.short && (!hungry || hardYear(game)) ? [buy.node] : []), ...(whyNotHalf(game) ? [] : [half.node]), supper.node);
+    const details = [el('p', {}, says), harvestNote];
+    grain.replaceChildren(el('h2', { text: 'Grain' }), ...(atRisk(game)
+      ? [...hard(game), choices, facts, ...details]
+      : [facts, ...hard(game), ...details, choices]));
   }
 
   function drawPeople(game: Game): void {
@@ -123,7 +126,8 @@ export function open(desk: Desk<Game>): OpenScreen {
   }
   draw();
   // If someone won't make it through this week, open at the grain, even on a small phone.
-  const stores = atRisk(desk.game()) ? [grain, dues] : [dues, grain];
-  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, ...(desk.game().house.turnedOut ? [seat] : []), ...stores, claims, ...(desk.game().house.turnedOut ? [] : [seat]), people)] });
+  const turnedOut = desk.game().house.turnedOut;
+  const stores = !turnedOut && atRisk(desk.game()) ? [grain, unrest, dues] : [unrest, ...(turnedOut ? [seat] : []), dues, grain];
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, ...stores, claims, ...(turnedOut ? [] : [seat]), people)] });
   return { node, changed: draw };
 }
