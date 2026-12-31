@@ -1,7 +1,7 @@
 // The two things to check before choosing the party. Keep the final placings and
 // the stories of events already held in tourTable.ts.
 import type { PixelBuffer } from '../../art/pixel';
-import { departureArt } from '../../art/knights/road/wagon';
+import { departureArt, roadside } from '../../art/knights/road/wagon';
 import { el } from '../../ui/dom';
 import { kitFor, stageKits, whyNoChariot, whyNotGo, type Game } from '../game';
 import { toCanvas } from '../joust/canvas';
@@ -54,7 +54,8 @@ function picture(view: WagonView, cargo: readonly CargoId[]): HTMLCanvasElement 
 }
 
 export function loaded(game: Game, cargo: readonly CargoId[], edit: () => void): HTMLElement {
-  return wagonCard(houseWagon(game), cargo, edit);
+  const view = houseWagon(game);
+  return wagonCard({ ...view, paint: (items) => roadside(view.paint(items)) }, cargo, edit);
 }
 
 export function wagonCard(view: WagonView, cargo: readonly CargoId[], edit: () => void): HTMLElement {

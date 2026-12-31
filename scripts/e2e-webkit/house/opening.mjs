@@ -49,6 +49,11 @@ export async function opening({ trace, tap, find, look, saved, first, reload, vi
   await tap(find('.kh-board-notice button'));
   await find('.kh-events').waitFor();
   await look('stage');
+  // The steward's first line can take two rows. All the kit and Edit load must be
+  // above the scroll fade even before a tap dismisses the line.
+  const clearance = await find('.kh-slip').evaluate((slip) =>
+    slip.closest('.kn-body').getBoundingClientRect().bottom - slip.getBoundingClientRect().bottom);
+  assert.ok(clearance >= 8, 'Wagon slip in the scroll fade or behind the footer (' + clearance + 'px clear)');
   for (const action of ['Who goes?', 'Set off', /^Choose who goes/, 'Get ready', /^Ride/, 'Let them ride without me', 'Carry on', 'Home']) await tap(action);
   await roll(4, 345);
   await reload();

@@ -1,4 +1,6 @@
 // The departure and the close-up packing page. Keep the picture in sight as the load changes.
+import { WAGON_SIZE } from '../../art/knights/road/wagon';
+
 export const WAGON_CSS = `
 .kh .kh-departure, .kh .kh-packing { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px; }
 .kh .kh-departure { margin-bottom: 14px; }
@@ -96,5 +98,17 @@ export const WAGON_CSS = `
 }
 @container kn-page (min-width: 1000px) {
   .kh .kh-setting .kn-body { padding-inline: max(var(--kn-side-r), (100% - 1060px) / 2); }
+}
+/* The steward's welcome takes a line or two out of the first departure. */
+.kh .kh-setting .kh-wagon { aspect-ratio: ${WAGON_SIZE.w} / ${WAGON_SIZE.h}; object-fit: cover; }
+.kh:has(> .kh-steward.is-on) .kh-setting .kn-body { container: kh-trip / size; padding-top: 4px; }
+.kh:has(> .kh-steward.is-on) .kh-setting .kn-body.nrl-scroll-more { mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
+@container kh-trip (max-height: 205px) {
+  .kh .kh-loaded { grid-template-rows: auto minmax(0, 1fr); max-height: 100cqh; gap: 4px; }
+  .kh .kh-programme { gap: 4px; }
+  .kh .kh-programme .kh-events { gap: 8px; margin-bottom: 0; }
+  .kh .kh-slip { padding-block: 2px; }
+  .kh .kh-repack { grid-template-rows: minmax(0, 1fr) auto; }
+  .kh .kh-wagon { max-height: 100%; }
 }
 `;

@@ -157,6 +157,23 @@ function paintCargo(b: Brush, house: HouseId, cargo: readonly LoadItem[], badge:
   if (cargo.includes('bows')) b.blit(cargoArt('bows'), cargo.includes('feast') ? 40 : 50, 39);
 }
 
+/** Extra road to either side of the departure picture. A shallow view can show more
+ * countryside instead of losing the flag or the wheels. Leave the keep and sun in the centre. */
+export function roadside(centre: PixelBuffer): PixelBuffer {
+  const verge = 64, field = new PixelBuffer(W, H), wide = new PixelBuffer(W + 2 * verge, H);
+  meadow(field);
+  // The firs at the right edge have no houses or people to repeat.
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < verge; x++) {
+      const { color } = field.get(W - 1 - x, y);
+      wide.set(verge - 1 - x, y, color);
+      wide.set(verge + W + x, y, color);
+    }
+  }
+  wide.blit(centre, verge, 0);
+  return wide;
+}
+
 export function departureArt(house: HouseId, cargo: readonly LoadItem[], badge: Arms['badge']): PixelBuffer {
   const b = new Brush(W, H, 0, 0);
   meadow(b.out);
