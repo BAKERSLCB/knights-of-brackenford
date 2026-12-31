@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BARROW_AT, BARROW_LANTERNS, barrowHillArt, DECOR_PLACEMENTS, plotAt, VILLAGE_ROADS } from '../../src/art/knights';
 import { add } from '../../src/knights/armoury';
 import { rankStories } from '../../src/knights/crier';
-import { answer, openDoor, type Trip } from '../../src/knights/delve';
+import { answer, deeper, openDoor, type Trip } from '../../src/knights/delve';
 import { goDown, nextWeek, newGame, packFor, step, whyNotDown, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
 import { barrowIn } from '../../src/knights/ui/barrow';
 import { nextPiece, open } from '../../src/knights/ui/screens/delve';
@@ -65,6 +65,11 @@ describe('the page', () => {
     expect(sitting(g).doors()).toBe(true);
     const q = sitting(step(g, a)); expect(q.dock()).toEqual([]); q.until(() => q.dock().length > 0); expect(q.all('dv-dock')[0]!.className).toContain('is-ask'); expect(q.at.game.delve.trip!.now).toEqual(a);
     if (b.at === 'stairs') { const s = sitting(step(step(g, a), b)); expect(last(s.dock()).words()).toContain(b.pile ? `Home, with ${b.pile} crowns` : 'Home, with nothing'); }
+  });
+  it('still has what they were carrying, wherever it is picked up', () => {
+    let g = below(); const won = ((): Trip => { for (let seed = 1; seed < 60; seed++) { const s = { ...g, delve: { ...g.delve, trip: { ...g.delve.trip!, now: { ...g.delve.trip!.now, seed }, before: { ...g.delve.trip!.before, seed } } } }; for (const { who } of s.delve.trip.now.party) { let t = openDoor(s.delve.trip.now, 0, who.id); if (t.at === 'fight') t = answer(t, { is: 'hold' }); if (t.at === 'stairs' && t.pile > 0) { g = s; return t; } } } throw new Error('Nobody won'); })();
+    const next = deeper(won), strip = (t: Trip, from: Trip): string => { const s = sitting({ ...g, delve: { ...g.delve, trip: { before: from, now: t } } as never }); s.run(200); return s.all('dv-pile')[0]!.words(); };
+    expect(strip(next, next)).toContain(`${won.pile}`); for (const door of [0, 1] as const) for (const { who } of next.party) { if (next.party.find((d) => d.who.id === who.id)!.health <= 0) continue; const f = openDoor(next, door, who.id); if (f.at === 'fight') expect(strip(f, next)).toContain(`${won.pile}`); }
   });
   it('sends what the house owns, and only what nobody else going has got', () => {
     const one = add(OPEN.armoury, { slot: 'weapon', kind: 'mace' } as never), two = add(one.armoury, { slot: 'weapon', kind: 'axe' } as never), g: Game = { ...OPEN, armoury: { ...two.armoury, things: two.armoury.things.map((t) => (t.id === one.thing.id ? { ...t, step: 2 as const } : t)) } };

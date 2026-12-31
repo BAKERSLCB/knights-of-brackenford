@@ -156,7 +156,7 @@ function settleTrip(game: Game, t: Trip): Game {
   let { house } = game;
   // The first time is news however it went. After that it has to be.
   const how = out === 'carried' ? 'carried' : !home ? null : record && floor >= T.news ? 'record' : floor > DELVE_TUNING.black ? 'below' : null, first = out !== 'back' && !game.delve.last, teller = party.find((k) => !down.includes(k.id)) ?? party[0];
-  const told = (how || first) && teller ? { what: 'delved' as const, more: { knightId: teller.id, told: { floor: String(floor), ...(how ? { how } : {}) } } } : { what: 'delve' as const, more: {} };
+  const told = (how || first) && teller ? { what: 'delved' as const, more: { knightId: teller.id, told: { name: teller.name, floor: String(floor), ...(how ? { how } : {}) } } } : { what: 'delve' as const, more: {} };
   house = crowns || renown ? change(house, { crowns, renown }, line, told.what, told.more) : note(house, { what: told.what, text: line, ...told.more });
   for (const { id } of party) house = giveXp(house, id, T.xp * wins, BOOKS.training, 'delve');
   const weeks: Record<string, number> = {};

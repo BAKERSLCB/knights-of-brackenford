@@ -127,7 +127,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
       return also(el('div', { class: 'dv-slot' },
         tap(art, () => { slot = i; drawPack(); }, { class: 'dv-who', attrs: { 'aria-pressed': String(slot === i), 'aria-label': `${name}. Tap, then tap a face to swap them.`, 'data-at': `slot${i}` } }),
         tap(piece(ARM_NAME[k.weapon], k.made?.weapon?.step), () => swap(i, turn.weapon), { attrs: { 'aria-label': `${name}: ${better(k.made?.weapon?.step)}${ARM_NAME[k.weapon]}. Tap to change.`, 'data-at': `arm${i}` } }), tap(piece(COAT_NAME[k.armour], k.made?.armour?.step), () => swap(i, turn.armour), { attrs: { 'aria-label': `${name}: ${better(k.made?.armour?.step)}${ARMOUR_INFO[k.armour].name}. Tap to change.`, 'data-at': `coat${i}` } })),
-        (n) => { n.children[0]!.append(el('b', { text: name }), el('small', {}, `Hits ${Math.round(hitting({ stats }))}`, el('br'), `Guards ${Math.round(guarding({ stats }))}`, ...(note ? [el('br'), note] : []))); (['weapon', 'armour'] as const).forEach((what, j) => { const b = n.children[j + 1] as HTMLButtonElement, only = turn[what][what] === k[what] && turn[what].made?.[what]?.id === k.made?.[what]?.id; b.append(...against((f) => suitsKnown(lore, f, kitOf(k))[what]), ...(only ? [] : [el('i', { text: '›' })])); b.disabled = only; }); });
+        (n) => { n.children[0]!.append(el('b', { text: name }), el('small', {}, `Hits ${Math.round(hitting({ stats }))}`, el('br'), `Guards ${Math.round(guarding({ stats }))}`, ...(note ? [el('br'), note] : []))); (['weapon', 'armour'] as const).forEach((what, j) => { const b = n.children[j + 1] as HTMLButtonElement, only = turn[what][what] === k[what] && turn[what].made?.[what]?.id === k.made?.[what]?.id; b.append(...against((f) => suitsKnown(lore, f, kitOf(k))[what]), ...(only ? [] : [el('i', { text: '›' })])); b.disabled = only; if (only) b.setAttribute('aria-label', b.getAttribute('aria-label')!.replace(' Tap to change.', '')); }); });
     });
     const folk = o.folk.map((p) => { const at = pack.party.findIndex((k) => k.who === p.id); return also(tap(likeness(p.figure, o.house), () => { if (at >= 0) { slot = at; drawPack(); return; } swap(slot, { who: p.id }); slot = (slot + 1) % pack.party.length; drawPack(); }, { attrs: { 'aria-label': p.note ? `${p.name}, ${p.note.toLowerCase()}` : p.name, 'aria-pressed': String(at >= 0), 'data-at': p.id } }), (b) => { if (p.note) b.append(el('small', { text: p.note })); }); });
     const shed = THINGS.map((t) => tap(el('span', {}, thingArt(t), ...against((f) => (knows(lore, f, 'thing') && DELVE_TUNING.foes[f].stops[t] ? 1 : 0))), () => { const has = pack.bag.includes(t); told = t; set({ bag: has ? pack.bag.filter((b) => b !== t) : [...pack.bag, t].slice(-DELVE_TUNING.bag) }); }, { attrs: { 'aria-label': `${THING_INFO[t].name}. ${THING_INFO[t].about}`, 'aria-pressed': String(pack.bag.includes(t)), 'data-at': t } }));
@@ -152,9 +152,10 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   /** Where it was left. A floor is shown again from its doors, out of the blows already struck: they are never struck again. */
   function resume({ before: from, now }: { before: Trip; now: Trip }): void {
     trip = now; suitUp();
+    // What they carried to this floor's doors. The floor itself pays when it is shown.
+    scene.setPile(from.log.reduce((n, l) => n + l.crowns, 0), from.log.filter((l) => l.crowns && l.door.loot === 'chest').length);
     if (now.at === 'doors') { atDoors(); return; }
     before = from; film = filmFloor(from, now, (x) => figures.get(x)!);
-    const won = now.log.slice(0, -1); scene.setPile(won.reduce((n, l) => n + l.crowns, 0), won.filter((l) => l.crowns && l.door.loot === 'chest').length);
     go('fight'); scene.room(film, from.floor > DELVE_TUNING.black);
     if (now.at === 'stairs') { scene.skip(); stairs(); }
   }
