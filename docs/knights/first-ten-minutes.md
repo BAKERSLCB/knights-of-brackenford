@@ -16,6 +16,8 @@ the whole tutorial.
 4. **Losing is fine.** The first loss still pays, it is funny, and the week goes on the same way.
 5. **No rigged dice.** We choose the easy competition. We never fix the result.
 
+See [what the phone loads](first-day-load.md) on the way to the lists.
+
 ## The storyboard
 
 Times are targets for someone who reads everything. Steward's lines are in quotes.

@@ -7,23 +7,20 @@ import { tellOf, withAsk } from '../../../match/joust';
 import { asSeen, callIn, cameOf, honoursSince, seatCameTo, doJob, finish, isOver, isPen, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
 import { followingFor } from '../../crowd';
 import { beastName, type BeastPlan } from '../../beasts';
-import { openBeast, type BeastSpeed } from '../../beasts/screen';
+import type { BeastSpeed } from '../../beasts/screen';
 import type { Orders } from '../../chariots';
-import { openChariots, type Speed as RaceSpeed } from '../../chariots/screen';
-import { openContest } from '../../contest/screen';
+import type { Speed as RaceSpeed } from '../../chariots/screen';
 import { knightIn, weeksHurt } from '../../house';
 import { billTotal, costText, DEATH, dueNow, horseText, WHY, type Bill, type HorseNews } from '../../armoury';
 import { learns } from '../../people';
 import { afterBaths } from '../../keep';
 import type { RivalNews } from '../../rivals';
 import { openJoust, type Speed } from '../../joust';
-import { openMelee } from '../../melee/screen';
 import { pairCall, soloCall } from '../../pairs';
-import { openPairs, type Speed as FootSpeed } from '../../pairs/screen';
+import type { Speed as FootSpeed } from '../../pairs/screen';
 import { JOB_INFO } from '../../siege';
-import { openSiege } from '../../siege/screen';
-import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
+import { bedForGerald, bellNews } from '../gerald';
 import { atTheGate, fightOf, foughtBeast, PEN_CSS, penBoard } from '../beasts';
 import { CREW_CSS } from '../crewStyle';
 import { endedAs, faceToFace, FOOT_CSS, foughtAsPair, foughtOnFoot, pairToPair, type ToldOnFoot, type ToldPair } from '../foot';
@@ -71,8 +68,19 @@ export interface Floor {
 }
 /** Opens a sport's screen part way or fresh, but never once it is over. */
 export type Opener = (floor: Floor) => { close(): void };
+type LoadSport = () => Promise<Opener>;
+
+/** Wait for this sport's drawing code in the shell's usual load step, with its Back and Reload safeguards.
+ * A race or fight saves a call as soon as it opens. Nothing here should start it while the file is away. */
+function forSport<M>(load: () => Promise<M>, play: (screen: M, floor: Floor) => ReturnType<Opener>): LoadSport {
+  return async () => {
+    const screen = await load();
+    return (floor) => play(screen, floor);
+  };
+}
+
 /** Pies, dragons, poetry and hats share a screen: everybody at once, a move each round. */
-const odd: Opener = ({ host, competition, rider, call, back, after }) => {
+const odd = forSport(() => import('../../contest/screen'), ({ openContest }, { host, competition, rider, call, back, after }) => {
   const c = competition(), figures = Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)]));
   return openContest(host, {
     contest: currentContest(c)!, figures, occasion: `Week ${c.offer.week}`, audio: houseAudio(), tools: { start: [back] },
@@ -82,71 +90,79 @@ const odd: Opener = ({ host, competition, rider, call, back, after }) => {
     },
     endings: [{ label: 'Carry on', act: after }],
   });
-};
-const popinjay: Opener = ({ host, competition, rider, call, speed: at, onSpeed, back, after }) => {
+});
+const popinjay = forSport(() => import('../../popinjay'), ({ openPopinjay }, { host, competition, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition(), { me, game } = currentPopinjay(c)!;
   return openPopinjay(host, {
     game, me, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: `Week ${c.offer.week}`, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (stand) => { const bout = call(stand); return bout?.sport === 'popinjay' ? bout.match.game : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
-};
-const melee: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
+});
+const melee = forSport(() => import('../../melee/screen'), ({ openMelee }, { host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openMelee(host, {
     called: houseNamed, muster: currentMelee(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'melee' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
-};
-const castle: Opener = ({ host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
+});
+const castle = forSport(() => import('../../siege/screen'), ({ openSiege }, { host, competition, orders, rider, call, speed: at, onSpeed, back, after }) => {
   const c = competition();
   return openSiege(host, {
     called: houseNamed, storm: currentStorm(c)!, orders, figures: Object.fromEntries(c.entrants.map((e) => [e.id, rider(e.id)])), occasion: textOf(c.offer).title, speed: at, onSpeed, audio: houseAudio(), tools: { start: [back] },
     onCall: (order) => { const bout = call(order); return bout?.sport === 'castle' ? bout.match : null; },
     endings: [{ label: 'Carry on', act: after }],
   });
-};
+});
 /** What your crew are told before the next race. */
 let orders: Orders = 'inside';
 /** Races have speeds of their own. */
 let raceSpeed: RaceSpeed = 1;
 /** There is one call, which is the orders, and it is made as the page opens. So the race is saved before anybody sees it. */
-const chariots: Opener = ({ game, host, competition, call, back, after }) => {
+const chariots = forSport(() => import('../../chariots/screen/screen'), ({ openChariots }, { game, host, competition, call, back, after }) => {
   const c = competition(), { label } = nextRace(c)!, bout = call(orders), day = bout?.sport === 'chariots' ? bout.match : null, race = day?.race;
   if (!race) { queueMicrotask(after); return { close: () => {} }; }
   const rigs = race.grid.map(({ who }) => rigOf(game(), who.id as HouseId, crewOn(game(), c, who.id as HouseId), who.build));
   return openChariots(host, { race, rigs, me: race.grid.findIndex((x) => x.who.id === day!.me), occasion: label, speed: raceSpeed, onSpeed: (s) => { raceSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
-};
+});
 /** What yours was told last time. They will be told it again unless you think of something better. */
 let told: ToldOnFoot = { stance: 'wait', yields: false };
 let footSpeed: FootSpeed = 1;
 /** Like a race: they are told as the page opens, and the fight is saved before anybody sees it. Finals, and anybody with something to settle, get no geese. */
-const foot: Opener = ({ game, host, competition, rider, call, back, after }) => {
+const foot = forSport(() => import('../../pairs/screen/screen'), ({ openPairs }, { game, host, competition, rider, call, back, after }) => {
   const c = competition(), next = nextJoust(c)!, straight = isFinal(c) || !!talkBefore(game())?.renown, bout = call(soloCall(told.stance, told.yields)), fight = bout?.sport === 'foot' ? bout.match.fight : null;
   if (!fight) { queueMicrotask(after); return { close: () => {} }; }
   return openPairs(host, { fight, figures: { [next.left]: rider(next.left), [next.right]: rider(next.right) }, occasion: next.label, straight, speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
-};
+});
 /** The same for a pair. */
 let toldPair: ToldPair = { way: 'each', down: 'fetch' };
-const pairs: Opener = ({ host, competition, rider, call, back, after }) => {
+const pairs = forSport(() => import('../../pairs/screen/screen'), ({ openPairs }, { host, competition, rider, call, back, after }) => {
   const { label } = nextTie(competition())!, bout = call(pairCall(toldPair.way, toldPair.down)), fight = bout?.sport === 'pairs' ? bout.match.fight : null;
   if (!fight) { queueMicrotask(after); return { close: () => {} }; }
   return openPairs(host, { fight, figures: Object.fromEntries(fight.men.map((m) => [m.who.id, rider(m.who.id)])), occasion: label, straight: label === 'Final', speed: footSpeed, onSpeed: (s) => { footSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
-};
+});
 /** What yours was told last time somebody opened a gate. */
 let toldAtGate: BeastPlan = { stance: 'stand', help: 'net' };
 let penSpeed: BeastSpeed = 1;
 /** Like a fight on foot: they are told as the page opens, and it is saved before anybody sees it. */
-const beasts: Opener = ({ host, competition, rider, call, back, after }) => {
+const beasts = forSport(() => import('../../beasts/screen/screen'), ({ openBeast }, { host, competition, rider, call, back, after }) => {
   const bout = call(beastCall(toldAtGate)), c = competition(), id = c.mine[0]!, fight = bout ? fightOf(c, id) : null;
   if (!fight) { queueMicrotask(after); return { close: () => {} }; }
   return openBeast(host, { fight, figure: rider(id), ...(c.offer.stage?.host ? { host: c.offer.stage.host } : {}), occasion: textOf(c.offer).title, speed: penSpeed, onSpeed: (s) => { penSpeed = s; }, audio: houseAudio(), tools: { start: [back] }, endings: [{ label: 'Carry on', act: after }] });
-};
+});
 /** One for each sport that isn't a joust and is `playable()` (src/knights/game/competitions.ts). */
-export const OPENERS: Partial<Record<SportId, Opener>> = { popinjay, melee, castle, chariots, foot, pairs, beasts, pies: odd, dragons: odd, poetry: odd, hats: odd };
+export const OPENERS: Partial<Record<SportId, LoadSport>> = { popinjay, melee, castle, chariots, foot, pairs, beasts, pies: odd, dragons: odd, poetry: odd, hats: odd };
 
-export function open(desk: Desk<Game>): OpenScreen {
+/** The first joust and a saved prize-giving need none of the other sports' screens. */
+export async function forCompetition(c?: Competition | null) {
+  const sport = c && !isOver(c) ? sportFor(c.offer.competition) : undefined;
+  const load = sport && OPENERS[sport];
+  const ready = sport && load ? { sport, play: await load() } : undefined;
+  return { open: (desk: Desk<Game>) => open(desk, ready) };
+}
+
+export function open(desk: Desk<Game>, ready?: { sport: SportId; play: Opener }): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
   let playing: { close(): void } | null = null;
   /** What became of anybody's hat since the last page. */
@@ -188,10 +204,9 @@ export function open(desk: Desk<Game>): OpenScreen {
 
   /** Everyone in one contest: no board to look at, so it goes straight there. */
   function play(c: Competition): void {
-    const opener = OPENERS[sportFor(c.offer.competition)];
-    if (!opener) throw new Error(`No screen for ${c.offer.competition}`);
+    if (ready?.sport !== sportFor(c.offer.competition)) throw new Error(`No screen for ${c.offer.competition}`);
     node.replaceChildren();
-    playing = opener({ game: () => desk.game(), host: node, competition: running, orders: ordersSeen(desk.game(), c) ?? undefined, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
+    playing = ready.play({ game: () => desk.game(), host: node, competition: running, orders: ordersSeen(desk.game(), c) ?? undefined, rider: (id) => rider(running(), id), call, speed, onSpeed: remember, back: back(), after });
   }
 
   /** Between jousts there is time for one job. The first of the day has no tent, so it goes straight to the lists. */
@@ -276,7 +291,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       title: textOf(c.offer).title, status: [el('span', { text: 'One at a time' })],
       body: [el('style', { text: PEN_CSS }), ...hatNews(), atTheGate(desk.game(), c, toldAtGate, (now) => { toldAtGate = now; })],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
-      right: [button('Open the gate', () => play(running()), { kind: 'main', note: `on ${beastName(beastAt(c.offer)).toLowerCase()}` }).node],
+      right: [button('Open the gate', () => play(running()), { kind: 'main', note: c.offer.beast?.gerald ? 'for Gerald' : `on ${beastName(beastAt(c.offer)).toLowerCase()}` }).node],
     }));
   }
 
@@ -314,8 +329,8 @@ export function open(desk: Desk<Game>): OpenScreen {
       const honour = earned.shift();
       if (honour) node.replaceChildren(honourPage(desk, c, honour, title, page)); else prizeGiving();
     };
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(desk.game(), c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
-      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, ...(c.offer.beast?.gerald ? bellNews(desk, c.offer) : []), prizes(desk.game(), c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
+      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : c.offer.beast?.gerald ? bedForGerald(desk, prizeGiving) : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
   }

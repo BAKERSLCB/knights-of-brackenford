@@ -5,6 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { followingFor, winSong } from '../../src/knights/crowd';
 import { journey } from '../../src/labs/knights/story/journey';
+import { rematch } from '../../src/labs/knights/story/rematch';
+import { pigeonWeek } from '../../src/labs/knights/story/results';
 import * as G from '../../src/knights/game';
 import { leftThere } from '../../src/knights/game/below';
 import { knightIn, turnOf } from '../../src/knights/house';
@@ -63,14 +65,21 @@ export function gooseSave(win = true): G.Game {
   return game;
 }
 
-/** Separate save. The unrescued knight is never a candidate for a toast or a joke. */
-export function graveSave(): G.Game {
+/** The rescue decision in the same separate house as the memorial. */
+export function rescueSave(): G.Game {
   const game = morning(signedForGood(fresh(7)), 17), head = G.packFor(game).party[0]!;
   const who = G.asDelver(game, knightIn(game.house, head.who)!, head.kit);
-  let g = leftThere(game, { who, floor: 5, foe: 'troll', tell: 'ceiling' }, G.nextHomeTurn(game)!);
-  for (let i = 0; i < 12 && g.delve.below; i++) g = G.nextWeek(g);
+  const until = G.nextHomeTurn(game)!;
+  const g = morning(leftThere(game, { who, floor: 5, foe: 'troll', tell: 'ceiling' }, until), until);
+  assert.equal(G.whyNotFetch(g), null);
+  return g;
+}
+
+/** The unrescued knight is never a candidate for a toast or a joke. */
+export function graveSave(): G.Game {
+  const waiting = rescueSave(), g = G.nextWeek(waiting);
   assert.equal(G.latest(g)?.lead.kind, 'lostBelow');
-  assert.equal(G.careerPage(g, head.who)?.departed?.how, 'lost');
+  assert.equal(G.careerPage(g, waiting.delve.below!.who.id)?.departed?.how, 'lost');
   return g;
 }
 
@@ -84,8 +93,18 @@ if (out) {
   // The day-one house on 852c4428 had none of these three sections. Its other 43 are identical.
   const old = G.newGame({ seed: 7000, name: 'Bot', colours: 'lastlight-teal' });
   writeFileSync(join(out, 'opening.json'), storySave(old, ['boast', 'hall', 'longTable']));
-  const story = careerSaves();
-  const games = { ...story, champion, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave(),
+  writeFileSync(join(out, 'training.json'), storySave(rematch().lists));
+  const story = careerSaves(), results = pigeonWeek();
+  const yesterday = Date.now() - 24 * 60 * 60 * 1000;
+  // The player has already visited the village, and in Aldous's case the hole.
+  const returning = G.hear(gooseSave(false), 'village')!.game;
+  const rescue = G.hear(G.hear(rescueSave(), 'village')!.game, 'delve')!.game;
+  writeFileSync(join(out, 'returning.json'), storySave(returning, [], yesterday));
+  writeFileSync(join(out, 'rescue.json'), storySave(rescue, [], yesterday));
+  writeFileSync(join(out, 'stage.json'), storySave(G.nextWeek(story.smith)));
+  // This one shows the date of the file to the player.
+  writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
+  const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave(),
     pack: morning(story.boast, 17), shovel: story.wall, depths: story.hall };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));

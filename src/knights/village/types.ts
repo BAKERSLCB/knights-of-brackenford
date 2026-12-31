@@ -1,6 +1,7 @@
 // src/knights/village/types.ts — the working village as plain data. Nothing here draws or saves.
 import type { StatId } from '../../art/knights/roster';
 import type { BuildingId } from '../../art/knights/village/catalogue';
+import type { TrainingStat } from './tuning';
 
 export interface Cell { x: number; y: number }
 
@@ -55,6 +56,8 @@ export interface Resident {
   lessons: number;
   /** How much of each lesson sinks in: 1 if not given, and 0 for someone who won't train at all. */
   pace?: number;
+  /** Where to spend the first yard visit of the week, if there's room. */
+  priority?: TrainingStat;
   energy: number;
   doing: Doing;
   /** The building they used last, so they don't walk straight back in. */

@@ -9,9 +9,8 @@ import { deepestOf, depthScore, depthsOf, depthsOpen, eightHouses, houseThen, is
 import { startOf, weekAt, weeksIn } from '../house';
 import { toCanvas } from '../joust/canvas';
 import { dressed, face } from './faces';
-import { lordLook } from './lordFaces';
+import { lordLook, tableFace } from './lordFaces';
 import type { RivalPart } from './rivalParts';
-import { yourCrest } from './tourTable';
 import { list } from './words';
 
 export const DEPTH_CSS = `
@@ -79,7 +78,7 @@ function sheet(game: Game, year: DepthYear, closed: boolean): HTMLElement {
   const label = closed ? W.wonLast : lead ? W.lead(lead, rows[1]?.floor === lead) : W.empty;
   const entries = rows.map(({ house, trip, floor }) => {
     const mine = house === yours, name = houseThen(game, house, turn);
-    const picture = mine ? yourCrest(game) : face(lordLook(lordThen(game, house, turn)), house, 32);
+    const picture = mine ? tableFace(game, house) : face(lordLook(lordThen(game, house, turn)), house, 32);
     const place = floor && 1 + rows.findIndex((r) => r.floor === floor);
     const empty = mine && !closed && game.delve.trip && !game.delve.trip.now.fetch ? W.under
       : year.from > 1 ? W.blank : closed ? W.noTrip : W.pending;

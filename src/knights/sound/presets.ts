@@ -75,6 +75,8 @@ export const KNIGHT_SOUNDS = {
     ],
     noises: [knock(900, 0.8, 0, 0.09, 0.75), knock(2600, 1.4, 0.05, 0.05, 0.18)],
   },
+  // Gerald’s little brass bell. The second, quieter strike is the clapper swinging back.
+  bell: { tones: [...metal([784, 1573, 2091, 3180], 0.15, 0.86), ...metal([785, 1571, 2096], 0.07, 0.57, 0.14)], noises: [knock(1600, 2, 0, 0.02, 0.1)] },
   clankLow: { tones: metal([530, 1290, 2210], 0.2, 0.26), noises: [knock(1500, 1, 0, 0.03, 0.4)] },
   clankMid: { tones: metal([880, 1970, 3240], 0.17, 0.2), noises: [knock(2400, 1, 0, 0.025, 0.4)] },
   clankHigh: { tones: metal([1420, 3110, 4700], 0.14, 0.16), noises: [knock(3600, 1, 0, 0.02, 0.35)] },

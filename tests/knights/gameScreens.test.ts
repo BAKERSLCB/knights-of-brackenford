@@ -58,6 +58,9 @@ describe('the list of screens', () => {
 });
 
 describe('a competition on the calendar', () => {
+  it('can fetch each sport on demand without a house or a call', async () => {
+    for (const [sport, load] of Object.entries(OPENERS)) expect(typeof await load(), sport).toBe('function');
+  });
   it('has a screen to play it on, and nothing else has', () => {
     for (const id of COMPETITION_IDS) expect(playable(id), id).toBe(sportFor(id) === 'joust' || OPENERS[sportFor(id)] !== undefined);
   });

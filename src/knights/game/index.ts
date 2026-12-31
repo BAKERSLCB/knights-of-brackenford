@@ -5,6 +5,7 @@ export { asDressed, choicesFor, dressPlaces, footHabit, getReady, lastSeen, note
 export { chariotOf, crewChoices, crewWarnings, drawnAs, footOn, racesOn, sentRacing, settleChariot, usualCrew, whyNoChariot, wreckNote, type Aboard } from './chariots';
 export { atDealer, busyWith, byPike, improveWeeks, mendPrice, buyHorse, buyThing, improveThing, isOut, mendedIn, mendsLeft, mendThing, onSale, seeDealer, sellThing, whyNotBuy, whyNotImprove, whyNotMend, whyNotSell, yardOf } from './smith';
 export * from './competitions';
+export { bringGeraldHome } from './gerald';
 export { alreadyHas } from './finds';
 export { knownBy, promisedTo, sellingText } from './minds';
 export { horseWarnings, rivalHorsesDied } from './horses';
