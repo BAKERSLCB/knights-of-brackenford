@@ -42,7 +42,13 @@ const below = (z: number): number => 1 / (1 + Math.exp(-1.7 * z));
 
 /** The same few pairs are asked about over and over in one evening, by seven houses. */
 const worked = new Map<string, number>(), KEEP = 20_000;
-const nameFor = (kit: Kit): string => { let key = ''; for (const s of SLOTS) { const p = kit[s]; key += p ? `${p.kind}${p.step ?? 0}` : '-'; } return key; };
+// Knowing the rider and starting a spur down both change the odds, even at the same step.
+const horseState = (horse?: Piece): string => (horse?.known ? 'known' : '') + (horse?.tired ? 'tired' : '');
+const nameFor = (kit: Kit): string => {
+  let key = '';
+  for (const s of SLOTS) { const p = kit[s]; key += p ? `${p.kind}${p.step ?? 0}` : '-'; }
+  return key + horseState(kit.horse);
+};
 /** About how often the first set beats the second on this ground: 0.5 is even. */
 export function edgeOf(mine: Kit, theirs: Kit, ground: GroundId = 'firm'): number {
   const key = `${ground}/${nameFor(mine)}/${nameFor(theirs)}`, was = worked.get(key);
@@ -74,7 +80,8 @@ export function bestAgainst(choices: Choices, foes: readonly Kit[], from: Kit, g
   for (let round = 0; round < ROUNDS; round++) {
     const was = best;
     for (const slot of SLOTS) for (const piece of choices[slot]) {
-      if (piece.kind === best[slot]?.kind && (piece.step ?? 0) === (best[slot]?.step ?? 0)) continue;
+      const worn = best[slot];
+      if (piece.kind === worn?.kind && (piece.step ?? 0) === (worn.step ?? 0) && (slot !== 'horse' || horseState(piece) === horseState(worn))) continue;
       const kit = { ...best, [slot]: piece }, now = worth(kit);
       // A hair better isn't worth changing for, and neither is a rounding error.
       if (now > most + WORTH_IT) { best = kit; most = now; }
