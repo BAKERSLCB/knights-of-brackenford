@@ -5,6 +5,7 @@ import type { HouseId } from '../../art/knights';
 import { turnOf } from '../house';
 import { SHORT, STAGE_WORDS as SAY } from '../stages';
 import { textOf, type Offer } from '../tourney';
+import { mayBoast } from './boast';
 import { canEnter, finishedIn, onThisWeek } from './competitions';
 import { mayChoose } from './hosting';
 import { tentsBy } from './onward';
@@ -43,6 +44,8 @@ export function boardNow(game: Game): Board {
   const turn = turnOf(game.house), fixture = fixtureNow(game), ends = new Set(undone(game).map((u) => u.screen));
   // Nor is somebody still down the hole, whatever week it is, and nothing else goes before them.
   if (game.delve.below) ends.add('delve');
+  // The chalk goes away with the week, but there is no need to warn anyone for staying quiet.
+  if (mayBoast(game)) ends.add('boast');
   const calls = SCREENS.flatMap((s): Notice[] => { const text = s.notice?.(game); return text && !(DAY.includes(s.id) && stageNow(game)) ? [{ screen: s.id, text }] : []; });
   // Choosing the week of your own stage is only for now, unlike being able to hold one. So is a week in tents, unlike one at home.
   const onlyNow = (screen: string): boolean => (screen === 'hosting' && mayChoose(game).length > 0) || (screen === 'stage' && tentsBy(game) !== null);
