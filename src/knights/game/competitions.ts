@@ -1,7 +1,7 @@
 // src/knights/game/competitions.ts — the season's competitions as the house lives them: what is on this
 // week, entering, riding one, and being paid once. The rules of each are in src/knights/tourney/.
 import { inTemper, type Figure, type HouseId } from '../../art/knights';
-import type { Call, JoustMatch, Kit } from '../../match/joust';
+import { isCall, type Call, type JoustMatch, type Kit } from '../../match/joust';
 import { applyResult, atHome, knightIn, send, spend, turnOf, whereabouts, downTheHole, type HouseKnight, type HouseState } from '../house';
 import { BOOKS } from '../delve';
 import { hasRoom, homeEarly } from '../keep';
@@ -276,7 +276,9 @@ const running = (game: Game): Competition => {
   return c;
 };
 /** Every joust ridden comes through here, so a hat changes heads the moment it is won. */
-function carryOn(game: Game, c: Competition): Game {
+function carryOn(game: Game, c: Competition, call?: Call): Game {
+  // Only a call you made goes in the ledger. A rider left to themselves teaches a former knight nothing.
+  if (call) game = { ...game, rivals: { ...game.rivals, calls: withCall(game.rivals.calls, call) } };
   const from = running(game).bouts.length;
   // Take the picture before the loser hands over their hat, and before the smith takes the broken kit away.
   if (c.fall) {
@@ -298,12 +300,14 @@ export const doJob = (game: Game, job: TentJob): Game => carryOn(game, chooseJob
 /** Make your call, and spend `move` on it if you give one. Save the game that comes back before showing the pass. */
 export function rideCall(game: Game, call: Call, move?: string): { game: Game; joust: JoustMatch } {
   const { competition, joust } = makeCall(running(game), call, move);
-  return { game: carryOn({ ...game, rivals: { ...game.rivals, calls: withCall(game.rivals.calls, call) } }, competition), joust };
+  return { game: carryOn(game, competition, call), joust };
 }
 /** `rideCall` for any sport. */
 export function callIn(game: Game, call: string): { game: Game; bout: LiveBout } {
   const { competition, bout } = playCall(running(game), call);
-  return { game: carryOn(game, competition), bout };
+  // A signature move goes in the replay. A former knight remembers just the call you asked for.
+  const choice = bout.sport === 'joust' ? call.split('+')[0] : undefined;
+  return { game: carryOn(game, competition, isCall(choice) ? choice : undefined), bout };
 }
 
 /** Winning at home is still winning, but nobody names you after a Quarter-Day you held yourself. */
