@@ -61,7 +61,11 @@ describe('rest with a ladle', () => {
   const tired = 80 - tiringRoad(howFar(over, stop));
   const game: Game = { ...over, legs: { tiredness: { [rider]: tired, [cook]: tired } }, house: { ...over.house, hurt: {},
     knights: over.house.knights.map((k) => ({ ...k, age: 25, traits: [], look: k.id === cook ? { ...k.look, fitted: 'ladle' } : k.look })) } };
-  const desk = (g: Game) => ({ game: () => g, tell: () => {} }) as Desk<Game>;
+  const unexpected = (): never => { throw new Error('Only looking at the forecast'); };
+  const desk = (g: Game): Desk<Game> => ({
+    game: () => g, tell: () => {}, set: unexpected, keep: unexpected, saveNow: unexpected, go: unexpected,
+    home: unexpected, nextWeek: unexpected, say: unexpected, leave: unexpected,
+  });
   it('updates the rest and both routes as soon as the cook changes their mind', () => {
     stubDocument();
     const face = vi.spyOn(faces, 'face').mockImplementation(() => document.createElement('span'));
