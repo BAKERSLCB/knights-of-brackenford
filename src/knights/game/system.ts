@@ -17,8 +17,8 @@ export interface Desk<G> {
   saveNow(): boolean;
   /** Go to a screen by its id. `about` is whatever that screen says it takes, such as a knight's id. */
   go(screen: string, about?: string): void;
-  /** Back to the village. */
-  home(): void;
+  /** Back to the village, optionally to watch one knight train. */
+  home(watch?: string): void;
   /** Finish this week and show the news. */
   nextWeek(): void;
   /** A short line that goes away by itself. */

@@ -25,6 +25,7 @@ import { hammered } from '../chimes';
 import { button, iconButton, picker, thumbs, toned } from '../parts';
 import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
+import { watchLesson } from '../watchLesson';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
 import { BARROW, barrowIn, STONE } from '../barrow';
@@ -52,7 +53,7 @@ export interface VillageScreen {
   frame(ms: number): void;
   changed(): void;
   /** Another screen is over it. */
-  cover(on: boolean): void;
+  cover(on: boolean, watch?: string): void;
 }
 type Open = { kind: 'build' } | { kind: 'building'; uid: number } | { kind: 'knight'; id: string } | { kind: 'plot'; id: PlotId } | { kind: 'family'; id: FamilyId; soul?: number } | { kind: 'old'; id: string } | null;
 
@@ -93,7 +94,12 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     })] : [];
   });
 
+  let watching: ReturnType<typeof watchLesson> = null;
+  function stopWatching(): void {
+    watching = null; stage.selected = null; noticed = ''; changed();
+  }
   function show(to: Open): void {
+    if (watching) stopWatching();
     panel = to; asked = 'nothing'; sureUntil = 0; drawn = ''; stage.selected = !to || to.kind === 'build' ? null : to.kind === 'old' ? { kind: 'family', id: `${OLD}${to.id}` } : to;
     side.hidden = to === null; node.classList.toggle('is-open', to !== null);
     if (to) fill();
@@ -253,7 +259,9 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     build.block(house.turnedOut ? SEAT_WORDS.no.build : null);
     next.node.hidden = !on; build.node.classList.toggle('kn-main', !on); build.node.classList.toggle('kn-plain', on);
     const { fixture, offers, rows, later } = on ? boardNow(game) : { fixture: null, offers: [], rows: [], later: [] }, open = unfolded === turnOf(house), now = JSON.stringify([turnOf(house), open, fixture, offers.map((o) => o.id), rows, later]);
-    if (now !== noticed) {
+    if (watching) {
+      if (!notice.contains(watching.node)) { notice.replaceChildren(watching.node); notice.hidden = false; notice.scrollTop = 0; }
+    } else if (now !== noticed) {
       noticed = now; notice.hidden = !fixture && !offers.length && !rows.length && !later.length;
       const row = ({ screen, text, about }: Notice): HTMLElement => button(text, () => desk.go(screen, about)).node;
       const fold = button(`${LATER} (${later.length})`, () => { unfolded = open ? 0 : turnOf(house); changed(); notice.querySelector<HTMLElement>('.kh-later')?.focus({ preventScroll: true }); notice.querySelector('.kh-later')?.scrollIntoView({ block: 'start' }); }, { class: 'kh-later' });
@@ -285,17 +293,33 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     if (steps) {
       spare -= steps * TICK_MS; ms += steps * TICK_MS;
       const before = desk.game(), { game, events } = passTime(before, steps);
-      desk.keep(game); stage.follow(villageOf(game));
+      desk.keep(game);
+      // Save a chosen yard's gain with its spent lessons and the tick just after it. A failed
+      // write leaves the rider a step from finishing. Resume when there is room on the phone.
+      if (events.some((e) => e.kind === 'leave' && e.gains.stats && knightIn(game.house, e.resident)?.lesson !== knightIn(before.house, e.resident)?.lesson) && !desk.saveNow()) {
+        desk.keep(before); pace = 0; speeds.show('0'); return;
+      }
+      stage.follow(villageOf(game));
       let paid = false;
       for (const e of events) if (e.kind === 'leave') { stage.pop(e.resident, e.gains); if (e.gains.stats) stage.cast.cheer(e.resident, ms); paid ||= !!(e.gains.stats || e.gains.coins); }
-      // Kept, not saved: watching a week or skipping it comes to the same, and hiding the app, ending the week or leaving all save it.
+      // Other visits save as usual on hiding the app, ending the week or leaving.
       if (paid) changed();
       sun.style.transform = `scaleX(${weekPart(game).toFixed(3)})`; stage.setTime(weekPart(game)); daily.step(steps * TICK_MS, timeOfYear(game.house), weekPart(game));
       if (panel) fill();
     }
     if (next.node.hidden && ready(desk.game())) changed();
+    watching?.update(desk.game(), pace === 0);
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); if (barrow.look()) stage.reveal(BARROW_AT.gx, BARROW_AT.gy, true); } } };
+  return { node, frame, changed, cover(on, watch) {
+    covered = on; node.toggleAttribute('inert', on); asking.close();
+    if (on) { cancel(); show(null); home.stop(); }
+    else {
+      if (watching) stopWatching();
+      home.look(); cheer(desk.game());
+      if (watch) watching = watchLesson(desk.game(), watch, stage, stopWatching);
+      else if (barrow.look()) stage.reveal(BARROW_AT.gx, BARROW_AT.gy, true);
+    }
+  } };
 }
