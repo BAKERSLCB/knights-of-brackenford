@@ -154,7 +154,10 @@ function settleTrip(game: Game, t: Trip): Game {
   // Somebody may have gone since they went down. They are paid nothing, and miss nobody.
   const party = t.party.flatMap(({ who }) => { const k = knightIn(game.house, who.id); return k ? [k] : []; });
   let { house } = game;
-  house = crowns || renown ? change(house, { crowns, renown }, line, 'delve') : note(house, { what: 'delve', text: line });
+  // The first time is news however it went. After that it has to be.
+  const how = out === 'carried' ? 'carried' : !home ? null : record && floor >= T.news ? 'record' : floor > DELVE_TUNING.black ? 'below' : null, first = out !== 'back' && !game.delve.last, teller = party.find((k) => !down.includes(k.id)) ?? party[0];
+  const told = (how || first) && teller ? { what: 'delved' as const, more: { knightId: teller.id, told: { floor: String(floor), ...(how ? { how } : {}) } } } : { what: 'delve' as const, more: {} };
+  house = crowns || renown ? change(house, { crowns, renown }, line, told.what, told.more) : note(house, { what: told.what, text: line, ...told.more });
   for (const { id } of party) house = giveXp(house, id, T.xp * wins, BOOKS.training, 'delve');
   const weeks: Record<string, number> = {};
   for (const id of down) {
@@ -211,4 +214,11 @@ export const delve: System<Game, 'delve'> = {
   check: checkDelve,
   // First of all, so that they are home, hurt and paid before anybody trains, mends or asks for wages.
   steps: [{ id: 'delve', when: 'village', run: (game) => (game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game) }],
+  screens: [{
+    id: 'delve', label: 'The hole', hello: 'delve', when: (game) => isOpen(game, 'delve'),
+    notice: (game) => (game.delve.trip ? BOOKS.under : whyNotDown(game) === null ? BOOKS.open : null),
+    // Not for merely being open: a dot every week at home would make it a duty.
+    waiting: (game) => game.delve.trip !== null,
+    load: () => import('../ui/screens/delve'),
+  }],
 };

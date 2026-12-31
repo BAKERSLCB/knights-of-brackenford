@@ -75,7 +75,7 @@ export interface Errand { kind: 'competition' | 'quest' | 'duty' | 'court' | 'de
 export interface Line {
   /** From `champions` on they are stories for the Crier, and an ordinary line in the books. */
   what: 'crowns' | 'renown' | 'wages' | 'stat' | 'hurt' | 'fit' | 'joined' | 'left' | 'retiring' | 'retired' | 'raise' | 'result' | 'news' | 'name' | 'feast' | 'horse' | 'scandal' | 'fell' | 'feud'
-    | 'champions' | 'season' | 'stageWon' | 'stage' | 'plumeWon' | 'plume' | 'knighted' | 'land' | 'friends' | 'delve';
+    | 'champions' | 'season' | 'stageWon' | 'stage' | 'plumeWon' | 'plume' | 'knighted' | 'land' | 'friends' | 'delved' | 'delve';
   text: string;
   crowns?: number;
   renown?: number;

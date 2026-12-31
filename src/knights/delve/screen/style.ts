@@ -81,6 +81,16 @@ export const DELVE_CSS = `
 .dv .dv-tale li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 32px; font-size: 12px; line-height: 14px; } .dv .dv-tale canvas { max-width: 34px; height: 30px; object-fit: contain; }
 .dv .dv-tale b { font: 400 20px/1 "Jersey 10", "Inter", sans-serif; color: var(--gold); } .dv .is-lost .dv-tale b { color: var(--soft); text-decoration: line-through; }
 .dv .dv-end .pf-buttons { flex-wrap: nowrap; } .dv .dv-end .pf-buttons button { justify-content: center; } .dv .dv-end .pf-go { flex: 1; }
+
+/* ── A real house ── */
+.dv .dv-made { display: block; font: 600 11px/12px "Inter", system-ui, sans-serif; color: var(--gold); text-align: left; }
+.dv .dv-big small { display: block; font: 600 12px/14px "Inter", system-ui, sans-serif; color: #5a4120; }
+.jl.pf.dv .dv-folk button { position: relative; } .dv .dv-folk button > small { position: absolute; inset: auto 0 0; height: auto; padding: 1px 0; background: #7a1f24; color: #fff; font: 600 11px/13px "Inter", system-ui, sans-serif; text-align: center; }
+.dv .is-real { grid-template-rows: none; gap: 10px; } .dv .is-real ul { list-style: none; margin: 0; padding: 0; }
+.dv .dv-met { display: flex; gap: 8px; } .dv .dv-met li { display: grid; justify-items: center; gap: 2px; } .dv .dv-met canvas { width: 54px; height: 54px; background: #a99a86; border-radius: 6px; } .dv .dv-met b { font: 400 21px/1 "Jersey 10", "Inter", sans-serif; color: var(--gold); }
+.dv .dv-met .is-lost { position: relative; } .dv .dv-met .is-lost canvas { filter: saturate(.4) brightness(.7); } .dv .dv-met .is-lost::after { content: ''; position: absolute; left: 0; top: 25px; width: 54px; height: 4px; background: #e8483a; transform: rotate(-45deg); } .dv .is-lost .dv-met b { color: var(--soft); text-decoration: line-through; }
+.dv .dv-came { display: flex; gap: 20px; align-items: center; } .dv .dv-us { display: flex; gap: 14px; } .dv .dv-us li { display: grid; justify-items: center; gap: 3px; font-size: 12px; line-height: 14px; } .dv .dv-us b { font: 400 19px/1 "Jersey 10", "Inter", sans-serif; }
+.dv .dv-got { display: grid; gap: 4px; font: 400 23px/1.05 "Jersey 10", "Inter", sans-serif; color: var(--gold); }
 @media (max-width: 700px) {
   .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
   .dv .dv-heard > b { display: none; } .dv .dv-goat { gap: 5px; font-size: 17px; line-height: 15px; } .dv .dv-goat canvas { height: 34px; } .dv .dv-goat b { display: none; }

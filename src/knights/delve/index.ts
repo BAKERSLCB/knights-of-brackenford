@@ -3,7 +3,7 @@
 export { answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, fallen, goHome, leftIn, openDoor, patchUp, rushOdds, spare, standing, startTrip, stillUp, suits } from './delve';
 export { heard, holeOf } from './hole';
 export { DELVE_HOUSE_TUNING, hardFor, levelOf, paysFor, renownFor, turnBack } from './house';
-export { could, EVERYDAY, knownFoe, knows, learn, listen, meet, newLore, suitsKnown, surely, tipOf, type Fact, type Lore, type Tip } from './lore';
+export { could, EVERYDAY, fit, knownFoe, knows, learn, listen, meet, newLore, suitsKnown, surely, tipOf, type Fact, type Lore, type Tip } from './lore';
 export { DELVE_TUNING } from './tuning';
 export * from './types';
-export { ARM_NAME, BOOKS, carried, COAT_NAME, ENDS, floorLine, FOE_INFO, LOOT_INFO, PRICES, RUSH, sayBite, sayBlow, story, tellOf, TELLS, THING_INFO, TIPS, WHY_NOT, type FoeInfo, type Tell } from './words';
+export { ARM_NAME, BOOKS, carried, COAT_NAME, ENDS, floorLine, FOE_INFO, LOOT_INFO, PAGE, PRICES, RUSH, sayBite, sayBlow, story, tellOf, TELLS, THING_INFO, TIPS, WHY_NOT, type FoeInfo, type Tell } from './words';

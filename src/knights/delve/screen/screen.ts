@@ -10,14 +10,15 @@ import { css } from '../../joust/backdrop';
 import { toCanvas } from '../../joust/canvas';
 import { likeness, tap } from '../../joust/hud';
 import { JOUST_CSS } from '../../joust/style';
-import { ARMOUR_INFO, guarding, hitting, PAIR_ARMOURS, PAIR_WEAPONS, type PairArmour, type PairFighter, type PairWeapon } from '../../pairs';
+import { STEP_NAMES } from '../../armoury/content';
+import { ARMOUR_INFO, guarding, hitting, PAIR_ARMOURS, PAIR_WEAPONS, type FootKit, type PairArmour, type PairFighter, type PairWeapon } from '../../pairs';
 import { kitted } from '../../pairs/screen/figures';
 import { poseFor } from '../../pairs/screen/poses';
 import { PAIRS_CSS } from '../../pairs/screen/style';
 import type { KnightsAudio } from '../../sound';
 import { answer, answers, canGoDeeper, deeper, delver, doorsOf, fallen, goHome, leftIn, openDoor, patchUp, standing, startTrip } from '../delve';
 import { heard } from '../hole';
-import { could as couldBe, knownFoe, knows, listen, meet, suitsKnown, surely, type Lore, type Tip } from '../lore';
+import { could as couldBe, fit as fitWords, knownFoe, knows, listen, meet, suitsKnown, surely, type Lore, type Tip } from '../lore';
 import { DELVE_TUNING } from '../tuning';
 import { FOES, THINGS, type Answer, type Foe, type Thing, type Trip, type Which } from '../types';
 import { ARM_NAME, COAT_NAME, ENDS, floorLine, FOE_INFO, LOOT_INFO, PRICES, story, tellOf, THING_INFO } from '../words';
@@ -28,8 +29,8 @@ import { DELVE_CSS } from './style';
 export const DELVE_SPEEDS = [1, 2, 4] as const;
 export type DelveSpeed = (typeof DELVE_SPEEDS)[number];
 export type DelveStage = 'pack' | 'doors' | 'fight' | 'ask' | 'stairs' | 'end';
-export interface DelvePerson { id: string; name: string; figure: Figure; stats: PairFighter['stats'] }
-export interface Kit { who: string; weapon: PairWeapon; armour: PairArmour }
+export interface DelvePerson { id: string; name: string; figure: Figure; stats: PairFighter['stats']; /** A word on their face, such as Tired. */ note?: string }
+export interface Kit { who: string; weapon: PairWeapon; armour: PairArmour; /** The very things, when they are a house's own: how well made, and which. */ made?: Partial<FootKit> }
 export interface Packing { seed: number; party: readonly Kit[]; bag: readonly Thing[] }
 export interface DelveScreenOptions {
   folk: readonly DelvePerson[];
@@ -42,6 +43,23 @@ export interface DelveScreenOptions {
   audio?: KnightsAudio;
   /** Extra buttons at the front of the packing page. */
   tools?: readonly Node[];
+  /** What a tap on somebody's weapon or armour gives them. Without it, the next kind there is. */
+  next?(p: Packing, slot: number, what: 'weapon' | 'armour'): Kit;
+  /** A small line on the button that starts it. */
+  under?: string;
+  /** A real house's trip, which can only be made once. Nothing is shown before it is saved. */
+  game?: DelveGame;
+}
+export interface DelveGame {
+  /** A trip already under way. `before` is it as this floor's doors were reached. */
+  resume: { before: Trip; now: Trip } | null;
+  /** Start one, and save it. Null if it couldn't be. */
+  begin(p: Packing): Trip | null;
+  /** Save this. False if it couldn't be, and then nothing has happened. */
+  commit(now: Trip): boolean;
+  /** What the card at the end says. */
+  ending(t: Trip): Node[];
+  leave(): void;
 }
 export interface DelveScreen { root: HTMLElement; stage(): DelveStage; trip(): Trip | null; packing(): Packing; scene: DelveScene; /** Pack again, for another hole. */ load(p: Packing): void; close(): void }
 
@@ -57,6 +75,10 @@ function goatherd(): HTMLCanvasElement { const c = toCanvas(goatherdArt()); c.se
 const also = <T>(x: T, f: (x: T) => void): T => { f(x); return x; };
 const next = <T>(all: readonly T[], x: T): T => all[(all.indexOf(x) + 1) % all.length]!;
 const mark = (n: -1 | 0 | 1): Node[] => (n ? [el('i', { class: n > 0 ? 'up' : 'dn', text: n > 0 ? '▲' : '▼', attrs: { 'aria-label': n > 0 ? 'right for it' : 'wrong for it' } })] : []);
+
+const better = (step: 0 | 1 | 2 = 0): string => (step ? `${STEP_NAMES[step]} ` : '');
+/** A thing by name, and how well made it is if it is any better than plain. */
+const piece = (name: string, step: 0 | 1 | 2 = 0): HTMLElement => el('span', {}, name, ...(step ? [el('small', { class: 'dv-made', text: STEP_NAMES[step] })] : []));
 
 export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, { lore } = o;
@@ -76,8 +98,10 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const root = el('main', { class: 'jl pf dv' }, view, hall, top, caller, dock, packing, card, notes), style = el('style', { text: JOUST_CSS + PAIRS_CSS + DELVE_CSS });
   let plates: { id: string; bar: HTMLElement; now: string }[] = [], doorsAt: { node: HTMLElement; which: Which }[] = [], firstAt: { node: HTMLButtonElement; i: number }[] = [], sign: HTMLElement | null = null;
 
+  /** Whether this may happen: always in the lab, and in a house once it is saved. */
+  const kept = (now: Trip): boolean => !o.game || o.game.commit(now);
   const nameOf = (id: string): string => person(id).name;
-  const fighter = ({ who, weapon, armour }: Kit): PairFighter => { const { id, name, stats } = person(who); return { id, name, stats, house: o.house, weapon: { kind: weapon }, armour: { kind: armour } }; };
+  const fighter = ({ who, weapon, armour, made }: Kit): PairFighter => { const { id, name, stats } = person(who); return { id, name, stats, house: o.house, weapon: made?.weapon ?? { kind: weapon }, armour: made?.armour ?? { kind: armour } }; };
   /** What they've got, and whether it is any good against something you have met. */
   const kitLine = ({ weapon, armour }: Pick<PairFighter, 'weapon' | 'armour'>, foe: Foe | null): Node[] => { const s = foe ? suitsKnown(lore, foe, { weapon, armour }) : { weapon: 0 as const, armour: 0 as const }; return [el('em', {}, ARM_NAME[weapon.kind], ...mark(s.weapon)), el('em', { class: 'dv-dot', text: ' · ' }), el('em', {}, COAT_NAME[armour.kind], ...mark(s.armour))]; };
   /** What a clue could be, once you have found out. If it could be something they haven't met as well, it says so. */
@@ -85,10 +109,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const chalk = (tell: string): HTMLElement[] => { const all = could(tell); return all.length ? [el('span', { class: 'dv-could' }, ...all.map((f) => el('span', {}, foeLikeness(f), FOE_INFO[f].name)), ...(all.length < tellOf(tell).of.length ? [el('span', { text: 'or not' })] : []))] : []; };
 
   /** What is known to be right for it, or wrong, or “?” where nobody has said. */
-  const fit = (foe: Foe, how: 'good' | 'bad'): Node[] => {
-    const { weapon, armour, stops } = DELVE_TUNING.foes[foe], arms = knows(lore, foe, 'weapon'), coats = knows(lore, foe, 'armour'), thing = THINGS.find((t) => stops[t]);
-    return [...mark(how === 'good' ? 1 : -1), document.createTextNode(` ${arms ? ARM_NAME[weapon[how]] : '?'} · ${coats ? COAT_NAME[armour[how]] : '?'}${how === 'good' && thing && knows(lore, foe, 'thing') ? ` · ${THING_INFO[thing].short}` : ''}`)];
-  };
+  const fit = (foe: Foe, how: 'good' | 'bad'): Node[] => [...mark(how === 'good' ? 1 : -1), document.createTextNode(` ${fitWords(lore, foe, how)}`)];
   /** Everything you know, and what it doesn't like. */
   function drawNotes(): void {
     notes.replaceChildren(el('ul', { class: 'dv-tale' }, ...FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {}, foeLikeness(f), el('strong', { text: FOE_INFO[f].name }), el('span', {}, ...fit(f, 'good'), el('br'), ...fit(f, 'bad'))))), el('div', { class: 'pf-buttons' }, tap('Close', () => { notes.hidden = true; }, { class: 'pf-go' })));
@@ -100,28 +121,41 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     // What was heard, as far as anybody knows what it is, and what each thing they could take does to it.
     const loud = heard(pack.seed), foes = loud.flatMap((t) => surely(lore, t) ?? []), against = (is: (foe: Foe) => -1 | 0 | 1): HTMLElement[] => foes.flatMap((foe) => { const n = is(foe); return n ? [el('span', { class: 'dv-vs' }, foeLikeness(foe), ...mark(n))] : []; }), kitOf = (k: Kit): Pick<PairFighter, 'weapon' | 'armour'> => ({ weapon: { kind: k.weapon }, armour: { kind: k.armour } });
     const slots = pack.party.map((k, i) => {
-      const { name, stats, figure } = person(k.who), dressed = kitted(figure, fighter(k)), all = toCanvas(combatArt(dressed, o.house, poseFor(dressed, { is: 'guard', beat: 0, tired: false, hurt: 0 }))), art = el('canvas', { attrs: { role: 'presentation' } });
+      const { name, stats, figure, note } = person(k.who), dressed = kitted(figure, fighter(k)), all = toCanvas(combatArt(dressed, o.house, poseFor(dressed, { is: 'guard', beat: 0, tired: false, hurt: 0 }))), art = el('canvas', { attrs: { role: 'presentation' } });
       art.width = 78; art.height = 90; art.getContext('2d')?.drawImage(all, -(COMBAT_SIZE.x - 34), -(COMBAT_SIZE.y - 87));
       return also(el('div', { class: 'dv-slot' },
         tap(art, () => { slot = i; drawPack(); }, { class: 'dv-who', attrs: { 'aria-pressed': String(slot === i), 'aria-label': `${name}. Tap, then tap a face to swap them.`, 'data-at': `slot${i}` } }),
-        tap(ARM_NAME[k.weapon], () => swap(i, { weapon: next(PAIR_WEAPONS, k.weapon) }), { attrs: { 'aria-label': `${name}: ${ARM_NAME[k.weapon]}. Tap to change.`, 'data-at': `arm${i}` } }), tap(ARMOUR_INFO[k.armour].name, () => swap(i, { armour: next(PAIR_ARMOURS, k.armour) }), { attrs: { 'aria-label': `${name}: ${ARMOUR_INFO[k.armour].name}. Tap to change.`, 'data-at': `coat${i}` } })),
-        (n) => { n.children[0]!.append(el('b', { text: name }), el('small', {}, `Hits ${Math.round(hitting({ stats }))}`, el('br'), `Guards ${Math.round(guarding({ stats }))}`)); n.children[1]!.append(...against((f) => suitsKnown(lore, f, kitOf(k)).weapon), el('i', { text: '›' })); n.children[2]!.append(...against((f) => suitsKnown(lore, f, kitOf(k)).armour), el('i', { text: '›' })); });
+        tap(piece(ARM_NAME[k.weapon], k.made?.weapon?.step), () => swap(i, o.next?.(pack, i, 'weapon') ?? { weapon: next(PAIR_WEAPONS, k.weapon) }), { attrs: { 'aria-label': `${name}: ${better(k.made?.weapon?.step)}${ARM_NAME[k.weapon]}. Tap to change.`, 'data-at': `arm${i}` } }), tap(piece(ARMOUR_INFO[k.armour].name, k.made?.armour?.step), () => swap(i, o.next?.(pack, i, 'armour') ?? { armour: next(PAIR_ARMOURS, k.armour) }), { attrs: { 'aria-label': `${name}: ${better(k.made?.armour?.step)}${ARMOUR_INFO[k.armour].name}. Tap to change.`, 'data-at': `coat${i}` } })),
+        (n) => { n.children[0]!.append(el('b', { text: name }), el('small', {}, `Hits ${Math.round(hitting({ stats }))}`, el('br'), `Guards ${Math.round(guarding({ stats }))}`, ...(note ? [el('br'), note] : []))); n.children[1]!.append(...against((f) => suitsKnown(lore, f, kitOf(k)).weapon), el('i', { text: '›' })); n.children[2]!.append(...against((f) => suitsKnown(lore, f, kitOf(k)).armour), el('i', { text: '›' })); });
     });
-    const folk = o.folk.map((p) => { const at = pack.party.findIndex((k) => k.who === p.id); return tap(likeness(p.figure, o.house), () => { if (at >= 0) { slot = at; drawPack(); return; } swap(slot, { who: p.id }); slot = (slot + 1) % pack.party.length; drawPack(); }, { attrs: { 'aria-label': p.name, 'aria-pressed': String(at >= 0), 'data-at': p.id } }); });
+    const folk = o.folk.map((p) => { const at = pack.party.findIndex((k) => k.who === p.id); return also(tap(likeness(p.figure, o.house), () => { if (at >= 0) { slot = at; drawPack(); return; } swap(slot, { who: p.id }); slot = (slot + 1) % pack.party.length; drawPack(); }, { attrs: { 'aria-label': p.note ? `${p.name}, ${p.note.toLowerCase()}` : p.name, 'aria-pressed': String(at >= 0), 'data-at': p.id } }), (b) => { if (p.note) b.append(el('small', { text: p.note })); }); });
     const shed = THINGS.map((t) => tap(el('span', {}, thingArt(t), ...against((f) => (knows(lore, f, 'thing') && DELVE_TUNING.foes[f].stops[t] ? 1 : 0))), () => { const has = pack.bag.includes(t); told = t; set({ bag: has ? pack.bag.filter((b) => b !== t) : [...pack.bag, t].slice(-DELVE_TUNING.bag) }); }, { attrs: { 'aria-label': `${THING_INFO[t].name}. ${THING_INFO[t].about}`, 'aria-pressed': String(pack.bag.includes(t)), 'data-at': t } }));
     packing.replaceChildren(
       el('div', { class: 'dv-heard' }, ...(o.tools ?? []), el('b', { text: 'Barrow Hill' }), ...loud.map((t) => { const foe = surely(lore, t); return el('span', { class: 'dv-clue' }, ...(foe ? [foeLikeness(foe)] : []), el('span', {}, tellOf(t).text, el('small', {}, ...(foe ? fit(foe, 'good') : [document.createTextNode('Could be anything')])))); }), ...notesButton()),
       el('div', { class: 'dv-slots' }, ...slots),
-      el('div', { class: 'dv-side' }, el('div', { class: 'dv-folk', attrs: { role: 'group', 'aria-label': 'Who' } }, ...folk), el('div', { class: 'dv-shed', attrs: { role: 'group', 'aria-label': `From the shed. ${DELVE_TUNING.bag} at most` } }, ...shed), told ? el('p', { class: 'dv-note' }, el('b', { text: `${THING_INFO[told].name}. ` }), THING_INFO[told].about) : el('p', { class: 'dv-note dv-goat' }, goatherd(), el('span', {}, el('b', { text: 'The goatherd' }), `“${tip.text}”`)), tap('Down we go', begin, { class: 'pf-go dv-big' })));
+      el('div', { class: 'dv-side' }, el('div', { class: 'dv-folk', attrs: { role: 'group', 'aria-label': 'Who' } }, ...folk), el('div', { class: 'dv-shed', attrs: { role: 'group', 'aria-label': `From the shed. ${DELVE_TUNING.bag} at most` } }, ...shed), told ? el('p', { class: 'dv-note' }, el('b', { text: `${THING_INFO[told].name}. ` }), THING_INFO[told].about) : el('p', { class: 'dv-note dv-goat' }, goatherd(), el('span', {}, el('b', { text: 'The goatherd' }), `“${tip.text}”`)), tap(o.under ? el('span', {}, 'Down we go', el('small', { text: o.under })) : 'Down we go', begin, { class: 'pf-go dv-big' })));
     if (had) (packing.querySelector?.(`[data-at="${had}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
   let told: Thing | null = null;
 
   // ── Going down ───────────────────────────────────────────────────────────
   function begin(): void {
-    o.audio?.ready();
-    trip = startTrip({ seed: pack.seed, party: pack.party.map(fighter), bag: pack.bag }); figures = new Map(pack.party.map((k) => [k.who, kitted(person(k.who).figure, fighter(k))]));
-    scene.dress(figures, o.house); lore.trips++; dress(); atDoors();
+    const t = o.game ? o.game.begin(pack) : startTrip({ seed: pack.seed, party: pack.party.map(fighter), bag: pack.bag });
+    if (!t) return;
+    o.audio?.ready(); trip = t; suitUp(); lore.trips++; atDoors();
+  }
+  function suitUp(): void {
+    figures = new Map(trip!.party.map(({ who }) => [who.id, kitted(person(who.id).figure, who)]));
+    scene.dress(figures, o.house); dress();
+  }
+  /** Where it was left. A floor is shown again from its doors, out of the blows already struck: they are never struck again. */
+  function resume({ before: from, now }: { before: Trip; now: Trip }): void {
+    trip = now; suitUp();
+    if (now.at === 'doors') { atDoors(); return; }
+    before = from; film = filmFloor(from, now, (x) => figures.get(x)!);
+    const won = now.log.slice(0, -1); scene.setPile(won.reduce((n, l) => n + l.crowns, 0), won.filter((l) => l.crowns && l.door.loot === 'chest').length);
+    go('fight'); scene.room(film, from.floor > DELVE_TUNING.black);
+    if (now.at === 'stairs') { scene.skip(); stairs(); }
   }
   function atDoors(): void {
     const t = trip!; chosen = null; learnt = false; before = t; film = null; go('doors');
@@ -146,9 +180,11 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   }
   const topOf = (): number => top.getBoundingClientRect().bottom || 0;
   function send(id: string): void {
-    const which = chosen!; hall.hidden = true;
+    const which = chosen!, at = before!, now = openDoor(at, which, id);
+    if (!kept(now)) return;
+    hall.hidden = true;
     scene.enter(id, () => {
-      const at = before!; trip = openDoor(at, which, id); film = filmFloor(at, trip, (x) => figures.get(x)!); go('fight'); scene.room(film, at.floor > DELVE_TUNING.black);
+      trip = now; film = filmFloor(at, trip, (x) => figures.get(x)!); go('fight'); scene.room(film, at.floor > DELVE_TUNING.black);
     });
   }
 
@@ -165,7 +201,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     };
     dock.replaceChildren(el('div', { class: 'dv-q' }, bar(likeness(person(me.who.id).figure, o.house), me.who.name, left.mine, me.health, false), bar(foeLikeness(foe), FOE_INFO[foe].name, left.theirs, all, true)), el('div', { class: 'pf-buttons' }, ...answers(t).map(button))); raise();
   }
-  function reply(a: Answer): void { trip = answer(trip!, a); film = filmFloor(before!, trip, (x) => figures.get(x)!); go('fight'); scene.raise(0); scene.more(film); }
+  function reply(a: Answer): void { const now = answer(trip!, a); if (!kept(now)) return; trip = now; film = filmFloor(before!, trip, (x) => figures.get(x)!); go('fight'); scene.raise(0); scene.more(film); }
 
   // ── Deeper, or home ──────────────────────────────────────────────────────
   function stairs(): void {
@@ -173,9 +209,9 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     meet(lore, foe, tell); learnt = true; go('stairs'); dock.classList.remove('is-ask');
     const on = canGoDeeper(t), down = fallen(t), most = on ? Math.max(...doorsOf({ ...t, floor: t.floor + 1 }).map((d) => d.crowns)) : 0, black = on && t.floor === DELVE_TUNING.black;
     const worst = [...standing(t)].filter((d) => d.health < DELVE_TUNING.health).sort((a, b) => a.health - b.health)[0], buttons: HTMLElement[] = [];
-    if (t.bag.includes('bandages') && worst) buttons.push(also(tap(el('span', {}, el('b', { text: THING_INFO.bandages.short }), el('small', { text: worst.who.name })), () => { trip = patchUp(t, worst.who.id); o.audio?.playSfx('settle', { gain: 0.6, pitch: 1.3 }); stairs(); }), (b) => b.prepend(thingArt('bandages'))));
-    if (on) buttons.push(tap(el('span', {}, el('b', { text: black ? 'The Black Door' : 'Deeper' }), el('small', { text: `Up to ${most} more` })), () => { trip = deeper(t); atDoors(); }, { class: 'dv-deeper' }));
-    buttons.push(tap(el('span', {}, el('b', { text: t.pile ? `Home, with ${t.pile} crowns` : 'Home, with nothing' }), el('small', { text: on ? 'All of it' : down.length > 1 ? 'Two to carry. No further' : 'That’s the bottom' })), () => { trip = goHome(t); dock.hidden = true; scene.raise(0); scene.leave(finish); }, { class: 'pf-go' }));
+    if (t.bag.includes('bandages') && worst) buttons.push(also(tap(el('span', {}, el('b', { text: THING_INFO.bandages.short }), el('small', { text: worst.who.name })), () => { const now = patchUp(t, worst.who.id); if (!kept(now)) return; trip = now; o.audio?.playSfx('settle', { gain: 0.6, pitch: 1.3 }); stairs(); }), (b) => b.prepend(thingArt('bandages'))));
+    if (on) buttons.push(tap(el('span', {}, el('b', { text: black ? 'The Black Door' : 'Deeper' }), el('small', { text: `Up to ${most} more` })), () => { const now = deeper(t); if (!kept(now)) return; trip = now; atDoors(); }, { class: 'dv-deeper' }));
+    buttons.push(tap(el('span', {}, el('b', { text: t.pile ? `Home, with ${t.pile} crowns` : 'Home, with nothing' }), ...(on ? [] : [el('small', { text: down.length > 1 ? 'Two to carry. No further' : 'That’s the bottom' })])), () => { const now = goHome(t); if (!kept(now)) return; trip = now; dock.hidden = true; scene.raise(0); scene.leave(finish); }, { class: 'pf-go' }));
     dock.replaceChildren(el('div', { class: 'dv-meant' }, foeLikeness(foe), el('div', {}, el('b', { text: `“${tellOf(tell).text.replace(/[“”]/g, '')}”` }), el('p', { text: `${info.name}${tellOf(tell).of.length > 1 ? ', this time' : ''}. ${info.weapon} ${info.armour}` }))), el('div', { class: 'pf-buttons' }, ...buttons)); raise(); show();
   }
   /** Room for the dock, less the bit of floor there is nothing on. */
@@ -184,6 +220,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   function finish(): void {
     const t = trip!, home = t.out === 'home'; go('end');
     if (!learnt && t.log.length) { const { foe, tell } = t.log[t.log.length - 1]!.door; meet(lore, foe, tell); }
+    if (o.game) { const { ending, leave } = o.game; card.classList.toggle('is-lost', !home); card.classList.add('is-real'); card.replaceChildren(...ending(t), el('div', { class: 'pf-buttons' }, tap('Home', leave, { class: 'pf-go' }))); card.focus({ preventScroll: true }); return; }
     const record = home && t.pile > lore.best, was = lore.best; if (record) lore.best = t.pile;
     const lost = t.log.reduce((n, l) => n + l.crowns, 0), lastOne = t.log[t.log.length - 1]!, info = FOE_INFO[lastOne.door.foe];
     card.classList.toggle('is-lost', !home); card.replaceChildren(
@@ -202,7 +239,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     wantsSize = true; show();
   }
   function dress(): void {
-    plates = pack.party.map(({ who }) => { const bar = el('span', { class: 'pf-man', attrs: { role: 'img' } }, likeness(person(who).figure, o.house), el('i', { class: 'pf-health' }), el('i', { class: 'pf-wind' })); bar.style.setProperty('--cloth', css(HOUSES[o.house].cloth)); return { id: who, bar, now: '' }; });
+    plates = trip!.party.map(({ who: { id: who } }) => { const bar = el('span', { class: 'pf-man', attrs: { role: 'img' } }, likeness(person(who).figure, o.house), el('i', { class: 'pf-health' }), el('i', { class: 'pf-wind' })); bar.style.setProperty('--cloth', css(HOUSES[o.house].cloth)); return { id: who, bar, now: '' }; });
     faces.replaceChildren(...plates.map((p) => p.bar));
   }
   /** Keep the strip level with the picture. */
@@ -236,7 +273,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
 
   const onResize = (): void => { wantsSize = true; };
   document.head.append(style); host.append(root); window.addEventListener('resize', onResize);
-  label(); go('pack'); drawPack(); raf = requestAnimationFrame(loop);
+  label(); if (o.game?.resume) resume(o.game.resume); else { go('pack'); drawPack(); } raf = requestAnimationFrame(loop);
   return {
     root, scene, stage: () => stage, trip: () => trip, packing: () => pack, load,
     close() { if (closed) return; closed = true; cancelAnimationFrame(raf); o.audio?.leave(); window.removeEventListener('resize', onResize); root.remove(); style.remove(); },

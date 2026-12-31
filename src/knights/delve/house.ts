@@ -22,6 +22,8 @@ export const DELVE_HOUSE_TUNING = {
   hurt: { above: 1, below: 2, carried: 1 },
   /** How tired it leaves them. A stage is 30, and a week at home gives back 25. */
   tires: { each: 20, fell: 30 },
+  /** The least floor that is worth the paper's while when nobody has walked out from as deep. */
+  news: 3,
   /** How often there is something odd at the very bottom, as long as the house hasn't got them all. */
   find: 0.5,
 } as const;
