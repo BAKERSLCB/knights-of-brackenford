@@ -98,7 +98,7 @@ function smith(desk: Desk<Game>, k: HouseKnight): HTMLElement {
   const waiting = button(HAND.choose, () => {});
   waiting.block(HAND.keep); commit.append(waiting.node);
   const changes = HAND.changes(MOVES.fitted!.points, learns(k.age) ? DELVE_HOUSE_TUNING.wall.xp : 0);
-  return screen({ title: HAND.smith, status: [k.name], back: { name: 'Back to the village', go: () => desk.home() },
+  return screen({ title: HAND.smith, status: [k.name],
     body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-smith' }, ...choices)],
     left: [el('div', { class: 'kh-fitting' }, el('strong', { text: HAND.training }), el('small', { text: changes }), el('small', { text: HAND.soon }))],
     right: [commit] });
