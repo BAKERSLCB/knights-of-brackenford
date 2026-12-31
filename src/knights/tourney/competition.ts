@@ -178,6 +178,14 @@ export function currentStorm(c: Competition): Storm | null {
 
 export const isOver = (c: Competition): boolean => (rowOf(c).teams ? nextTie(c) === null : rowOf(c).races ? nextRace(c) === null : shapeOf(c) ? nextJoust(c) === null : sportOf(rowOf(c)).result(replay(c, null)) !== null);
 
+/** For the herald: falling off in sudden death, then falling off at the first attempt, then the biggest thrashing. First wins ties. */
+export function betterFall(match: JoustMatch, was?: JoustMatch): boolean {
+  if (!was) return true;
+  const shame = (m: JoustMatch): number => m.passes[m.passes.length - 1]!.suddenDeath ? 2 : m.passes.length === 1 ? 1 : 0;
+  const gap = (m: JoustMatch): number => Math.abs(m.score.left - m.score.right);
+  return shame(match) === shame(was) ? gap(match) > gap(was) : shame(match) > shame(was);
+}
+
 /** The competition with this match played as far as it has got. A finished bout of two is written down, and its calls and the tent before it forgotten. */
 function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const race = nextRace(c), ran = race && (match as RaceDay).race;
@@ -194,7 +202,10 @@ function kept(c: Competition, p: Pairing | null, match: unknown): Competition {
   const bout: Bout = { label: p.label, left: p.left, right: p.right, winner: p[done.winner], by: done.by, score: done.score, fallen: done.fallen && p[done.fallen], ...(done.way ? { way: done.way } : {}), ...done.after, ...(c.tent?.job === 'swap' ? { swapped: c.tent.knight } : {}) };
   const { tent: _done, ...rest } = c, lesson = sportIn(c) === 'joust' && c.mine.includes(bout.winner === bout.left ? bout.right : bout.left) ? lessonOf(match as JoustMatch) : null;
   if (lesson) bout.lesson = lesson;
-  const after = { ...rest, bouts: [...c.bouts, bout], calls: [] };
+  const after: Competition = { ...rest, bouts: [...c.bouts, bout], calls: [] };
+  if (bout.fallen && c.mine.includes(bout.fallen) && sportIn(c) === 'joust' && betterFall(match as JoustMatch, c.fall?.match)) {
+    after.fall = { at: c.bouts.length, match: match as JoustMatch };
+  }
   return goneLame(after, bout) ? { ...after, bouts: [...c.bouts, { ...bout, lame: bout.winner }] } : after;
 }
 
