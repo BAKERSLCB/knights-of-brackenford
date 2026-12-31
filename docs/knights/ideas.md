@@ -39,7 +39,7 @@ Size: S is one small pull request, M is one big one, L is several.
 | 12 | The melee, loud and readable ([#352](https://github.com/ch-leon/knights-of-brackenford/pull/352)) | M | Sound, a banner you can see coming loose, and an arm that gets its moment |
 | 13 | [Something took the goose](#something-took-the-goose) | M | Week three has teeth, and some quests end in a fight you watch |
 | 14 | Next week is the results show | M | Night falls, pigeons bring the results, and the table slides |
-| 15 | [Ransom Day](#ransom-day) | M | Win a melee well and drag one of theirs home |
+| 15 | [Ransom Day](#ransom-day) ([prototype](ransom.md), [#379](https://github.com/BAKERSLCB/knights-of-brackenford/issues/379)) | M | Win a melee well and drag one of theirs home |
 | 16 | [Patrons on the shield](#patrons-on-the-shield) | M | Sponsors, with small print |
 | 17 | [The Hall](#the-hall) | M | A record for every knight you ever had, one farewell joust, and six hooks on the wall |
 | 18 | [Gerald is unbeaten in fourteen](#gerald) | M | The bear comes back every season, with a record and fans |
@@ -88,6 +88,8 @@ only yours if you walk out, and anybody who goes down has to be carried. The sta
 people beat, and the goose lives in the village afterwards. From then on some monster quests end the same way: "Cael has found it. Watch?"
 
 ### Ransom Day
+
+**Draft experiment.** [Play both sides of the bargain](ransom.md) at `#ransomlab`. Repeatedly picking on weaker houses pays, so the draft stays outside the campaign.
 
 He sits in your hall, eating. Name a fair price, name a silly one, swap him for his horse, or let him go and have a friend for life. Every week he stays he costs
 supper and learns how you fight. "Day nine. The prisoner has reorganised the kitchen. Cook would like to keep him." It goes the other way too: "We have your
