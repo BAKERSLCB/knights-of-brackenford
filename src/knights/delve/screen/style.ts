@@ -16,7 +16,7 @@ export const DELVE_CSS = `${DARK_CSS}
 .dv .pf-man > canvas:first-child, .dv .pf-man > img:first-child { width: 100%; height: 100%; }
 
 /* ── At the top of the hole ── */
-.dv .dv-pack { position: absolute; inset: 0; padding: calc(var(--t) + 6px) max(8px, var(--r)) calc(var(--b) + 6px) max(8px, var(--l)); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.55fr) minmax(0, 1fr); gap: 6px 10px; background: radial-gradient(120% 90% at 32% 40%, #3a2c4a, #150d22 70%); }
+.dv .dv-pack { position: absolute; inset: 0; padding: calc(var(--t) + 6px) max(8px, var(--r)) calc(var(--b) + 6px) max(8px, var(--l)); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.55fr) minmax(240px, 1fr); gap: 6px 10px; background: radial-gradient(120% 90% at 32% 40%, #3a2c4a, #150d22 70%); }
 .dv .dv-heard { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; min-width: 0; }
 .dv .dv-heard > b { flex: none; font: 400 22px/1 "Jersey 10", "Inter", sans-serif; }
 .dv .dv-from { flex: none; color: var(--soft); font-size: 12px; }
@@ -47,23 +47,41 @@ export const DELVE_CSS = `${DARK_CSS}
 
 /* ── What you know ── */
 .jl.pf.dv .dv-notes-button { padding: 0 12px; } .dv .dv-heard .dv-notes-button { margin-left: auto; } .dv .dv-book { margin-left: 6px; }
-.jl.pf.dv .dv-notes { background: #1b1228; grid-template-rows: minmax(0, 1fr) auto; } .dv .dv-notes strong { font: 400 20px/1 "Jersey 10", "Inter", sans-serif; } .dv .dv-notes li > span { white-space: nowrap; line-height: 15px; }
+.jl.pf.dv .dv-notes { background: #1b1228; grid-template-rows: minmax(0, 1fr) auto; max-height: calc(100% - var(--b) - var(--t) - 16px); top: calc(50% + (var(--t) - var(--b)) / 2); }
+.dv .dv-notes .dv-tale { gap: 8px 12px; grid-auto-rows: max-content; }
+.dv .dv-notes .dv-tale li { grid-template-columns: 34px minmax(0,1fr); gap: 3px 8px; padding: 5px; border-radius: 6px; background: #251b34; font-size: var(--kn-text-small, .75rem); line-height: 1.2; }
+.dv .dv-notes strong { font: 400 var(--kn-text-name, 1.25rem)/1 "Jersey 10", "Inter", sans-serif; }
+.dv .dv-notes .dv-tale li > span, .dv .dv-notes q { grid-column: 2; } .dv .dv-notes q { color: #e4cb9e; }
 .dv .dv-tale canvas, .dv .dv-meant > canvas, .dv .dv-could canvas, .dv .dv-clue canvas { background: #a99a86; border-radius: 5px; }
 
 /* ── Two doors ── */
-.dv .dv-hall { position: absolute; inset: 0; pointer-events: none; } .dv .dv-hall > * { position: absolute; pointer-events: auto; }
-.jl.pf.dv .dv-door { padding: 0; border: 0; background: none; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: start; color: var(--text); border-radius: 10px; }
-.dv .dv-board { width: 100%; display: grid; gap: 1px; justify-items: center; align-content: center; padding: 6px 8px; border-radius: 6px; background: var(--board); box-shadow: inset 0 0 0 2px #5a4128, 0 3px 0 #0008; color: var(--chalk); font: 400 19px/19px "Jersey 10", "Inter", sans-serif; text-align: center; text-wrap: balance; }
+/* Match the passage proportions, leaving space for the notch and the home bar at both edges. */
+.dv .dv-hall { position: absolute; inset: calc(var(--t) + 56px) max(8px, var(--r)) calc(var(--b) + 8px) max(8px, var(--l)); margin: auto; max-width: calc((100dvh - var(--t) - 52px) * 2.28); display: grid; grid-template-columns: minmax(0, 3fr) repeat(2, minmax(0, 2.4fr)); gap: 10px; }
+.dv .dv-party { display: grid; grid-template-rows: 32% minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dv .dv-ask { grid-column: 1 / -1; align-self: center; font: 400 var(--kn-text-title, 1.625rem)/1 "Jersey 10", "Inter", sans-serif; text-shadow: 0 2px 0 #120c1e; text-align: center; }
+.dv .dv-ask small { display: block; margin-top: 3px; font: 500 var(--kn-text-small, .75rem)/1.15 "Inter", system-ui, sans-serif; color: var(--text); }
+.jl.pf.dv .dv-door { padding: 0; border: 0; background: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr); justify-items: center; color: var(--text); border-radius: 8px; }
+.dv .dv-board { width: 100%; display: grid; justify-items: center; gap: 4px; padding: 6px; border-radius: 6px; background: var(--board); box-shadow: inset 0 0 0 2px #835731, 0 3px 0 #0008; color: var(--chalk); font: 400 var(--kn-text-name, 1.25rem)/.97 "Jersey 10", "Inter", sans-serif; text-align: center; text-wrap: balance; }
 .dv [aria-pressed="true"] .dv-board { box-shadow: inset 0 0 0 2px var(--gold), 0 3px 0 #0008; }
-.dv .dv-could { display: flex; gap: 8px; align-items: center; justify-content: center; font: 500 11px/1 "Inter", system-ui, sans-serif; color: #d6c49c; } .dv .dv-could span { display: inline-flex; gap: 3px; align-items: center; } .dv .dv-could canvas { height: 22px; width: auto; }
-.dv .dv-prize { grid-row: 3; justify-self: end; font: 400 24px/1 "Jersey 10", "Inter", sans-serif; color: var(--gold); text-shadow: 0 2px 0 #120c1e, 0 0 4px #120c1e; }
-.dv .dv-prize small { font: 600 11px/1 "Inter", system-ui, sans-serif; color: var(--text); }
-.jl.pf.dv .dv-first { padding: 0; border: 0; background: none; display: grid; align-items: end; justify-items: center; border-radius: 8px; }
-.dv .dv-first span { display: grid; justify-items: center; gap: 1px; min-width: 100%; width: max-content; padding: 2px 5px 3px; border-radius: 5px; font: 500 11px/13px "Inter", system-ui, sans-serif; color: var(--soft); background: #120c1ecc; }
-.dv .dv-first b { font: 400 18px/16px "Jersey 10", "Inter", sans-serif; color: var(--text); }
+.dv .dv-could { display: flex; flex-wrap: wrap; gap: 3px 7px; align-items: center; justify-content: center; font: 500 var(--kn-text-small, .75rem)/1.1 "Inter", system-ui, sans-serif; color: #efd8a5; }
+.dv .dv-could span { display: inline-flex; gap: 3px; align-items: center; } .dv .dv-could canvas { height: 22px; width: auto; }
+.dv .dv-door .dv-could .up { color: #b1eb88; } .dv .dv-door .dv-could .dn { color: #ffb0a4; }
+.dv .dv-hall ~ .pf-top .pf-man::after { content: attr(data-health); position: absolute; right: 0; bottom: 9px; background: #120c1eeb; padding: 0 3px; font: 600 var(--kn-text-small, .75rem)/1.1 "Inter", system-ui, sans-serif; border-top-left-radius: 4px; }
+.dv .dv-hall[hidden] ~ .pf-top .pf-man::after { content: none; }
+.dv .dv-prize, .dv .dv-bell { width: 100%; background: #160f21f5; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: var(--kn-text-small, .75rem); line-height: 1.2; }
+.dv .dv-prize { grid-row: 3; border-radius: 6px 6px 0 0; padding: 1px 2px; color: var(--text); }
+.dv .dv-prize b { font: 400 var(--kn-text-title, 1.625rem)/1 "Jersey 10", "Inter", sans-serif; color: var(--gold); }
+.dv .dv-bell { grid-row: 4; padding: 4px 2px; border-radius: 0 0 6px 6px; background: #1b372c; color: #b1eb88; }
+.dv .dv-bell.is-loud { background: #5a201e; color: #ffd3c9; }
+.dv [aria-pressed="true"] .dv-bell { box-shadow: 0 2px 0 var(--gold); }
+.jl.pf.dv .dv-first { padding: 0; border: 0; background: none; display: grid; align-items: end; justify-items: center; border-radius: 8px; grid-template-columns: minmax(0, 1fr); }
+.dv .dv-first span { display: grid; justify-items: center; gap: 1px; width: 100%; padding: 3px 1px; border-radius: 5px; font: 500 var(--kn-text-small, .75rem)/1.08 "Inter", system-ui, sans-serif; color: var(--soft); background: #120c1ee8; }
+.dv .dv-first b { font: 400 var(--kn-text-name, 1.25rem)/.93 "Jersey 10", "Inter", sans-serif; color: var(--text); overflow-wrap: anywhere; max-width: 100%; }
+.dv .dv-first em em { display: block; } .dv .dv-first .dv-dot { display: none; }
 .dv .dv-hall.is-who .dv-first span { background: var(--gold); color: #2a1c10; } .dv .dv-hall.is-who .dv-first b { color: #2a1c10; }
-.dv .dv-first:disabled { opacity: 1 !important; } .dv .dv-hall.is-who .dv-first:disabled span { background: #120c1ecc; color: var(--soft); } .dv .dv-hall.is-who .dv-first:disabled b { color: var(--soft); }
-.dv .dv-ask { font: 400 26px/1 "Jersey 10", "Inter", sans-serif; text-shadow: 0 2px 0 #120c1e; text-align: center; } .dv .dv-ask small { display: block; margin-top: 3px; font: 500 12px/15px "Inter", system-ui, sans-serif; color: var(--soft); }
+.dv .dv-hall.is-who .dv-first.is-loud span { background: #ffb0a4; }
+.dv .dv-first.is-loud strong { color: #69241f; font-weight: 700; }
+.dv .dv-first:disabled { opacity: 1 !important; } .dv .dv-hall.is-who .dv-first:disabled span { background: #120c1ee8; color: var(--soft); } .dv .dv-hall.is-who .dv-first:disabled b { color: var(--soft); }
 .dv em { font-style: normal; } .dv .up { color: #6fcf4a; font-style: normal; } .dv .dn { color: #ff7a5c; font-style: normal; } .dv .is-who .up { color: #1f6a1c; } .dv .is-who .dn { color: #a3241a; }
 
 /* ── Hold, or swap. Deeper, or home. ── */
@@ -132,12 +150,11 @@ export const DELVE_CSS = `${DARK_CSS}
 .dv .is-packed .pf-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .jl.pf.dv .is-packed .pf-buttons button { min-height: 46px; min-width: 0; } .jl.pf.dv .is-packed .pf-buttons .is-up { order: -1; grid-column: span 2; }
 @media (max-width: 700px) {
   .dv .dv-card { padding: 12px 14px; gap: 12px; } .dv .dv-still { font-size: 20px; gap: 8px; } .dv .dv-named { font-size: 20px; line-height: 20px; } .dv .dv-named canvas { height: 28px; } .dv .dv-shout { font-size: 20px; } .dv .dv-shout .dv-dark { width: 38px; } .dv .dv-shout > canvas { height: 32px; } .dv .dv-meant .dv-dark { width: 44px; } .dv .dv-meant > img { height: 34px; } .dv .is-full .pf-buttons .is-up > canvas, .dv .is-full .pf-buttons .is-up > img { display: block !important; }
-  .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
+  .dv .dv-board { padding: 4px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
   .dv .dv-heard > b { display: none; } .dv .dv-goat { gap: 5px; font-size: 17px; line-height: 15px; } .dv .dv-goat canvas { height: 34px; } .dv .dv-goat b { display: none; }
-  .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 
+  .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; }
   .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; } .jl.pf.dv .dv-dock .pf-buttons button.is-thing { flex: 0 1 auto; padding: 0 8px 0 4px; gap: 2px; }
   .dv .dv-folk { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 93px; overflow: hidden auto; } .dv .is-real { gap: 6px; padding-block: 8px; } .dv .is-real h2 { font-size: 30px; } .dv .dv-met canvas { width: 44px; height: 44px; } .dv .dv-met .is-lost::after { top: 20px; width: 44px; } .dv .dv-us .kh-face { zoom: .8; } .jl.pf.dv .is-real .pf-buttons button { min-height: 44px; }
-  .dv .dv-first { transform: translateY(9px); }   .dv .dv-first em em { display: block; line-height: 12px; } .dv .dv-first .dv-dot { display: none; }
   .dv .dv-left > canvas, .dv .dv-left > img { width: 20px; height: 20px; } .dv .dv-left b { font-size: 18px; line-height: 18px; } .jl.pf.dv .is-ask .pf-buttons button { padding: 0 5px; gap: 4px; } .dv .is-ask .pf-buttons button small { font-size: 10.5px; } .dv .is-full .pf-buttons button > canvas, .dv .is-full .pf-buttons button > img { display: none; } .dv .is-ask .pf-buttons button > canvas, .dv .is-ask .pf-buttons button > img { width: 24px; height: 24px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
 }
 @media (orientation: portrait) {

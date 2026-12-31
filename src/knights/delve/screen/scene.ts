@@ -314,8 +314,9 @@ export class DelveScene {
     });
   }
   private doorway(ctx: Ctx, p: Passage, ox: number, oy: number, lights: Light[]): void {
-    const art = this.frames.get(`door-${p.black}`, () => doorArt(p.black)), y = ROOM.back + 2;
+    const y = ROOM.back + 2;
     p.doors.forEach((d, i) => {
+      const art = this.frames.get(`door-${p.black}-${!!d.bell}`, () => doorArt(p.black, !!d.bell));
       const x = DOORS.at[i]!, mine = p.chosen === i, open = p.going && mine && !this.still ? Math.max(0, Math.min(1, (this.t - p.going.at - WALK + 60) / SWING)) : 0, nudge = mine && !p.going && !this.still ? Math.max(0, Math.sin(this.wall / 240)) * 0.05 : 0, wide = 1 - 0.86 * open - nudge, loot = this.frames.get(`loot-${d.loot}`, () => lootArt(d.loot));
       // Hung on the left.
       const left = Math.round(ox + x) - 37; ctx.drawImage(art, left - Math.round((DOOR.x - 37) * wide), Math.round(oy + y) - DOOR.y, Math.round(DOOR.w * wide), DOOR.h);
