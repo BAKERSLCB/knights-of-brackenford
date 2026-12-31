@@ -407,6 +407,22 @@ Each of the seven houses has an armoury of its own in `houses.books[house].gear`
 | `edgeOf(mine, theirs)` | How often one set beats another between equal riders, worked out without riding. Close to what real jousts give (correlation 0.92) |
 | `bestAgainst(choices, foes, from)` | The best set to be had against those |
 
+**Repeating a season (#389).** `edgeOf` remembers the ground, the kind and step of each piece, and whether **each** horse is Tired or knows its rider.
+`bestAgainst` weighs those differences even between two horses of the same kind and step. Names and equipment IDs make no difference.
+
+Older bot tables can depend on which house ran first. Even before the new season stories, a previous comparison could make a familiar horse
+count as a stranger. On seed 34 that sent Aldous out with oak lances in week six, cost 15 crowns and left the house four crowns short of hiring Wren
+in week twelve. The house went on to win season two with 134 points. A fresh run took long lances and finished third with 113. Use the same gear
+rules on both sides when measuring a story change.
+
+Run these in separate processes. Both now take long lances, finish fifth with 35 points and then third with 113, and print the same checksum
+over all 31 weekly states. The checksum can change when another system adds to a save.
+
+```sh
+npx vite-node tests/knights/gearReplay.ts
+GEAR_FIRST=1 npx vite-node tests/knights/gearReplay.ts
+```
+
 **Measured** with `ARM_HOUSES=96 npx vite-node tests/knights/armBots.ts`, ten seasons each. The house spends sensibly, and dresses for what each rival wore last time.
 The gear columns are how often its set would beat its rival's with equal riders, so 50% means the gear cancels out.
 
