@@ -147,12 +147,20 @@ export function passageArt(black: boolean): PixelBuffer {
 const arch = (x: number, y: number, w: number, h: number): number[] => [x - w, y, ...Array.from({ length: 13 }, (_, i) => [x + Math.cos(Math.PI * (1 + i / 12)) * w, y - h + w + Math.sin(Math.PI * (1 + i / 12)) * w]).flat(), x + w, y];
 export const DOOR = { w: 96, h: 130, x: 48, y: 122 } as const;
 /** One door, shut. Swinging it is a matter of drawing it narrower. */
-export function doorArt(black: boolean): PixelBuffer {
+export function doorArt(black: boolean, bell = false): PixelBuffer {
   const b = new Brush(DOOR.w, DOOR.h, DOOR.x, DOOR.y), w = DOORS.w / 2 - 1, wood: Ramp = black ? [0x0a0810, 0x16121f, 0x221c2e, 0x352c44, 0x54486a] : WOOD, iron: Ramp = black ? [0x2a0f16, 0x5a1a24, 0x8c2a30, 0xb84a44, 0xe08a70] : IRON;
   b.poly(wood, (x, y) => (Math.floor(x + 60) % 12 === 0 ? 0 : noise2(Math.floor((x + 60) / 12), y >> 3, 61) > 0.7 ? 3 : 2), ...arch(0, 0, w, DOORS.h - 1)); b.stamp();
   for (const y of [-80, -46, -14]) { b.poly(iron, 3, -w, y, w - 8, y, w - 3, y + 3, w - 8, y + 6, -w, y + 6); b.stamp(); for (const x of [-28, -14, 0, 14]) b.dot(iron[4], x, y + 2); b.stamp(null); }
   b.ball(iron, w - 11, -58, 4.6); b.stamp(); b.ball(wood, w - 11, -57, 2.4); b.stamp(null);
   if (black) { b.ball(CREAM, 0, -92, 9, 8); b.poly(CREAM, 2, -5, -88, 5, -88, 4, -81, -4, -81); b.stamp(); for (const x of [-3.6, 3.6]) b.ball(VOID, x, -92, 2.4, 2.8); for (const x of [-2, 0, 2]) b.line(0x07050e, x, -84, x, -82); b.stamp(null); }
+  if (bell) {
+    // A brass bell on a red cord. The low strap keeps it clear of the chalkboard.
+    b.line(0x461a19, 0, -74, 0, -46); b.line(0xed5634, -1, -74, -1, -46); b.stamp();
+    b.ball(GOLD, 0, -22, 4); b.ball(GOLD, 0, -45, 4); b.stamp();
+    b.poly(GOLD, 2, -12, -24, -12, -27, -9, -30, -8, -38, -5, -42, 5, -42, 8, -38, 9, -30, 12, -27, 12, -24); b.stamp();
+    b.poly(GOLD, 1, 4, -40, 7, -37, 7, -30, 10, -27, 4, -27); b.line(GOLD[4], -5, -37, -6, -30);
+    b.line(GOLD[4], -10, -26, 10, -26); b.line(GOLD[0], -8, -28, 8, -28); b.stamp(null);
+  }
   return b.out;
 }
 

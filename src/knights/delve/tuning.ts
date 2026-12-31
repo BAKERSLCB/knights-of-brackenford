@@ -3,7 +3,7 @@
 // Chances are added together, so 0.1 is ten in a hundred. The bots (tests/knights/delveBots.ts) found the tables, and they lean on
 // each other: move one and run them again.
 import type { PairArmour, PairWeapon } from '../pairs';
-import type { Foe, Loot, Thing } from './types';
+import type { Bell, Foe, Loot, Thing } from './types';
 
 export interface FoeNumbers {
   /** How many there are, and what each can take. */
@@ -35,6 +35,8 @@ export const DELVE_TUNING = {
   /** For each floor: how fierce, and what a plain heap of coins is worth. The step after the Black Door is the frightening one. */
   floor: [{ fierce: 40, pay: 12 }, { fierce: 46, pay: 16 }, { fierce: 52, pay: 24 }, { fierce: 58, pay: 36 }, { fierce: 70, pay: 65 }, { fierce: 84, pay: 110 }],
   loot: { coins: { pay: 1, fierce: 0 }, chest: { pay: 1.6, fierce: 10 }, supper: { pay: 0.5, fierce: 0 } } satisfies Record<Loot, { pay: number; fierce: number }>,
+  /** A net can muffle a third of the bells. Another third need a fit leader. Ringing any adds alarm to fierce. A tool or spear takes quiet off instead. */
+  bell: { kinds: ['net', 'net', 'lift', 'lift', 'torch', 'spear'] as const satisfies readonly Bell[], alarm: 12, lift: 8, quiet: 6 },
   /** What a hot supper puts back for everybody standing, and a bandage for one of them. */
   supper: { health: 3, wind: 40 }, bandages: 6,
   /** How many more there are of the two that can be heard from the top. */

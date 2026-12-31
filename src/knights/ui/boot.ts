@@ -28,7 +28,7 @@ export function prepareHouse(hash = HOUSE_HASH): HTMLElement {
 
 export function bootHouse(): void {
   const host = prepareHouse();
-  const title = (): void => openTitle(host, (house, game) => openGame(host, house, game, title));
+  const title = (): void => openTitle(host, (house, game, saved) => openGame(host, house, game, title, saved));
   title();
 }
 

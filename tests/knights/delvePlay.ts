@@ -2,7 +2,7 @@
 // Rules only, with nothing to draw, so the whole house game's bots can use it too. The surveys are in delveBots.ts.
 import { STAT_IDS, type StatId } from '../../src/art/knights/roster';
 import {
-  TELLS, answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, gotThem, hardFor, DELVE_HOUSE_TUNING, heard, knows, lastFloor, leave, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startFetch, startTrip, stillUp, tellOf,
+  TELLS, answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, gotThem, guarded, hardFor, DELVE_HOUSE_TUNING, heard, knows, lastFloor, leave, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startFetch, startTrip, stillUp, tellOf,
   type Answer, type Door, type Foe, type Lore, type Thing, type Trip, type Which,
 } from '../../src/knights/delve';
 import { PAIR_ARMOURS, PAIR_WEAPONS, type PairArmour, type PairFighter, type PairWeapon } from '../../src/knights/pairs';
@@ -18,7 +18,7 @@ export const party = (kits: Packing, level = 55): PairFighter[] => kits.map(([we
 /** How somebody plays. `read` is what they do with a clue: use it, or not. */
 export interface Habit {
   /** Whether the clue chooses the door, and who goes in front. */
-  door: 'think' | 'any' | 'left' | 'rich' | 'poor' | 'supper'; front: 'think' | 'fresh' | 'any' | 'first';
+  door: 'think' | 'any' | 'left' | 'right' | 'quiet' | 'bell' | 'rich' | 'poor' | 'supper'; front: 'think' | 'fresh' | 'any' | 'first';
   answer: 'think' | 'well' | 'hold' | 'finish' | 'swap' | 'use' | 'any';
   /** Go home after this many floors whatever happens, or when there isn't enough left in them. */
   stop: 'think' | number;
@@ -45,6 +45,7 @@ function reckon(at: Parameters<typeof costOf>[0], d: ReturnType<typeof delver>, 
 }
 /** What going through a door ought to cost somebody, from the clue alone: whatever it could be, on average. */
 function guess(t: Trip, d: Door, who: ReturnType<typeof delver>, lore: Lore | null): number {
+  d = guarded(t, d, who);
   // Whoever they came for can hear them, and shouts what is behind both.
   if (t.fetch && t.floor === lastFloor(t)) return reckon({ door: d, lit: false }, who, lore);
   // A clue nobody has explained could be anything they haven't met.
@@ -73,8 +74,14 @@ export function think(t: Trip, lore: Lore | null = null): Answer {
 
 /** What each answer is worth, in crowns: say it, and then go on by thinking, down a lot of other holes with other dice. */
 export function worth(t: Trip, tries = 60, care = 0): { a: Answer; crowns: number; error: number }[] {
-  return answers(t).map((a) => {
-    const got = Array.from({ length: tries }, (_, i) => playOn(answer({ ...t, seed: (t.seed * 7919 + i * 104729 + 13) >>> 0 }, a), { ...THINKS, care }).crowns), mean = got.reduce((n, x) => n + x, 0) / tries;
+  // Try all answers before moving to the next seed. The same hole then only needs digging once.
+  const each = answers(t).map((a) => ({ a, got: [] as number[] }));
+  for (let i = 0; i < tries; i++) {
+    const at = { ...t, seed: (t.seed * 7919 + i * 104729 + 13) >>> 0 };
+    for (const { a, got } of each) got.push(playOn(answer(at, a), { ...THINKS, care }).crowns);
+  }
+  return each.map(({ a, got }) => {
+    const mean = got.reduce((n, x) => n + x, 0) / tries;
     return { a, crowns: mean, error: Math.sqrt(got.reduce((n, x) => n + (x - mean) ** 2, 0)) / tries };
   });
 }
@@ -129,11 +136,19 @@ function choose(t: Trip, h: Habit, dice: Rng, lore: Lore | null): [Which, string
   let which: Which;
   switch (h.door) {
     case 'left': which = 0; break;
+    case 'right': which = 1; break;
+    case 'quiet': which = doors[0].bell ? 1 : 0; break;
+    case 'bell': which = doors[0].bell ? 0 : 1; break;
     case 'rich': which = doors[0].crowns >= doors[1].crowns ? 0 : 1; break;
     case 'poor': which = doors[0].crowns < doors[1].crowns ? 0 : 1; break;
     case 'supper': which = doors[1].loot === 'supper' ? 1 : 0; break;
     case 'any': which = dice.next() < 0.5 ? 0 : 1; break;
-    case 'think': which = front(doors[0]).worth + prize(doors[0]) >= front(doors[1]).worth + prize(doors[1]) ? 0 : 1;
+    case 'think': {
+      const a = front(doors[0]), b = front(doors[1]);
+      which = a.worth + prize(doors[0]) >= b.worth + prize(doors[1]) ? 0 : 1;
+      // Preserve the extra draw used by a random leader.
+      if (h.front !== 'any') return [which, which ? b.id : a.id];
+    }
   }
   return [which, front(doors[which]!).id];
 }
