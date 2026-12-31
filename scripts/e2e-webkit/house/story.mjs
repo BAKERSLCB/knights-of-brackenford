@@ -1,0 +1,75 @@
+// Real game saves. Torra's career is seed 7000. Each scene gets a fresh slot, so a failure in the
+// hole can't hide a problem at supper. Reopening that slot must keep whatever a tap committed.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
+import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
+import { scenes } from './storySteps.mjs';
+
+export async function runStory(browser) {
+  const saves = join(OUT_ROOT, 'story-saves');
+  const cli = createRequire(import.meta.url).resolve('vite-node/cli');
+  execFileSync(process.execPath, [cli, 'tests/knights/storySaves.ts'], { stdio: 'inherit', env: { ...process.env, STORY_OUTPUT: saves } });
+  let failed = 0;
+  for (const phone of RUNS) {
+    for (const [key, play] of Object.entries(scenes)) {
+      const save = readFileSync(join(saves, key + '.json'), 'utf8');
+      if (!await walk(browser, phone, key, save, play)) failed++;
+    }
+  }
+  return failed;
+}
+
+export async function walk(browser, { w, h, safe }, key, save, play) {
+  const tag = `story ${w}×${h} ${key}`, dir = join(OUT_ROOT, 'webkit', `story-${w}x${h}`);
+  mkdirSync(dir, { recursive: true });
+  // Seed the origin once. A reload must never put back a key the game dropped or changed.
+  const initial = { 'brackenford-save-1-a': save, 'brackenford-settings': JSON.stringify({ textSize: 'larger', muted: true, buzz: false }) };
+  const keys = Object.entries(initial).map(([name, value]) => ({ name, value }));
+  const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2,
+    storageState: { cookies: [], origins: [{ origin: new URL(BASE).origin, localStorage: keys }] },
+    isMobile: true, hasTouch: true, userAgent: IPHONE_UA, reducedMotion: 'reduce' });
+  await context.addInitScript(likeAPhone, { safe });
+  if (browser.browserType().name() === 'webkit') await context.addInitScript(drawOnProcessor);
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('crash', () => errors.push('The page crashed'));
+  page.setDefaultTimeout(15000);
+  const find = (selector) => page.locator(selector).first();
+  const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
+  const tap = async (target) => {
+    await page.waitForTimeout(450); // Outside the double tap window.
+    await (typeof target === 'string' || target instanceof RegExp ? button(target) : target).tap();
+  };
+  const look = async (name) => {
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(dir, key + '-' + name + '.png') });
+    for (const fault of await faults(page, safe)) errors.push(name + ' ' + fault);
+  };
+  const saved = () => page.evaluate(() => ['a', 'b'].map((id) => JSON.parse(localStorage.getItem('brackenford-save-1-' + id)))
+    .filter(Boolean).sort((a, b) => b.revision - a.revision)[0].sections);
+  const reload = async () => { await page.reload(); await tap('Carry on'); };
+  const visit = async (tab, place) => { await tap(find('.kh-tab:has-text("' + tab + '")')); await tap(find('.kh-place:has-text("' + place + '")')); };
+  try {
+    const lab = { practice: '#storylab', teaser: '#questlab?view=goose&seed=3' }[key];
+    await page.goto(BASE + (lab ?? ''));
+    if (!lab) await tap('Carry on');
+    const untouched = async () => assert.deepEqual(await page.evaluate(() =>
+      Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('brackenford-')))), initial);
+    await play({ page, find, button, tap, visit, look, saved, reload, untouched, safe, first: JSON.parse(save).sections });
+    if (lab) await untouched();
+    assert.deepEqual(errors, []);
+    log('ok  ' + tag);
+    return true;
+  } catch (e) {
+    console.error(tag, errors, e);
+    await page.screenshot({ path: join(dir, key + '-failed.png'), timeout: 4000 }).catch(() => {});
+    console.error(await find('body').innerText({ timeout: 1000 }).catch(() => 'Page closed'));
+    return false;
+  } finally {
+    await context.close();
+  }
+}
