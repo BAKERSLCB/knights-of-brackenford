@@ -1,12 +1,12 @@
 # Torra’s season
 
-[Play the eight chapters](https://bakerslcb.github.io/knights-of-brackenford/#storylab) · [Open your houses](https://bakerslcb.github.io/knights-of-brackenford/) · [Season stories, #371](https://github.com/BAKERSLCB/knights-of-brackenford/issues/371)
+[Pip’s rematch](rematch.md) · [Play Torra’s eight chapters](https://bakerslcb.github.io/knights-of-brackenford/#storylab) · [Open your houses](https://bakerslcb.github.io/knights-of-brackenford/) · [Season stories, #371](https://github.com/BAKERSLCB/knights-of-brackenford/issues/371)
 
 **Try the joust first.** Ride with Torra, tap **Set shield** on all three passes and watch the supporters after the last pass. Then open **The Crier** and find the rival who wants a rematch. Tomorrow, see what you remember about Torra and where her house finished.
 
 ## Practice on a phone
 
-Hold the phone sideways. Every button opens a separate moment in the same run. Try a different choice as often as you like. Reopening a chapter restores its starting point. **Settings → Back to chapters** takes you back. On a full-screen page finish the scene or reload. **My houses** returns to the ordinary title screen.
+Hold the phone sideways. Every chapter opens a separate moment in Torra’s run. **Pip’s book** takes you to [the two ways to ride a rematch](rematch.md#two-rides) and two guest fights with Gerald. Try a different choice as often as you like. Reopening a chapter restores its starting point. **Settings → Back to chapters** takes you back. On a full-screen page finish the scene or reload. **My houses** returns to the ordinary title screen.
 
 The practice house lives in memory. It reads your text, sound and vibration preferences. Changes in practice disappear on reload. It never opens a save slot or takes a writer lock. The address works in the testing build, including the Pages playtest. A release build opens the title instead.
 
@@ -39,7 +39,7 @@ Separate saves keep the other outcomes honest. **30757** with the sensible plan 
 Use Node 22 in a checkout with dependencies installed. Run the two browser commands separately. Each uses disposable browser contexts and generates its own house saves. Look for the pictures under `e2e-output/webkit/` and `e2e-output/chromium/webkit/` respectively. The GitHub job keeps the pictures for seven days.
 
 ```sh
-npx vitest run tests/knights/story.test.ts
+npx vitest run tests/knights/story.test.ts tests/knights/rematch.test.ts
 STORY_OUTPUT=e2e-output/story-saves npx vite-node tests/knights/storySaves.ts
 npx playwright-core install --with-deps webkit
 npm run e2e:webkit
@@ -49,6 +49,8 @@ E2E_CHROMIUM_PATH=/usr/bin/chromium E2E_OUT=e2e-output/chromium npm run e2e:webk
 The [phone walk](../../scripts/e2e-webkit/house/story.mjs) checks 844×390 with simulated 47 px side and 21 px bottom insets, and 568×320. The story visits use Larger text, reduced motion, mute and touch input. The first-day sound check runs separately. The small quest lab has its own fixed type sizes. The game uses its normal controls and save slots. The practice and teaser visits must leave the occupied slot and preferences byte for byte unchanged.
 
 The checks interrupt a confirmation, simulate backgrounding, reload both winters and force three write failures. A failed reach leaves the wall alone. A failed call leaves the joust and the knight’s memory alone. A failed vote leaves the ballot empty. After a retry, a replay, two automatic rounds and a farewell, former knights can remember exactly the three shield calls you made in competition. Skip and watch the same quest ending. The sale test moves Torra after the final and checks both the old paper and the new colours. The [Hall tests](../../tests/knights/hall.test.ts) cover her return, a seventh sitter, recruits and gaps in older books.
+
+**A second phone.** [Pip’s walk](rematch.md#one-house-on-two-phones) takes a house from the first fall through training to the next spring. The second profile starts empty and gets only the file downloaded from the first. Compare every saved section at import, the 3–2 score, the prize before and after reload, the newspaper, a simulated day away, winter and the first trip below. The [practice walk](../../scripts/e2e-webkit/house/rematchPractice.mjs) keeps an occupied slot untouched.
 
 **One house from supper to supper.** Set `E2E_SEASON=1` on either browser command to include the [long walk](../../scripts/e2e-webkit/house/season.mjs). Only the first save goes into the slot. From week 12 of year one, play all 18 weeks of year two and hang the portrait in year three. At 14 points along the way, every saved section must match the practice run except for which of the steward’s tips have been heard on screen. Check 421 crowns before the joust, 764 at the paper and 706 at supper. These comparisons caught the spare horse’s stabling fee and [missing calls on the screen](https://github.com/BAKERSLCB/knights-of-brackenford/issues/392).
 
