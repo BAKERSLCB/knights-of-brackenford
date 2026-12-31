@@ -477,8 +477,10 @@ and what they say before the joust depends on it. The first of these that fits w
 | `letGo` | You sent them away |
 
 - **They ask for you.** Until you have jousted once, their house sends them to any joust you have entered at a stage, and they are drawn against you first.
-- **They know how you ride.** The game counts your last 30 calls. If more than half were the same one, a former knight is six times as likely to
-  make the call that beats it. The screen tells you which call, and how often you made it. Mix your calls and they have nothing.
+- **They know how you ride.** The game remembers the last 30 calls you made in competition jousts. Choosing **Set shield** with a signature move
+  counts as one shield call. Leaving the rider to it, replaying a pass and riding a farewell add nothing. Older saves keep any calls already recorded.
+  From nine calls on, if more than half were the same one, a former knight is six times as likely to make the call that beats it.
+  The screen tells you which call, and how often you made it. Mix your calls and they have nothing.
   Knowing you comes before [how their new house rides](#every-house-rides-its-own-way), so that isn't used or shown when they have an answer ready.
 - **You know them too.** What they give away is true more often, by 0.12. If you have already spied on them, that counts instead.
 - **Beating somebody who walked out on you, or was talked into it, pays 8 more renown,** once.

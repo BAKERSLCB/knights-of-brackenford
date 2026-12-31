@@ -2,15 +2,15 @@
 // that what they are to you goes with them, and coming home.
 import { describe, expect, it } from 'vitest';
 import {
-  CHECKS, enterCompetition, finish, formerKnight, gameFrom, habitSeen, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple, waitingAtCourt,
+  callIn, CHECKS, enterCompetition, finish, formerKnight, gameFrom, habitSeen, isOver, joinRivals, leaveThemToIt, newGame, nextJoust, nextWeek, onThisWeek, partingOf, putOnRecord, returnTerms, rideCall, saveOf, sellKnight, sendAway, talkBefore, toMine, topple, waitingAtCourt,
   welcomeBack, whyTheyLeft, wouldComeBack, type Game,
 } from '../../src/knights/game';
 import { gaveWord, ours } from '../../src/knights/game/memory';
 import { knightIn, turnOf } from '../../src/knights/house';
 import { involving, WEIGHTS } from '../../src/knights/memory';
 import { asOf, FORMER_NEWS, FORMER_TAUNTS, FORMER_WORDS, formerEffects, habitIn, newLedger, noteCompetition, recordOf, RIVALS_TUNING, STYLES, withCall, type Former, type Parting } from '../../src/knights/rivals';
-import { stageDraw, type Bout, type Competition, type Entrant, type Offer } from '../../src/knights/tourney';
-import { CALLS, habitsOf, type Call } from '../../src/match/joust';
+import { SPORTS, stageDraw, type Bout, type Competition, type Entrant, type Offer } from '../../src/knights/tourney';
+import { CALLS, habitsOf, withAsk, type Call } from '../../src/match/joust';
 import { wins } from './formerBots';
 import { readyFor } from './onTour';
 
@@ -56,6 +56,50 @@ describe('how they left', () => {
 });
 
 describe('what they know', () => {
+  function enter(game: Game, id: string): Game {
+    const entry = enterCompetition(game, onThisWeek(game)[0]!.id, [id]);
+    if (!entry.ok) throw new Error(entry.message);
+    return toMine(entry.game);
+  }
+
+  it('remembers what you called on the screen when you meet again', () => {
+    // Torra rides the trial and the Pig Fair, then leaves. Cael meets her at the first stage.
+    let g = start(3), passes = 0;
+    for (let week = 1; week <= 2; week++) {
+      g = enter(g, 'torra');
+      while (!isOver(g.competitions.running!)) {
+        g = toMine(callIn(g, 'brace').game);
+        passes++;
+      }
+      g = nextWeek(finish(g).game);
+    }
+    const up = enter(readyFor(nextWeek(gone(saved(g))), 'lists'), 'cael');
+    expect(nextJoust(up.competitions.running!)!.right).toBe('torra');
+    expect(passes).toBeGreaterThanOrEqual(T.fewest);
+    expect(talkBefore(up)?.former?.about).toContain(`${passes} of your last ${passes}`);
+    expect(up.rivals.calls).toEqual(habit('brace', passes));
+  });
+
+  it('records only the base call once, even with a move, a retry and automatic passes', () => {
+    const g = start(3), day = enter({ ...g, house: { ...g.house, knights: g.house.knights.map((k) => k.id === 'torra' ? { ...k, move: 'tin-opener' } : k) },
+      rivals: { ...g.rivals, calls: habit('high', T.calls) } }, 'torra');
+    const call = withAsk('brace', 'tin-opener'), screen = callIn(day, call), direct = rideCall(day, 'brace', 'tin-opener');
+    expect(screen.bout).toEqual({ sport: 'joust', match: direct.joust });
+    expect(screen.game.rivals.calls).toEqual([...habit('high', T.calls - 1), 'brace']);
+    expect(screen.game).toEqual(direct.game);
+    // Discard the first write. Retry from the unchanged slot, then leave the rest to the knight.
+    expect(day.rivals.calls).toEqual(habit('high', T.calls));
+    let resumed = saved(callIn(day, call).game);
+    while (!isOver(resumed.competitions.running!)) resumed = leaveThemToIt(resumed);
+    expect(finish(resumed).game.rivals.calls).toEqual(screen.game.rivals.calls);
+  });
+
+  it('learns nothing about your riding from a pie contest', () => {
+    const g = nextWeek(start()), offer: Offer = { id: 'pies', competition: 'pies', season: 1, week: 2, seed: 3 };
+    const day = enter({ ...g, competitions: { ...g.competitions, calendar: [offer] } }, 'torra');
+    expect(callIn(day, SPORTS.pies.calls[0]!).game.rivals.calls).toBeUndefined();
+  });
+
   it('is the call you make more than half the time, out of your last few', () => {
     expect(habitIn(habit('high', T.fewest - 1))).toBeNull();
     expect(habitIn(habit('high', T.fewest))).toEqual({ call: 'high', times: T.fewest, of: T.fewest });
