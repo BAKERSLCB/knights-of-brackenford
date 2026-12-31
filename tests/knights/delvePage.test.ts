@@ -236,6 +236,7 @@ describe('somebody down, past the Black Door', () => {
   const leaveThem = (s: ReturnType<typeof sitting>): void => { said(s, LEAVE.leave(WHO.name))!.click(); s.run(HUSH + 200); asks(s)[1]!.click(); };
   it('carries them home from the card as well', () => {
     const s = sitting(STAIRS); said(s, LEAVE.leave(WHO.name))!.click(); s.run(HUSH + 200); asks(s)[0]!.click(); expect(s.at.game.delve.below).toBeNull(); expect(s.at.game.delve.last).toMatchObject({ out: 'home', crowns: homeWith(trip(STAIRS)) });
+    expect(s.at.game.delve.depths!.now.trips.find((t) => t.house === STAIRS.house.colours)).toMatchObject({ out: 'home', floor: trip(STAIRS).floor });
   });
   it('says they will miss the Grand Tourney when they will', () => {
     let g = OPEN, seen = false; while (g.house.week < 17 && !seen) {
@@ -253,6 +254,8 @@ describe('somebody down, past the Black Door', () => {
   it('is as they left it when it is opened again, and ends with who is still down there', () => {
     const s = sitting(LEFT); expect(s.dock().length).toBeGreaterThan(1); expect(s.all('pf-man')).toHaveLength(2); last(s.dock()).click(); s.until(s.ended);
     const end = s.all('is-real')[0]!.words(); expect(end).toContain(LEAVE.fetch(fetchWeek(HOME, HOME.delve.below!))); expect(end).toContain('walked out.'); expect(s.all('dv-dark').length).toBeGreaterThan(0); expect(s.at.game.delve.trip).toBeNull();
+    expect(end).not.toMatch(/Golden shovel|hill record/i);
+    expect(s.at.game.delve.depths!.now.trips.find((t) => t.house === LEFT.house.colours)).toMatchObject({ out: 'left' });
     const on = sitting(step(LEFT, deeper(trip(LEFT)))); expect(on.doors()).toBe(true); expect(on.all('dv-first')).toHaveLength(2);
   });
 });
@@ -291,6 +294,8 @@ describe('going back for them', () => {
   it('is one way home when it is won, with them in the middle', () => {
     const g = play(going, (t) => t.at === 'stairs' && atEnd(t)), s = sitting(g); expect(s.dock()).toHaveLength(1); expect(s.dock()[0]!.words()).toContain(FETCH.home(WHO.name)); expect(s.all('dv-dock')[0]!.words()).toContain(FETCH.kept);
     s.dock()[0]!.click(); expect(s.at.game.delve.below).toBeNull(); s.until(s.ended); const us = s.all('dv-us')[0]!.children; expect(us.findIndex((n) => n.className.includes('is-got'))).toBe(Math.ceil((us.length - 1) / 2)); expect(s.all('is-real')[0]!.words()).not.toContain(FETCH.again);
+    expect(s.at.game.delve.depths).toEqual(g.delve.depths);
+    expect(s.all('is-real')[0]!.words()).not.toMatch(/Golden shovel|hill record/i);
   });
   it('says so when it is lost, and goes again if anybody can', () => {
     const g = play(going, (t) => t.at === 'fight' && atEnd(t) && answer(t, { is: 'hold' }).at === 'over'), s = sitting(g); s.until(() => s.dock().length > 0); s.dock().find((b) => b.className.includes('is-hold'))!.click(); s.until(s.ended);

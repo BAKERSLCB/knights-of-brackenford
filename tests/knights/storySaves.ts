@@ -85,7 +85,8 @@ if (out) {
   const old = G.newGame({ seed: 7000, name: 'Bot', colours: 'lastlight-teal' });
   writeFileSync(join(out, 'opening.json'), storySave(old, ['boast', 'hall', 'longTable']));
   const story = careerSaves();
-  const games = { ...story, champion, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
+  const games = { ...story, champion, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave(),
+    pack: morning(story.boast, 17), shovel: story.wall, depths: story.hall };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));
     console.log(key, g.house.season, g.house.week, G.latest(g)?.lead.headline, G.latest(g)?.sport?.kind);

@@ -178,6 +178,11 @@ export const GAME_CSS = `
 /* The rivals: a stripe of their colours down each house, and three riders in the one you have open */
 .kh .kh-flag { box-shadow: inset 6px 0 0 var(--cloth), inset 9px 0 0 var(--trim); } .kh .kh-pick.kh-flag { padding-left: 18px; }
 .kh .kh-rivals { display: grid; gap: 10px; } .kh .kh-rivals > .kh-flag { padding-left: 22px; display: grid; gap: 4px; } .kh .kh-ask .kn-btn { margin-top: 6px; }
+/* Houses, Golden shovel and The Stranger all fit on one line at 568 with Larger text. */
+@container kn-page (max-width: 560px) {
+  .kh .kn-body:has(> .kh-rivals) + .kn-thumbs { gap: var(--kn-size-gap); }
+  .kh .kn-body:has(> .kh-rivals) + .kn-thumbs .kn-btn { padding-inline: 7px; }
+}
 .kh .kh-race { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; } .kh .kh-race > li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 12px 8px 20px; border: 1px solid var(--kn-line); border-radius: 8px; background-color: var(--kn-panel); }
 .kh .kh-race > .is-mine { background-color: var(--kn-raised); border-color: var(--kn-gold); } .kh .kh-race .is-mine strong { color: var(--kn-gold); } .kh .kh-race > .kh-line { display: block; padding: 6px 12px; border-style: dashed; background: none; }
 .kh .kh-foes { display: grid; gap: 10px; } .kh .kh-foes > li { display: flex; gap: 12px; } .kh .kh-foes > li > div { flex: 1; min-width: 0; display: grid; gap: 3px; align-content: start; }

@@ -5,6 +5,42 @@ import type { PairArmour, PairWeapon } from '../pairs';
 import { DELVE_TUNING as T } from './tuning';
 import type { Bell, BiteHow, BlowHow, DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
 
+/** The public board outside the hole. The shovel stays in the village until next winter. */
+export const SHOVEL = {
+  title: 'Golden shovel',
+  table: 'Barrow Hill depth table',
+  chalk: (house: string, floor: number) => `The goatherd chalks up a hill record. ${house}, floor ${floor}. All three home.`,
+  won: (floor: number, tied: boolean) => `Floor ${floor}. We ${tied ? 'share' : 'won'} the golden shovel. The gardener has plans.`,
+  rules: 'One trip a season. Bring all three home, carrying if need be. Deepest floor cleared wins.',
+  home: 'All down, one left below or back from the doors? No score. Rescues never count.',
+  skip: 'Ties share the shovel for a year. No season points. Skip for free. No scores? Back in the shed.',
+  opens: (week: number) => `Your first chance is week ${week}.`,
+  empty: 'No scores yet',
+  shed: 'In the shed',
+  nobody: 'Nobody went down',
+  lost: 'No party scored',
+  noTrip: 'Stayed home',
+  pending: 'No trip yet',
+  under: 'Down the hole',
+  yours: 'Yours',
+  wonLast: 'Last winter',
+  lead: (floor: number, tied: boolean) => tied ? `Tied on floor ${floor}` : `Floor ${floor} leads`,
+  first: 'Awarded in winter',
+  blank: 'No entry',
+  from: (week: number) => `The book starts in week ${week}. Earlier trips are blank.`,
+  floor: (floor: number) => `Floor ${floor}`,
+  book: (season: number) => `Season ${season}`,
+  week: (week: number) => `Week ${week}`,
+  best: (name: string, floor: number, season: number) => `Hill record · ${name}, floor ${floor} in season ${season}.`,
+  clock: (week: number) => `Until the end of week ${week}`,
+  holds: (names: string, floor: number, shared: boolean) => `${names} ${shared ? 'share' : 'holds'} it · floor ${floor}`,
+  noScore: { carried: 'All down', back: 'Turned back', left: 'One left below' },
+  noMark: (floor: number) => `Floor ${floor} · No score`,
+  result: (floor: number, what: 'record' | 'lead' | 'tie' | 'home') => `Floor ${floor} · ${{ record: 'New hill record!', lead: 'In front!', tie: 'Joint lead!', home: 'On the board' }[what]}`,
+  return: 'Back to packing',
+  ending: 'Back to the party',
+} as const;
+
 export interface Tell { id: string; text: string; /** What it could be. Never more than two. */ of: readonly Foe[] }
 const tells = (foe: Foe, ...all: string[]): Tell[] => all.map((text, i) => ({ id: `${foe}.${i + 1}`, text, of: [foe] }));
 export const TELLS: readonly Tell[] = [

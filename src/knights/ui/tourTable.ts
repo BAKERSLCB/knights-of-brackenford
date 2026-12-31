@@ -15,7 +15,7 @@ import { lordFace } from './lordFaces';
 /** How big a face is in a table, in CSS pixels. */
 const FACE = 32;
 /** The badge you ride under, where every other house has a face. */
-function yourCrest({ house: { colours, knights }, banner: { raised } }: Game): HTMLElement {
+export function yourCrest({ house: { colours, knights }, banner: { raised } }: Game): HTMLElement {
   const node = el('span', { class: 'kh-face is-crest', attrs: { 'aria-hidden': 'true' } }, toCanvas(crestArt(colours, raised?.badge ?? knights[0]?.look.emblem ?? 'cross', raised?.pattern)));
   node.style.width = node.style.height = `${FACE}px`;
   return node;

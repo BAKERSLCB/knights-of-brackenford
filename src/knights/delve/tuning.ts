@@ -26,6 +26,9 @@ export interface FoeNumbers {
 
 export const DELVE_TUNING = {
   party: 3, bag: 2,
+  /** One place at the hill each season. A rival might stay home. The others want this much health between
+   *  them to try the next floor, a little more with somebody to carry. Compare tests/knights/depthBots.ts. */
+  shovel: { spring: 2, skip: 0.16, reserve: [0, 13, 16, 19, 23, 26], carrying: 3, swapBelow: 7 },
   /** The floors above the Black Door, and all of them. */
   black: 4, floors: 6,
   /** How much of what was found past the Black Door has to stay there when somebody has to be carried. */
