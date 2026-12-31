@@ -114,6 +114,22 @@ book. For each Pen the bot entered, replay the field against Gerald on his debut
 of that season. Keep the riders, equipment and dice. Each rider chooses a plan for the bear in front of them.
 This also gives a comparison for later seasons when most Geralds have already retired.
 
+Gerald returned in **21 of 48 careers**. Five saw him a third time. All 48 retired by the end of season four.
+The bot entered 72 of his 74 days. The first two columns count his real visits and retirements. The last
+three cover the paired replays, so the season five comparison is still possible.
+
+| Season | Visits | Retirements | Paired Pens | Riders beating Gerald | Riders beating the ordinary bear |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 48 | 27 | 96 | 9.1% | 50.1% |
+| 3 | 21 | 16 | 95 | 15.0% | 60.8% |
+| 4 | 5 | 5 | 95 | 15.7% | 62.9% |
+| 5 | 0 | 0 | 97 | 15.9% | 65.9% |
+| All | 74 | 48 | 383 | 13.9% | 59.9% |
+
+Across those 383 pairs the bot’s knight beat Gerald 15 times and the ordinary bear 190 times. The bot **won
+the Pen** 25 times against Gerald and 27 against the ordinary bear. The eight-round limit gave more draws.
+Of all 3,064 riders on each side, 35.0% were mauled by Gerald and 35.3% by the ordinary bear.
+
 ## Watching it
 
 About 20 seconds at normal speed, with 2× and 6× and nothing else to press.
