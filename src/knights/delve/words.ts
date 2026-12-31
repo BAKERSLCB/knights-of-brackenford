@@ -2,20 +2,21 @@
 // Knights are they/them throughout. Clues are always true. The joke is never that somebody got hurt.
 import { FITTING as F } from '../people/tuning';
 import type { PairArmour, PairWeapon } from '../pairs';
-import type { BiteHow, BlowHow, DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
+import { DELVE_TUNING as T } from './tuning';
+import type { Bell, BiteHow, BlowHow, DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
 
 export interface Tell { id: string; text: string; /** What it could be. Never more than two. */ of: readonly Foe[] }
 const tells = (foe: Foe, ...all: string[]): Tell[] => all.map((text, i) => ({ id: `${foe}.${i + 1}`, text, of: [foe] }));
 export const TELLS: readonly Tell[] = [
-  ...tells('boar', 'Snorting, and a run-up.', 'This door has been charged. From the inside.', 'Acorns. Somebody is saving them.'),
-  ...tells('wolves', 'Howling. In three parts.', 'A sheep’s bell, and no sheep.', 'Several people are sniffing under the door.'),
-  ...tells('bear', 'Snoring. The floor is joining in.', 'Honey on the handle.', '“Do not wake until spring.”'),
-  ...tells('skeletons', 'Drumming. Not good drumming.', 'A rattle. It stops when you stop.', 'Somebody has lost a hand. It’s holding the door.'),
-  ...tells('troll', '“Toll: one goat.”', 'One very large sock, drying.', 'Something is asking who’s on its bridge.'),
-  ...tells('dragon', 'It smells of toast.', 'The handle is too hot to hold.', 'Soot, up to about knee height.'),
-  ...tells('basilisk', 'A very lifelike statue. It looks surprised.', 'Somebody has turned all the mirrors round.', 'A statue of a man running for this door.'),
-  ...tells('ghost', 'A wedding march, very slowly.', 'You can see your breath. And somebody else’s.', 'The door is locked. Somebody walks out through it.'),
-  ...tells('goose', 'The skeletons won’t go past this one.', 'Stale crumbs, in a neat line.', 'It’s very clean, and nobody is laughing.'),
+  ...tells('boar', 'Snorting, and a run-up.', 'Tusks through the door.', 'Acorns. A private stash.'),
+  ...tells('wolves', 'Howling. In three parts.', 'A fleece. No sheep.', 'Three noses. Sniffing.'),
+  ...tells('bear', 'The floor snores too.', 'Honey on the handle.', '“Do not wake until spring.”'),
+  ...tells('skeletons', 'Terrible drumming.', 'A rattle in step with you.', 'A loose hand holds it shut.'),
+  ...tells('troll', '“Toll: one goat.”', 'One very large sock, drying.', '“Who’s on my bridge?”'),
+  ...tells('dragon', 'It smells of toast.', 'A red-hot handle.', 'Soot up to your knees.'),
+  ...tells('basilisk', 'A startled statue.', 'Mirrors face the wall.', 'A statue. Mid-sprint.'),
+  ...tells('ghost', 'A wedding march, very slowly.', 'Cold breath. No mouth.', 'Feet through a shut door.'),
+  ...tells('goose', 'Even the troll turns back.', 'Stale crumbs, in a neat line.', 'Spotless. No laughing.'),
   // Two of a kind.
   { id: 'warm', text: 'It’s warm in there.', of: ['bear', 'dragon'] },
   { id: 'feathers', text: 'One white feather.', of: ['basilisk', 'goose'] },
@@ -140,6 +141,21 @@ export const THING_INFO: Readonly<Record<Thing, { name: string; /** On a button,
   bread: { name: 'Stale bread', short: 'Bread', about: 'You never know.', use: 'Throw the bread', fails: 'It looked at the bread. It looked at them.' },
   bandages: { name: 'Bandages', short: 'Bandage', about: 'One lot. For the stairs.', use: 'Bandage', fails: '' },
 };
+/** The bell is visible even when the room is a mystery. A tool quiets it without being spent. */
+export const DOOR_WORDS = {
+  quiet: 'Quiet',
+  alarm: 'Fiercer',
+  rings: 'Rings!',
+  rang: 'They heard the bell!',
+  heavy: `${T.bell.lift}+ ♥ or fiercer`,
+  lift: `The leader needs ${T.bell.lift} health to lift the bell. Otherwise the fight is harder.`,
+  tool: (bell: Exclude<Bell, 'lift'>, loud: boolean): string => loud ? `No ${bell} · Fiercer` : `${bell === 'spear' ? ARM_NAME.spear : THING_INFO[bell].short + ' kept'} · Easier`,
+  muffled: (bell: Exclude<Bell, 'lift'>): string => bell === 'spear' ? 'A spear reaches the bell. An easier fight.' : bell === 'net' ? 'Muffle the bell for an easier fight. Keep the net.' : 'Dodge the wire for an easier fight. Keep the torch.',
+  noTool: (bell: Exclude<Bell, 'lift'>): string => `No ${bell}. The bell makes the fight harder.`,
+  missing: (name: string): string => `No ${name.toLowerCase()}`,
+  supper: `Supper +${T.supper.health}`,
+  guarded: 'Guarded',
+} as const;
 /** What each thing you can say costs, on its button. */
 export const PRICES = {
   finish: { name: 'Finish it', price: (n: string): string => `Or ${n}’s down` },

@@ -1,3 +1,4 @@
+import { animal, companionPortrait, type Companion } from './companions';
 import { gearArt } from '../armoury';
 import { COATS, drawHorse } from '../horse';
 import { CREAM, livery } from '../palette';
@@ -9,9 +10,16 @@ import { figureFrame, SIZES } from '../sprite';
 import { inFront, pasture, pennant, type Painting } from './pasture';
 export type { Painting } from './pasture';
 
-interface Subject { coat: Coat; species: 'horse'; young?: true }
+interface Subject { coat: Coat; species: 'horse' | Companion['species']; young?: true }
 
-export function portrait(a: Subject) { return gearArt('horse', a.coat, 0, livery('lastlight-teal')); }
+export function portrait(a: Subject) {
+  return a.species === 'horse' ? gearArt('horse', a.coat, 0, livery('lastlight-teal')) : companionPortrait({ ...a, species: a.species });
+}
+function subject(s: Stage, a: Subject, x: number, y: number, left: boolean, frame: number) {
+  if (a.species !== 'horse') animal(s, { ...a, species: a.species }, x, y, left, frame);
+  else if (a.young) foal(s, a.coat, frame);
+  else horse(s, a.coat, x, y, left, frame);
+}
 
 function horse(s: Stage, coat: Coat, x: number, y: number, left: boolean, frame: number): void {
   s.shadow(x, y, 27);
@@ -48,16 +56,17 @@ function foal(s: Stage, coat: Coat, frame: number): void {
   heart(s, 115, 78 - frame % 4);
 }
 
-export function paddock(a: Subject, b?: Subject): Painting {
+export function paddock(a?: Subject, b?: Subject): Painting {
   const base = pasture();
+  if (!a) return () => base.out;
   return inFront(base, (s, frame) => {
     if (b) {
-      horse(s, a.coat, 87, 130, false, frame);
-      horse(s, b.coat, 185, 132, true, frame + 3);
-      heart(s, 134, 61 - Math.round(Math.sin(frame * Math.PI / 4) * 2));
+      subject(s, a, 87, 130, false, frame);
+      subject(s, b, 185, 132, true, (frame + 3) % 8);
+      if (a.species === b.species) heart(s, 134, 61 - Math.round(Math.sin(frame * Math.PI / 4) * 2));
     } else {
       place(s, KNIGHTS.torra, 'lastlight-teal', { x: 82, y: 130, pose: a.young ? 'bow' : 'point' });
-      if (a.young) foal(s, a.coat, frame); else horse(s, a.coat, 165, 130, true, frame);
+      subject(s, a, 165, 130, true, frame);
     }
   });
 }

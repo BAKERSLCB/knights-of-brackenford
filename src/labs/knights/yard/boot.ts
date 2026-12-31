@@ -2,14 +2,15 @@ import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { h, reloadOnHop } from '../controls';
 import { YARD_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
-import { home } from './book';
+import { trail } from './trailPages';
+import { home, menagerie, profile } from './book';
 import { act, p, type Desk, type Page, type Sheet } from './parts';
 import { fromHash, hashFor, VIEWS, type View } from './state';
 import { YARD_CSS } from './style';
 import { advance, startYard } from './yard';
 
-const pages: Record<View, Page> = { stable: home('horse') };
-const names: Record<View, string> = { stable: 'Stables' };
+const pages: Record<View, Page> = { stable: home('horse'), pens: menagerie, trail: trail() };
+const names: Record<View, string> = { stable: 'Stables', pens: 'Menagerie', trail: 'Trail' };
 
 /** Eight breathing frames in the yard, or one practice ride. Discard them on leaving. */
 function animate(canvas: HTMLCanvasElement, sheet: Sheet): () => void {
@@ -55,12 +56,13 @@ export function bootYardLab() {
     stopArt?.();
     current = page;
     const desk: Desk = {
-      y, view, open, visit: (to) => { view = to; open(pages[to]); },
+      y, view, open, visit: (to, start) => { view = to; open(start ?? pages[to]); },
       change: (next, target) => {
         if (desk.y !== y) return;
         y = next;
         open(target ?? pages[view]);
       },
+      inspect: (a) => desk.visit(a.species === 'horse' ? 'stable' : 'pens', profile(a.id)),
       next: () => desk.change(advance(y)),
       reset: (seed) => desk.change(startYard(seed)),
     };

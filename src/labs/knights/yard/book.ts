@@ -1,6 +1,8 @@
 // One book per kind. A sale changes which yard a name is in, never the family tree.
 import { paddock, ride } from '../../../art/knights/yard';
+import { help, PLACES, placeName, type Place } from './field';
 import { act, animalPic, list, naming, p, pick, row, type Desk, type Page } from './parts';
+import { trail } from './trailPages';
 import { YARD as T } from './tuning';
 import type { Animal, Lesson, Pair, Species, Yard } from './types';
 import { FAMILY, HABIT, kind, titleOf, WHY } from './words';
@@ -38,6 +40,25 @@ export function home(species: Species): Page {
     return book(species)(desk);
   };
 }
+export const menagerie: Page = (d) => {
+  const { y, open } = d;
+  const first = (species: Species) => pupils(y, species)[0] ?? y.animals.find((a) => a.species === species)!;
+  const packs = (['hound', 'falcon'] as const).map((species) => {
+    const group = pupils(y, species), waiting = group.find((a) => a.young);
+    const title = species === 'hound' ? 'Hounds' : 'Falcons';
+    const info = !group.length ? 'No residents' : waiting ? 'Teach ' + waiting.name : species === 'hound' ? 'Track by scent' : 'Scout from above';
+    return pick(title + ' ›', info, () => open(home(species)), { picture: animalPic(first(species)), disabled: !group.length });
+  });
+  const [dog, bird] = [pupils(y, 'hound')[0], pupils(y, 'falcon')[0]];
+  const featured = dog ?? bird;
+  return {
+    title: 'The menagerie', art: paddock(featured, dog ? bird : undefined),
+    caption: space(y, 'hound'), note: 'Hounds thrive in the wood. Falcons can see across the marsh.',
+    body: [row(...packs), p('Choose a kind to raise a youngster, or open the animal book to try a companion in the field.')],
+    tools: [act('Next week', d.next)], actions: [act('Animal book', () => open(book('hound')), true)],
+  };
+};
+
 const bookTools = (d: Desk, species: Species) => [
   act(titleOf(species), () => d.open(book(species))),
   act('Next week', d.next),
@@ -45,16 +66,17 @@ const bookTools = (d: Desk, species: Species) => [
 
 export function book(species: Species, show?: string): Page {
   return ({ y, open, visit, view, next }) => {
-    const all = y.animals.filter((a) => a.species === species);
+    const stable = species === 'horse';
+    const all = y.animals.filter((a) => (a.species === 'horse') === stable);
     const entries = [...all].sort((a, b) => Number(owned(b)) - Number(owned(a)) || b.born - a.born);
-    const first = entries.find((a) => a.id === show) ?? entries[0]!;
-    const another = pupils(y, species).filter((a) => !unavailable(y, a));
-    const ready = another.some((a) => another.some((b) => unrelated(y, a, b)));
+    const first = entries.find((a) => !a.sale && a.id === show) ?? entries.find((a) => !a.sale);
+    const another = all.filter((a) => !unavailable(y, a));
+    const ready = another.some((a) => another.some((b) => a.species === b.species && unrelated(y, a, b)));
     return {
       title: titleOf(species), art: paddock(first), caption: space(y, species),
       note: ready ? 'Choose a name to see the family or consider a sale.' : 'A pair needs two unrelated adults, rested and at home.',
       body: [list(...entries.map((a) => pick(a.name, status(y, a), () => open(profile(a.id)), { picture: animalPic(a) })))],
-      tools: [act('Next week', next)], actions: [act('Choose a pair', () => visit(view), true, !ready)],
+      tools: [act('Next week', next)], actions: [act(stable ? 'Choose a pair' : 'Menagerie', () => visit(view), true, stable && !ready)],
     };
   };
 }
@@ -65,7 +87,8 @@ export function profile(id: string): Page {
     if (a.young) return lesson(id)(desk);
     const sale = a.sale, actions = [];
     if (!unavailable(y, a)) actions.push(act('See offer', () => open(offer(id))));
-    if (a.lesson !== undefined) actions.push(act(a.sale ? 'Replay ride' : 'Test ride', () => open(comparison(id, a.lesson!)), true));
+    if (species !== 'horse' && !unavailable(y, a)) actions.push(act('Field test', () => open(fieldTest(id, species === 'hound' ? 'wood' : 'marsh')), true));
+    else if (a.lesson !== undefined && species === 'horse') actions.push(act(a.sale ? 'Replay ride' : 'Test ride', () => open(comparison(id, a.lesson!)), true));
     else if (!unavailable(y, a)) {
       const b = pupils(y, species).find((p) => !unavailable(y, p) && unrelated(y, p, a));
       if (b) actions.push(act('Find a mate', () => open(choose([a.id, b.id])), true));
@@ -143,7 +166,7 @@ function lesson(id: string): Page {
     const a = find(y, id)!, f = FAMILY[a.species], input = naming(a.name, T.nameLength), error = p('', 'yd-warn');
     const teachThis = (i: Lesson): void => {
       const next = teach(y, id, input.value, i);
-      if (next !== y) change(next, comparison(id, i));
+      if (next !== y) change(next, a.species === 'horse' ? comparison(id, i) : fieldTest(id, a.species === 'hound' ? 'wood' : 'marsh'));
       else {
         error.textContent = nameProblem(y, input.value, id) ?? WHY.unnamed;
         input.focus();
@@ -155,6 +178,21 @@ function lesson(id: string): Page {
       body: [input, error, p(`One lesson to graduate in week ${y.week + T.weeksToTeach}. Pick a skill.`, 'yd-bright'),
         row(...([0, 1] as const).map((i) => pick(f.skills[i] + ' +' + T.bonus, f.lessons[i], () => teachThis(i))))],
       actions: [act('Decide later', () => open(book(a.species)))],
+    };
+  };
+}
+function fieldTest(id: string, place: Place): Page {
+  return (d) => {
+    const { y, open } = d, a = find(y, id)!;
+    const diff = (where: Place) => '+' + help(a, where, 'bait') + ' bait · +' + help(a, where, 'net') + ' net';
+    return {
+      title: a.name + ' in the field', art: paddock(a), caption: kind(a) + ' · ' + giftLine(a, true),
+      note: HABIT[a.habit],
+      body: [p('Extra chances in 100. Going alone adds nothing.'),
+        row(...PLACES.map((where) => pick(placeName[where], diff(where), () => open(fieldTest(id, where)), { chosen: where === place }))),
+        p(FAMILY[a.species].skills[0] + ' helps with bait. ' + FAMILY[a.species].skills[1] + ' helps with nets.', 'yd-bright')],
+      tools: bookTools(d, a.species),
+      actions: [act('Family', () => open(profile(id))), act('Take on trail', () => d.visit('trail', trail(id, place)), true)],
     };
   };
 }
