@@ -2,9 +2,11 @@
 import type { Coat } from '../../../art/knights/roster';
 import type { HabitId } from '../../../knights/armoury/horseWords';
 
-export type Species = 'horse';
-export type Habit = HabitId;
+export type Species = 'horse' | 'hound' | 'falcon';
+export type Habit = HabitId | 'ducks' | 'boots' | 'bells' | 'shiny';
 export type Lesson = 0 | 1;
+export type Rider = 'torra' | 'cael';
+export type Gear = 'bait' | 'net';
 export type Pair = readonly [string, string];
 export interface Animal {
   id: string;
@@ -28,5 +30,11 @@ export interface Yard {
   week: number;
   crowns: number;
   stalls: number;
+  pens: number;
+  trips: number;
+  wellIn: Readonly<Record<Rider, number>>;
+  provisions: Readonly<Record<Gear, number>>;
+  /** Only until its keeper chooses a name or lets it go. */
+  pending?: Animal;
   animals: readonly Animal[];
 }
