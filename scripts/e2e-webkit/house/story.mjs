@@ -11,13 +11,15 @@ import { firstDay } from './firstDay.mjs';
 import { scenes } from './storySteps.mjs';
 import { carryHouse } from './files.mjs';
 import { season } from './season.mjs';
+import { toStage } from './toStage.mjs';
 
 export async function runStory(browser) {
   const saves = join(OUT_ROOT, 'story-saves');
   const cli = createRequire(import.meta.url).resolve('vite-node/cli');
   execFileSync(process.execPath, [cli, 'tests/knights/storySaves.ts'], { stdio: 'inherit', env: { ...process.env, STORY_OUTPUT: saves } });
   const read = (key) => readFileSync(join(saves, key + '.json'), 'utf8');
-  let failed = 0;
+  const stage = await toStage(browser, read('stage'), { cpu: browser.browserType().name() === 'webkit' });
+  let failed = stage.failed + stage.crashed;
   for (const phone of RUNS) {
     if (!await carryHouse(browser, phone, read('transfer'))) failed++;
     for (const [key, play] of Object.entries(scenes)) {

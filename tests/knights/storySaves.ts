@@ -101,6 +101,7 @@ if (out) {
   const rescue = G.hear(G.hear(rescueSave(), 'village')!.game, 'delve')!.game;
   writeFileSync(join(out, 'returning.json'), storySave(returning, [], yesterday));
   writeFileSync(join(out, 'rescue.json'), storySave(rescue, [], yesterday));
+  writeFileSync(join(out, 'stage.json'), storySave(G.nextWeek(story.smith)));
   // This one shows the date of the file to the player.
   writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
   const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };

@@ -21,6 +21,32 @@ The labs keep their own styles.
 | **A buzz is never the only sign of anything** | It comes [with a sound](sound.md#the-buzz-draft), from the same cue, and has its own switch in Settings. Plenty of phones can't do it |
 | **Words read at 4.5:1 or better** | Use the `--kn-…` colours. Add `kn-paper` to a card for parchment, and the same names change to suit |
 
+## From the village to a stage
+
+[Issue #362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362) covers an intermittent page crash in Playwright WebKit on a busy Linux machine. The usual WebKit walk follows a season two house on seed 7000 at 844×390. Start with **Carry on**. Go through **Season** and **This week**, choose the wagon and take everyone free. Leave the healer, carry on to the stage and take an early night. The test expects the actual entry button and checks the road decision in the save. A page crash, a timeout on a tap and an incorrect result are recorded separately.
+
+To run it repeatedly from the repository root, with Playwright WebKit installed, use the following commands.
+
+```bash
+E2E_TRIPS=40 E2E_WORKERS=2 node scripts/e2e-webkit/stage-check.mjs
+DEBUG=pw:browser node scripts/e2e-webkit/stage-check.mjs --compare
+```
+
+Each trip gets a fresh context with the same house, viewport, safe areas and touch controls. The comparison first uses Linux WebKit’s default drawing path, then the [two CPU settings used by CI](https://github.com/BAKERSLCB/knights-of-brackenford/pull/345). A failed trip fails the command. Use `E2E_CHROMIUM_PATH=/usr/bin/chromium` without `--compare` to check just the taps in Chromium. No run here establishes how a physical iPhone behaves.
+
+### What the repeats showed
+
+Both runs used Playwright WebKit 26.0 on Linux and a new browser context per trip. They used 844×390 with 47-pixel side insets and a 21-pixel home bar. The first four taps of the second run went through as soon as each target appeared.
+
+| Production build | Parallel trips | Linux default | Both CPU settings |
+| --- | ---: | ---: | ---: |
+| [ecffda1d · ordinary taps](https://github.com/BAKERSLCB/knights-of-brackenford/actions/runs/53038840861/job/164233020821) | 3 | 60 of 60 | 60 of 60 |
+| [1edf08ab · #361 with quick taps](https://github.com/BAKERSLCB/knights-of-brackenford/actions/runs/53042117152/job/164243802226) | 4 | 60 of 60 | 60 of 60 |
+
+All 240 trips passed. The original five crashes in 76 attempts remain unexplained. Both jobs used GitHub’s Linux runners. The driver and load on the reporting machine are unknown. Failed graphics driver probes in the logs did not coincide with any page crash. A different report of a crash while placing a building had a stack trace in Skia (#345). There is no such trace here. No physical iPhone has been checked.
+
+Use `E2E_TRIPS=60 E2E_WORKERS=4 DEBUG=pw:browser node scripts/e2e-webkit/stage-check.mjs --compare --quick` for the faster taps. To try an old build, copy `tests/knights/stageSave.ts` into that checkout, run `npx vite-node tests/knights/stageSave.ts /tmp/early-stage.json` there, then build and serve that checkout. Run the check from the newer one with `E2E_URL` pointing to the old server and `E2E_STAGE_SAVE=/tmp/early-stage.json`. Preserve the last named tap, renderer, browser log and system crash trace if the page dies.
+
 ## Checking a joust hit
 
 Both lance tips share one 400 ms flash gate with the rest of the page. Pausing and changing view
