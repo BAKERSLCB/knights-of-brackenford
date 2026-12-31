@@ -1,6 +1,6 @@
 # Knights of Brackenford
 
-Start with the [game bible](docs/knights/bible.md) for what the game is, and the
+New here? The [handover](docs/knights/handover.md) says where the work stands. Otherwise start with the [game bible](docs/knights/bible.md) for what the game is, and the
 [cut-over plan](docs/knights/cutover-plan.md) for what's next. The repository is the source
 of truth for design, decisions and delivery evidence. GitHub issues and pull requests in
 this repository track live work.

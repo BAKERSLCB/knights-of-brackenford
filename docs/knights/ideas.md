@@ -19,7 +19,7 @@ A new feature takes out as many words as it puts in, or lives in a picture, a so
 
 ## The list
 
-Those with a number beside them are built and waiting in a pull request. For the dungeon that is only the first of its three steps, the lab.
+Those with a number beside them are built and in the game. For the dungeon that is only the first of its three steps, the lab.
 
 Size: S is one small pull request, M is one big one, L is several.
 
@@ -132,8 +132,8 @@ dungeon shows whether people like risking a knight), and a race into the dungeon
 
 ## Questions for Leon
 
-1. **Dungeon deaths.** Only somebody left behind below the Black Door and not fetched, and never more than one a trip. Is that right?
-2. **Arms and legs for good.** Only ever from a choice with the price on the button, and one a season at most. Is that right? It is [still open](bible.md#10-world-and-tone) in the bible.
+1. **Dungeon deaths.** Only somebody left behind below the Black Door and not fetched, and never more than one a trip. **Yes** (31 December 2026).
+2. **Arms and legs for good.** Only ever from a choice with the price on the button, and one a season at most. **Yes** (31 December 2026).
 3. **How much luck should be left in a joust?** The more a right call is worth, the more often good players win. [#355](https://github.com/ch-leon/knights-of-brackenford/pull/355) has a suggestion, with the numbers.
 4. **The names of the seven houses.** Each takes its lord or lady's surname. Do any of them want changing?
 5. **May a boast that fails cost renown?** It never costs crowns.

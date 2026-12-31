@@ -13,6 +13,7 @@ computer, run `npm run dev` and open
 [NRL Sim](https://github.com/ch-leon/nrl-sim), a rugby league club sim. That game was deleted from
 here on 30 December 2026, and `bc31b1b1` is the last commit that has it.
 
+- [Handover](docs/knights/handover.md): where the work stands, and what to do next
 - [Game bible](docs/knights/bible.md): what the game is, and what has been decided
 - [Cut-over plan](docs/knights/cutover-plan.md): how it got here from rugby, and what's next
 - [What next](docs/knights/ideas.md): ideas nobody has decided on, ranked
