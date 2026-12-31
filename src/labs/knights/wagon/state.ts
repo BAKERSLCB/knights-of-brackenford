@@ -35,12 +35,23 @@ export const announced = (stop: Stop): Set<CargoId> =>
   new Set(stop.events.flatMap((o) => o.stage?.secret ? [] : kitFor(o) ?? []));
 
 /** The live suggestion first. With more room, take the rest of the usual supplies, supper, then spare equipment. */
-export function loadFor(stop: Stop, style: Coach): CargoId[] {
+export function loadFor(stop: Stop, style: Coach, keep: readonly CargoId[] = []): CargoId[] {
   const result: CargoId[] = [], ordinary = packFor(announced(stop));
-  for (const id of new Set<CargoId>([...ordinary, ...STAGES.next, 'feast', ...CARGO_IDS])) {
+  for (const id of new Set<CargoId>([...keep, ...ordinary, ...STAGES.next, 'feast', ...CARGO_IDS])) {
     if (spaceFor([...result, id]) <= SAMPLES[style].capacity) result.push(id);
   }
   return result;
+}
+
+/** A larger sample inherits the nearest smaller edit. Never silently unload its armour to fit supper. */
+export function sampleLoad(stop: Stop, style: Coach, edits: ReadonlyMap<Coach, readonly CargoId[]>): readonly CargoId[] {
+  const exact = edits.get(style);
+  if (exact) return exact;
+  for (let i = ROW.indexOf(style) - 1; i >= 0; i--) {
+    const base = edits.get(ROW[i]!);
+    if (base) return loadFor(stop, style, base);
+  }
+  return loadFor(stop, style);
 }
 
 export interface Purse { own: Exclude<Coach, 'borrowed'>; crowns: number; reserve: boolean }

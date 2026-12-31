@@ -16,7 +16,9 @@ You always keep the wagon you already own.
 3. **Reset** and choose **Chariots**. The load goes with you. It is missing a chariot and armour. **Repack**
    fits both at the cost of the smith, the spare horse, goods and bows. Try ten spaces and the smith can come too.
    The wheelwright lends you any equipment you want for the comparison.
-4. Tap the picture to try your own combination. **Done** keeps the edit. Pick **16** and try the fully loaded train
+4. Tap the picture to try your own combination. **Done** keeps the edit. Swap the smith for armour and try **10**.
+   It can add the smith while keeping your armour. A larger sample uses the nearest smaller edit until you
+   change its own load or press **Repack**. Pick **16** and try the fully loaded train
    against each day. Is there still a reason to unpack anything?
 5. **Play week 6** opens [the actual departure](http://localhost:5173/#wagonlab?week=6) in a fresh practice house.
    Try unpacking the bows, choosing a party, sending a lone rider or staying home. Reload after a tap to return to

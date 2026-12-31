@@ -9,7 +9,7 @@ import { missedEvents } from '../../src/knights/ui/departure';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { wagonLabRequested } from '../../src/labs/knights/route';
 import { chapter } from '../../src/labs/knights/story/chapter';
-import { announced, buy, inventory, loadFor, quote, RACER, ROW, sampleDays, SAMPLES, start } from '../../src/labs/knights/wagon/state';
+import { announced, buy, inventory, loadFor, quote, RACER, ROW, sampleDays, sampleLoad, SAMPLES, start } from '../../src/labs/knights/wagon/state';
 import { WORKSHOP_CSS } from '../../src/labs/knights/wagon/style';
 
 /** Count legal subsets, and those where adding one more item requires leaving another behind. */
@@ -66,6 +66,25 @@ describe('the wheelwright', () => {
     expect(upgraded.crowns).toBe(13);
     expect(start(game)).toEqual(initial);
     expect(STAGES.wagon).toBe(8);
+  });
+
+  it('keeps a custom load and adds only what really fits in the larger sample', () => {
+    const swap = loadFor(bows, 'household').map((id) => id === 'smith' ? 'armour' : id);
+    const edits = new Map([['household' as const, swap]]);
+    const bigger = sampleLoad(bows, 'tournament', edits);
+    expect(spaceFor(swap)).toBe(8);
+    expect(spaceFor(bigger)).toBe(10);
+    expect(bigger).toEqual([...swap, 'smith']);
+    expect(sampleLoad(bows, 'noble', edits)).toContain('feast');
+    expect(sampleLoad(bows, 'household', edits)).toBe(swap);
+    expect(sampleLoad(bows, 'borrowed', edits)).toEqual(loadFor(bows, 'borrowed'));
+    for (let mask = 0; mask < 2 ** CARGO_IDS.length; mask++) {
+      const cargo = CARGO_IDS.filter((_, i) => (mask & (1 << i)) !== 0);
+      if (spaceFor(cargo) > 8) continue;
+      const next = sampleLoad(bows, 'tournament', new Map([['household', cargo]]));
+      expect(next).toEqual(expect.arrayContaining(cargo));
+      expect(spaceFor(next)).toBeLessThanOrEqual(10);
+    }
   });
 
   it('tests the actual load on the other programme before repacking it', () => {
