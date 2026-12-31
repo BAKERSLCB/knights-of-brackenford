@@ -9,7 +9,7 @@ reviewed the look or the choice of moments yet.
 | A [new move or name](competitions.md#somebody-new) | Whoever earned it, putting somebody on the ground or with the cup |
 | A quest, the week they come home | The quest's own painted scene, won or lost |
 | The Grand Tourney's page, if the best jouster is yours | They stand on the top step in [the gold plume](season.md#the-gold-plume) |
-| The Brackenford Crier | The front page |
+| The Brackenford Crier | The printed front page, including the words of that week’s [sporting column](crier.md#the-sporting-press) |
 
 A competition gets one for a win, a fall, an unhorsing, second place in a final, two of your own meeting, or a crash in a chariot race. Anything duller
 has no button: `competitionMoment()` in `src/knights/postcard/moments.ts` decides.

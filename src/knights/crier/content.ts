@@ -15,7 +15,7 @@ export interface CrierLine {
   head: string;
   under: string;
   /** Only for these competitions, these kinds of quest, these ways home from Barrow Hill, or somebody the skeletons brought up. They are used before the general ones. */
-  on?: readonly (CompetitionId | QuestKind | Delved | 'broughtUp' | 'gooseHunt')[];
+  on?: readonly (CompetitionId | QuestKind | Delved | 'broughtUp' | 'gooseHunt' | 'ladle')[];
 }
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
@@ -29,6 +29,7 @@ export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
   win: {
+    ladle: { on: ['ladle'], head: '{name} serves up a win', under: 'A ladle at {event}. The queue for soup is still there.' },
     grand: { on: ['grand'], head: '{name} wins the Grand Tourney', under: 'Three goats renamed by teatime. More expected.' },
     grandAgain: { on: ['grand'], head: 'Best in the land, and from here', under: '{name} won the Grand Tourney. The Crier always said so, and has burnt the back issues.' },
     quarterday: { on: ['quarterday'], head: '{name} takes Quarter-Day cup', under: 'It holds four pints. This was checked at once.' },

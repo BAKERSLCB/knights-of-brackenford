@@ -7,17 +7,17 @@ import { sceneFor, type Ending, type SceneId } from '../../art/knights/quests';
 import { coatsOf, lookOf, type Drawn } from '../chariots/screen/rig';
 import { printCrier, type CrierWeek, type Story } from '../crier';
 import { asSeen, drawnAs, riderIn, type Game, type Homecoming } from '../game';
-import { knightIn, type HouseKnight } from '../house';
+import { knightIn } from '../house';
 import { nameList, questDef } from '../quests';
 import { blowsIn, crewIn, numbersOf, textOf, isStranger, type Blow, type Bout, type Competition, type CompetitionId } from '../tourney';
 import { STAGE_WORDS } from '../stages';
 import { ALT } from './words';
 
 /** Use the same result in the paper and on its shared copy. Ordinary news keeps the usual face. */
-export function storyFigure(game: Game, story: Story): HouseKnight | undefined {
+export function storyFigure(game: Game, story: Story): Figure | undefined {
   const k = story.knightId ? knightIn(game.house, story.knightId) : undefined;
-  if (!k) return undefined;
-  const who = asSeen(game, k);
+  const who = story.portrait ?? (k && asSeen(game, k));
+  if (!who) return undefined;
   switch (story.kind) {
     case 'win': case 'questWon': case 'unhorsing': case 'ownSide': case 'smash': case 'flattens': case 'champions': case 'plumeWon': case 'knighted': return withReaction(who, 'victory');
     case 'loss': case 'questLost': case 'fall': case 'crash': case 'flattened': case 'mauled': case 'runnerUp': case 'held': return withReaction(who, 'defeat');
