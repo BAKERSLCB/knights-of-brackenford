@@ -10,7 +10,7 @@ import { OUT_ROOT, startServer, stopServer } from './common.mjs';
 import { toStage } from './house/toStage.mjs';
 
 const trips = Number(process.env.E2E_TRIPS ?? 40), workers = Number(process.env.E2E_WORKERS ?? 2);
-const compare = process.argv.includes('--compare');
+const compare = process.argv.includes('--compare'), quick = process.argv.includes('--quick');
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
 
 async function run(cpu, save) {
@@ -21,7 +21,7 @@ async function run(cpu, save) {
     : await webkit.launch({ env, ...(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) });
   try {
     console.log(browser.browserType().name(), browser.version(), process.platform);
-    const result = await toStage(browser, save, { count: trips, workers, cpu });
+    const result = await toStage(browser, save, { count: trips, workers, cpu, quick });
     if (result.passed !== trips) process.exitCode = 1;
   } finally { await browser.close(); }
 }
@@ -31,9 +31,9 @@ try {
   if (chromiumPath && compare) throw new Error('Compare the renderers in WebKit');
   await startServer();
   const output = join(OUT_ROOT, 'stage-saves');
-  execFileSync(process.execPath, [createRequire(import.meta.url).resolve('vite-node/cli'), 'tests/knights/storySaves.ts'],
+  if (!process.env.E2E_STAGE_SAVE) execFileSync(process.execPath, [createRequire(import.meta.url).resolve('vite-node/cli'), 'tests/knights/storySaves.ts'],
     { stdio: 'inherit', env: { ...process.env, STORY_OUTPUT: output } });
-  const save = readFileSync(join(output, 'stage.json'), 'utf8');
+  const save = readFileSync(process.env.E2E_STAGE_SAVE ?? join(output, 'stage.json'), 'utf8');
   if (compare) await run(false, save);
   await run(!chromiumPath, save);
 } finally { stopServer(); }

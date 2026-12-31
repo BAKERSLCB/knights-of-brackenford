@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
 
-async function trip(browser, save, cpu, id) {
+async function trip(browser, save, cpu, id, quick) {
   const { w, h, safe } = RUNS[0];
   const ctx = await browser.newContext({
     viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IPHONE_UA,
@@ -24,7 +24,9 @@ async function trip(browser, save, cpu, id) {
     const find = (selector) => page.locator(selector).first();
     async function tap(name, target) {
       at = name;
-      await page.waitForTimeout(450);
+      // Also try the first four controls as soon as they appear, during the steward’s entrance.
+      // Subsequent controls can overlap, so keep them outside the game's double-tap window.
+      if (!quick || !['Carry on', 'Season', 'This week', 'Who goes?'].includes(name)) await page.waitForTimeout(450);
       await (target ?? page.getByRole('button', { name, exact: typeof name === 'string' }).first()).tap();
     }
     at = 'load';
@@ -65,15 +67,15 @@ async function trip(browser, save, cpu, id) {
 }
 
 /** Repeat the real tap path without reusing a page or its saves. */
-export async function toStage(browser, save, { count = 1, workers = 1, cpu = true } = {}) {
+export async function toStage(browser, save, { count = 1, workers = 1, cpu = true, quick = false } = {}) {
   const results = { passed: 0, crashed: 0, failed: 0 };
   const what = `${browser.browserType().name()} · 844×390 · village to stage · ${cpu ? 'CPU' : 'default'}`;
-  log(what, { count, workers });
+  log(what, { count, workers, quick });
   let next = 1;
   async function run() {
     while (next <= count) {
       const id = next++;
-      const result = await trip(browser, save, cpu, id);
+      const result = await trip(browser, save, cpu, id, quick);
       results[result]++;
       if (results.failed >= 3) throw new Error('Stopped after three incomplete walks');
       if (id % 10 === 0) log(what, results);
