@@ -65,9 +65,9 @@ describe('Pip’s rematch on seed 141', () => {
       expect(paid.competitions.finished.filter((r) => r.id === 's1-w6-lists')).toHaveLength(1);
       expect(pip(paid).record.won).toBe(trained ? 2 : 1);
       if (trained) {
-        const bouts = paid.competitions.ridden.at(-1)!.bouts;
+        const { ridden } = paid.competitions, bouts = ridden[ridden.length - 1]!.bouts;
         expect(bouts.find((b) => b.label === 'Semi-final' && b.left === 'pip')).toMatchObject({ winner: 'pip', by: 'sudden death', score: { left: 10, right: 9 }, lame: 'pip' });
-        expect(bouts.at(-1)).toMatchObject({ by: 'walkover', left: 'pip' });
+        expect(bouts[bouts.length - 1]).toMatchObject({ by: 'walkover', left: 'pip' });
       }
       const monday = await carry(G.nextWeek(paid));
       expect(monday.house).toMatchObject({ week: 7, crowns: trained ? 265 : 175 });
