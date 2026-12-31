@@ -2,6 +2,8 @@ import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { h, reloadOnHop } from '../controls';
 import { YARD_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
+import { visitAt } from './market';
+import { market } from './marketPages';
 import { trail } from './trailPages';
 import { home, menagerie, profile } from './book';
 import { act, p, type Desk, type Page, type Sheet } from './parts';
@@ -9,8 +11,8 @@ import { fromHash, hashFor, VIEWS, type View } from './state';
 import { YARD_CSS } from './style';
 import { advance, startYard } from './yard';
 
-const pages: Record<View, Page> = { stable: home('horse'), pens: menagerie, trail: trail() };
-const names: Record<View, string> = { stable: 'Stables', pens: 'Menagerie', trail: 'Trail' };
+const pages: Record<View, Page> = { stable: home('horse'), pens: menagerie, trail: trail(), market };
+const names: Record<View, string> = { stable: 'Stables', pens: 'Menagerie', trail: 'Trail', market: 'Market' };
 
 /** Eight breathing frames in the yard, or one practice ride. Discard them on leaving. */
 function animate(canvas: HTMLCanvasElement, sheet: Sheet): () => void {
@@ -50,7 +52,7 @@ export function bootYardLab() {
   const unhop = reloadOnHop(YARD_LAB_HASH);
   const trial = fromHash(location.hash);
   let y = startYard(trial.seed), view = trial.view, stopArt: (() => void) | undefined;
-  let current = pages[view];
+  let current = pages[view], lastVisit = -1;
 
   function open(page: Page): void {
     stopArt?.();
@@ -64,13 +66,19 @@ export function bootYardLab() {
       },
       inspect: (a) => desk.visit(a.species === 'horse' ? 'stable' : 'pens', profile(a.id)),
       next: () => desk.change(advance(y)),
-      reset: (seed) => desk.change(startYard(seed)),
+      reset: (seed) => { lastVisit = -1; desk.change(startYard(seed)); },
     };
     const sheet = page(desk), name = h('h1', { text: sheet.title, attrs: { tabindex: '-1' } });
     const nav = h('nav', { attrs: { 'aria-label': 'Visit' } });
+    const visit = visitAt(y.week);
+    if (view === 'market') lastVisit = visit;
     for (const id of VIEWS) {
       const btn = act(names[id], () => desk.visit(id), false, !!sheet.lock);
       if (id === view) btn.setAttribute('aria-current', 'page');
+      if (id === 'market' && lastVisit !== visit) {
+        btn.title = 'A new wagon is here';
+        btn.classList.add('yd-new');
+      }
       nav.append(btn);
     }
     const restart = () => {
@@ -86,7 +94,7 @@ export function bootYardLab() {
       h('span', { class: 'yd-week', text: 'Week ' + y.week }),
       h('span', { class: 'yd-crowns', text: String(y.crowns), attrs: { 'aria-label': y.crowns + ' crowns' } }), act('Reset', restart, false, !!sheet.lock));
     const canvas = h('canvas', { attrs: { width: '256', height: '160', 'aria-hidden': 'true' } });
-    const picture = h('figure', {}, h('div', { class: 'yd-art' }, canvas),
+    const picture = h('figure', {}, h('div', { class: sheet.ride ? 'yd-art yd-ride' : 'yd-art' }, canvas),
       h('figcaption', {}, h('b', { text: sheet.caption }), p(sheet.note)));
     const choice = h('section', { class: 'yd-page' }, name, ...sheet.body);
     const footer = h('footer', {}, h('div', {}, ...(sheet.tools ?? [])), h('div', {}, ...sheet.actions));

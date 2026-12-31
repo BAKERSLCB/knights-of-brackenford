@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { defaultPlan, resolveTrip, settle, stopTrip, tracks } from '../../src/labs/knights/yard/trail';
 import { TRAIL_WORDS as SAY } from '../../src/labs/knights/yard/trailWords';
-import { advance, breed, find, rooms, sell, startYard, teach } from '../../src/labs/knights/yard/yard';
+import { sell } from '../../src/labs/knights/yard/market';
+import { advance, breed, find, rooms, startYard, teach } from '../../src/labs/knights/yard/yard';
 
 describe('a week on the trail', () => {
   const y = startYard(12), party = defaultPlan(y, 'wood'), { companion: _, ...alone } = party;

@@ -16,6 +16,8 @@ export const YARD_CSS = `
 .yd button.yd-main { min-height: 56px; background: var(--gold); color: #302008; border-color: #ffde83; font-weight: 700; }
 .yd header button { padding: 4px 10px; border-color: transparent; background: transparent; color: var(--soft); }
 .yd header nav button[aria-current="page"] { color: var(--gold); background: #141d31; box-shadow: inset 0 -3px var(--gold); }
+.yd header .yd-new { position:relative; }
+.yd .yd-new::after { content:""; position:absolute; top:6px; right:3px; width:6px; height:6px; border-radius:50%; background:var(--gold); }
 .yd-week, .yd-crowns { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .yd-crowns { display: flex; align-items: center; gap: .36em; font-weight: 700; color: var(--glow); }
 .yd-crowns::before { content:""; display: inline-block; height: .98em; width: .98em; border-radius: 50%; background: #f9be38; border: 2px solid #c68327; box-shadow: inset 2px 2px #ffdf70, 0 1px #5e311e; }
@@ -23,6 +25,7 @@ export const YARD_CSS = `
 .yd figure { display: grid; min-height: 0; grid-template-rows: minmax(0,1fr) auto; border: 1px solid #485b71; border-radius: 9px; overflow: hidden; background: #203448; }
 .yd-art { position: relative; min-height: 0; }
 .yd-art canvas { position:absolute; inset: 0; display: block; width:100%; height:100%; object-fit:cover; object-position:50% 68%; }
+.yd .yd-ride canvas { object-position:50% 90%; }
 .yd figcaption { background:#203448; padding: 8px var(--gap); line-height: 1.3; overflow-wrap: anywhere; }
 .yd figcaption b { color: #f8e5b3; }
 .yd figcaption p { font-size: max(.93em,12px); color: #d1e0e7; margin-top: 3px; }
@@ -54,6 +57,10 @@ export const YARD_CSS = `
   .yd .yd-page > * + * { margin-top:1.2em; }
   .yd .yd-option { padding: 13px; min-height:68px; }
 }
+@media (max-height:409px) and (min-width:811px) {
+  .yd-spread { padding-block:max(6px,calc(var(--gap) - var(--b)/3)); }
+  .yd-page { padding-block:max(0px,calc(.25em - var(--b)/5)); }
+}
 @media (max-width: 810px), (max-height: 369px) {
   .yd-head { display:none; }
   .yd button { padding:6px 9px; }
@@ -71,7 +78,10 @@ export const YARD_CSS = `
   .yd .yd-option { padding:6px 5px; }
   .yd-list .yd-option { padding:5px; }
   .yd-list .yd-option canvas { display:none; }
+  .yd-page { padding-block:0; }
   .yd-page h1 { font-size:29px; }
+  .yd .yd-page h1 + .yd-list { margin-top:4px; }
+  .yd-list { gap:4px; }
 }
 @media (orientation:portrait) {
   .kl.yd { overflow-y:auto; grid-template-rows:auto auto auto; }

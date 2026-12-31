@@ -1,7 +1,7 @@
 import { YARD_LAB_HASH } from '../route';
 import { YARD } from './tuning';
 
-export const VIEWS = ['stable', 'pens', 'trail'] as const;
+export const VIEWS = ['stable', 'pens', 'trail', 'market'] as const;
 export type View = (typeof VIEWS)[number];
 export interface Trial { view: View; seed: number }
 
