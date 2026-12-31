@@ -240,6 +240,7 @@ export const GAME_CSS = `
 .kh .kh-column { display: flex; gap: 10px; overflow-wrap: anywhere; }
 .kh .kh-paper > .kh-column { border-left: 1px solid var(--kn-line); padding-left: 12px; }
 .kh .kh-ads > .kh-column { grid-row: span 2; border-right: 1px solid var(--kn-line); padding-right: 12px; }
+.kh .kh-column > div:last-child { flex: 1; min-width: 0; }
 .kh .kh-column-faces { display: grid; align-content: start; gap: 6px; }
 .kh .kh-column .kh-face { border-radius: 4px; box-shadow: 0 2px var(--trim), 0 4px var(--cloth); }
 .kh .kh-column h3 { display: flex; align-items: center; gap: 8px; }

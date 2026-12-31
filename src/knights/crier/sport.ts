@@ -1,7 +1,7 @@
 // src/knights/crier/sport.ts — one small corner of the paper, when there is a finished stage to talk about.
 // Only the public result, the people who rode and the chalk on the wall come through this door.
 import type { HouseId } from '../../art/knights/palette';
-import { banked, tableOf, type StageResult } from '../stages';
+import { banked, tableOf, type Forecast, type StageResult } from '../stages';
 import { CRIER } from './tuning';
 import type { Column, Edition, Sitter } from './types';
 import { SPORT as W } from './words';
@@ -12,11 +12,11 @@ export interface SportsDesk {
   /** Our house first, as on the clerk's official table. */
   houses: readonly { house: HouseId; name: string }[];
   results: readonly StageResult[];
-  forecast: { season: number; place: number; line: string } | null;
+  forecast: Forecast | null;
   /** Two named riders who actually rode the final, winner first. */
   final?: readonly [Sitter, Sitter];
   /** A named rival who faced one of ours. They get the last word. */
-  meeting?: { rival: Sitter; ours: string; won: boolean; fell: boolean };
+  meeting?: { rival: Sitter; ours: string; won: boolean; fall: 'early' | 'late' | null };
   /** People in the public register of moves this week. No speculating about them. */
   moved: readonly string[];
 }
@@ -43,12 +43,12 @@ export function sporting(desk: SportsDesk, back: readonly Edition[]): Column | n
     return { kind: 'forecast', ...W.forecast(name(ours), forecast.line, official(ours), forecast.place), faces: [] };
   }
   if (meeting && !used.has('barb')) {
-    const { rival, won, fell } = meeting;
-    return { kind: 'barb', ...W.barb(called(rival), meeting.ours, won, fell), faces: [rival] };
+    const { rival, won, fall } = meeting;
+    return { kind: 'barb', ...W.barb(called(rival), meeting.ours, won, fall), faces: [rival] };
   }
   if (final && !used.has('rumour') && final.every((k) => k.house !== ours && !moved.includes(k.id))) {
     const [winner, beaten] = final;
-    return { kind: 'rumour', ...W.rumour(name(beaten.house), winner.name, name(winner.house)), faces: [winner] };
+    return { kind: 'rumour', ...W.rumour(name(beaten.house), winner.name, name(winner.house), beaten.name), faces: [winner] };
   }
   if (results.length > span && !used.has('form')) {
     const before = form(ids, results.slice(0, -1));

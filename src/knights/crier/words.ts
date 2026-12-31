@@ -2,6 +2,12 @@
 import { counted } from '../../utils/count';
 import { ordinal } from '../../utils/ordinal';
 
+function quip(ours: string, won: boolean, fall: 'early' | 'late' | null): string {
+  if (fall === 'early') return won ? `“Will ${ours} stay for the second pass next time?”` : '“I only came for one pass.”';
+  if (fall) return won ? '“Do they always dismount that side?”' : '“I got to the ground first.”';
+  return won ? `“${ours} had me worried. Until we started.”` : '“Best of three? Five? Nine?”';
+}
+
 const place = (n: number, tied: boolean): string => tied ? `joint ${ordinal(n)}` : ordinal(n);
 
 export const SPORT = {
@@ -20,15 +26,14 @@ export const SPORT = {
     text: `${winner} and ${next}.`,
     source: 'The two joust finalists. We’ve put them on the same side for once.',
   }),
-  barb: (rival: string, ours: string, won: boolean, fell: boolean) => ({
+  barb: (rival: string, ours: string, won: boolean, fall: 'early' | 'late' | null) => ({
     title: 'Over the fence',
-    text: won ? fell ? '“Do they always dismount that side?”' : '“I liked the horse. Is it for sale?”'
-      : fell ? '“I got to the ground first.”' : '“A fine win. I taught them all of that.”',
+    text: quip(ours, won, fall),
     source: `${rival}, after ${won ? 'beating' : 'losing to'} ${ours} in the joust.`,
   }),
-  rumour: (house: string, who: string, here: string) => ({
+  rumour: (house: string, who: string, here: string, beaten: string) => ({
     title: 'Transfer rumour',
     text: `“Might ${house} buy ${who}?”`,
-    source: `The pie queue wonders. ${who} beat them in the joust final for ${here}.`,
+    source: `The pie queue wonders. ${who} of ${here} beat ${beaten} in the joust final.`,
   }),
 };
