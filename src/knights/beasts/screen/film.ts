@@ -15,14 +15,14 @@ import type { Bearing, State } from '../../pairs/screen/poses';
 import { BEASTS_TUNING } from '../tuning';
 import type { BeastAct, BeastFight, BeastKind, Help } from '../types';
 import { actAtWork } from '../words';
-import { CALLS } from './calls';
+import { CALLS, GERALD_CALLS } from './calls';
 
 export type Tone = 'good' | 'bad' | 'plain';
 /** The knight, or one of the pack by its number. */
 export type Who = 'knight' | number;
 export interface BeastPop { at: number; on: Who; text: string; tone: Tone }
 export interface BeastLine { at: number; text: string; tone: Tone }
-export type BeastNoise = 'gate' | 'horn' | 'charge' | 'miss' | 'shield' | 'turned' | 'bite' | 'maul' | 'floor' | 'thud' | 'helm' | 'drop' | 'swing' | 'cut' | 'deep' | 'kill' | 'net' | 'meat' | 'flee' | 'cheer' | 'groan';
+export type BeastNoise = 'gate' | 'bell' | 'horn' | 'charge' | 'miss' | 'shield' | 'turned' | 'bite' | 'maul' | 'floor' | 'thud' | 'helm' | 'drop' | 'swing' | 'cut' | 'deep' | 'kill' | 'net' | 'meat' | 'flee' | 'cheer' | 'groan';
 /** Something to hear, and to see fly. `dir` is the way it was going. */
 export interface BeastCue { at: number; noise: BeastNoise; x: number; y: number; up: number; dir: Dir; on: Who }
 
@@ -77,7 +77,7 @@ const dirAt = ({ faces }: Path, t: number): Dir => { let d = faces[0]!.dir; for 
 
 export function filmBeast(f: BeastFight, figure: Figure): BeastFilm {
   if (!f.verdict) throw new Error('A beast fight is filmed once it is over');
-  const { kind } = f.beast, { stance, help } = f.plan, says = CALLS[kind], name = f.who.name, sword = f.who.weapon.kind === 'sword', rng = makeRng((f.seed ^ 0x51be) >>> 0);
+  const { kind } = f.beast, { stance, help } = f.plan, says = f.beast.gerald ? GERALD_CALLS : CALLS[kind], name = f.who.name, sword = f.who.weapon.kind === 'sword', rng = makeRng((f.seed ^ 0x51be) >>> 0);
   const pops: BeastPop[] = [], lines: BeastLine[] = [], cues: BeastCue[] = [], loose: Loose[] = [], stains: Stain[] = [], slow: BeastFilm['slow'][number][] = [];
   const home = { stand: -64, move: -30, at: -40 }[stance], start = f.pack[0]!.full;
   const knight: KnightTrack = {
@@ -120,7 +120,7 @@ export function filmBeast(f: BeastFight, figure: Figure): BeastFilm {
   /** How far in front of them the end of whatever they are swinging gets. */
   const reach = combatAnchors(figure, combatPose(figure, 'block', true, 0)).edge[0];
 
-  cues.push({ at: 60, noise: 'horn', x: 0, y: 0, up: 60, dir: 1, on: 'knight' }, { at: 640, noise: 'gate', x: PEN.gate, y: 0, up: 30, dir: 1, on: 0 });
+  cues.push({ at: 60, noise: f.beast.gerald ? 'bell' : 'horn', x: 0, y: 0, up: 60, dir: 1, on: 'knight' }, { at: 640, noise: 'gate', x: PEN.gate, y: 0, up: 30, dir: 1, on: 0 });
   say(700, says.gate);
 
   let t = INTRO;
@@ -216,6 +216,14 @@ export function filmBeast(f: BeastFight, figure: Figure): BeastFilm {
   /** Something lands on one of them. */
   function wound(i: number, a: Extract<BeastAct, { is: 'strike' }>, at: number, s: Dir): void {
     const b = pack[i]!;
+    if (f.beast.gerald && a.hurt) {
+      // Mark the padded coat. The last tap rings his bell and he bows to the knight.
+      cue(at, a.left ? 'turned' : 'bell', i, 40, s);
+      b.hits.push(at); b.health.push([at, a.left]);
+      if (!a.left) { say(at + 30, GERALD_CALLS.bow(name), 'good'); pops.push({ at: at + 90, on: i, text: 'Ding!', tone: 'good' }); }
+      else tell(at, a, i, a.hard ? says.deep : undefined, 'good');
+      return;
+    }
     cue(at, !a.hurt ? 'swing' : a.killed ? 'kill' : a.hard ? 'deep' : 'cut', i, kind === 'bear' ? 40 : 26, s);
     tell(at, a, i, a.killed ? says.kill(name) : a.hard ? says.deep : undefined, 'good');
     if (!a.hurt) return;
@@ -279,7 +287,7 @@ export function knightAt(f: BeastFilm, t: number, calm = false): KnightNow {
 
 export function beastAt(f: BeastFilm, i: number, t: number, calm = false): BeastNow {
   const b = f.pack[i]!, { kind } = f.fight.beast, x = calm ? bound(b.x, t) : along(b.x, t), y = calm ? bound(b.y, t) : along(b.y, t), dir = dirAt(b, t), health = stepAt(b.health, t), down = t >= b.dead;
-  const held = b.held.find((h) => t >= h.from && t < h.to)?.by ?? null, roped = t >= b.roped, bloody = 1 - health / f.fight.pack[i]!.full;
+  const held = b.held.find((h) => t >= h.from && t < h.to)?.by ?? null, roped = t >= b.roped, bloody = f.fight.beast.gerald ? 0 : 1 - health / f.fight.pack[i]!.full;
   const rush = b.lunges.reduce<number | null>((n, at) => (t >= at - 480 && t < at + 420 && (n === null || Math.abs(t - at) < Math.abs(n)) ? t - at : n), null), since = b.hits.reduce((n, at) => (at <= t ? t - at : n), Infinity);
   const v = calm ? 0 : along(b.x, t + 20) - along(b.x, t - 20), amp = clamp(Math.abs(v) / 2.4), step = STRIDE[kind], idle = calm ? 0 : Math.sin(t / 380 + i * 2);
   const p: BeastPose = {
@@ -287,6 +295,10 @@ export function beastAt(f: BeastFilm, i: number, t: number, calm = false): Beast
     nod: idle * 2, jaw: 0.25 + 0.15 * idle, tail: calm ? 0 : Math.sin(t / 230 + i) * 2, hurt: since < 260, blink: !calm && Math.floor(t / 170 + i * 7) % 19 === 0, bloody,
   };
   const out = { x, y, dir, health, down, there: t < b.gone, held, roped, rearing: false };
+  if (!health && f.fight.beast.gerald) {
+    const u = calm ? 1 : smooth(since / 460);
+    return { ...out, held: null, pose: { ...BEAST_STILL, nod: u * 38, y: u * 3, blink: u > 0.75 } };
+  }
   if (down) { const u = calm ? 1 : clamp((t - b.dead) / 420); return { ...out, pose: { ...BEAST_STILL, dead: smooth(u), pitch: -16 * Math.sin(Math.PI * u), bloody: 1, jaw: 0.4 } }; }
   if (rush !== null) {
     const d = calm ? 0 : rush, up = d < 0 ? smooth((d + 480) / 330) : 1 - smooth((d - 60) / 340), snap = d < -110 ? 0 : d < 0 ? smooth((d + 110) / 110) : 1 - smooth((d - 90) / 260);

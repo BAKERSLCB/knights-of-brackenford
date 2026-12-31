@@ -1,6 +1,7 @@
 // src/knights/game/keepsakes.ts — the prizes that have moved into the village, and the week each was last won.
 // This season's are read from the results, so a goose is home the moment it is won. Mornings write them down,
 // because the results are cleared at the end of a season.
+import { BELL } from '../beasts';
 import { captainOf } from '../captain';
 import { turnOf } from '../house';
 import { homecomingOf, KEEPSAKES, offQuesting, offTo, PRIZE_OF, questHomecoming, titleHomecoming, type Homecoming, type KeepsakeId } from '../homecoming';
@@ -35,7 +36,16 @@ export const cheeseBites = (won: number, turn: number): number => Math.min(CHEES
 /** How your knights come home from this one, or null if they slip in quietly, as anybody would who has lost a horse. */
 export function comingHome(game: Game, f: Finished): Homecoming | null {
   const offer = offerIn(game, f.id);
-  return offer && !f.mourns ? homecomingOf(offer.competition, f) : null;
+  if (!offer || f.mourns) return null;
+  const home = homecomingOf(offer.competition, f);
+  if (!offer.beast?.gerald) return home;
+  const day = game.competitions.gerald?.days.find((d) => d.season === offer.season && d.week === offer.week);
+  const ours = day?.field.find((b) => b.ours);
+  if (!day || !ours) return home;
+  // The usual prize stays with the event winner. Anyone who beat Gerald earns a cheer.
+  if (home?.mood === 'won') return { ...home, words: ours.result === 'bowed' ? BELL.wonBoth : BELL.wonPen };
+  if (ours.id && ours.result === 'bowed') return { mood: 'won', knights: [ours.id], cargo: null, words: BELL.wonBout(day.field[0]!.name) };
+  return ours.result === 'time' ? null : home;
 }
 
 /** One outing or return, and a name for it that no other has. `next` is set when they are off to a competition, which opens once they are gone. */

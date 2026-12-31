@@ -6,6 +6,7 @@ import { atCourt, atSupper, canWatchQuest, homeThisWeek, houseThen, knightOfSeas
 import { answerName, knightIn, nameOffers, turnOf, wageBill, WAGES, type Line } from '../../house';
 import { TABLE_WORDS } from '../../stages';
 import { crierPostcard } from '../../postcard';
+import { bellNews } from '../gerald';
 import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
 import { crowns, dressed, face } from '../faces';
@@ -79,6 +80,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
     body: [...(summary && won ? [el('div', { class: 'kn-card kn-paper kh-paper kh-year' }, story(paper.lead, true))] : []), ...(summary ? [summary] : []),
+      ...(lost ? [] : bellNews(desk, paper, true)),
       el('div', { class: 'kn-card kn-paper kh-paper' }, ...(summary && won ? [] : [story(paper.lead, true)]), ...paper.others.map((s) => story(s)), ...(spare ? [column(spare)] : []),
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
       ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...(!spare && paper.sport ? [column(paper.sport)] : []), ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,

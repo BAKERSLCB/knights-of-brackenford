@@ -11,6 +11,7 @@ import { toCanvas } from '../../joust/canvas';
 import { knownAs } from '../../people';
 import { likenessOf, STONE_CSS } from '../delveFarewell';
 import { face } from '../faces';
+import { geraldPage } from '../gerald';
 import { HALL_CSS } from '../hallStyle';
 import { button, iconButton, screen } from '../parts';
 import { houseAudio, wordyTells } from '../settings';
@@ -53,6 +54,8 @@ function readPage(game: Game, page: CareerPage, all: readonly CareerPage[], ride
     el('div', { class: 'hl-sitter' }, sitterFace(page, 68), el('div', {},
       el('h2', { text: page.title }), ...(page.byname ? [line(page.byname)] : []), el('small', { text: [served(game, page), page.figure?.look.fitted && HAND.choice[page.figure.look.fitted]].filter(Boolean).join(' · ') }))),
     ...(page.awards.length ? [el('p', { class: 'hl-medal', text: `Knight of the Season · ${page.awards.join(', ')}` })] : []),
+    ...(game.competitions.gerald?.days ?? []).flatMap((day) => day.field.some((b) => b.ours && b.id === page.id && b.result === 'bowed')
+      ? [el('p', { class: 'hl-medal', text: `Beat Gerald · Season ${day.season}` })] : []),
     ...(page.departed?.line ? [el('p', { class: 'hl-memorial', text: page.departed.line })] : []),
     ...(guestsFor(game, page.id).length ? [button('Farewell joust', ride, { class: 'hl-ride' }).node] : []),
     el('div', { class: 'hl-stats' },
@@ -67,6 +70,7 @@ function readPage(game: Game, page: CareerPage, all: readonly CareerPage[], ride
 
 export function open(desk: Desk<Game>, about = ''): OpenScreen {
   const node = el('div', { class: 'kh-fill' });
+  if (about === 'gerald' && desk.game().competitions.gerald) return geraldPage(desk);
   const fromSupper = about.startsWith('farewell/');
   let shown = (fromSupper ? about.slice(9) : about) || desk.game().house.knights[0]!.id;
   let riding: JoustScreen | undefined, clean: (() => void)[] = [];
@@ -97,7 +101,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const action = up ? button('Take down', () => keep(takeDown(game, shown))) :
       button('Hang portrait', () => game.hall.wall.length >= HOOKS ? wall(true) : keep(setPortrait(game, shown)), { kind: 'main' });
     page('Hall of Legends', el('div', { class: 'hl-book' }, rows, sheet),
-      [button(`Wall ${game.hall.wall.length}/${HOOKS}`, () => wall()).node], [action.node], () => desk.go('knights', shown));
+      [button(`Wall ${game.hall.wall.length}/${HOOKS}`, () => wall()).node, ...(game.competitions.gerald ? [button('Gerald', () => desk.go('hall', 'gerald')).node] : [])], [action.node], () => desk.go('knights', shown));
     clean = [hintScroll(rows), hintScroll(sheet)];
     const selected = rows.querySelector<HTMLElement>('[aria-pressed="true"]')!;
     queueMicrotask(() => { if (selected.isConnected) selected.scrollIntoView({ block: 'center' }); });
