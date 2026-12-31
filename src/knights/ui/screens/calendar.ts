@@ -12,6 +12,7 @@ import { twistNote } from '../twist';
 import { howItWent, isBig, list, plural, shapeOf, whoFor } from '../words';
 import { caseButton } from './stranger';
 import { houseNamed } from '../houseNames';
+import { boastLinks } from '../boast';
 
 export function offerCard(desk: Desk<Game>, offer: Offer): HTMLElement {
   const game = desk.game(), { title, pitch } = textOf(offer), fee = feeFor(game, offer), prizes = prizesFor(game, offer);
@@ -47,6 +48,7 @@ export function open(desk: Desk<Game>): OpenScreen {
   const node = screen({
     title: `Season ${house.season}`, status: [crowns(house.crowns), el('span', { text: `Week ${house.week} of ${weeksIn(house)}` }), ...(metAnybody(game) ? [button('Your rivals', () => desk.go('rivals')).node] : [])],
     body: [el('h2', { text: 'On this week' }), el('div', { class: 'kh-offers' }, ...plain.map((o) => offerCard(desk, o)), ...(tour && (stageNow(game) || !plain.length) ? [tourCard(desk)] : [])),
+      ...boastLinks(desk),
       ...(tour ? [el('h2', { class: 'kh-gap', text: STAGE_WORDS.page.table }), ...(won ? [el('p', { text: `Your house has won ${plural(won, 'season')}.` })] : []), seasonHouses(game), jousters(game), ...(knight ? [el('p', { text: TABLE_WORDS.roll(knight.name, knight.season) })] : [])] : []), el('h2', { class: 'kh-gap', text: 'The whole season' }), el('ol', { class: 'kh-weeks' }, ...weeks)],
     left: latest(game) ? [button('This week’s Crier', () => desk.go('crier')).node] : [],
   });

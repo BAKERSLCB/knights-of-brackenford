@@ -43,5 +43,14 @@ export const STAGES = {
 
 /** Milliseconds at the Long Table. One call per house, one farewell per retirement. The vote and the map wait for a tap. */
 export const TABLE_TIME = {
+  bite: 1800, hat: 6200,
   call: 2050, cup: 6500, drop: 4800, plume: 5000, honour: 5200, slight: 1250, farewell: 4700, afterFall: 1800, map: 3800,
+} as const;
+
+/** Weigh last year's place against this year's best four knights. A miss costs only a hat made for the occasion. */
+export const BOAST = {
+  riders: 4, form: 2,
+  safe: { last: 7, back: 1, renown: 3 },
+  bold: { last: 5, ahead: 2, renown: 7 },
+  rival: { renown: 4 },
 } as const;

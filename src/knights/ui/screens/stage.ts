@@ -27,6 +27,7 @@ import { packer } from '../wagon';
 import { LEGS_WORDS, list, percent, plural } from '../words';
 import { houseNamed } from '../houseNames';
 import { lordFace } from '../lordFaces';
+import { boastQuote } from '../boast';
 
 const TIRED: readonly string[] = ['tired', 'spent'];
 const HOW = ['wagon', 'alone', 'home'] as const;
@@ -66,7 +67,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const free = atHome(game.house), tired = free.filter((k) => TIRED.includes(legsIn(game, k.id))).length;
     node.replaceChildren(screen({
       title: placeName(game, stop), whose: host(game, stop), status: [...(yours ? [] : [el('span', { text: ROAD.far[howFar(game, stop)] })]), ...purse()],
-      body: [...sumsLine(game), ...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
+      body: [...boastQuote(game, stop), ...sumsLine(game), ...grudgeCards(game, stop.id), el('div', { class: 'kh-split' },
         el('div', { class: 'kh-knight' }, ...trophyLine(desk, stop), el('h2', { text: SAY.page.on }), events(game, stop), ...(stop.events.length === 1 ? [el('p', { text: SAY.score.only })] : []), ...groundNote(game, stop), ...(noCart ? [el('p', { class: 'kh-no-cart' }, toned('bad', `${SAY.page.noCart} ${noCart}.`), ' ', button('The Armoury', () => desk.go('armoury', 'shop')).node)] : []), el('p', { class: 'kn-soft', text: `${SAY.page.points}${stop.host ? '' : ` ${SAY.page.double}`}${stop.events.length > 1 ? ` ${SAY.page.twice}` : ''}` })),
         el('div', { class: 'kh-knight' }, ...(yours ? [el('p', { text: SAY.page.yours }), ...(game.hosting.booked ? [] : [toned('bad', SAY.page.unbooked)])] : [el('h2', { text: SAY.page.how }), ways.node, about, wagon]))),
         el('h2', { class: 'kh-gap', text: SAY.page.table }), seasonHouses(game), jousters(game)],
@@ -127,7 +128,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const dark = nightNews(game), scout = game.stages.trip?.week?.scout, seen = scoutText(game), notes = [seen ? `${ONWARD.doing.saw(knightIn(game.house, scout?.who ?? '')?.name ?? 'Somebody')}: ${seen}` : '', hadText(game) ?? '', ...(open ? [lady ? CAMP.expected(lordAt(game, lady)!.name) : '', CAMP.still] : [night?.hint ? `${CAMP.went}: ${night.hint}` : '']), left.length ? CAMP.locals(list(left), CARGO[kit!].name.toLowerCase()) : ''].filter(Boolean);
     node.replaceChildren(screen({
       title: placeName(game, stop), whose: host(game, stop), status: purse(),
-      body: [...sums, ...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
+      body: [...(running ? [] : boastQuote(game, stop)), ...sums, ...(running ? [] : cupCard(desk, save)), ...(road?.what === 'quiet' && !result ? [el('p', { class: 'kh-ahead', text: roadStory(game)!.pitch })] : []), ...(dark ? [el('p', { class: 'kh-ahead' }, toned(dark.good ? 'good' : 'bad', dark.text))] : []), ...notes.map((text) => el('p', { class: 'kh-ahead', text })), el('div', { class: 'kh-split' }, el('div', { class: 'kh-knight' }, el('h2', { text: SAY.page.on }), events(game, stop), ...groundNote(game, stop), el('p', { class: 'kn-soft', text: SAY.page.twice })),
         el('div', { class: 'kh-knight' }, ...(result && !sums.length ? [] : [el('h2', { text: SAY.page.table }), seasonHouses(game)]), ...(result ? [el('h2', { ...(sums.length ? { class: 'kh-gap' } : {}), text: SAY.page.day }), stageHouses(game, stop, result)] : []))), ...grudgeCards(game, stop.id)],
       left: running ? [] : [...(couldCome(game).length ? [button(ONWARD.more.ask, () => whoComesToo(desk, stop, (page) => node.replaceChildren(page), (next) => (next ? save(next) : show()))).node] : []), ...(open ? [button(CAMP.door, () => desk.go('camp')).node] : []), button(SAY.page.sit, () => save(sitOut(desk.game()))).node], right: [enter.node],
     }));
