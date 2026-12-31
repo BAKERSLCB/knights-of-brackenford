@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Edition, Story, StoryKind } from '../../src/knights/crier';
 import { gameFrom, holdTheRest, latest, nextWeek, ridesIn, saveOf, seasonEnd, setOff, stageNow, type Game, type Ride } from '../../src/knights/game';
-import { note, weeksIn } from '../../src/knights/house';
+import { note, turnOf, weeksIn } from '../../src/knights/house';
 import { play, PLANS } from './gameBots';
 
 interface Monday { game: Game; paper: Edition; stories: Story[] }
@@ -67,14 +67,23 @@ describe('the season is yours', () => {
   it('comes home to a parade with the cup, however the day went', () => {
     expect(stageNow(won)?.host).toBeNull();
     const sorry = home(beaten(lost)); expect(sorry.some((r) => r.party.mood === 'lost')).toBe(true); expect(sorry.some((r) => r.party.title)).toBe(false);
-    const rides = home(beaten(won));
+    // A quest can also come home on the last morning. Its riders keep their own arrival,
+    // then the cup replaces every other tourney procession, even a lost joust.
+    const arrivals = home(beaten(won));
+    const quests = won.quests.news.filter((n) => n.kind === 'returned');
+    const rides = arrivals.slice(quests.length);
+    for (const [i, trip] of quests.entries()) {
+      expect(arrivals[i]!.key).toBe(`quest/${turnOf(won.house)}/${trip.questId}`);
+      expect(arrivals[i]!.party.knights).toEqual(trip.party.map((k) => k.id));
+    }
     expect(rides).toMatchObject([{ key: 'title/3', party: { mood: 'won', title: true, cargo: 'seasoncup' } }]);
     // The whole house, but for whoever is away on a quest.
     const away = won.quests.out.flatMap((e) => e.party.map((k) => k.id)), here = won.house.knights.filter((k) => !away.includes(k.id));
     expect(away.length).toBeGreaterThan(0); expect([...rides[0]!.party.knights].sort()).toEqual(here.map((k) => k.id).sort());
     // Whoever lost a horse that day would sooner not.
     const [sad] = here;
-    expect(home({ ...won, house: note(won.house, { what: 'horse', knightId: sad!.id, text: '' }) })[0]!.party.knights).not.toContain(sad!.id);
+    const parade = home({ ...won, house: note(won.house, { what: 'horse', knightId: sad!.id, text: '' }) }).find((r) => r.party.title)!;
+    expect(parade.party.knights).not.toContain(sad!.id);
     expect(ridesIn(nextWeek(won)).filter((r) => r.party.title)).toEqual([]);
   });
   it('is the first thing in the paper, whatever else happened', () => {

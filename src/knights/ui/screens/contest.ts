@@ -24,6 +24,7 @@ import { JOB_INFO } from '../../siege';
 import { openSiege } from '../../siege/screen';
 import { openPopinjay } from '../../popinjay';
 import { crewOn, lordOf, ordersPicker, raceBoard, rigOf, stillOf, toldOf } from '../chariots';
+import { bedForGerald, bellNews } from '../gerald';
 import { atTheGate, fightOf, foughtBeast, PEN_CSS, penBoard } from '../beasts';
 import { CREW_CSS } from '../crewStyle';
 import { endedAs, faceToFace, FOOT_CSS, foughtAsPair, foughtOnFoot, pairToPair, type ToldOnFoot, type ToldPair } from '../foot';
@@ -276,7 +277,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       title: textOf(c.offer).title, status: [el('span', { text: 'One at a time' })],
       body: [el('style', { text: PEN_CSS }), ...hatNews(), atTheGate(desk.game(), c, toldAtGate, (now) => { toldAtGate = now; })],
       left: [button('Let them fight without me', () => { desk.set(leaveThemToIt(desk.game())); show(); }).node],
-      right: [button('Open the gate', () => play(running()), { kind: 'main', note: `on ${beastName(beastAt(c.offer)).toLowerCase()}` }).node],
+      right: [button('Open the gate', () => play(running()), { kind: 'main', note: c.offer.beast?.gerald ? 'for Gerald' : `on ${beastName(beastAt(c.offer)).toLowerCase()}` }).node],
     }));
   }
 
@@ -314,8 +315,8 @@ export function open(desk: Desk<Game>): OpenScreen {
       const honour = earned.shift();
       if (honour) node.replaceChildren(honourPage(desk, c, honour, title, page)); else prizeGiving();
     };
-    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, prizes(desk.game(), c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
-      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
+    const prizeGiving = (): void => node.replaceChildren(screen({ title, body: [...hatsToo, ...(c.offer.beast?.gerald ? bellNews(desk, c.offer) : []), prizes(desk.game(), c, r, news), ...stable(horses), ...bills(bill), ...(c.races?.length ? [el('style', { text: CREW_CSS }), raceBoard(game, c)] : isPen(c.offer) ? [el('style', { text: PEN_CSS }), penBoard(c)] : c.ties?.length ? [tieBoard(c)] : c.bouts.length > 1 ? [board(c)] : [])],
+      left: c.offer.competition === 'stranger' ? [caseButton(desk)] : c.offer.beast?.gerald ? bedForGerald(desk, prizeGiving) : [], right: [...competitionPostcard(game, c), c.offer.hosted ? button('Count the takings', () => desk.go('hosting'), { kind: 'main' }).node : c.offer.stage || c.offer.road || c.offer.claim || c.offer.cup ? button('Carry on', () => desk.go(c.offer.road ? 'road' : c.offer.claim ? (c.offer.claim.seat ? 'seat' : 'claims') : 'stage'), { kind: 'main' }).node : button('Home', () => desk.home(), { kind: 'main' }).node] }));
     page();
     if (c.offer.competition === 'goose' && !horses.some((h) => h.what === 'died')) desk.tell(r.finishes[0]?.place === 1 ? 'gooseWon' : 'gooseLost');
   }
