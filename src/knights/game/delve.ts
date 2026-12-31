@@ -4,12 +4,12 @@
 // A trip is saved before anything of it is shown, and settled in the same save that ends it, so one that is over but not paid for can't exist.
 import { FIND_IDS, FINDS, isForFoot, footOf, footPiece, ready, takeOut, theFind, thingIn, worn, type FindId } from '../armoury';
 import { BOOKS, DELVE_HOUSE_TUNING as T, DELVE_TUNING, fallen, FOES, gotThem, hardFor, levelOf, listen, meet, newLore, paysFor, renownFor, startFetch, startTrip, turnBack, WHY_NOT, type FloorLog, type Foe, type Lore, type Thing, type Trip } from '../delve';
-import { atHome, change, giveXp, hurt, knightIn, note, send, turnOf, weeksIn, type HouseKnight } from '../house';
+import { atHome, change, dayOf, giveXp, hurt, knightIn, note, seasonAt, send, turnOf, weeksIn, type HouseKnight } from '../house';
 import { guarding, hitting, OLD_FOOT, PAIR_ARMOURS, type FootKit, type FootPiece, type PairArmour, type PairFighter, type PairWeapon } from '../pairs';
 import { branch, chance } from '../people/roll';
 import { legsCost, tireBy } from '../tourney';
 import { setsFor } from './armoury';
-import { broughtUp, fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, whyNotFetch, type Below, type Grave } from './below';
+import { broughtUp, fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, remembered, whyNotFetch, type Below, type Grave } from './below';
 import { bringHome } from './finds';
 import { legsIn } from './legs';
 import { sentSpent } from './memory';
@@ -69,7 +69,7 @@ export function whyNotDown(game: Game): string | null {
   if (!isOpen(game, 'delve')) return WHY_NOT.early;
   if (trip) return WHY_NOT.under;
   if (game.delve.below) return WHY_NOT.somebody(game.delve.below.who.name);
-  if (season === house.season) return WHY_NOT.season;
+  if (season === house.season) return remembered(game).some((g) => seasonAt({ ...dayOf(game.house), turn: g.turn }) === game.house.season) ? WHY_NOT.quiet : WHY_NOT.season;
   if (house.turnedOut) return WHY_NOT.barn;
   if (!isHomeWeek(game)) return WHY_NOT.away;
   if (game.competitions.running) return WHY_NOT.running;

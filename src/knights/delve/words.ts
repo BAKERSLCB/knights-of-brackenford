@@ -207,7 +207,7 @@ export const FETCH = {
   still: (foe: Foe): string => `It’s still the ${FOE_INFO[foe].name.toLowerCase().replace('the ', '')}!`, here: (foe: Foe): string => `${FOE_INFO[foe].name}!`,
   go: (n: string): string => `Go and get ${n}`, when: 'This week only', way: (floor: number): string => `Straight down to floor ${floor}. No crowns.`, nobody: 'Nobody',
   behind: (n: string): string => `${n} is behind both`, near: (n: string): string => `${n} is on the next floor`, far: (n: string, floors: number): string => `${floors} floors to ${n}`, hands: 'Two to carry. No further',
-  up: (n: string): string => `${n} gets up`, upLine: (n: string): string => `${n} gets up.`, home: (n: string): string => `Home, with ${n}`, without: (n: string): string => `Home, without ${n}`, kept: '“What kept you?”', down: (n: string): string => `${n} is still down there.`, again: 'Go again',
+  up: (n: string): string => `${n} gets up`, upPrice: 'It forgot them', upLine: (n: string): string => `${n} gets up.`, home: (n: string): string => `Home, with ${n}`, without: (n: string): string => `Home, without ${n}`, kept: '“What kept you?”', down: (n: string): string => `${n} is still down there.`, again: 'Go again',
   stands: 'Nobody can stand. The skeletons will bring them.',
 } as const;
 export function story(t: Trip): string {
@@ -232,7 +232,7 @@ function fetchStory(t: Trip, name: string): string {
 // ── In the house ─────────────────────────────────────────────────────────────
 /** Why the hole is shut to you, first that is true. */
 export const WHY_NOT = {
-  season: 'Shut until next season. They’re tidying up.', barn: 'Not while somebody else has the keep.', away: 'Open on a week at home.', running: 'Finish the joust first.', few: 'It takes three who can stand.',
+  season: 'Shut until next season. They’re tidying up.', /** The same, in a season somebody didn't come back up. */ quiet: 'Shut until next season.', barn: 'Not while somebody else has the keep.', away: 'Open on a week at home.', running: 'Finish the joust first.', few: 'It takes three who can stand.',
   early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', somebody: (n: string): string => `Not with ${n} down there.`, down: (n: string): string => `Not with ${n} down the hole.`, blocked: (week: number): string => `Blocked until week ${week}.`, alone: 'It takes somebody who can stand.', gear: 'Somebody has moved that. Pack again.',
 } as const;
 /** What the books say, and why anybody got better or was hurt. */

@@ -4,7 +4,7 @@ import { captainOf } from '../../src/knights/captain';
 import { DELVE_TUNING, doorsOf, FETCH, goHome, leave, type Trip } from '../../src/knights/delve';
 import {
   atCourt, candidates, contractsEnding, drillThem, fetchNow, giveRaise, giveTo, goDown, goFetch, goOn, guestList, hasSaid, hear, holdTheRest, ifCaptain, inTalks, knownPoacher, makeCaptain, makeUp, newGame, nextStop, nextWeek, nobodyStands, oathOn, packFor, partyNow,
-  poacherOf, promisesFor, refusesPromise, remembered, sellKnight, sendAway, stageNow, step, teachersFree, undone, waitingAtCourt, whyNotCaptain, whyNotCoach, whyNotDrill, whyNoTalk, whyNotOn, whyNot, wordOn, type Game,
+  poacherOf, promisesFor, refusesPromise, remembered, sellKnight, sendAway, stageNow, step, teachersFree, undone, waitingAtCourt, whyNotCaptain, whyNotCoach, whyNotDown, whyNotDrill, whyNoTalk, whyNotOn, whyNot, wordOn, type Game,
 } from '../../src/knights/game';
 import { aboveGround, atHome, downTheHole, endOf, giveStat, giveXp, knightIn, letGo, retire, turnOf, wageBill, weeksIn, whereabouts, type HouseKnight } from '../../src/knights/house';
 import { MATTERS } from '../../src/knights/game/matters';
@@ -249,6 +249,7 @@ describe('what the first reading of it got wrong', () => {
     const went = must(goFetch(g, packFor(g))), t = went.delve.trip!.now, got = step(went, goHome({ ...reached(t, t.fetch!.floor, [], 0), party: [...t.party, { who: t.fetch!.who, health: 6, wind: 50 }] }));
     expect(knightIn(got.house, ID)!.promise!.until).toBe(turn + 2);
   });
+  it('has nothing funny to say about why the hole is shut', () => { expect(whyNotDown(lost())).toBe('Shut until next season.'); });
   it('plays on with a stone that has lost its face', () => {
     let g: Game = lost(); g = { ...g, delve: { ...g.delve, graves: remembered(g).map(({ figure: _, ...rest }) => rest as never) } };
     for (let i = 0; i < 30; i++) g = nextWeek(g);
