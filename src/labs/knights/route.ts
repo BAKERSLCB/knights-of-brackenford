@@ -10,6 +10,7 @@ export const CONTEST_LAB_HASH = '#contestlab';
 export const POPINJAY_LAB_HASH = '#popinjaylab';
 export const LIEGE_LAB_HASH = '#liegelab';
 export const MELEE_LAB_HASH = '#meleelab';
+export const RANSOM_LAB_HASH = '#ransomlab';
 export const PAIRS_LAB_HASH = '#pairslab';
 export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
@@ -58,6 +59,11 @@ export function liegeLabRequested(hash: string): boolean {
 /** `#meleelab`, with or without options (`#meleelab?place=ffsb&seed=12`). Never in a release build. */
 export function meleeLabRequested(hash: string): boolean {
   return requested(hash, MELEE_LAB_HASH);
+}
+
+/** A supper after the melee. Testing builds only. */
+export function ransomLabRequested(hash: string): boolean {
+  return requested(hash, RANSOM_LAB_HASH);
 }
 
 /** `#pairslab`, with or without options (`#pairslab?seed=12`). Never in a release build. */

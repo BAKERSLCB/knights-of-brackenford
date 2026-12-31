@@ -1164,7 +1164,9 @@ Each stayed within two wins in a hundred of the same knight with both hands. The
 
 In the first 16,000 pairs without XP, the draft hook won 3.96 more jousts in a hundred and the ladle lost 2.68 more fights on foot. The hook now costs 10 speed in the joust, the ladle costs 2 strength instead of 4, and the shared cost is 5 defence instead of 6.
 
-**Titles.** Run `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts` for the same houses as before. The `sensible` plan walks past each wall and should win exactly as often. Add `TOUR_PLAN=trades` to take every offer and choose a hook, an iron hand and a ladle in that order. Both count the offers separately from the treasures taken.
+**Titles.** The first 24 houses in the paired run for #380 won 37 titles in 240 seasons before and 37 after. Every finishing place and every point matched. They used the tour bot’s `sensible` plan, walking past the wall, from seed 7000 in steps of 7919. Both builds used the same gear rules, before #389, and ran those 24 in order in one process apiece.
+
+Run `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts` for the wider check in groups of six. Add `TOUR_PLAN=trades` to take every offer and choose a hook, an iron hand and a ladle in that order. Both count the offers separately from the treasures taken.
 
 ## Still out of line
 
