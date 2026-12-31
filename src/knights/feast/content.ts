@@ -166,6 +166,6 @@ export const WORDS = {
     again: 'One a season. The cook is still lying down.', owing: 'Pay your knights first. They would notice the ham.',
     hosting: 'Not this week. The kitchen is busy with your own tourney.', food: 'Choose what to eat first.',
     poor: (n: number): string => `You are ${counted(n, 'crown')} short`, few: (n: number): string => `Seat ${n} more`,
-    feud: 'Still cross with you. Would come for a roast', liege: 'Only gets up for the works', quest: 'Away on a quest', stranger: 'Somebody at the table has gone home. Look again.',
+    feud: 'Still cross with you. Would come for a roast', liege: 'Only gets up for the works', quest: 'Away on a quest', delve: 'Down the hole', stranger: 'Somebody at the table has gone home. Look again.',
   },
 } as const;

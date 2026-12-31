@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { add, EMPTY, FIND_IDS, thingIn } from '../../src/knights/armoury';
 import { answers, answer, canGoDeeper, deeper, DELVE_HOUSE_TUNING as T, DELVE_TUNING, doorsOf, goHome, hardFor, holeOf, knows, levelOf, openDoor, paysFor, renownFor, startTrip, tipOf, turnBack, type Trip } from '../../src/knights/delve';
 import {
-  asDelver, CHECKS, gameFrom, goDown, ifLeft, isHomeWeek, lastChance, legsIn, loreOf, newGame, nextWeek, packFor, piecesFor, saveOf, seedOf, sellKnight, step, undone, whyNotDown, type Game, type Pack,
+  asDelver, CHECKS, gameFrom, goDown, guestList, ifLeft, improveThing, isHomeWeek, lastChance, legsIn, loreOf, newGame, nextWeek, packFor, piecesFor, saveOf, seedOf, sellKnight, sellThing, step, undone, whyNotDown, type Game, type Pack,
 } from '../../src/knights/game';
+import { SPREAD_IDS } from '../../src/knights/feast';
 import { knightIn, turnOf, whereabouts } from '../../src/knights/house';
 import { OLD_FOOT, type FootKit } from '../../src/knights/pairs';
 import { makeRng } from '../../src/utils/rng';
-import { bagFor, party, playOut, THINKS, USUAL } from './delveBots';
+import { bagFor, party, playOut, THINKS, USUAL } from './delvePlay';
 
 const start = (seed = 7): Game => newGame({ seed, name: 'Brackenford', colours: 'lastlight-teal' });
 const skipTo = (game: Game, season: number, week: number): Game => { let g = game; while (g.house.season < season || g.house.week < week) g = nextWeek(g); return g; };
@@ -186,6 +187,13 @@ describe('what comes of it', () => {
     expect(sellKnight(g, id!, to, 50, 'Sold').ok).toBe(false);
     expect(sellKnight(OPEN, id!, to, 50, 'Sold').ok).toBe(true);
   });
+  it('keeps them and what they have on away from the table, the smith and the shop until they are up', () => {
+    const mail = add(OPEN.armoury, { slot: 'armour', kind: 'mail' }), rich: Game = { ...OPEN, armoury: mail.armoury, house: { ...OPEN.house, crowns: 999 } }, [a] = packFor(rich).party.map((p) => p.who), { id } = mail.thing;
+    const g = down(rich, { party: packFor(rich).party.map((p, i) => ({ who: p.who, kit: { weapon: OLD_FOOT.weapon, armour: i ? OLD_FOOT.armour : { kind: 'mail', id } } })) }), done = step(g, goHome(reached(g, 1)));
+    const comes = (x: Game): string | null => guestList(x, SPREAD_IDS[0]!)[x.house.knights.findIndex((k) => k.id === a)]!.why;
+    expect(improveThing(g, id).ok).toBe(false); expect(sellThing(g, id).ok).toBe(false); expect(comes(g)).toBe('Down the hole');
+    expect(sellThing(done, id).ok).toBe(true); expect(comes(done)).toBeNull();
+  });
   it('skips anybody, and anything, that has gone since', () => {
     const g = down(OPEN), [id] = ids(g), without: Game = { ...g, armoury: EMPTY, house: { ...g.house, knights: g.house.knights.filter((k) => k.id !== id) } }, done = step(without, goHome(reached(g, 2, { fell: { [id!]: 1 } })));
     expect(done.house.crowns - g.house.crowns).toBe(200); expect(done.delve.last!.hurt).toEqual({}); expect(done.house.hurt[id!]).toBeUndefined();
@@ -219,7 +227,7 @@ describe('if the week ends with them down there', () => {
     const pays = (from: Game): number => { const { last } = nextWeek(from).delve; return last!.crowns; };
     expect(pays(stairs)).toBe(200); expect(pays(doors)).toBe(0); expect(pays(g)).toBe(0);
     const out = nextWeek(doors);
-    expect(out.delve).toMatchObject({ trip: null, deepest: null, last: { out: 'back', renown: 0 } });
+    expect(out.delve).toMatchObject({ trip: null, deepest: null, last: { out: 'back', floor: 4, renown: 0 } });
     expect(undone(stairs)[0]).toEqual({ what: 'Three of yours are down the hole', cost: 'They come home with what they’ve got.', screen: 'delve' });
     expect(undone(doors)[0]!.cost).toBe('They come home without the crowns.');
     expect(undone(OPEN).some((u) => u.screen === 'delve')).toBe(false);
@@ -251,9 +259,9 @@ describe('the save', () => {
     expect(whyNotDown(old)).toBeNull();
   });
   it('minds only what would stop it', () => {
-    const check = CHECKS.delve!, g = down(OPEN), s = g.delve, t = s.trip!.now, { hard: _, pays: __, ...plain } = t, trip = (x: object): object => ({ ...s, trip: { before: t, now: { ...t, ...x } } });
+    const check = CHECKS.delve!, g = down(OPEN), fight = ([0, 1] as const).map((i) => openDoor(now(g), i, ids(g)[0]!)).find((x) => x.at === 'fight'), s = g.delve, t = s.trip!.now, { hard: _, pays: __, ...plain } = t, trip = (x: object): object => ({ ...s, trip: { before: t, now: { ...t, ...x } } });
     for (const fine of [s, { ...s, met: ['cockatrice'], facts: ['cockatrice.weapon'] }, { ...s, trip: { before: plain, now: plain } }, trip({ party: t.party.map((d) => ({ ...d, who: { ...d.who, id: 'nobody' } })) })]) expect(check(fine)).toBeNull();
-    for (const bad of [null, [], { ...s, season: -1 }, { ...s, facts: 'all' }, { ...s, tells: [1] }, { ...s, trip: {} }, { ...s, trip: { now: t } }, trip({ floor: 7 }), trip({ floor: 0 }), trip({ at: 'pub' }), trip({ party: [] }), trip({ party: t.party.map((d) => ({ ...d, health: NaN })) }), trip({ at: 'fight', fight: null }), { ...s, last: 3 }]) expect(check(bad)).toBeTypeOf('string');
+    for (const bad of [null, [], { ...s, season: -1 }, { ...s, facts: 'all' }, { ...s, tells: [1] }, { ...s, trip: {} }, { ...s, trip: { now: t } }, trip({ floor: 7 }), trip({ floor: 0 }), trip({ at: 'pub' }), trip({ at: 'over', out: null }), ...(fight ? [trip({ ...fight, fight: { ...fight.fight!, asked: 'done' } }), trip({ ...fight, fight: { ...fight.fight!, door: { ...fight.fight!.door, foe: 'cockatrice' } } })] : []), trip({ party: [] }), trip({ party: t.party.map((d) => ({ ...d, health: NaN })) }), trip({ at: 'fight', fight: null }), { ...s, last: 3 }]) expect(check(bad)).toBeTypeOf('string');
     // Knowing about something nobody has heard of does no harm.
     expect(() => loreOf({ ...s, met: ['cockatrice'] })).not.toThrow();
   });

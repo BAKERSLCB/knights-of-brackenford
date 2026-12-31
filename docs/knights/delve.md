@@ -10,7 +10,7 @@ nothing in the game leads to it yet. The rules for a real house are in, and [bel
 
 - Rules: `src/knights/delve/`. Every number is in `tuning.ts` and every word in `words.ts`. `hole.ts` digs the hole, `delve.ts` is the trip, and `lore.ts` is what the player knows.
 - Screen: `src/knights/delve/screen/`. Rooms, doors, crowd and creatures: `src/art/knights/delve/`. Lab: `src/labs/knights/delve/`.
-- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, and `delveGame.test.ts` for the house. The bots that check the balance are in `delveBots.ts` beside them.
+- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, and `delveGame.test.ts` for the house. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
 
 ## A trip
 
@@ -123,7 +123,7 @@ Rerun it with `DELVE_SURVEY=1500 DELVE_PART=mind npx vite-node tests/knights/del
 - **If the week ends with them down there,** it is never better than the stairs: home with the crowns from the stairs, home with nothing from a door, and in a fight they hold. The [undone card](house-game.md#what-is-still-undone) says which.
 - **A trip is saved at every step,** and the save that ends one also pays for it, so closing the game is never a second go.
 
-Reading the clues against ignoring them, for a house whose three are as good as the hole expects (`playOut` in `delveBots.ts`, 600 trips each, the most careful or careless that suits each best):
+Reading the clues against ignoring them, for a house whose three are as good as the hole expects (`playOut` in `delvePlay.ts`, 600 trips each, the most careful or careless that suits each best):
 
 | Hard | Knights of | Reads: crowns | carried out | below the Black Door | Ignores: crowns | carried out | below | Times better |
 |---|---|---|---|---|---|---|---|---|

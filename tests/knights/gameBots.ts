@@ -38,7 +38,7 @@ import { answerDeal, askAround, type FairPlan } from './fairBots';
 import { backup, inTheField, onward, type OnwardPlan } from './onwardBots';
 import { getThere } from './roadBots';
 import { guard } from './troubleBots';
-import { bagFor, BLIND, playOut, THINKS } from './delveBots';
+import { bagFor, BLIND, playOut, THINKS } from './delvePlay';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }

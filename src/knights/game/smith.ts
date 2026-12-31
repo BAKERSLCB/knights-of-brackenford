@@ -11,7 +11,7 @@ import { pikeDid, pikeIsFree, pikePrice, smithyWeeks } from './brings';
 import { soldTheirs } from './minds';
 import type { Game } from './systems';
 
-type Sees = Pick<Game, 'house' | 'village' | 'armoury' | 'competitions'>;
+type Sees = Pick<Game, 'house' | 'village' | 'armoury' | 'competitions' | 'delve'>;
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const weeks = (n: number): string => (n === 1 ? 'next week' : `in ${n} weeks`);
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
@@ -22,9 +22,10 @@ export const yardOf = ({ village: { buildings } }: Pick<Game, 'village'>): Yard 
   const has = (id: keyof Yard): boolean => buildings.some((b) => b.id === id);
   return { stables: has('stables'), armoury: has('armoury'), smithy: has('smithy'), fletcher: has('fletcher') };
 };
-/** It has gone to an event that isn't over: worn, packed, or on the chariot. */
-export const isOut = ({ competitions: { running } }: Pick<Game, 'competitions'>, id: string): boolean =>
-  !!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), ...Object.values(e.foot ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id)));
+const isBelow = ({ trip }: Game['delve'], id: string): boolean => !!trip && trip.now.party.some(({ who }) => [who.weapon, who.armour].some((p) => 'id' in p && p.id === id));
+/** It has gone to an event that isn't over, worn, packed or on the chariot, or it is down the hole with somebody. */
+export const isOut = ({ competitions: { running }, delve }: Pick<Game, 'competitions' | 'delve'>, id: string): boolean =>
+  isBelow(delve, id) || (!!running && running.entrants.some((e) => running.mine.includes(e.id) && ((!!e.chariot && builtOf(e.chariot.build).includes(id)) || [...Object.values(e.kit ?? {}), ...Object.values(e.foot ?? {}), e.spare?.piece].some((p) => p && 'id' in p && p.id === id))));
 const isAway = ({ away }: Thing, turn: number): boolean => !!away && away.until > turn;
 const poor = (g: Pick<Game, 'house'>, crowns: number): string | null => (crowns > g.house.crowns ? `Costs ${crowns - g.house.crowns} more than you have` : null);
 

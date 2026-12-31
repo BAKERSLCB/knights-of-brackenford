@@ -3,7 +3,7 @@
 //
 // A trip is saved before anything of it is shown, and settled in the same save that ends it, so one that is over but not paid for can't exist.
 import { FIND_IDS, FINDS, isForFoot, footOf, footPiece, ready, takeOut, theFind, thingIn, worn, type FindId } from '../armoury';
-import { BOOKS, DELVE_HOUSE_TUNING as T, DELVE_TUNING, fallen, hardFor, levelOf, listen, meet, newLore, paysFor, renownFor, startTrip, turnBack, WHY_NOT, type FloorLog, type Foe, type Lore, type Thing, type Trip } from '../delve';
+import { BOOKS, DELVE_HOUSE_TUNING as T, DELVE_TUNING, fallen, FOES, hardFor, levelOf, listen, meet, newLore, paysFor, renownFor, startTrip, turnBack, WHY_NOT, type FloorLog, type Foe, type Lore, type Thing, type Trip } from '../delve';
 import { atHome, change, giveXp, hurt, knightIn, note, send, turnOf, weeksIn, type HouseKnight } from '../house';
 import { guarding, hitting, OLD_FOOT, PAIR_ARMOURS, type FootKit, type FootPiece, type PairArmour, type PairFighter, type PairWeapon } from '../pairs';
 import { branch, chance } from '../people/roll';
@@ -149,7 +149,7 @@ export function step(game: Game, now: Trip): Game {
 /** Up they come: what it paid, who is hurt, how tired they are and what has to be mended. Only ever once, because after it there is no trip. */
 function settleTrip(game: Game, t: Trip): Game {
   if (!game.delve.trip || !t.out) return game;
-  const { out } = t, turn = turnOf(game.house), home = out === 'home', floor = t.log.length, down = fallen(t).map((d) => d.who.id), wins = t.log.filter((l) => l.end === 'beaten').length;
+  const { out } = t, turn = turnOf(game.house), home = out === 'home', { floor } = t, down = fallen(t).map((d) => d.who.id), wins = t.log.filter((l) => l.end === 'beaten').length;
   const crowns = home ? t.pile : 0, renown = home ? renownFor(floor) : 0, line = home ? BOOKS.home(floor) : BOOKS[out], record = home && floor > (game.delve.deepest?.floor ?? 0);
   // Somebody may have gone since they went down. They are paid nothing, and miss nobody.
   const party = t.party.flatMap(({ who }) => { const k = knightIn(game.house, who.id); return k ? [k] : []; });
@@ -185,13 +185,13 @@ export const ifLeft = ({ delve: { trip } }: Pick<Game, 'delve'>): 'stairs' | 'do
 // ── Saving ─────────────────────────────────────────────────────────────────
 
 const strings = (v: unknown): boolean => Array.isArray(v) && v.every((s) => typeof s === 'string');
-/** Only what would stop it being opened: who they are is nobody's business here, and they may not live here any more. */
+/** Only what would stop it being opened, or the week being ended. One that is over is never saved, and a fight is only ever saved at its question: who they are is nobody's business here, and they may not live here any more. */
 function isTrip(v: unknown): boolean {
   if (!isRecord(v)) return false;
   const kit = (p: unknown): boolean => isRecord(p) && typeof p.kind === 'string', delver = (d: unknown): boolean => isRecord(d) && Number.isFinite(d.health) && Number.isFinite(d.wind) && isRecord(d.who) && typeof d.who.id === 'string' && isRecord(d.who.stats) && kit(d.who.weapon) && kit(d.who.armour);
   return Number.isInteger(v.seed) && Array.isArray(v.party) && v.party.length === DELVE_TUNING.party && v.party.every(delver) && Array.isArray(v.bag) && Array.isArray(v.log) && Number.isFinite(v.pile)
-    && Number.isInteger(v.floor) && (v.floor as number) >= 1 && (v.floor as number) <= DELVE_TUNING.floors && ['doors', 'fight', 'stairs', 'over'].includes(v.at as string)
-    && (v.at !== 'fight' || (isRecord(v.fight) && isRecord(v.fight.door) && Array.isArray(v.fight.pack) && Array.isArray(v.fight.rounds) && typeof v.fight.front === 'string'))
+    && Number.isInteger(v.floor) && (v.floor as number) >= 1 && (v.floor as number) <= DELVE_TUNING.floors && ['doors', 'fight', 'stairs'].includes(v.at as string)
+    && (v.at !== 'fight' || (isRecord(v.fight) && isRecord(v.fight.door) && (FOES as readonly unknown[]).includes(v.fight.door.foe) && v.fight.asked === 'now' && Array.isArray(v.fight.pack) && Array.isArray(v.fight.rounds) && typeof v.fight.front === 'string'))
     && [v.hard, v.pays].every((n) => n === undefined || Number.isFinite(n));
 }
 export function checkDelve(v: unknown): string | null {
