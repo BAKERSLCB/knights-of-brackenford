@@ -88,7 +88,7 @@ const mug = [
 ];
 
 /** The plates are oval because you have to be standing on a stool to see this much of supper. */
-export function supperArt(houses: readonly HouseId[]): PixelBuffer {
+export function supperArt(houses: readonly HouseId[], candles = true): PixelBuffer {
   const b = new PixelBuffer(w, h);
   b.fillRect(0, board, w, h - board, ink);
   b.fillRect(0, board + 1, w, 19, pine); b.fillRect(0, board + 21, w, 6, oak);
@@ -108,7 +108,7 @@ export function supperArt(houses: readonly HouseId[]): PixelBuffer {
     const dish = [roast, apples, bread][i % 3]!;
     b.sprite(dish, colours, x - Math.floor(dish[0]!.length / 2), 109 - dish.length, i % 2 === 1);
     b.sprite(mug, colours, x + 14, 99, i % 2 === 1);
-    if (i % 2) return;
+    if (!candles || i % 2) return;
     b.fillRect(x + 26, 83, 5, 27, ink); b.fillRect(x + 27, 83, 3, 13, 0xffdf9d);
     b.fillRect(x + 27, 96, 3, 11, GOLD[1]); b.fillRect(x + 27, 97, 1, 10, GOLD[3]);
     for (const y of [96, 107]) { b.fillRect(x + 24, y, 9, 3, ink); b.fillRect(x + 25, y, 7, 1, GOLD[3]); }

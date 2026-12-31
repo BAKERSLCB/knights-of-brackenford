@@ -38,6 +38,7 @@ export { knownPoacher, nowFor, poacherOf, whoTells, type PoachingState, type Tal
 export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wouldJoin, wouldListen, type Bid, type BidsState } from './bids';
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
+export { bareWat, boastOptions, boastResult, forecastOf, mayBoast, quotedAt, speakUp, sworn, type BoastResult, type Forecast, type Pledge } from './boast';
 export { atLongTable, knightOfSeason, leaveTable, nextToast, tableScenes, voteFor, type FallOfYear, type Nominee, type TableNight, type TableScene } from './longTable';
 export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, seasonEnd, seeEnd, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
 export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, whyNotOn, type Onward } from './onward';
