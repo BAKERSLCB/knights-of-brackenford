@@ -5,6 +5,7 @@ import type { DelveCue, DelveNoise } from './film';
 
 type Says = readonly (readonly [sound: KnightSound, gain: number, pitch: number])[];
 const SAYS: Readonly<Record<Exclude<DelveNoise, 'enter' | 'comes'>, Says>> = {
+  alarm: [['clankMid', 0.75, 1.65], ['clankLow', 0.45, 1.3]],
   miss: [['miss', 0.6, 0.9]], shield: [['crack', 0.5, 1.1], ['clankLow', 0.7, 1]], bite: [['thud', 0.55, 1.4]], maul: [['crack', 0.7, 0.8], ['thud', 0.6, 0.9]], floor: [['unhorse', 0.9, 0.9], ['ooh', 0.5, 0.7]], thud: [['thud', 1, 0.75]],
   helm: [['helmet', 0.8, 1], ['roll', 0.6, 1]], drop: [['clankMid', 0.6, 0.9], ['settle', 0.4, 1]], swing: [['miss', 0.6, 1.2]], clang: [['clankMid', 0.9, 0.9], ['clankLow', 0.7, 1.2]], scrape: [['clankMid', 0.35, 1.6]], shoved: [['thud', 0.7, 1]], face: [['thud', 0.9, 0.9]], glance: [['clankMid', 0.5, 1.5]],
   crash: [['unhorse', 0.9, 0.8], ['roll', 0.8, 1.1], ['clankLow', 0.6, 0.7], ['ooh', 0.4, 0.9]], rush: [['crack', 1, 0.6], ['unhorse', 1, 0.7], ['ooh', 0.6, 0.8]], roar: [['horn', 0.4, 0.8]], cut: [['thud', 0.45, 1.7]], deep: [['crack', 0.6, 1.2], ['thud', 0.5, 1.2]], kill: [['crack', 0.9, 0.8], ['thud', 0.6, 0.8]],

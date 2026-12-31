@@ -5,7 +5,7 @@ import { tryOnArt } from '../../../art/knights/delve';
 import { FITTINGS, type Fitting } from '../../../art/knights/roster';
 import { el } from '../../../ui/dom';
 import { FINDS } from '../../armoury';
-import { BOOKS, DELVE_HOUSE_TUNING, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, HAND, knownFoe, LEAVE, PAGE, story, type Trip } from '../../delve';
+import { BOOKS, DELVE_HOUSE_TUNING, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, HAND, knownFoe, LEAVE, PAGE, sightings, story, type Trip } from '../../delve';
 import { DARK_CSS, foeLikeness, inTheDark, openDelve, type DelvePerson, type DelveScreen, type Kit, type Packing } from '../../delve/screen';
 import { asDelver, asSeen, atSmith, fitHand, fetchNow, fetchWeek, goDown, goFetch, lastChance, legsIn, loreOf, mayLeave, nobodyStands, packFor, passWall, piecesFor, reachIn, seedOf, wallIn, step, whyNotDown, whyNotFetch, type Below, type Desk, type Game, type OpenScreen, type Pack } from '../../game';
 import { atHome, dayOf, knightIn, turnOf, weekAt, type HouseKnight } from '../../house';
@@ -25,6 +25,7 @@ export const HOLE_CSS = `${DARK_CSS}
 .kh .kh-hole canvas.is-hill { width: 100%; image-rendering: pixelated; } .kh .kh-hole-why { font: 400 var(--kn-text-title)/1.1 var(--kn-pixel); text-wrap: balance; }
 .kh .kh-hole-notes { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
 .kh .kh-hole-notes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 8px; align-items: center; } .kh .kh-hole-notes canvas { grid-row: 1 / span 3; width: 40px; height: 40px; border-radius: 6px; background: #a99a86; image-rendering: pixelated; }
+.kh .kh-hole-notes q { grid-column: 2; font-size: var(--kn-text-small); color: var(--kn-soft); }
 .kh .kh-smith { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .kh .kh-fit { padding: 5px 8px; justify-content: start; text-wrap: balance; }
 .kh .kh-fit b { font: 400 var(--kn-text-name)/1 var(--kn-pixel); }
@@ -175,7 +176,8 @@ function shut(desk: Desk<Game>, about?: string): HTMLElement {
   const node = screen({ title: PAGE.title, right: on, body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-hole' },
     el('div', {}, hill, el('p', { class: 'kn-soft', text: deepest ? PAGE.record(deepest.floor, list(deepest.names), deepest.season) : PAGE.nobody })),
     el('div', {}, below ? stillThere(game, below, why) : el('p', { class: 'kh-hole-why', text: why ?? BOOKS.open }), el('h2', { text: PAGE.notes }),
-      el('ul', { class: 'kh-hole-notes' }, ...FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {}, foeLikeness(f), el('strong', { text: FOE_INFO[f].name }), ...(['good', 'bad'] as const).map((how) => toned(how, fit(lore, f, how)))))))), ...(graves ? [graves] : [])] });
+      el('ul', { class: 'kh-hole-notes' }, ...FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {}, foeLikeness(f), el('strong', { text: FOE_INFO[f].name }), ...(['good', 'bad'] as const).map((how) => toned(how, fit(lore, f, how))),
+        ...sightings(lore, f).map((text) => el('q', { text: text.replace(/[“”]/g, '') }))))))), ...(graves ? [graves] : [])] });
   if (graves && about === NOT_FORGOTTEN) requestAnimationFrame(() => graves.scrollIntoView({ block: 'start' }));
   return node;
 }
