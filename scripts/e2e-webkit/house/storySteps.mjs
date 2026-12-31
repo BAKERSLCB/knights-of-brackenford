@@ -139,7 +139,14 @@ export async function ride(scene, interrupt = false) {
     }
     if (i === 2) {
       assert.deepEqual(await page.locator('.jl-score').allTextContents(), ['6', '3']);
-      assert.equal(await find('.jl-song').innerText(), 'Torra! Soup for all!');
+      const chant = find('.jl-song');
+      assert.equal(await chant.innerText(), 'Torra! Soup for all!');
+      assert.ok(await chant.evaluate((song) => {
+        const text = document.createRange();
+        text.selectNodeContents(song);
+        const words = text.getBoundingClientRect(), sign = song.getBoundingClientRect();
+        return words.left - sign.left >= 10 && sign.right - words.right >= 5;
+      }), 'The chant needs room for its note and last word');
       await look('song');
     }
     await tap(next);

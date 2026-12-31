@@ -72,7 +72,8 @@ export const JOUST_CSS = `
 .jl-foot { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; pointer-events: none; }
 .jl-foot > .jl-dock { pointer-events: auto; }
 .jl-lines { display: flex; justify-content: center; align-items: flex-end; gap: 5px; }
-.jl-song {
+/* Keep the house's paragraph reset from putting the note on top of the stripes. */
+.jl .jl-song {
   padding: 4px 10px 5px 14px; border-radius: 8px 8px 0 0; background: #fff6d8; color: var(--ink);
   box-shadow: inset 5px 0 0 var(--left-cloth), inset 7px 0 0 var(--gold); font: 400 19px/1.1 "Jersey 10", "Inter", sans-serif;
 }
@@ -95,7 +96,7 @@ export const JOUST_CSS = `
 .jl .jl-lines:has(.jl-song:not(.is-waiting):not([hidden])) .jl-caller { white-space: normal; align-self: flex-end; }
 @media (max-width: 620px) {
   .jl .jl-lines:has(.jl-song:not(.is-waiting):not([hidden])) .jl-caller { font-size: 18px; padding-inline: 8px; }
-  .jl-song { font-size: 17px; }
+  .jl .jl-song { font-size: 17px; }
 }
 /* Under the hooves, so it never covers a head. */
 .jl .jl-caller {
