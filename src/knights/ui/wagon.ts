@@ -1,56 +1,58 @@
-// src/knights/ui/wagon.ts — the wagon and its eight spaces: what is on it, drawn, and a button for everything that could be.
+// src/knights/ui/wagon.ts — the packing slip, from the same load as the picture and the party.
+import { cargoArt } from '../../art/knights/road/cargo';
 import { el } from '../../ui/dom';
+import { toCanvas } from '../joust/canvas';
 import { CARGO, spaceFor, STAGE_WORDS as SAY, STAGES } from '../stages';
 import { CARGO_IDS, type CargoId } from '../tourney';
 import { mark } from './marks';
-import { plural } from './words';
+import { list, plural } from './words';
 
-const INK: Readonly<Record<string, string>> = { b: '#8a5a2b', d: '#4a2f18', s: '#c3ccd6', g: '#7d8794', r: '#c8452f', y: '#f0c04a', w: '#f3e3bd', n: '#6a8f3c', k: '#1b1a24', p: '#d98a8a' };
-/** Twelve dots across and ten down, one letter a dot (INK), and nothing at a full stop. */
-const PICTURES: Readonly<Record<CargoId, string>> = {
-  joust: '..........rw/.........rw./........wr../.......rw.../kkkk..wr..../kryk.rw...../kyrkwr....../kryk......../.kk........./............',
-  armour: '....ssss..../...ssssss.../...skkkks.../...ssssss.../....gssg..../.ssssssssss./.sgssssssgs./.s.ssyyss.s./...ssssss.../...gg..gg...',
-  bows: '...bb......./.....bb...../......wb..../.......wb.../yssssssswbrr/.......wb.../......wb..../.....bb...../...bb......./............',
-  smith: '.......bb.../....ggggb.../....ggggb.../........b.../............/.sssssssss../sssssssssss./...ggggg..../....ggg...../..ggggggg...',
-  healer: '....wwww..../....wbbw..../....bbbb..../.wwwwwwwwww./.wwwwrrwwww./.wwwrrrrwww./.wwwrrrrwww./.wwwwrrwwww./.wwwwwwwwww./............',
-  horse: '.......b.b../......bbbbb./.....dbbkbb./....dbbbbbbb/....dbbbb.bb/...dbbbb..../bbbbbbbb..../bbbbbbbb..../b.b...b.b.../d.d...d.d...',
-  feast: '....w..w..../.....ww...../..pppppppp../.pwppppppwp./yyyyyyyyyyyy/ybybybybybyb/.yyyyyyyyyy./.gggggggggg./..gggggggg../............',
-  goods: '...nn..rr.../..nnnnrrrr../..pppprrrr../.bbbbbbbbbb./.bdbdbdbdbb./.bbbbbbbbbb./.bbdbdbdbdb./.bbbbbbbbbb./..bbbbbbbb../............',
-  chariot: 'rr........../rrr........./rrrr....rr../rrrrrrrrrr../ryyryyryyr../rrrrrrrrrrbb/..bbbbb...bb/.bb.b.bb..../.bbbkbbb..../..bbbbb.....',
-};
 export function cargoIcon(id: CargoId): HTMLCanvasElement {
-  const c = el('canvas', { class: 'kh-cargo', attrs: { width: '12', height: '10', 'aria-hidden': 'true' } }), ctx = c.getContext('2d')!;
-  PICTURES[id].split('/').forEach((row, y) => [...row].forEach((dot, x) => { const ink = INK[dot]; if (ink) { ctx.fillStyle = ink; ctx.fillRect(x, y, 1, 1); } }));
+  const c = toCanvas(cargoArt(id));
+  c.className = 'kh-cargo';
+  c.setAttribute('aria-hidden', 'true');
   return c;
 }
 
-/** The wagon with these on it, in the order they went on. */
-export function wagonArt(cargo: readonly CargoId[]): HTMLElement {
-  const used = spaceFor(cargo), free = Math.max(0, STAGES.wagon - used);
-  return el('div', { class: 'kh-wagon', attrs: { role: 'img', 'aria-label': `${SAY.page.pack(used, STAGES.wagon)}: ${cargo.map((c) => CARGO[c].name).join(', ')}` } },
-    el('div', { class: 'kh-load' }, ...cargo.map((c) => { const n = el('span', { class: 'kh-crate' }, cargoIcon(c)); n.style.gridColumn = `span ${STAGES.spaces[c]}`; return n; }), ...Array.from({ length: free }, () => el('span', { class: 'kh-space' }))), el('div', { class: 'kh-wheels' }, el('i'), el('i')));
+/** What is on board, in packing order. Two spaces for the lances, three for a chariot, etc. */
+export function cargoStrip(cargo: readonly CargoId[], capacity: number): HTMLElement {
+  const row = el('span', { class: 'kh-luggage', attrs: { role: 'img', 'aria-label': cargo.length ? list(cargo.map((id) => CARGO[id].name)) : SAY.page.empty } });
+  row.style.gridTemplateColumns = `repeat(${capacity}, minmax(0, 1fr))`;
+  for (const id of cargo) {
+    const crate = el('span', { attrs: { title: CARGO[id].name } }, cargoIcon(id));
+    crate.style.gridColumn = `span ${STAGES.spaces[id]}`;
+    row.append(crate);
+  }
+  for (let i = spaceFor(cargo); i < capacity; i++) row.append(el('span', { class: 'is-empty' }));
+  return row;
 }
 
-/** Choosing what goes. `needed` is said about whatever this stage can't be done without. */
-export function packer(start: readonly CargoId[], needed: ReadonlySet<CargoId>, onChange: (cargo: readonly CargoId[]) => void): HTMLElement {
-  let cargo = [...start];
-  const picture = el('div'), count = el('p', { class: 'kh-spaces', attrs: { role: 'status' } }), missing = el('p', { class: 'kn-soft' });
-  const tiles = CARGO_IDS.map((id) => {
-    const node = el('button', { class: 'kn-btn kn-plain kh-pack', attrs: { type: 'button', 'aria-pressed': 'false' }, onClick: () => { if (node.getAttribute('aria-disabled')) return; cargo = cargo.includes(id) ? cargo.filter((c) => c !== id) : [...cargo, id]; show(); onChange(cargo); } },
-      cargoIcon(id), el('span', {}, el('span', { class: 'kn-label' }, mark('chosen'), CARGO[id].name), el('small', {}, el('b', { text: `${plural(STAGES.spaces[id], 'space')}. ` }), CARGO[id].does)));
-    return { id, node };
+/** A tap on a packed item always frees the space, even when nothing else fits.
+ * Keep the buttons themselves in place for keyboard focus and the scroll position. */
+export function packer(start: readonly CargoId[], capacity: number, needed: ReadonlySet<CargoId>, onChange: (cargo: readonly CargoId[]) => void, unavailable: Partial<Record<CargoId, string | null>> = {}): HTMLElement {
+  let cargo = start;
+  // Keep the kit for announced events in the first row, even after taking it off.
+  const order = [...CARGO_IDS].sort((a, b) => Number(needed.has(b)) - Number(needed.has(a)));
+  const tiles = order.map((id) => {
+    const status = el('small', { class: 'kh-packing-state' });
+    const node = el('button', { class: 'kn-btn kn-plain kh-bundle', attrs: { type: 'button', 'data-cargo': id }, onClick: () => {
+      if (node.getAttribute('aria-disabled')) return;
+      cargo = cargo.includes(id) ? cargo.filter((c) => c !== id) : [...cargo, id];
+      show(); onChange(cargo);
+    } }, cargoIcon(id), el('span', {}, el('b', { text: CARGO[id].name }), status, el('small', { text: CARGO[id].does })));
+    return { id, node, status };
   });
   function show(): void {
-    const used = spaceFor(cargo);
-    picture.replaceChildren(wagonArt(cargo)); count.textContent = SAY.page.pack(used, STAGES.wagon);
-    for (const { id, node } of tiles) {
-      const on = cargo.includes(id);
+    const room = capacity - spaceFor(cargo);
+    for (const { id, node, status } of tiles) {
+      const on = cargo.includes(id), weight = STAGES.spaces[id];
+      const reason = on ? null : unavailable[id] ?? (weight > room ? SAY.page.makeRoom(plural(weight - room, 'space')) : null);
       node.setAttribute('aria-pressed', String(on));
-      if (!on && used + STAGES.spaces[id] > STAGES.wagon) node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
+      if (reason) node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
+      const action = on ? SAY.page.packed : needed.has(id) ? SAY.page.needed : SAY.page.packIt;
+      status.replaceChildren(mark(on ? 'good' : reason ? 'locked' : needed.has(id) ? 'bad' : 'chosen'), reason ?? `${action} · ${plural(weight, 'space')}`);
     }
-    const left = CARGO_IDS.filter((c) => needed.has(c) && !cargo.includes(c));
-    missing.textContent = cargo.length ? left.map((c) => CARGO[c].without).join(' ') : SAY.page.empty;
   }
   show();
-  return el('div', { class: 'kh-packing' }, el('div', { class: 'kh-packed' }, picture, count, missing), el('div', { class: 'kh-packs', attrs: { role: 'group', 'aria-label': 'What goes on the wagon' } }, ...tiles.map((t) => t.node)));
+  return el('div', { class: 'kh-bundles', attrs: { role: 'group', 'aria-label': SAY.page.load } }, ...tiles.map((t) => t.node));
 }
