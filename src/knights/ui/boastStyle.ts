@@ -35,12 +35,14 @@ export const BOAST_CSS = `
   .kb-results li { font-size: var(--kn-text-small); line-height: 1.15; padding-block: 3px; }
 }
 @container kn-page (max-width: 625px) and (max-height: 345px) {
-  .kb-wall h2 { font: 700 var(--kn-text-body)/1.12 "Inter", system-ui, sans-serif; padding-block: 4px; }
+  .kn-body:has(> .kb) + .kn-thumbs .kn-main[aria-disabled=true] { flex-direction: row; gap: 8px; }
+  .kb-wall h2 { font: 700 var(--kn-text-small)/1.12 "Inter", system-ui, sans-serif; padding-block: 4px; }
   .kb-wall p { font-size: var(--kn-text-small); line-height: 1.16; padding-bottom: 5px; }
-  .kb-wall canvas { max-height: 23cqh; object-fit: cover; }
+  .kb-wall canvas { max-height: 21cqh; object-fit: cover; }
   .kb .kb-option { font-size: var(--kn-text-small); }
   .kb-top b { font: 700 var(--kn-text-body)/1.15 "Inter", system-ui, sans-serif; }
-  .kb-ledger { padding: 9px; }
+  .kb-ledger { padding: 8px; gap: 4px; }
+  .kb-ledger small { line-height: 1.15; }
   .kb-ledger p { font-size: var(--kn-text-small); }
 }
 `;
