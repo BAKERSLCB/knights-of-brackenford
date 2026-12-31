@@ -45,6 +45,7 @@ function readPage(game: Game, page: CareerPage, all: readonly CareerPage[], ride
   const sheet = el('article', { class: 'hl-sheet', attrs: { tabindex: '0', 'aria-label': page.title } },
     el('div', { class: 'hl-sitter' }, face(page.figure, page.colours, 68), el('div', {},
       el('h2', { text: page.title }), ...(page.byname ? [line(page.byname)] : []), el('small', { text: served(game, page) }))),
+    ...(page.awards.length ? [el('p', { class: 'hl-medal', text: `Knight of the Season · ${page.awards.join(', ')}` })] : []),
     ...(page.departed?.line ? [el('p', { class: 'hl-memorial', text: page.departed.line })] : []),
     ...(guestsFor(game, page.id).length ? [button('Farewell joust', ride, { class: 'hl-ride' }).node] : []),
     el('div', { class: 'hl-stats' },
@@ -58,7 +59,7 @@ function readPage(game: Game, page: CareerPage, all: readonly CareerPage[], ride
 }
 
 export function open(desk: Desk<Game>, about = ''): OpenScreen {
-  const node = el('div', { attrs: { style: 'display:contents' } });
+  const node = el('div', { class: 'kh-fill' });
   const fromSupper = about.startsWith('farewell/');
   let shown = (fromSupper ? about.slice(9) : about) || desk.game().house.knights[0]!.id;
   let riding: JoustScreen | undefined, clean: (() => void)[] = [];
@@ -129,15 +130,15 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
     const show = farewellRide(desk.game(), shown, other);
     if (!show) { done(); return; }
     clear();
-    const full = el('div', { class: 'kh-fill' });
-    node.replaceChildren(full);
-    riding = openJoust(full, {
+    // Full-screen jousts are a direct child of the page so the village rail clears the track.
+    node.replaceChildren();
+    riding = openJoust(node, {
       ...show, occasion: 'Farewell joust', audio: houseAudio(), words: wordyTells(),
-      tools: { start: [button('Skip', done).node] },
+      tools: { start: [button('Skip', done, { class: 'kn-icon' }).node] },
       onCall: (call, before, move) => ridePass(before, { left: withAsk(call, move) }),
       endings: [{ label: fromSupper ? 'To supper' : 'To the Hall', act: done }],
     });
   }
   if (fromSupper) invite(); else book();
-  return { node, close: clear };
+  return { node, close: clear, ...(fromSupper ? { back: done } : {}) };
 }

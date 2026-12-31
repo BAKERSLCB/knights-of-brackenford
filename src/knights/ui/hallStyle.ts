@@ -10,7 +10,9 @@ export const HALL_CSS = `
 .kn .hl-sheet small { color: #634035; }
 .kn .hl-sitter { display: flex; gap: 12px; align-items: center; overflow-wrap: anywhere; }
 .kn .hl-sitter h2 { font-size: var(--kn-text-title); }
-.kn .hl-sitter p { font-weight: 700; color: #734333; }
+.kn .hl-sheet .hl-sitter p { font-weight: 700; color: #734333; }
+.kn .hl-sitter h2 + p { margin-top: 0; }
+.kn .hl-sheet.nrl-scroll-more, .kn .hl-list.nrl-scroll-more { mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
 .kn .hl-sitter > div { display: grid; gap: 2px; }
 .kn .hl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 8px 0; border-block: 1px solid #bd9760; }
 .kn .hl-stat { display: grid; align-content: start; text-align: center; }
@@ -36,11 +38,13 @@ export const HALL_CSS = `
   .kn .hl-book { grid-template-columns: 162px minmax(0,1fr); gap: 6px; }
   .kn .hl-list .kn-btn { padding: 5px; gap: 6px; }
   .kn .hl-list .kh-face { width: 34px !important; height: 34px !important; }
-  .kn .hl-sheet { padding: 10px; }
+  .kn .hl-sheet { padding: 8px 10px 18px; gap: 6px; }
+  .kn .hl-sitter { gap: 8px; }
+  .kn .hl-sitter .kh-face { width: 56px !important; height: 56px !important; }
   .kn .hl-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .kn .hl-stat:nth-child(3) { border: none; }
   .kn .hl-wall { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .kn .hl-hook.kn-btn { flex-direction: row; padding: 3px; gap: 5px; }
-  .kn .hl-frame { width: min(43%, 52px); }
+  .kn .hl-frame { width: min(38%, 50px); }
 }
 `;

@@ -26,6 +26,12 @@ export function earlierHall(game: Game): Game {
   for (const { knight, since } of game.contracts.free) {
     if (!knightIn(house, knight.id)) book[knight.id] = { years: [], departed: { ...portrait(knight, colours, knight.record), turn: since, how: 'left' } };
   }
+  // A newly saved supper can still have last night's retirees sitting at the table.
+  for (const { knight: k } of game.longTable.night?.nominees ?? []) {
+    if (!knightIn(house, k.id) && house.lastWeek?.lines.some((l) => l.what === 'retired' && l.knightId === k.id)) {
+      book[k.id] = { years: [], departed: { ...portrait(k, colours, k.record), how: 'retired', turn: turnOf(house) - 1 } };
+    }
+  }
   for (const { id, name, title, byname, turn, figure, line } of game.delve.graves ?? []) {
     book[id] = { years: [], departed: { name, title, ...(byname && { byname }), turn, figure, colours, line, how: 'lost' } };
   }
@@ -87,6 +93,8 @@ export interface CareerPage extends Likeness {
   id: string;
   years: readonly SeasonRow[];
   counted: SeasonRow;
+  /** The house can vote after the knight has already retired. */
+  awards: readonly number[];
   departed?: Pick<NonNullable<Entry['departed']>, 'how' | 'turn' | 'line'>;
   /** Lifetime totals survive, but some individual results or seasons are missing. */
   partial: boolean;
@@ -101,7 +109,10 @@ export function careerPage(game: Game, id: string): CareerPage | null {
   const counted = total(years), first = years[0]?.season;
   const partial = !first || (hall.since > 1 && first <= seasonAt({ short: house.short, turn: hall.since }))
     || !!sitter.record && counted.ridden !== sitter.record.ridden;
-  return { ...sitter, id, years, counted, ...(departed && { departed }), partial };
+  const awards = game.longTable.honours.filter((h) => h.id === id).map((h) => h.season);
+  if (!departed) return { ...sitter, id, years, counted, awards, partial };
+  const { turn, how, line, ...likeness } = departed;
+  return { ...likeness, id, years, counted, awards, departed: { turn, how, ...(line && { line }) }, partial };
 }
 export function careers(game: Game): CareerPage[] {
   const ids = new Set([...game.house.knights.map((k) => k.id), ...Object.keys(game.hall.book)]);
