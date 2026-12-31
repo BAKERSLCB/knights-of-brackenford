@@ -93,6 +93,8 @@ The rest of the list is in [ideas.md](ideas.md#the-list).
 
 ## Waiting for Leon
 
+**[Six event trials](https://bakerslcb.github.io/knights-of-brackenford/#fairlab).** Try each twice on the same draw. Copy the verdicts from **Play notes** before leaving. See [the comparison](fair.md) and [#410](https://github.com/BAKERSLCB/knights-of-brackenford/issues/410). The campaign keeps its current events while Leon tries them. **Wagon & yard** also opens the [wheelwright](wagon-lab.md) and the [practice household](yard.md) in separate tabs.
+
 **The dungeon.** The builder goes ahead with the suggestion unless Leon says otherwise.
 
 | Question | Suggested |
