@@ -151,6 +151,46 @@ the ride home. The new season is already under way.
 See `src/knights/game/longTable.ts`, `src/knights/ui/screens/longTable.ts` and `tests/knights/longTable.test.ts`. The timing and the herald’s
 words live in `src/knights/stages/tuning.ts` and `tableWords.ts`.
 
+## The Boast
+
+**Draft.** Starting in season two, visit Wat and Geoffrey on the first morning, either from the notice in the village or by tapping their
+slate. Wat likes last year's table. Geoffrey adds up each house's four best riders. Sort the field by twice the old finishing place plus
+the new place on riding strength, lowest first. Last year's table breaks ties. They give you one forecast for the whole season. A save
+from before they arrived gets its first forecast in week one, never halfway through a year.
+
+| What you swear | What settles it | Renown for keeping it |
+|---|---|---|
+| Safe | One place below the forecast or better, at worst seventh | 3 |
+| Bold | Two places above the forecast or better, at worst fifth. If they tipped you for first or second you have to win | 7 |
+| A rival | Finish above the house you name. Tap the arrow to change it before you swear | 4 |
+
+**Say nothing** leaves their prediction standing. Letting the week end does the same. Otherwise the slate and the Calendar remember
+what you actually said. A rival can quote it back at their own stage and the Grand. A new lord inherits the challenge along with the
+colours. The clerk uses the final order even if you stayed home. On equal points he counts events won, then gives you the benefit of
+the doubt. At the Long Table, Wat eats his hat if you kept your word. Otherwise you eat yours. Wat gives the next forecast bareheaded
+and has a new cap at the first stage. Neither cap belongs to a knight. Skipping supper changes nothing. The Calendar keeps last season's
+boast and the table that settled it.
+
+**Open for Leon.** Should a miss cost renown? For now the only cost is embarrassment. Nobody stakes crowns.
+
+**Checking the numbers.** Run `npx vite-node tests/knights/boastBots.ts` for 12 sensible houses, seeds 7000 + 7919 × 0 through 11.
+We took the same 36 finished tables from seasons two through four and tried all three targets against each. For the rival, take the
+one proposed first, the neighbour immediately above you in the forecast or second if you're first. The average error was 2.33 places.
+The houses averaged 229.6 renown earned a season. These are projected additions to that total, holding play and final tables fixed.
+
+| Boast | Kept | Smaller award | Draft award | Larger award |
+|---|---|---|---|---|
+| Safe | 23 of 36 | 1 adds 0.64 | 3 adds 1.92 | 5 adds 3.19 |
+| Bold | 13 of 36 | 4 adds 1.44 | 7 adds 2.53 | 12 adds 4.33 |
+| A rival | 19 of 36 | 2 adds 1.06 | 4 adds 2.11 | 8 adds 4.22 |
+
+The middle set keeps the bold choice worth more on average than the others, and the biggest award below one stage win.
+Replaying seed 22838 with each actual choice finished fourth on 110 points and 1,764 crowns every time. Renown was 318 with either
+kind of silence, 321 with Safe, 325 with Bold and 322 with a challenge to House Lull. For that run, set `BOAST_PAID=22838`.
+
+The sums are in `src/knights/stages/boast.ts`, the words in `boastWords.ts` and the numbers in `tuning.ts` beside them. The save and
+settlement live in `src/knights/game/boast.ts`. See `src/knights/ui/screens/boast.ts` and `tests/knights/boast.test.ts`.
+
 ## Grudges that travel
 
 Beat somebody badly at one stage and they come looking for that knight at the next. It works the other way round too.
