@@ -59,3 +59,23 @@ Run `npx vite-node tests/knights/yardBots.ts`. Each row gets the first outing on
 | Marsh | Dart, close | 1,882 | 118 | +6.47 |
 
 **Open.** Getting close is generous when another knight can go next week. A real house needs a comparison against missing an event and a reason to keep the catch beyond the sale.
+
+## Wagons at the gate · #416
+
+Start at [the market](http://localhost:5173/#yardlab?view=market&seed=12). Inspect **Bait** and pay 12. **Take on trail → Choose party → Pack → Use supplies → Watch quietly → Old oak → Keep**. Now open **Market → View request**. Who should go to the Beastmaster? Biscuit brings 48 crowns. Muffin brings 36. Both are good trackers. You can keep both and decline. Otherwise follow the sale through **Family** and try to take the same hound out again.
+
+A gold dot marks a new arrival. Each wagon stays for two weeks, including the last day shown. Let one go by with **Next week**, or spend those weeks raising a youngster. The visitor never stops play. On return the merchant remembers the last trade. The stock and requests alternate every round.
+
+| Visitor | First visit | First request | On return |
+| --- | --- | --- | --- |
+| The Beastmaster | Weeks 1–2. Bait 12 or Moonpie the falcon 84 | Hound with Scent 4+ | Week 7. A soft net and Pepper the hound. Wants a falcon with Sight 4+ |
+| Kit Brass | Weeks 3–4. Two soft nets 28 or three bait 36 | Falcon with Recall 4+ | Week 9. Three nets and two bait. Wants a hound with Patience 4+ |
+| Aunt May | Weeks 5–6. Thunder 130 or Custard 180 | A horse you raised and taught | Week 11. Pebble 130 and Minnow 230. Wants a horse with Balance 4+ |
+
+The stall has one of each lot. A soft net costs 14 per trip here and 18 on departure. This single-use net is a trail supply. The [armoury](armoury.md) charges 60 for a fighting net. Bait costs 12 here and 16 on departure. A horse costs 130–230 and an animal bought here brings back half, using the armoury's rates. One request per visit pays 12 above the standing offer. Even the cheapest bought animal loses 26 crowns on resale with the premium. Every price and buyer is visible before the trade. The practice book has no weekly income, bills or trading between houses.
+
+Run `npx vitest run tests/knights/yardMarket.test.ts` for missed visits, all 12 lots, a single-use request, full stalls and pens, short purses, the field trip above and repeated orders. The visit number, availability and price are checked again when paying. Refreshing restores the opening book and purse together.
+
+**Other wagons to sketch.** Madder May brings swatches to try a new dye on the house banner. Brother Herb sells a known remedy for an injured mount. Bea of the Bridge swaps a curious bell for a matching pair of spurs. The silk merchant commissions a very expensive parade cloth, shown on your favourite horse before payment. Each customer knows what they will receive.
+
+**Open.** Would a longer interval make the next visit feel more special? Would you sell to a rider you might face in the next field? Try only one merchant at a time in a real calendar before committing to any stock or prices.

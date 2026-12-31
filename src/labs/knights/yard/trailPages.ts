@@ -2,6 +2,7 @@
 import { KNIGHTS } from '../../../art/knights/roster';
 import { expedition, type Moment } from '../../../art/knights/yard/trail';
 import { help, PLACES, placeName, type Place } from './field';
+import { wagon } from './market';
 import { act, animalPic, list, naming, p, pick, row, type Desk, type Page } from './parts';
 import {
   companions, defaultPlan, hurt, local, mounts, price, resolveTrip, rideBonus, settle, stopTrip, tracks,
@@ -81,16 +82,18 @@ function edit(plan: Plan, role: 'rider' | 'mount' | 'companion'): Page {
   };
 }
 
-const cost = (y: Yard, gear: Gear): string => price(y, gear) ? price(y, gear) + ' crowns' : '1 from stores';
+const cost = (y: Yard, gear: Gear): string => price(y, gear) ? price(y, gear) + ' crowns' : 'Use 1 of ' + y.provisions[gear] + ' stored';
 function pack(plan: Plan): Page {
   return ({ y, open }) => {
     const pal = find(y, plan.companion ?? ''), fee = price(y, plan.gear), why = stopTrip(y, plan);
+    const home = y.week + T.trail.weeks, w = wagon(y);
+    const market = w.last < home ? w.guest.name + ' leaves while you’re away.' : w.guest.name + ' leaves at the end of that week.';
     return {
       title: 'Pack for the trail', art: scene(y, plan), caption: placeName[plan.place] + ' · ' + SAY[plan.place].find,
       note: SAY[plan.place].scent + ' Turning back still uses your supplies and week.',
       body: [
         row(...(['bait', 'net'] as const).map((gear) => pick(GEAR[gear], cost(y, gear), () => open(pack({ ...plan, gear })), { chosen: plan.gear === gear }))),
-        why ? p(why, 'yd-warn') : p(`${KNIGHTS[plan.rider].name} skips the week’s lesson. Home week ${y.week + T.trail.weeks} with ${y.crowns - fee} crowns.`, 'yd-bright'),
+        why ? p(why, 'yd-warn') : p(`Home week ${home} with ${y.crowns - fee} crowns. ${market}`, 'yd-bright'),
         p(pal ? `${pal.name} adds up to ${help(pal, plan.place, plan.gear)} chances in 100.` : 'You’ll read the signs on your own.'),
       ],
       actions: [act('Back', () => open(party(plan))), act(fee ? 'Set out • ' + fee : 'Use supplies', () => open(approach(plan)), true, !!why)],

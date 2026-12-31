@@ -9,6 +9,11 @@ export const YARD = {
     score: { base: 28, knight: 7, kit: 12, close: 12, right: 16, wrong: -17, max: 95 },
     rescued: { hound: 24, falcon: 26 },
   },
+  market: {
+    stay: ARMOURY_TUNING.dealer.stays, premium: 12, skill: 4,
+    horse: ARMOURY_TUNING.horse, sellsFor: ARMOURY_TUNING.sellsFor,
+    falcon: 84, hound: 76, bait: 12, net: 14,
+  },
   companion: { homeGround: 8, perGift: 2, fear: 6 },
   bonus: 2, weeksToBirth: 1, weeksToTeach: 1, rest: 1,
   /** Tenths of a second over one practice length. */

@@ -1,17 +1,14 @@
 // One book per kind. A sale changes which yard a name is in, never the family tree.
 import { paddock, ride } from '../../../art/knights/yard';
 import { help, PLACES, placeName, type Place } from './field';
-import { act, animalPic, list, naming, p, pick, row, type Desk, type Page } from './parts';
+import { sell } from './market';
+import { act, animalPic, giftLine, list, naming, p, pick, row, type Desk, type Page } from './parts';
 import { trail } from './trailPages';
 import { YARD as T } from './tuning';
 import type { Animal, Lesson, Pair, Species, Yard } from './types';
 import { FAMILY, HABIT, kind, titleOf, WHY } from './words';
-import { breed, find, nameProblem, owned, practice, rooms, sell, skill, teach, unavailable, unrelated, whyNotPair } from './yard';
+import { breed, find, nameProblem, owned, practice, rooms, teach, unavailable, unrelated, whyNotPair } from './yard';
 
-const giftLine = (a: Animal, trained = false): string => {
-  const values = trained ? [skill(a, 0), skill(a, 1)] : a.gifts;
-  return FAMILY[a.species].skills.map((name, i) => name + ' ' + values[i]).join(' · ');
-};
 function kin(y: Yard, a: Animal): string {
   if (a.parents) return a.parents.map((id) => find(y, id)!.name).join(' & ');
   return a.borrowed ? WHY.borrowed : 'No recorded parents';

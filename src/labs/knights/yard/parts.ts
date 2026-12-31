@@ -2,6 +2,8 @@ import { portrait, type Painting } from '../../../art/knights/yard';
 import { toCanvas } from '../canvas';
 import { button, h } from '../controls';
 import type { View } from './state';
+import { FAMILY } from './words';
+import { skill } from './yard';
 import type { Animal, Yard } from './types';
 
 export interface Desk {
@@ -56,3 +58,8 @@ export const animalPic = (a: Animal): HTMLCanvasElement => {
 export function naming(value: string, max: number): HTMLInputElement {
   return h('input', { class: 'yd-name', attrs: { value, type: 'text', autocomplete: 'off', 'aria-label': 'Name', maxlength: String(max) } });
 }
+
+export const giftLine = (a: Animal, trained = false): string => {
+  const values = trained ? [skill(a, 0), skill(a, 1)] : a.gifts;
+  return FAMILY[a.species].skills.map((name, i) => name + ' ' + values[i]).join(' · ');
+};
