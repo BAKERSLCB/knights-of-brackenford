@@ -3,8 +3,9 @@
 import { el, hintScroll } from '../../ui/dom';
 import { counted } from '../../utils/count';
 import { ordinal } from '../../utils/ordinal';
+import { ESTATE_WORDS } from '../estate';
 import {
-  atLongTable, atSmith, campOpen, homeThisWeek, legsIn, mayBoast, offerIn, onTheRoad, placeName, SCREENS, seasonEnd, seasonTable, stageNow, tourOf, undone, unread,
+  atLongTable, atRisk, atSmith, campOpen, homeThisWeek, legsIn, mayBoast, offerIn, onTheRoad, placeName, SCREENS, seasonEnd, seasonTable, stageNow, tourOf, undone, unread,
   type Finished, type Game, type Notice,
 } from '../game';
 import { knightIn, seasonAt, turnOf, weekAt } from '../house';
@@ -88,6 +89,8 @@ export function reminderFor(game: Game, then: number | undefined, now: number): 
   if (!then || then < 0 || !Number.isSafeInteger(then) || !Number.isSafeInteger(now) || now - then < AWAY_MS) return null;
   if (turnOf(game.house) <= 4 || unread(game) || atLongTable(game) || game.house.lastWeek?.lines.some((line) => line.what === 'lostBelow')) return null;
   if (game.delve.below || game.delve.trip || atSmith(game) || game.competitions.running || onTheRoad(game) || campOpen(game)) return null;
+  const risk = atRisk(game);
+  if (risk) return { result: '', care: `${ESTATE_WORDS.riskNotice(risk.name)}.`, next: { screen: 'land', text: 'See the grain' }, when: 'Before the week ends' };
   return { result: lastResult(game), care: careFor(game), ...nextJob(game) };
 }
 

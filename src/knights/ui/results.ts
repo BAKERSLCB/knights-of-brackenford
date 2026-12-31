@@ -6,6 +6,7 @@ import { counted } from '../../utils/count';
 import { ordinal } from '../../utils/ordinal';
 import { CRIER, PIGEON as W, tableNews, type Placing } from '../crier';
 import { atLongTable, atSmith, eightHouses, latest, undone, type Game } from '../game';
+import { turnOf } from '../house';
 import { calledFor, houseName, lordOf, neighbourAt } from '../neighbours';
 import { dressed } from './faces';
 import { lordLook, tableFace } from './lordFaces';
@@ -21,6 +22,7 @@ export function resultsFor(game: Game) {
     || gone.season !== house.season || gone.week !== house.week - 1 || gone.season !== stages.season
     || (gone.season === 1 && gone.week < CRIER.sport.from) || paper.lead.kind === 'quiet' || paper.lead.kind === 'lostBelow'
     || gone.lines.some((l) => ['lostBelow', 'leftBelow', 'fetched', 'horse', 'fell', 'hand'].includes(l.what))
+    || game.souls.lost.some((l) => l.turn === turnOf(house) - 1)
     || game.delve.below || game.delve.trip || atSmith(game) || game.competitions.running || atLongTable(game)) return null;
   const news = tableNews(eightHouses(game), stages.results, gone.week);
   if (!news) return null;

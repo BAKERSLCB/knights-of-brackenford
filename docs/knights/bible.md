@@ -191,6 +191,8 @@ and draft numbers are in [season.md](season.md), and what happens on the way the
 
 **Draft:** there is one [silly trophy](trophies.md) between you and each rival house, won at their stage, and lost at theirs or at yours. It is worth nothing at all.
 
+**Draft.** From the second spring the eight houses keep a separate [depth table at Barrow Hill](delve.md#the-golden-shovel). Bring all three home from the deepest floor to hold the golden shovel for a year. Ties share it. It pays no season points.
+
 **Draft: what makes them different.** Each competition is a row of data that mixes these, so
 adding one is cheap.
 

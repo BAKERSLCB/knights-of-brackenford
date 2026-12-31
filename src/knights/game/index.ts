@@ -17,6 +17,7 @@ export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid,
 export { askDuty } from './duties';
 export { fetchNow, fetchWeek, haveRead, mayLeave, nextHomeTurn, nobodyStands, remembered, unread, whyNotFetch, type Below, type Grave } from './below';
 export { atSmith, fitHand, passWall, reachIn, wallIn } from './hand';
+export { deepestOf, depthScore, depthsOf, depthsOpen, holdsShovel, type DepthMark, type DepthYear } from './depths';
 export { asDelver, goDown, goFetch, ifLeft, isHomeWeek, lastChance, loreOf, packFor, piecesFor, seedOf, step, whyNotDown, type DelveState, type LastTrip, type Pack, type Packed, type TripNow } from './delve';
 export { asCoach, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageMouths, pageOf, pupilsOf, raisedHere, ridesAfter, sendHome, stayAsCoach, takeInPage, teacherIn, teachersFree, turnAwayPage, whyNotCoach } from './pages';
 export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, seatsNow, spreadCost, tableNow, whyNoFeast, whyNotRing, type Invited, type Table } from './feast';
@@ -81,5 +82,5 @@ export { undone, type Undone } from './undone';
 export { SCREENS, SYSTEMS, type Game } from './systems';
 export { answerAtCourt, atCourt, cantSay, personAt, priceOf, rememberedBy, sceneAt, seenToday, waitingAtCourt, villagerAt, type CourtState, type Person, type Visit } from './court';
 export { MATTERS, type Answer, type Matter } from './matters';
-export { exileNow, fallOf, houseThen, lastExile, lendTo, lostBy, standingOf, topple, troubleFor, whyNotLend, woesText } from './falls';
+export { exileNow, fallOf, houseThen, lordThen, lastExile, lendTo, lostBy, standingOf, topple, troubleFor, whyNotLend, woesText } from './falls';
 export { comeHome, familyFollows, givenBack, safeUntil, seatCameTo, seatOffer, slipsNow, slipsText, softerBy, turnedOut, whyNotRide, wouldFollow } from './seat';

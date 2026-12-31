@@ -1,5 +1,6 @@
 // These are the same tap paths for WebKit and Chromium. No calls into the running game.
 import assert from 'node:assert/strict';
+import { depthScenes } from './depths.mjs';
 import { opening, teaser } from './opening.mjs';
 import { results, resultsSkip } from './results.mjs';
 import { training } from './training.mjs';
@@ -383,4 +384,4 @@ async function practice({ tap, page, find, look, untouched }) {
   assert.equal(await page.locator('html').getAttribute('data-text-size'), 'larger');
 }
 
-export const scenes = { opening, teaser, returning, rescue, last: winter, spring, wall, refusal, lists, results, resultsSkip, press: paper, winter, bill: supper, hall: portrait, champion, goose, loss: goose, grave, practice, training: (scene) => training(scene, failWrite) };
+export const scenes = { opening, teaser, returning, rescue, last: winter, spring, wall, refusal, lists, results, resultsSkip, press: paper, winter, bill: supper, hall: portrait, champion, goose, loss: goose, grave, practice, training: (scene) => training(scene, failWrite), ...depthScenes };
