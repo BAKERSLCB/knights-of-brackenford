@@ -6,7 +6,7 @@ import { leftThere } from '../../src/knights/game/below';
 import { takeOver } from '../../src/knights/game/deals';
 import { sellKnight } from '../../src/knights/game/memory';
 import { dayOf, hiredKnight, hurt, knightIn, turnOf, weeksIn } from '../../src/knights/house';
-import { makeRecruit } from '../../src/knights/people';
+import { asFitted, makeRecruit } from '../../src/knights/people';
 import { HALL_CSS } from '../../src/knights/ui/hallStyle';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { ridePass } from '../../src/match/joust';
@@ -69,6 +69,7 @@ describe('the book of service', () => {
     expect(G.careers(back).filter((p) => p.id === 'torra')).toHaveLength(1);
     expect(G.careerPage(back, 'torra')).toMatchObject({ record: before.record, years: before.years });
     expect(G.careerPage(back, 'torra')!.departed).toBeUndefined();
+    expect(G.guestsFor(winter(back, 'torra'), 'torra').map((guest) => guest.who.id)).toContain(g.hall.book.torra!.rivals![0]);
     const old = saved(out, true);
     expect(G.careerPage(old, 'torra')).toMatchObject({ partial: true, record: before.record, years: [] });
   });
@@ -91,6 +92,38 @@ describe('the book of service', () => {
     expect(G.careerPage(saved(start(), true), 'pip')!.partial).toBe(false);
   });
 
+  it('can still find everyone when the keep is lost, including a portrait on the wall', () => {
+    let g = G.nextWeek(start());
+    for (const k of g.house.knights) g = G.setPortrait(g, k.id);
+    const out = saved(G.turnedOut(g, ['owed', 'last']));
+    expect(out.house.knights.length).toBeLessThan(g.house.knights.length);
+    for (const k of g.house.knights) {
+      const page = G.careerPage(out, k.id)!;
+      expect(page.name).toBe(k.name);
+      if (!knightIn(out.house, k.id)) expect(page.departed).toEqual({ how: 'left', turn: turnOf(g.house) });
+      expect(G.takeDown(out, k.id).hall.wall).not.toContain(k.id);
+    }
+  });
+
+  it('reads a coach, a cottage and an old roll of honour without guessing at missing faces or dates', () => {
+    const g = start(), torra = knightIn(g.house, 'torra')!, out = G.leaveTable(winter(g, 'torra', 'aldous'));
+    const coach = { ...G.asCoach(g, knightIn(g.house, 'aldous')!), since: 13 };
+    const old = saved(saved({ ...out, pages: { ...out.pages, coach },
+      brings: { ...out.brings, old: [{ id: torra.id, name: torra.name, title: torra.title, from: null,
+        figure: { look: torra.look, mount: torra.mount }, plot: 'rows', overall: 50, since: 12 }] },
+      longTable: { honours: [{ id: 'once', name: 'Daisy', season: 1 }] },
+    }, true));
+    for (const id of ['torra', 'aldous']) {
+      const page = G.careerPage(old, id)!;
+      expect(page).toMatchObject({ partial: true, departed: { how: 'retired', turn: 12 }, years: [] });
+      expect(page.figure?.look).toEqual(knightIn(g.house, id)!.look);
+      expect(G.guestsFor(old, id)).toEqual([]);
+    }
+    const only = G.careers(old).find((p) => p.id === 'once')!;
+    expect(only).toMatchObject({ name: 'Daisy', awards: [1], partial: true, years: [] });
+    expect(only.departed).toBeUndefined(); expect(only.figure).toBeUndefined();
+  });
+
   it('makes a memorial from a death below, even if the portrait is already hanging', () => {
     const game = start(), first = G.packFor(game).party[0]!, id = first.who;
     const who = G.asDelver(game, knightIn(game.house, id)!, first.kit);
@@ -102,6 +135,10 @@ describe('the book of service', () => {
     expect(G.guestsFor(back, id)).toEqual([]);
     const earlier = G.careerPage(saved(g, true), id)!;
     expect(earlier.record).toBeUndefined(); expect(earlier.partial).toBe(true);
+    const damaged = JSON.parse(JSON.stringify(g)) as G.Game;
+    Reflect.deleteProperty(damaged.delve.graves![0]!, 'figure');
+    const stone = G.careerPage(saved(saved(damaged, true)), id)!;
+    expect(stone.departed?.how).toBe('lost'); expect(stone.figure).toBeUndefined();
   });
 });
 
@@ -133,6 +170,20 @@ describe('the farewell', () => {
     expect(G.guestsFor({ ...g, house: hurt(g.house, 'pip', 2, 'a fall') }, 'aldous')).toEqual([]);
     const tomorrow = G.nextWeek(g);
     expect(tomorrow.hall.rides).toBeUndefined(); expect(G.guestsFor(tomorrow, 'aldous')).toEqual([]);
+  });
+
+  it('shows both fittings and counts their joust effects once, even after retirement', () => {
+    const g = taught();
+    const knights = g.house.knights.map((k) => k.id === 'aldous' ? { ...k, look: { ...k.look, fitted: 'hook' as const } }
+      : k.id === 'pip' ? { ...k, look: { ...k.look, fitted: 'ladle' as const } } : k);
+    const house = { ...g.house, knights };
+    const back = saved(winter({ ...g, house }, 'aldous')), p = G.careerPage(back, 'aldous')!;
+    expect(p.figure?.look.fitted).toBe('hook');
+    const { joust: { riders }, figures } = G.farewellRide(back, 'aldous', 'pip')!;
+    expect(figures.left.look.fitted).toBe('hook'); expect(figures.right.look.fitted).toBe('ladle');
+    expect(riders.left.effects?.filter((e) => e.id === 'fitting-hook')).toHaveLength(1);
+    expect(riders.left.stats.speed).toBe(asFitted('joust', knightIn(house, 'aldous')!.stats, figures.left.look).speed);
+    expect(riders.right.stats.strength).toBe(asFitted('joust', knightIn(back.house, 'pip')!.stats, figures.right.look).strength);
   });
 
   it('waits for a real retirement and never calls an injured knight out of bed', () => {

@@ -14,7 +14,7 @@ import { plural } from './words';
 /** What the hole's page is told when it is the stone that was tapped, and what the list of them is called there. */
 export const NOT_FORGOTTEN = 'not-forgotten';
 
-const STONE_CSS = `.kh .kh-stone { flex: none; display: grid; place-items: end center; overflow: hidden; border-radius: 8px; background: var(--kn-raised); } .kh .kh-stone canvas { height: 92%; image-rendering: pixelated; }`;
+export const STONE_CSS = `.kh .kh-stone { flex: none; display: grid; place-items: end center; overflow: hidden; border-radius: 8px; background: var(--kn-raised); } .kh .kh-stone canvas { height: 92%; image-rendering: pixelated; }`;
 /** The menu waits too: there is one way off this page. */
 const FAREWELL_CSS = `
 .kh:has(> .kh-over > .kh-goodbye) > :is(.kh-rail, .kh-menu) { display: none; } .kh:has(> .kh-over > .kh-goodbye) > .kh-over { left: 0; --kn-notch-l: initial; }
@@ -29,8 +29,8 @@ ${STONE_CSS}
 `;
 
 /** Them, with nothing on their head. If the save has lost what they looked like, it is the stone, and their name is beside it either way. */
-export function likenessOf({ figure }: Pick<Grave, 'figure'>, house: Game['house']['colours'], size: number): HTMLElement {
-  try {
+export function likenessOf({ figure }: Partial<Pick<Grave, 'figure'>>, house: Game['house']['colours'], size: number): HTMLElement {
+  if (figure) try {
     const bare = bareheaded(figure), { look } = bare;
     // Somebody drawn as a picture is found by their head, and one that isn't there would be an empty frame.
     if (look.face || KNIGHT_IDS.some((id) => KNIGHTS[id].look.head === look.head)) return face(bare, house, size);

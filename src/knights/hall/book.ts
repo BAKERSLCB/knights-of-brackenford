@@ -25,7 +25,8 @@ export interface Likeness {
   title: string;
   byname?: string;
   colours: HouseId;
-  figure: Figure;
+  /** An old grave may have only a name and a stone. */
+  figure?: Figure;
   /** The lifetime jousting tally predates this book. Older graves have none. */
   record?: JoustRecord;
 }

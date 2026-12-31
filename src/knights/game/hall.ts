@@ -26,6 +26,14 @@ export function earlierHall(game: Game): Game {
   for (const { knight, since } of game.contracts.free) {
     if (!knightIn(house, knight.id)) book[knight.id] = { years: [], departed: { ...portrait(knight, colours, knight.record), turn: since, how: 'left' } };
   }
+  // The coach and the cottage remember a face, even when nobody still has the tournament cards.
+  function retired({ id, name, title, figure }: { id: string; name: string; title: string; figure: Figure }, turn: number): void {
+    if (turn > 0 && !knightIn(house, id)) book[id] = { years: [], departed: {
+      name, title, colours, turn, how: 'retired', ...(figure?.look && figure.mount && { figure }),
+    } };
+  }
+  if (game.pages.coach) retired(game.pages.coach, game.pages.coach.since - 1);
+  for (const k of game.brings.old) if (k.from === null && k.since !== null) retired(k, k.since);
   // A newly saved supper can still have last night's retirees sitting at the table.
   for (const { knight: k } of game.longTable.night?.nominees ?? []) {
     if (!knightIn(house, k.id) && house.lastWeek?.lines.some((l) => l.what === 'retired' && l.knightId === k.id)) {
@@ -33,7 +41,8 @@ export function earlierHall(game: Game): Game {
     }
   }
   for (const { id, name, title, byname, turn, figure, line } of game.delve.graves ?? []) {
-    book[id] = { years: [], departed: { name, title, ...(byname && { byname }), turn, figure, colours, line, how: 'lost' } };
+    const usable = figure?.look && figure.mount;
+    book[id] = { years: [], departed: { name, title: title || name, ...(byname && { byname }), turn, ...(usable && { figure }), colours, line, how: 'lost' } };
   }
   return Object.keys(book).length ? { ...game, hall: { ...hall, book } } : game;
 }
@@ -83,7 +92,7 @@ export function closeService(now: Game, before: Game, gone: readonly HouseKnight
     const { id, order, stats, move } = k, sitter = portrait(asSeen(before, k), house.colours, k.record);
     const line = how === 'lost' && now.delve.graves?.find((g) => g.id === id)?.line;
     const { years } = inService(book[id], house.season);
-    book[id] = { years, ...(how === 'retired' && book[id]?.rivals && { rivals: book[id].rivals }), departed: { ...sitter, turn: turnOf(house), how, ...(line && { line }) } };
+    book[id] = { years, ...(how !== 'lost' && book[id]?.rivals && { rivals: book[id].rivals }), departed: { ...sitter, turn: turnOf(house), how, ...(line && { line }) } };
     if (how === 'retired') rides[id] = { order, stats, ...(move && { move }) };
   }
   return { ...now, hall: { ...hall, book, ...(Object.keys(rides).length && { rides }) } };
@@ -104,18 +113,22 @@ export interface CareerPage extends Likeness {
 export function careerPage(game: Game, id: string): CareerPage | null {
   const { house, hall } = game, k = knightIn(house, id), filed = hall.book[id], departed = k ? undefined : filed?.departed;
   const sitter = k ? portrait(asSeen(game, k), house.colours, k.record) : departed;
-  if (!sitter) return null;
+  const honours = game.longTable.honours.filter((h) => h.id === id), awards = honours.map((h) => h.season);
+  if (!sitter) {
+    // An older award may be the only evidence of their service. Don't invent a face or a departure.
+    const name = honours[0]?.name;
+    return name ? { id, name, title: name, colours: house.colours, years: [], counted: total([]), awards, partial: true } : null;
+  }
   const years = k ? inService(filed, house.season).years : filed!.years;
   const counted = total(years), first = years[0]?.season;
   const partial = !first || (hall.since > 1 && first <= seasonAt({ short: house.short, turn: hall.since }))
     || !!sitter.record && counted.ridden !== sitter.record.ridden;
-  const awards = game.longTable.honours.filter((h) => h.id === id).map((h) => h.season);
   if (!departed) return { ...sitter, id, years, counted, awards, partial };
   const { turn, how, line, ...likeness } = departed;
   return { ...likeness, id, years, counted, awards, departed: { turn, how, ...(line && { line }) }, partial };
 }
 export function careers(game: Game): CareerPage[] {
-  const ids = new Set([...game.house.knights.map((k) => k.id), ...Object.keys(game.hall.book)]);
+  const ids = new Set([...game.house.knights.map((k) => k.id), ...Object.keys(game.hall.book), ...game.longTable.honours.map((h) => h.id)]);
   return [...ids].flatMap((id) => careerPage(game, id) ?? []);
 }
 
@@ -143,7 +156,7 @@ function soundEntry(v: unknown): boolean {
   return d === undefined || (isRecord(d) && turn(d.turn) && ['retired', 'sold', 'left', 'lost'].includes(String(d.how)) &&
     typeof d.name === 'string' && typeof d.title === 'string' && (d.byname === undefined || typeof d.byname === 'string') &&
     (d.line === undefined || typeof d.line === 'string') && typeof d.colours === 'string' && isHouseId(d.colours)
-    && isRecord(d.figure) && isRecord(d.figure.look) && isRecord(d.figure.mount) && (d.figure.traits === undefined || Array.isArray(d.figure.traits))
+    && ((d.figure === undefined && (d.how === 'lost' || d.how === 'retired')) || (isRecord(d.figure) && isRecord(d.figure.look) && isRecord(d.figure.mount) && (d.figure.traits === undefined || Array.isArray(d.figure.traits))))
     && (d.record === undefined || record(d.record)));
 }
 

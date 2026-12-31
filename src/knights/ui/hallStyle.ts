@@ -8,6 +8,7 @@ export const HALL_CSS = `
 .kn .hl-list .kn-btn[aria-pressed=true] small { color: var(--kn-onGold); }
 .kn .hl-sheet { border: 2px solid #a26b3b; background: #f2dfb6; color: #362235; box-shadow: inset 0 0 0 3px #e8c897; border-radius: 5px; padding: 12px 16px 18px; }
 .kn .hl-sheet small { color: #634035; }
+.kn .hl-initial { display: grid; place-items: center; color: var(--kn-gold); font: 400 var(--kn-text-title)/1 var(--kn-pixel); }
 .kn .hl-sitter { display: flex; gap: 12px; align-items: center; overflow-wrap: anywhere; }
 .kn .hl-sitter h2 { font-size: var(--kn-text-title); }
 .kn .hl-sheet .hl-sitter p { font-weight: 700; color: #734333; }
@@ -30,17 +31,21 @@ export const HALL_CSS = `
 .kn .hl-hook b { display: block; overflow-wrap: anywhere; color: var(--kn-gold); }
 .kn .hl-frame { display: block; position: relative; width: 100%; max-width: min(145px, 33vh); aspect-ratio: 64/78; flex: none; }
 .kn .hl-frame > canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.kn .hl-frame > .kh-face { position: absolute; top: 27%; left: 19%; width: 62% !important; height: auto !important; aspect-ratio: 1; }
+.kn .hl-frame > :is(.kh-face, .kh-stone) { position: absolute; top: 27%; left: 19%; width: 62% !important; height: auto !important; aspect-ratio: 1; }
 .kn .hl-ride-intro { display: grid; gap: 10px; width: min(100%,560px); margin: 0 auto; }
 .kn .hl-ride-intro h2 { color: var(--kn-gold); }
-.kn .hl-choices { overflow: visible; }
+.kn .hl-choices { overflow: visible; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); padding: 0; }
 @media (max-width: 700px) {
   .kn .hl-book { grid-template-columns: 162px minmax(0,1fr); gap: 6px; }
   .kn .hl-list .kn-btn { padding: 5px; gap: 6px; }
   .kn .hl-list .kh-face { width: 34px !important; height: 34px !important; }
   .kn .hl-sheet { padding: 8px 10px 18px; gap: 6px; }
   .kn .hl-sitter { gap: 8px; }
-  .kn .hl-sitter .kh-face { width: 56px !important; height: 56px !important; }
+  .kn .hl-ride-intro { gap: 5px; }
+  .kn .hl-ride-intro p { font-size: var(--kn-text-small); }
+  .kn .hl-choices .kn-btn { padding: 4px 7px; gap: 6px; }
+  .kn .hl-ride-intro h3 { font-size: var(--kn-text-body); }
+  .kn .hl-sitter :is(.kh-face, .kh-stone) { width: 56px !important; height: 56px !important; }
   .kn .hl-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .kn .hl-stat:nth-child(3) { border: none; }
   .kn .hl-wall { grid-template-columns: repeat(3,minmax(0,1fr)); }
