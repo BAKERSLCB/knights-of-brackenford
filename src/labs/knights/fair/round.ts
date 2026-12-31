@@ -1,14 +1,16 @@
 import type { KnightSound } from '../../../knights/sound/presets';
 import { DOUBLE } from '../../../knights/ui/oneTap';
 import { el } from '../../../ui/dom';
-import { nextDraw, type Note, type Report } from './book';
+import type { Note, Report } from './book';
+import { freshDraw } from './draw';
 import { FAIR, type EventId } from './words';
 import type { Trial } from './trial';
 
 export interface Desk {
   field: HTMLElement;
   note: Note;
-  again(seed: number): void;
+  again(): void;
+  fresh(): void;
   next(): void;
   notes(): void;
   play(name: KnightSound): void;
@@ -16,6 +18,7 @@ export interface Desk {
 }
 export interface Entry {
   id: EventId;
+  fresh(seed: number): number;
   open(seed: number, desk: Desk): () => void;
 }
 export const button = (label: string, onClick: () => void, cls = ''): HTMLButtonElement =>
@@ -33,6 +36,7 @@ function painter(c: HTMLCanvasElement): CanvasRenderingContext2D {
 export function enter<S>(id: EventId, trial: Trial<S>): Entry {
   return {
     id,
+    fresh: (seed) => freshDraw(id, trial, seed),
     open: (seed, desk) => open(trial, seed, desk),
   };
 }
@@ -85,8 +89,8 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
       message.textContent = result.detail;
       sheet.classList.add('is-result', result.won ? 'is-won' : 'is-out');
       calls.replaceChildren(
-        button(FAIR.again, () => desk.again(seed), 'fg-gold'),
-        button(FAIR.fresh, () => desk.again(nextDraw(seed))),
+        button(FAIR.again, desk.again, 'fg-gold'),
+        button(FAIR.fresh, desk.fresh),
         button(FAIR.verdict, desk.notes), button(FAIR.next, desk.next));
       return;
     }

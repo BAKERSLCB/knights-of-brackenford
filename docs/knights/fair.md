@@ -6,7 +6,7 @@
 
 ## A short first visit
 
-1. Pick whichever picture looks fun. Play it cold. **Same draw** keeps the course and all the rolls. Change just the call you regret. **New draw** gives you the next field. **Next event** opens the next sport on its first draw.
+1. Pick whichever picture looks fun. Play it cold. **Same draw** keeps the course and all the rolls. Change just the call you regret. **New draw** finds a field you can win or lose. It may skip a number. **Next event** opens the next sport on its first draw.
 2. After either a win or a loss, use **Verdict** to mark **Keep**, **Change** or **Cut**. A second tap clears a mark. **Play notes** has all six events, the draw numbers, your actual calls and finishes. Write down the moment you wanted a rematch or wanted to stop.
 3. **Copy notes** before a reload. Paste them into the playtest conversation or [the tracker](https://github.com/BAKERSLCB/knights-of-brackenford/issues/410). If the browser blocks the clipboard, the text is selected for a manual copy. Nothing is sent automatically. Sharing just the address gives somebody the same opening draw.
 4. **Wagon & yard** opens other trials in a new tab. The original [joust](https://bakerslcb.github.io/knights-of-brackenford/#joustlab) and [Popinjay](https://bakerslcb.github.io/knights-of-brackenford/#popinjaylab) are there to compare. Did the other side make you change your mind? Which finish would you tell someone about?
@@ -61,6 +61,23 @@ In [the Wooden Castle](siege.md) five knights take one castle. Here each side pr
 ### The Greased Pig · #422
 
 **Draw 11.** [Watch the ears](greased-pig.md). Cut left and dive left. Try cutting right first. Bram now wins the same dive. Block Bram before the dive to give the pig one more chance to embarrass you both. The tells can be learned perfectly. Whether the joke survives that is the point to test.
+
+## Why a draw number can jump
+
+An archer can do everything right and still finish behind Iri. It is frustrating to keep trying the same course if no choice could ever change that. **New draw** looks for a practice contest where different calls can produce both a win and a non-win. It picks the course before you play. It never adjusts a roll, gives a hint or changes a result after your choice.
+
+Try draw 13 in mounted archery. **New draw** goes to 15 because 14 has no outright win. A shared address still opens the exact draw, including [14](https://bakerslcb.github.io/knights-of-brackenford/#fairlab?event=archery&seed=14). **Same draw** always repeats it. The balance checks below use every draw, including the hard ones.
+
+| First 5,000 raw draws | Couldn’t change a non-win into a win | Most skipped in a row |
+| --- | ---: | ---: |
+| Great Hunt | 74 | 1 |
+| Grand Melee | 435 | 3 |
+| Steeplechase | 262 | 3 |
+| Mounted Archery | 1,192 | 7 |
+| Castle Assault | 459 | 3 |
+| Greased Pig | 0 | 0 |
+
+Run `FAIR_DRAWS=5000 npx vite-node tests/knights/fairDraws.ts`. At most eight courses are checked on a tap. If none gives both possibilities, use one of the two tested opening draws. This fallback was never needed in the sample.
 
 ## Checks on the calls
 

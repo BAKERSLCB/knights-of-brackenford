@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { entry, fromHash, hashFor, nextDraw, notesFor, type Book } from '../../src/labs/knights/fair/book';
+import { entry, firstDraw, fromHash, hashFor, nextDraw, notesFor, type Book } from '../../src/labs/knights/fair/book';
+import { trials } from '../../src/labs/knights/fair/events';
 import { fairLabRequested } from '../../src/labs/knights/route';
 
 describe('the practice grounds', () => {
@@ -17,6 +18,20 @@ describe('the practice grounds', () => {
     expect(fromHash('#fairlab?event=__proto__&seed=-9')).toEqual({ seed: 11 });
     expect(fromHash('#fairlab?event=melee&seed=123abc')).toEqual({ event: 'melee', seed: 11 });
     expect(nextDraw(99_999_999)).toBe(1);
+  });
+  it('offers two opening draws with a chance to turn each result', () => {
+    for (const t of trials) {
+      const opening = firstDraw(t.id);
+      expect(t.fresh(opening - 1)).toBe(opening);
+      expect(t.fresh(opening)).toBe(opening + 1);
+      expect(t.fresh(99_999_999)).toBe(1);
+    }
+  });
+  it('skips forced finishes when choosing a new contest and still honours a shared draw', () => {
+    const archery = trials.find((t) => t.id === 'archery')!;
+    expect(archery.fresh(13)).toBe(15);
+    expect(archery.fresh(25)).toBe(28);
+    expect(fromHash(hashFor('archery', 14))).toEqual({ event: 'archery', seed: 14 });
   });
   it('distinguishes opening the notebook mid-turn from leaving the field', () => {
     const book: Book = {};

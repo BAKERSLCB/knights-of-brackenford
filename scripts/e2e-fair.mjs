@@ -104,6 +104,18 @@ async function walk(browser, { w, h, safe, text }) {
     await tap('Wagon & yard');
     await picture('more');
     assert.equal(await page.locator('.fg-places a[target="_blank"]').count(), 8);
+    // Draw 14 offers no outright win. A shared address must still reproduce it.
+    const ride = BASE + '#fairlab?event=archery&seed=';
+    await page.goto(ride + '13');
+    await page.getByText('Draw 13', { exact: true }).waitFor();
+    for (let i = 0; i < 4; i++) {
+      await tap(page.locator('[data-call="1"]'));
+      await waitForCall();
+    }
+    await tap('New draw');
+    assert.equal(page.url(), ride + '15');
+    await page.goto(ride + '14');
+    await page.getByText('Draw 14', { exact: true }).waitFor();
     assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(window.localStorage))), initial);
     assert.deepEqual(errors, []);
   } catch (error) {

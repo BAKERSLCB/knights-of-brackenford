@@ -90,7 +90,8 @@ export function bootFairLab(): { root: HTMLElement; stop(): void } {
     leave = t.open(seed, {
       field, note: entry(book, t.id), notes, play: (name) => audio.playSfx(name),
       busy: (active) => { notebook.disabled = active; },
-      again: (draw) => start(t, draw),
+      again: () => start(t, seed),
+      fresh: () => start(t, t.fresh(seed)),
       next: () => {
         const next = trials[(trials.indexOf(t) + 1) % trials.length]!;
         start(next, firstDraw(next.id));
