@@ -39,13 +39,14 @@ export function bootHouse(): void {
  * page the second time it reloads one that was pushed, on a page with nothing else in it.
  */
 function back(hash: string): void {
-  const spareHash = `${hash}?in`;
+  const spareHash = `${hash}${hash.includes('?') ? '&' : '?'}in`;
   if (APP_PLATFORM !== 'web') { void installAndroidBack(); return; }
   const spare = (): void => { if (location.hash !== spareHash) location.hash = spareHash; };
   // Browsers skip steps that were added before a tap, so it is added at one. After a reload it is still there.
   addEventListener('click', spare, { capture: true });
   addEventListener('hashchange', () => {
-    if (!location.hash.startsWith(hash)) location.reload();
+    // The two practice books share a prefix. Back can take us from one to the other.
+    if (location.hash !== hash && location.hash !== spareHash) location.reload();
     else if (location.hash !== spareHash && closeTopMost()) spare();
   });
 }

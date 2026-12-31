@@ -2,7 +2,9 @@
 
 **Where the work stands on 31 December 2026,** and what to do next. For whoever picks it up: a person, or an AI agent in a new session.
 
-[Play a house](https://bakerslcb.github.io/knights-of-brackenford/) or [jump into Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab). In practice, start at **The joust**. Tap **Set shield** on all three passes. Watch the stand, then see who wants a rematch in **The Crier**. You can try another chapter without touching a saved house. The phone playtest publishes from `main`.
+[Play a house](https://bakerslcb.github.io/knights-of-brackenford/) · [Pip’s rematch](https://bakerslcb.github.io/knights-of-brackenford/#storylab?story=pip) · [Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab)
+
+In practice, start with **Automatic**, then repeat with **Defense**. **Aim high** on every pass and go straight through the tent. Watch the second pass against Jocelot. Reload to pick a chapter without touching a saved house. The phone playtest publishes from `main`.
 
 ## Start here
 
@@ -16,6 +18,18 @@ Use Node 22. `npm ci`, then `npm run dev`, and open `http://localhost:5173/`.
 **To carry on with an AI agent,** ask it to read this handover and pick up the next open issue from the current plan.
 
 ## What was just built
+
+[Train for the rematch, #396](https://github.com/BAKERSLCB/knights-of-brackenford/issues/396) follows Pip from his first fall to the next spring.
+The [short route](rematch.md) has the calls and scores. The [longer check](rematch.md#one-house-on-two-phones) moves one real house during the semi-final. The choices below are Draft.
+
+| In the house | Where to look |
+| --- | --- |
+| [Training](house.md#training-for-a-rematch) and [the last pigeon](crier.md#the-last-pigeon) | Choose a lesson from week five. Check the change alongside the rival on the rider card. After a stage, see who passed whom. |
+| [Gerald](beasts.md#gerald-the-unbeaten) | Visit Lady Blunt’s Beast Pen from season two. Try the net twice and read the odds. |
+| [The reminder](homecoming.md#coming-back-to-a-house) and [house files](save.md#carry-a-house-to-another-phone) | Come back after eight hours. A rescue or unfinished contest takes precedence. On the title, export a house and import it into an empty slot. |
+| [The first day](first-day-load.md) | Measure through the first pass. The other fields load as needed. The full game is still over the existing size warning. |
+
+### Torra’s season
 
 [The season stories](https://github.com/BAKERSLCB/knights-of-brackenford/issues/371) follow a knight through a good year for her and a rotten one for her house. [Repeat the walk](story-playtest.md) or [check the numbers](balance.md#season-stories).
 
@@ -51,7 +65,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 ## How far the dungeon is
 
-**It is in the real game,** from week 5 of the second season: the mound behind the keep. Somebody can be left down there below the Black Door, and if nobody goes back for them they don't come back up. That is the only way anybody of yours can die. The lab is still at `#delvelab`.
+**Barrow Hill opens in week five of the second season.** Look for the mound behind the keep. If you leave an adult knight below the Black Door, go back in time or lose them for good. The lab is still at `#delvelab`.
 
 | Step | State |
 |---|---|
@@ -62,15 +76,18 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 [The plan](delve-plan.md) covers what the player sees, the numbers, the files and the tests for each. Its numbers are first guesses for the bots to correct.
 
-**Still weak in the lab:** which door you pick matters less than who you send first. The rest is under "Still off" in [delve.md](delve.md#whether-its-worth-thinking).
+[The bell and the notebook](delve.md#the-bell-and-the-notebook) make the two doors a choice. Check how often parties find the Hand. Fewer parties reached the wall with all three still standing in the [paired runs](delve.md#matched-door-choices--draft). The price is unchanged.
+
+The [golden shovel](delve.md#the-golden-shovel) belongs to the deepest party home for a season. Ties share it. It pays no points, renown or crowns. Rivals can record a trip before the player’s first one in week five.
 
 ## What next, in order
 
 1. **Watch two people play.** Give them a phone, say nothing, and watch the first four weeks. Everything so far was judged by scripts, bots and reading.
    [What to look for](first-ten-minutes.md#how-to-tell-if-it-works).
-2. **Try [the hand](delve.md#the-hand) on a phone.** Check whether the price is clear before you decide. In the lists, can you spot the fitting, read the tell and catch the song?
-3. **Come back the next day.** Ask who earned a portrait and why. Record the player’s own words. The scripts can check that Torra’s results are true. Only people can tell us if they care.
-4. **Compare the goose separately.** The campaign still opens Quests in week five. Keep the [week-three version](quests.md#something-took-the-goose) in the lab until it has been tried.
+2. **Compare the [two rides](rematch.md#two-rides).** Ask what changed for Pip. Then see if the player spots the other house level on points and remembers that after a night away.
+3. **Try [the hand](delve.md#the-hand) on a phone.** Check whether the price is clear before you decide. In the lists, can you spot the fitting, read the tell and catch the song?
+4. **Come back the next day.** Ask who earned a portrait and why. Record the player’s own words. The scripts can check that Torra’s results are true. Only people can tell us if they care.
+5. **Compare the goose separately.** The campaign still opens Quests in week five. Keep the [week-three version](quests.md#something-took-the-goose) in the lab until it has been tried.
 
 The rest of the list is in [ideas.md](ideas.md#the-list).
 
@@ -99,7 +116,7 @@ Most pages in this folder also end with "Open, for Leon".
 ## Loose ends
 
 - **Not tried on a real phone.** The recent work was played in a browser at phone size, 844×390 and 568×320.
-- **A crash in the test version of Safari,** now and then, going from the village to a stage. Nobody knows yet whether a real iPhone does it ([#362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362)).
+- **Village to stage in WebKit.** [#362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362) is open. We saw no crash in 240 crossings on two builds and two rendering paths. The cause and any impact on iPhone are unknown. [Repeat the walk](phone-comfort.md#from-the-village-to-a-stage) and keep a trace if it happens.
 - **A slow test.** The 48-season economy check in `tests/knights/gameBots.test.ts` now uses the suite’s 180 seconds. The earlier override timed out at 120 on a GitHub runner. Every seed and check stays in the run.
 - **The stud book is not on `main`.** Branch `handover/raise-a-champion` has a big playable draft about breeding horses, a farm year and a workshop, with its own guide in
   `prototypes/stud-book/`. It was started before the rugby game was removed, so it is over 400 commits behind and clashes with `main` in about 50 places. Take ideas from it, or

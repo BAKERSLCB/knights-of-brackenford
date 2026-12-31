@@ -34,11 +34,11 @@ Size: S is one small pull request, M is one big one, L is several.
 | 11 | The stand sings ([built](joust-screen.md#three-people-and-a-dog-draft)) | M | Three people and a dog, who grow into a crowd and make up songs about what really happened |
 | 12 | The melee, loud and readable ([#352](https://github.com/ch-leon/knights-of-brackenford/pull/352)) | M | Sound, a banner you can see coming loose, and an arm that gets its moment |
 | 13 | [Something took the goose](#something-took-the-goose) ([built](quests.md#something-took-the-goose)) | M | Some quests end in a fight you watch. Week three is a separate experiment |
-| 14 | Next week is the results show | M | Night falls, pigeons bring the results, and the table slides |
+| 14 | Next week is the results show ([built](crier.md#the-last-pigeon)) | M | Night falls, a pigeon brings the results and the table moves |
 | 15 | [Ransom Day](#ransom-day) ([prototype](ransom.md), [#379](https://github.com/BAKERSLCB/knights-of-brackenford/issues/379)) | M | Win a melee well and drag one of theirs home |
 | 16 | [Patrons on the shield](#patrons-on-the-shield) | M | Sponsors, with small print |
 | 17 | [The Hall](#the-hall) ([built](house.md#the-hall-of-legends)) | M | A record for every knight you ever had, one farewell joust, and six hooks on the wall |
-| 18 | [Gerald is unbeaten in fourteen](#gerald) | M | The bear comes back every season, with a record and fans |
+| 18 | [Gerald is unbeaten in fourteen](#gerald) ([built](beasts.md#gerald-the-unbeaten)) | M | The bear comes back to Lady Blunt’s stage with a record and fans |
 | 19 | [Iron hands](#iron-hands) ([built](delve.md#the-hand)) | M | Losing a hand is the start of a knight's best chapter |
 | 20 | The Painter's Review | M | Appeal to a monk who was painting the whole thing. One of the three pictures is his thumb |
 
@@ -102,22 +102,22 @@ joust. “One more rival unhorsed and Pip passes Torra.” Replacing a portrait 
 
 ### Gerald
 
-"Fourteen fights, fourteen knights. Likes: shoulders. Dislikes: nets, since Corin." Lady Blunt and Lady Strake each keep one named animal. It learns, so last year's
-answer isn't this year's. Beat it and it retires, and you may bring it home, where it sleeps outside the keep and frightens the tax man.
+**Built as a draft.** [Lady Blunt’s bear](beasts.md#gerald-the-unbeaten) learns from the last Pen. Beat him and he retires. Try the two guest chapters in [Pip’s book](rematch.md#eight-starting-points). A second named beast for Lady Strake remains an idea.
 
 ### Iron hands
 
 **Built in [The hand](delve.md#the-hand).** It starts with a choice whose price is printed on the button. The smith has three drawings. A hook catches the saddle when a knight would fall. An iron hand hits harder, and won't let go when it should. A ladle means soup for everybody at home.
 
+## More from the list
+
+[Train for the rematch](rematch.md) adds a [training priority](house.md#training-for-a-rematch), a [reminder after a break](homecoming.md#coming-back-to-a-house) and a way to [carry a house to another phone](save.md#carry-a-house-to-another-phone). You can still leave every lesson to the knight.
+
 ## Gaps nobody has filled
 
-- **You can't tell a knight what to work on.** Only which yards you built decides it. One tap a knight would do: a stat, or "hide your tells", or "stay on the horse".
 - **Every rival has a style of riding and you don't.**
 - **Finishing last costs nothing.** A table needs a bottom: a wooden spoon to display would be a start.
 - **Changing class** is decided and isn't built ([#50](https://github.com/ch-leon/knights-of-brackenford/issues/50)).
-- **Nothing catches you up** after a day away. Three lines would do: where you are in the table, who is hurt, and what you were about to do.
 - **There is no music.** Start with one short tune that Leon has heard and likes.
-- **There is no way to carry a house to a new phone.** Do this before many people play. Losing a ten-season house ends somebody's interest for good.
 - **There is no gentler setting for blood.** It is cheap insurance before the stores see it.
 
 ## Looked at and left out
