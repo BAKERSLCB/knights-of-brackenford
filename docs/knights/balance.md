@@ -1105,28 +1105,26 @@ The first two are the same inside luck, so the fairs are a choice and not a chor
 
 ## After the hole
 
-31 December 2026. [The hole under Barrow Hill](delve.md#in-a-real-house), once a season, ten seasons, 24 houses each. `sensible` reads the clues and goes when four are at home and its best three aren't tired. `upstairs` is the same house and never goes.
-`GAME_PLANS=sensible GAME_SURVEY=12 GAME_FROM=12 npx vite-node tests/knights/gameBots.ts` is one part of it.
+31 December 2026. [The hole under Barrow Hill](delve.md#in-a-real-house), once a season, ten seasons, 72 houses each, with [carrying somebody](delve.md#left-behind) costing half the crowns found below the Black Door. `sensible` reads the clues and goes when four are at home and its best three aren't tired. `upstairs` is the same house and never goes.
+`GAME_PLANS=sensible GAME_SURVEY=12 GAME_FROM=24 npx vite-node tests/knights/gameBots.ts` is one part of it, and 36, 48, 60, 72 and 84 are the rest.
 
 | A trip, `sensible` | Season 2 | Season 3 | Seasons 4 to 7 | Seasons 8 to 10 |
 |---|---|---|---|---|
-| Crowns | 113 | 163 | 193 | 273 |
+| Crowns | 109 | 134 | 178 | 250 |
 | Target | | 150 to 250 | | 220 to 400 |
-| Carried out | 33% | 25% | 21% | 14% |
-| Below the Black Door | 29% | 38% | 33% | 43% |
-| Hurt, of the three | 1.8 | 1.7 | 1.7 | 1.4 |
+| Carried out | 22% | 22% | 21% | 14% |
+| Below the Black Door | 17% | 35% | 36% | 45% |
+| Hurt, of the three | 1.7 | 1.6 | 1.7 | 1.4 |
 
 | After ten seasons | `sensible` | `upstairs` | Target |
 |---|---|---|---|
-| Crowns, the middle house (two lots of 12) | 3,477 and 2,443 | 2,961 and 2,547 | never more than 3% richer |
-| Average knight | 66 and 66 | 66 and 64 | the same |
-| Points in season ten | 133 and 124 | 126 and 113 | the same |
+| Crowns, the middle house (the average of six lots of 12) | 2,799 | 3,012 | never more than 3% richer |
+| Average knight | 65 | 65 | the same |
+| Points in season ten | 127 | 128 | the same |
 
-- **24 houses can't settle the 3%.** Two lots of the same house are 1,000 crowns apart. It looks level, and a run of 96 is still to do.
+- **Going down is not a wage.** The house that goes is 7% poorer, which is well inside the luck of the draw: one lot of twelve against another moves by more than that. What it brings home is renown, experience, odd things and a story.
+- **Season 3 pays a little under its target,** at 134 crowns against 150. It was 163 over 24 houses before carrying cost anything.
 - **The first trip or two go wrong more often** than the bots' plain hole does, because a young house has few good weapons and the old sword and coat are wrong for a good deal of what is down there.
-- **Both tables are from before [carrying somebody](delve.md#left-behind) cost anything.** It now costs half the crowns found below the Black Door.
-
-> **To fill in: the long run.** `sensible` against `upstairs` over 96 houses, with the rules as they are now. It replaces the two tables above, and settles the 3%.
 
 ### Leaving somebody
 

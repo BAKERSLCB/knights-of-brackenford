@@ -5,7 +5,7 @@ import { answers, canGoDeeper, carryCost, couldLeave, DELVE_HOUSE_TUNING as T, D
 import {
   CHECKS, fetchNow, fetchWeek, gameFrom, goDown, goFetch, haveRead, isHomeWeek, mayLeave, newGame, nextHomeTurn, nextWeek, nobodyStands, packFor, saveOf, sellKnight, sellThing, sendAway, step, unread, whyNotDown, whyNotFetch, type Game,
 } from '../../src/knights/game';
-import { knightIn, turnOf, weeksIn, whereabouts } from '../../src/knights/house';
+import { knightIn, nameOffers, turnOf, weeksIn, whereabouts } from '../../src/knights/house';
 import { party, playOut, THINKS, trip, USUAL } from './delvePlay';
 
 const FIVE = newGame({ seed: 7, name: 'Brackenford', colours: 'lastlight-teal', knights: ['torra', 'pip', 'aldous', 'bram', 'cael'] as never });
@@ -131,6 +131,8 @@ describe('going back', () => {
     expect(got.delve).toMatchObject({ below: null, trip: null, season: WEEK.delve.season, last: { fetch: { id: ID, got: true } } }); expect(whereabouts(got.house, ID)).toMatchObject({ at: 'hurt' });
     expect([got.house.crowns, got.house.renown]).toEqual([WEEK.house.crowns, WEEK.house.renown]); expect(got.memory.facts.some((f) => f.what === 'fetched')).toBe(true);
     const on = nextWeek(got); expect(knightIn(on.house, ID)).toBeDefined(); expect(on.delve.graves).toEqual([]);
+    // And a name for it, which can't be earned any other way.
+    expect(nameOffers({ knights: on.house.knights.map((k) => (k.id === ID ? { ...k, deeds: { fetched: k.deeds?.fetched ?? 0 } } : k)) }).find((n) => n.knightId === ID)).toMatchObject({ name: 'the Fetched' });
   });
   it('can be tried again the same week by anybody still standing, with other doors, and is a week’s work either way', () => {
     const one = go(WEEK), no = failed(one); expect(no.delve.below).toMatchObject({ tries: 1 }); expect(whyNotFetch(no)).toBeNull();
