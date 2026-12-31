@@ -59,6 +59,7 @@ export const WORDS = {
     nobody: 'Pick who goes.',
     twice: 'A knight can only go once.',
     hurt: (name: string, n: number): string => `${name} is in the infirmary for another ${weeks(n)}.`,
+    smith: (name: string) => `${name} needs to see the smith at Barrow Hill first.`,
     busy: (name: string, title: string): string => `${name} is already busy: ${title}.`,
     poor: (cost: number, crowns: number): string => `That costs ${counted(cost, 'crown')} and you have ${crowns}.`,
     barn: (most: number): string => `The barn is full. There is only straw for ${most}.`,

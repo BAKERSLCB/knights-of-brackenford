@@ -78,6 +78,10 @@ export interface Left { readonly who: PairFighter; readonly floor: number; reado
 /** Going back for them. They are on floor `floor`, and what put them there is behind one of its doors. */
 export interface FetchSetup { seed: number; party: readonly PairFighter[]; bag: readonly Thing[]; hard?: number; fetch: Left }
 export interface TripSetup extends Deeper { seed: number; party: readonly PairFighter[]; bag: readonly Thing[] }
+export const TREASURES = ['crown', 'rings', 'cat'] as const;
+export type Treasure = (typeof TREASURES)[number];
+/** A glint in the wall at the stairs. Once taken, it comes out however the trip ends. */
+export interface Wall { readonly floor: number; readonly what: Treasure; readonly who: string; readonly taken?: true }
 export interface Trip extends Deeper {
   readonly seed: number;
   readonly party: readonly Delver[];
@@ -95,4 +99,5 @@ export interface Trip extends Deeper {
   readonly left?: Left;
   /** Whoever this trip is for. It pays nothing, goes no deeper than they are, and leaves nobody. */
   readonly fetch?: Left;
+  readonly wall?: Wall;
 }

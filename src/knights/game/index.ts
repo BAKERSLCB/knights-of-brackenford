@@ -15,6 +15,7 @@ export { retiring, saidSo } from './ageing';
 export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid, lengthsOf, signAgain, termsFor, whyNoTalk, wouldHave, type ContractsState, type FreeKnight, type Terms } from './contracts';
 export { askDuty } from './duties';
 export { fetchNow, fetchWeek, haveRead, mayLeave, nextHomeTurn, nobodyStands, remembered, unread, whyNotFetch, type Below, type Grave } from './below';
+export { atSmith, fitHand, passWall, reachIn, wallIn } from './hand';
 export { asDelver, goDown, goFetch, ifLeft, isHomeWeek, lastChance, loreOf, packFor, piecesFor, seedOf, step, whyNotDown, type DelveState, type LastTrip, type Pack, type Packed, type TripNow } from './delve';
 export { asCoach, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageMouths, pageOf, pupilsOf, raisedHere, ridesAfter, sendHome, stayAsCoach, takeInPage, teacherIn, teachersFree, turnAwayPage, whyNotCoach } from './pages';
 export { chooseFood, comesTo, feastHeld, fullName, guestList, ringBell, seat, seatsNow, spreadCost, tableNow, whyNoFeast, whyNotRing, type Invited, type Table } from './feast';

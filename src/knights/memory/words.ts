@@ -78,6 +78,7 @@ export const TELL: Readonly<Record<FactKind, (t: Told) => string>> = {
   wrecked: ({ by, to }) => `${by} wrecked a chariot with ${to} in it.`,
   // Two who fought as a pair. Whoever was left is cross with whoever gave the order.
   leftBelow: ({ by, to }) => `${by} left ${to} under Barrow Hill.`,
+  fitted: ({ by, to, about }) => `${by} had ${about === 'ladle' ? 'a ladle' : about === 'iron' ? 'an iron hand' : 'a hook'} made for ${to}.`,
   fetched: ({ by, to }) => `${by} went back down Barrow Hill for ${to}.`,
   lostBelow: ({ by, to, other }) => `${by} left ${other ?? 'somebody'} under Barrow Hill and never got them back. ${to} knew them.`,
   wentBack: ({ by, to }) => `${by} went back for ${to} in the pairs, and got them up.`,

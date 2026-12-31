@@ -3,6 +3,7 @@ import { solveArm } from './shoulders';
 // src/art/knights/body.ts — draws one knight in one pose, on foot or in the saddle.
 import { joint, type Brush, type Vec } from './brush';
 import { drawAimedLance, drawBanner, drawEmblem, drawLance, drawPennon, drawShield, drawStump, drawWeapon, LANCE, trimmed } from './gear';
+import { drawFitting } from './fitting';
 import { drawHead } from './heads';
 import { CREAM, FUR, GOLD, IRON, LEATHER, SILVER, STEEL, WOOD, type Livery, type Ramp } from './palette';
 import { drawPlume } from './plume';
@@ -128,7 +129,8 @@ function leg(b: Brush, k: Kit, hip: Vec, foot: Foot, far: boolean) {
     b.stamp(IRON[0]);
   }
 }
-export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, motion?: Pose['motion']): Vec {
+type Grip = 'weapon' | 'shield' | 'shield-away' | 'unshielded' | 'reins';
+export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, grip: Grip, motion?: Pose['motion']): Vec {
   const r = k.f.armR;
   const { style, action, t } = motion ?? { style: 'standard', action: '', t: 0 };
   const { pivot: shoulder, elbow, roll } = solveArm(style, action, t, k.f, socket, hand, far);
@@ -139,7 +141,7 @@ export function arm(b: Brush, k: Kit, socket: Vec, hand: Vec, far: boolean, moti
   b.stamp();
 
   pauldron(b, k, shoulder, roll, far);
-  gauntlet(b, k, elbow, hand, far);
+  gauntlet(b, k, elbow, hand, far, grip);
   if (!far) armTrim(b, k, shoulder, [elbow, hand]);
   return shoulder;
 }
@@ -207,7 +209,13 @@ export function gloveMaterial(k: Kit): Ramp {
   return k.cap === FUR ? IRON : k.sleeve === k.metal ? k.metal : LEATHER;
 }
 
-export function gauntlet(b: Brush, k: Kit, elbow: Vec, hand: Vec, far: boolean): void {
+export function gauntlet(b: Brush, k: Kit, elbow: Vec, hand: Vec, far: boolean, grip: Grip): void {
+  const { look } = k.knight;
+  if (grip !== 'weapon' && (look.fitted || look.bandaged)) {
+    // The reins come over the horse's neck, drawn afterwards.
+    if (grip !== 'reins') drawFitting(b, look, hand, grip === 'shield' || (grip === 'shield-away' && !!look.shield), grip === 'shield-away' ? -1 : 1);
+    return;
+  }
   const r = k.f.armR, heavy = k.cap === FUR;
   const a = (Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) * 180) / Math.PI;
   const shell = gloveMaterial(k),
@@ -485,10 +493,15 @@ export function torsoAt(f: Frame, pose: Pose, seat?: Seat) {
   return { hip, lean, up, chest, neck, head, nearShoulder, farShoulder };
 }
 
+/** Keep the fitting above the horse's crest until the rider is clear of the saddle. */
+export const mountedGrip = (pose: Pose, look: Look): Vec =>
+  look.fitted ? [pose.far[0], Math.min(look.shield ? -5 : -10, pose.far[1])] : pose.far;
+
 /** Contact points for painters and for placing sparks without painting another frame. */
-export function gripsAt({ nearShoulder, farShoulder, chest, up }: ReturnType<typeof torsoAt>, pose: Pose, look: Look) {
+export function gripsAt({ nearShoulder, farShoulder, chest, up }: ReturnType<typeof torsoAt>, pose: Pose, look: Look, mounted = false) {
   const near: Vec = [nearShoulder[0] + pose.near[0], nearShoulder[1] + pose.near[1]];
-  const far: Vec = [farShoulder[0] + pose.far[0], farShoulder[1] + pose.far[1]];
+  const grip = mounted ? mountedGrip(pose, look) : pose.far;
+  const far: Vec = [farShoulder[0] + grip[0], farShoulder[1] + grip[1]];
   const guard: Vec = look.shield ? [far[0] + 2, far[1]] : chest(0, -up + 6);
   return { near, far, guard };
 }
@@ -496,17 +509,18 @@ export function gripsAt({ nearShoulder, farShoulder, chest, up }: ReturnType<typ
 /**
  * Draw the knight. With a `seat` they ride: `steed` is called once the parts behind the horse are
  * down, so its neck covers the shield arm and its back carries the cape and near leg.
+ * A separate shield is drawn by the caller, after the knight. The grip still needs room for it.
  */
 export function drawKnight(
   b: Brush, knight: Figure, c: Livery, pose: Pose, seat?: Seat, steed?: () => void,
-  { nearArm = arm, showShield }: { nearArm?: typeof arm; showShield?: boolean } = {},
+  { nearArm = arm, showShield }: { nearArm?: typeof arm; showShield?: boolean | 'separate' } = {},
 ): Anchors {
   const k = kit(knight, c, !!seat),
     { f } = k,
     { look } = knight;
   const body = torsoAt(f, pose, seat);
   const { hip, lean, neck, head, nearShoulder, farShoulder } = body;
-  const { near, far, guard } = gripsAt(body, pose, look);
+  const { near, far, guard } = gripsAt(body, pose, look, !!seat);
   const drop = seat ? 13 : -hip[1] - 5;
 
   function mantle() {
@@ -567,10 +581,11 @@ export function drawKnight(
     leg(b, k, [hip[0] + f.wide * 0.38, hip[1]], pose.farFoot, true);
   }
   if (pose.behind) held();
-  arm(b, k, farShoulder, far, true, pose.motion);
-  if (pose.held === 'bow') carryBow(b, far, pose.aim);
   const adjustingCap = pose.motion?.style === 'pip' && pose.motion.action === 'idle';
-  if (look.shield && (showShield ?? !adjustingCap)) {
+  const strapped = showShield === 'separate' || (!!look.shield && (showShield ?? !adjustingCap));
+  arm(b, k, farShoulder, far, true, strapped ? 'shield' : 'unshielded', pose.motion);
+  if (pose.held === 'bow') carryBow(b, far, pose.aim);
+  if (look.shield && strapped && showShield !== 'separate') {
     const s = look.shield;
     b.at(guard[0], guard[1], lean * 0.5, () => drawShield(b, s, c, look.emblem, look.made?.shield, pose.cracked));
   }
@@ -607,7 +622,7 @@ export function drawKnight(
     if (look.plume) drawPlume(b, pose.sway);
   });
   if (!pose.behind) held();
-  const shoulder = nearArm(b, k, nearShoulder, near, false, pose.motion);
+  const shoulder = nearArm(b, k, nearShoulder, near, false, 'weapon', pose.motion);
   carried(b, knight, [shoulder[0] - f.pauldron, shoulder[1]], [hip[0] - f.wide * 0.8, hip[1] + 4]);
   return { shoulder: nearShoulder, hand: near, far, head, guard };
 }

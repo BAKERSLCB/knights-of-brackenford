@@ -82,7 +82,7 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
 }
 
 /** The lines of the week's books that are stories. The rest are only sums. */
-const BOOKS = ['joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'feast', 'scandal', 'horse', 'fell', 'feud', 'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved', 'leftBelow', 'fetched', 'lostBelow'] as const satisfies readonly StoryKind[];
+const BOOKS = ['joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'feast', 'scandal', 'horse', 'fell', 'feud', 'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'hand', 'delved', 'leftBelow', 'fetched', 'lostBelow'] as const satisfies readonly StoryKind[];
 const fromBooks = (what: string): what is (typeof BOOKS)[number] => (BOOKS as readonly string[]).includes(what);
 /** The news in the house's own week: who came, who went, who wants more and who has not been paid. */
 function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
@@ -94,7 +94,7 @@ function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
     const k = h.knights.find((o) => (knightId ? o.id === knightId : what === 'joined' && text.includes(o.title)));
     if (!k && (what === 'raise' || what === 'fit' || what === 'retiring' || what === 'knighted' || what === 'plumeWon')) continue;
     // How a trip under the hill ended picks its lines, as a competition does. It is all one hole, so only the best story out of it gets in.
-    const hole = what === 'delved' || what === 'leftBelow' || what === 'fetched' || what === 'lostBelow', how = hole ? { ...(told?.how ? { on: told.how } : {}), prize: told?.how === 'record' ? CRIER.record : 0 } : {};
+    const hole = what === 'hand' || what === 'delved' || what === 'leftBelow' || what === 'fetched' || what === 'lostBelow', how = hole ? { ...(told?.how ? { on: told.how } : {}), prize: told?.how === 'record' ? CRIER.record : 0 } : {};
     // Whoever didn't come back up isn't in the house, but it is still their story.
     out.push(lead(what, hole ? 'the hole' : at ?? what, k?.id ?? (what === 'lostBelow' ? knightId ?? null : null), { house, note: text, ...(k ? { name: k.name } : {}), ...told }, how));
   }

@@ -116,11 +116,13 @@ export interface Plan {
    * Down the hole once a season, with four or more at home and none of the best three tired: reading the clues, not bothering to, or never. None of those
    * ever leaves anybody. `leaves` reads them, leaves whoever it may, and goes back as often as it can the week it can. `abandons` leaves them and never goes back.
    */
-  delves: 'reads' | 'blind' | 'never' | 'leaves' | 'abandons';
+  delves: 'reads' | 'blind' | 'never' | 'leaves' | 'abandons' | 'trades';
 }
 const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', tilts: 'manners', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', fairs: 'reads', onward: 'reads', claims: 'calm', delves: 'reads' };
 export const PLANS = {
   sensible: SENSIBLE,
+  /** Like sensible, but takes each treasure offered. Crown gets a hook, rings an iron hand, cat a ladle. */
+  trades: { ...SENSIBLE, delves: 'trades' },
   /** The same, but the knights choose their own calls. */
   handsOff: { ...SENSIBLE, calls: false },
   /** The same, but promises anybody anything and never thinks of it again. */
@@ -300,12 +302,26 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
   return plan.onward && !game.delve.below ? onward(game, plan.onward) : game;
 }
 
-function barrow(game: Game, plan: Plan): Game {
+export function barrow(game: Game, plan: Plan): Game {
   if (plan.delves === 'never' || G.whyNotDown(game) || G.lastChance(game) || atHome(game.house).length < 4) return game;
   const pack = G.packFor(game), seed = G.seedOf(game);
   if (pack.party.some((p) => G.legsIn(game, p.who) === 'tired' || G.legsIn(game, p.who) === 'spent')) return game;
   const gone = G.goDown(game, { ...pack, bag: bagFor(seed) }); if (!gone.ok) return game;
   const { now } = gone.game.delve.trip!, leaves = plan.delves === 'leaves' || plan.delves === 'abandons', reads = leaves || plan.delves === 'reads';
+  if (plan.delves === 'reads' || plan.delves === 'trades') {
+    // Play the same doors and spend no dice on inspecting the wall. A trade, if made, costs health before deciding to go on.
+    let under = gone.game;
+    const visit = (stairs: Trip, doors: Trip): Trip => {
+      if (under.delve.trip!.now.floor !== doors.floor) under = G.step(under, doors);
+      under = G.step(under, stairs);
+      const offer = G.wallIn(under);
+      if (offer && plan.delves === 'trades') under = G.reachIn(under, offer);
+      return under.delve.trip!.now;
+    };
+    const { trip } = playOut(now, THINKS, undefined, G.loreOf(under.delve), undefined, visit);
+    const home = G.step(under, trip);
+    return trip.wall?.taken ? G.fitHand(home, ({ crown: 'hook', rings: 'iron', cat: 'ladle' } as const)[trip.wall.what]) : home;
+  }
   let at: Trip | null = null;
   const { trip } = playOut(now, reads ? THINKS : BLIND, undefined, reads ? G.loreOf(gone.game.delve) : null, leaves ? (stairs) => { const may = G.mayLeave(gone.game, stairs); if (may) at = stairs; return may?.id ?? null; } : undefined);
   // It is only ever done on the stairs, by somebody who said so, so the house has to see them there first.
@@ -510,7 +526,7 @@ function chores(start: Game, plan: Plan): Game {
 export interface Season { /** Where the house ended in the season's table, how many points it had, and how many stages it was the best at. */ place: number; points: number; stages: number; /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
 /** One go at fetching somebody: how many went, whether it was the first go at it, and whether they got them. */
 export interface Fetching { season: number; floor: number; many: number; first: boolean; got: boolean }
-export interface Career { game: Game; /** Times back for somebody left down the hole. Whoever wasn't fetched is in `game.delve.graves`. */ fetches: Fetching[]; /** How many were left, and how many the skeletons brought up. */ left: number; broughtUp: number; /** Every trip down the hole. */ delves: (NonNullable<Game['delve']['last']> & { season: number; hard: number })[]; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
+export interface Career { game: Game; /** Times back for somebody left down the hole. Whoever wasn't fetched is in `game.delve.graves`. */ fetches: Fetching[]; /** How many were left, and how many the skeletons brought up. */ left: number; broughtUp: number; /** Every trip down the hole. */ delves: (NonNullable<Game['delve']['last']> & { season: number; hard: number; offered?: boolean })[]; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
 
 
 /** Where a crown came from or went, from the line in the diary. */
@@ -543,7 +559,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     if (G.canGoOn(game)) { out.onward.asked++; if (G.goingOn(game).length) out.onward.went++; }
     if (night) out.evenings[night] = (out.evenings[night] ?? 0) + 1;
     const under = game.delve.last; game = barrow(game, plan); if (game.delve.below?.since === turnOf(game.house)) out.left++;
-    if (game.delve.last && game.delve.last !== under) out.delves.push({ season: game.house.season, ...game.delve.last, hard: hardFor(levelOf(game.house.knights)) });
+    if (game.delve.last && game.delve.last !== under) out.delves.push({ season: game.house.season, ...game.delve.last, hard: hardFor(levelOf(game.house.knights)), offered: game.delve.hand?.season === game.house.season });
     if (plan.quests) game = quest(game, plan);
     game = sign(game, plan, unwanted);
     leaving(monday, game, true);

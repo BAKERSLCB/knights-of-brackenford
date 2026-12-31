@@ -28,6 +28,9 @@ export const DELVE_HOUSE_TUNING = {
   find: 0.5,
   /** Leaving somebody: the fewest in the house and how old they have to be. Then what it costs when nobody goes back: renown, and loyalty from their friends and from everybody else. */
   below: { fewest: 4, age: 18, renown: -10, friends: -12, others: -5 },
+  /** One wall per season. The first is certain, the others have this chance. Treasures never go on the pile. */
+  wall: { age: 18, chance: 1 / 3, health: 4, xp: 60,
+    crown: { crowns: 500, renown: 40 }, rings: { crowns: 700, renown: 25 }, cat: { crowns: 0, renown: 60 } },
   /** Going back: how much easier it is than the house's own hole, and the weeks they miss, fetched or carried up by the skeletons. */
   fetch: { easier: 10, hurt: 1, broughtUp: 3 },
 } as const;

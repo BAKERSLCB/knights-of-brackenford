@@ -1,4 +1,4 @@
-import { arm, cape, carried, dim, quiver, skirt, torso, torsoAt, type Kit, type Seat } from './body';
+import { arm, cape, carried, dim, mountedGrip, quiver, skirt, torso, torsoAt, type Kit, type Seat } from './body';
 import { Brush, joint, type Vec } from './brush';
 import { drawHead } from './heads';
 import { bareheaded } from './helmet';
@@ -24,7 +24,7 @@ export function unseat(k: Kit, t: number, { pose, seat }: { pose: Pose; seat: Se
   const x = seat.foot[0] - start.hip[0], y = seat.foot[1] - start.hip[1];
   const boot: Kick = [Math.atan2(y, x) * 180 / Math.PI, Math.hypot(x, y), 4];
   const keys: PoseKey[] = [
-    [LIFT, start.lean, pose.nod + Math.round(start.lean / 5) * 2, pose.near, pose.far, boot, boot],
+    [LIFT, start.lean, pose.nod + Math.round(start.lean / 5) * 2, pose.near, mountedGrip(pose, k.knight.look), boot, boot],
     [OFF, -51, -34, [-12, 10], [14, -10], [47, 18, -10], [16, 19, -45]],
     [255, -88, -70, [-5, 18], [4, -20], [-12, 13, -90], [-61, 19, -120]],
     [365, -119, -104, [13, 12], [-8, -16], [-84, 19, -145], [-32, 14, -75]],
@@ -89,7 +89,7 @@ export function unseat(k: Kit, t: number, { pose, seat }: { pose: Pose; seat: Se
 
   const sway = mix(pose.sway, -1, release);
   if (t > LIFT) kick(6);
-  arm(b, k, farShoulder, far, true);
+  arm(b, k, farShoulder, far, true, 'unshielded');
   const float = release * (1 - contact);
   b.at(0, 0, lean * float, () => {
     const { cape: cloak, quiver: arrows, fur } = k.knight.look;
@@ -114,7 +114,7 @@ export function unseat(k: Kit, t: number, { pose, seat }: { pose: Pose; seat: Se
     } else drawHead(b, look.head, k.c, mood);
     if (look.plume) drawPlume(b, sway);
   });
-  const pauldron = arm(b, k, shoulder, hand, false);
+  const pauldron = arm(b, k, shoulder, hand, false, 'weapon');
   carried(b, k.knight, [pauldron[0] - k.f.pauldron, pauldron[1]], body.chest(-k.f.wide * .8, 4));
 
   if (t >= 750 && t < 1330) {

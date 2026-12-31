@@ -1,13 +1,17 @@
 // src/knights/ui/screens/delve.ts — the hole under Barrow Hill, from the house. The trip is src/knights/delve/screen/, and this hands it real
 // knights and their real gear, and saves every step before any of it is seen. When nobody can go, it is the hill with its door shut.
 import { barrowHillArt } from '../../../art/knights';
+import { tryOnArt } from '../../../art/knights/delve';
+import { FITTINGS, type Fitting } from '../../../art/knights/roster';
 import { el } from '../../../ui/dom';
 import { FINDS } from '../../armoury';
-import { BOOKS, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, knownFoe, LEAVE, PAGE, story, type Trip } from '../../delve';
+import { BOOKS, DELVE_HOUSE_TUNING, DELVE_TUNING, ENDS, FETCH, FOE_INFO, FOES, fit, HAND, knownFoe, LEAVE, PAGE, story, type Trip } from '../../delve';
 import { DARK_CSS, foeLikeness, inTheDark, openDelve, type DelvePerson, type DelveScreen, type Kit, type Packing } from '../../delve/screen';
-import { asDelver, asSeen, fetchNow, fetchWeek, goDown, goFetch, lastChance, legsIn, loreOf, mayLeave, nobodyStands, packFor, piecesFor, seedOf, step, whyNotDown, whyNotFetch, type Below, type Desk, type Game, type OpenScreen, type Pack } from '../../game';
+import { asDelver, asSeen, atSmith, fitHand, fetchNow, fetchWeek, goDown, goFetch, lastChance, legsIn, loreOf, mayLeave, nobodyStands, packFor, passWall, piecesFor, reachIn, seedOf, wallIn, step, whyNotDown, whyNotFetch, type Below, type Desk, type Game, type OpenScreen, type Pack } from '../../game';
 import { atHome, dayOf, knightIn, turnOf, weekAt, type HouseKnight } from '../../house';
 import { toCanvas } from '../../joust/canvas';
+import { MOVES } from '../../loyalty';
+import { learns } from '../../people';
 import { OLD_FOOT, type FootKit, type PairFighter } from '../../pairs';
 import { NOT_FORGOTTEN, notForgotten } from '../delveFarewell';
 import { face } from '../faces';
@@ -21,6 +25,20 @@ export const HOLE_CSS = `${DARK_CSS}
 .kh .kh-hole canvas.is-hill { width: 100%; image-rendering: pixelated; } .kh .kh-hole-why { font: 400 var(--kn-text-title)/1.1 var(--kn-pixel); text-wrap: balance; }
 .kh .kh-hole-notes { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
 .kh .kh-hole-notes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 8px; align-items: center; } .kh .kh-hole-notes canvas { grid-row: 1 / span 3; width: 40px; height: 40px; border-radius: 6px; background: #a99a86; image-rendering: pixelated; }
+.kh .kh-smith { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kh .kh-fit { padding: 5px 8px; justify-content: start; text-wrap: balance; }
+.kh .kh-fit b { font: 400 var(--kn-text-name)/1 var(--kn-pixel); }
+.kh .kh-fit canvas { height: clamp(58px, 22vh, 132px); image-rendering: pixelated; }
+.kh .kh-fit small { color: inherit; }
+.kh .kh-fit small:last-child { font-weight: 500; }
+.kh .kh-fitting { display: grid; gap: 2px; }
+.kh .kh-fit-confirm { flex: none; }
+@media (max-height: 350px) {
+  .kh .kh-fit { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-content: start; gap: 4px; padding: 4px; }
+  .kh .kh-fit canvas { width: 56px; height: auto; }
+  .kh .kh-fit small { grid-column: 1 / -1; line-height: 1.13; }
+  .kh .kh-fitting strong { display: none; }
+}
 @container kn-page (max-width: 560px) { .kh .kh-hole { grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 12px; } }
 `;
 
@@ -44,8 +62,46 @@ const whyNot = (game: Game): string | null => (game.delve.below ? whyNotFetch(ga
 
 /** `about` is NOT_FORGOTTEN when it was the stone that was tapped, and then the page is only that, with a way on from it. */
 export function open(desk: Desk<Game>, about?: string): OpenScreen {
-  const start = desk.game();
+  const start = desk.game(), needs = atSmith(start);
+  if (needs) return { node: smith(desk, needs) };
   return start.delve.trip || (about !== NOT_FORGOTTEN && whyNot(start) === null) ? theTrip(desk) : { node: shut(desk, about) };
+}
+
+/** Not saved, not done: a failed write must never cost a hand or commit the choice of fitting. */
+function saveWith(desk: Desk<Game>, to: Game): boolean {
+  const old = desk.game();
+  if (to === old) return false;
+  desk.keep(to);
+  if (desk.saveNow()) return true;
+  desk.keep(old);
+  return false;
+}
+
+function smith(desk: Desk<Game>, k: HouseKnight): HTMLElement {
+  const start = desk.game(), who = asSeen(start, k), commit = el('div', { class: 'kh-fit-confirm' });
+  function pick(fitted: Fitting): void {
+    choices.forEach((node, i) => node.setAttribute('aria-pressed', String(fitted === FITTINGS[i])));
+    commit.replaceChildren(button(HAND.fit[fitted], () => {
+      const game = desk.game();
+      if (atSmith(game)?.id !== k.id || !saveWith(desk, fitHand(game, fitted))) return;
+      desk.home();
+      desk.say(HAND.fitted(k.name));
+      desk.tell('hand');
+    }, { kind: 'careful', note: HAND.keep }).node);
+  }
+  const choices = FITTINGS.map((fitted) => {
+    const picture = toCanvas(tryOnArt(who, start.house.colours, fitted));
+    picture.setAttribute('aria-hidden', 'true');
+    return el('button', { class: 'kn-btn kh-fit', attrs: { type: 'button', 'aria-pressed': 'false' }, onClick: () => pick(fitted) },
+      picture, el('b', { text: HAND.choice[fitted] }), el('small', { text: HAND.good[fitted] }), el('small', { text: HAND.bad[fitted] }));
+  });
+  const waiting = button(HAND.choose, () => {});
+  waiting.block(HAND.keep); commit.append(waiting.node);
+  const changes = HAND.changes(MOVES.fitted!.points, learns(k.age) ? DELVE_HOUSE_TUNING.wall.xp : 0);
+  return screen({ title: HAND.smith, status: [k.name], back: { name: 'Back to the village', go: () => desk.home() },
+    body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-smith' }, ...choices)],
+    left: [el('div', { class: 'kh-fitting' }, el('strong', { text: HAND.training }), el('small', { text: changes }), el('small', { text: HAND.soon }))],
+    right: [commit] });
 }
 
 function theTrip(desk: Desk<Game>): OpenScreen {
@@ -61,8 +117,7 @@ function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void): DelveScr
   const asWas = (who: PairFighter): DelvePerson => { const k = knightIn(house, who.id); return k ? person(k, who.stats) : { ...person(house.knights[0]!), id: who.id, name: who.name, stats: who.stats }; };
   const folk = trip ? [...trip.now.party.map((d) => d.who), ...(trip.now.left ? [trip.now.left.who] : [])].map(asWas) : atHome(house).map((k) => person(k)), them = trip ? trip.now.fetch : below;
   const { party, bag }: Pack = trip ? { party: trip.now.party.filter((d) => d.who.id !== trip.now.fetch?.who.id).map(({ who: { id, weapon, armour } }) => ({ who: id, kit: { weapon, armour } })), bag: trip.now.bag } : packFor(start);
-  /** Not saved, not done: otherwise closing the game would be a second go. */
-  const save = (to: Game): boolean => { const old = desk.game(); desk.keep(to); if (desk.saveNow()) return true; desk.keep(old); return false; };
+  const save = (to: Game): boolean => saveWith(desk, to);
   const under = them ? FETCH.when : lastChance(start) ? PAGE.lastChance : folk.length === DELVE_TUNING.party ? PAGE.empty : PAGE.once;
   return openDelve(node, {
     folk, house: house.colours, lore: loreOf(start.delve), audio: houseAudio(), under, nextSeed: (seed) => seed, ...(them ? { fetch: { who: asWas(them.who), floor: them.floor, foe: them.foe } } : {}),
@@ -80,7 +135,10 @@ function aTrip(desk: Desk<Game>, node: HTMLElement, again: () => void): DelveScr
       // The rules hand back the same game when they won't have it.
       commit: (now) => { const was = desk.game(), to = step(was, now); return to !== was && save(to); },
       ending: (t) => ending(desk.game(), t),
-      leave: () => desk.home(),
+      leave: () => atSmith(desk.game()) ? desk.go('delve') : desk.home(),
+      wall: () => wallIn(desk.game()),
+      reach: (offer) => { const to = reachIn(desk.game(), offer); return save(to) ? to.delve.trip!.now : null; },
+      pass: (offer) => { const to = passWall(desk.game(), offer); return save(to) ? to.delve.trip!.now : null; },
       mayLeave: (t) => { const g = desk.game(), may = mayLeave(g, t); return may && { id: may.id, week: weekAt({ ...dayOf(g.house), turn: may.until }), last: may.last }; },
       fetchIn: () => { const g = desk.game(), { below: b } = g.delve; return b ? fetchWeek(g, b) : null; },
       again: () => (whyNotFetch(desk.game()) === null ? again : null),
@@ -97,6 +155,7 @@ export function ending(game: Game, t: Trip): Node[] {
   const weeksOf = (id: string): number => (id === them ? Math.max(0, (game.house.hurt[id] ?? 0) - turn - 1) : last.hurt[id] ?? 0);
   const faces = us.map(({ who }) => { const k = knightIn(game.house, who.id), weeks = weeksOf(who.id); return el('li', { class: who.id === them ? 'is-got' : '' }, ...(k ? [face(asSeen(game, k), game.house.colours, 48)] : []), el('b', { text: who.name }), ...(weeks ? [toned('bad', plural(weeks, 'week'))] : [])); });
   const things = [...(last.renown ? [PAGE.renown(last.renown)] : []), ...(last.find ? [`The ${FINDS[last.find].name}`] : [])], lost = below && knightIn(game.house, below.who.id);
+  if (last.treasure) things.push(HAND.treasure[last.treasure], HAND.pays(DELVE_HOUSE_TUNING.wall[last.treasure]));
   const title = t.fetch ? (got ? FETCH.home(t.fetch.who.name) : out === 'home' ? FETCH.without(t.fetch.who.name) : ENDS.carried) : out === 'home' ? PAGE.won(last.crowns) : ENDS.carried;
   return [
     el('h2', {}, title, ...(last.record ? [el('small', { text: PAGE.deepest })] : [])), el('p', { text: story(t) }),
@@ -110,7 +169,7 @@ const tryAgain = (game: Game): string => (nobodyStands(game) ? FETCH.stands : wh
 
 /** The hill with its door shut: why, who is still down there if anybody is, how deep anybody has got, what they found out, and who isn't forgotten. */
 function shut(desk: Desk<Game>, about?: string): HTMLElement {
-  const game = desk.game(), { deepest, below } = game.delve, lore = loreOf(game.delve), hill = toCanvas(barrowHillArt(deepest?.floor ?? 0, undefined, below ? 'burning' : undefined)), why = whyNot(game), graves = notForgotten(game);
+  const game = desk.game(), { deepest, below } = game.delve, lore = loreOf(game.delve), hill = toCanvas(barrowHillArt(deepest?.floor ?? 0, undefined, below ? 'burning' : undefined, game.delve.hand?.taken.includes('cat'))), why = whyNot(game), graves = notForgotten(game);
   hill.classList.add('is-hill'); hill.setAttribute('aria-hidden', 'true');
   const on = why === null ? [button(below ? FETCH.go(below.who.name) : PAGE.down, () => desk.go('delve'), { kind: 'main' }).node] : [];
   const node = screen({ title: PAGE.title, right: on, body: [el('style', { text: HOLE_CSS }), el('div', { class: 'kh-hole' },

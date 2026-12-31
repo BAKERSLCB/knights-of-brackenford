@@ -2,7 +2,7 @@
 // and then deeper or home.
 //
 // The rules (delve.ts) decide everything. This keeps nothing: what has been recognised so far is handed in, and handed back as it grows.
-import { DOORS, FOE_SIZE, FOE_STILL, foeArt, goatherdArt } from '../../../art/knights/delve';
+import { DOORS, FOE_SIZE, FOE_STILL, foeArt, goatherdArt, wallArt, worthItArt } from '../../../art/knights/delve';
 import { HOUSES, type Figure, type HouseId } from '../../../art/knights';
 import { combatArt, COMBAT_SIZE } from '../../../art/knights/combatArt';
 import { el } from '../../../ui/dom';
@@ -18,10 +18,11 @@ import { PAIRS_CSS } from '../../pairs/screen/style';
 import type { KnightsAudio } from '../../sound';
 import { answer, answers, canGoDeeper, deeper, delver, doorsOf, fallen, goHome, gotThem, homeWith, lastFloor, leave, leftIn, openDoor, patchUp, standing, startTrip } from '../delve';
 import { heard } from '../hole';
+import { DELVE_HOUSE_TUNING } from '../house';
 import { could as couldBe, fit as fitWords, knownFoe, knows, listen, meet, suitsKnown, surely, type Lore, type Tip } from '../lore';
 import { DELVE_TUNING } from '../tuning';
-import { FOES, THINGS, type Answer, type Foe, type Thing, type Trip, type Which } from '../types';
-import { ARM_NAME, COAT_NAME, ENDS, FETCH, floorLine, FOE_INFO, LEAVE, LOOT_INFO, PRICES, story, tellOf, THING_INFO } from '../words';
+import { FOES, THINGS, type Answer, type Foe, type Thing, type Trip, type Wall, type Which } from '../types';
+import { ARM_NAME, COAT_NAME, ENDS, FETCH, floorLine, FOE_INFO, HAND, LEAVE, LOOT_INFO, PRICES, story, tellOf, THING_INFO } from '../words';
 import { FOE_ART, filmFloor, type DelveFilm } from './film';
 import { DelveScene, lanternArt, thingArt } from './scene';
 import { DELVE_CSS } from './style';
@@ -61,6 +62,10 @@ export interface DelveGame {
   begin(p: Packing): Trip | null;
   /** Save this. False if it couldn't be, and then nothing has happened. */
   commit(now: Trip): boolean;
+  /** An optional third button on the stairs. Only the house can decide or save what happens here. */
+  wall?(): Wall | null;
+  reach?(offer: Wall): Trip | null;
+  pass?(offer: Wall): Trip | null;
   /** What the card at the end says. */
   ending(t: Trip): Node[];
   leave(): void;
@@ -96,7 +101,8 @@ const piece = (name: string, step: 0 | 1 | 2 = 0): HTMLElement => el('span', {},
 
 export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen {
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, { lore } = o;
-  const person = (id: string): DelvePerson => { const p = o.folk.find((f) => f.id === id) ?? (o.fetch?.who.id === id ? o.fetch.who : null); if (!p) throw new Error(`Nobody knows ${id}`); return p; };
+  let bandaged: string | null = null;
+  const person = (id: string): DelvePerson => { const p = o.folk.find((f) => f.id === id) ?? (o.fetch?.who.id === id ? o.fetch.who : null); if (!p) throw new Error(`Nobody knows ${id}`); return bandaged === id ? { ...p, figure: { ...p.figure, look: { ...p.figure.look, bandaged: true } } } : p; };
   let tip: Tip | null = o.fetch ? null : listen(lore, o.pack.seed);
   let pack = checked(o.pack), stage: DelveStage = 'pack', trip: Trip | null = null, before: Trip | null = null, film: DelveFilm | null = null, chosen: Which | null = null, slot = 0, speed: DelveSpeed = 1;
   let said = '', wantsSize = true, closed = false, raf = 0, last = performance.now(), figures = new Map<string, Figure>(), learnt = false;
@@ -110,7 +116,9 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const notesButton = (): HTMLElement[] => (lore.facts.size ? [tap('Notes', () => { notes.hidden = false; drawNotes(); notes.focus({ preventScroll: true }); }, { class: 'dv-notes-button' })] : []), notes = el('section', { class: 'dv-end dv-notes', attrs: { role: 'dialog', 'aria-label': 'What you know', tabindex: '-1' } }); notes.hidden = true;
   const packing = el('section', { class: 'dv-pack', attrs: { 'aria-label': 'Who goes down, and with what' } }), hall = el('section', { class: 'dv-hall', attrs: { 'aria-label': 'Two doors' } }), dock = el('section', { class: 'pf-dock dv-dock' }), leaving = el('section', { class: 'dv-leaving' }), card = el('section', { class: 'dv-end', attrs: { role: 'dialog', 'aria-label': 'How it went', tabindex: '-1' } });
   leaving.hidden = true; let quiet: { from: number; buttons: readonly HTMLButtonElement[] } | null = null;
-  const root = el('main', { class: 'jl pf dv' }, view, hall, top, caller, dock, packing, card, notes, leaving), style = el('style', { text: JOUST_CSS + PAIRS_CSS + DELVE_CSS });
+  const wall = el('div', { class: 'dv-wall' });
+  let dark: { from: number; offer: Wall; shown: boolean } | null = null;
+  const root = el('main', { class: 'jl pf dv' }, view, hall, top, caller, dock, wall, packing, card, notes, leaving), style = el('style', { text: JOUST_CSS + PAIRS_CSS + DELVE_CSS });
   let plates: { id: string; bar: HTMLElement; now: string }[] = [], doorsAt: { node: HTMLElement; which: Which }[] = [], firstAt: { node: HTMLButtonElement; i: number }[] = [], sign: HTMLElement | null = null;
 
   /** Whether this may happen: always in the lab, and in a house once it is saved. */
@@ -234,6 +242,8 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   function stairs(): void {
     const t = trip!, l = t.log[t.log.length - 1]!, { foe, tell } = l.door, info = FOE_INFO[foe]; scene.setPile(t.pile, t.log.filter((x) => x.crowns && x.door.loot === 'chest').length);
     meet(lore, foe, tell); learnt = true; go('stairs'); dock.classList.remove('is-ask');
+    const offer = o.game?.wall?.();
+    if (offer) wall.append(tap(toCanvas(wallArt(offer.what)), () => askWall(offer), { attrs: { 'aria-label': HAND.glint } }));
     const on = canGoDeeper(t), down = fallen(t), { fetch, left } = t, end = lastFloor(t), found = !!fetch && t.floor === end, most = on && !fetch ? Math.max(...doorsOf({ ...t, floor: t.floor + 1 }).map((d) => d.crowns)) : 0, black = on && t.floor === DELVE_TUNING.black, small = (text: string): HTMLElement => el('small', { text });
     const worst = [...standing(t)].filter((d) => d.health < DELVE_TUNING.health).sort((a, b) => a.health - b.health)[0], may = o.game?.mayLeave(t) ?? null, buttons: HTMLElement[] = [], button = (name: string, about: readonly string[], then: () => void, cls: string): HTMLButtonElement => tap(el('span', {}, el('b', { text: name }), ...about.map(small)), then, { class: cls });
     if (t.bag.includes('bandages') && worst && !found) buttons.push(also(button(THING_INFO.bandages.short, [worst.who.name], () => { const now = patchUp(t, worst.who.id); if (!kept(now)) return; trip = now; o.audio?.playSfx('settle', { gain: 0.6, pitch: 1.3 }); stairs(); }, ''), (b) => b.prepend(thingArt('bandages'))));
@@ -250,16 +260,59 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   /** Up, with everybody who is still with them. */
   function walkOut(): void { const now = goHome(trip!); if (!kept(now)) return; hush(); trip = now; dock.hidden = true; scene.raise(0); scene.leave(finish); }
 
+  /** The price stays on the button. It is to the right, away from the glint on the left. */
+  function askWall(offer: Wall): void {
+    const { who, what } = offer, { name, figure } = person(who), price = DELVE_HOUSE_TUNING.wall;
+    const safe = tap(HAND.leave, () => {
+      if (!heardOut()) return;
+      const now = o.game?.pass?.(offer);
+      if (now) trip = now;
+      stairs();
+    }, { class: 'pf-go' });
+    const reach = tap(el('span', {}, el('b', { text: HAND.reach }),
+      el('small', { text: HAND.cost(name, price.health, delver(trip!, who).health - price.health) }),
+      el('small', { text: HAND.pays(price[what]) })), () => {
+      if (!heardOut()) return;
+      const now = o.game?.reach?.(offer);
+      if (!now) return;
+      // No sound, blood or change to the figure until the phone says it has saved the trade.
+      trip = now; bandaged = who; quiet = null;
+      leaving.replaceChildren(); leaving.classList.add('is-dark');
+      o.audio?.ready(); o.audio?.playSfx('crack', { pitch: 1.4 });
+      dark = { from: performance.now(), offer, shown: false };
+    }, { class: 'dv-dim dv-reach' });
+    askFirst(HAND.ask[what], figure, [el('p', { text: HAND.certain(HAND.treasure[what]) })], [safe, reach], true);
+  }
+
+  /** One second of quiet. Give them as long as they like to look at what they got. */
+  function afterSnap({ who, what }: Wall, sitting: boolean): void {
+    const { figure, name } = person(who), picture = toCanvas(worthItArt(figure, o.house, what, sitting));
+    picture.setAttribute('aria-label', HAND.treasure[what]); picture.setAttribute('role', 'img');
+    const say = HAND.after(name);
+    const box = el('div', { class: 'dv-worth', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': say, tabindex: '-1' } },
+      picture, el('p', { text: say }), ...(sitting ? [tap(HAND.back, () => { suitUp(); stairs(); })] : []));
+    leaving.replaceChildren(box);
+    if (sitting) box.focus({ preventScroll: true });
+  }
+
   // ── Leaving somebody ─────────────────────────────────────────────────────
-  function hush(): void { leaving.hidden = true; quiet = null; root.classList.remove('is-asking'); }
+  function hush(): void {
+    leaving.hidden = true; quiet = dark = null; root.classList.remove('is-asking'); leaving.classList.remove('is-dark');
+    dock.inert = wall.inert = top.inert = false;
+  }
   /** It is asked, and the answers don't work at first, so nobody can say it with the second half of a double tap. */
   function askToLeave({ id, week, last: misses }: { id: string; week: number; last: boolean }): void {
     const t = trip!, { name, figure } = person(id), answers = [
       tap(el('span', {}, el('b', { text: LEAVE.carry(name) }), el('small', { text: LEAVE.crowns(homeWith(t)) })), () => { if (heardOut()) walkOut(); }),
       tap(el('span', {}, el('b', { text: LEAVE.leave(name) }), el('small', { text: LEAVE.crowns(t.pile) })), () => { if (heardOut()) leaveThem(id); }, { class: 'dv-dim' })];
+    askFirst(LEAVE.ask(name), figure, [el('p', {}, LEAVE.blocked, el('b', { text: LEAVE.week(week) }), LEAVE.after), ...(misses ? [el('p', { text: LEAVE.last })] : [])], answers);
+  }
+  function askFirst(title: string, figure: Figure, words: Node[], answers: HTMLButtonElement[], trade = false): void {
     for (const b of answers) b.disabled = true;
+    dock.inert = wall.inert = top.inert = true;
     quiet = { from: performance.now(), buttons: answers };
-    const box = el('div', { class: 'dv-card', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': LEAVE.ask(name), tabindex: '-1' } }, el('div', { class: 'dv-who-stays' }, likeness(figure, o.house), el('div', {}, el('h2', { text: LEAVE.ask(name) }), el('p', {}, LEAVE.blocked, el('b', { text: LEAVE.week(week) }), LEAVE.after), ...(misses ? [el('p', { text: LEAVE.last })] : []))), el('div', { class: 'pf-buttons' }, ...answers));
+    const box = el('div', { class: trade ? 'dv-card dv-trade' : 'dv-card', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' } },
+      el('div', { class: 'dv-who-stays' }, likeness(figure, o.house), el('div', {}, el('h2', { text: title }), ...words)), el('div', { class: 'pf-buttons' }, ...answers));
     leaving.replaceChildren(tap('', () => { if (heardOut()) hush(); }, { class: 'dv-shut', attrs: { 'aria-label': 'Back to the stairs' } }), box); leaving.hidden = false; root.classList.add('is-asking'); box.focus({ preventScroll: true });
   }
   const heardOut = (): boolean => quiet !== null && performance.now() - quiet.from >= HUSH;
@@ -290,7 +343,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   // ── All of it together ───────────────────────────────────────────────────
   function go(to: DelveStage): void {
     stage = to; said = ''; packing.hidden = to !== 'pack'; hall.hidden = to !== 'doors'; dock.hidden = to !== 'ask' && to !== 'stairs'; card.hidden = to !== 'end'; top.hidden = to === 'pack' || to === 'end'; caller.hidden = true; speedButton.hidden = to !== 'fight' && to !== 'ask';
-    notes.hidden = true; hush(); pile.hidden = !!trip?.fetch; book.replaceChildren(...(to === 'doors' ? notesButton() : [])); if (trip) where.textContent = `Floor ${trip.floor}`;
+    notes.hidden = true; hush(); wall.replaceChildren(); pile.hidden = !!trip?.fetch; book.replaceChildren(...(to === 'doors' ? notesButton() : [])); if (trip) where.textContent = `Floor ${trip.floor}`;
     wantsSize = true; show();
   }
   function dress(): void {
@@ -321,6 +374,12 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     raf = requestAnimationFrame(loop);
     const real = Math.min(100, Math.max(0, at - last)); last = at;
     if (wantsSize) resize();
+    if (dark) {
+      const elapsed = at - dark.from;
+      if (elapsed >= (still ? 1000 : 1550)) { afterSnap(dark.offer, true); dark = null; }
+      else if (elapsed >= 1000 && !dark.shown) { afterSnap(dark.offer, false); dark.shown = true; }
+      return;
+    }
     if (quiet && heardOut()) for (const b of quiet.buttons) b.disabled = false;
     if (stage === 'pack') return;
     scene.tick(real, stage === 'fight' ? speed : 1); scene.draw();

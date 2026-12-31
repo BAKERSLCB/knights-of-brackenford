@@ -7,7 +7,7 @@ import { BOOKS } from '../delve';
 import { hasRoom, homeEarly } from '../keep';
 import { enterUnder, feeUnder, fewestUnder, outlookUnder, prizesUnder, refusalUnder, resultUnder, seatsUnder } from '../liege';
 import { STAGE_WORDS, STAGES } from '../stages';
-import { addWays, AGEING, makeRecruit, type Ways } from '../people';
+import { addWays, AGEING, asFitted, makeRecruit, type Ways } from '../people';
 import { branch } from '../people/roll';
 import { callOut, STYLES, temperOf, withCall, type Former, type RivalNews } from '../rivals';
 import {
@@ -90,7 +90,10 @@ const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>
 
 const applicant = ({ house: h, keep }: Game): Applicant => ({ house: h.colours, crowns: h.crowns, renown: h.renown, disguised: hasRoom(keep, 'costumes') });
 /** One of yours at this event, on the legs they have, and with better arrows if somebody makes them. */
-const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => { const { house: h, legs } = game, arrows = betterArrows(game, numbersOf(offer).sport), stats = steadied(game, offer, k); return { id: k.id, name: k.name, house: h.colours, order: k.order, stats: arrows ? { ...stats, archery: Math.min(99, stats.archery + arrows) } : stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs), ...comeFor(game, offer, k.id) }; };
+const entrantOf = (game: Game, k: HouseKnight, offer: Offer): Entrant => {
+  const { house: h, legs } = game, { sport } = numbersOf(offer), arrows = betterArrows(game, sport), stats = asFitted(sport, steadied(game, offer, k), k.look);
+  return { id: k.id, name: k.name, house: h.colours, order: k.order, ...(k.look.fitted ? { fitted: k.look.fitted } : {}), stats: arrows ? { ...stats, archery: Math.min(99, stats.archery + arrows) } : stats, ...(k.traits.length ? { traits: k.traits } : {}), ...(k.move ? { move: k.move } : {}), ...legsToday(game, offer, k.id, heavy(legs, k.id).legs), ...comeFor(game, offer, k.id) };
+};
 /** How good they would be at this one today, on the legs they have. */
 export const ratedFor = (game: Game, offer: Offer, k: HouseKnight): number => suitability(numbersOf(offer), onTheirLegs(entrantOf(game, k, offer)));
 

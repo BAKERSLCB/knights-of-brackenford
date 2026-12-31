@@ -17,6 +17,13 @@ const each = (strength: number, speed: number, defense: number, melee: number, a
 
 /** Every stat stays inside this, now and at its ceiling. */
 export const STAT_LIMITS: Range = [5, 99];
+/** A lasting change, and the differences on the day. */
+export const FITTING = {
+  defense: -5, piety: 8,
+  hook: { archery: -10, speed: -10 },
+  iron: { strength: 10, speed: -6 },
+  ladle: { strength: -2, soup: 5 },
+} as const;
 
 export const CLASSES: Readonly<Record<Order, {
   /** How much each stat counts towards this class's overall. Adds up to 1. */

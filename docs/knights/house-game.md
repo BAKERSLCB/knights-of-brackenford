@@ -133,6 +133,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 |---|---|
 | [Somebody left behind](delve.md#left-behind) | It is the week they can be fetched, and nobody has got them. Always first |
 | [The hole](delve.md#in-a-real-house) | Yours are down it, for the season's trip or to fetch somebody |
+| [The hand](delve.md#the-hand) | The smith is waiting for an answer. A hook if the week ends first |
 | A competition | You are halfway through one, or could still enter one |
 | A claim on your land | It is ridden this week, nobody has, and somebody could |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |

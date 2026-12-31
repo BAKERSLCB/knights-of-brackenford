@@ -101,6 +101,20 @@ export const DELVE_CSS = `${DARK_CSS}
 .dv .dv-got { display: grid; gap: 4px; font: 400 23px/1.05 "Jersey 10", "Inter", sans-serif; color: var(--gold); }
 .dv .dv-came { min-width: 0; } .dv .dv-still { display: flex; gap: 10px; align-items: center; margin-left: auto; max-width: 260px; font: 400 23px/1.05 "Jersey 10", "Inter", sans-serif; text-wrap: balance; } .dv .dv-us { align-items: start; } .dv .dv-us .is-got b { color: var(--gold); }
 
+/* The teeth and the answer sit on opposite sides, even in the smallest landscape view. */
+.dv .dv-wall { position: absolute; left: calc(14px + var(--l, 0px)); top: 33%; }
+.jl.pf.dv .dv-wall button { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+.dv .dv-wall canvas { display: block; width: clamp(76px, 14vw, 138px); image-rendering: pixelated; filter: drop-shadow(0 0 6px #ffb43377); }
+.dv .dv-card.dv-trade .pf-buttons { grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); }
+.jl.pf.dv .dv-card .pf-buttons .dv-reach { padding: 8px; white-space: normal; text-wrap: balance; }
+.jl.pf.dv .dv-reach :is(b, small) { white-space: normal; overflow-wrap: anywhere; }
+.jl.pf.dv .dv-reach small { display: block; font-size: 13px; line-height: 1.45; }
+.dv .dv-leaving.is-dark { background: #07050e; }
+.dv .dv-worth { display: grid; justify-items: center; gap: 8px; max-width: 96%; padding-bottom: 56px; text-align: center; }
+.dv .dv-worth canvas { image-rendering: pixelated; height: min(46vh, 220px); }
+.dv .dv-worth p { color: var(--gold); font: 400 28px/1 "Jersey 10", "Inter", sans-serif; }
+.jl.pf.dv .dv-worth button { margin-bottom: -56px; min-height: 48px; align-self: start; }
+
 /* ── Somebody left, and going back ── */
 .jl.pf.dv .dv-dim { background: #15101f; border-color: #4a4358; color: var(--text); } .dv .pf-buttons .dv-dim small { color: var(--soft); }
 .dv .dv-meant .dv-dark { width: 60px; } .dv .dv-meant .dv-dark > :first-child, .dv .dv-shout .dv-dark > :first-child { width: 100%; height: auto; }

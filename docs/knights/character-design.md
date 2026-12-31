@@ -150,6 +150,14 @@ Use the [approved Bram duel](https://0f43cf94.brackenford-playtest.pages.dev/) a
 2. **Catch at 2150 ms.** Let the knight register the empty shoulder, lower their weight and reach across. Transfer the grip from the ground to the surviving glove on one frame. A dagger and a long sword need different reaches.
 3. **Fight on.** Drive the next attack through the remaining shoulder. Keep the empty sleeve visible through the fall, recovery and final pose. The duel scripts two replies. In the [melee](melee.md#fighting-on), the record decides who strikes next.
 
+### The shield hand
+
+**Draft, built for [Barrow Hill](delve.md#the-hand).** It is always the shield hand. After the trade show the white binding until the smith fits a hook, an iron hand or a ladle. That fitting stays for good, even when the knight changes house. The weapon stays in the good hand. The brief injury in the melee still takes that weapon arm, so when a fitted knight catches the weapon, the fitting catches it.
+
+- Pass the grip to `arm` and `gauntlet` in `body.ts`. In profile the shield arm is farthest away. In `iso/rider.ts` the arm nearest us carries the shield when the rider is going away.
+- Strap the shield over the socket. Let the end show past the rim. In profile lift it past the horse's crest and move the aiming point with the shield. Coming towards us, pass it over the reins before the shield goes on.
+- Paint the raised fitting beside the cheek with `paintFitting` in `src/art/knights/fitting.ts`. Recruits get it on their portrait. Named knights get the same picture over the fixed portrait in `likeness`. A plain string on `look.fitted` keeps the three pictures separate in the cache.
+
 ### Visual vocabulary for future injuries
 
 | Moment | Direction |
@@ -161,7 +169,7 @@ Use the [approved Bram duel](https://0f43cf94.brackenford-playtest.pages.dev/) a
 
 **Example for a future story.** Bram loses his left arm. At the next fair he fights with a one-handed axe. Back at the forge, he tests a new iron hand, crushes the smith’s tankard by accident and quietly puts it back.
 
-**Still open.** Which events allow lasting injuries, their frequency, medical care, costs, eligibility and the effects of prosthetics on play. This is an art direction for future systems. Existing weeks of recovery do not imply a lost limb.
+**Still open outside Barrow Hill.** Which events allow lasting injuries, their frequency, medical care, costs, eligibility and the effects of prosthetics on play. This is an art direction for future systems. Existing weeks of recovery do not imply a lost limb.
 
 ## Making a new knight
 

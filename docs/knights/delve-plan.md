@@ -6,7 +6,7 @@ Three pull requests, in this order. Each is one agent's work.
 - **PR B, "left behind".** Below the Black Door somebody can be left, and fetched, or not.
 - **PR C, "the hand".** Once a season at most, a hand can be traded for something worth having. It needs nothing from B except the save section, so it can wait.
 
-Everything here is **Draft** except the two rules marked **Decided**. Numbers are first guesses for the bots to correct. Nothing in this spec has been built or run. File names and functions were checked on 31 December 2026.
+Everything here is **Draft** except the two rules marked **Decided**. Numbers are first guesses for the bots to correct. For what was built and measured in A, B and C, see [the dungeon](delve.md#in-a-real-house) and [the survey](balance.md#the-hand). File names and functions were checked on 31 December 2026.
 
 ## 0. Read first
 

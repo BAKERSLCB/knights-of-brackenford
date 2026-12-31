@@ -8,7 +8,7 @@ import type { Kit, Piece, Slot } from '../../match/joust';
 import type { Aid } from '../pairs/day';
 import type { FootKit } from '../pairs/types';
 import type { HouseId } from '../../art/knights/palette';
-import type { StatId } from '../../art/knights/roster';
+import type { Fitting, StatId } from '../../art/knights/roster';
 import type { Order, Way, Ways } from '../people';
 import type { CompetitionId } from './content';
 import type { GroundId, QuirkId } from './ground';
@@ -33,6 +33,8 @@ export interface Entrant {
   house: HouseId;
   order: Order;
   stats: Readonly<Record<StatId, number>>;
+  /** A fitting, with the changes to today's stats already counted. */
+  fitted?: Fitting;
   /** Ids into people/traits.ts. The joust reads the ones in people/joustTraits.ts. */
   traits?: readonly string[];
   /** The id of their signature move in people/moves.ts, if they have earned one. */

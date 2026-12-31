@@ -6,4 +6,4 @@ export { DELVE_HOUSE_TUNING, hardFor, levelOf, paysFor, renownFor, turnBack } fr
 export { could, EVERYDAY, fit, knownFoe, knows, learn, listen, meet, newLore, suitsKnown, surely, tipOf, type Fact, type Lore, type Tip } from './lore';
 export { DELVE_TUNING } from './tuning';
 export * from './types';
-export { ARM_NAME, BOOKS, carried, COAT_NAME, ENDS, FETCH, floorLine, FOE_INFO, LEAVE, LOOT_INFO, PAGE, PRICES, REMEMBERED, RUSH, sayBite, sayBlow, story, tellOf, TELLS, THING_INFO, TIPS, WHY_NOT, type FoeInfo, type Tell } from './words';
+export { ARM_NAME, BOOKS, carried, COAT_NAME, ENDS, FETCH, floorLine, FOE_INFO, HAND, LEAVE, LOOT_INFO, PAGE, PRICES, REMEMBERED, RUSH, sayBite, sayBlow, story, tellOf, TELLS, THING_INFO, TIPS, WHY_NOT, type FoeInfo, type Tell } from './words';

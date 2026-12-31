@@ -1,7 +1,7 @@
 // The charge in profile. Horse, rider, reins and the loose horse share the pass's
 // distance clock. ms is motion time relative to contact, zero throughout the hold.
 import { dressed } from '../../art/knights/arms';
-import { drawKnight, kit, torsoAt, type Seat } from '../../art/knights/body';
+import { drawKnight, gripsAt, kit, torsoAt, type Seat } from '../../art/knights/body';
 import { Brush, type Vec } from '../../art/knights/brush';
 import { CLIPS } from '../../art/knights/clips';
 import { drawPennon, LANCE, lanceReach } from '../../art/knights/gear';
@@ -105,9 +105,8 @@ export function mountedPose(cast: Cast, side: Side, r: RiderAt, ms: number, pass
   const pose = riderPose(g, side, ms, pass);
   const lift = pass.fallen === side ? ease(ms, 0, 80) : 0;
   const seat: Seat = { ...g.seat, foot: [g.seat.foot[0] + lift, g.seat.foot[1] - 10 * lift] };
-  const { farShoulder, nearShoulder, head, up, chest } = torsoAt(kit(knight, colours, true).f, pose, seat);
-  const far: Vec = [farShoulder[0] + pose.far[0], farShoulder[1] + pose.far[1]];
-  const guard: Vec = knight.look.shield ? [far[0] + 2, far[1]] : chest(0, -up + 6);
+  const body = torsoAt(kit(knight, colours, true).f, pose, seat), { nearShoulder, head } = body;
+  const { far, guard } = gripsAt(body, pose, knight.look, true);
   const reach = lanceReach(LANCE.mounted, knight.look.lance);
   if (tip && ms < 80) {
     // Keep the wrist where it met the rival through the hold. After release,

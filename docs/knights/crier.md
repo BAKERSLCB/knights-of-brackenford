@@ -23,6 +23,7 @@ same event.
 | A knight of yours retired, which is only ever in that same week | 84 |
 | Your knight has the gold plume | 82 |
 | Somebody was left under Barrow Hill | 80 |
+| Somebody came back from Barrow Hill with a [treasure in their one good hand](delve.md#the-hand) | 78 |
 | Yours was the best house at a stage | 76 |
 | A page became a knight | 75 |
 | Your knight, or your house, won | 60, plus up to 25 for the size of the prize |

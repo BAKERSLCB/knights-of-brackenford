@@ -37,6 +37,9 @@ export type Emblem = Badge;
 export type Metal = 'steel' | 'iron' | 'silver';
 export type Coat = 'bay' | 'dun' | 'grey' | 'black' | 'chestnut' | 'white' | 'roan' | 'palomino';
 
+/** What went on the shield arm after a trip under Barrow Hill. */
+export const FITTINGS = ['hook', 'iron', 'ladle'] as const;
+export type Fitting = (typeof FITTINGS)[number];
 export interface Look {
   build: Build;
   head: Head;
@@ -48,6 +51,9 @@ export interface Look {
   keepsHat?: true;
   /** The gold plume of last season's best jouster, on top of everything. See plume.ts. */
   plume?: true;
+  /** For good, even under another house's colours. A bandage only lasts until the smith sees to it. */
+  fitted?: Fitting;
+  bandaged?: true;
   metal: Metal;
   weapon: Weapon;
   /** Nobody who fights: a portrait leaves the weapon out. */

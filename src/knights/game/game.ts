@@ -1,5 +1,6 @@
 // src/knights/game/game.ts — a whole game from its systems: starting one, turning its week, and in and out of a save.
 import { isHouseId, STAT_IDS } from '../../art/knights';
+import { FITTINGS } from '../../art/knights/roster';
 import { FEELINGS } from '../bonds';
 import { isCaptaincy, isHero } from '../captain';
 import { isContract } from '../contracts';
@@ -40,7 +41,7 @@ export function saveOf(game: Game): HouseChange {
 const isCount = (v: unknown): boolean => Number.isInteger(v) && (v as number) >= 0;
 export function checkHouse(v: unknown): string | null {
   if (!isRecord(v)) return 'not an object';
-  const knight = (k: unknown): boolean => isRecord(k) && typeof k.id === 'string' && typeof k.name === 'string' && isRecord(k.look) && isRecord(k.mount) && isRecord(k.record) && (k.namesAnswered === undefined || Array.isArray(k.namesAnswered))
+  const knight = (k: unknown): boolean => isRecord(k) && typeof k.id === 'string' && typeof k.name === 'string' && isRecord(k.look) && (k.look.fitted === undefined || (FITTINGS as readonly unknown[]).includes(k.look.fitted)) && (k.look.bandaged === undefined || (k.look.bandaged === true && !k.look.fitted)) && isRecord(k.mount) && isRecord(k.record) && (k.namesAnswered === undefined || Array.isArray(k.namesAnswered))
     && (k.bond === undefined || (isRecord(k.bond) && typeof k.bond.with === 'string' && FEELINGS.some((f) => f === (k.bond as Record<string, unknown>).feeling)))
     && (k.oath === undefined || (isRecord(k.oath) && isOathId(k.oath.id) && Number.isInteger(k.oath.since) && isCount(k.oath.saved)))
     && (k.promise === undefined || isGivenWord(k.promise)) && (k.contract === undefined || isContract(k.contract))

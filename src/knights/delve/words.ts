@@ -1,5 +1,6 @@
 // src/knights/delve/words.ts — what is written on the doors, what it turned out to mean, and how the trip gets told.
 // Knights are they/them throughout. Clues are always true. The joke is never that somebody got hurt.
+import { FITTING as F } from '../people/tuning';
 import type { PairArmour, PairWeapon } from '../pairs';
 import type { BiteHow, BlowHow, DelveWhy, FloorLog, Foe, Loot, Thing, Trip } from './types';
 
@@ -269,4 +270,35 @@ export const PAGE = {
   title: 'Barrow Hill', down: 'Down we go', once: 'Once a season', lastChance: 'The Grand Tourney is next week', empty: 'Nobody would be at home',
   won: (n: number): string => (n ? `Home, with ${n} crowns` : 'Home, with nothing'), back: 'Home, without the crowns', deepest: 'Deepest yet', renown: (n: number): string => `${n} renown`,
   record: (floor: number, names: string, season: number): string => `Deepest: floor ${floor}. ${names}, season ${season}.`, nobody: 'Nobody from here has walked out of it yet.', notes: 'What you know',
+} as const;
+
+/** Nothing about the cost is left to the picture. */
+export const HAND = {
+  glint: 'Look in the wall', back: 'Back to the stairs',
+  certain: (what: string) => `${what}. Yours even if they’re carried out.`,
+  ask: { crown: 'There is a crown in the wall.', rings: 'There are eleven rings in the wall.', cat: 'There is a cat in the wall. It has opinions.' },
+  prize: { crown: 'a crown', rings: 'eleven rings', cat: 'a cat' },
+  treasure: { crown: 'The Barrow King’s crown', rings: 'The Barrow King’s rings', cat: 'The Barrow King’s cat' },
+  book: (name: string, what: 'crown' | 'rings' | 'cat') => `${name} brought home the Barrow King’s ${what}.`,
+  pays: ({ crowns, renown }: { crowns: number; renown: number }) => `${crowns ? `${crowns} crowns · ` : ''}${renown} renown`,
+  leave: 'Leave it', reach: 'Reach in. It will cost the hand, for good.',
+  cost: (name: string, hp: number, left: number) => `${name} · −${hp} health · ${left} left`,
+  after: (name: string) => `“Worth it,” says ${name}. They sit down.`,
+  needs: (name: string) => `${name} needs something on the end`, fallback: 'The smith will fit a hook for good.',
+  smith: 'What goes on the end?', keep: 'For good.', training: 'Nothing frightens them now.',
+  choice: { hook: 'A hook', iron: 'An iron hand', ladle: 'A ladle' },
+  choose: 'Try one on', fit: { hook: 'Fit the hook', iron: 'Fit the iron hand', ladle: 'Fit the ladle' },
+  soon: 'Next week it’ll be a hook.',
+  changes: (loyalty: number, xp: number) => `Defence −${-F.defense} · Piety +${F.piety} · Loyalty +${loyalty}${xp ? ` · +${xp}\u00a0XP` : ''}`,
+  good: {
+    hook: 'One fall a joust becomes a shield crack.',
+    iron: `+${F.iron.strength} strength on foot and down the hole.`,
+    ladle: `Soup. +${F.ladle.soup} rest every week for all at home.`,
+  },
+  bad: {
+    hook: `−${-F.hook.speed} joust speed · −${-F.hook.archery} archery`,
+    iron: `−${-F.iron.speed} speed in both.`,
+    ladle: `−${-F.ladle.strength} strength everywhere.`,
+  },
+  fitted: (name: string) => `${name} is ready.`,
 } as const;

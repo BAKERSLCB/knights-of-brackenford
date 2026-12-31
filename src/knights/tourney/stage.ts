@@ -38,14 +38,14 @@ function sends(offer: Offer, { house, riders }: RivalHouse, places: number, your
   const numbers = numbersOf(offer), able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand), jousts = (numbers.sport ?? 'joust') === 'joust', dice = branch(offer.seed, `sends ${house}`);
   const best = jousts || able.length <= places + 1 ? null : able.reduce((a, b) => (rating(onTheirLegs(b)) > rating(onTheirLegs(a)) ? b : a));
   const looking = able.find((r) => r.seeks !== undefined && there.some((e) => e.id === r.seeks)) ?? (jousts && there.length ? able.find((r) => r.former?.first) : undefined);
-  const chosen = able.filter((r) => r !== best && r !== looking).map((r) => ({ r, good: suitability(numbers, onTheirLegs(r)) + dice.next() * T.whim })).sort((a, b) => b.good - a.good).map(({ r }) => r), going = [...(looking ? [looking] : []), ...chosen].slice(0, places).map(turnsUp);
+  const chosen = able.filter((r) => r !== best && r !== looking).map((r) => ({ r, good: suitability(numbers, onTheirLegs(r)) + dice.next() * T.whim })).sort((a, b) => b.good - a.good).map(({ r }) => r), going = [...(looking ? [looking] : []), ...chosen].slice(0, places).map((r) => turnsUp(r, numbers.sport));
   while (going.length < places) going.push(wanderer(offer, from + going.length, yours, house, T.lent));
   return going;
 }
 
 /** Their best pair for a chariot, whoever holds the reins first. The best jouster stays out of it here as well, and whoever is looking for one of your crew is in it. */
 export function crewOf(offer: Offer, { house, style, riders, chariot }: RivalHouse, yours: HouseId, from = 0, there: readonly Entrant[] = []): Entrant[] {
-  const able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand).map((r) => ({ r, e: turnsUp(r) })), dice = branch(offer.seed, `sends ${house}`);
+  const able = riders.filter((r) => (r.today ?? 0) < T.most).map(asTheyStand).map((r) => ({ r, e: turnsUp(r, 'chariots') })), dice = branch(offer.seed, `sends ${house}`);
   const best = able.length <= 2 ? null : able.reduce((a, b) => (rating(b.e) > rating(a.e) ? b : a)), looking = able.find(({ r }) => r.seeks !== undefined && there.some((e) => e.id === r.seeks))?.e, free = able.filter((x) => x !== best || x.e === looking).map((x) => ({ e: x.e, drives: asDriver(x.e) + dice.next() * T.reins, stands: asBehind(x.e) + dice.next() * T.reins }));
   const pairs = free.flatMap((a) => free.flatMap((b) => (a === b || (looking && a.e !== looking && b.e !== looking) ? [] : [{ crew: [a.e, b.e], good: a.drives + b.stands }]))).sort((a, b) => b.good - a.good);
   const crew = [...(pairs[0]?.crew ?? free.map((x) => x.e))]; while (crew.length < 2) crew.push(wanderer(offer, from + crew.length, yours, house, T.lent));
@@ -108,7 +108,7 @@ export function stageDraw(offer: Offer, yours: readonly Entrant[], rivals: reado
 /** The morning cup: whoever is youngest at each house that has somebody young enough, as many as there is room for, and locals. */
 export function cupDraw(offer: Offer, yours: readonly Entrant[], rivals: readonly RivalHouse[], house: HouseId): Entrant[] {
   const { riders } = numbersOf(offer), sent = rivals.flatMap((h) => h.riders.filter((r) => r.age < T.cup.under && !r.today && r.legs !== 'spent').sort((a, b) => a.age - b.age || (a.id < b.id ? -1 : 1)).slice(0, 1));
-  const theirs = branch(offer.seed, 'cup').shuffle(sent).slice(0, riders - yours.length).map(turnsUp);
+  const theirs = branch(offer.seed, 'cup').shuffle(sent).slice(0, riders - yours.length).map((r) => turnsUp(r, numbersOf(offer).sport));
   while (theirs.length < riders - yours.length) theirs.push(wanderer(offer, theirs.length, house));
   return drawFor(offer, yours, theirs);
 }
