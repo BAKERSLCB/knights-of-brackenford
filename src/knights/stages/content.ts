@@ -1,5 +1,6 @@
 // src/knights/stages/content.ts — every word about the tour: the wagon, the road and the table. The numbers are in tuning.ts.
 import type { CargoId, CompetitionId } from '../tourney';
+import { STAGES } from './tuning';
 
 export const CARGO: Readonly<Record<CargoId, { name: string; does: string; without: string }>> = {
   joust: { name: 'Jousting kit', does: 'Saddles, shields, and more lances than you hope to need.', without: 'Nobody can enter the joust.' },
@@ -7,9 +8,9 @@ export const CARGO: Readonly<Record<CargoId, { name: string; does: string; witho
   bows: { name: 'Bows', does: 'For the parrot, and for hats.', without: 'Nobody can shoot at anything.' },
   smith: { name: 'The smith and anvil', does: 'Mends a cracked shield between two jousts. Hums.', without: 'What breaks stays broken all day.' },
   healer: { name: 'A healer', does: 'Gets anybody who was only a bit hurt back on their feet the same day.', without: 'Whoever is hurt sits out the rest, and some of next week.' },
-  horse: { name: 'A spare horse', does: 'Stands about looking spare.', without: 'If a horse goes lame after a joust, that is the end of your joust.' },
-  feast: { name: 'Supper for everybody', does: 'You lay the table for all eight houses. Good for your name, bad for your purse.', without: 'You eat at somebody else’s table.' },
-  goods: { name: 'Things to sell', does: 'Turnips, eggs, and a very ugly rug. Somebody will want them.', without: 'No market money.' },
+  horse: { name: 'A spare horse', does: 'If one goes lame after a joust, you can still ride.', without: 'If a horse goes lame after a joust, that is the end of your joust.' },
+  feast: { name: 'Supper for everybody', does: `Costs ${STAGES.feast.crowns} crowns. Earns ${STAGES.feast.renown} renown if supper gets there.`, without: 'You eat at somebody else’s table.' },
+  goods: { name: 'Things to sell', does: `Turnips, eggs and a very ugly rug. Worth ${STAGES.goods} crowns if they get there.`, without: 'No market money.' },
   chariot: { name: 'The chariot', does: 'In pieces, with the horses walking behind. Somebody has numbered the pieces.', without: 'Nobody can enter the chariots.' },
 };
 
@@ -72,6 +73,10 @@ export const STAGE_WORDS = {
     lame: (name: string, round: string, rival: string) => `${name} won the ${round}, and then the horse went lame. There was no other to ride, so ${rival} went through without a joust. A spare horse on the wagon stops this happening.`,
   },
   page: {
+    load: 'Your wagon', edit: 'Edit load', useLoad: 'Done', packed: 'Packed', needed: 'Needed', packIt: 'Pack', makeRoom: (n: string) => `Free ${n}`,
+    renown: (n: number) => `The winner also earns ${n} renown.`, unload: 'Tap a packed item to take it off.',
+    needs: (kit: string) => `Needs ${kit}`, missed: (events: string) => `You’ll miss ${events}.`, noRace: 'Needs a sound cart', winner: 'To win', skip: 'Skip this stage',
+    ready: (free: number, tired: number) => `${free} free${tired ? ` · ${tired} tired` : ''}`, atHome: 'Stay at home?',
     how: 'How are you going?', on: 'What’s on', table: 'The season', day: 'The day so far', done: 'How it ended', go: 'Set off', stay: 'Stay at home', sit: 'Sit this one out', who: 'Choose who goes', noCart: 'There’s a chariot race here.', home: 'Home',
     pack: (used: number, all: number) => `${used} of ${all} spaces`, empty: 'An empty wagon gets there first, and then what?', points: 'Every point counts for the season.',
     double: 'Everything counts double here.', fit: (n: number, tired: number) => `${n === 1 ? '1 knight is' : `${n} knights are`} free to go${tired ? `, and ${tired} of them ${tired === 1 ? 'is' : 'are'} tired` : ''}.`,

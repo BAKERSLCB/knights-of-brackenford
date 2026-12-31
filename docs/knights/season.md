@@ -240,10 +240,24 @@ and 7.8% (192 houses). Both are inside the noise.
 
 ## Going, or not
 
+The wagon is packed when you open the stage. **Who goes?** takes you to the party. **Send one jouster** takes you
+straight to the choice of rider. **Stay at home** asks before the stage goes on without you. At your own stage
+the house has everything to hand and the button is **Open the gates**.
+
+The programme shows each winner’s crowns and season points, including double points at the Grand Tourney.
+Tap an event for its story and the renown. A secret gives away neither its prize nor its kit. Tap the trophy
+to see who holds what. It changes hands on the day and does not add to the purse. Ground, travel, the title
+race and the tables follow the programme.
+
+Tap the picture or **Edit load** to unpack something or fill a space. The picture and the slip underneath
+change together. The page names events you would miss and says how much room to free. **Done** keeps the
+load for the party page, even if you go back and even if you emptied it. **Back** in the editor discards
+the edit. Nobody travels or pays until **Set off**.
+
 | Choice | What it means |
 |---|---|
 | Take the wagon | Eight spaces, and the whole lot would fill fifteen. You choose [who comes and who minds the land](road.md#who-goes), and may meet something on the way |
-| Send one jouster | The joust only. Ten points at most, and no camp |
+| Send one jouster | The joust only. Ten points at most, or twenty at the Grand Tourney. No camp |
 | Stay at home | Nothing but the points is lost, as often as you like |
 
 | On the wagon | Spaces | Without it |
