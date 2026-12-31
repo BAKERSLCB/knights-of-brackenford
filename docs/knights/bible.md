@@ -122,6 +122,9 @@ not NRL Sim's 30, so each one matters.
 dungeon. Never from sport or bad luck, and always after a warning the player could have read. Everywhere else a knight is
 only hurt, and heals in the infirmary. None of those three is built, so today nobody dies.
 
+**Decided** (31 December 2026), for the [dungeon](delve.md): a knight dies there only by being left behind below the Black Door, at most one
+a trip. A limb is lost for good only from a choice whose price is written on the button, at most once a season. Neither is built yet.
+
 **Draft:** knights have loyalty, contracts and ages, and rival houses trade them:
 [Release 1 specs](release-1/README.md).
 
@@ -278,3 +281,5 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 | 2026-12-30 | "Knights of Brackenford" is a placeholder name for now. The old rugby game and everything that refers to it can go ([#39](https://github.com/ch-leon/knights-of-brackenford/issues/39)). App ids and web addresses wait for the real name ([#35](https://github.com/ch-leon/knights-of-brackenford/issues/35)) | Leon |
 | 2026-12-30 | [One against one on foot](pairs.md#one-against-one) goes on the tour first, fights with beasts after it, and pairs as the rarer event | Leon |
 | 2026-12-30 | A knight against a beast goes in as an event, after the one-on-one ([beasts.md](beasts.md)) | Leon |
+| 2026-12-31 | A knight can die in the dungeon only by being left behind on the deepest floors, below the Black Door, at most one a trip ([delve.md](delve.md)) | Leon |
+| 2026-12-31 | A knight can lose a limb for good only from a choice whose price is written on the button, at most once a season | Leon |

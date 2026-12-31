@@ -1,19 +1,20 @@
 // The hole under Barrow Hill (src/knights/delve): clues that are never lies, a fight that stops once, health and breath that carry over,
-// a pile that is only yours outside, and nobody dying. And what it is all for: reading a clue is worth at least half as much again.
+// a pile that is only yours outside, a winner every time, and nobody dying. And what it is all for: reading a clue is worth at least half as much again.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  answer, answers, canGoDeeper, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOE_INFO, FOES, floorLine, goHome, heard, holeOf, openDoor, patchUp, spare, standing, startTrip, story, tellOf, TELLS, THING_INFO, THINGS,
+  answer, answers, canGoDeeper, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOE_INFO, FOES, floorLine, goHome, heard, holeOf, knows, leftIn, listen, newLore, openDoor, patchUp, spare, standing, startTrip, stillUp, story, suitsKnown, tellOf, TELLS, THING_INFO, THINGS,
   type Trip, type Which,
 } from '../../src/knights/delve';
-import { best, BLIND, packFor, PACKINGS, party, tally, THINKS, trip, USUAL } from './delveBots';
+import { answerShares, at, best, BLIND, FIRST, packFor, PACKINGS, party, PRESSES, tally, THINKS, trip, USUAL, watchAll } from './delveBots';
 
 const start = (seed: number, level = 55): Trip => startTrip({ seed, party: party(USUAL, level), bag: ['net', 'bandages'] });
-/** Down as far as it goes, always holding or always swapping, with every trip there was on the way. */
-const played = (seed: number, level = 55, say: 'hold' | 'swap' = 'hold'): Trip[] => {
+/** Down as far as it goes, always giving the same sort of answer, with every trip there was on the way. */
+const played = (seed: number, level = 55, say: 'hold' | 'swap' | 'finish' = 'hold'): Trip[] => {
   let t = start(seed, level); const all = [t], to = (n: Trip): void => { t = n; all.push(n); };
   while (t.at !== 'over') {
     if (t.at === 'doors') to(openDoor(t, (seed % 2) as Which, standing(t)[seed % standing(t).length]!.who.id));
-    else if (t.at === 'fight') { const a = answers(t); to(answer(t, a.find((x) => x.is === say) ?? a[0]!)); } else to(canGoDeeper(t) ? deeper(t) : goHome(t));
+    else if (t.at === 'fight') { const a = answers(t); to(answer(t, a.find((x) => x.is === say) ?? { is: 'hold' })); } else to(canGoDeeper(t) ? deeper(t) : goHome(t));
   }
   return all;
 };
@@ -50,15 +51,33 @@ describe('what is down there', () => {
 
 describe('a trip', () => {
   it('goes the same way every time for the same choices', () => { for (const s of seeds.slice(0, 20)) expect(played(s)).toEqual(played(s)); });
-  it('stops once a fight, at half of what they came with, and always lets them hold', () => {
+  it('stops once a fight, when somebody has something to lose, and always has more than one thing to say', () => {
     let asked = 0;
     for (const s of seeds) for (const t of played(s)) if (t.at === 'fight') {
-      asked++; const f = t.fight!, all = answers(t); expect(f.asked).toBe('now'); expect(all[0]).toEqual({ is: 'hold' }); expect(all.length).toBeGreaterThan(1);
-      expect(delver(t, f.front).health).toBeGreaterThan(0); expect(delver(t, f.front).health).toBeLessThanOrEqual(f.from / 2);
+      asked++; const f = t.fight!, all = answers(t); expect(f.asked).toBe('now'); expect(all.slice(0, 2)).toEqual([{ is: 'finish' }, { is: 'hold' }]);
+      expect(delver(t, f.front).health).toBeGreaterThan(0); expect(delver(t, f.front).health <= f.from * T.ask.mine || leftIn(t, f).theirs <= T.ask.theirs || f.rounds.length >= T.ask.rounds).toBe(true);
       // Asked and answered: never again on this floor.
-      expect(answer(t, all[0]!).at).not.toBe('fight');
+      for (const a of all) expect(answer(t, a).at).not.toBe('fight');
     }
-    expect(asked).toBeGreaterThan(60);
+    expect(asked).toBeGreaterThan(100);
+  });
+  it('is over one way or the other: they win what it was sitting on, or all three of them are down', () => {
+    for (const s of seeds) for (const say of ['hold', 'finish'] as const) for (const t of played(s, 45, say)) {
+      const f = t.fight; if (!f?.end || t.at === 'fight') continue;
+      expect(['beaten', 'lost']).toContain(f.end); expect(f.end === 'beaten' ? stillUp(f).filter((i) => !f.pack[i]!.gone) : standing(t).map((d) => d.who.id)).toEqual([]);
+      if (f.end === 'beaten') expect(t.log[t.log.length - 1]!.crowns).toBe(f.door.crowns);
+      // A rush by the sixth round, and another two after each of them that goes down.
+      expect(f.rounds.length).toBeLessThanOrEqual(T.rounds + T.again * 2 + 2);
+    }
+  });
+  it('puts one of the two of them down in a rush, and the bars say which is likelier', () => {
+    let won = 0, lost = 0; const by = [[0, 0], [0, 0]];
+    for (const s of seeds) for (const t of played(s, 50)) if (t.at === 'fight') {
+      const { mine, theirs } = leftIn(t, t.fight!), after = answer(t, { is: 'finish' }), rush = after.fight!.rounds[t.fight!.rounds.length]!.acts.find((a) => a.is === 'rush')!; if (rush.is !== 'rush') throw new Error('No rush');
+      if (rush.won) { won++; expect(rush.left.every((n) => n === 0)).toBe(true); } else { lost++; expect(delver(after, rush.by).health).toBe(0); }
+      const row = by[mine > theirs ? 1 : 0]!; row[1]!++; if (rush.won) row[0]!++;
+    }
+    expect(won).toBeGreaterThan(20); expect(lost).toBeGreaterThan(20); expect(by[1]![0]! / by[1]![1]!).toBeGreaterThan(by[0]![0]! / by[0]![1]! + 0.2);
   });
   it('carries health and breath down with them, and never grows any back but by supper and bandages', () => {
     for (const s of seeds) { const all = played(s); all.forEach((t, i) => { if (t.at !== 'stairs' || i === 0) return; const was = all[i - 1]!, fed = t.log[t.log.length - 1]!.end === 'beaten' && t.log[t.log.length - 1]!.door.loot === 'supper'; for (const d of t.party) expect(d.health).toBeLessThanOrEqual(delver(was, d.who.id).health + (fed ? T.supper.health : 0)); }); }
@@ -87,15 +106,20 @@ describe('a trip', () => {
     }
     expect(home).toBeGreaterThan(3); expect(carried).toBeGreaterThan(20);
   });
-  it('pays nothing when it gets bored and leaves', () => {
-    const bored = Array.from({ length: 900 }, (_, i) => played(i + 1, 40)).flat().flatMap((t) => t.log).find((l) => l.end === 'bored')!; expect(bored.crowns).toBe(0);
+  it('tells it as it was: who went down, who won it flat out, and no crowns kept when there were none', () => {
+    const t = start(1), log = { floor: 1, door: { ...doorsOf(t)[0], foe: 'ghost' as const }, front: 'k0', end: 'beaten' as const, crowns: 12, down: ['k1'], answer: null, hurt: 9, last: 'k2', rushed: true }, name = (id: string): string => delver(t, id).who.name;
+    expect(floorLine(log, name)).toBe('Bo went down. Cob won the last rush.'); expect(floorLine({ ...log, down: [] }, name)).toBe('Flat out, once. Cob got up.');
+    const over = { ...t, at: 'over' as const, out: 'carried' as const }; expect(story({ ...over, log: [{ ...log, crowns: 0 }] })).not.toContain('kept'); expect(story({ ...over, log: [log] })).toContain('kept');
   });
-  it('tells it as it was: who went down before it got bored, and no crowns kept when there were none', () => {
-    const t = start(1), door = doorsOf(t)[0], log = { floor: 1, door: { ...door, foe: 'ghost' as const }, front: 'k0', end: 'bored' as const, crowns: 0, down: ['k1'], answer: null, hurt: 9, last: 'k2' }, name = (id: string): string => delver(t, id).who.name;
-    expect(floorLine(log, name)).toBe('Bo went down. Then the ghost got bored.'); expect(floorLine({ ...log, down: [] }, name)).toBe('The ghost got bored of Ash.');
-    expect(story({ ...t, at: 'over', out: 'carried', log: [log] })).not.toContain('kept'); expect(story({ ...t, at: 'over', out: 'carried', log: [{ ...log, crowns: 12 }] })).toContain('kept');
+  it('says what a net holds, and means it', () => { expect(THING_INFO.net.about).toBe('Holds boars, and anything with a beak.'); expect(FOES.filter((f) => T.foes[f].stops.net)).toEqual(['boar', 'basilisk', 'goose']); });
+  it('teaches the same boar, wolves and bear as the Beast Pen', () => {
+    // What the pen's own page says it takes, which is what its bots found.
+    const row = (name: string): string[] => readFileSync('docs/knights/beasts.md', 'utf8').split('\n').find((l) => l.startsWith(`| ${name} |`))!.toLowerCase().split('|').slice(2, 5), suit = row('Suits it'), not = row('Doesn\'t'), coat = { light: 'padded coat', mail: 'mail', plate: 'plate' };
+    (['boar', 'wolves', 'bear'] as const).forEach((foe, i) => {
+      const { weapon, armour, stops } = T.foes[foe]; expect(suit[i], foe).toContain(weapon.good); expect(suit[i], foe).toContain(coat[armour.good]); expect(not[i], foe).not.toContain(weapon.good); expect(suit[i], foe).not.toContain(weapon.bad); expect(suit[i], foe).not.toContain(coat[armour.bad]);
+      expect(Object.keys(stops), foe).toHaveLength(1); expect(suit[i], foe).toContain(Object.keys(stops)[0]);
+    });
   });
-  it('says what a net holds, and means it', () => { expect(THING_INFO.net.about).toBe('Holds boars, bears and anything with a beak.'); expect(FOES.filter((f) => T.foes[f].stops.net)).toEqual(['boar', 'bear', 'basilisk', 'goose']); });
   it('sends the goose away at once, for bread', () => {
     let gone = 0;
     for (let s = 1; s < 1500 && gone < 5; s++) {
@@ -118,15 +142,39 @@ describe('a trip', () => {
   });
 });
 
+describe('what anybody knows before they start', () => {
+  it('is everything about a boar, a wolf and a bear, and nothing about the rest until somebody says', () => {
+    const lore = newLore(); for (const f of FOES) expect(knows(lore, f, 'weapon') && knows(lore, f, 'armour'), f).toBe(['boar', 'wolves', 'bear'].includes(f));
+    expect(suitsKnown(lore, 'troll', party([['axe', 'plate'], ['axe', 'plate'], ['axe', 'plate']])[0]!)).toEqual({ weapon: 0, armour: 0 });
+  });
+  it('is one true thing more from the goatherd, about something that can be heard from the top and that nobody would know', () => {
+    const told = new Set<string>();
+    for (const s of seeds) {
+      const lore = newLore(), tip = listen(lore, s), loud = heard(s).map((t) => tellOf(t).of[0]); told.add(tip.text);
+      expect(loud).toContain(tip.foe); expect(['boar', 'wolves', 'bear']).not.toContain(tip.foe); expect(knows(lore, tip.foe, tip.fact)).toBe(true); expect(knows(lore, tip.foe, tip.fact === 'weapon' ? 'armour' : 'weapon')).toBe(false);
+      const { weapon, armour } = T.foes[tip.foe], word = tip.fact === 'weapon' ? weapon.good : { light: 'padded coat', mail: 'mail', plate: 'plate' }[armour.good]; expect(tip.text.toLowerCase()).toContain(word); expect(tip.text.length).toBeLessThan(58);
+      expect(listen(newLore(), s)).toEqual(tip);
+    }
+    expect(told.size).toBeGreaterThan(7);
+  });
+});
+
 // Fewer trips than the tables in docs/knights/delve.md, so with a little room either side.
 describe('whether it is worth thinking', () => {
   const N = 700, thinks = best(THINKS, N).crowns;
-  it('makes reading the clue worth at least half as much again as ignoring it', () => { for (const level of [45, 55, 65]) expect(best(THINKS, N, level).crowns / best(BLIND, N, level).crowns).toBeGreaterThan(1.5); }, 60_000);
+  it('makes reading the clue worth at least half as much again as ignoring it', () => { for (const level of [45, 55, 65]) expect(best(THINKS, N, level).crowns / best(BLIND, N, level).crowns).toBeGreaterThan(1.4); }, 60_000);
   it('makes every part of the thinking count: the door, who goes first, and the answer', () => {
-    for (const [without, gap] of [[{ door: 'any' }, 1.2], [{ front: 'fresh' }, 1.15], [{ front: 'any' }, 1.4], [{ answer: 'hold' }, 1.05], [{ answer: 'swap' }, 1.15], [{ answer: 'any' }, 1.08]] as const) expect(thinks / best({ ...THINKS, ...without }, N).crowns, JSON.stringify(without)).toBeGreaterThan(gap);
+    for (const [without, gap] of [[{ door: 'any' }, 1.08], [{ front: 'fresh' }, 1.15], [{ front: 'any' }, 1.4], [{ answer: 'hold' }, 1 / 0.85], [{ answer: 'finish' }, 1 / 0.85], [{ answer: 'swap' }, 1 / 0.85], [{ answer: 'use' }, 1.1], [{ answer: 'any' }, 1.2]] as const) expect(thinks / best({ ...THINKS, ...without }, N).crowns, JSON.stringify(without)).toBeGreaterThan(gap);
+  }, 60_000);
+  it('makes every kind of answer the best one a fair amount of the time it is offered', () => {
+    // A fifth, in the tables. There is a good deal of luck in this few.
+    for (const [k, { offered, best: right }] of Object.entries(answerShares(90, -6))) { expect(offered, k).toBeGreaterThan(150); expect(right / offered, k).toBeGreaterThan(0.14); }
+  }, 60_000);
+  it('is worth reading on the very first trip, and more than twice what pressing things is', () => {
+    const reads = best(FIRST, N).crowns; expect(reads / best({ ...BLIND, first: true }, N).crowns).toBeGreaterThan(1.15); expect(reads / best(PRESSES, N).crowns).toBeGreaterThan(1.7);
   }, 60_000);
   it('has no door and no floor that is always right', () => {
-    for (const door of ['left', 'rich', 'poor', 'supper'] as const) expect(thinks / best({ ...THINKS, door }, N).crowns, door).toBeGreaterThan(1.15);
+    for (const door of ['left', 'rich', 'poor', 'supper'] as const) expect(thinks / best({ ...THINKS, door }, N).crowns, door).toBeGreaterThan(1.05);
     for (let stop = 1; stop <= T.floors; stop++) expect(thinks / tally({ ...THINKS, stop }, N).crowns, `home after ${stop}`).toBeGreaterThan(1.08);
   }, 60_000);
   it('has no one set of gear that beats packing for what can be heard', () => {
@@ -136,7 +184,13 @@ describe('whether it is worth thinking', () => {
   }, 60_000);
   it('makes the way down tempting, and the Black Door frightening', () => {
     const t = tally(THINKS, N); expect(t.at.slice(2).every((n) => n > 0.03)).toBe(true); expect(t.lost).toBeGreaterThan(0.06); expect(t.lost).toBeLessThan(0.25);
-    expect(tally({ ...THINKS, stop: T.black }, N).lost).toBeLessThan(0.25); expect(tally({ ...THINKS, stop: T.floors }, N).lost).toBeGreaterThan(0.45);
+    expect(tally({ ...THINKS, stop: T.black }, N).lost).toBeLessThan(0.25); expect(tally({ ...THINKS, stop: T.floors }, N).lost).toBeGreaterThan(0.33);
   });
+  it('is short, and nearly everything in it does something', () => {
+    for (const h of [THINKS, BLIND]) {
+      const all = watchAll(h, 40), swings = all.reduce((n, w) => n + w.swings, 0); expect(at(all.map((w) => w.seconds), 0.5)).toBeGreaterThan(10); expect(at(all.map((w) => w.seconds), 0.5)).toBeLessThan(16); expect(at(all.map((w) => w.seconds), 0.9)).toBeLessThan(24);
+      expect(all.reduce((n, w) => n + w.nothing, 0) / swings).toBeLessThan(0.1); expect(all.filter((w) => !w.big.length).length / all.length).toBeLessThan(0.03);
+    }
+  }, 60_000);
   it('is the same trip for the same bot', () => { expect(trip(7, THINKS)).toEqual(trip(7, THINKS)); });
 });

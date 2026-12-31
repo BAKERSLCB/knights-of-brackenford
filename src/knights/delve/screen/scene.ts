@@ -3,7 +3,7 @@
 import { bareheaded, FALL_SIZE, fallFrame, HELMET_SIZE, helmetFrame, helmetTurn, type Figure, type HouseId } from '../../../art/knights';
 import { Brush } from '../../../art/knights/brush';
 import { combatAnchors, combatArt, COMBAT_SIZE } from '../../../art/knights/combatArt';
-import { CROWD, crowdArt, DOOR, doorArt, DOORS, FOE_SHAPE, FOE_SIZE, foeArt, LOOT, lootArt, passageArt, PILE, pileArt, ROOM, roomArt, scarf, type FoePose } from '../../../art/knights/delve';
+import { CROWD, crowdArt, DOOR, doorArt, DOORS, FOE_SHAPE, FOE_SIZE, foeArt, LOOT, lootArt, PART, partArt, passageArt, PILE, pileArt, ROOM, roomArt, scarf, type FoePose } from '../../../art/knights/delve';
 import { drawSidearm } from '../../../art/knights/injury';
 import { skeleton } from '../../../art/knights/quests/beasts';
 import { flame, meat, netting, shadow, stain } from '../../beasts/screen/scene';
@@ -13,7 +13,7 @@ import { looseAt, type Loose } from '../../pairs/screen/film';
 import { poseFor, type Bearing } from '../../pairs/screen/poses';
 import type { KnightsAudio } from '../../sound';
 import type { Doors, Foe, Thing, Which } from '../types';
-import { delvePace, FOE_ART, foeAt, HALL, lootAt, manAt, stateOf, thrownAt, type DelveCue, type DelveFilm, type FoeNow, type ManNow } from './film';
+import { bitAt, delvePace, FOE_ART, foeAt, HALL, lootAt, manAt, stateOf, thrownAt, type Bit, type DelveCue, type DelveFilm, type FoeNow, type ManNow } from './film';
 import { hearClap, hearDelve, hearDoor } from './sounds';
 
 type Ctx = CanvasRenderingContext2D;
@@ -21,10 +21,12 @@ const TONE = { good: '#a5e88a', bad: '#ff9c80', plain: '#e6ebf7' } as const, MIN
 const RED = ['#7d1029', '#b01a30', '#d92b36'], BONES = ['#fbf6e6', '#e8dfcf', '#b3a9ae'], FEATHERS = ['#ffffff', '#f4f2f0', '#d3cfd8'], GREEN = ['#7fae3a', '#a9cf5a', '#e0453a'], COLD = ['#dff4ff', '#a9d4f0', '#7fb0d8'], GEAR = 96;
 /** What comes out of each of them. */
 const BITS: Readonly<Record<Foe, readonly string[]>> = { boar: RED, wolves: RED, bear: RED, skeletons: BONES, troll: ['#5f7f6a', '#8cae92', '#b01a30'], dragon: ['#ff9a2e', '#ffd45a', '#d8481f'], basilisk: GREEN, ghost: COLD, goose: FEATHERS };
+/** What each of them has behind it, once something has been through it. */
+const JUNK: Readonly<Record<Foe, readonly string[]>> = { boar: ['#a8692c', '#d9ac54', '#6b3d1c'], wolves: ['#fbf6e6', '#d2ccc8', '#8a5a34'], bear: ['#e09a28', '#f8c850', '#6b3d1c'], skeletons: ['#8a5a34', '#6b3d1c', '#e8dfcf'], troll: ['#7a4fa0', '#cfa8ee', '#8a5a34'], dragon: ['#ffd765', '#f4c653', '#b8892a'], basilisk: ['#b3a9ae', '#8a8494', '#d3cfd8'], ghost: ['#ffffff', '#f4f2f0', '#e07a70'], goose: ['#c04a92', '#ffb8dc', '#d3cfd8'] };
 /** From the top of the stand to the front of the floor, and how much floor there is in front of that. */
 const TALL = 156, BELOW = 14, STAND = [-206, -150, -94] as const, WALK = 760, SWING = 420, /** How far to the right of its door the loot is. */ LOOT_AT = 40;
 const round = (n: number, to: number): number => Math.round(n * to) / to;
-const settle = (p: FoePose): FoePose => ({ up: round(p.up, 6), snap: round(p.snap, 6), gait: p.amp ? round(((p.gait % 1) + 1) % 1, 12) : 0, amp: round(p.amp, 3), idle: round(p.idle, 3), hurt: p.hurt, blink: p.blink, bloody: round(p.bloody, 5), dead: round(p.dead, 8), held: p.held });
+const settle = (p: FoePose): FoePose => ({ up: round(p.up, 6), snap: round(p.snap, 6), gait: p.amp ? round(((p.gait % 1) + 1) % 1, 12) : 0, amp: round(p.amp, 3), idle: round(p.idle, 3), hurt: p.hurt, blink: p.blink, bloody: round(p.bloody, 5), dead: round(p.dead, 8), held: p.held, lost: p.lost });
 
 export interface Standing { id: string; health: number; wind: number }
 interface Passage { men: readonly Standing[]; doors: Doors; floor: number; black: boolean; chosen: Which | null; going: { id: string; at: number; then(): void } | null }
@@ -144,6 +146,12 @@ export class DelveScene {
     if (this.still) return;
     const { x, y, up, dir } = c, at = y - up, hit = (force: number): void => { this.shake = { at: this.wall, force }; }, mine = typeof c.on === 'string', out = mine ? RED : BITS[f.foe], fly = (n: number): void => this.bits.splinters(x - dir * 6, at, dir, out, n, y + 3), dust = (n: number, force: number): void => { for (let i = 0; i < n; i++) this.bits.dust(x + (i - n / 2) * 8, y + 3, i % 2 ? 1 : -1, force, ['#8a86a0', '#6c6884', '#a9a4bd']); };
     switch (c.noise) {
+      case 'clang': this.bits.sparks(x - dir * 12, at, 14); hit(3); break;
+      case 'glance': case 'scrape': this.bits.sparks(x - dir * 10, at, 6); hit(1); break;
+      case 'shoved': this.bits.sparks(x - dir * 8, at, 4); dust(5, 0.8); hit(2.5); break;
+      case 'face': hit(3.5); dust(9, 1); break;
+      case 'crash': hit(9); dust(12, 1.4); for (let i = 0; i < 34; i++) this.bits.splinters(x + 6 + (i % 6) * 6, y - 8 - (i % 7) * 7, i % 3 ? 1 : -1, JUNK[f.foe], 1, y + 6 + (i % 5) * 4); break;
+      case 'rush': this.bits.sparks(x, at, 30); fly(26); hit(12); dust(14, 1.4); break;
       case 'bite': case 'cut': this.bits.sparks(x - dir * 8, at, 5); fly(5); hit(1.5); break;
       case 'maul': case 'deep': this.bits.sparks(x - dir * 8, at, 9); fly(12); hit(4.5); break;
       case 'floor': case 'kill': this.bits.sparks(x - dir * 8, at, 16); fly(20); hit(8); break;
@@ -205,8 +213,11 @@ export class DelveScene {
     else { torch(-96, ROOM.back - 14, 128, 0); torch(118, ROOM.back - 14, 104, 1); }
 
     for (const s of f?.stains ?? []) if (this.t >= s.at) stain(ctx, ox + s.x, oy + s.y, s.size);
-    const flying = (l: Loose): boolean => !this.still && this.t < l.at + 570, loose = (f?.loose ?? []).filter((l) => this.t >= l.at);
+    for (const j of f?.wrecks ?? []) if (this.t >= j.at) JUNK[f!.foe].forEach((c, n) => { ctx.fillStyle = c; for (let i = n; i < 21; i += 3) { const px = ((i * 37) % 70) - 35, py = ((i * 23) % 26) - 6; ctx.fillRect(Math.round(ox + j.x + px), Math.round(oy + j.y + py), 3 + (i % 3) * 2, 2 + (i % 2)); } });
+    const flying = (l: Pick<Loose, 'at'>): boolean => !this.still && this.t < l.at + 570, loose = (f?.loose ?? []).filter((l) => this.t >= l.at);
     for (const l of loose) if (!flying(l)) this.thing(ctx, l, ox, oy);
+    const bits = (f?.bits ?? []).filter((b) => this.t >= b.at);
+    for (const b of bits) if (!flying(b)) this.bit(ctx, f!.foe, b, ox, oy);
 
     const all: { y: number; draw(): void }[] = [], [px, py] = HALL.pile;
     const gone = f?.bearers.length ? this.t - f.settled - 600 : 0, slide = away ? -away * 1.15 : gone > 0 ? (this.still ? 999 : (gone / 2600) ** 1.4 * 460) : 0;
@@ -233,6 +244,7 @@ export class DelveScene {
     if (f) { for (const l of lights) l.of *= 1 - 0.45 * asking; for (const m of men) if (!m.by && (m.x > -122 || m.down)) lights.push({ x: m.x, y: m.y - (m.down ? 10 : 34), r: 74 * flick(3), of: m.down ? 0.6 : 0.9 }); for (const b of foes) if (b.there) lights.push({ x: b.x, y: -34, r: 80, of: (b.down ? 0.4 : 0.6) * (1 - 0.3 * asking) }); }
     for (const d of all.sort((a, b) => a.y - b.y)) d.draw();
     for (const l of loose) if (flying(l)) this.thing(ctx, l, ox, oy);
+    for (const b of bits) if (flying(b)) this.bit(ctx, f!.foe, b, ox, oy);
     this.night(ctx, w, h, ox, oy, lights, f?.foe === 'goose' ? 0.34 : this.alone ? 0.86 : 0.7 + 0.14 * asking);
     this.bits.draw(ctx, ox, oy, ['dust', 'splinter', 'spark', 'confetti']);
     if (f) {
@@ -260,14 +272,14 @@ export class DelveScene {
       taken.push({ x: px, y, half });
       out.lineWidth = 5 * s; out.strokeStyle = '#120c1e'; out.strokeText(text, px, y); out.fillStyle = color; out.fillText(text, px, y);
     };
-    const over = new Map<string, number>();
+    const over = new Map<string, number>(), low = new Map<string, number>();
     // Newest at the bottom, nearest whoever it is about, and never more than two.
     for (const p of [...f.pops].reverse()) {
       const since = this.t - p.at, id = String(p.on), row = over.get(id) ?? 0;
-      if (since < 0 || since > 1150 || row > 1) continue;
+      if (since < 0 || since > 1150 || row > 1 || (row && low.get(id)! - 24 * s < (this.top + 54) * s)) continue;
       over.set(id, row + 1);
       const m = typeof p.on === 'string' ? men.find((o) => o.id === p.on) : null, b = typeof p.on === 'number' ? foes[p.on] : null, at = p.on === 'pile' ? { x: HALL.pile[0] + 34, y: HALL.pile[1] } : (m ?? b)!, up = p.on === 'pile' ? 16 : m ? (m.down ? 46 : 86) : FOE_SHAPE[FOE_ART[f.foe]].tall + 8, [x, y] = spot(at.x, at.y - up - (this.still ? 0 : Math.min(since, 500) / 60));
-      out.globalAlpha = Math.min(1, (1150 - since) / 250); word(p.text, x, Math.max(y - row * 24 * s, (this.top + 54) * s), p.on === 'pile' ? 34 : 26, p.on === 'pile' ? GOLDEN : TONE[p.tone]);
+      out.globalAlpha = Math.min(1, (1150 - since) / 250); const line = Math.max(y - row * 24 * s, (this.top + 54) * s); low.set(id, line); word(p.text, x, line, p.on === 'pile' ? 34 : 26, p.on === 'pile' ? GOLDEN : TONE[p.tone]);
     }
     out.globalAlpha = 1;
   }
@@ -299,9 +311,12 @@ export class DelveScene {
   private crowd(ctx: Ctx, ox: number, oy: number, lights: Light[], behind: boolean): void {
     // They are painted over the room, inside the stand: the posts go over them again, so nobody is in front of one.
     if (behind) return;
-    const f = this.film!, clapping = this.t > f.settled && f.asks === null, hits = f.cues.some((c) => (c.noise === 'floor' || c.noise === 'kill') && this.t >= c.at && this.t < c.at + 900);
-    const beat = this.still ? 3 : clapping ? Math.floor(this.claps / 170) % 4 : hits ? 1 : Math.floor(this.wall / 2600) % 5 === 0 ? 2 : 3, art = this.frames.get(`crowd-${beat}-${this.alone}`, () => crowdArt(beat, this.alone)), x = ox - CROWD.w / 2, y = oy + ROOM.rail - CROWD.h + (clapping && !this.still && !this.alone && beat % 2 ? -1 : 0);
+    const f = this.film!, clapping = this.t > f.settled && f.asks === null, tense = f.rushes.some((r) => this.t >= r.from && this.t < r.at), hits = f.cues.some((c) => (c.noise === 'floor' || c.noise === 'kill' || c.noise === 'crash' || c.noise === 'rush') && this.t >= c.at && this.t < c.at + 900);
+    const beat = this.still ? 3 : tense ? Math.floor(this.wall / 120) % 4 : clapping ? Math.floor(this.claps / 170) % 4 : hits ? 1 : Math.floor(this.wall / 2600) % 5 === 0 ? 2 : 3, art = this.frames.get(`crowd-${beat}-${this.alone}`, () => crowdArt(beat, this.alone)), x = ox - CROWD.w / 2, y = oy + ROOM.rail - CROWD.h + (clapping && !this.still && !this.alone && beat % 2 ? -1 : 0);
     ctx.drawImage(art, 0, 0, CROWD.w, CROWD.h - 4, x, y + 4, CROWD.w, CROWD.h - 4);
+    // They are put away the moment anybody is hurt, and nobody has one up for a rush.
+    const shown = f.cards.find((c) => this.t >= c.at && this.t < c.at + CARD && !f.cues.some((x) => ['maul', 'floor', 'roar', 'rush'].includes(x.noise) && x.at > c.at && x.at <= this.t)), up = shown ? (this.still ? 1 : Math.min(1, (this.t - shown.at) / 140, (shown.at + CARD - this.t) / 140)) : 0;
+    if (shown) (this.alone ? [62] : [-88, -36, 62]).forEach((cx, i) => card(ctx, ox + cx, Math.round(oy + ROOM.rail + 2 - 30 * up), shown.marks[i]!));
     ctx.drawImage(this.back!, ROOM.x - 254, ROOM.y + ROOM.rail - 1, 508, 11, ox - 254, oy + ROOM.rail - 1, 508, 11);
     for (let i = -2; i <= 2; i++) ctx.drawImage(this.back!, ROOM.x + i * 125 - 7, ROOM.y + ROOM.roof, 14, ROOM.rail - ROOM.roof, ox + i * 125 - 7, oy + ROOM.roof, 14, ROOM.rail - ROOM.roof);
     if (this.alone) lights.push({ x: 62, y: ROOM.rail - 22, r: 30, of: 0.8 }); else for (let i = -3; i <= 3; i++) lights.push({ x: i * 72, y: ROOM.rail - 22, r: 58, of: clapping ? 0.62 : 0.42 });
@@ -364,13 +379,20 @@ export class DelveScene {
   }
   private flash(ctx: Ctx, f: DelveFilm, ox: number, oy: number): void {
     for (const c of f.cues) {
-      const since = this.t - c.at, big = c.noise === 'floor' || c.noise === 'kill' ? 16 : c.noise === 'maul' || c.noise === 'deep' ? 11 : ['bite', 'cut', 'shield'].includes(c.noise) ? 7 : 0;
+      const since = this.t - c.at, big = c.noise === 'rush' ? 26 : c.noise === 'floor' || c.noise === 'kill' ? 16 : c.noise === 'maul' || c.noise === 'deep' || c.noise === 'clang' ? 11 : ['bite', 'cut', 'shield', 'scrape', 'glance', 'shoved'].includes(c.noise) ? 7 : 0;
       if (!big || since < 0 || since > 70) continue;
       const x = Math.round(ox + c.x - c.dir * (typeof c.on === 'string' ? 12 : 20)), y = Math.round(oy + c.y - c.up), r = Math.ceil(big * (1 - since / 90));
-      ctx.fillStyle = c.noise === 'shield' ? '#dfeaff' : GOLDEN; ctx.fillRect(x - r, y - 1, 2 * r + 1, 3); ctx.fillRect(x - 1, y - r, 3, 2 * r + 1);
+      ctx.fillStyle = ['shield', 'clang', 'glance', 'scrape'].includes(c.noise) ? '#dfeaff' : GOLDEN; ctx.fillRect(x - r, y - 1, 2 * r + 1, 3); ctx.fillRect(x - 1, y - r, 3, 2 * r + 1);
       for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) for (let i = 2; i < r * 0.6; i++) ctx.fillRect(x + a * i, y + b * i, 2, 2);
       ctx.fillStyle = '#fffdf2'; ctx.fillRect(x - 2, y - 2, 5, 5);
     }
+  }
+  /** A tooth, or whatever came off it. */
+  private bit(ctx: Ctx, foe: Foe, b: Bit, ox: number, oy: number): void {
+    const at = bitAt(b, this.still ? b.at + 5000 : this.t), x = Math.round(ox + at.x), y = Math.round(oy + at.y), up = Math.round(at.up);
+    if (b.what === 'tooth') { ctx.fillStyle = '#120c1e'; ctx.fillRect(x - 2, y - up - 2, 5, 5); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x - 1, y - up - 1, 3, 3); return; }
+    const turn = ((Math.round(at.degrees / 15) * 15) % 360 + 360) % 360; shadow(ctx, x, y, 8);
+    ctx.save(); ctx.translate(x, y - up); ctx.rotate((turn * Math.PI) / 180); ctx.drawImage(this.frames.get(`${foe}-part`, () => partArt(FOE_ART[foe])), -PART.x, -PART.y); ctx.restore();
   }
   private thing(ctx: Ctx, l: Loose, ox: number, oy: number): void {
     const at = looseAt(l, this.still ? l.at + 5000 : this.t), figure = this.figures.get(l.id)!, x = Math.round(ox + at.x), y = Math.round(oy + at.y), up = Math.round(at.up);
@@ -385,6 +407,16 @@ export class DelveScene {
     ctx.drawImage(this.frames.get(`${l.id}-arm-${((turn % 360) + 360) % 360}`, () => { const b = new Brush(GEAR, GEAR, GEAR / 2, GEAR / 2); b.at(0, 0, turn, () => drawSidearm(b, figure, this.house)); return b.out; }), -GEAR / 2, -GEAR / 2);
     ctx.restore();
   }
+}
+
+/** How long a mark is held up for. */
+const CARD = 1500;
+const DIGITS = ['75557', '26227', '71747', '71717', '55711', '74717', '74757', '71122', '75757', '75717'];
+/** What one of the judges made of that, on a stick. */
+function card(ctx: Ctx, x: number, y: number, mark: number): void {
+  const box = (c: string, a: number, b: number, w: number, h: number): void => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, y + b, w, h); }, text = String(mark), wide = text.length * 8 + 6;
+  box('#120c1e', -2, 16, 5, 16); box('#8a5a34', -1, 16, 3, 15); box('#120c1e', -wide / 2 - 1, -1, wide + 2, 19); box('#fbf6e6', -wide / 2, 0, wide, 17); box('#d2ccc8', -wide / 2, 15, wide, 2);
+  [...text].forEach((d, i) => { const rows = DIGITS[Number(d)]!; [...rows].forEach((row, r) => { for (let c = 0; c < 3; c++) if (Number(row) & (4 >> c)) box('#8c1b2a', -wide / 2 + 4 + i * 8 + c * 2, 3 + r * 2, 2, 2); }); });
 }
 
 /** Half a loaf. Not a recent one. */
