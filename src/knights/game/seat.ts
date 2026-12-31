@@ -13,6 +13,7 @@ import { houseName, warm } from '../neighbours';
 import { branch } from '../people/roll';
 import { IN_YOUR_HANDS, SEAT as T, SEAT_WORDS as W, SLIP_IDS, type Away, type SeatState, type SlipId } from '../seat';
 import type { Competition, Offer } from '../tourney';
+import { closeService } from './hall';
 import { ours, putOnRecord } from './memory';
 import { moodOf } from './moods';
 import { firstProblem, isRecord, type System } from './system';
@@ -84,7 +85,8 @@ export function turnedOut(start: Game, why: readonly SlipId[]): Game {
   };
   if (with_.length) game = news(game, W.news.came(listed(with_.map((k) => k.name))));
   if (family) game = news(game, W.news.family(FAMILY_WORDS.up(FAMILIES[family].name)));
-  return putOnRecord(game, [
+  // Walk-outs here are part of losing the keep. Preserve each page without charging loyalty for a second departure.
+  return putOnRecord(closeService(game, start, goes, 'left'), [
     { what: 'seatLost', by: { house, people: [] }, to: ours(game), weight: WEIGHTS.seatLost },
     ...(with_.length || family ? [{ what: 'cameAlong' as const, by: ours(game), to: ours(game, ...with_.map((k) => k.id), ...(family ? [family] : [])), weight: WEIGHTS.cameAlong }] : []),
   ]);

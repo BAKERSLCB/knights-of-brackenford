@@ -9,6 +9,7 @@ import { HAT_NAMES, recordOf } from '../rivals';
 import type { Rival } from '../tourney';
 import { remembered } from './below';
 import { atLooseEnds } from './brings';
+import { closeService } from './hall';
 import { farewell } from './houses';
 import { firstProblem, isRecord, type System } from './system';
 import type { Game } from './systems';
@@ -40,7 +41,9 @@ const SAY = {
 /** Your knights whose last season is over go, if they are free to. Those who can't go yet do as soon as they can. */
 function leave(game: Game, turn: number): Game {
   const due = game.house.knights.filter((k) => (game.ageing.notices[k.id] ?? Infinity) <= turn);
-  return due.length ? { ...game, house: due.reduce((h, k) => retire(h, k.id), game.house) } : game;
+  if (!due.length) return game;
+  const house = due.reduce((h, k) => retire(h, k.id), game.house);
+  return closeService({ ...game, house }, game, due.filter((k) => !knightIn(house, k.id)), 'retired');
 }
 
 /** A year on for everybody: the rivals who are going are replaced, and whoever has had enough gives a season's notice. */

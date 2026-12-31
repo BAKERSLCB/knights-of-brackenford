@@ -14,6 +14,7 @@ import { FAMILIES, FAMILY_IDS } from '../families';
 import { EARNED_NAMES } from '../people';
 import { blowsIn, isPassing, type Competition, type CompetitionResult, type Offer } from '../tourney';
 import { canEnter, finishedIn, onThisWeek, ratedFor, whyNot } from './competitions';
+import { closeService } from './hall';
 import { joinRivals, rivalsOf } from './houses';
 import { heavy } from './legs';
 import { brokenNews, brokenWord } from './promises';
@@ -33,8 +34,10 @@ const say = (text: string, k: Pick<HouseKnight, 'name'>): string => text.split('
  * With `died` they mourn as they would for anybody, but nobody left them, so nothing is written against whoever has gone.
  */
 export function putOnRecord(game: Game, facts: readonly Omit<Fact, 'turn'>[], were: Game = game, { died = false } = {}): Game {
+  const { house } = game, turn = turnOf(house), gone = were.house.knights === house.knights ? [] : were.house.knights.filter((k) => !knightIn(house, k.id));
+  // A sale, release, walk-out or loss below. The long memory may forget it, the book of service must keep it.
+  if (gone.length) game = closeService(game, were, gone, died ? 'lost' : facts.some((f) => f.what === 'sold') ? 'sold' : 'left');
   if (!facts.length) return game;
-  const { house } = game, turn = turnOf(house), gone = were.house.knights.filter((k) => !knightIn(house, k.id));
   const missed = gone.flatMap((k): Omit<Fact, 'turn'>[] => {
     const left = admirersOf(k.id, were.house.knights).filter((o) => knightIn(house, o.id)).map((o) => o.id);
     return left.length && !died ? [{ what: 'heroLeft', by: ours(game, k.id), to: ours(game, ...left), weight: WEIGHTS.heroLeft }] : [];

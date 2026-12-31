@@ -44,6 +44,7 @@ import { claimOffers, claimRidden, waryBy } from './claims';
 import { seatOffer, seatRidden, softerBy } from './seat';
 import { asOfToday, campFor, cupAt, isAtStage, legsToday, nextUp, tourOf, whyNotBehind, whyNotStage, whyNotTwice } from './tour';
 import { isOpen } from './opening';
+import { enterResult } from './hall';
 import { remember } from './rivals';
 import { afterStranger, strangerFigure } from './stranger';
 import { firstProblem, isRecord, type System } from './system';
@@ -330,7 +331,7 @@ export function finish(game: Game): { game: Game; result: CompetitionResult; new
   const { game: mended, bill: broke } = settleGear({ ...game, house }, c, result), { game: home, horses, bill } = afterRacing(settleHorses(mended, c), broke, c, result);
   const mourns = horses.some((h) => h.what === 'died');
   const over = with_({ ...home, rivals: paid.ledger, stranger, legs: { tiredness: tireFrom(game.legs.tiredness, c) } }, homeEarly(game.keep, home.house, c.mine), { rivalWays, running: null, ridden: [...ridden, c], finished: [...finished, { id, week, crowns, renown, hurts, finishes, ...(bill.length ? { bill } : {}), ...(mourns ? { mourns: true as const } : {}) }] });
-  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberPair(rememberCrashes(rememberResult(settleFall(afterThem(over, c), mourns), c, result), c), c), c) };
+  return { result, bill, horses, news: [...paid.news, ...news], game: (c.offer.road ? roadRidden : c.offer.claim ? (c.offer.claim.seat ? seatRidden : claimRidden) : c.offer.cup ? cupWon : eventOver)(rememberPair(rememberCrashes(rememberResult(settleFall(afterThem(enterResult(over, c, result), c), mourns), c, result), c), c), c) };
 }
 
 export { isOver, nextJoust };
