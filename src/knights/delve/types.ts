@@ -10,6 +10,8 @@ export type Loot = (typeof LOOTS)[number];
 /** What can be brought from the shed. The bandages are for between floors, and the rest for when a fight goes badly. */
 export const THINGS = ['net', 'meat', 'torch', 'bread', 'bandages'] as const;
 export type Thing = (typeof THINGS)[number];
+/** A bell to muffle with a net, spot by torchlight, reach with a spear or lift clear with a fit knight. */
+export type Bell = 'net' | 'lift' | 'torch' | 'spear';
 
 export interface Door {
   foe: Foe;
@@ -18,6 +20,9 @@ export interface Door {
   loot: Loot; crowns: number;
   /** How good it is, on the same scale as a knight's stats. */
   fierce: number;
+  bell?: Bell;
+  /** Set on entry if there was a bell. Its effect is already in fierce, even after a swap or a reload. */
+  alert?: boolean;
 }
 export type Doors = readonly [Door, Door];
 export type Which = 0 | 1;

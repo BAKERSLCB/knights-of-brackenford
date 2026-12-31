@@ -9,13 +9,13 @@ What is different for a real house is [below](#in-a-real-house).
 
 - Rules: `src/knights/delve/`. Every number is in `tuning.ts` and every word in `words.ts`. `hole.ts` digs the hole, `delve.ts` is the trip, and `lore.ts` is what the player knows.
 - Screen: `src/knights/delve/screen/`. Rooms, doors, crowd and creatures: `src/art/knights/delve/`. Lab: `src/labs/knights/delve/`.
-- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, `delveGame.test.ts` for the house and `delvePage.test.ts` for its page. `delveBelow.test.ts` is for somebody [left behind](#left-behind), and `delveCareers.test.ts` for whole careers of it. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
+- Tests: `tests/knights/delve.test.ts`, `delveDoors.test.ts` and `delveScreen.test.ts`, `delveGame.test.ts` for the house and `delvePage.test.ts` for its page. `delveBelow.test.ts` is for somebody [left behind](#left-behind), and `delveCareers.test.ts` for whole careers of it. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
 
 ## A trip
 
 1. **Pack.** Three knights, a weapon and armour each ([pairs](pairs.md) kinds, no poles), and two things from the shed. Two clues can be heard from the top. Both of those are behind a
    door in the first three floors, so they are worth packing for. A goatherd at the top says one true thing about the stranger of the two.
-2. **Two doors.** Each has a clue that is always true, and what's in there to take. A chest is worth more and better guarded. Supper is worth half, and puts everybody right a little.
+2. **Two doors.** Each has a true clue and shows what there is to take. One has a [bell](#the-bell-and-the-notebook). A chest is worth more and better guarded. Supper is worth half, and puts everybody right a little.
 3. **Who goes first.** They fight. The other two hold the torches and shout.
 4. **One question.** Once somebody is badly hurt, or after three rounds, it stops, once. The page shows what both of them have left.
    - **Finish it:** one rush for everything. Whoever has more left usually wins it, and whoever loses it goes down.
@@ -50,12 +50,106 @@ A floor takes about 12 seconds to watch, and nine in ten are under 21. Before, i
 The boar, the wolves and the bear mind the same things as in the [Beast Pen](beasts.md), and everybody knows those three from the start. A test keeps the two pages the same.
 
 - **Three clues each, and five that could be either of two.** “One white feather.” is the basilisk or the goose.
-- **You learn it by playing.** Once met, its face is chalked on any clue you've had before (with “or not” if it could be something you haven't met), green and red marks show on everybody's kit, and Notes has the lot. That lasts until the page is closed.
+- **You learn it by playing.** A face on a familiar clue means it could be that creature. “Or not” means there is still another possibility. Pick the door to see what helps or hurts on each knight’s kit.
 - **The right weapon** adds 38 in 100 to every swing and the wrong one takes off 38. The right armour takes 30 off every bite and the wrong one adds 24.
 - **The creatures** are the ones from the quests, made to walk, bite, flinch and fall over. The griffin, the serpent and the giant are left. Each would take its drawing cut into about six joints, a
   room, three clues and a row in the table. The griffin is the easy one. The other two are only heads so far, so somebody has to draw the rest.
 
+## The bell and the notebook
+
+**Draft · [#399](https://github.com/BAKERSLCB/knights-of-brackenford/issues/399)**
+
+One door on each ordinary floor has a brass bell. The other is always quiet. A third of the bells need a net, a third need a healthy leader, and the rest split evenly between torch and spear. The roll for the bell is separate from the rolls for the rooms, treasure and fights. The trip back down for somebody has no bells.
+
+| On the door | How to get past it |
+|---|---|
+| Net | Muffle the bell. |
+| Torch | Spot the wire. |
+| Spear | Somebody still standing can reach the bell with their spear. |
+| 8+ ♥ | Send a knight with at least 8 health to lift it clear. A knight below that gets “Rings!” on their button. |
+
+A ringing bell adds 12 to the creature’s strength for that fight. Catch it with a tool or spear and the party gets the jump on it, taking 6 off. A healthy leader lifts a heavy bell clear with no change to the fight. The bell takes nothing from the bag. Using the tool **in the fight** still spends it. The guard is set once as the leader goes in. Swapping, answering or reopening that fight never applies the change again.
+
+**Two decisions with the usual three and a full notebook.** On lab seed 35, with meat, the reader takes the bear guarding 19 crowns. Bring a net instead and it takes the boar and supper behind the muffled bell. On seed 317 the reader takes the bear for 12 crowns while fit. Give each knight 7 health and it takes the quiet boar for 6 and supper. The tests keep the dice the same for each pair.
+
+**In Torra’s season story**, seed 7000, the third floor offers 46 crowns behind a heavy bell. Aldous has 5 health and Cael 4. They would ring it. Torra has 9 and can lift it. The room behind it stays a mystery. The same route still reaches the wall with 293 crowns and Torra on 7 health.
+
+**What comes back.** The notebook quotes each clue under the creature actually met. The saved house keeps those pairs in its existing list of facts. A tip or an older save with separate lists of clues and creatures never creates a sighting. A feather can still be either creature. On a familiar, unambiguous door, the sign picks out a useful thing still in the bag or kit on somebody still standing. It says what is missing if nobody can help. The lab keeps Notes for another go, until the page closes.
+
+On house seed 3, turn 17, send Aldous through the right-hand door, “A rattle in step with you.” Hold. Reload on the stairs and carry Aldous home with 23 crowns. At the next season’s first doors the same rattle is on the **left**. The sign now says “Skeletons” and “No mace”. The quiet wolves on the right face three swords. This example uses the starting four signed for good and the usual kit.
+
 ## Whether it's worth thinking
+
+### Matched door choices · Draft
+
+**Always left now gives up 14.1% of the reader’s crowns in the lab**, up from 7.5%. The richer door gives up 10.1%, up from 4.3%. It still beats the reader on 45.1% of holes. In a first house trip always going left gives up 22.7%. The reader goes past the Black Door less often. Median returns fall by five crowns in the lab and stay at 100 for the house.
+
+Each habit plays the same 1,500 seeds (`1 + 7i`, starting at zero) with a net and bandages. Only the door habit changes. All pick a leader and answer using the existing thinking bot. Each gets its best single stopping rule across the same nine levels of caution. The reader weighs the visible bell, the clue, the party’s kit and the value of supper to a hurt party. A fixed habit can still send its best leader through the door it picked. “Supper” takes the left when neither has supper.
+
+The three lab knights have 55 in each stat, the usual gear and a full notebook. The house starts with the four knights of Briarwood seed 7000 signed for good. Advance to turn 17 and change just the house seed that digs the hole. The house uses its own three, gear, difficulty and purse, with first-trip knowledge and the goatherd’s tip. Every run checks the settlement with `step`. These returns describe a single trip with one roster.
+
+Read each pair **before → now**. Crowns include the trips that paid nothing. Loss is the share that failed to get home with the pile. Floor is the mean last floor attempted. Below means past the Black Door. Wins count strictly more crowns than the reader on the same seed under the same rules. The final three habits were added for this run.
+
+**Lab**
+
+| Door | Crowns | Loss | Floor | Below | Wins | Ties |
+|---|---:|---:|---:|---:|---:|---:|
+| Reader | 97.92 → 95.89 | 18.9% → 14.9% | 4.67 → 4.45 | 58.1% → 48.4% | — | — |
+| Left | 90.60 → 82.41 | 17.9% → 21.2% | 4.19 → 4.09 | 39.0% → 35.3% | 40.7% → 39.4% | 11.6% → 11.8% |
+| Richer | 93.71 → 86.16 | 19.6% → 17.1% | 3.76 → 3.52 | 23.1% → 18.0% | 47.0% → 45.1% | 8.5% → 8.7% |
+| Poorer | 74.38 → 67.43 | 14.3% → 17.9% | 4.59 → 4.49 | 54.4% → 50.8% | 24.7% → 19.7% | 13.2% → 15.1% |
+| Supper | 78.38 → 72.23 | 16.5% → 18.9% | 4.45 → 4.35 | 49.4% → 45.3% | 30.0% → 28.0% | 11.4% → 11.9% |
+| Random | 87.24 → 80.86 | 12.9% → 19.8% | 4.00 → 4.09 | 34.5% → 36.4% | 40.7% → 39.1% | 8.3% → 12.0% |
+| Right | 81.69 | 20.7% | 4.11 | 36.3% | 38.3% | 12.8% |
+| Quiet | 88.76 | 18.9% | 4.17 | 38.1% | 40.1% | 14.9% |
+| Bell | 76.34 | 17.2% | 3.85 | 29.3% | 35.7% | 8.7% |
+
+**House**
+
+| Door | Crowns | Loss | Floor | Below | Wins | Ties |
+|---|---:|---:|---:|---:|---:|---:|
+| Reader | 113.47 → 113.52 | 24.1% → 24.0% | 3.78 → 3.69 | 27.6% → 23.9% | — | — |
+| Left | 96.34 → 87.77 | 26.7% → 29.9% | 3.25 → 3.18 | 12.5% → 11.4% | 36.1% → 33.6% | 18.1% → 19.7% |
+| Richer | 107.03 → 98.22 | 28.5% → 32.5% | 2.95 → 2.91 | 5.2% → 4.9% | 44.7% → 40.8% | 11.7% → 14.1% |
+| Poorer | 73.93 → 70.42 | 28.1% → 28.8% | 3.57 → 3.48 | 22.5% → 19.7% | 18.5% → 19.3% | 29.9% → 26.9% |
+| Supper | 78.73 → 73.80 | 29.8% → 31.3% | 3.50 → 3.41 | 20.3% → 17.6% | 24.9% → 23.9% | 23.6% → 23.1% |
+| Random | 94.06 → 87.63 | 28.7% → 30.7% | 3.23 → 3.17 | 12.2% → 11.3% | 36.0% → 34.3% | 18.5% → 18.3% |
+| Right | 87.79 | 24.7% | 3.02 | 8.6% | 35.5% | 14.8% |
+| Quiet | 94.17 | 29.5% | 3.25 | 12.7% | 32.3% | 24.8% |
+| Bell | 80.97 | 28.2% | 2.97 | 7.2% | 34.1% | 13.9% |
+
+**What comes home.** Each depth entry counts trips reaching floors five and six, in that order. Every house run passes the wall and carries everybody home if it can. None of these trips killed a knight under either set of rules.
+
+| Door | Lab median | Lab 5 / 6 | House median | House 5 / 6 | Houses offered the wall |
+|---|---:|---:|---:|---:|---:|
+| Reader | 92 → 87 | 871 / 494 → 726 / 402 | 100 → 100 | 414 / 108 → 359 / 94 | 121 → 107 |
+| Left | 83 → 79 | 585 / 268 → 530 / 222 | 85 → 73 | 188 / 43 → 171 / 36 | 48 → 47 |
+| Richer | 83 → 76 | 347 / 94 → 270 / 55 | 87 → 87 | 78 / 11 → 74 / 12 | 23 → 20 |
+| Poorer | 68 → 62 | 816 / 447 → 762 / 397 | 66 → 61 | 337 / 93 → 296 / 79 | 101 → 86 |
+| Supper | 70 → 67 | 741 / 383 → 680 / 332 | 66 → 61 | 305 / 89 → 264 / 73 | 95 → 80 |
+| Random | 77.5 → 76 | 517 / 220 → 546 / 206 | 73 → 73 | 183 / 42 → 170 / 36 | 58 → 50 |
+| Right | 76 | 544 / 216 | 73 | 129 / 31 | 44 |
+| Quiet | 84 | 572 / 265 | 84 | 191 / 43 | 57 |
+| Bell | 69 | 439 / 158 | 73 | 108 / 28 | 32 |
+
+**The longer check.** With three adults who have 55 in each stat and a notebook that grows from season to season, `walls(334, 3000)` in `fittingBots.ts` counted 379 offers before and 336 now. The next 334 houses, starting the same seed sequence at index 334, had 347 offers over another 3,000 trips. Nobody lost a hand without choosing to reach in. The price and who is eligible stay the same. Fewer parties reach the wall with all three standing.
+
+Run `DELVE_DOORS=1500 npx vite-node tests/knights/delveDoors.ts`. For the earlier rules, copy only that file into a checkout of `ecffda1d` with its dependencies installed and run the same command. The script prints the stopping rules as well.
+
+**A second set of holes.** Keep the lab’s chosen stopping rules and run `tally({ ...THINKS, door, care }, 1200, 55, 50003)` from `delvePlay.ts`. With care 0, the reader earns 98.93, always left earns 84.72, always right 83.08 and always quiet 92.47. With care 3, always rich earns 86.80 and always taking the bell 76.47. Quiet is a strong fallback. The reader loses the pile less often, 13.3% against 16.8%.
+
+**When to turn back.** Take the same reader in the lab and insist on a particular last floor. Staying for six earns fewer crowns than stopping at five and nearly doubles the risk. Looking at the party and deciding on the stairs earns more than either.
+
+| Always home after floor | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Crowns | 12.46 | 27.40 | 46.57 | 69.15 | 84.01 | 78.97 |
+| Loss | 0.1% | 1.1% | 3.7% | 10.1% | 22.6% | 40.7% |
+
+Run `DELVE_SURVEY=1500 DELVE_PART=habits npx vite-node tests/knights/delveBots.ts` for these stopping choices.
+
+### Earlier survey before the bells
+
+The wider survey below describes the rules at `ecffda1d`. It also changed gear, leaders and answers. Use the matched figures above to compare the doors.
 
 Bots, 1,500 trips each with the same three knights of 55. Each stops wherever suits it best, so nothing loses only because it went home at the wrong time.
 
@@ -93,9 +187,8 @@ So the Black Door is a real gamble, and it pays best for whoever looks at the st
 
 **Nor does any one set of gear,** though it is closer than it was. The best sets make 96 or 97, against 100 for packing what you hear, which is within the noise. The best two things from the shed make 97 and the worst 86.
 
-**Still off:**
+**Questions from the earlier survey**
 
-- The doors matter less than who goes first. Always taking the left one costs less than a tenth.
 - Always going to the bottom makes 85 against 98. That is no better than always stopping at five, so the last floor is only for whoever looks first.
 - Any three weapons with a sword, an axe and a mace beat any with a spear.
 - A knight of 65 brings home 1.4 times what one of 55 does.

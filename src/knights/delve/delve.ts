@@ -34,7 +34,7 @@ export function doorsOf({ seed, floor, hard = 0, pays = 1, fetch }: Pick<Trip, '
   const plain = holeOf(seed)[floor - 1]!;
   if (fetch) {
     // Nobody is here for the crowns, so a chest is only a box, and nothing guards it any harder.
-    const bare = (d: Door): Door => ({ ...d, loot: d.loot === 'supper' ? 'supper' : 'coins', crowns: 0, fierce: d.fierce + hard - (d.loot === 'chest' ? T.loot.chest.fierce - T.loot.coins.fierce : 0) }), [a, b] = [bare(plain[0]), bare(plain[1])];
+    const bare = (d: Door): Door => ({ foe: d.foe, tell: d.tell, loot: d.loot === 'supper' ? 'supper' : 'coins', crowns: 0, fierce: d.fierce + hard - (d.loot === 'chest' ? T.loot.chest.fierce - T.loot.coins.fierce : 0) }), [a, b] = [bare(plain[0]), bare(plain[1])];
     // It is still there, and whatever else is there isn't another of it.
     return floor < fetch.floor ? [a, b] : [{ ...a, foe: fetch.foe, tell: fetch.tell }, b.foe === fetch.foe ? { ...b, foe: a.foe, tell: a.tell } : b];
   }
@@ -214,11 +214,24 @@ function settle(t: Trip, answer: Answer | null): Trip {
   return end === 'lost' ? { ...t, party, pile: 0, at: 'over', log, out: 'carried' } : { ...t, party, pile: t.pile + crowns, at: 'stairs', log };
 }
 
+/** A bell wakes whatever is in there. Check the leader and what is still in the bag, before the first bite.
+ *  Unhooking it doesn't use the net or torch up. Once inside, a swap or a spent tool never changes the guard. */
+export function rings({ bag, party }: Pick<Trip, 'bag' | 'party'>, { bell }: Door, leader: Delver): boolean {
+  if (bell === 'spear') return !party.some((p) => p.health > 0 && p.who.weapon.kind === bell);
+  return bell === 'lift' ? leader.health < T.bell.lift : !!bell && !bag.includes(bell);
+}
+export function guarded(t: Trip, door: Door, leader: Delver): Door {
+  if (!door.bell || door.alert !== undefined) return door;
+  const alert = rings(t, door, leader), change = alert ? T.bell.alarm : door.bell === 'lift' ? 0 : -T.bell.quiet;
+  return { ...door, alert, fierce: door.fierce + change };
+}
+
 // ── What you can do ──────────────────────────────────────────────────────────
 export function openDoor(t: Trip, which: Which, front: string): Trip {
   if (t.at !== 'doors') throw new Error('There is no door to open');
-  if (delver(t, front).health <= 0) throw new Error('They can’t go first. They can’t stand up');
-  const door: Door = doorsOf(t)[which], { pack, health } = T.foes[door.foe], there = t.fetch && t.floor === lastFloor(t) ? [{ who: t.fetch.who, health: T.fetch.health, wind: T.wind.full }] : [];
+  const leader = delver(t, front);
+  if (leader.health <= 0) throw new Error('They can’t go first. They can’t stand up');
+  const door = guarded(t, doorsOf(t)[which], leader), { pack, health } = T.foes[door.foe], there = t.fetch && t.floor === lastFloor(t) ? [{ who: t.fetch.who, health: T.fetch.health, wind: T.wind.full }] : [];
   return fightOn({ ...t, party: [...t.party, ...there], at: 'fight', fight: { door, front, from: delver(t, front).health, asked: 'not yet', pack: Array.from({ length: pack }, () => ({ health, full: health, held: 0, reeling: false, lost: false, gone: false })), lit: false, rushAt: T.rounds, rounds: [], end: null } }, null);
 }
 export function answer(t: Trip, a: Answer): Trip {

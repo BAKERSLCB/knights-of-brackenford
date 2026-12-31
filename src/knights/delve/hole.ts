@@ -23,7 +23,10 @@ export function holeOf(seed: number): readonly Doors[] {
       told.add(tell);
       return { foe, tell, loot, crowns: Math.round(pay * T.loot[loot].pay), fierce: fierce + T.loot[loot].fierce };
     };
-    out.push([door(0), door(1)]); last = foes;
+    // Only one way sets off a bell. This roll never changes the creatures, clues, spoils or fight dice.
+    const pair: Doors = [door(0), door(1)], bell = branch(seed, `bell ${n}`);
+    bell.pick(pair).bell = bell.pick(T.bell.kinds);
+    out.push(pair); last = foes;
   }
   if (holes.size > 64) holes.clear();
   holes.set(seed, out);

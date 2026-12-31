@@ -2,7 +2,7 @@
 // and then deeper or home.
 //
 // The rules (delve.ts) decide everything. This keeps nothing: what has been recognised so far is handed in, and handed back as it grows.
-import { DOORS, FOE_SIZE, FOE_STILL, foeArt, goatherdArt, wallArt, worthItArt } from '../../../art/knights/delve';
+import { FOE_SIZE, FOE_STILL, foeArt, goatherdArt, wallArt, worthItArt } from '../../../art/knights/delve';
 import { HOUSES, type Figure, type HouseId } from '../../../art/knights';
 import { combatArt, COMBAT_SIZE } from '../../../art/knights/combatArt';
 import { el } from '../../../ui/dom';
@@ -16,13 +16,13 @@ import { kitted } from '../../pairs/screen/figures';
 import { poseFor } from '../../pairs/screen/poses';
 import { PAIRS_CSS } from '../../pairs/screen/style';
 import type { KnightsAudio } from '../../sound';
-import { answer, answers, canGoDeeper, deeper, delver, doorsOf, fallen, goHome, gotThem, homeWith, lastFloor, leave, leftIn, openDoor, patchUp, standing, startTrip } from '../delve';
+import { answer, answers, canGoDeeper, deeper, delver, doorsOf, fallen, goHome, gotThem, homeWith, lastFloor, leave, leftIn, openDoor, patchUp, rings, standing, startTrip } from '../delve';
 import { heard } from '../hole';
 import { DELVE_HOUSE_TUNING } from '../house';
-import { could as couldBe, fit as fitWords, knownFoe, knows, listen, meet, suitsKnown, surely, type Lore, type Tip } from '../lore';
+import { counter, could as couldBe, fit as fitWords, knownFoe, knows, listen, meet, sightings, suitsKnown, surely, type Lore, type Tip } from '../lore';
 import { DELVE_TUNING } from '../tuning';
-import { FOES, THINGS, type Answer, type Foe, type Thing, type Trip, type Wall, type Which } from '../types';
-import { ARM_NAME, COAT_NAME, ENDS, FETCH, floorLine, FOE_INFO, HAND, LEAVE, LOOT_INFO, PRICES, story, tellOf, THING_INFO } from '../words';
+import { FOES, THINGS, type Answer, type Door, type Foe, type Thing, type Trip, type Wall, type Which } from '../types';
+import { ARM_NAME, COAT_NAME, DOOR_WORDS as W, ENDS, FETCH, floorLine, FOE_INFO, HAND, LEAVE, LOOT_INFO, PRICES, story, tellOf, THING_INFO } from '../words';
 import { FOE_ART, filmFloor, type DelveFilm } from './film';
 import { DelveScene, lanternArt, thingArt } from './scene';
 import { DELVE_CSS } from './style';
@@ -113,13 +113,13 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const speedButton = tap('1×', () => { speed = next(DELVE_SPEEDS, speed); label(); });
   const label = (): void => { speedButton.textContent = `${speed}×`; speedButton.setAttribute('aria-label', `Speed ${speed} times. Tap to change.`); };
   const book = el('span', { class: 'dv-book' }), top = el('header', { class: 'pf-top pf-left' }, faces, where, book, pile, speedButton), caller = el('p', { class: 'pf-caller', attrs: { 'aria-live': 'polite' } });
-  const notesButton = (): HTMLElement[] => (lore.facts.size ? [tap('Notes', () => { notes.hidden = false; drawNotes(); notes.focus({ preventScroll: true }); }, { class: 'dv-notes-button' })] : []), notes = el('section', { class: 'dv-end dv-notes', attrs: { role: 'dialog', 'aria-label': 'What you know', tabindex: '-1' } }); notes.hidden = true;
+  const notesButton = (): HTMLElement[] => (lore.facts.size ? [tap('Notes', () => { showNotes(true); }, { class: 'dv-notes-button' })] : []), notes = el('section', { class: 'dv-end dv-notes', attrs: { role: 'dialog', 'aria-label': 'What you know', tabindex: '-1' } }); notes.hidden = true;
   const packing = el('section', { class: 'dv-pack', attrs: { 'aria-label': 'Who goes down, and with what' } }), hall = el('section', { class: 'dv-hall', attrs: { 'aria-label': 'Two doors' } }), dock = el('section', { class: 'pf-dock dv-dock' }), leaving = el('section', { class: 'dv-leaving' }), card = el('section', { class: 'dv-end', attrs: { role: 'dialog', 'aria-label': 'How it went', tabindex: '-1' } });
   leaving.hidden = true; let quiet: { from: number; buttons: readonly HTMLButtonElement[] } | null = null;
   const wall = el('div', { class: 'dv-wall' });
   let dark: { from: number; offer: Wall; shown: boolean } | null = null;
   const root = el('main', { class: 'jl pf dv' }, view, hall, top, caller, dock, wall, packing, card, notes, leaving), style = el('style', { text: JOUST_CSS + PAIRS_CSS + DELVE_CSS });
-  let plates: { id: string; bar: HTMLElement; now: string }[] = [], doorsAt: { node: HTMLElement; which: Which }[] = [], firstAt: { node: HTMLButtonElement; i: number }[] = [], sign: HTMLElement | null = null;
+  let plates: { id: string; bar: HTMLElement; now: string }[] = [];
 
   /** Whether this may happen: always in the lab, and in a house once it is saved. */
   const kept = (now: Trip): boolean => !o.game || o.game.commit(now);
@@ -129,13 +129,20 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   const kitLine = ({ weapon, armour }: Pick<PairFighter, 'weapon' | 'armour'>, foe: Foe | null): Node[] => { const s = foe ? suitsKnown(lore, foe, { weapon, armour }) : { weapon: 0 as const, armour: 0 as const }; return [el('em', {}, ARM_NAME[weapon.kind], ...mark(s.weapon)), el('em', { class: 'dv-dot', text: ' · ' }), el('em', {}, COAT_NAME[armour.kind], ...mark(s.armour))]; };
   /** What a clue could be, once you have found out. If it could be something they haven't met as well, it says so. */
   const could = (tell: string): readonly Foe[] => couldBe(lore, tell);
-  const chalk = (tell: string): HTMLElement[] => { const all = could(tell); return all.length ? [el('span', { class: 'dv-could' }, ...all.map((f) => el('span', {}, foeLikeness(f), FOE_INFO[f].name)), ...(all.length < tellOf(tell).of.length ? [el('span', { text: 'or not' })] : []))] : []; };
-
   /** What is known to be right for it, or wrong, or “?” where nobody has said. */
   const fit = (foe: Foe, how: 'good' | 'bad'): Node[] => [...mark(how === 'good' ? 1 : -1), document.createTextNode(` ${fitWords(lore, foe, how)}`)];
-  /** Everything you know, and what it doesn't like. */
-  function drawNotes(): void {
-    notes.replaceChildren(el('ul', { class: 'dv-tale' }, ...FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {}, foeLikeness(f), el('strong', { text: FOE_INFO[f].name }), el('span', {}, ...fit(f, 'good'), el('br'), ...fit(f, 'bad'))))), el('div', { class: 'pf-buttons' }, tap('Close', () => { notes.hidden = true; }, { class: 'pf-go' })));
+  /** Each line in quotes belongs to a particular encounter. Shared clues can appear under both faces. */
+  function showNotes(open: boolean): void {
+    notes.hidden = !open;
+    packing.inert = hall.inert = top.inert = open;
+    if (!open) return;
+    const rows = FOES.filter((f) => knownFoe(lore, f)).map((f) => el('li', {},
+      foeLikeness(f), el('strong', { text: FOE_INFO[f].name }),
+      el('span', {}, ...fit(f, 'good'), el('br'), ...fit(f, 'bad')),
+      ...sightings(lore, f).map((text) => el('q', { text: text.replace(/[“”]/g, '') }))));
+    notes.replaceChildren(el('ul', { class: 'dv-tale', attrs: { tabindex: '0' } }, ...rows),
+      el('div', { class: 'pf-buttons' }, tap('Close', () => showNotes(false), { class: 'pf-go' })));
+    notes.focus({ preventScroll: true });
   }
 
   /** Somebody comes along, or stays at home after all. On the way back for somebody anybody can, down to one. */
@@ -172,6 +179,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
 
   // ── Going down ───────────────────────────────────────────────────────────
   function begin(): void {
+    if (stage !== 'pack') return;
     const t = o.game ? o.game.begin(pack) : startTrip({ seed: pack.seed, party: pack.party.map(fighter), bag: pack.bag });
     if (!t) return;
     o.audio?.ready(); trip = before = t; suitUp(); lore.trips++; atDoors();
@@ -196,22 +204,58 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     scene.passage(t.party.map((d) => ({ id: d.who.id, health: d.health, wind: d.wind })), doorsOf(t), t.floor, t.floor > DELVE_TUNING.black); scene.raise(0);
     drawHall();
   }
-  function drawHall(): void {
-    // At the end of going back for somebody, they can hear you, and they know what is behind both doors.
-    const t = trip!, doors = doorsOf(t), told = t.fetch && t.floor === lastFloor(t) ? t.fetch.who.name : null, foe = chosen === null ? null : told ? doors[chosen].foe : surely(lore, doors[chosen].tell);
-    doorsAt = doors.map((d, i) => ({ which: i as Which, node: tap(el('span', { class: 'dv-board' }, ...(told ? [el('span', { class: 'dv-named' }, foeLikeness(d.foe), `“${FETCH.here(d.foe)}”`)] : [d.tell ? tellOf(d.tell).text : '', ...chalk(d.tell)])), () => { chosen = i as Which; scene.choose(chosen); o.audio?.playSfx('hoof', { gain: 0.4, pitch: 0.7 }); drawHall(); }, { class: 'dv-door', attrs: { 'aria-pressed': String(chosen === i), 'aria-label': `${i ? 'Right' : 'Left'} door. ${told ? FETCH.here(d.foe) : tellOf(d.tell).text}${d.crowns || d.loot === 'supper' ? ` ${LOOT_INFO[d.loot].name}${d.crowns ? `, ${d.crowns} crowns` : ''}.` : ''}` } }) }));
-    doorsAt.forEach(({ node }, i) => { const { crowns, loot } = doors[i]!, fed = loot === 'supper'; if (crowns || fed) node.append(el('span', { class: 'dv-prize' }, ...(crowns ? [String(crowns)] : []), ...(fed ? [el('small', { text: crowns ? ' and supper' : LOOT_INFO.supper.name })] : []))); });
-    firstAt = t.party.map((d, i) => { const b = tap(el('span', {}, el('b', { text: d.who.name }), el('em', {}, ...(d.health > 0 ? kitLine(d.who, foe) : [document.createTextNode('Carried')]))), () => { if (chosen !== null) send(d.who.id); }, { class: 'dv-first', attrs: { 'aria-label': `${d.who.name} goes first` } }); b.disabled = d.health <= 0 || chosen === null; return { node: b, i }; });
-    const black = t.floor > DELVE_TUNING.black; sign = el('p', { class: 'dv-ask', attrs: { 'aria-live': 'polite' } }, chosen === null ? 'Which door?' : 'Who goes first?', ...(told && chosen === null ? [el('small', { text: FETCH.behind(told) })] : black && chosen === null ? [el('small', { text: ENDS.black })] : chosen !== null && !told && !could(doors[chosen].tell).length ? [el('small', { text: 'Nobody knows what that is.' })] : []));
-    hall.classList.toggle('is-who', chosen !== null); hall.replaceChildren(sign, ...firstAt.map((f) => f.node), ...doorsAt.map((d) => d.node)); place();
+  /** The bell is on our side. Its warning never depends on who is behind the door. */
+  function warning(t: Trip, door: Door): { text: string; spoken: string; loud: boolean } {
+    const { bell } = door;
+    if (!bell) return { text: W.quiet, spoken: W.quiet, loud: false };
+    const loud = standing(t).every((p) => rings(t, door, p));
+    if (bell === 'lift') return { text: W.heavy, spoken: W.lift, loud };
+    return { text: W.tool(bell, loud), spoken: loud ? W.noTool(bell) : W.muffled(bell), loud };
   }
-  /** Over the picture, wherever it has got to. */
-  function place(): void {
-    if (stage !== 'doors') return;
-    const box = (n: HTMLElement, x: number, y: number, w: number, h: number): void => { const a = scene.spot(x, y), b = scene.spot(x + w, y + h); Object.assign(n.style, { left: `${a.x}px`, top: `${Math.max(a.y, topOf())}px`, width: `${b.x - a.x}px`, height: `${b.y - Math.max(a.y, topOf())}px` }); };
-    for (const { node, which } of doorsAt) box(node, DOORS.at[which] - 68, -200, 138, 198);
-    for (const { node, i } of firstAt) box(node, -234 + i * 56, -92, 55, 134);
-    if (sign) box(sign, -238, -138, 172, 44);
+  function drawHall(): void {
+    // At the end of a rescue, the knight can hear you and shouts the answer through both doors.
+    const t = trip!, doors = doorsOf(t), told = t.fetch && t.floor === lastFloor(t) ? t.fetch.who.name : null;
+    const selected = chosen === null ? null : doors[chosen], foe = !selected ? null : told ? selected.foe : surely(lore, selected.tell);
+    const ways = doors.map((d, i) => {
+      const { tell, crowns, loot } = d, clue = told ? FETCH.here(d.foe) : tellOf(tell).text;
+      const possible = told ? [] : could(tell), maybe = possible.length && possible.length < tellOf(tell).of.length;
+      const help = told ? null : counter(lore, tell, t), hint = help ? (help.ready ? help.name : W.missing(help.name)) : '';
+      const board = el('span', { class: 'dv-board' }, told ? el('span', { class: 'dv-named' }, foeLikeness(d.foe), `“${clue}”`) : clue);
+      if (possible.length) {
+        board.append(el('span', { class: 'dv-could' },
+          ...possible.map((f) => el('span', {}, foeLikeness(f), FOE_INFO[f].name)),
+          ...(maybe ? [el('span', { text: 'or not' })] : []),
+          ...(help ? [el('span', { class: help.ready ? 'up' : 'dn', text: `${help.ready ? '✓' : '×'} ${hint}` })] : [])));
+      }
+      const check = warning(t, d), reward = loot === 'supper' && !t.fetch ? W.supper : loot === 'chest' ? W.guarded : LOOT_INFO[loot].name;
+      const label = [`${i ? 'Right' : 'Left'} door`, clue, ...possible.map((f) => FOE_INFO[f].name), maybe ? 'or not' : '', hint,
+        !t.fetch ? check.spoken : '', crowns ? `${crowns} crowns` : '', loot !== 'coins' ? reward : ''].filter(Boolean).join('. ');
+      const node = tap(board, () => {
+        if (hall.hidden || trip !== t) return;
+        chosen = i as Which; scene.choose(chosen); o.audio?.playSfx('hoof', { gain: 0.4, pitch: 0.7 }); drawHall();
+      }, { class: 'dv-door', attrs: { 'aria-pressed': String(chosen === i), 'aria-label': label } });
+      if (crowns || loot === 'supper') node.append(el('span', { class: 'dv-prize' },
+        ...(crowns ? [el('b', { text: String(crowns) })] : []), reward));
+      if (!t.fetch) node.append(el('span', { class: `dv-bell${check.loud ? ' is-loud' : ''}`, text: check.text }));
+      return node;
+    });
+    const first = t.party.map((d) => {
+      const down = d.health <= 0, alarm = !down && selected?.bell === 'lift' && rings(t, selected, d);
+      const kit = down ? [document.createTextNode('Carried')] : kitLine(d.who, foe);
+      const b = tap(el('span', {}, ...(alarm ? [el('strong', { text: W.rings })] : []), el('b', { text: d.who.name }), el('em', {}, ...kit)), () => {
+        if (chosen !== null && !hall.hidden && trip === t) send(d.who.id);
+      }, { class: `dv-first${alarm ? ' is-loud' : ''}`, attrs: {
+        'aria-label': `${d.who.name} goes first`, 'aria-description': down ? 'Carried' : `${d.health} health. ${alarm ? W.alarm : ''}`,
+      } });
+      b.disabled = down || !selected;
+      return b;
+    });
+    const about = !selected ? (told ? FETCH.behind(told) : t.floor > DELVE_TUNING.black ? ENDS.black : '')
+      : !told && !could(selected.tell).length ? 'Nobody knows what that is.' : '';
+    const sign = el('p', { class: 'dv-ask', attrs: { 'aria-live': 'polite' } }, selected ? 'Who goes first?' : 'Which door?',
+      ...(about ? [el('small', { text: about })] : []));
+    hall.classList.toggle('is-who', !!selected);
+    hall.replaceChildren(el('div', { class: 'dv-party' }, sign, ...first), ...ways);
   }
   const topOf = (): number => top.getBoundingClientRect().bottom || 0;
   function send(id: string): void {
@@ -232,7 +276,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
       const d = a.is === 'swap' ? delver(t, a.to) : me, helps = (thing: Thing): -1 | 1 => (DELVE_TUNING.foes[foe].stops[thing] || (thing === 'bread' && foe === 'goose') ? 1 : -1), face = a.is === 'use' ? thingArt(a.thing) : likeness(person(d.who.id).figure, o.house);
       const [name, price] = a.is === 'use' ? [THING_INFO[a.thing].short, PRICES.use.price] : a.is === 'swap' ? [d.who.id === t.fetch?.who.id && film!.men.some((m) => m.id === a.to && m.waits === Infinity) ? FETCH.up(d.who.name) : PRICES.swap.name(d.who.name), d.who.id === t.fetch?.who.id ? FETCH.upPrice : PRICES.swap.price] : a.is === 'finish' ? [PRICES.finish.name, PRICES.finish.price(d.who.name)] : [PRICES.hold.name, PRICES.hold.price];
       const words = [el('b', {}, name, ...(a.is === 'use' && met && knows(lore, foe, 'thing') ? mark(helps(a.thing)) : a.is === 'swap' ? [el('em', { class: 'dv-has', text: ` ${d.health}` })] : [])), ...(a.is === 'swap' ? [el('small', { class: 'dv-kit' }, ...kitLine(d.who, met))] : []), el('small', { text: price })];
-      return also(tap(el('span', {}, ...words), () => reply(a), { attrs: { 'aria-label': `${a.is === 'use' ? THING_INFO[a.thing].use : name}. ${price}.${a.is === 'swap' ? ` ${d.health} left.` : ''}` } }), (b) => { if (a.is === 'swap' || a.is === 'use') b.prepend(face); b.classList.add(`is-${a.is}`); if (a.is === 'swap' && a.to === t.fetch?.who.id) b.classList.add('is-up'); });
+      return also(tap(el('span', {}, ...words), () => { if (stage === 'ask' && trip === t) reply(a); }, { attrs: { 'aria-label': `${a.is === 'use' ? THING_INFO[a.thing].use : name}. ${price}.${a.is === 'swap' ? ` ${d.health} left.` : ''}` } }), (b) => { if (a.is === 'swap' || a.is === 'use') b.prepend(face); b.classList.add(`is-${a.is}`); if (a.is === 'swap' && a.to === t.fetch?.who.id) b.classList.add('is-up'); });
     };
     dock.replaceChildren(el('div', { class: 'dv-q' }, bar(likeness(person(me.who.id).figure, o.house), me.who.name, left.mine, me.health, false), bar(foeLikeness(foe), FOE_INFO[foe].name, left.theirs, all, true)), el('div', { class: 'pf-buttons' }, ...answers(t).map(button))); raise();
   }
@@ -245,7 +289,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
     const offer = o.game?.wall?.();
     if (offer) wall.append(tap(toCanvas(wallArt(offer.what)), () => askWall(offer), { attrs: { 'aria-label': HAND.glint } }));
     const on = canGoDeeper(t), down = fallen(t), { fetch, left } = t, end = lastFloor(t), found = !!fetch && t.floor === end, most = on && !fetch ? Math.max(...doorsOf({ ...t, floor: t.floor + 1 }).map((d) => d.crowns)) : 0, black = on && t.floor === DELVE_TUNING.black, small = (text: string): HTMLElement => el('small', { text });
-    const worst = [...standing(t)].filter((d) => d.health < DELVE_TUNING.health).sort((a, b) => a.health - b.health)[0], may = o.game?.mayLeave(t) ?? null, buttons: HTMLElement[] = [], button = (name: string, about: readonly string[], then: () => void, cls: string): HTMLButtonElement => tap(el('span', {}, el('b', { text: name }), ...about.map(small)), then, { class: cls });
+    const worst = [...standing(t)].filter((d) => d.health < DELVE_TUNING.health).sort((a, b) => a.health - b.health)[0], may = o.game?.mayLeave(t) ?? null, buttons: HTMLElement[] = [], button = (name: string, about: readonly string[], then: () => void, cls: string): HTMLButtonElement => tap(el('span', {}, el('b', { text: name }), ...about.map(small)), () => { if (stage === 'stairs' && trip === t && !dock.hidden) then(); }, { class: cls });
     if (t.bag.includes('bandages') && worst && !found) buttons.push(also(button(THING_INFO.bandages.short, [worst.who.name], () => { const now = patchUp(t, worst.who.id); if (!kept(now)) return; trip = now; o.audio?.playSfx('settle', { gain: 0.6, pitch: 1.3 }); stairs(); }, ''), (b) => b.prepend(thingArt('bandages'))));
     // What carrying somebody costs is said here, every time, before it can cost anything.
     if (on) buttons.push(button(black ? 'The Black Door' : 'Deeper', fetch ? [end - t.floor === 1 ? FETCH.near(fetch.who.name) : FETCH.far(fetch.who.name, end - t.floor)] : [`Up to ${most} more`, ...(black ? [LEAVE.costs] : [])], () => { const now = deeper(t); if (!kept(now)) return; trip = now; atDoors(); }, `dv-deeper${fetch ? ' pf-go' : ''}`));
@@ -343,7 +387,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   // ── All of it together ───────────────────────────────────────────────────
   function go(to: DelveStage): void {
     stage = to; said = ''; packing.hidden = to !== 'pack'; hall.hidden = to !== 'doors'; dock.hidden = to !== 'ask' && to !== 'stairs'; card.hidden = to !== 'end'; top.hidden = to === 'pack' || to === 'end'; caller.hidden = true; speedButton.hidden = to !== 'fight' && to !== 'ask';
-    notes.hidden = true; hush(); wall.replaceChildren(); pile.hidden = !!trip?.fetch; book.replaceChildren(...(to === 'doors' ? notesButton() : [])); if (trip) where.textContent = `Floor ${trip.floor}`;
+    showNotes(false); hush(); wall.replaceChildren(); pile.hidden = !!trip?.fetch; book.replaceChildren(...(to === 'doors' ? notesButton() : [])); if (trip) where.textContent = `Floor ${trip.floor}`;
     wantsSize = true; show();
   }
   function dress(): void {
@@ -357,7 +401,7 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
       const m = stage === 'fight' || stage === 'ask' ? scene.man(p.id) : null, d = delver(trip, p.id), health = m ? m.health : d.health, wind = Math.round(m ? m.wind : d.wind), now = `${health}|${wind}`;
       if (now === p.now) continue;
       p.now = now; p.bar.style.setProperty('--health', String(health / DELVE_TUNING.health)); p.bar.style.setProperty('--wind', String(wind / 100));
-      p.bar.classList.toggle('is-low', health <= DELVE_TUNING.health / 4); p.bar.classList.toggle('is-down', health <= 0); p.bar.classList.toggle('is-puffed', wind < DELVE_TUNING.wind.low); p.bar.setAttribute('aria-label', `${nameOf(p.id)}: ${health > 0 ? `${health} left` : 'down'}`);
+      p.bar.classList.toggle('is-low', health <= DELVE_TUNING.health / 4); p.bar.classList.toggle('is-down', health <= 0); p.bar.classList.toggle('is-puffed', wind < DELVE_TUNING.wind.low); p.bar.setAttribute('data-health', String(health)); p.bar.setAttribute('aria-label', `${nameOf(p.id)}: ${health > 0 ? `${health} left` : 'down'}`);
     }
     const n = String(scene.crowns); if (pile.getAttribute('data-n') !== n) { pile.setAttribute('data-n', n); pile.replaceChildren(n, el('small', { text: 'if you get out' })); }
     if (stage !== 'fight' || !film) return;
@@ -367,7 +411,6 @@ export function openDelve(host: HTMLElement, o: DelveScreenOptions): DelveScreen
   function resize(): void {
     wantsSize = false; scene.resize(view.clientWidth, view.clientHeight, top.hidden ? 0 : topOf(), view.clientHeight, window.devicePixelRatio || 1);
     if (!dock.hidden) raise();
-    place();
   }
   function loop(at: number): void {
     if (closed) return;
