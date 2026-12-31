@@ -108,12 +108,21 @@ describe('carrying a house to another device', () => {
       storySave(game()).replace('House Hert', 'Fake House'), savedAs({ sections: {} }),
       savedAs({ sections: { ...sections, house: { ...game().house, knights: [] } } }),
       savedAs({ sections: { ...sections, competitions: { calendar: [] } } }),
+      savedAs({ sections: { ...sections, competitions: undefined } }),
+      savedAs({ sections: { ...sections, house: { ...game().house, tally: {} } } }),
       savedAs({ sections: { ...sections, extra: JSON.parse('{"__proto__":{"other":1}}') } }),
       savedAs({ sections: { ...sections, extra: JSON.parse('['.repeat(100) + ']'.repeat(100)) } }),
       savedAs({ summary: { ...summary, houseName: 'Elsewhere' } }),
       savedAs({ savedAt: 1e20 }),
     ];
     for (const text of bad) expect((await readHouseFile(file(text))).ok).toBe(false);
+  });
+
+  it.each(['wage', 'xp', 'record', 'joined', 'mount', 'look', 'traits'])('refuses a whole file when a knight lacks %s', async (field) => {
+    const { sections } = saveOf(game()), h = game().house;
+    const incomplete = { ...h.knights[0], [field]: field === 'record' || field === 'look' || field === 'mount' ? {} : field === 'traits' ? ['unknown'] : undefined };
+    const house = { ...h, knights: [incomplete, ...h.knights.slice(1)] };
+    expect((await readHouseFile(file(savedAs({ sections: { ...sections, house } })))).ok).toBe(false);
   });
 
   it('checks again at import, with the writer lock, and never replaces a house that has arrived since preview', async () => {
@@ -141,11 +150,30 @@ describe('carrying a house to another device', () => {
     expect(map.has(a) && map.has(b)).toBe(true);
   });
 
-  it.each([a, b])('without locks, a rival write to %s survives rollback', async (key) => {
+  it.each([[a, 'throw'], [a, 'missing'], [b, 'throw'], [b, 'missing']] as const)(
+    'leaves a clean retry if the read after writing %s fails (%s)', async (key, fault) => {
+      installLocks();
+      const { saves, map, store } = tab(), change = await preview(storySave(game()));
+      const before = new Map(map), get = store.getItem;
+      store.getItem = (k) => {
+        if (k !== key || !map.has(k)) return get(k);
+        store.getItem = get;
+        if (fault === 'throw') throw new Error('Transient read error');
+        return null;
+      };
+      expect(await saves.start(1, change)).toMatchObject({ ok: false, reason: 'blocked' });
+      expect(map).toEqual(before);
+      const retry = await saves.start(1, change);
+      if (!retry.ok) throw new Error(retry.message);
+      retry.house.close();
+      expect(map.has(a) && map.has(b)).toBe(true);
+    });
+
+  it.each([[a, a], [b, a], [a, b], [b, b]])('without locks, a rival write to %s while writing %s survives rollback', async (key, trigger) => {
     vi.stubGlobal('navigator', {});
     const { saves, map, store } = tab(), change = await preview(storySave(game()));
     const rival = storySave(nextWeek(game())), set = store.setItem;
-    store.setItem = (k, v) => { set(k, v); if (k === a) map.set(key, rival); };
+    store.setItem = (k, v) => { set(k, v); if (k === trigger) map.set(key, rival); };
     expect(await saves.start(1, change)).toMatchObject({ ok: false, reason: 'changed' });
     expect(map.get(key)).toBe(rival);
     expect(map.has(key === a ? b : a)).toBe(false);

@@ -1,8 +1,8 @@
 // One house file is one ordinary save. The slot, both revision numbers and the lock belong to
 // the device reading it. Check the house before showing the player anything from the file.
 import { CHECKS, gameFrom, saveOf } from '../game';
-import { HOUSE, weeksIn, type HouseState } from '../house';
-import { ORDERS } from '../people';
+import { HOUSE, weeksIn, type HouseKnight, type HouseState } from '../house';
+import { ORDERS, TRAITS } from '../people';
 import { decodeSave, type HouseChange, type HouseSummary } from '../save';
 
 /** A phone has room for only a few megabytes across both copies of all three houses. */
@@ -20,6 +20,19 @@ function simple(value: unknown, depth = 0): boolean {
   return Object.entries(value).every(([key, v]) => !reserved(key) && simple(v, depth + 1));
 }
 
+const count = (n: number): boolean => Number.isSafeInteger(n) && n >= 0;
+
+/** These fields feed the next week's pay, practice and records. Check after older saves have
+ * had their missing contracts, ages and loyalties provided. */
+function complete(k: HouseKnight): boolean {
+  return !!k.id && !reserved(k.id) && !!k.name.trim() && typeof k.title === 'string' && ORDERS.includes(k.order)
+    && Array.isArray(k.traits) && k.traits.every((id) => TRAITS.some((t) => t.id === id))
+    && [k.wage, k.xp, k.joined, k.record.ridden, k.record.won, k.record.unhorsings].every(count)
+    && (k.age === undefined || count(k.age))
+    && [k.look.build, k.look.head, k.look.metal, k.look.weapon, k.look.emblem, k.look.raises, k.mount.coat]
+      .every((key) => typeof key === 'string' && key.length > 0 && !reserved(key));
+}
+
 export async function readHouseFile(file: Pick<Blob, 'size' | 'text'>): Promise<FileResult> {
   if (file.size > LIMIT) return { ok: false, message: 'That file is too big. Choose one house file up to 5 MB.' };
   let text: string;
@@ -32,13 +45,20 @@ export async function readHouseFile(file: Pick<Blob, 'size' | 'text'>): Promise<
     if (read.status !== 'ok' || !simple(read.saved)) return bad;
     const { summary, sections, savedAt, revision } = read.saved;
     if (!Number.isSafeInteger(revision) || !Number.isFinite(new Date(savedAt).valueOf())) return bad;
+    // These three have travelled with the house since the first game. In particular, furnishing
+    // an absent competition calendar would silently lose any outstanding call.
+    if (!sections.competitions || !sections.crier || !sections.steward) return bad;
     const game = gameFrom(sections);
     if (!game) return bad;
-    const { house: h } = game;
+    const { house: h, competitions: { running } } = game;
+    if (running && (!running.mine.length || running.mine.some((id) => !h.knights.some((k) => k.id === id)
+      || !running.entrants.some((e) => e.id === id)))) return bad;
     if (h.name !== summary.houseName || h.colours !== summary.colours || h.season !== summary.season || h.week !== summary.week
       || !h.name.trim() || h.short > h.season || h.week > weeksIn(h) || !Number.isSafeInteger(h.season)
+      || ![h.diary.crowns, h.diary.renown, h.tally.earned, h.tally.spent, h.tally.ridden, h.tally.won, h.tally.unhorsings].every(count)
+      || !Number.isSafeInteger(h.tally.renown) || h.tally.season !== h.season
       || !Array.isArray(h.diary.lines) || h.knights.length > HOUSE.most || new Set(h.knights.map((k) => k.id)).size !== h.knights.length
-      || h.knights.some((k) => !k.id || reserved(k.id) || !ORDERS.includes(k.order) || !Array.isArray(k.traits) || !k.traits.every((id) => typeof id === 'string') || typeof k.title !== 'string')) return bad;
+      || !h.knights.every(complete)) return bad;
     // Older saves can be missing whole systems. Preview the house that would actually open,
     // including any crowns from selling surplus land in the version 3 upgrade.
     const ready = saveOf(game);

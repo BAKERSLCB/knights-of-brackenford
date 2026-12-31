@@ -161,14 +161,19 @@ export class OpenHouse {
       // A missing copy is not another tab's work: the browser's data was cleared. Save again.
       if (COPIES.some((copy) => stored[copy] !== null && stored[copy] !== this.seen[copy])) return failed('changed');
       this.storage.setItem(key, text);
+      // Keep the exact write even if the very next read fails. On a failed start we can then
+      // remove just this text, if storage comes back and it is still there.
+      this.seen[this.target] = text;
       const after = this.storage.getItem(key);
-      // A cut write can be tried again. A different writer's copy must never become ours to replace or clear.
-      if (after !== null && !text.startsWith(after)) return failed('changed');
-      this.seen[this.target] = after;
+      if (after !== text) {
+        // An ignored or truncated write can be tried again. A rival's copy is never ours to clear.
+        if (after !== null && after !== stored[this.target] && !text.startsWith(after)) return failed('changed');
+        if (after !== null) this.seen[this.target] = after;
+        return failed('blocked', 'the save did not read back the same');
+      }
     } catch (error) {
       return failed(isFull(error) ? 'full' : 'blocked', String(error));
     }
-    if (this.seen[this.target] !== text) return failed('blocked', 'the save did not read back the same');
 
     this.revision++;
     this.target = this.target === 'a' ? 'b' : 'a';
@@ -282,16 +287,25 @@ export class HouseSaves {
       return occupied(read) ?? failed('blocked');
     }
     const house = this.adopt(slot, storage, read.texts, 'a', null);
+    const cancel = (problem: Failed<SaveProblem>): StartResult => {
+      // Only undo the exact writes that are still there.
+      try { this.clear(storage, slot, read.texts); } catch { /* the reason to report is the save's */ }
+      house.close();
+      return problem;
+    };
     // Both copies from the start, so that a copy of an older house, put back from an iPhone's
     // backup, can never fill a gap beside this one.
     for (let n = 0; n < COPIES.length; n++) {
       const saved = house.save(first);
-      if (saved.ok) continue;
-      // Without Web Locks, a tab that arrived between our two writes may own either copy.
-      // Only undo writes we read back ourselves and that are still there.
-      try { this.clear(storage, slot, read.texts); } catch { /* the reason to report is the save's */ }
-      house.close();
-      return saved;
+      if (!saved.ok) return cancel(saved);
+    }
+    // Without Web Locks a rival can have written A while we were writing B.
+    // Our higher revision would hide that house, even though B read back correctly.
+    try {
+      const now = readTexts(storage, slot);
+      if (COPIES.some((copy) => now[copy] !== read.texts[copy])) return cancel(failed('changed'));
+    } catch (error) {
+      return cancel(failed('blocked', String(error)));
     }
     return { ok: true, house };
   }
