@@ -36,7 +36,6 @@ export const BOAST_WORDS = {
   choose: 'Pick a boast',
   pick: { safe: 'Safe', bold: 'Bold', rival: 'A rival' },
   change: 'Change rival',
-  done: 'To the village',
   vow, rewarded, proof,
   week: 'This week only',
   theWall: 'Chalked in the square',
