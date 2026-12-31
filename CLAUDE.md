@@ -5,7 +5,7 @@ the village around your keep, and send your knights to tourneys. TypeScript draw
 a canvas, no game engine, with DOM menus over the top. The name is a placeholder for now, so take it
 from `src/brand.ts` and never write it into a screen.
 
-The repo began as a fork of [nrl-sim](https://github.com/ch-leon/nrl-sim), a rugby league club
+The repo began as a fork of [nrl-sim](https://github.com/BAKERSLCB/nrl-sim), a rugby league club
 sim. That game is gone from here: `bc31b1b1` is the last commit that has it. The house game opens
 at the plain address and at `/#house`.
 
