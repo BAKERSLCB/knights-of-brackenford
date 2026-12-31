@@ -9,6 +9,7 @@ export interface Card {
   status: [string, string];   // e.g. ['Pip · 3 breath', 'Torra · 1 ahead'], ~22 chars per side
   prompt: string;             // the next decision, up to ~64 characters
   calls: Call[];              // 2–4 in play, empty on finishing
+  turn?: string;              // use when choosing a captain or horse is outside the turn count
   beat?: string;              // last action, up to ~62 characters, rises under the field
   result?: { title: string; detail: string; won: boolean }; // short headline + one line
 }

@@ -3,7 +3,7 @@ import { FAIR_LAB_HASH } from '../route';
 import { EVENTS, FAIR, type EventId, type Verdict } from './words';
 
 // The opening courses are playable without having to cycle through draws.
-export const firstDraw = (event: string | null): number => event === 'hunt' ? 9 : 11;
+export const firstDraw = (event: string | null): number => event === 'hunt' ? 9 : event === 'castle' ? 55 : 11;
 export function fromHash(hash: string): { event?: EventId; seed: number } {
   const q = new URLSearchParams(hash.split('?')[1]);
   const event = q.get('event'), seed = q.get('seed') ?? '';

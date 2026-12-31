@@ -17,7 +17,7 @@ export const FAIR = {
   notes: 'Play notes', verdict: 'Verdict', copy: 'Copy notes', copied: 'Copied', manual: 'Select the text to copy',
   question: 'Which call would you take back?', placeholder: 'I wanted another go when…',
   guide: 'These notes last until you reload or leave the grounds. Copy them to take them with you.',
-  waiting: 'Make a call to start.', silent: 'Sound off', sound: 'Sound on',
+  finish: 'Finish', silent: 'Sound off', sound: 'Sound on',
   draw: (seed: number) => `Draw ${seed}`, call: (n: number) => `Call ${n}`,
   tries: (n: number) => n === 1 ? '1 run' : `${n} runs`,
 };

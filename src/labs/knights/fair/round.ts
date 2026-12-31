@@ -78,7 +78,7 @@ function open<S>(trial: Trial<S>, seed: number, desk: Desk): () => void {
     const info = trial.card(now), result = info.result;
     left.textContent = info.status[0];
     right.textContent = info.status[1];
-    turn.textContent = result ? 'Finish' : FAIR.call(report.calls.length + 1);
+    turn.textContent = result ? FAIR.finish : info.turn ?? FAIR.call(report.calls.length + 1);
     beat.textContent = info.beat ?? '';
     message.textContent = info.prompt;
     if (result) {
