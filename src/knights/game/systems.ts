@@ -45,6 +45,7 @@ import { hosting } from './hosting';
 import { keep } from './keep';
 import { keepsakes, type KeepsakesState } from './keepsakes';
 import { legs, type LegsState } from './legs';
+import { longTable, type LongTableState } from './longTable';
 import { liege } from './liege';
 import { memory } from './memory';
 import { pages } from './pages';
@@ -82,6 +83,7 @@ export interface Game {
   grounds: GroundsState;
   /** The tour: this week's wagon, the points, and every table there has been. */
   stages: StagesState;
+  longTable: LongTableState;
   crier: CrierState;
   keepsakes: KeepsakesState;
   quests: QuestState;
@@ -136,7 +138,7 @@ export interface Game {
 type AnySystem = { [K in Exclude<keyof Game, 'house'>]: System<Game, K> }[Exclude<keyof Game, 'house'>];
 
 /** Steps that share a place in the week run in this order. Mornings run the other way, so the Crier reads what the competitions did before they clear it, and the keep adds to a new season's calendar once there is one. The court's comes after nearly everybody's, so that whoever comes to see you comes about the new week. */
-export const SYSTEMS: readonly AnySystem[] = [memory, court, trouble, village, keep, competitions, stages, hosting, grounds, circuit, legs, armoury, crier, keepsakes, quests, neighbours, houses, falls, delve, ageing, contracts, bids, poaching, seat, pages, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, souls, brings, claims, trophies];
+export const SYSTEMS: readonly AnySystem[] = [memory, court, trouble, village, keep, competitions, stages, hosting, grounds, circuit, legs, armoury, crier, keepsakes, quests, longTable, neighbours, houses, falls, delve, ageing, contracts, bids, poaching, seat, pages, rivals, steward, supper, liege, duties, stranger, lodgers, hiring, hats, banner, feast, families, estate, souls, brings, claims, trophies];
 
 /** Every screen there is. The house's own come first. */
 export const SCREENS: readonly ScreenDef<Game>[] = [...HOUSE_SCREENS, ...SYSTEMS.flatMap((s) => s.screens ?? [])];
