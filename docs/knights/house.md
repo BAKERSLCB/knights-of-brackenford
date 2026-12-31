@@ -1,7 +1,7 @@
 # The house
 
 The rules that hold the game together: your knights, your purse, and the weeks going by. This is step A1
-of the [cut-over plan](cutover-plan.md). The numbers are drafts. There is no screen yet, and nothing is saved yet.
+of the [cut-over plan](cutover-plan.md). The numbers are drafts. The [house game](house-game.md) puts these rules on the phone and saves the house.
 
 - Rules: `src/knights/house/`. Every number is in `tuning.ts`, every word in `words.ts`.
 - Tests: `tests/knights/house.test.ts`. The bots that check the money are in `houseBots.ts` beside it.
@@ -73,6 +73,43 @@ of it, and a point earned in the pell yard is on the knight who rides. One villa
 - Watching the week, skipping it or watching half of it comes to the same.
 
 **A season** is 12 weeks. A competition's result can be paid in any week, as many as you like, and each one only once.
+
+## Training for a rematch
+
+**Draft · [#397](https://github.com/BAKERSLCB/knights-of-brackenford/issues/397).** From week five, open **Knights → Your knights → Pip → Training**.
+Tap a stat for its yard, what it does and how far Pip can go. **Set & watch** takes you back to the village.
+Look for Pip's name over his head. If the village is paused, tap **1×** or **3×**. You can also just end the week.
+The next time you pick a rider, look beside the name of the [rival](season.md#grudges-that-travel) for what improved and when.
+
+| Choose | First yard visit each week, if free |
+|---|---|
+| Defense | Keep your seat at the tiltyard. Spend its Speed lessons on Defense while there is room. |
+| Strength | Hit the posts in the pell yard. A stronger arm puts more behind a lance. |
+| Melee | Practise landing a hit in the sparring ring. It helps with a lance too. |
+| Archery | Shoot at the butts. This helps with a bow and makes no difference in the lists. |
+
+Everyone starts on automatic, including in an old save. A knight can change their priority or **Clear priority** on the same page.
+The usual draw still picks between work, rest and a lesson. Only a lesson can move. The yard has to be open, reachable and
+have a place for a knight with enough energy. If it doesn't, the usual choice stands. Going to a different yard can mean
+a longer walk, a different neighbour's bonus or a different amount earned from other work that week.
+
+Only the knight keeps the choice, through winter and time away. Selling or retiring them takes it out of the house.
+The yard charges its usual energy and counts against the usual allowance. Changing the order leaves lessons already taken
+in `house.taught`. The last real gain at the chosen yard stays on the rider card even if you change your mind. The game saves
+that gain with the village clock and the part of a point still to come. If a write fails during a visit the village pauses just before the gain.
+
+**Try it again.** `rematch()` in [the story lab](../../src/labs/knights/story/rematch.ts) plays seed 141. Pip aims high in week four.
+Rohese puts him on the grass on the first pass. In week five he starts on 25 Defense, 50 Speed and 30 Melee. Here is week six.
+
+| Pip | Defense | Speed | Melee | Crowns | First opponent |
+|---|---:|---:|---:|---:|---|
+| Automatic | 26 | 51 | 32 | 70 | Rohese |
+| Defense | 27 | 50 | 32 | 70 | Rohese |
+
+Both visits to the tiltyard and the one to the sparring ring cost the same in these two runs. Counting unfinished points too,
+Pip learned exactly as much. The only change to the next joust is what he brings to it on his own card.
+Run `npx vitest run tests/knights/training.test.ts --maxWorkers=1` for the comparison, including a second seed where the yard itself changes.
+The [phone walk](../../scripts/e2e-webkit/house/training.mjs) in `npm run e2e:webkit` starts before that first pass and plays through to the next meeting in one slot.
 
 ## Getting older
 

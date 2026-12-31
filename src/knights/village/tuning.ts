@@ -30,6 +30,10 @@ export const VILLAGE = {
   lessonsPerDay: 6,
 } as const;
 
+/** The four open yards, and what an individual knight can ask to practise in each. */
+export const YARD_FOR = { defense: 'tiltyard', strength: 'pellYard', melee: 'sparringRing', archery: 'archeryButts' } as const;
+export type TrainingStat = keyof typeof YARD_FOR;
+
 /** How a knight chooses where to go. Each building's chance is these multiplied together. */
 export const CHOICE = {
   /** Seconds they stand about between jobs, shortest and longest. */

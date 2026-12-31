@@ -15,14 +15,15 @@ import { crowns, face } from '../faces';
 import { STAGE_WORDS } from '../../stages';
 import { contractText } from './contract';
 import { signed } from '../marks';
+import { training, trainingButton } from '../training';
 import { button, screen, toned } from '../parts';
 import { oathWords, promiseWords, statList, traitList, yearsText } from '../people';
 import { legsText, LEGS_WORDS, list, plural } from '../words';
 
-const where = (game: Game, k: HouseKnight): HTMLElement => {
+const where = (game: Game, k: HouseKnight, hasButton: boolean): HTMLElement => {
   const at = whereabouts(game.house, k.id);
   if (downTheHole(game.house, k.id)) return el('span', { class: 'kn-soft', text: BOOKS.errand });
-  return at.at === 'hurt' ? toned('bad', `In the infirmary, ${plural(at.weeks, 'week')} left`) : el('span', { text: at.at === 'busy' ? `Busy: ${at.errand.title}` : sulking(k, turnOf(game.house)) ? 'At home, and sulking' : learns(k.age) ? 'At home, and training' : 'At home, keeping a hand in' });
+  return at.at === 'hurt' ? toned('bad', `In the infirmary, ${plural(at.weeks, 'week')} left`) : el('span', { text: at.at === 'busy' ? `Busy: ${at.errand.title}` : sulking(k, turnOf(game.house)) ? 'At home, and sulking' : learns(k.age) ? hasButton ? 'At home' : 'At home, and training' : 'At home, keeping a hand in' });
 };
 
 /** Whom they feel strongly about, and what that does to a quest. Nothing at all for most of a new house. */
@@ -157,6 +158,16 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   let shown = about && knightIn(desk.game().house, about) ? about : upset(desk.game()).id, sure = false, leading = false, asked: Asked = 'nothing';
   const rows = el('div', { class: 'kh-roster', attrs: { role: 'group', 'aria-label': 'Your knights' } }), card = el('section', { class: 'kn-card kh-knight' }), purse = el('span');
 
+  let practice: OpenScreen | null = null;
+  function back(): void {
+    if (!practice) { desk.home(); return; }
+    practice.close?.(); practice = null; root.replaceChildren(node); draw();
+    card.querySelector<HTMLElement>('.kh-training .kn-btn')?.focus({ preventScroll: true });
+  }
+  function practise(k: HouseKnight): void {
+    practice = training(desk, k, back); root.replaceChildren(practice.node);
+    practice.node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
+  }
   function draw(): void {
     const game = desk.game(), { house } = game, k = knightIn(house, shown) ?? house.knights[0]!;
     purse.replaceChildren(`${house.knights.length} knights, `, crowns(wageBill(house)), ' a week');
@@ -177,9 +188,12 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     go.block(may.ok ? null : may.message);
     // A promise that is about to be broken comes first, so nobody has to look for it.
     const { record: r } = k, crash = crashOf(game, k.id), word = wordTo(desk, k, draw), late = wordOn(game, k)?.atRisk === true, felt = sure ? rippleText(ifTheyWent(game, k.id) ?? []) : '';
+    const lesson = trainingButton(game, k, () => practise(k));
+    const horse = el('p', { class: 'kn-soft', text: `${k.background ? `${k.background} ` : ''}${ridesWhat(game, k)}` });
     card.replaceChildren(
-      el('div', { class: 'kh-who' }, face(asSeen(game, k), house.colours, 84), el('div', {}, el('h2', { text: k.title }), el('p', { text: `${k.byname ? `${knownAs(k)}. ` : ''}${k.order}, rated ${overallOf(k)}` }), el('p', {}, where(game, k)), el('p', { class: 'kn-soft', text: `${k.background ? `${k.background} ` : ''}${ridesWhat(game, k)}` }))),
+      el('div', { class: 'kh-who' }, face(asSeen(game, k), house.colours, 84), el('div', {}, el('h2', { text: k.title }), el('p', { text: `${k.byname ? `${knownAs(k)}. ` : ''}${k.order}, rated ${overallOf(k)}` }), el('p', {}, where(game, k, !!lesson.length)), ...(lesson.length ? [] : [horse]))),
       ...(late ? word : []),
+      ...(lesson.length ? [...lesson, horse] : []),
       yearsOfTheirs(game, k),
       contractOf(desk, k),
       loyaltyOf(game, k, asked, (next) => { asked = next; draw(); card.querySelector<HTMLElement>('.kh-loyal .kn-btn')?.focus({ preventScroll: true }); card.querySelector('.kh-why')?.scrollIntoView({ block: 'nearest' }); }),
@@ -207,6 +221,6 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     right: isOpen(desk.game(), 'hiring') ? [button('Hire a knight', () => desk.go('hiring')).node] : [] });
   if (desk.game().house.knights.some((k) => retiring(desk.game(), k.id))) desk.tell('retiring');
   if (fetchNow(desk.game())) desk.tell('below');
-  const unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);
-  return { node, changed: draw, close() { unwatchRows(); unwatchCard(); } };
+  const root = el('div', { class: 'kh-fill' }, node), unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);
+  return { node: root, back, changed: draw, close() { practice?.close?.(); unwatchRows(); unwatchCard(); } };
 }

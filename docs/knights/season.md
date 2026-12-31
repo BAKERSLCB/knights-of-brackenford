@@ -43,6 +43,7 @@ Three events in one day, the joust always last. Every house sends one entry to e
 - **One against one** is a knockout on foot, [Last Knight Standing](pairs.md#one-against-one), for one knight a house. A first season has it once, in week 10.
 - **Pairs** is the same for two knights a house, side by side, [once a season](pairs.md#pairs-on-the-tour).
 - **Beasts** are the Beast Pen: one knight a house, each alone with the same boar, wolves or bear. The best of the eight wins. There are none in a first season.
+  **Draft.** [Gerald the Unbeaten](beasts.md#gerald-the-unbeaten) returns to Lady Blunt’s Pen each season until a knight makes him bow.
 - **The chariots** are two heats of four and a final, with a crew of two from each house.
 - **Nobody does more than two events in a day** (three with a dressing-up room), and the second is done Tired at best.
 - **The entry page picks for you** (`src/knights/game/picks.ts`, a **draft**): a full team for the melee and the castle, as far as the purse goes, and as few as it takes for anything else.

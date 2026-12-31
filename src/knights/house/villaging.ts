@@ -8,12 +8,13 @@
 import { STAT_IDS, type StatId } from '../../art/knights/roster';
 import { building, BUILDING_IDS, type BuildingId } from '../../art/knights/village/catalogue';
 import {
-  advance, costOf, DAY, headTo, move, newVillage, place, planOf, refundFor, refusalWords, remove, VILLAGE,
+  advance, costOf, DAY, headTo, move, newVillage, offerOf, place, planOf, refundFor, refusalWords, remove, VILLAGE,
   type Check, type Land, type Resident, type Stats, type Village, type VillageEvent,
 } from '../village';
 import { reachOf } from '../people';
 import { trainingRate } from './habits';
 import { atHome, change, giveStat, knightIn, spend } from './house';
+import { afterLesson, canPrioritise } from './priority';
 import { TRAINING } from './tuning';
 import type { HouseState } from './types';
 import type { HasHouse, WeekStep } from './week';
@@ -47,6 +48,7 @@ export function villageOf({ house, village }: HasTown): Village {
         ...at, stats: { ...k.stats }, ceilings: reachOf(k), practice: { ...practice[k.id] }, lessons: (house.taught?.[k.id] ?? 0) / LESSON_XP,
         // Nobody trains while they are owed wages, or in a week they slept through. They will still work, which helps pay them.
         pace: house.owed > 0 ? 0 : trainingRate(house, k.id),
+        ...(k.priority && canPrioritise(house, k) ? { priority: k.priority } : {}),
       };
     }),
   };
@@ -86,8 +88,9 @@ function run<G extends HasTown>(game: G, ticks: number): { game: G; events: Vill
     if (coins && !house.turnedOut) house = earn(house, coins, WORDS.village);
     if (lessons) taught = { ...taught, [e.resident]: Object.values(lessons).reduce((n, l) => n + l * LESSON_XP, taught[e.resident] ?? 0) };
     if (!stats) continue;
-    const yard = building(v.buildings.find((b) => b.uid === e.building)!.id).name.toLowerCase();
+    const place = v.buildings.find((b) => b.uid === e.building)!, yard = building(place.id).name.toLowerCase(), pupil = knightIn(house, e.resident)!;
     for (const [s, n] of Object.entries(stats) as [StatId, number][]) house = giveStat(house, e.resident, s, n, yard);
+    if (pupil.priority && offerOf(v, place.uid).places > 0) house = afterLesson(house, pupil, place);
   }
   if (taught !== house.taught && Object.keys(taught).length) house = { ...house, taught };
   return { game: { ...game, house, village: townOf(house, v, game.village.practice) }, events };

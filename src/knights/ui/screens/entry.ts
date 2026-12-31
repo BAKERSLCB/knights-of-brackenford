@@ -10,11 +10,13 @@ import { turnOf, type HouseKnight } from '../../house';
 import { DECREES } from '../../liege';
 import { FORMER_WORDS } from '../../rivals';
 import { dayNote, isStranger, numbersOf, shareOf, textOf, type Offer } from '../../tourney';
+import { BELL } from '../../beasts';
 import { behindTheGate } from '../beasts';
 import { crowns, face } from '../faces';
 import { openCrew } from '../crew';
 import { grudgeNote } from '../grudges';
 import { mark } from '../marks';
+import { yardGain } from '../lessons';
 import { isCalm } from '../motion';
 import { eventGround } from '../ground';
 import { button, screen, toned } from '../parts';
@@ -69,14 +71,14 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   /** What everybody wears, once it's known who is going. What was chosen is kept while they go back and forth. */
   const dress = (): void => {
     root.replaceChildren(readyPage({ desk, offer, ids: picked, others: othersAt(start, offer, picked), asked, onAsked: (now) => { asked = now; }, onBack: () => { root.replaceChildren(node); show(); rate(); }, onRide: enter }));
-    desk.tell('ready');
+    if (!offer.beast?.gerald) desk.tell('ready');
   };
   const ride = button(dresses ? 'Get ready' : onHorse ? 'Ride' : sport === 'melee' || sport === 'castle' || sport === 'foot' || sport === 'pairs' || sport === 'beasts' ? 'March out' : 'Enter', dresses ? dress : enter, { kind: 'main' }), total = el('p', { class: 'kh-total', attrs: { role: 'status' } }), oaths = el('div', { class: 'kh-warned', attrs: { role: 'status' } }), weary = el('div', { class: 'kh-weary', attrs: { role: 'status' } }), others = el('ul', { class: 'kh-others' });
 
   const cards = house.knights.map((k) => {
     const why = whyNot(start, offer, k.id), legs = legsIn(start, k.id), word = LEGS_WORDS[legs], heavy = legs === 'tired' || legs === 'spent', wanted = offer.stage ? grudgeNote(start, offer.stage.id, k.id) : null, odds = el('small', { class: 'kh-odds', text: why ?? 'Working out the odds' });
     const node = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(why ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!why) toggle(k.id); } },
-      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), odds));
+      face(asSeen(start, k), house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, why ? mark('locked') : mark('chosen'), k.name), el('small', {}, `${k.order}. `, heavy ? toned('bad', word) : word), ...(wanted ? [el('small', { text: wanted })] : []), ...yardGain(house, k), odds));
     return { k, why, odds, node, all: null as number | null };
   });
   function toggle(id: string): void {
@@ -119,10 +121,11 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   // Just the one of them fits under the notice, where nobody has to scroll to see it.
   const alone = shape === 'duel', rivals = [el('h2', { class: 'kh-others-title', text: alone || shape === 'house' || shape === 'bridge' || sport === 'melee' || sport === 'castle' || sport === 'pairs' ? 'Who are you up against?' : 'Who else is going?' }), others];
   const arrows = betterArrows(start, sport), tip = tipFor(start, offer), only = whoFor(offer), purse = el('ul', { class: 'kh-prizes' }, ...prizesFor(start, offer).map((p) => el('li', {}, el('span', { text: p.for }), el('span', { class: 'kh-pay' }, ...(p.crowns ? [crowns(p.crowns)] : []), ...(p.renown ? [`${p.renown} renown`] : [])))));
+  const gerald = offer.beast?.gerald;
   const node = screen({
     title, ...(turnOf(house) === 1 ? {} : { back: { name: 'Back', go: () => desk.go(offer.road ? 'road' : offer.claim ? (offer.claim.seat ? 'seat' : 'claims') : offer.stage || offer.cup ? 'stage' : 'calendar') } }), status: [crowns(house.crowns)],
-    body: [el('div', { class: 'kh-split' },
-      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: pitch }), ...twistNote(offer, true), ...(sport === 'beasts' ? [behindTheGate(offer)] : []), ...(note ? [el('p', { text: note })] : []), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(spied ? [el('p', {}, el('b', { text: `${CAMP_WORDS.watched}. ` }), spied)] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
+    body: [...(gerald ? [behindTheGate(offer)] : []), el('div', { class: 'kh-split' },
+      el('div', {}, el('div', { class: 'kn-card kn-paper kh-notice' }, el('p', { text: gerald ? BELL.rules : pitch }), ...twistNote(offer, true), ...(!gerald && sport === 'beasts' ? [behindTheGate(offer)] : []), ...(note ? [el('p', { text: note })] : []), ...eventGround(start, offer), el('p', { class: 'kn-soft', text: `${shapeOf(offer)}.${only ? ` ${only}` : ''}` }), ...(decree?.answer === 'obey' ? [el('small', { text: `You are obeying ${DECREES[decree.id].title}. It is all counted here.` })] : []), ...(arrows ? [toned('good', BRINGS_WORDS.dunnock(arrows))] : []), ...(spied ? [el('p', {}, el('b', { text: `${CAMP_WORDS.watched}. ` }), spied)] : []), ...(tip ? [el('p', {}, el('b', { text: `${BRINGS_WORDS.finch}. ` }), `${tip.name} is bringing ${lowerFirst(kitWords(tip.kit))}.${tip.habit ? ` ${tip.habit}` : ''}`)] : []), purse, ...(offer.competition === 'stranger' ? [caseButton(desk, `entry:${offer.id}`)] : [])), ...(alone ? rivals : [])),
       el('div', {}, el('h2', { text: onHorse ? 'Who rides?' : sport === 'melee' || sport === 'foot' || sport === 'pairs' || sport === 'beasts' ? 'Who fights?' : 'Who goes?' }), oaths, el('div', { class: 'kh-picks', attrs: { role: 'group', 'aria-label': 'Your knights' } }, ...cards.map((c) => c.node)), ...(alone ? [] : rivals)))],
     left: [el('div', {}, weary, total)], right: [ride.node],
   });
@@ -133,7 +136,7 @@ export function open(desk: Desk<Game>, about = ''): OpenScreen {
   else if (isBig(offer) && sport === 'joust') desk.tell('bigDay');
   else if (sport === 'melee') desk.tell('melee');
   else if (sport === 'castle') desk.tell('castle');
-  else if (sport === 'foot' || sport === 'pairs' || sport === 'beasts') desk.tell(sport);
+  else if (sport === 'foot' || sport === 'pairs' || sport === 'beasts') { if (!gerald) desk.tell(sport); }
   else if (shape === 'knockout') desk.tell('knockout');
   else if (shape === 'contest') desk.tell('odd');
 

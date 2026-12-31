@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
 import { scenes } from './storySteps.mjs';
+import { carryHouse } from './files.mjs';
 import { season } from './season.mjs';
 import { toStage } from './toStage.mjs';
 
@@ -19,6 +20,7 @@ export async function runStory(browser) {
   const stage = await toStage(browser, read('stage'), { cpu: browser.browserType().name() === 'webkit' });
   let failed = stage.failed + stage.crashed;
   for (const phone of RUNS) {
+    if (!await carryHouse(browser, phone, read('transfer'))) failed++;
     for (const [key, play] of Object.entries(scenes)) {
       if (!await walk(browser, phone, key, read(key), play)) failed++;
     }
