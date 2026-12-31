@@ -29,6 +29,8 @@ export interface Desk<G> {
 
 /** A screen while it is up. */
 export interface OpenScreen {
+  /** An interlude can go straight on to the next page on Back. */
+  back?(): void;
   node: HTMLElement;
   /** The game has changed under it. Leave it out if the screen redraws itself. */
   changed?(): void;

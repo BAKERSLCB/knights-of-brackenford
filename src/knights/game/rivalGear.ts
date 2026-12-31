@@ -8,6 +8,7 @@ import { chariotNow, footNow, gearAfter, kitsNow, likes, trackAfter, watched, ty
 import { lastCart, numbersOf, textOf, type Competition, type Offer, type RivalHouse } from '../tourney';
 import { footToll, isOnFoot } from './armoury';
 import { rivalHorsesDied } from './horses';
+import { settleFall } from './longTable';
 import { houseOfRider, rivalsOf } from './houses';
 import type { Game } from './systems';
 
@@ -36,6 +37,7 @@ export function afterThem(game: Game, c: Competition): Game {
   if (!there.size) return game;
   const books: Partial<Record<HouseId, Books>> = { ...game.houses.books };
   for (const [house, ids] of there) { const b = books[house]!, { gear, crowns, news } = gearAfter(watched(b.gear, yours, turn), c, ids, dayOf(game.house)); books[house] = { ...b, purse: Math.max(0, b.purse - crowns), gear }; died.push(...news); }
+  if (died.some((n) => n.what === 'died')) game = settleFall(game, true);
   return rivalHorsesDied({ ...game, houses: { ...game.houses, books } }, c, died);
 }
 
