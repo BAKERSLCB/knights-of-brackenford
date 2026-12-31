@@ -10,8 +10,9 @@
 // E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium walks the same pages in Chromium where there is
 // no WebKit, which proves the pages but not Safari. E2E_URL walks a site that is already up.
 // Pictures of each page go to e2e-output/webkit/.
+import { execFileSync } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
-import { log, startServer, stopServer } from './e2e-webkit/common.mjs';
+import { BASE, log, startServer, stopServer } from './e2e-webkit/common.mjs';
 import { runHouse } from './e2e-webkit/house/house.mjs';
 import { runStory } from './e2e-webkit/house/story.mjs';
 
@@ -31,6 +32,10 @@ try {
     failed = await runHouse(browser);
     failed += await runStory(browser);
   } finally { await browser.close(); }
+  // One comparison on the investigation branch. Remove the invocation after recording the results.
+  if (!chromiumPath) execFileSync(process.execPath, ['scripts/e2e-webkit/stage-check.mjs', '--compare'], {
+    stdio: 'inherit', env: { ...process.env, E2E_TRIPS: '60', E2E_WORKERS: '3', E2E_URL: BASE, DEBUG: 'pw:browser' },
+  });
 } catch (err) {
   console.error(err);
   failed++;

@@ -21,6 +21,19 @@ The labs keep their own styles.
 | **A buzz is never the only sign of anything** | It comes [with a sound](sound.md#the-buzz-draft), from the same cue, and has its own switch in Settings. Plenty of phones can't do it |
 | **Words read at 4.5:1 or better** | Use the `--kn-…` colours. Add `kn-paper` to a card for parchment, and the same names change to suit |
 
+## From the village to a stage
+
+[Issue #362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362) covers an intermittent page crash in Playwright WebKit on a busy Linux machine. The usual WebKit walk follows a season two house on seed 7000 at 844×390. Start with **Carry on**. Go through **Season** and **This week**, choose the wagon and take everyone free. Leave the healer, carry on to the stage and take an early night. The test expects the actual entry button and checks the road decision in the save. A page crash, a timeout on a tap and an incorrect result are recorded separately.
+
+To run it repeatedly from the repository root, with Playwright WebKit installed, use the following commands.
+
+```bash
+E2E_TRIPS=40 E2E_WORKERS=2 node scripts/e2e-webkit/stage-check.mjs
+DEBUG=pw:browser node scripts/e2e-webkit/stage-check.mjs --compare
+```
+
+Each trip gets a fresh context with the same house, viewport, safe areas and touch controls. The comparison first uses Linux WebKit’s default drawing path, then the [two CPU settings used by CI](https://github.com/BAKERSLCB/knights-of-brackenford/pull/345). A failed trip fails the command. Use `E2E_CHROMIUM_PATH=/usr/bin/chromium` without `--compare` to check just the taps in Chromium. No run here establishes how a physical iPhone behaves.
+
 ## Checking a joust hit
 
 Both lance tips share one 400 ms flash gate with the rest of the page. Pausing and changing view
