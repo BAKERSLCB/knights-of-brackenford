@@ -2,7 +2,7 @@
 
 **Where the work stands on 31 December 2026,** and what to do next. For whoever picks it up: a person, or an AI agent in a new session.
 
-Everything is on `main` and [live](https://ch-leon.github.io/knights-of-brackenford/), but for [leaving somebody down the hole](#how-far-the-dungeon-is), which is built on a branch.
+All completed dungeon work through PR B is on `main`: [#367](https://github.com/BAKERSLCB/knights-of-brackenford/pull/367), [#368](https://github.com/BAKERSLCB/knights-of-brackenford/pull/368) and [#369](https://github.com/BAKERSLCB/knights-of-brackenford/pull/369). The [phone playtest](https://bakerslcb.github.io/knights-of-brackenford/) publishes from `main`; check the latest Pages deployment for the version served.
 
 ## Start here
 
@@ -21,21 +21,21 @@ The aim was to make it a sports game first, with a silly medieval sports culture
 
 | What | Pull request |
 |---|---|
-| Pages hold up: the steward stays out of the way, and the village no longer saves all the time | [#348](https://github.com/ch-leon/knights-of-brackenford/pull/348) |
-| The phone buzzes when somebody gets hit | [#349](https://github.com/ch-leon/knights-of-brackenford/pull/349) |
-| Every house has a proper name, and yours is the one you typed | [#350](https://github.com/ch-leon/knights-of-brackenford/pull/350) |
-| Winning the season gets a parade and the front page | [#351](https://github.com/ch-leon/knights-of-brackenford/pull/351) |
-| Sound in every contest, and a melee you can follow | [#352](https://github.com/ch-leon/knights-of-brackenford/pull/352) |
-| "Win all three and the season is yours", a page for a new signature move, and a line from whoever lost | [#353](https://github.com/ch-leon/knights-of-brackenford/pull/353) |
-| Fewer pages between you and the event on a stage day | [#354](https://github.com/ch-leon/knights-of-brackenford/pull/354) |
-| Reading your rival in the joust is worth more | [#355](https://github.com/ch-leon/knights-of-brackenford/pull/355) |
-| The first dungeon, as a lab | [#356](https://github.com/ch-leon/knights-of-brackenford/pull/356) |
-| The ranked list of ideas | [#357](https://github.com/ch-leon/knights-of-brackenford/pull/357) |
-| Dungeon fights: half as long, with a better question, and the plan for the real game | [#365](https://github.com/ch-leon/knights-of-brackenford/pull/365) |
+| Pages hold up: the steward stays out of the way, and the village no longer saves all the time | [#348](https://github.com/BAKERSLCB/knights-of-brackenford/pull/348) |
+| The phone buzzes when somebody gets hit | [#349](https://github.com/BAKERSLCB/knights-of-brackenford/pull/349) |
+| Every house has a proper name, and yours is the one you typed | [#350](https://github.com/BAKERSLCB/knights-of-brackenford/pull/350) |
+| Winning the season gets a parade and the front page | [#351](https://github.com/BAKERSLCB/knights-of-brackenford/pull/351) |
+| Sound in every contest, and a melee you can follow | [#352](https://github.com/BAKERSLCB/knights-of-brackenford/pull/352) |
+| "Win all three and the season is yours", a page for a new signature move, and a line from whoever lost | [#353](https://github.com/BAKERSLCB/knights-of-brackenford/pull/353) |
+| Fewer pages between you and the event on a stage day | [#354](https://github.com/BAKERSLCB/knights-of-brackenford/pull/354) |
+| Reading your rival in the joust is worth more | [#355](https://github.com/BAKERSLCB/knights-of-brackenford/pull/355) |
+| The first dungeon, as a lab | [#356](https://github.com/BAKERSLCB/knights-of-brackenford/pull/356) |
+| The ranked list of ideas | [#357](https://github.com/BAKERSLCB/knights-of-brackenford/pull/357) |
+| Dungeon fights: half as long, with a better question, and the plan for the real game | [#365](https://github.com/BAKERSLCB/knights-of-brackenford/pull/365) |
 
-Merged alongside, from other sessions: harder one-against-one fights ([#359](https://github.com/ch-leon/knights-of-brackenford/pull/359)), the [seven silly trophies](trophies.md)
-([#361](https://github.com/ch-leon/knights-of-brackenford/pull/361)), a chariot animation study ([#363](https://github.com/ch-leon/knights-of-brackenford/pull/363)) and evener tour events
-([#364](https://github.com/ch-leon/knights-of-brackenford/pull/364)).
+Merged alongside, from other sessions: harder one-against-one fights ([#359](https://github.com/BAKERSLCB/knights-of-brackenford/pull/359)), the [seven silly trophies](trophies.md)
+([#361](https://github.com/BAKERSLCB/knights-of-brackenford/pull/361)), a chariot animation study ([#363](https://github.com/BAKERSLCB/knights-of-brackenford/pull/363)) and evener tour events
+([#364](https://github.com/BAKERSLCB/knights-of-brackenford/pull/364)).
 
 ## How far the dungeon is
 
@@ -45,7 +45,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 |---|---|
 | The lab: rules, art, screen, bots ([delve.md](delve.md)) | Done |
 | **PR A:** in the real game, once a season, with your own knights | Done ([in a real house](delve.md#in-a-real-house)) |
-| **PR B:** leaving somebody behind, and going back for them | Done, on branch `claude/delve-left-behind` ([left behind](delve.md#left-behind)). Different from the plan in two numbers, which that page gives |
+| **PR B:** leaving somebody behind, and going back for them | Done, merged in #369 ([left behind](delve.md#left-behind)). Different from the plan in two numbers, which that page gives |
 | **PR C:** trading a hand for something worth having | Planned, not started |
 
 [The plan](delve-plan.md) covers what the player sees, the numbers, the files and the tests for each. Its numbers are first guesses for the bots to correct.
@@ -81,24 +81,26 @@ The rest of the list is in [ideas.md](ideas.md#the-list).
 - May a boast that fails cost renown?
 - May a tame beast turn up in the first season?
 - How silly may a sponsor make your knights look?
-- The game's real name ([#35](https://github.com/ch-leon/knights-of-brackenford/issues/35)). The app ids and icon wait for it ([#36](https://github.com/ch-leon/knights-of-brackenford/issues/36)).
+- The game's real name ([#35](https://github.com/BAKERSLCB/knights-of-brackenford/issues/35)). The app ids and icon wait for it ([#36](https://github.com/BAKERSLCB/knights-of-brackenford/issues/36)).
 
 Most pages in this folder also end with "Open, for Leon".
 
 ## Loose ends
 
 - **Not tried on a real phone.** The recent work was played in a browser at phone size, 844×390 and 568×320.
-- **A crash in the test version of Safari,** now and then, going from the village to a stage. Nobody knows yet whether a real iPhone does it ([#362](https://github.com/ch-leon/knights-of-brackenford/issues/362)).
+- **A crash in the test version of Safari,** now and then, going from the village to a stage. Nobody knows yet whether a real iPhone does it ([#362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362)).
 - **A slow test.** `tests/knights/gameBots.test.ts` has a limit of 120 seconds and has gone over it once on GitHub. If it fails for time alone, raise the limit.
 - **The stud book is not on `main`.** Branch `handover/raise-a-champion` has a big playable draft about breeding horses, a farm year and a workshop, with its own guide in
   `prototypes/stud-book/`. It was started before the rugby game was removed, so it is over 400 commits behind and clashes with `main` in about 50 places. Take ideas from it, or
   bring parts across. Don't merge it whole.
-- **Old issues.** Some look finished but are still open: [#38](https://github.com/ch-leon/knights-of-brackenford/issues/38), [#40](https://github.com/ch-leon/knights-of-brackenford/issues/40)
-  and [#42](https://github.com/ch-leon/knights-of-brackenford/issues/42) (removing rugby), and [#272](https://github.com/ch-leon/knights-of-brackenford/issues/272) (the travelling season).
+- **Old issues.** Some look finished but are still open: [#38](https://github.com/BAKERSLCB/knights-of-brackenford/issues/38), [#40](https://github.com/BAKERSLCB/knights-of-brackenford/issues/40)
+  and [#42](https://github.com/BAKERSLCB/knights-of-brackenford/issues/42) (removing rugby), and [#272](https://github.com/BAKERSLCB/knights-of-brackenford/issues/272) (the travelling season).
   Check each against its "done when" line, then close it.
 - **Old branches.** There are about 250, nearly all merged. They do no harm.
 
-## If the repo moves to another account
+## Repository transfer and future account moves
+
+The repository moved to `BAKERSLCB/knights-of-brackenford` on 31 December 2026. The new Pages origin is `https://bakerslcb.github.io/knights-of-brackenford/`; saved houses on the previous origin do not move automatically. The Stud Book remains a separate prototype, not a live game update.
 
 1. **Transfer it** in Settings, at the bottom. Issues, pull requests and branches come along, and GitHub redirects the old repo links.
 2. **Keep the repo's name,** or the address of the live game changes twice.

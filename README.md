@@ -4,13 +4,13 @@ A pixel-art management sim for phones where you run a house of knights. Hire and
 them, build the village around your keep, and send them to tourneys, where you make the
 calls as they ride. TypeScript, drawn on a canvas, with no game engine. The name is a placeholder for now.
 
-**Play it:** [ch-leon.github.io/knights-of-brackenford](https://ch-leon.github.io/knights-of-brackenford/),
+**Play it:** [bakerslcb.github.io/knights-of-brackenford](https://bakerslcb.github.io/knights-of-brackenford/),
 updated on every merge to `main`.
 
 **Where it stands:** in development. To play on your own
 computer, run `npm run dev` and open
 [localhost:5173](http://localhost:5173/). It began as a fork of
-[NRL Sim](https://github.com/ch-leon/nrl-sim), a rugby league club sim. That game was deleted from
+[NRL Sim](https://github.com/BAKERSLCB/nrl-sim), a rugby league club sim. That game was deleted from
 here on 30 December 2026, and `bc31b1b1` is the last commit that has it.
 
 - [Handover](docs/knights/handover.md): where the work stands, and what to do next

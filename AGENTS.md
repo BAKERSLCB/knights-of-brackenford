@@ -30,7 +30,7 @@ releases are not part of this project.
    also open the lab or screen you changed at phone size (844×390) and say in the PR
    what you tried and what you didn't. Screenshots go in the PR or the CI artifact, never
    in a commit (`CLAUDE.md`, **Screenshots**).
-5. **Play-test.** `main` publishes itself to https://ch-leon.github.io/knights-of-brackenford/,
+5. **Play-test.** `main` publishes itself to https://bakerslcb.github.io/knights-of-brackenford/,
    Once your change is there, give Leon that link and
    one line on what to try. Before that, the address after `npm run dev` is
    `http://localhost:5173/`. Bugs he finds are batched into one fix-up PR.
