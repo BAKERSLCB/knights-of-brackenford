@@ -1,4 +1,5 @@
 // One draw, one set of calls. Only the trial owns its rules, art and words.
+import type { KnightSound } from '../../../knights/sound/presets';
 export interface Call {
   label: string;       // short, e.g. 'Hold back'
   hint?: string;       // one short line, e.g. '+2 breath'
@@ -24,5 +25,6 @@ export interface Trial<S> {
   play(state: S, call: number): S;
   card(state: S): Card;
   paint(ctx: CanvasRenderingContext2D, frame: Frame<S>): void; // 384 × 96 logical pixels
+  sounds?(before: S, now: S, call: number): readonly (readonly [number, KnightSound])[];
   duration?: number; // ms per action, default 1450
 }

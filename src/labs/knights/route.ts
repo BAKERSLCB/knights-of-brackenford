@@ -19,6 +19,7 @@ export const CHARIOT_LAB_HASH = '#chariotlab';
 export const CHARIOT_STUDY_HASH = '#chariotstudylab';
 export const LETTER_LAB_HASH = '#letterlab';
 export const DELVE_LAB_HASH = '#delvelab';
+export const FAIR_LAB_HASH = '#fairlab';
 
 const requested = (hash: string, lab: string): boolean => !releaseBuild() && (hash === lab || hash.startsWith(`${lab}?`));
 
@@ -105,4 +106,9 @@ export function letterLabRequested(hash: string): boolean {
 /** `#delvelab`, with or without options (`#delvelab?bag=net.bread&seed=12`). Never in a release build. */
 export function delveLabRequested(hash: string): boolean {
   return requested(hash, DELVE_LAB_HASH);
+}
+
+/** Six practice events, all outside the season. */
+export function fairLabRequested(hash: string): boolean {
+  return requested(hash, FAIR_LAB_HASH);
 }
