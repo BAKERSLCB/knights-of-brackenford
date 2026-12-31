@@ -2,7 +2,7 @@
 import { el, hintScroll } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, fetchNow, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, whyNotCaptain, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, fetchNow, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, soupAt, whyLoyal, whyNotCaptain, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
 import { BOOKS, HAND } from '../../delve';
 import { FAMILIES } from '../../families';
 import { askingWage, dayOf, downTheHole, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
@@ -62,7 +62,7 @@ function inShort(game: Game, id: string): string {
 
 /** How tired they are, what it costs them, and how long at home would put it right. */
 function legsOf(game: Game, k: HouseKnight): HTMLElement {
-  const legs = legsIn(game, k.id), weeks = weeksUntil('fine', game.legs.tiredness[k.id], k.age);
+  const legs = legsIn(game, k.id), weeks = weeksUntil('fine', game.legs.tiredness[k.id], k.age, soupAt(game.house));
   if (legs === 'fresh' || legs === 'fine') return el('p', { text: `${LEGS_WORDS[legs]}. ${legsText([k.name], legs)}` });
   return el('p', {}, toned('bad', legsText([k.name], legs)), ...(downTheHole(game.house, k.id) ? [] : [` ${plural(weeks, 'week')} at home would put that right.`]));
 }

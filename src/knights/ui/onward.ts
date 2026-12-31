@@ -38,16 +38,16 @@ export function whoGoesOn(desk: Desk<Game>, show: (page: HTMLElement) => void, d
   const game = desk.game(), party = partyNow(game), was = goingOn(game);
   let on: readonly string[] = was.length ? was : party.map((k) => k.id);
   function draw(first = false): void {
-    const o = onwardFor(game, on)!, { stop, cargo, home } = o, place = placeName(game, stop), { card: C, sums } = SAY, { rest } = TOURNEY_TUNING.legs, hurt = party.some((k) => (game.house.hurt[k.id] ?? 0) > 0 && on.includes(k.id));
+    const o = onwardFor(game, on)!, { stop, cargo, home } = o, place = placeName(game, stop), { card: C, sums } = SAY, { rest, older } = TOURNEY_TUNING.legs, hurt = party.some((k) => (game.house.hurt[k.id] ?? 0) > 0 && on.includes(k.id));
     const row = (what: string, ...says: (string | HTMLElement)[]): HTMLElement => el('div', { class: 'kh-onward-row' }, el('b', { text: what }), el('div', {}, ...says.map((s) => el('p', {}, s))));
     const watch = home?.watch, sheet = el('div', { class: 'kn-card kn-paper kh-onward' },
-      row(C.rest, sums.rest(rest, rest - STAGES.tents.less)), row(C.road, sums.road(ROAD.far[howFar(game, stop)].replace(/ away$/, ''))), row(C.meets, sums.meets),
+      row(C.rest, sums.rest(rest, rest - STAGES.tents.less, o.soup, older)), row(C.road, sums.road(ROAD.far[howFar(game, stop)].replace(/ away$/, ''))), row(C.meets, sums.meets),
       row(C.wagon, cargo.length ? sums.wagon(cargoText(cargo)) : sums.empty, ...(o.cannot.length ? [toned('bad', sums.cannot(list(o.cannot)))] : [])),
       row(C.supper, on.length ? sums.supper(o.supper, o.jobs) : sums.supperEach(STAGES.tents.supper, STAGES.tents.jobs)), ...(hurt ? [row(C.hurt, o.healer ? sums.healer : toned('bad', sums.slower))] : []),
       row(C.land, ...(o.raid ? [toned('bad', sums.raid)] : []), ...(o.empty ? [toned('bad', sums.nobody)] : []), ...(watch ? [`${watch.concern.title}. ${watch.who ? ROAD.home.minds(watch.who.name, percent(watch.chance)) : ROAD.home.empty(percent(watch.chance))}`, toned('good', `${ROAD.home.if} ${homeText(watch.concern.good)}`), toned('bad', `${ROAD.home.else} ${homeText(watch.concern.bad)}`), sums.twice] : [])),
       row(C.waits, sums.waits));
-    const cards = party.map((k) => { const legs = legsBy(game, k.id, stop), goes = on.includes(k.id), [a, b] = [LEGS_WORDS[legs.home], LEGS_WORDS[legs.tents]].map(lower) as [string, string];
-      return card(game, k, { on: goes, why: null, does: goes ? SAY.on : SAY.off, lines: [heavy(legs.tents, legs.home === legs.tents ? SAY.same(a) : SAY.legs(a, b))] }, () => { on = goes ? on.filter((id) => id !== k.id) : [...on, k.id]; draw(); }); });
+    const cards = party.map((k) => { const legs = legsBy(game, k.id, stop, on), goes = on.includes(k.id), [a, b] = [LEGS_WORDS[legs.home], LEGS_WORDS[legs.tents]].map(lower) as [string, string];
+      return card(game, k, { on: goes, why: null, does: goes ? SAY.on : SAY.off, lines: [heavy(goes ? legs.tents : legs.home, legs.home === legs.tents ? SAY.same(a) : SAY.legs(a, b))] }, () => { on = goes ? on.filter((id) => id !== k.id) : [...on, k.id]; draw(); }); });
     const go = button(SAY.go, () => { const next = goOn(desk.game(), on); if (next.ok) done(next.game); else desk.say(next.message); }, { kind: 'main' }), scroll = first ? 0 : document.querySelector('.kn-body')?.scrollTop ?? 0;
     go.block(on.length ? null : SAY.no.nobody);
     show(screen({ title: SAY.who(place), back: { name: 'Back', go: () => done(null) }, status: status(game),

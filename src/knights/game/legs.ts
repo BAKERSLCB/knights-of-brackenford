@@ -22,6 +22,10 @@ export function heavy(state: LegsState, id: string): { legs?: Legs } {
 }
 export const tiredRiders = (state: LegsState, houses: readonly RivalHouse[]): RivalHouse[] => houses.map((h) => ({ ...h, riders: h.riders.map((r) => ({ ...r, ...heavy(state, r.id) })) }));
 
+/** One pot per house. A ladle away from the kitchen feeds nobody. */
+export const soupAt = (house: HouseState, away?: (id: string) => boolean): number =>
+  house.knights.some(({ id, look }) => look.fitted === 'ladle' && !away?.(id) && whereabouts(house, id).at === 'home') ? FITTING.ladle.soup : 0;
+
 /**
  * The end of a week, once everything has been ridden. `ridden` has tired its riders already, and `others` are the ones ridden
  * without you. A quest tires whoever is on it, hard training whoever is `drilled`, the liege's errands neither tire nor rest, nor does the rest of the week for whoever has been down the hole, which has tired them already, whoever is `watching` the locals all week neither, whoever is in `tents` has slept in one, and everybody else has had a week at home.
@@ -29,8 +33,7 @@ export const tiredRiders = (state: LegsState, houses: readonly RivalHouse[]): Ri
 export function afterTheWeek({ tiredness }: LegsState, house: HouseState, rivals: readonly RivalHouse[], ridden: readonly Competition[], others: readonly Competition[], drilled: ReadonlySet<string> = new Set(), tents: ReadonlySet<string> = new Set(), watching: readonly string[] = []): LegsState {
   const now = others.reduce(tireFrom, tiredness), rode = new Set([...ridden, ...others].flatMap((c) => c.entrants.map((e) => e.id))), next: Record<string, number> = {};
   const put = (id: string, n: number): void => { if (n > 0) next[id] = n; };
-  // One pot per house. A ladle away from the kitchen feeds nobody.
-  const soup = house.knights.some(({ id, look }) => look.fitted === 'ladle' && !rode.has(id) && !tents.has(id) && !watching.includes(id) && whereabouts(house, id).at === 'home') ? FITTING.ladle.soup : 0;
+  const soup = soupAt(house, (id) => rode.has(id) || tents.has(id) || watching.includes(id));
   const yours = ({ id, age }: HouseKnight): number => {
     const at = whereabouts(house, id), n = now[id] ?? 0;
     if (at.at === 'busy' && at.errand.kind === 'quest') return tireBy(n, T.quest);
