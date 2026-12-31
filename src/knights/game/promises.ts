@@ -79,7 +79,8 @@ export function promiseTerms(game: Game, k: HouseKnight, id: PromiseId, until = 
 /** How it comes out if this week ends now, or null while there is time left. */
 function outcome(game: Game, k: HouseKnight): 'kept' | 'broke' | 'couldnt' | null {
   const { promise: p } = k, { house, competitions: c } = game;
-  if (!p || turnOf(house) < p.until) return null;
+  // It waits for somebody who can't be spoken to, and starts counting again once they are back (below.ts).
+  if (!p || turnOf(house) < p.until || downTheHole(house, k.id)) return null;
   // Hiring somebody better, or sending them away, breaks these there and then. If they are still open, you kept them.
   if (p.id === 'place' || p.id === 'stay') return 'kept';
   if (p.id !== 'grand') return 'broke';

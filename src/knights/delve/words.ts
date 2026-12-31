@@ -262,7 +262,7 @@ export const REMEMBERED = {
   } as Readonly<Record<string, string>>,
   seasons: (n: number): string => (n === 1 ? 'One season with the house.' : `${COUNT[n] ?? n} seasons with the house.`),
   /** The one fact there is. */
-  nobody: 'Nobody went back for them.', on: 'Go on', heading: 'Not forgotten',
+  nobody: 'Nobody went back for them.', tried: 'The house went back for them, and could not get to them.', on: 'Go on', heading: 'Not forgotten',
 } as const;
 /** The page a house plays it from. */
 export const PAGE = {

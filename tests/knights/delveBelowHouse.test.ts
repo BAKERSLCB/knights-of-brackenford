@@ -218,3 +218,40 @@ describe('afterwards', () => {
   it('is not somebody you have met before, or who is looking for a house', () => { expect(night.contracts.free.map((f) => f.knight.id)).not.toContain(ID); expect(night.houses.houses.flatMap((h) => h.riders).map((r) => r.id)).not.toContain(ID); });
   it('leaves the house whole: every week after it can still be played', () => { let g = night; for (let n = 0; n < 30; n++) g = nextWeek(g); expect(g.house.knights.length).toBeGreaterThan(0); });
 });
+
+describe('what the first reading of it got wrong', () => {
+  const wake = (): Game => { let g = LEFT; while (!fetchNow(g)) g = nextWeek(g); return g; };
+  const WEEK = wake(), turn = turnOf(WEEK.house), others = WEEK.house.knights.filter((k) => k.id !== ID).map((k) => k.id);
+  const lost = (): Game => nextWeek(WEEK);
+  it('keeps its word about the skeletons, even when somebody would be up by the morning', () => {
+    for (const weeks of [1, 2, 3]) {
+      const all = { ...WEEK, house: { ...WEEK.house, hurt: Object.fromEntries(others.map((id) => [id, turn + weeks])) } }; expect(undone(all)[0]!.cost).toBe(FETCH.stands);
+      const on = nextWeek(all); expect(knightIn(on.house, ID), `${weeks}`).toBeDefined(); expect(remembered(on)).toEqual([]);
+    }
+  });
+  it('has nobody who didn’t come back up under a mask, or at the top of the jousters', () => {
+    const points = { ...WEEK, stages: { ...WEEK.stages, jousters: { ...WEEK.stages.jousters, [ID]: { name: NAME, house: WEEK.house.colours, points: 99, won: 30, fell: 0 } } } } as unknown as Game, g = nextWeek(points);
+    expect(remembered(g).map((x) => x.id)).toEqual([ID]); expect(g.stranger.old.some((k) => k.id === ID)).toBe(false); expect(g.stages.jousters?.[ID]).toBeUndefined();
+  });
+  it('says so if somebody did go back, and couldn’t get to them', () => {
+    expect(remembered(lost())[0]!.tried).toBeUndefined();
+    const went = must(goFetch(WEEK, packFor(WEEK))), t = went.delve.trip!.now, back = step(went, goHome(reached(t, t.floor, [], 0)));
+    expect(remembered(nextWeek(back))[0]!.tried).toBe(true);
+    // And somebody sent somewhere else since is still there.
+    const id = t.party[0]!.who.id, away = { ...back, house: { ...back.house, busy: { ...back.house.busy, [id]: { kind: 'quest' as const, id: 'q', title: 'A quest', freeFrom: turn + 4 } } } };
+    expect(whereabouts(nextWeek(away).house, id)).toMatchObject({ at: 'busy', errand: { kind: 'quest' } });
+  });
+  it('waits with a promise, and with a quarrel, until they are back', () => {
+    const [other] = others as [string], bound = (k: HouseKnight): HouseKnight => (k.id === ID ? { ...k, promise: { id: 'raise', since: 1, until: turn - 1 }, bond: { with: other, feeling: 'notSpeaking', since: 1, until: turn } } : k.id === other ? { ...k, bond: { with: ID, feeling: 'notSpeaking', since: 1, until: turn } } : k) as HouseKnight;
+    const early = { ...LEFT, house: { ...LEFT.house, knights: LEFT.house.knights.map(bound) } }; expect(undone({ ...WEEK, house: { ...WEEK.house, knights: WEEK.house.knights.map(bound) } }).some((u) => u.what.includes('Your word'))).toBe(false);
+    let g: Game = early; while (!fetchNow(g)) g = nextWeek(g);
+    expect(knightIn(g.house, ID)).toMatchObject({ promise: { id: 'raise' }, bond: { with: other } });
+    const went = must(goFetch(g, packFor(g))), t = went.delve.trip!.now, got = step(went, goHome({ ...reached(t, t.fetch!.floor, [], 0), party: [...t.party, { who: t.fetch!.who, health: 6, wind: 50 }] }));
+    expect(knightIn(got.house, ID)!.promise!.until).toBe(turn + 2);
+  });
+  it('plays on with a stone that has lost its face', () => {
+    let g: Game = lost(); g = { ...g, delve: { ...g.delve, graves: remembered(g).map(({ figure: _, ...rest }) => rest as never) } };
+    for (let i = 0; i < 30; i++) g = nextWeek(g);
+    expect(remembered(g)).toHaveLength(1);
+  });
+});

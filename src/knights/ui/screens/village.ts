@@ -4,7 +4,7 @@ import { BARROW_AT, building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, 
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, boardNow, goneFrom, soulsOf, familyOn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game, type Notice } from '../../game';
+import { asSeen, boardNow, fetchNow, goneFrom, soulsOf, familyOn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game, type Notice } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
 import { CLAIM_WORDS } from '../../claims';
 import { SEAT_WORDS } from '../../seat';
@@ -262,7 +262,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     // Only while the village is what you are looking at, or the line lands on some other page.
     if (!covered) {
       if (turnOf(house) === 1 && !running) { if (offers.length) desk.tell('notice'); else if (game.competitions.finished.length) desk.tell('week'); }
-      if (game.lodgers.gate.length) desk.tell('lodger');
+      if (fetchNow(game)) desk.tell('below'); else if (game.lodgers.gate.length) desk.tell('lodger');
     }
     stage.follow(villageOf(game)); stage.setWeek(timeOfYear(house));
     // Whoever has your keep has hung their own colours on it, and on the fences.

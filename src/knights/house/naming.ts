@@ -17,8 +17,8 @@ export function namesFor(h: Pick<HouseState, 'knights'>, k: HouseKnight): readon
 export const becauseOf = (n: Pick<EarnedName, 'because'>, k: Pick<HouseKnight, 'name'>): string => n.because.split('{name}').join(k.name);
 
 /** What to ask the player: one name at a time for each knight. */
-export function nameOffers(h: Pick<HouseState, 'knights'>): NameOffer[] {
-  return h.knights.flatMap((k) => {
+export function nameOffers(h: Pick<HouseState, 'knights'> & { busy?: HouseState['busy'] }): NameOffer[] {
+  return h.knights.filter((k) => h.busy?.[k.id]?.kind !== 'below').flatMap((k) => {
     const [n] = namesFor(h, k);
     return n ? [{ knightId: k.id, id: n.id, name: n.name, because: becauseOf(n, k), ...(k.byname ? { instead: k.byname } : {}) }] : [];
   });

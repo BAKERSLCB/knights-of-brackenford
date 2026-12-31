@@ -29,6 +29,8 @@ export interface Grave {
   best?: string;
   /** Who they were, in a line. */
   line: string;
+  /** Somebody went back, and couldn't get to them. */
+  tried?: true;
   /** The player has read it. */
   seen?: true;
 }
@@ -88,7 +90,9 @@ export const nobodyStands = ({ house, delve: { below } }: Pick<Game, 'house' | '
 /** They are out, one way or another: free again, or as free as anybody in bed is. */
 function out(game: Game, below: Below): Game {
   const { id } = below.who, on = idsOn(below);
-  return { ...game, house: { ...game.house, busy: without(game.house.busy, id) }, delve: { ...game.delve, below: null }, armoury: { ...game.armoury, things: game.armoury.things.map((t) => { if (!on.includes(t.id) || t.away?.why !== 'below') return t; const { away: _, ...here } = t; return here; }) } };
+  // A promise that ran out while they were down there has two weeks to be kept, once they are home to see it.
+  const soon = turnOf(game.house) + 2, knights = game.house.knights.map((k) => (k.id === id && k.promise && k.promise.id !== 'grand' && k.promise.until < soon ? { ...k, promise: { ...k.promise, until: soon } } : k));
+  return { ...game, house: { ...game.house, knights, busy: without(game.house.busy, id) }, delve: { ...game.delve, below: null }, armoury: { ...game.armoury, things: game.armoury.things.map((t) => { if (!on.includes(t.id) || t.away?.why !== 'below') return t; const { away: _, ...here } = t; return here; }) } };
 }
 /** Somebody went and got them. `led` is whoever went in front at the last. */
 export function fetched(game: Game, below: Below, led: string): Game {
@@ -100,16 +104,23 @@ export function fetched(game: Game, below: Below, led: string): Game {
   return putOnRecord({ ...g, house }, [{ what: 'fetched', by: ours(g, led), to: ours(g, id), weight: WEIGHTS.fetched }]);
 }
 
-/** What the week does to whoever is still there as it ends, once it is the week. Never from a roll. */
-export function lastOrders(game: Game): Game {
+/**
+ * Everybody else is in bed as the week ends, so the skeletons bring them up. It is asked before anybody mends, because that is when the
+ * player was told so: somebody who would be on their feet by the morning can't have gone.
+ */
+export function broughtUp(game: Game): Game {
   const { below } = game.delve;
-  if (!below || !fetchNow(game)) return game;
-  if (!knightIn(game.house, below.who.id)) return out(game, below);
-  if (!nobodyStands(game)) return lostBelow(game, below);
+  if (!below || !fetchNow(game) || !knightIn(game.house, below.who.id) || !nobodyStands(game)) return game;
   // It tried everything it had, so it doesn't lose somebody for being small. What they had on stays where it is.
   const g = out(game, below), on = idsOn(below), { id, name } = below.who;
   const house = hurt(note(g.house, { what: 'fetched', knightId: id, text: BOOKS.broughtUp(name), told: { name, how: 'broughtUp' } }), id, T.fetch.broughtUp, BOOKS.hurt);
   return { ...g, house, armoury: { ...g.armoury, things: g.armoury.things.filter((t) => !on.includes(t.id)) } };
+}
+/** What the end of the week does to whoever is still there, once it is the week. Never from a roll. */
+export function lastOrders(start: Game): Game {
+  const game = broughtUp(start), { below } = game.delve;
+  if (!below || !fetchNow(game)) return game;
+  return knightIn(game.house, below.who.id) ? lostBelow(game, below) : out(game, below);
 }
 
 // ── If nobody goes ─────────────────────────────────────────────────────────
@@ -133,7 +144,8 @@ export function lostBelow(game: Game, below: Below): Game {
   const knights = forget(g.house.knights.filter((o) => o !== knightIn(g.house, id)), id);
   let house: HouseState = { ...g.house, knights, hurt: without(g.house.hurt, id) };
   house = change(house, { renown: T.below.renown }, BOOKS.lost(k.name), 'lostBelow', { knightId: id, told: { name: k.name, house: house.name } });
-  const gone: Game = { ...g, house, armoury: { ...g.armoury, things: g.armoury.things.filter((t) => !on.includes(t.id)), wearing: without(g.armoury.wearing, id) }, delve: { ...g.delve, graves: [...(g.delve.graves ?? []), graveOf(game, k)] } };
+  const jousters = without(g.stages.jousters ?? {}, id);
+  const gone: Game = { ...g, house, stages: { ...g.stages, ...(g.stages.jousters ? { jousters } : {}) }, armoury: { ...g.armoury, things: g.armoury.things.filter((t) => !on.includes(t.id)), wearing: without(g.armoury.wearing, id) }, delve: { ...g.delve, graves: [...(g.delve.graves ?? []), { ...graveOf(game, k), ...(below.tries ? { tried: true as const } : {}) }] } };
   const close = knights.filter((o) => { const was = knightIn(game.house, o.id); return was && feelingBetween(was, k) === 'friends'; }).map((o) => o.id), rest = knights.filter((o) => !close.includes(o.id)).map((o) => o.id);
   const facts = ([[close, T.below.friends], [rest, T.below.others]] as const).flatMap(([who, points]) => (who.length ? [{ what: 'lostBelow' as const, by: ours(gone), to: ours(gone, ...who), other: ours(game, id), weight: WEIGHTS.lostBelow, points }] : []));
   const told = putOnRecord(gone, facts, game, { died: true });

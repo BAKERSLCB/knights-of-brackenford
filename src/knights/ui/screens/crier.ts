@@ -2,21 +2,24 @@
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
 import type { Story } from '../../crier';
-import { atCourt, atSupper, homeThisWeek, latest, mail, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
+import { atCourt, atSupper, homeThisWeek, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
 import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
 import { crierPostcard } from '../../postcard';
 import { storyFigure } from '../../postcard/moments';
+import { likenessOf } from '../delveFarewell';
 import { crowns, face } from '../faces';
 import { houseNamed } from '../houseNames';
 import { button, change, screen, toned } from '../parts';
 import { plural } from '../words';
 
-const TONES: Partial<Readonly<Record<Line['what'], 'good' | 'bad'>>> = { hurt: 'bad', fit: 'good', left: 'bad', joined: 'good', champions: 'good', stageWon: 'good', plumeWon: 'good', knighted: 'good' };
+const TONES: Partial<Readonly<Record<Line['what'], 'good' | 'bad'>>> = { hurt: 'bad', fit: 'good', left: 'bad', joined: 'good', champions: 'good', stageWon: 'good', plumeWon: 'good', knighted: 'good', fetched: 'good', leftBelow: 'bad' };
 
 /** Every line of the week, except each point gained, which are added up for each knight. */
 function books(game: Game): HTMLElement[] {
   const lines = game.house.lastWeek?.lines ?? [], better = new Map<string, number>(), out: HTMLElement[] = [];
+  const lost = lines.some((l) => l.what === 'lostBelow');
   for (const l of lines) {
+    if (lost && !['lostBelow', 'left', 'joined', 'retired', 'stat'].includes(l.what) && !l.crowns && !l.renown) continue;
     if (l.what === 'stat' && l.knightId) { better.set(l.knightId, (better.get(l.knightId) ?? 0) + (l.points ?? 0)); continue; }
     const tone = TONES[l.what];
     out.push(el('li', {}, tone ? toned(tone, l.text) : el('span', { text: l.text }), ...(l.crowns ? [change(l.crowns, 'crowns')] : []), ...(l.renown ? [change(l.renown, 'renown')] : [])));
@@ -30,8 +33,8 @@ export function open(desk: Desk<Game>): OpenScreen {
   const start = desk.game(), paper = latest(start), { house } = start;
   if (!paper) throw new Error('No paper has been printed yet');
   const story = (s: Story, lead = false): HTMLElement => {
-    const k = storyFigure(start, s);
-    return el('article', { class: lead ? 'kh-lead' : 'kh-story' }, ...(k ? [face(k, house.colours, lead ? 84 : 44)] : []), el('div', {}, el(lead ? 'h2' : 'h3', { text: s.headline }), el('p', { text: s.under }), ...(s.report ? [el('p', { class: 'kn-soft', text: s.report })] : [])));
+    const k = storyFigure(start, s), grave = s.kind === 'lostBelow' ? remembered(start).find((g) => g.id === s.knightId) : undefined;
+    return el('article', { class: lead ? 'kh-lead' : 'kh-story' }, ...(k ? [face(k, house.colours, lead ? 84 : 44)] : grave ? [likenessOf(grave, house.colours, 84)] : []), el('div', {}, el(lead ? 'h2' : 'h3', { text: s.headline }), el('p', { text: s.under }), ...(s.report ? [el('p', { class: 'kn-soft', text: s.report })] : [])));
   };
   const names = el('div', { class: 'kh-names' });
   const askNames = (): void => {
@@ -45,7 +48,9 @@ export function open(desk: Desk<Game>): OpenScreen {
     names.replaceChildren(el('section', { class: 'kn-card kn-paper' }, el('h3', { text: `“${knightIn(house, n.knightId)?.name ?? ''} ${n.name}”` }),
       el('p', { text: `${n.because}${n.instead ? ` It would replace “${n.instead}”.` : ''}` }), el('div', { class: 'kh-row' }, button('It sticks', answer(true)).node, button('Never again', answer(false)).node)));
   };
-  askNames();
+  // In the week the house has lost somebody there is that, and the sums. Everything else can wait for next week's.
+  const lost = paper.lead.kind === 'lostBelow';
+  if (!lost) askNames();
 
   // The paper is the village talking. This is the house, so it goes under the paper and not in it.
   const heard = atSupper(start), about = heard?.knightId ? knightIn(house, heard.knightId) : undefined;
@@ -65,10 +70,10 @@ export function open(desk: Desk<Game>): OpenScreen {
     body: [...(summary && won ? [el('div', { class: 'kn-card kn-paper kh-paper kh-year' }, story(paper.lead, true))] : []), ...(summary ? [summary] : []),
       el('div', { class: 'kn-card kn-paper kh-paper' }, ...(summary && won ? [] : [story(paper.lead, true)]), ...paper.others.map((s) => story(s)),
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
-      el('div', { class: 'kh-ads' }, ...paper.ads.map((a) => el('p', { text: a.text })))), ...(supper ? [supper] : []), names,
+      ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,
     el('section', { class: 'kn-card kh-books' }, el('h2', { text: 'The books' }), el('p', { class: 'kh-row' }, el('span', {}, 'Purse ', crowns(c.to)), change(c.to - c.from, 'crowns'), change(r.to - r.from, 'renown')), el('ul', {}, ...books(start)))],
     left: homeThisWeek(start).length ? [button('Home from a quest', () => desk.go('quests')).node] : mail(start).length ? [button('A letter from the road', () => desk.go('quests', `out-${mail(start)[0]!.trip.offer.id}`)).node] : [],
-    right: [crierPostcard(start, paper), atCourt(start).length ? button('Morning court', () => desk.go('court'), { kind: 'main', note: `${plural(atCourt(start).length, 'person').replace('persons', 'people')} to see you` }).node
+    right: [...(lost ? [] : [crierPostcard(start, paper)]), atCourt(start).length ? button('Morning court', () => desk.go('court'), { kind: 'main', note: `${plural(atCourt(start).length, 'person').replace('persons', 'people')} to see you` }).node
       : button(year ? `Start season ${house.season}` : 'Back to work', () => desk.home(), { kind: 'main' }).node],
   });
   if (year) desk.tell('season');

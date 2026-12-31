@@ -191,7 +191,7 @@ How many go matters more than anything. On paper, with fresh legs, the right thi
 
 **Off the target:**
 
-- **"Gets up" is hardly ever what saves it.** With three gone down, it wins a fight that holding would lose in 2 tries in 100. With two it is 2, and with one 3. The target was 12. Somebody else steps in anyway when whoever is in front goes down, and whoever was left gets up by themselves when nobody else can.
+- **"Gets up" is a good moment more than a rescue.** Nothing bites them as they get up, because it had forgotten they were there, and their first blow lands hard. It is never the wrong thing to press. It wins a try that holding would lose in 3 of 100 with three gone down, 1 with two and 4 with one, where it is 15 of the 100 times it is asked. The target was 12 in every 100 tries. With three there, somebody else steps in anyway, and whoever was left gets up by themselves when nobody else can.
 - **Two on floor 6** are under half, and one is just under for a house of 55.
 - **Floor 6 in the first two seasons** is under the target at the first try.
 

@@ -179,7 +179,7 @@ function morning(game: Game): Game {
   if (house.turnedOut || !isOpen(game, 'pages') || pages.here.length >= pageBeds(game) || !asksOn(game).includes(turn)) return game;
   // Somebody from your own land comes before a stranger. The dice fall the same either way.
   const own = nextToAsk(game), next = own ? hasAsked(game, own.id) : game;
-  return set(next, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...remembered(game).map(({ name, byname, figure }) => ({ name, ...(byname ? { byname } : {}), ...figure })), ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who), own ? { ...own.soul.grows!, id: pageIdOf(own.id), age: own.age, skin: own.soul.look.skin ?? 'fair', long: own.soul.look.long === true, background: `${GROWING_WORDS.of(FAMILIES[own.family])} ${own.soul.job}.` } : undefined) });
+  return set(next, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...remembered(game).map(({ name, byname, figure }) => ({ name, ...(byname ? { byname } : {}), look: figure?.look ?? {}, mount: figure?.mount ?? {} } as HouseKnight)), ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who), own ? { ...own.soul.grows!, id: pageIdOf(own.id), age: own.age, skin: own.soul.look.skin ?? 'fair', long: own.soul.look.long === true, background: `${GROWING_WORDS.of(FAMILIES[own.family])} ${own.soul.job}.` } : undefined) });
 }
 
 // ── Saving ─────────────────────────────────────────────────────────────────

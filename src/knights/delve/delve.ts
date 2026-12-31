@@ -125,7 +125,11 @@ function goRound(t: Trip, answer: Answer | null): Trip {
   /** The first time something is more than half gone, something of its is gone for good. */
   const comesOff = (i: number): boolean => { const a = pack[i]!; if (pack.some((x) => x.lost) || a.health > a.full / 2) return false; a.lost = true; return true; };
 
-  if (answer?.is === 'swap') { ran = answer.to; next(answer.to, 'swap'); }
+  if (answer?.is === 'swap') {
+    ran = answer.to; next(answer.to, 'swap');
+    // It had forgotten they were there, so all of it turns round to look, and none of it is biting anybody.
+    if (answer.to === t.fetch?.who.id) for (const a of pack) if (isUp(a)) a.held = Math.max(a.held, 1);
+  }
   if (answer?.is === 'use') {
     const { thing } = answer, right = k.stops[thing] ?? 0, fed = thing === 'bread' && foe === 'goose';
     bag = bag.filter((b) => b !== thing); acts.push({ is: 'use', thing, works: right > 0 || fed });

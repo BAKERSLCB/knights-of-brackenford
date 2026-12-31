@@ -105,10 +105,10 @@ export function afterRace<K extends Bonded>(knights: readonly K[], ids: readonly
   return nothing(!good ? renew(knights, pair, 'notSpeaking', turn) : knights);
 }
 
-/** A week under one roof: old quarrels wear off, and now and then there is a pie. `home` is whoever was in to eat it. */
-export function afterWeek<K extends Bonded>(before: readonly K[], home: readonly string[], turn: number, dice: Rng): Changed<K> {
+/** A week under one roof: old quarrels wear off, and now and then there is a pie. `home` is whoever was in to eat it, and nothing between anybody and `below` moves: they aren't there to say sorry. */
+export function afterWeek<K extends Bonded>(before: readonly K[], home: readonly string[], turn: number, dice: Rng, below: readonly string[] = []): Changed<K> {
   const known = new Set(before.map((k) => k.id)), lines: { knightId: string; text: string }[] = [];
-  const over = tiesAmong(before).filter(({ a }) => (a.bond!.until ?? Infinity) <= turn + 1);
+  const over = tiesAmong(before).filter(({ a, b }) => (a.bond!.until ?? Infinity) <= turn + 1 && !below.includes(a.id) && !below.includes(b.id));
   for (const { a, b, feeling } of over) lines.push(told([a, b], feeling === 'rivals' ? 'cooled' : 'thawed', dice));
   const done = new Set(over.flatMap(({ a, b }) => [a.id, b.id]));
   const knights = done.size || before.some((k) => k.bond && !known.has(k.bond.with)) ? before.map((k) => (k.bond && (done.has(k.id) || !known.has(k.bond.with)) ? untied(k) : k)) : before;

@@ -46,7 +46,7 @@ const spoken = ({ name, byname }: Grave): string => knownAs({ name, ...(byname ?
 /** The page for one of them. `on` is what "Go on" does. */
 export function farewell(game: Game, grave: Grave, on: () => void): HTMLElement {
   const { name, title, byname, best, line } = grave, body = el('div', { class: 'kn-body', attrs: { tabindex: '-1' } }, el('style', { text: FAREWELL_CSS }), el('div', { class: 'kh-goodbye-who' }, likenessOf(grave, game.house.colours, 132),
-    el('div', {}, el('h1', { text: title || name }), ...(byname ? [el('p', { class: 'kn-soft', text: spoken(grave) })] : []), el('p', { text: [...served(grave), ...(best ? [best] : []), line].join(' ') }), el('p', { text: REMEMBERED.nobody }))));
+    el('div', {}, el('h1', { text: title || name }), ...(byname ? [el('p', { class: 'kn-soft', text: spoken(grave) })] : []), el('p', { text: [...served(grave), ...(best ? [best] : []), line].join(' ') }), el('p', { text: grave.tried ? REMEMBERED.tried : REMEMBERED.nobody }))));
   hintScroll(body);
   return el('section', { class: 'kn kn-screen kh-goodbye', attrs: { 'aria-label': title || name } }, body, thumbs([], [button(REMEMBERED.on, on).node]));
 }

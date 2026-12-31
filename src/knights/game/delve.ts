@@ -9,7 +9,7 @@ import { guarding, hitting, OLD_FOOT, PAIR_ARMOURS, type FootKit, type FootPiece
 import { branch, chance } from '../people/roll';
 import { legsCost, tireBy } from '../tourney';
 import { setsFor } from './armoury';
-import { fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, whyNotFetch, type Below, type Grave } from './below';
+import { broughtUp, fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, whyNotFetch, type Below, type Grave } from './below';
 import { bringHome } from './finds';
 import { legsIn } from './legs';
 import { sentSpent } from './memory';
@@ -184,7 +184,7 @@ function settleTrip(game: Game, t: Trip): Game {
   const party = t.party.flatMap(({ who }) => { const k = knightIn(game.house, who.id); return k ? [k] : []; });
   let { house } = game;
   // The first time is news however it went. After that it has to be.
-  const how = out === 'carried' ? 'carried' : !home ? null : record && floor >= T.news ? 'record' : floor > DELVE_TUNING.black ? 'below' : null, first = out !== 'back' && !game.delve.last, teller = party.find((k) => !down.includes(k.id)) ?? party[0];
+  const how = t.left ? null : out === 'carried' ? 'carried' : !home ? null : record && floor >= T.news ? 'record' : floor > DELVE_TUNING.black ? 'below' : null, first = out !== 'back' && !game.delve.last, teller = party.find((k) => !down.includes(k.id)) ?? party[0];
   const told = (how || first) && teller ? { what: 'delved' as const, more: { knightId: teller.id, told: { name: teller.name, floor: String(floor), ...(how ? { how } : {}) } } } : { what: 'delve' as const, more: {} };
   house = crowns || renown ? change(house, { crowns, renown }, line, told.what, told.more) : note(house, { what: told.what, text: line, ...told.more });
   for (const { id } of party) house = giveXp(house, id, T.xp * wins, BOOKS.training, 'delve');
@@ -230,11 +230,11 @@ function oddThing(game: Game, t: Trip, party: readonly HouseKnight[]): { game: G
   return { find, game: bringHome(game, { find, name: `the ${FINDS[find].name}` }, finder) };
 }
 
-/** Whoever went back for somebody this week and didn't get them has had their week, even if they were free to go again until it ended. */
+/** Whoever went back for somebody this week and didn't get them has had their week, even if they were free to go again until it ended. Anybody sent somewhere else since is still there. */
 function wornOut(game: Game): Game {
   const { last } = game.delve, turn = turnOf(game.house);
   if (!last?.fetch || last.fetch.got || last.turn !== turn) return game;
-  return { ...game, house: { ...game.house, busy: { ...game.house.busy, ...Object.fromEntries(last.party.filter((id) => knightIn(game.house, id)).map((id) => [id, { kind: 'delve' as const, id: 'delve', title: BOOKS.errand, freeFrom: turn + 1 }])) } } };
+  return { ...game, house: { ...game.house, busy: { ...game.house.busy, ...Object.fromEntries(last.party.filter((id) => knightIn(game.house, id) && !game.house.busy[id]).map((id) => [id, { kind: 'delve' as const, id: 'delve', title: BOOKS.errand, freeFrom: turn + 1 }])) } } };
 }
 
 /** What would happen to a trip under way if the week ended now, by where they are. */
@@ -274,13 +274,13 @@ export const delve: System<Game, 'delve'> = {
   fresh: () => ({ season: 0, facts: [], tells: [], met: [], deepest: null, trip: null, last: null, below: null, graves: [] }),
   check: checkDelve,
   // First of all, so that they are home, hurt and paid before anybody trains, mends or asks for wages.
-  steps: [{ id: 'delve', when: 'village', run: (game) => wornOut(game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game) },
+  steps: [{ id: 'delve', when: 'village', run: (game) => broughtUp(wornOut(game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game)) },
     // Before anybody retires, leaves or is hired: if that empties the house, somebody comes the same night, as they always do.
     { id: 'delve-below', when: 'season', run: lastOrders }],
   morning: putRight,
   screens: [{
     id: 'delve', label: 'The hole', hello: 'delve', when: (game) => isOpen(game, 'delve'),
-    notice: (game) => (game.delve.trip ? BOOKS.under : game.delve.below ? BOOKS.still(game.delve.below.who.name) : whyNotDown(game) === null ? BOOKS.open : null),
+    notice: (game) => (game.delve.below ? BOOKS.still(game.delve.below.who.name) : game.delve.trip ? BOOKS.under : whyNotDown(game) === null ? BOOKS.open : null),
     // Not for merely being open: a dot every week at home would make it a duty.
     waiting: (game) => game.delve.trip !== null || fetchNow(game),
     load: () => import('../ui/screens/delve'),
