@@ -38,7 +38,7 @@ export function barrowIn(game: () => Game): Barrow {
       }
       const key = `${on}/${season}`; let image = painted.get(key);
       if (!image) painted.set(key, image = toCanvas(barrowHillArt(on, season)));
-      return [{ id: BARROW, ...BARROW_AT, right: true, image, shadow: 56, whole: true }];
+      return [{ id: BARROW, ...BARROW_AT, right: true, image, shadow: 38, whole: true }];
     },
   };
 }

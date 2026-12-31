@@ -6,7 +6,7 @@ import { GOLD, IRON, WOOD, type Ramp } from '../palette';
 import { LOOKS, type Season } from './seasons';
 
 export const BARROW_LANTERNS = 6;
-const W = 132, H = 86, X = 66, FOOT = 78, WIDE = 58, TALL = 52, DARK: Ramp = [0x0d0a18, 0x0d0a18, 0x191430, 0x191430, 0x191430], SLAB: Ramp = [0x4c4a57, 0x6e6c79, 0x918f9a, 0xb4b2b8, 0xd3d1d0], FLAME: Ramp = [0xd9702a, 0xf39a35, 0xffc45a, 0xffe79a, 0xfffbe0];
+const W = 132, H = 84, X = 66, FOOT = 78, WIDE = 58, TALL = 52, DARK: Ramp = [0x0d0a18, 0x0d0a18, 0x191430, 0x191430, 0x191430], SLAB: Ramp = [0x4c4a57, 0x6e6c79, 0x918f9a, 0xb4b2b8, 0xd3d1d0], FLAME: Ramp = [0xd9702a, 0xf39a35, 0xffc45a, 0xffe79a, 0xfffbe0];
 /** Where each of them hangs, from the left. They light from the middle out, so that one or two don't look like a mistake. */
 const AT = [-41, -26, -9.5, 9.5, 26, 41] as const, FIRST = [2, 3, 1, 4, 0, 5] as const;
 /** How high the hill is, so far from its middle. */
@@ -16,7 +16,7 @@ export function barrowHillArt(lit: number, season: Season = 'summer'): PixelBuff
   const b = new Brush(W, H, X, FOOT), { grass, rough } = LOOKS[season], TURF: Ramp = [rough.dark, grass.dark, grass.mid, grass.light, grass.hi], on = new Set<number>(FIRST.slice(0, Math.max(0, lit)));
   const edge: number[] = []; for (let x = -WIDE; x <= WIDE; x += 2) edge.push(x, top(x));
   // Lit from the top left, like everything else, and broken up so that it's grass and not a pudding.
-  b.poly(TURF, (x, y) => { const up = y / -TALL, light = up * 1.15 - x / WIDE * 0.62 + (noise2(Math.floor(x), Math.floor(y / 2), 77) - 0.5) * 0.42; return light > 1.12 ? 4 : light > 0.72 ? 3 : light > 0.3 ? 2 : light > -0.12 ? 1 : 0; }, ...edge, WIDE, 3, -WIDE, 3); b.stamp();
+  b.poly(TURF, (x, y) => { const up = y / -TALL, light = up * 1.15 - x / WIDE * 0.62 + (noise2(Math.floor(x), Math.floor(y / 2), 77) - 0.5) * 0.42; return light > 1.12 ? 4 : light > 0.72 ? 3 : light > 0.3 ? 2 : light > -0.12 ? 1 : 0; }, ...edge, WIDE - 4, 2, WIDE - 22, 5, 22 - WIDE, 5, 4 - WIDE, 2); b.stamp();
   for (let i = 0; i < 34; i++) { const x = Math.round((noise2(i, 1, 81) - 0.5) * 2 * (WIDE - 8)), y = Math.round(top(x) + 7 + noise2(i, 2, 81) * (-top(x) - 9)); if (Math.abs(x) < 21 && y > -38) continue; b.line(TURF[noise2(i, 3, 81) < 0.5 ? 4 : 1], x, y, x + 1, y - 2); }
   b.stamp(null);
   // The way in: two uprights, a lid, and a step worn down by nobody anybody knows.

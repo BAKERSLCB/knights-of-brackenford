@@ -23,6 +23,7 @@ export const DELVE_CSS = `
 .dv .dv-who b { position: absolute; left: 7px; top: 5px; color: var(--text); font: 400 20px/1 "Jersey 10", "Inter", sans-serif; }
 .dv .dv-who small { position: absolute; right: 6px; top: 7px; font: 500 11px/13px "Inter", system-ui, sans-serif; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 .jl.pf.dv .dv-slot > button:not(.dv-who) { width: 100%; justify-content: space-between; }
+.jl.pf.dv .dv-slot > button:disabled { opacity: 1; background: none; border-color: transparent; }
 .dv .dv-slot button i { font-style: normal; color: var(--soft); font-size: 11px; }
 .dv .dv-side { min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; }
 .dv .dv-folk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
@@ -96,6 +97,7 @@ export const DELVE_CSS = `
   .dv .dv-heard > b { display: none; } .dv .dv-goat { gap: 5px; font-size: 17px; line-height: 15px; } .dv .dv-goat canvas { height: 34px; } .dv .dv-goat b { display: none; }
   .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 
   .jl.pf.dv .dv-dock { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-bottom: calc(5px + var(--b)); } .dv .dv-dock .pf-buttons { flex-wrap: nowrap; } .jl.pf.dv .dv-dock .pf-buttons button { flex: 1 1 auto; padding: 0 8px; gap: 6px; min-height: 48px; justify-content: center; } .jl.pf.dv .dv-dock .pf-buttons button.is-thing { flex: 0 1 auto; padding: 0 8px 0 4px; gap: 2px; }
+  .dv .dv-folk { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 93px; overflow: hidden auto; } .dv .is-real { gap: 6px; padding-block: 8px; } .dv .is-real h2 { font-size: 30px; } .dv .dv-met canvas { width: 44px; height: 44px; } .dv .dv-met .is-lost::after { top: 20px; width: 44px; } .dv .dv-us .kh-face { zoom: .8; } .jl.pf.dv .is-real .pf-buttons button { min-height: 44px; }
   .dv .dv-first { transform: translateY(9px); }   .dv .dv-first em em { display: block; line-height: 12px; } .dv .dv-first .dv-dot { display: none; }
   .dv .dv-left > canvas, .dv .dv-left > img { width: 20px; height: 20px; } .dv .dv-left b { font-size: 18px; line-height: 18px; } .jl.pf.dv .is-ask .pf-buttons button { padding: 0 5px; gap: 4px; } .dv .is-ask .pf-buttons button small { font-size: 10.5px; } .dv .is-full .pf-buttons button > canvas, .dv .is-full .pf-buttons button > img { display: none; } .dv .is-ask .pf-buttons button > canvas, .dv .is-ask .pf-buttons button > img { width: 24px; height: 24px; } .dv .dv-meant > canvas { height: 34px; } .dv .dv-meant b { display: inline; margin-right: 6px; font-size: 18px; line-height: 16px; } .dv .dv-meant p { display: inline; }
 }

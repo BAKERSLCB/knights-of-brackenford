@@ -131,7 +131,7 @@ The list is `undone(game)` in `src/knights/game/undone.ts`, in this order:
 
 | What | When it is on the list |
 |---|---|
-| [The hole](delve.md#in-a-real-house) | Three of yours are down it. No page opens it yet |
+| [The hole](delve.md#in-a-real-house) | Three of yours are down it |
 | A competition | You are halfway through one, or could still enter one |
 | A claim on your land | It is ridden this week, nobody has, and somebody could |
 | A stage of the tour | Nobody has set off, your own gates are shut, or there are events left that your wagon has the kit for |
@@ -173,6 +173,7 @@ liege's and the lodgers' own tuning files. A test keeps any two from landing in 
 | 14 | Strangers who want an oath ([small print](recruits.md#oaths-with-small-print)) |
 | 15 | Rooms in the keep |
 | 16 | [Pages and a coach](pages.md) |
+| 17 | [The hole under Barrow Hill](delve.md#in-a-real-house), and the mound behind the keep |
 
 - **A new place in the menu has a dot until it is first opened.** Give a screen `hello: 'line'`, one of the steward's in `steward.ts`: he
   says it as the screen first opens, and the dot goes. Something new inside a building has a row on the village's notice instead.

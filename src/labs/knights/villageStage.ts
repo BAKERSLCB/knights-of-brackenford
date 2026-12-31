@@ -249,11 +249,11 @@ export class VillageStage {
   home(): void { this.zoomStep = 0; this.refit(); this.at = this.clamped({ x: HOME.x + 100, y: HOME.y + 215 }); this.glide = null; }
   /** How much of the right-hand side a panel covers, in CSS pixels. */
   cover(css: number): void { if (css !== this.covered) { this.covered = css; this.glide = this.clamped(this.glide ?? this.at); } }
-  /** Bring a tile into the clear part of the view if it is outside it. */
-  reveal(gx: number, gy: number): void {
+  /** Bring a tile into the clear part of the view if it is outside it. `middle` puts it in the middle, clear of the notice, wherever it was. */
+  reveal(gx: number, gy: number, middle = false): void {
     const p = gridToScreen(gx, gy), { w, h } = this.fit, k = this.box.dpr / this.fit.zoom, side = 90, right = w / 2 - this.covered * k - side;
     const x = Math.min(Math.max(this.at.x, p.x - right), p.x + w / 2 - side), y = Math.min(Math.max(this.at.y, p.y - h / 2 + 100), p.y + h / 2 - 110);
-    if (x !== this.at.x || y !== this.at.y) this.glide = this.clamped({ x, y });
+    if (middle) this.glide = this.clamped({ x: p.x + 100 * k, y: p.y - 20 }); else if (x !== this.at.x || y !== this.at.y) this.glide = this.clamped({ x, y });
   }
   /** Whether a spot is in the view, or will be when it stops gliding. */
   sees(gx: number, gy: number): boolean { const p = gridToScreen(gx, gy), at = this.glide ?? this.at; return Math.abs(p.x - at.x) < this.fit.w / 2 + 20 && Math.abs(p.y - at.y) < this.fit.h / 2 + 40; }

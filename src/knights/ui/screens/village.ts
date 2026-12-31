@@ -293,5 +293,5 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); if (barrow.look()) stage.reveal(BARROW_AT.gx, BARROW_AT.gy); } } };
+  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); if (barrow.look()) stage.reveal(BARROW_AT.gx, BARROW_AT.gy, true); } } };
 }

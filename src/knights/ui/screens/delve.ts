@@ -38,7 +38,7 @@ export function open(desk: Desk<Game>): OpenScreen {
 }
 
 function theTrip(desk: Desk<Game>, start: Game): OpenScreen {
-  const { trip } = start.delve, { house } = start, node = el('div', { class: 'kh-hole-trip' });
+  const { trip } = start.delve, { house } = start, node = el('div', { class: 'kh-fill' });
   const person = (k: HouseKnight, stats = asDelver(start, k, OLD_FOOT).stats): DelvePerson => { const legs = legsIn(start, k.id); return { id: k.id, name: k.name, figure: asSeen(start, k), stats, ...(!trip && (legs === 'tired' || legs === 'spent') ? { note: LEGS_WORDS[legs] } : {}) }; };
   // Whoever is down there already is as they were when they went, even if they have left the house since.
   const folk = trip ? trip.now.party.map(({ who }) => { const k = knightIn(house, who.id); return k ? person(k, who.stats) : { ...person(house.knights[0]!), id: who.id, name: who.name, stats: who.stats }; }) : atHome(house).map((k) => person(k));

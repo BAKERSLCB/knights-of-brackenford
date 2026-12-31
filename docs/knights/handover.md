@@ -13,7 +13,7 @@ Everything is on `main` and [live](https://ch-leon.github.io/knights-of-brackenf
 
 Use Node 22. `npm ci`, then `npm run dev`, and open `http://localhost:5173/`.
 
-**To carry on with an AI agent,** open a session on this repo and say: *"Read docs/knights/handover.md, then build PR A from docs/knights/delve-plan.md."*
+**To carry on with an AI agent,** open a session on this repo and say: *"Read docs/knights/handover.md, then build PR B from docs/knights/delve-plan.md."*
 
 ## What was just built
 
@@ -39,12 +39,12 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 ## How far the dungeon is
 
-**It can be played from start to finish, but only in the lab** at `#delvelab`. Nothing in the real game leads to it, and nobody dies.
+**It is in the real game,** from week 5 of the second season: the mound behind the keep. Nobody dies there yet. The lab is still at `#delvelab`.
 
 | Step | State |
 |---|---|
 | The lab: rules, art, screen, bots ([delve.md](delve.md)) | Done |
-| **PR A:** in the real game, once a season, with your own knights | The rules are in and saved ([in a real house](delve.md#in-a-real-house)). Next: the page, the mound, the menu, the notice and the Crier (A1 and A4 of the plan) |
+| **PR A:** in the real game, once a season, with your own knights | Done ([in a real house](delve.md#in-a-real-house)) |
 | **PR B:** leaving somebody behind, and going back for them | Planned, not started |
 | **PR C:** trading a hand for something worth having | Planned, not started |
 
@@ -56,7 +56,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 1. **Watch two people play.** Give them a phone, say nothing, and watch the first four weeks. Everything so far was judged by scripts, bots and reading.
    [What to look for](first-ten-minutes.md#how-to-tell-if-it-works).
-2. **PR A of the dungeon,** then B, then C. One open pull request each.
+2. **PR B of the dungeon,** then C. One open pull request each.
 3. **[The Long Table](ideas.md#the-long-table):** the last night of the season, with the cup, the awards and the goodbyes.
 4. **[The Boast](ideas.md#the-boast):** two old men say you'll finish sixth, and you swear otherwise.
 5. **[Something took the goose](ideas.md#something-took-the-goose):** quests that end in a fight you watch.
