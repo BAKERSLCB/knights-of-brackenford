@@ -2,7 +2,8 @@
 // promises are in src/knights/promises/. One is kept on the knight (`promise`) until it is kept or broken, and its share of the week
 // belongs to hiring.ts, so there is nothing here for systems.ts to list. Oaths that strangers ask for are in oaths.ts.
 import { captainOf } from '../captain';
-import { atHome, knightIn, note, overallOf, dayOf, endOf, seasonAt, turnOf, whereabouts, type HouseKnight, type WeekStep } from '../house';
+import { atHome, knightIn, note, overallOf, dayOf, endOf, seasonAt, turnOf, whereabouts, downTheHole, type HouseKnight, type WeekStep } from '../house';
+import { BOOKS } from '../delve';
 import { WEIGHTS, type Fact } from '../memory';
 import type { Recruit } from '../people';
 import { aboutPromise, fillPromise, KINDS, PROMISE_IDS, PROMISE_TEXT, PROMISE_WORDS, promiseIn, PROMISES, type GivenWord, type PromiseId } from '../promises';
@@ -38,6 +39,7 @@ export const doubts = (game: Game, id: string): boolean => game.memory.facts.som
 export function refusesPromise(game: Game, knightId: string, id: PromiseId): string | null {
   const k = knightIn(game.house, knightId);
   if (!k) return PROMISE_WORDS.gone;
+  if (downTheHole(game.house, knightId)) return `${BOOKS.errand}.`;
   if (!KINDS[id].ready) return PROMISE_WORDS.notYet;
   if (id === 'captain' && captainOf(game.house.knights)?.id === k.id) return PROMISE_WORDS.leads(k.name);
   if (k.promise || k.oath) return PROMISE_WORDS.already(k.name);
@@ -94,7 +96,7 @@ export function wordOn(game: Game, k: HouseKnight): WordStanding | null {
   const { promise: p } = k;
   if (!p) return null;
   const { says, rule } = promiseTerms(game, k, p.id, p.until), weeks = p.until - turnOf(game.house) + 1;
-  return { id: p.id, says, rule, weeks, atRisk: outcome(game, k) === 'broke', raise: p.id === 'raise' && weeks <= PROMISES.raiseWeeks ? raiseOf(k) : null };
+  return { id: p.id, says, rule, weeks, atRisk: outcome(game, k) === 'broke', raise: p.id === 'raise' && weeks <= PROMISES.raiseWeeks && !downTheHole(game.house, k.id) ? raiseOf(k) : null };
 }
 
 /** What would keep the promise that this plan breaks, for a warning, or null. */
@@ -140,6 +142,7 @@ const raiseOf = (k: Pick<HouseKnight, 'wage'>): number => Math.max(1, Math.round
 export function giveRaise(game: Game, knightId: string): Done {
   const k = knightIn(game.house, knightId), more = k && wordOn(game, k);
   if (!k || more?.id !== 'raise') return { ok: false, message: PROMISE_WORDS.noRaise };
+  if (downTheHole(game.house, knightId)) return { ok: false, message: `${BOOKS.errand}.` };
   if (more.raise === null) return { ok: false, message: PROMISE_WORDS.tooSoon };
   const house = { ...game.house, knights: game.house.knights.map((o) => (o === k ? { ...k, wage: k.wage + more.raise! } : o)) };
   return { ok: true, game: keepWord({ ...game, house }, knightId, 'raise') };

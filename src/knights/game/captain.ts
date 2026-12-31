@@ -1,7 +1,8 @@
 // src/knights/game/captain.ts — choosing your captain, and what anything you are about to do would cost with everybody who feels it.
 // Who looks up to whom is src/knights/captain/. What they feel goes through the long memory, in memory.ts.
 import { captainOf, led } from '../captain';
-import { knightIn, note, turnOf } from '../house';
+import { knightIn, note, turnOf, downTheHole } from '../house';
+import { BOOKS, WHY_NOT } from '../delve';
 import { LOYALTY_NAMES, loyaltyWord, TURNED, type LoyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import type { LetterId } from '../neighbours';
@@ -16,11 +17,17 @@ const SAY = {
   instead: (name: string, old: string): string => `${name} is your captain now. ${old} has handed over the good whistle, and walked off without saying anything.`,
 };
 
+/** Why they can't be captain today, or null. While your captain is down the hole nobody else is: they are still the captain, and nobody leads until they are back. */
+export function whyNotCaptain({ house }: Pick<Game, 'house'>, id: string): string | null {
+  const k = knightIn(house, id), old = captainOf(house.knights);
+  if (!k) return SAY.stranger;
+  if (old === k) return SAY.already(k.name);
+  return downTheHole(house, id) ? `${BOOKS.errand}.` : old && downTheHole(house, old.id) ? WHY_NOT.down(old.name) : null;
+}
 /** Choose your captain. Whoever it was before takes it badly. */
 export function makeCaptain(game: Game, id: string): { ok: true; game: Game } | { ok: false; message: string } {
-  const { house } = game, k = knightIn(house, id), old = captainOf(house.knights);
-  if (!k) return { ok: false, message: SAY.stranger };
-  if (old === k) return { ok: false, message: SAY.already(k.name) };
+  const { house } = game, k = knightIn(house, id), old = captainOf(house.knights), why = whyNotCaptain(game, id);
+  if (!k || why) return { ok: false, message: why ?? SAY.stranger };
   const next: Game = { ...game, house: note({ ...house, knights: led(house.knights, id, turnOf(house)) }, { what: 'news', knightId: id, text: old ? SAY.instead(k.name, old.name) : SAY.first(k.name) }) };
   const told = old ? putOnRecord(next, [{ what: 'stoodDown', by: ours(game), to: ours(game, old.id), other: ours(game, id), weight: WEIGHTS.stoodDown }]) : next;
   return { ok: true, game: keepWord(told, id, 'captain') };

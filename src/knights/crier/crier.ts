@@ -82,7 +82,7 @@ function fromQuest(n: News, house: string, lines: readonly WeekLine[]): Lead[] {
 }
 
 /** The lines of the week's books that are stories. The rest are only sums. */
-const BOOKS = ['joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'feast', 'scandal', 'horse', 'fell', 'feud', 'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved'] as const satisfies readonly StoryKind[];
+const BOOKS = ['joined', 'left', 'retired', 'retiring', 'raise', 'fit', 'feast', 'scandal', 'horse', 'fell', 'feud', 'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved', 'leftBelow', 'fetched', 'lostBelow'] as const satisfies readonly StoryKind[];
 const fromBooks = (what: string): what is (typeof BOOKS)[number] => (BOOKS as readonly string[]).includes(what);
 /** The news in the house's own week: who came, who went, who wants more and who has not been paid. */
 function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
@@ -93,9 +93,10 @@ function fromHouse(h: CrierHouse, lines: readonly WeekLine[]): Lead[] {
     // The line for a new knight has no id on it, only their name in full.
     const k = h.knights.find((o) => (knightId ? o.id === knightId : what === 'joined' && text.includes(o.title)));
     if (!k && (what === 'raise' || what === 'fit' || what === 'retiring' || what === 'knighted' || what === 'plumeWon')) continue;
-    // How a trip under the hill ended picks its lines, as a competition does.
-    const how = what === 'delved' ? { ...(told?.how ? { on: told.how } : {}), prize: told?.how === 'record' ? CRIER.record : 0 } : {};
-    out.push(lead(what, at ?? what, k?.id ?? null, { house, note: text, ...(k ? { name: k.name } : {}), ...told }, how));
+    // How a trip under the hill ended picks its lines, as a competition does. It is all one hole, so only the best story out of it gets in.
+    const hole = what === 'delved' || what === 'leftBelow' || what === 'fetched' || what === 'lostBelow', how = hole ? { ...(told?.how ? { on: told.how } : {}), prize: told?.how === 'record' ? CRIER.record : 0 } : {};
+    // Whoever didn't come back up isn't in the house, but it is still their story.
+    out.push(lead(what, hole ? 'the hole' : at ?? what, k?.id ?? (what === 'lostBelow' ? knightId ?? null : null), { house, note: text, ...(k ? { name: k.name } : {}), ...told }, how));
   }
   return out;
 }
@@ -106,7 +107,9 @@ export function rankStories({ house, competitions = [], quests = [] }: CrierWeek
   if (!lastWeek) return [];
   const all = [...competitions.flatMap((c) => fromCompetition(c, name, lastWeek.lines)), ...quests.flatMap((n) => fromQuest(n, name, lastWeek.lines)), ...fromHouse(house, lastWeek.lines)]
     .map((l) => (l.kind === last ? { ...l, score: l.score - CRIER.again } : l)).sort((a, b) => b.score - a.score);
-  const best = all.filter((l, i) => all.findIndex((o) => o.event === l.event) === i);
+  const best = all.filter((l, i) => all.findIndex((o) => o.event === l.event) === i), lost = best.findIndex((l) => l.kind === 'lostBelow');
+  // Nothing goes under it. Whatever else happened is in the week's books.
+  if (lost >= 0) return best.slice(0, lost + 1);
   return best.length ? best : [lead('quiet', 'quiet', null, { house: name })];
 }
 
@@ -138,7 +141,8 @@ export function printCrier(week: CrierWeek): Edition | null {
     used.push(story.line);
     if (stories.push(story) > CRIER.others) break;
   }
-  const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
-  const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
-  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
+  // Nobody wants to be sold a turnip that week, or to hear what the neighbours did.
+  const plain = stories.some((s) => s.kind === 'lostBelow'), shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
+  const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, plain ? 0 : CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
+  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length && !plain ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
 }

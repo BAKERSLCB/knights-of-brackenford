@@ -1124,6 +1124,28 @@ The first two are the same inside luck, so the fairs are a choice and not a chor
 
 - **24 houses can't settle the 3%.** Two lots of the same house are 1,000 crowns apart. It looks level, and a run of 96 is still to do.
 - **The first trip or two go wrong more often** than the bots' plain hole does, because a young house has few good weapons and the old sword and coat are wrong for a good deal of what is down there.
+- **Both tables are from before [carrying somebody](delve.md#left-behind) cost anything.** It now costs half the crowns found below the Black Door.
+
+> **To fill in: the long run.** `sensible` against `upstairs` over 96 houses, with the rules as they are now. It replaces the two tables above, and settles the 3%.
+
+### Leaving somebody
+
+31 December 2026, ten seasons, the same 24 houses each. `sensible` always carries whoever is down. `leaves` leaves them every time it may, and goes back in the week it can, as often as it can. `abandons` leaves them and never goes back. Short runs, so only big differences mean anything.
+`GAME_PLANS=leaves GAME_SURVEY=12 GAME_FROM=12 npx vite-node tests/knights/gameBots.ts` is one part of it.
+
+| | `sensible` | `leaves` | `abandons` | Target |
+|---|---|---|---|---|
+| Left down there | 0 | 23 | 24 | |
+| Fetched, first try | | 20 of 23 | | 70 to 85% |
+| Fetched in the end | | 23 of 23, in 27 tries | | 92 to 97% |
+| Did not come back up | **0** | 0 | 24 | 0 for `sensible` |
+| Points, all ten seasons together | 1,036 | 1,045 | 1,044 | `leaves` the same, `abandons` at least 5% fewer |
+| Points in season ten | 127 | 131 | 130 | |
+| Crowns after season ten, the middle house (two lots of 12) | 3,066 and 2,618 | 2,809 and 2,635 | 3,090 and 2,695 | `leaves` never more than 2% richer |
+
+- **Leaving somebody and fetching them is not a trick that pays.** It comes out level.
+- **Never going back costs a house nothing you can measure,** and it was meant to cost 5% of its points. It only comes up about once in ten seasons for each house, and a house of twelve hires somebody else. So what it costs is somebody you knew, and not the table.
+- **The bot doesn't play the deep floors any differently** for knowing it can leave somebody. A player who counted on it might go deeper, and that hasn't been measured.
 
 ## Still out of line
 

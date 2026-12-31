@@ -10,7 +10,7 @@ export { knownBy, promisedTo, sellingText } from './minds';
 export { horseWarnings, rivalHorsesDied } from './horses';
 export { latest, type CrierState } from './crier';
 export { answerPost, putOnRecord, crashOf, sellKnight, sendAway, usIn, whyLoyal, type Reason } from './memory';
-export { ifCaptain, ifSold, ifTheyWent, makeCaptain, rippleText, type Ripple } from './captain';
+export { ifCaptain, ifSold, ifTheyWent, makeCaptain, rippleText, whyNotCaptain, type Ripple } from './captain';
 export { retiring, saidSo } from './ageing';
 export { askOf, contractsEnding, freeKnights, goingAnyway, inTalks, isUnderpaid, lengthsOf, signAgain, termsFor, whyNoTalk, wouldHave, type ContractsState, type FreeKnight, type Terms } from './contracts';
 export { askDuty } from './duties';
@@ -39,7 +39,7 @@ export { askAbout, askingOpen, bidFor, costsAfterDark, whyNotAsk, wouldCost, wou
 export { marksFor, nightNews, oddsFor, trickDoes, tricksNow, watchedNow, type Mark } from './underhand';
 export { bestJousters, hasPlume } from './plume';
 export { drillThem, drilling, eventOver, holdTheRest, isThere, placeName, seasonEnd, seeEnd, setOff, setOffWith, sitOut, stablingFor, titles, whyNotDrill, whyNotGo } from './stages';
-export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, type Onward } from './onward';
+export { camped, canGoOn, jobsNow, couldCome, sendFor, doingNow, doWith, farOffers, farOuting, toScout, whyNotDo, type Doing, goingOn, goOn, inTents, legsBy, nextStop, onwardFor, tentsBy, whyNotOn, type Onward } from './onward';
 export { aWeekEarly, bestParty, concernThisWeek, homeStory, howFar, legsThere, mindedBy, onTheRoad, partyNow, rideOn, roadFight, roadOffer, roadStory, takeWay, wayChance, whyNotParty, whyNotWay, type Watch, type WayWith } from './road';
 export { couldReach, cupRiders, cupToday, isKnown, seenAt, tellCup } from './cup';
 export { honoursSince, type Honour } from './honours';

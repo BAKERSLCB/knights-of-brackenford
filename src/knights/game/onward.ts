@@ -1,7 +1,8 @@
 // src/knights/game/onward.ts — going straight on from one stage to the next and spending the week between them in tents: who may, who does,
 // what it will mean, and what the week takes at its end. The rules every trip has are in road.ts, and every number is STAGES.tents.
+import { WHY_NOT } from '../delve';
 import type { ConcernId } from '../road';
-import { atHome, giveXp, TRAINING, trainingRate, change, knightIn, note, send, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
+import { atHome, downTheHole, giveXp, TRAINING, trainingRate, change, knightIn, note, send, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
 import { WEIGHTS } from '../memory';
 import { tiringRoad } from '../road';
 import { ONWARD_WORDS as SAY, STAGES, type Trip } from '../stages';
@@ -34,6 +35,8 @@ export function canGoOn(game: Game): boolean {
   const { trip } = game.stages, stop = stageNow(game);
   return !!stop && trip?.stage === stop.id && trip.how === 'wagon' && !onTheRoad(game) && !nextUp(game) && !game.competitions.running && partyNow(game).length > 0 && nextStop(game) !== null;
 }
+/** Why nobody can, though there is somewhere to go, or null: the week in between is the one somebody has to be fetched in. */
+export const whyNotOn = ({ delve: { below } }: Pick<Game, 'delve'>): string | null => (below ? WHY_NOT.down(below.who.name) : null);
 /** Whoever is going on, as things stand. */
 export const goingOn = ({ stages: { trip }, house }: Pick<Game, 'stages' | 'house'>): string[] => (trip?.on ?? []).filter((id) => knightIn(house, id));
 /** These go on and the rest go home. Nobody at all is everybody going home. It can be changed until the week ends. */
@@ -41,6 +44,8 @@ export function goOn(game: Game, ids: readonly string[]): Done {
   const { trip } = game.stages, party = partyNow(game).map((k) => k.id);
   if (!trip || !canGoOn(game)) return { ok: false, message: SAY.no.none };
   if (!ids.every((id) => party.includes(id))) return { ok: false, message: SAY.no.home };
+  const why = whyNotOn(game);
+  if (ids.length && why) return { ok: false, message: why };
   const { on: _, ...rest } = trip;
   return { ok: true, game: { ...game, stages: { ...game.stages, trip: ids.length ? { ...rest, on: party.filter((id) => ids.includes(id)) } : rest } } };
 }
@@ -85,8 +90,8 @@ export function legsBy(game: Game, id: string, stop: Stop): { home: Legs; tents:
 
 // ── The week in tents ──────────────────────────────────────────────────────
 
-/** Put them in tents for this week and the stage's, whether they are hurt or not. */
-const pitch = (h: HouseState, ids: readonly string[], stop: Stop, title: string, weeks = 2): HouseState => ({ ...h, busy: { ...h.busy, ...Object.fromEntries(ids.map((id) => [id, { kind: 'competition' as const, id: stop.id, title, freeFrom: turnOf(h) + weeks }])) } });
+/** Put them in tents for this week and the stage's, whether they are hurt or not. Nobody is in a tent and down a hole. */
+const pitch = (h: HouseState, ids: readonly string[], stop: Stop, title: string, weeks = 2): HouseState => ({ ...h, busy: { ...h.busy, ...Object.fromEntries(ids.filter((id) => !downTheHole(h, id)).map((id) => [id, { kind: 'competition' as const, id: stop.id, title, freeFrom: turnOf(h) + weeks }])) } });
 
 /** The trip a new week begins with. Whoever went on is in tents by the next host, and stays in them until that stage is over. */
 export function wakeInTents(game: Game, was: Trip | null, title: (stop: Stop) => string): Game {
@@ -99,7 +104,7 @@ export function wakeInTents(game: Game, was: Trip | null, title: (stop: Stop) =>
     return seen ? { ...g, stages: { ...g.stages, trip: { ...g.stages.trip!, scouted: seen } } } : g;
   }
   const ids = (was?.on ?? []).filter((id) => knightIn(game.house, id)), stop = tourOf(game).find((s) => s.week === game.house.week + 1);
-  if (!ids.length || !stop || here || stop.host === game.house.colours) return none;
+  if (!ids.length || !stop || here || stop.host === game.house.colours || whyNotOn(game)) return none;
   const cargo = leftOver(was!.cargo), turn = turnOf(game.house), slow = cargo.includes('healer') ? [] : ids.filter((id) => (game.house.hurt[id] ?? 0) > turn);
   const hurt = slow.length ? { ...game.house.hurt, ...Object.fromEntries(slow.map((id) => [id, game.house.hurt[id]! + T.slower])) } : game.house.hurt;
   return { ...game, house: { ...pitch(game.house, ids, stop, title(stop)), hurt }, stages: { ...game.stages, trip: { stage: stop.id, how: 'wagon', cargo, party: ids, camped: true, road: roadFor(game, stop, cargo), ...home } } };

@@ -85,6 +85,8 @@ const TOWN_DECOR: readonly DecorPlacement[] = [
 
 /** Barrow Hill, behind the keep, and the grass round it where no tree stands. No plot reaches it, so nothing can be built there. */
 export const BARROW_AT = { gx: 17, gy: 2.5 } as const;
+/** The stone, at the foot of it and to one side, where it is in front of nothing but grass. */
+export const STONE_AT = { gx: 16.1, gy: 3.9 } as const;
 const CLEARING = { gx: [15.5, 18.9], gy: [1.5, 5.8] } as const;
 const inClearing = ({ gx, gy }: { gx: number; gy: number }): boolean => gx > CLEARING.gx[0] && gx < CLEARING.gx[1] && gy > CLEARING.gy[0] && gy < CLEARING.gy[1];
 

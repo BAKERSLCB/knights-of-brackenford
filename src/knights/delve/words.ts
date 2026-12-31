@@ -192,8 +192,28 @@ export const ENDS = {
   carriedAbout: 'By skeletons, quite gently. They kept the crowns.', carriedEmpty: 'By skeletons, quite gently. There were no crowns to keep.',
   black: 'Behind here the clapping stops.',
 } as const;
+/** Somebody left down there, or being carried home instead. The only words in the game that come before somebody could die, so they are plain. */
+export const LEAVE = {
+  /** On the way past the Black Door, every time: what is carried home from below it is halved (DELVE_TUNING.carry). */
+  costs: 'Carrying costs half of it',
+  crowns: (n: number): string => (n ? `${n} crown${n === 1 ? '' : 's'}` : 'No crowns'),
+  home: (n: string): string => `Home, carrying ${n}`, two: 'two',
+  leave: (n: string): string => `Leave ${n}`, carry: (n: string): string => `Carry ${n}`, ask: (n: string): string => `Leave ${n} down here?`,
+  blocked: 'The way is blocked until ', week: (n: number): string => `week ${n}`, after: '. Fetch them that week, or they die.', last: 'They’ll miss the Grand Tourney.',
+  fetch: (week: number): string => `Fetch them in week ${week}`, where: (floor: number, foe: Foe): string => `Floor ${floor}, with the ${FOE_INFO[foe].name.toLowerCase().replace('the ', '')}`,
+} as const;
+/** Going back for them. Whoever it is does most of the talking, because they have had nobody to talk to. */
+export const FETCH = {
+  still: (foe: Foe): string => `It’s still the ${FOE_INFO[foe].name.toLowerCase().replace('the ', '')}!`, here: (foe: Foe): string => `${FOE_INFO[foe].name}!`,
+  go: (n: string): string => `Go and get ${n}`, when: 'This week only', way: (floor: number): string => `Straight down to floor ${floor}. No crowns.`, nobody: 'Nobody',
+  behind: (n: string): string => `${n} is behind both`, near: (n: string): string => `${n} is on the next floor`, far: (n: string, floors: number): string => `${floors} floors to ${n}`, hands: 'Two to carry. No further',
+  up: (n: string): string => `${n} gets up`, upLine: (n: string): string => `${n} gets up.`, home: (n: string): string => `Home, with ${n}`, without: (n: string): string => `Home, without ${n}`, kept: '“What kept you?”', down: (n: string): string => `${n} is still down there.`, again: 'Go again',
+  stands: 'Nobody can stand. The skeletons will bring them.',
+} as const;
 export function story(t: Trip): string {
+  if (t.fetch) return fetchStory(t, t.fetch.who.name);
   const deep = t.log.length, down = t.party.filter((d) => d.health <= 0), up = t.party.filter((d) => d.health > 0);
+  if (t.left) return t.out === 'carried' ? 'The skeletons carried the other two out.' : down.length ? `${up[0]!.who.name} carried ${down[0]!.who.name} home.` : `${up.map((d) => d.who.name).join(' and ')} walked out.`;
   if (t.out === 'carried') return t.log.some((l) => l.crowns) ? ENDS.carriedAbout : ENDS.carriedEmpty;
   if (down.length === 2) return `${up[0]!.who.name} carried one of them. A skeleton did the other, and won’t hear of being paid.`;
   if (down.length === 1) return `${up[0]!.who.name} carried ${down[0]!.who.name}, and says ${down[0]!.who.name} is heavier than they look.`;
@@ -201,11 +221,19 @@ export function story(t: Trip): string {
   return up.every((d) => d.health >= 10) ? 'All three walked out. Nobody will believe them.' : 'All three walked out. More or less.';
 }
 
+/** How going back for somebody went. If it didn't work it is said flat, because they are still down there. */
+function fetchStory(t: Trip, name: string): string {
+  const got = t.out === 'home' && t.party.some((d) => d.who.id === t.fetch!.who.id), down = t.party.filter((d) => d.health <= 0).map((d) => d.who.name);
+  if (!got) return t.out === 'carried' ? `The skeletons carried everybody else out. ${FETCH.down(name)}` : FETCH.down(name);
+  if (t.log[t.log.length - 1]?.last === t.fetch!.who.id) return `${name} finished it, and has mentioned it twice.`;
+  return down.length ? `${down.length > 2 ? `${down.slice(0, -1).join(', ')} and ${down[down.length - 1]}` : down.join(' and ')} had to be carried.` : `${name} says it was quite quiet, mostly.`;
+}
+
 // ── In the house ─────────────────────────────────────────────────────────────
 /** Why the hole is shut to you, first that is true. */
 export const WHY_NOT = {
   season: 'Shut until next season. They’re tidying up.', barn: 'Not while somebody else has the keep.', away: 'Open on a week at home.', running: 'Finish the joust first.', few: 'It takes three who can stand.',
-  early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', somebody: (n: string): string => `Not with ${n} down there.`, blocked: (week: number): string => `Blocked until week ${week}.`, alone: 'It takes somebody who can stand.', gear: 'Somebody has moved that. Pack again.',
+  early: 'Nobody has found it yet.', under: 'Three of yours are down there already.', somebody: (n: string): string => `Not with ${n} down there.`, down: (n: string): string => `Not with ${n} down the hole.`, blocked: (week: number): string => `Blocked until week ${week}.`, alone: 'It takes somebody who can stand.', gear: 'Somebody has moved that. Pack again.',
 } as const;
 /** What the books say, and why anybody got better or was hurt. */
 export const BOOKS = {
@@ -216,17 +244,29 @@ export const BOOKS = {
   broughtUp: (n: string): string => `Nobody could stand, so the skeletons brought ${n} up`, lost: (n: string): string => `${n} did not come back up`,
   still: (n: string): string => `${n} is still down the hole`,
 } as const;
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'] as const;
 /** For somebody who didn't come back up. Told plainly: who they were, never how it went, and nothing that is a joke about it. */
 export const REMEMBERED = {
   won: { 'won:grand': 'Won the Grand Tourney.', 'won:quarterday': 'Won at Quarter-Day.', 'won:lists': 'Won a stage of the tour.' },
   jousts: (n: number): string => (n === 1 ? 'Won a joust.' : `Won ${n} jousts.`),
   anybody: 'Never once left a gate open.',
-  /** By trait. */
-  traits: {} as Readonly<Record<string, string>>,
+  /** By trait: something they did, any week, that somebody would smile at. Left out where the only true line is about falling, sleep, luck running out, getting lost or what lives down there. */
+  traits: {
+    'iron-seat': 'Taught half the village to ride.', 'loose-stirrups': 'Always thanked the horse, even from the mud.', 'takes-notes': 'Wrote everything down, and lent out the notes.', perfectionist: 'Folded the flags properly. Nobody else does.',
+    'crowd-darling': 'Waved at everybody, and knew most of their names.', 'show-off': 'Bowed to the cook every single night.', 'no-fuss': 'Used the kitchen door, so as to thank the cook.', 'carrot-pockets': 'The horses always knew which pocket.', 'hay-fever': 'Sneezed all spring, and still picked the flowers.',
+    'cool-head': 'Hummed while everybody else was shouting.', 'thick-skull': 'Never once ducked for the kitchen beam.', 'team-player': 'Always cheered loudest for somebody else.', 'lone-wolf': 'Ate lunch alone, and saved half of it for the dog.', 'mother-hen': 'Saw to it that everybody had a scarf.',
+    'eagle-eye': 'Always saw who took the last pie. Never said.', 'barn-door': 'Aimed at the barn every day, and never once hit it.', 'giant-killer': 'Kept a box to stand on, and lent it to the children.', 'flat-track': 'Knew every squire by name.', hothead: 'First to shout, and first to say sorry.', 'poor-loser': 'Hated losing at chess, and always asked for another game.',
+    sunny: 'Whistled one tune every morning, and meant it.', 'dragon-manners': 'Said good morning to everything, dragons included.', 'silver-tongue': 'Spoke at every wedding in the village.', 'foot-in-mouth': 'Said what everybody else was only thinking.', 'works-for-pie': 'Always cut the pie, and always took the small piece.', 'expensive-tastes': 'Lent out the velvet cloak, and never asked for it back.',
+    'fast-starter': 'First to breakfast every day, and put the kettle on.', 'slow-burner': 'Always the last to leave the table, and did the plates.', 'old-campaigner': 'Knew a song for every road, and most of the words.', homebody: 'Kept a chair by the fire, and gave it to anybody who asked.', polishes: 'Polished everybody’s boots, not only their own.', rusty: 'Never once shut a gate.',
+    'healing-hands': 'Sat up with anybody who was ill.',
+  } as Readonly<Record<string, string>>,
+  seasons: (n: number): string => (n === 1 ? 'One season with the house.' : `${COUNT[n] ?? n} seasons with the house.`),
+  /** The one fact there is. */
+  nobody: 'Nobody went back for them.', on: 'Go on', heading: 'Not forgotten',
 } as const;
 /** The page a house plays it from. */
 export const PAGE = {
-  title: 'Barrow Hill', once: 'Once a season', lastChance: 'The Grand Tourney is next week', empty: 'Nobody would be at home',
+  title: 'Barrow Hill', down: 'Down we go', once: 'Once a season', lastChance: 'The Grand Tourney is next week', empty: 'Nobody would be at home',
   won: (n: number): string => (n ? `Home, with ${n} crowns` : 'Home, with nothing'), back: 'Home, without the crowns', deepest: 'Deepest yet', renown: (n: number): string => `${n} renown`,
   record: (floor: number, names: string, season: number): string => `Deepest: floor ${floor}. ${names}, season ${season}.`, nobody: 'Nobody from here has walked out of it yet.', notes: 'What you know',
 } as const;

@@ -5,7 +5,8 @@ import { ordinal } from '../../utils/ordinal';
 import type { HouseId } from '../../art/knights';
 import { CAMP_WORDS } from '../camp';
 import { captainOf } from '../captain';
-import { change, giveXp, knightIn, note, spend, whereabouts } from '../house';
+import { change, downTheHole, giveXp, knightIn, note, spend, whereabouts } from '../house';
+import { BOOKS } from '../delve';
 import { checkStages, newStages, ONWARD_WORDS as ONWARD, spaceFor, STAGE_WORDS as SAY, STAGES as T, withEvent, type StagesState, type Trip } from '../stages';
 import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
@@ -138,6 +139,7 @@ export const titles = ({ stages, house }: Pick<Game, 'stages' | 'house'>): numbe
 export function whyNotDrill(game: Game, id: string): string | null {
   if (stageNow(game)) return SAY.no.drill;
   if (inTents(game).some((k) => k.id === id)) return null;
+  if (downTheHole(game.house, id)) return BOOKS.errand;
   return whereabouts(game.house, id).at === 'home' ? null : SAY.no.busy;
 }
 /** Train hard, or stop. It takes the whole week, and the rest they would have had. */

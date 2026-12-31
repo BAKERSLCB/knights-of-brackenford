@@ -5,13 +5,15 @@ import { isHouseId } from '../../art/knights';
 import {
   askFor, canTalk, CONTRACT_WORDS, CONTRACTS, lastSeasonOf, talksFrom, lengthsFor, newContract, releaseFor, signingFee, type Ask, type Contract, type Length,
 } from '../contracts';
-import { askingWage, change, freeNext, hiredKnight, knightIn, note, overallOf, resign, dayOf, endOf, startOf, walkOut, type HouseKnight, type HouseState, type WeekStep } from '../house';
+import { askingWage, change, freeNext, hiredKnight, knightIn, note, overallOf, resign, dayOf, endOf, startOf, walkOut, downTheHole, type HouseKnight, type HouseState, type WeekStep } from '../house';
+import { BOOKS } from '../delve';
 import { POACH_WORDS } from '../deals';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { makeRecruit } from '../people';
 import type { PromiseId } from '../promises';
 import { diceFor } from '../quests/dice';
+import { remembered } from './below';
 import { retiring } from './ageing';
 import { joinRivals, rivalsOf } from './houses';
 import { knownPoacher, poacherOf, talkOver } from './poaching';
@@ -38,7 +40,7 @@ export function wouldHave(game: Game, k: HouseKnight): number {
 export const askOf = (game: Game, k: HouseKnight): Ask | null => (poacherOf(game, k) ? null : askFor(askingWage(k), loyaltyWord(k.loyalty.now), wouldHave(game, k)));
 
 /** Whether they are ready to talk about a new contract. They may still say no: see `whyNoTalk`. */
-export const inTalks = (game: Game, k: HouseKnight): boolean => canTalk(k.contract, dayOf(game.house)) && !retiring(game, k.id);
+export const inTalks = (game: Game, k: HouseKnight): boolean => !downTheHole(game.house, k.id) && canTalk(k.contract, dayOf(game.house)) && !retiring(game, k.id);
 /** Everybody whose contract ends this season and who hasn't signed another, soonest to be missed first. Nobody before the talks open. */
 export const contractsEnding = (game: Game): HouseKnight[] => game.house.knights.filter((k) => inTalks(game, k)).sort((a, b) => overallOf(b) - overallOf(a));
 /** Your knights who are going whatever anybody pays for them: retiring, or packed. */
@@ -47,6 +49,7 @@ export const goingAnyway = (game: Game): string[] => game.house.knights.filter((
 /** Why there is no new contract to be had from them now, or null. */
 export function whyNoTalk(game: Game, k: HouseKnight): string | null {
   const { no } = CONTRACT_WORDS;
+  if (downTheHole(game.house, k.id)) return `${BOOKS.errand}.`;
   if (k.contract.over) return no.over(k.name);
   if (retiring(game, k.id)) return no.retiring(k.name);
   if (!inTalks(game, k)) return no.closed(k.name, talksFrom(dayOf(game.house)));
@@ -89,7 +92,7 @@ const withContract = (h: HouseState, id: string, contract: Contract, wage?: numb
 
 /** As the talks open, a rival house may meet one release price. That knight's contract then ends with the season, so there are weeks to talk them round. */
 function meets(game: Game, turn: number): Game {
-  const dice = diceFor(game.house.seed, turn, 'release'), wanted = game.house.knights.filter((k) => k.contract.release !== undefined && !lastSeasonOf(k.contract, dayOf(game.house)) && !retiring(game, k.id));
+  const dice = diceFor(game.house.seed, turn, 'release'), wanted = game.house.knights.filter((k) => k.contract.release !== undefined && !downTheHole(game.house, k.id) && !lastSeasonOf(k.contract, dayOf(game.house)) && !retiring(game, k.id));
   for (const k of [...wanted].sort((a, b) => overallOf(b) - overallOf(a))) {
     const word = loyaltyWord(k.loyalty.now), odds = word === 'devoted' ? 0 : Math.min(CONTRACTS.meets.most, CONTRACTS.meets.each * wouldHave(game, k)) / (word === 'loyal' ? 2 : 1), roll = dice.next(), pick = dice.next();
     if (roll >= odds) continue;
@@ -147,7 +150,7 @@ function volunteers(game: Game, turn: number): Game {
   const dice = diceFor(house.seed, turn, 'volunteers'), came: HouseKnight[] = [];
   while (came.length < CONTRACTS.volunteers) {
     const r = makeRecruit(Math.floor(dice.next() * 4294967296), { tier: 'prospect' });
-    if (![...came, ...house.waiting, ...game.hiring.candidates.map((c) => c.recruit)].some((o) => o.id === r.id || o.name === r.name)) came.push(hiredKnight({ ...r, background: CONTRACT_WORDS.volunteer }, { ...dayOf(house), turn: turn + 1 }, 1));
+    if (![...came, ...house.waiting, ...game.hiring.candidates.map((c) => c.recruit), ...remembered(game)].some((o) => o.id === r.id || o.name === r.name)) came.push(hiredKnight({ ...r, background: CONTRACT_WORDS.volunteer }, { ...dayOf(house), turn: turn + 1 }, 1));
   }
   return { ...game, house: note({ ...house, knights: came }, { what: 'joined', text: CONTRACT_WORDS.volunteers(came.map((k) => k.name).join(' and ')) }) };
 }

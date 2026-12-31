@@ -34,7 +34,7 @@ export const STORY_KINDS = [
   'win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'flattened', 'mauled', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
   'horse', 'fell', 'questWon', 'questLost', 'unpaid', 'feud', 'feast', 'scandal', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit',
   // The season: yours, then somebody else's.
-  'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved', 'quiet',
+  'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved', 'leftBelow', 'fetched', 'lostBelow', 'quiet',
 ] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 
@@ -46,7 +46,7 @@ export interface Story {
   headline: string;
   /** The sentence or two under it. */
   under: string;
-  /** Whose portrait goes beside it, if they still live here. */
+  /** Whose portrait goes beside it, if they still live here. For a `lostBelow` they don't, and it is kept with their grave (game/below.ts). */
   knightId: string | null;
   /** The quest's own account of itself, for a tap. */
   report?: string;
@@ -58,13 +58,13 @@ export interface Edition {
   season: number;
   week: number;
   lead: Story;
-  /** Smaller stories, best first. Often none. */
+  /** Smaller stories, best first. Often none, and never any under a `lostBelow`. */
   others: readonly Story[];
   /** "Comings and goings": what the rival houses did. Missing when they did nothing worth printing. */
   elsewhere?: readonly string[];
   /** What the week did to the purse and the name of the house. */
   crowns: Change;
   renown: Change;
-  /** Which small ads, by their key in content.ts, and what they say. */
+  /** Which small ads, by their key in content.ts, and what they say. None in the week of a `lostBelow`. */
   ads: readonly { id: string; text: string }[];
 }

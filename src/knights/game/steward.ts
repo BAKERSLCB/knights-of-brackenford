@@ -60,6 +60,7 @@ export const LINES = {
   armoury: 'All of it is ours. Nobody is to lick the lances. They know who they are.',
   dealer: 'Check the teeth, check your purse, then check he isn’t selling us our own horse.',
   delve: 'There’s a hole. Nobody knows how deep. I have ordered more bandages.',
+  below: 'They have half a blanket and the end of a loaf. Go and get them.',
   season: 'A whole year, and the keep is still standing. I had money on it.',
 } as const;
 export type LineId = keyof typeof LINES;

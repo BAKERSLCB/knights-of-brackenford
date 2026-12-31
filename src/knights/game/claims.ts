@@ -7,7 +7,7 @@ import { isPlotId } from '../../art/knights/village/plots';
 import { CLAIMS as T, CLAIM_WORDS as W, ENDINGS, REASON_IDS, type Against, type ClaimsState, type Ending, type ReasonId } from '../claims';
 import { FAMILIES, FAMILY_WORDS } from '../families';
 import { plotsTaken } from '../grounds';
-import { change, dayOf, movePlot, note, seasonAt, seasonsSince, spend, turnOf, whereabouts } from '../house';
+import { change, dayOf, movePlot, note, seasonAt, seasonsSince, spend, turnOf, whereabouts, aboveGround } from '../house';
 import { payPrizes } from '../houses';
 import { LAND, nextPlot, plotsHeld, plotsOf, type PlotId } from '../land';
 import { WEIGHTS } from '../memory';
@@ -196,7 +196,7 @@ export const howItEnded = (game: Game, { house, plot, ended }: Against): string 
 function nobodyRode(game: Game): Game {
   const a = againstYou(game);
   if (!a || a.rides !== turnOf(game.house)) return game;
-  if (game.house.knights.every((k) => whereabouts(game.house, k.id).at === 'hurt')) return news(set(game, { theirs: { ...a, ended: 'lapsed' } }), W.ended.lapsed(nameOf(game, a.house), on(a.plot)));
+  if (aboveGround(game.house).every((k) => whereabouts(game.house, k.id).at === 'hurt')) return news(set(game, { theirs: { ...a, ended: 'lapsed' } }), W.ended.lapsed(nameOf(game, a.house), on(a.plot)));
   return news(tookYours(loses(game, a, 'lost'), a), W.news.late(nameOf(game, a.house), on(a.plot)));
 }
 

@@ -293,6 +293,13 @@ The screen entry: `{ id: 'delve', label: 'The hole', hello: 'delve', when: (g) =
 
 # PR B: left behind
 
+**Built** (31 December 2026). [Left behind](delve.md#left-behind) says how it works now, and wins wherever this page says something else. What is below is the plan as it was, so that nobody has to guess why. Built differently:
+
+- **Carrying somebody costs half of what was found below the Black Door,** and not all of it. All of it made going on past the door the wrong answer for everybody.
+- **Fetching is 10 easier** than the house's own hole, and not 8.
+- **The names in the code:** the numbers are in `DELVE_TUNING.carry`, `DELVE_TUNING.fetch` and `DELVE_HOUSE_TUNING`, the rules are in `game/below.ts` and not `game/delve.ts`, the line for somebody nobody fetched is `lostBelow` and not `died`, `below` keeps the knight as they went down, and a grave keeps their `figure` and not only their look.
+- **The Crier** says only that they did not come back up, with nothing else in the paper that week: no smaller stories and no small ads.
+
 Branch `claude/delve-left-behind`, on top of A. Title: "Let somebody be left down the hole, and go back for them".
 
 ## B1. Minute by minute: leaving

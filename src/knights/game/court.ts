@@ -2,7 +2,7 @@
 // picks them, puts a price on every answer, and does what you chose. What they come about is in matters/.
 import { COURT, mainWeeks, COURT_WORDS, MATTER_NAMES, VILLAGERS, type MatterId, type VillagerId } from '../court';
 import { FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../families';
-import { change, knightIn, letGo, note, send, turnOf, type HouseKnight } from '../house';
+import { change, knightIn, letGo, note, send, turnOf, downTheHole, type HouseKnight } from '../house';
 import { WEIGHTS } from '../memory';
 import type { Recruit } from '../people';
 import type { Rival } from '../tourney';
@@ -39,8 +39,8 @@ const isOutsider = (id: string): boolean => isVillager(id) || isFamilyId(id) || 
 
 // ── Who is there ───────────────────────────────────────────────────────────
 
-/** Whether everybody in it is still in the house. Somebody who has left you comes about one thing, and whatever else they were waiting to say goes with them. */
-const here = (game: Game, v: Pick<Visit, 'matter' | 'who' | 'about'>): boolean => (v.who === CHILD ? game.pages.asking !== null : isOutsider(v.who) || !!knightIn(game.house, v.who) || (v.matter === 'askBack' && !!formerKnight(game, v.who))) && v.about.every((id) => knightIn(game.house, id));
+/** Whether everybody in it is still in the house, and above ground. Somebody who has left you comes about one thing, and whatever else they were waiting to say goes with them. */
+const here = (game: Game, v: Pick<Visit, 'matter' | 'who' | 'about'>): boolean => (v.who === CHILD ? game.pages.asking !== null : isOutsider(v.who) || !!knightIn(game.house, v.who) || (v.matter === 'askBack' && !!formerKnight(game, v.who))) && v.about.every((id) => knightIn(game.house, id)) && ![v.who, ...v.about].some((id) => downTheHole(game.house, id));
 /** And whether there is anything left to say about it. */
 const holds = (game: Game, v: Visit): boolean => { const m = matterOf(v.matter); return m !== undefined && here(game, v) && (m.stands?.(game, v) ?? true); };
 /** Everybody still waiting for an answer, first come first. */

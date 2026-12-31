@@ -4,11 +4,12 @@ import { el } from '../../ui/dom';
 import { setBackLayer } from '../../ui/back';
 import { ROTATE_ON_CLASS } from '../../ui/orientation';
 import { showNamesOf } from './houseNames';
-import { hear, LINES, nextWeek, saveOf, SCREENS, type Desk, type Game, type LineId, type OpenScreen } from '../game';
+import { haveRead, hear, LINES, nextWeek, saveOf, SCREENS, unread, type Desk, type Game, type LineId, type OpenScreen } from '../game';
 import { makeRecruit } from '../people';
 import { startAutosave, type OpenHouse } from '../save';
 import { turnOf } from '../house';
 import { paidOut } from './chimes';
+import { farewell } from './delveFarewell';
 import { face } from './faces';
 import { oneTapAtATime } from './oneTap';
 import { button } from './parts';
@@ -77,6 +78,17 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
     onPage = !!head;
     if (head) { root.style.setProperty('--kh-head', `${head.offsetHeight}px`); root.style.setProperty('--kh-said', `${steward.offsetHeight}px`); }
   };
+  /** The paper, unless there is somebody nobody went back for. They come first, and the house only turns the page when the player does. */
+  function monday(): void {
+    const grave = unread(game);
+    if (!grave) { desk.go('crier'); return; }
+    asked++; drop(); hush(); said.classList.remove('is-on');
+    const node = farewell(game, grave, () => { desk.set(haveRead(game, grave.id)); desk.saveNow(); monday(); });
+    up = { id: 'farewell', view: { node } }; over.replaceChildren(node); rail.at(null); village.cover(true);
+    // Back does nothing here. There is one button, and somebody in a hurry would never know what they had shut.
+    setBackLayer(node, () => {});
+    node.querySelector<HTMLElement>('.kn-body')?.focus({ preventScroll: true });
+  }
   const desk: Desk<Game> = {
     game: () => game,
     set(next) {
@@ -108,11 +120,13 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
     },
     home() { asked++; drop(); hush(); rail.at(null); village.cover(false); village.changed(); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
-    nextWeek() { stay(); houseAudio().feel('tick'); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); desk.go('crier'); },
+    nextWeek() { stay(); houseAudio().feel('tick'); desk.set(nextWeek(game)); desk.saveNow(); village.cover(true); monday(); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },
     tell(line) {
       if (line === null) { hush(); return; }
       if (!(line in LINES)) throw new Error(`The steward has no line called ${line}`);
+      // The week somebody didn't come back up, there is nothing clever to say about anything. It will keep.
+      if (game.house.lastWeek?.lines.some((l) => l.what === 'lostBelow')) return;
       const heard = hear(game, line as LineId);
       if (!heard) return;
       desk.keep(heard.game); autosave.changed();
@@ -147,5 +161,6 @@ export function openGame(host: HTMLElement, saved: OpenHouse, first: Game, left:
     if (!up && !document.documentElement.classList.contains(ROTATE_ON_CLASS)) village.frame(passed);
   };
   raf = requestAnimationFrame(loop);
-  desk.tell('village');
+  // Closed before it was read, so it is still to be read.
+  if (unread(game)) monday(); else desk.tell('village');
 }

@@ -15,11 +15,14 @@ same event.
 | Story | Score |
 |---|---|
 | **You won the season** | 110, so it leads whatever else happened |
+| Somebody [left behind](delve.md#left-behind) did not come back up | 108, and it is the only story in the paper |
 | One of your horses died | 100, and it is the only story from that event |
 | A rival house [fell](land.md#houses-that-fall) | 95 |
+| Somebody is back from under Barrow Hill | 88 |
 | Somebody else won the season | 86: under your own knight winning the Grand Tourney (91), over anything else there |
 | A knight of yours retired, which is only ever in that same week | 84 |
 | Your knight has the gold plume | 82 |
+| Somebody was left under Barrow Hill | 80 |
 | Yours was the best house at a stage | 76 |
 | A page became a knight | 75 |
 | Your knight, or your house, won | 60, plus up to 25 for the size of the prize |
@@ -29,6 +32,7 @@ same event.
 | A quest failed | 56 |
 | Wages went unpaid | 55 |
 | A quest succeeded | 54 |
+| A trip down [the hole](delve.md#in-a-real-house) worth printing | 54, or 72 for the deepest yet |
 | New land | 53 |
 | Two of your own knights rode against each other | 50 |
 | You wrecked somebody else's chariot, or knocked them out of it | 52 |
@@ -57,6 +61,15 @@ story goes above even the list.
 
 The same week always prints the same paper.
 
+## The hole
+
+Everything under Barrow Hill is one event, so a week has one story out of it at most: that somebody was left, never a joke about the rest of that trip beside it.
+
+**When nobody went back for somebody,** the paper has that one story, and nothing else: no smaller ones, no small ads, no comings and goings. The week's books are under it as usual, so nothing is lost.
+Both of its lines are plain, and should stay so. The face comes from the grave, because they have gone from the house: the story keeps their id.
+
+The paper never says "dead", "dies" or "killed" about anybody, and a test looks. They "did not come back up".
+
 ## Adding a headline
 
 Add a row to `HEADLINES` in `content.ts` under its kind of story. `on` keeps it for certain competitions or kinds of quest.
@@ -76,7 +89,7 @@ A line that fills in `{note}.` can take a note with or without its own full stop
 - **The week's finished competitions** are kept until the week ends, and passed in. The week summary says a knight rode
   two and won one, but not who fell, into what, or who did it.
 - The last eight editions are saved, and passed as `back`. An edition is plain data.
-- `knightId` on a story is whose portrait to draw. It is null when there is nobody to draw.
+- `knightId` on a story is whose portrait to draw. It is null when there is nobody to draw. For a `lostBelow` they are in `delve.graves`, and not in the house.
 - Headlines are in sentence case. For capitals use CSS, so screen readers still read words.
 - `elsewhere` is "Comings and goings", a line or two about [the rival houses](houses.md#comings-and-goings). It is missing in a week when
   they did nothing worth printing. Those lines arrive already written, and don't compete with the stories.

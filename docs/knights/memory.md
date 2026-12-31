@@ -47,6 +47,9 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `wrecked` | They were in a chariot that somebody wrecked | −2 |
 | `wentBack` | The other of a [pair](pairs.md#pairs-on-the-tour), in `by`, went back and got them off the floor | 1 |
 | `leftThere` | You told the other of a pair, in `other`, to leave them on the floor, and they were kicked there | −2 |
+| `leftBelow` (scar) | You left them [under Barrow Hill](delve.md#left-behind) | −3 |
+| `fetched` | Whoever is in `by` went back down for them | 3 |
+| `lostBelow` (scar) | Nobody went back for whoever is in `other`. One for their friends and one for everybody else, each with its own `points` | −3 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |
 | `kept` | You kept it, or an [oath](recruits.md#oaths-with-small-print). `about` says which promise, and an oath has none | 2 |
@@ -63,7 +66,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `noContract` | It ran out, and they stayed a season more | −2 |
 | `underpaid` | A season ended, and they are worth 1.4 times their wage | −1 |
 | `felt` | Something moved their captain, or whoever they [look up to](captain.md). It carries its own `points` | 1 or −1 |
-| `heroLeft` | Whoever they looked up to left the house | −2 |
+| `heroLeft` | Whoever they looked up to left the house. Not when they [did not come back up](delve.md#left-behind) | −2 |
 | `stoodDown` (scar) | You made somebody else captain instead of them | −3 |
 | `followed` | They left to follow somebody, because you let them | −2 |
 | `horseDied` (scar) | A [horse](armoury.md#horses-as-animals) they knew died under one of your riders. `about` is its name | −2 |

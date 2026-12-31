@@ -3,7 +3,7 @@
 // Also the address of `#delvelab`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crowdArt, doorArt, FOE_SIZE, FOE_STILL, foeArt, goatherdArt, lootArt, partArt, passageArt, pileArt, roomArt, type FoeArtKind } from '../../src/art/knights/delve';
-import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, FOE_INFO, learn, LOOTS, openDoor, standing, startTrip, tellOf, tipOf, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, FOES, goHome, holeOf, FOE_INFO, learn, LOOTS, leave, LEAVE, lastFloor, openDoor, standing, startFetch, startTrip, story, tellOf, tipOf, type DelveAct, type Trip, type Which } from '../../src/knights/delve';
 import { foeAt, delvePace, filmFloor, FOE_ART, HALL, lootAt, manAt, type DelveFilm } from '../../src/knights/delve/screen/film';
 import { newLore, openDelve, type DelveScreen, type DelveScreenOptions } from '../../src/knights/delve/screen';
 import { hashForPacking, nextSeed, packingFromHash, someone } from '../../src/labs/knights/delve/state';
@@ -118,6 +118,37 @@ describe('the film', () => {
   });
 });
 
+/** The last floor of going back for somebody, one or two of them, asking them to get up as often as not. */
+const WHO = { ...party(USUAL)[2]!, id: 'them', name: 'Edda' }, fetched = (id: string) => (id === WHO.id ? someone('iri') : looks(id));
+const ends: (Shot & { up: boolean })[] = Array.from({ length: 60 }, (_, seed) => {
+  const t = startFetch({ seed: seed + 1, party: party(USUAL, 60).slice(0, 1 + (seed % 2)), bag: [], fetch: { who: WHO, floor: DELVE_TUNING.black + 1, foe: 'boar', tell: 'grunt' } }), before: Trip = { ...t, floor: lastFloor(t) };
+  let now = openDoor(before, (seed % 2) as Which, before.party[0]!.who.id), asked: Trip | null = null, up = false;
+  if (now.at === 'fight') { asked = now; const get = answers(now).find((x) => x.is === 'swap' && x.to === WHO.id)!; up = seed % 3 > 0; now = answer(now, up ? get : { is: 'hold' }); }
+  return { before, asked, now, up, film: filmFloor(before, now, fetched) };
+});
+describe('going back for somebody', () => {
+  it('has them on the floor by what it is sitting on until they are asked, and nobody carries them off if it is lost', () => {
+    let ups = 0, won = 0, lost = 0;
+    for (const { before, asked, now, up, film } of ends) {
+      const at = (t: number) => manAt(film, WHO.id, t); expect(at(0)).toMatchObject({ down: true, by: null }); expect(Math.hypot(at(0).x - HALL.loot[0], at(0).y - HALL.loot[1])).toBeLessThan(20);
+      if (asked) { const half = filmFloor(before, asked, fetched); expect(manAt(half, WHO.id, half.length)).toMatchObject({ down: true, health: DELVE_TUNING.fetch.health }); }
+      if (up) { ups++; expect(film.lines.some((l) => l.text === `${WHO.name} gets up.`)).toBe(true); }
+      if (now.fight!.end === 'beaten') { won++; expect(film.got).toBe(true); const them = now.party.find((d) => d.who.id === WHO.id)!; expect(at(film.length).down).toBe(them.health === 0); } else { lost++; expect(film.got).toBe(false); expect(film.men.find((m) => m.id === WHO.id)!.by).toBeNull(); expect(film.lines.some((l) => l.text.includes('still down there'))).toBe(true); }
+      expect(film.pops.some((p) => p.on === 'pile')).toBe(false); expect(film.bare || film.loot === 'supper').toBe(true);
+    }
+    for (const n of [ups, won, lost]) expect(n).toBeGreaterThan(2);
+  });
+  it('is told plainly, won or lost', () => {
+    for (const { now } of ends) { const end = now.at === 'over' ? now : goHome(now), said = story(end), got = end.out === 'home'; expect(said).toContain(got ? '' : `${WHO.name} is still down there.`); expect(said).not.toMatch(/skeleton did|dead|dies|died|killed/); }
+  });
+  it('says nothing funny about a trip somebody was left on', () => {
+    for (const { now } of some) {
+      if (now.at !== 'stairs' || now.floor <= DELVE_TUNING.black || standing(now).length !== 2) continue;
+      const id = now.party.find((d) => d.health <= 0)!.who.id, said = story(goHome(leave(now, id))); expect(said).toBe(`${standing(now).map((d) => d.who.name).join(' and ')} walked out.`);
+    }
+  });
+});
+
 describe('the lab', () => {
   it('carries all of it in the address, and ignores nonsense', () => {
     const p = packingFromHash('#delvelab?party=iri.spear.light_bram.axe.plate_osric.sword.mail&bag=meat.torch&seed=31', 1);
@@ -194,6 +225,18 @@ describe('the screen', () => {
       s.close(); open = [];
     }
     expect(asked.size).toBe(2);
+  });
+  it('says the price of the Black Door in the lab as well, and never offers to leave anybody there', () => {
+    const first = show(1); go(first); const from = first.trip()!;
+    const play = (seed: number): Trip[] => { const all: Trip[] = []; let t: Trip = { ...from, seed }; for (;;) { t = openDoor(t, 0, standing(t)[0]!.who.id); if (t.at === 'fight') t = answer(t, { is: 'hold' }); all.push(t); if (!canGoDeeper(t)) return all; t = deeper(t); } };
+    let seed = 1; while (!play(seed).some((t) => t.at === 'stairs' && t.floor > DELVE_TUNING.black && standing(t).length === 2)) seed++;
+    const s = show(seed); go(s); let carried = 0, doors = 0;
+    while (s.stage() === 'doors') {
+      floor(s, 0, s.trip()!.party.findIndex((d) => d.health > 0)); if (s.stage() !== 'stairs') break;
+      const t = s.trip()!, said = dock(s).map((b) => b.words()).join(' '); expect(said).not.toContain('Leave '); if (t.floor > DELVE_TUNING.black && standing(t).length === 2) carried++;
+      expect(said.includes(LEAVE.costs)).toBe(t.floor === DELVE_TUNING.black); doors += said.includes(LEAVE.costs) ? 1 : 0; buttons(s, 'dv-deeper')[0]?.click();
+    }
+    expect([doors, carried > 0]).toEqual([1, true]);
   });
   it('takes away the way down once two of them have to be carried', () => {
     for (let seed = 1; seed < 40; seed++) {

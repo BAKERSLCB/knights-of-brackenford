@@ -33,7 +33,7 @@ decided is in the [bible](bible.md), sections 7, 8 and 10. The house game has it
 3. **Being away.** A knight on a quest can't ride in a tourney. Before you send them, you see how
    many tourneys they'd miss and what those would have earned.
 4. **Coming home.** Success pays exactly what the board promised. Failure means hurt for a few weeks
-   and nothing to show for it, for everyone who went. Nobody dies.
+   and nothing to show for it, for everyone who went. Nobody dies on a quest.
 
 A quest that was missed or failed can come back after 6 weeks, and one that was done after 18.
 If the board would be bare, the one that has rested longest comes back early.

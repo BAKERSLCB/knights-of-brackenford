@@ -2,7 +2,7 @@
 // Rules only, with nothing to draw, so the whole house game's bots can use it too. The surveys are in delveBots.ts.
 import { STAT_IDS, type StatId } from '../../src/art/knights/roster';
 import {
-  TELLS, answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, gotThem, hardFor, DELVE_HOUSE_TUNING, heard, knows, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startFetch, startTrip, stillUp, tellOf,
+  TELLS, answer, answers, canGoDeeper, costOf, deeper, delver, doorsOf, DELVE_TUNING as T, fallen, FOES, goHome, gotThem, hardFor, DELVE_HOUSE_TUNING, heard, knows, lastFloor, leave, listen, meet, newLore, openDoor, patchUp, rushOdds, standing, startFetch, startTrip, stillUp, tellOf,
   type Answer, type Door, type Foe, type Lore, type Thing, type Trip, type Which,
 } from '../../src/knights/delve';
 import { PAIR_ARMOURS, PAIR_WEAPONS, type PairArmour, type PairFighter, type PairWeapon } from '../../src/knights/pairs';
@@ -44,7 +44,9 @@ function reckon(at: Parameters<typeof costOf>[0], d: ReturnType<typeof delver>, 
   return arms.reduce((n, kind) => n + coats.reduce((m, coat) => m + costOf(at, { ...d, who: { ...d.who, weapon: { kind }, armour: { kind: coat } } }).health, 0), 0) / arms.length / coats.length;
 }
 /** What going through a door ought to cost somebody, from the clue alone: whatever it could be, on average. */
-function guess(d: Door, who: ReturnType<typeof delver>, lore: Lore | null): number {
+function guess(t: Trip, d: Door, who: ReturnType<typeof delver>, lore: Lore | null): number {
+  // Whoever they came for can hear them, and shouts what is behind both.
+  if (t.fetch && t.floor === lastFloor(t)) return reckon({ door: d, lit: false }, who, lore);
   // A clue nobody has explained could be anything they haven't met.
   const could = lore && !lore.tells.has(d.tell) ? FOES.filter((f) => !lore.met.has(f) && T.foes[f].from <= 3) : tellOf(d.tell).of;
   return could.reduce((n, foe) => n + reckon({ door: { ...d, foe }, lit: false }, who, lore), 0) / could.length;
@@ -90,8 +92,8 @@ const say = (t: Trip, h: Habit, dice: Rng, lore: Lore | null): Answer => {
 };
 /** From wherever they have got to, to the end. */
 export const playOn = (from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): Took => playOut(from, h, seen, lore).took;
-/** The same, with the trip as it was when it was over. */
-export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): { trip: Trip; took: Took } {
+/** The same, with the trip as it was when it was over. `leaves` says who is left on these stairs, if anybody is: without it nobody ever is. */
+export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null, leaves?: (stairs: Trip) => string | null): { trip: Trip; took: Took } {
   const dice = makeRng(from.seed * 31 + 7); let t = from, doors = from, asked = 0, swapped = 0, rounds = 0;
   const go = (n: Trip): void => { t = n; seen?.(n, doors); };
   for (;;) {
@@ -100,6 +102,7 @@ export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => v
     rounds += t.fight?.rounds.length ?? 0;
     if (lore) for (const l of t.log.slice(-1)) meet(lore, l.door.foe, l.door.tell);
     if (t.at === 'over') break;
+    const stays = leaves?.(t); if (stays) t = leave(t, stays);
     const worst = [...standing(t)].sort((a, b) => a.health - b.health)[0]!;
     if (t.bag.includes('bandages') && worst.health <= T.health - T.bandages) t = patchUp(t, worst.who.id);
     if (!canGoDeeper(t) || (h.stop === 'think' ? !enough(t, h.care ?? 0) : t.floor >= h.stop)) { t = goHome(t); break; }
@@ -115,10 +118,10 @@ function choose(t: Trip, h: Habit, dice: Rng, lore: Lore | null): [Which, string
   const doors = doorsOf(t), up = standing(t), fresh = [...up].sort((a, b) => b.health - a.health || b.wind - a.wind)[0]!;
   const front = (d: Door): { id: string; worth: number } => {
     if (h.front === 'any') { const p = dice.pick(up); return { id: p.who.id, worth: 0 }; }
-    if (h.front === 'first') return { id: up[0]!.who.id, worth: -guess(d, up[0]!, lore) };
-    if (h.front === 'fresh') return { id: fresh.who.id, worth: -guess(d, fresh, lore) };
+    if (h.front === 'first') return { id: up[0]!.who.id, worth: -guess(t, d, up[0]!, lore) };
+    if (h.front === 'fresh') return { id: fresh.who.id, worth: -guess(t, d, fresh, lore) };
     // Whoever it costs least, and somebody who won't have much left after it costs more.
-    return up.map((p) => { const cost = guess(d, p, lore); return { id: p.who.id, worth: -(cost + Math.max(0, cost - p.health * 0.6) * 1.5) }; }).reduce((a, b) => (b.worth > a.worth ? b : a));
+    return up.map((p) => { const cost = guess(t, d, p, lore); return { id: p.who.id, worth: -(cost + Math.max(0, cost - p.health * 0.6) * 1.5) }; }).reduce((a, b) => (b.worth > a.worth ? b : a));
   };
   // Crowns against health, and supper is worth what it puts back.
   const need = 3 * T.health - total(t), prize = (d: Door): number => (d.crowns / T.floor[t.floor - 1]!.pay) * 2.2 + (d.loot === 'supper' ? Math.min(need, T.supper.health * up.length) * 0.75 : 0);
@@ -135,14 +138,25 @@ function choose(t: Trip, h: Habit, dice: Rng, lore: Lore | null): [Which, string
 }
 
 /** Going back for somebody of the same house, with this many of them, packed for what they know is there. They are `worse` than the best three by that much, because one of those is down there. The share of tries that get them out. */
-export function fetches(tries: number, many: 1 | 2 | 3, level: number, { floor = 5, answer: how = 'think' as Habit['answer'], from = 1, worse = 6 } = {}): number {
+export function fetches(tries: number, many: 1 | 2 | 3, level: number, { floor = 5, answer: how = 'think' as Habit['answer'], from = 1, worse = 6, seen }: { floor?: number; answer?: Habit['answer']; from?: number; worse?: number; seen?: (t: Trip) => void } = {}): number {
   let got = 0;
   for (let i = 0; i < tries; i++) {
     const seed = from + i * 7, foe = FOES[i % FOES.length]!, f = T.foes[foe], kits = [[f.weapon.good, f.armour.good], ...USUAL.slice(1)] as unknown as Packing, [a, b, c] = party(kits, level - worse), left = { ...a!, id: 'left', name: 'Dot' };
     const start = startFetch({ seed, party: [a!, b!, c!].slice(0, many), bag: USUAL_BAG, hard: hardFor(level) - DELVE_HOUSE_TUNING.fetch.easier, fetch: { who: left, floor, foe, tell: TELLS.find((t) => t.of.includes(foe))!.id } });
-    if (gotThem(playOut(start, { ...THINKS, answer: how }).trip)) got++;
+    if (gotThem(playOut(start, { ...THINKS, answer: how }, seen).trip)) got++;
   }
   return got / tries;
+}
+
+/** How often "gets up" is worth having: out of so many tries, how many got as far as being asked at the last door, and in how many of those it won and holding would have lost, on the very same dice. */
+export function gettingUp(tries: number, many: 1 | 2 | 3, level: number, floor = 5, from = 1): { asked: number; saved: number; ruined: number } {
+  let asked = 0, saved = 0, ruined = 0;
+  fetches(tries, many, level, { floor, from, seen: (t) => {
+    if (t.at !== 'fight' || t.floor !== floor || !t.fetch || !answers(t).some((a) => a.is === 'swap' && a.to === t.fetch!.who.id)) return;
+    const up = answer(t, { is: 'swap', to: t.fetch.who.id }).at === 'stairs', hold = answer(t, { is: 'hold' }).at === 'stairs';
+    asked++; if (up && !hold) saved++; if (hold && !up) ruined++;
+  } });
+  return { asked, saved, ruined };
 }
 
 /** Whichever set does best against everything down there, minding most about what can be heard from the top. */

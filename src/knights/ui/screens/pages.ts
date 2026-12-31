@@ -4,7 +4,8 @@ import { STAT_NAMES } from '../../../art/knights';
 import { el } from '../../../ui/dom';
 import { asCoach, asSeen, grewUpAs, nextToAsk, chooseCoached, coachedNow, giveTo, letCoachGo, oldEnough, pageBeds, pageIn, pageOf, ridesAfter, sendHome, stayAsCoach, teacherIn, whyNotCoach, retiring, type Desk, type Game, type OpenScreen } from '../../game';
 import { FAMILIES, GROWING_WORDS } from '../../families';
-import { atHome, dayOf, knightIn, seasonAt, type HouseKnight } from '../../house';
+import { BOOKS } from '../../delve';
+import { atHome, dayOf, downTheHole, seasonAt, knightIn, type HouseKnight } from '../../house';
 import { canCoach, mostly, PAGE_WORDS as W, type Page, type Teacher } from '../../pages';
 import { learns, trait } from '../../people';
 import { crowns, face } from '../faces';
@@ -42,7 +43,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     };
     return el('div', { class: 'kh-teachers', attrs: { role: 'group', 'aria-label': `Who teaches ${p.who.name}` } }, ...all.map((t) => {
       const has = pageOf(game, t.id);
-      return pick(t.name, [`${STAT_NAMES[t.stat]} ${t.best}`, habits(t.traits)].filter(Boolean).join('. '), t.id, has && has !== p ? W.refuses.teaches(has.who.name) : null);
+      return pick(t.name, [`${STAT_NAMES[t.stat]} ${t.best}`, habits(t.traits)].filter(Boolean).join('. '), t.id, downTheHole(game.house, t.id) ? BOOKS.errand : has && has !== p ? W.refuses.teaches(has.who.name) : null);
     }), pick(W.nobodyYet, W.nobodyNote, null, null));
   }
 
@@ -57,7 +58,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     return el('li', { class: `kn-card${pickingNow ? ' is-choosing' : ''}` },
       el('div', { class: 'kh-who' }, face(who, game.house.colours, 64), el('div', {}, el('h3', { text: who.name }), el('p', { text: `Aged ${who.age}. ${who.order}, rated ${who.overall}, could be ${who.potential}` }),
         oldEnough(p) ? toned('mixed', W.waits) : el('p', { class: 'kn-soft', text: W.from(seasonAt({ ...dayOf(game.house), turn: ridesAfter(game, p) + 1 })) }))),
-      by ? el('p', { text: `${W.learnsFrom(by.name, stat(by))}.` }) : toned('bad', W.nobody),
+      by ? el('p', { text: `${W.learnsFrom(by.name, stat(by))}.${downTheHole(game.house, by.id) ? ` ${BOOKS.errand}.` : ''}` }) : toned('bad', W.nobody),
       ...(pickingNow ? [teachers(game, p)] : []),
       ...(open ? [el('p', { text: who.background }), ...(most ? [el('p', { class: 'kn-soft', text: W.taughtMost(most.name, most.weeks) })] : []), statList(who), ...traitList(who.traits)] : []),
       el('div', { class: 'kh-row' }, pick.node, more.node, ...(open ? [home.node] : [])));

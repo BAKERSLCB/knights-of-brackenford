@@ -3,8 +3,8 @@
 // Writing one: `head` is the headline and `under` is the line below it. The words in {braces} that each
 // kind may use are listed in TOKENS. Say only what the kind promises: a `loss` might not have been a joust,
 // and a `fall` might have hurt them (the Crier adds that itself). Any knight can be dropped in, so call
-// them "they". No person ever dies, and
-// a horse who does (`horse`) is told plainly. Tone: docs/hub/tone.md, in armour.
+// them "they". Nobody dies at sport, on a quest or in a raid, only by being left under Barrow Hill (`lostBelow`),
+// and that and a horse who dies (`horse`) are told plainly. Tone: docs/hub/tone.md, in armour.
 import type { CompetitionId } from '../tourney';
 import type { QuestKind } from '../quests';
 import type { StoryKind } from './types';
@@ -14,8 +14,8 @@ export type Delved = 'record' | 'below' | 'carried';
 export interface CrierLine {
   head: string;
   under: string;
-  /** Only for these competitions, these kinds of quest, or these ways home from Barrow Hill. They are used before the general ones. */
-  on?: readonly (CompetitionId | QuestKind | Delved)[];
+  /** Only for these competitions, these kinds of quest, these ways home from Barrow Hill, or somebody the skeletons brought up. They are used before the general ones. */
+  on?: readonly (CompetitionId | QuestKind | Delved | 'broughtUp')[];
 }
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
@@ -24,7 +24,7 @@ export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
   unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'],
   champions: ['house', 'points'], season: ['house', 'champion', 'points', 'place'], stageWon: ['house', 'place'], stage: ['house', 'best', 'place'], plumeWon: ['name', 'house', 'points'], plume: ['name', 'house', 'best', 'points'],
-  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, delved: ['house', 'name', 'floor'], quiet: ['house'],
+  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, delved: ['house', 'name', 'floor'], leftBelow: ['name', 'house'], fetched: ['name', 'house'], lostBelow: ['name', 'house'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -288,6 +288,23 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     quiet: { on: ['below'], head: 'It is very quiet down there', under: '{name} went past the Black Door and has had the candle lit since.' },
     locals: { on: ['carried'], head: 'Carried out by the locals', under: 'The locals are skeletons. They were very kind about it.' },
     returned: { on: ['carried'], head: 'Three knights returned to owner', under: 'They were left at the gate of {house} with a note. The note said “yours, we think”.' },
+  },
+  leftBelow: {
+    date: { head: '{name} is still down there', under: 'The house says it is going back. The paper has written down the date.' },
+    two: { head: 'Three went down, and two came up', under: '{name} is still under Barrow Hill. {house} says it is going back.' },
+    lantern: { head: 'A lantern is lit on Barrow Hill', under: 'It is for {name}, who is still down there. {house} says it is going back.' },
+  },
+  fetched: {
+    bath: { head: '{name} is back', under: 'They would like a bath, and then a word.' },
+    soup: { head: '{house} went back for {name}', under: 'They were told there would be soup. There is soup.' },
+    window: { head: '{name} up all the stairs again', under: 'The infirmary has put them by the window. They asked twice.' },
+    neighbours: { on: ['broughtUp'], head: 'Skeletons bring {name} home', under: 'Nobody at {house} could stand, so the neighbours saw to it. They wiped their feet.' },
+    bed: { on: ['broughtUp'], head: '{name} brought up by the locals', under: 'Everybody at {house} was in bed. The skeletons found {name} the one at the end.' },
+  },
+  // Plain, both of them, and nothing else goes in that paper.
+  lostBelow: {
+    plain: { head: '{name} did not come back up', under: 'The paper has nothing clever to say this week.' },
+    quiet: { head: '{name}, of {house}', under: 'They did not come back up from Barrow Hill. There are no small ads this week.' },
   },
   quiet: {
     nothing: { head: 'Nothing happens', under: 'Full story on every page.' },

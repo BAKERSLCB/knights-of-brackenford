@@ -2,7 +2,8 @@
 // week, entering, riding one, and being paid once. The rules of each are in src/knights/tourney/.
 import { inTemper, type Figure, type HouseId } from '../../art/knights';
 import type { Call, JoustMatch, Kit } from '../../match/joust';
-import { applyResult, atHome, knightIn, send, spend, turnOf, whereabouts, type HouseKnight, type HouseState } from '../house';
+import { applyResult, atHome, knightIn, send, spend, turnOf, whereabouts, downTheHole, type HouseKnight, type HouseState } from '../house';
+import { BOOKS } from '../delve';
 import { hasRoom, homeEarly } from '../keep';
 import { enterUnder, feeUnder, fewestUnder, outlookUnder, prizesUnder, refusalUnder, resultUnder, seatsUnder } from '../liege';
 import { STAGE_WORDS, STAGES } from '../stages';
@@ -135,6 +136,7 @@ export function canEnter(game: Game, offer: Offer): boolean {
 export function whyNot(game: Game, offer: Offer, id: string): string | null {
   const { house } = game, k = knightIn(house, id);
   if (!k) return 'Not one of yours';
+  if (downTheHole(house, id)) return BOOKS.errand;
   const at = whereabouts(house, id), twice = whyNotTwice(game, offer, id);
   if (twice) return twice;
   const behind = whyNotBehind(game, offer, id);

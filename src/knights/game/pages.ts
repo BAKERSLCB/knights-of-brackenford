@@ -3,13 +3,15 @@
 import { STAT_IDS } from '../../art/knights';
 import { taughtBy } from '../captain';
 import { mainWeeks } from '../court';
-import { atHome, bedsIn, change, dayOf, endOf, giveStat, hiredKnight, knightIn, note, startOf, turnOf, WAGES, weekFor, type HouseKnight, type Moment } from '../house';
+import { atHome, bedsIn, change, dayOf, endOf, giveStat, hiredKnight, knightIn, note, startOf, turnOf, WAGES, weekFor, aboveGround, downTheHole, type HouseKnight, type Moment } from '../house';
+import { BOOKS } from '../delve';
 import { FAMILIES, GROWING_WORDS } from '../families';
 import { hasRoom } from '../keep';
 import { LOYALTY } from '../loyalty';
 import { canCoach, COACH, coachOf, grown, isGood, makeChild, PAGE_WORDS as W, PAGES, teacherOf, weekWith, type Coach, type Page, type PagesState, type Raised, type Teacher } from '../pages';
 import { learns, trait, type Recruit } from '../people';
 import { diceFor } from '../quests/dice';
+import { remembered } from './below';
 import { retiring } from './ageing';
 import { isOpen } from './opening';
 import { keepWord } from './promises';
@@ -39,7 +41,7 @@ export const pageOf = (game: Pick<Game, 'pages'>, teacher: string): Page | undef
 /** Everybody who could take on a page today: those who have said they want one, or been promised one, then the best at what they do. */
 export function teachersFree(game: Game): Teacher[] {
   const keen = (id: string): number => { const k = knightIn(game.house, id); return k ? Number(k.promise?.id === 'pupil') * 2 + Number(k.loyalty.wants === 'pupil') : 0; };
-  return [...game.house.knights.map((k) => k.id), ...(game.pages.coach ? [game.pages.coach.id] : [])].filter((id) => !pageOf(game, id)).map((id) => teacherIn(game, id)!)
+  return [...aboveGround(game.house).map((k) => k.id), ...(game.pages.coach ? [game.pages.coach.id] : [])].filter((id) => !pageOf(game, id)).map((id) => teacherIn(game, id)!)
     .sort((a, b) => keen(b.id) - keen(a.id) || b.best - a.best);
 }
 
@@ -47,6 +49,7 @@ export function teachersFree(game: Game): Teacher[] {
 export function giveTo(game: Game, pageId: string, teacher: string | null): Done {
   if (!pageIn(game, pageId)) return no(W.refuses.noPage);
   if (teacher !== null && !teacherIn(game, teacher)) return no(W.refuses.stranger);
+  if (teacher !== null && downTheHole(game.house, teacher)) return no(BOOKS.errand);
   const has = teacher === null ? undefined : pageOf(game, teacher);
   if (has && has.who.id !== pageId) return no(W.refuses.teaches(has.who.name));
   const given = set(game, { here: game.pages.here.map((p) => (p.who.id === pageId ? { ...p, teacher } : p)) });
@@ -90,6 +93,7 @@ function rides(game: Game, p: Page, from: number): Game {
 export function whyNotCoach(game: Game, id: string): string | null {
   const k = knightIn(game.house, id);
   if (!k) return W.refuses.stranger;
+  if (downTheHole(game.house, id)) return BOOKS.errand;
   if (!retiring(game, id)) return W.refuses.notRetiring(k.name);
   if (k.loyalty.now < LOYALTY.from.content) return W.refuses.sour(k.name);
   return game.brings.old.some((o) => o.id === id) ? W.refuses.cottage(k.name) : null;
@@ -175,7 +179,7 @@ function morning(game: Game): Game {
   if (house.turnedOut || !isOpen(game, 'pages') || pages.here.length >= pageBeds(game) || !asksOn(game).includes(turn)) return game;
   // Somebody from your own land comes before a stranger. The dice fall the same either way.
   const own = nextToAsk(game), next = own ? hasAsked(game, own.id) : game;
-  return set(next, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who), own ? { ...own.soul.grows!, id: pageIdOf(own.id), age: own.age, skin: own.soul.look.skin ?? 'fair', long: own.soul.look.long === true, background: `${GROWING_WORDS.of(FAMILIES[own.family])} ${own.soul.job}.` } : undefined) });
+  return set(next, { asking: makeChild(diceFor(house.seed, turn, 'page:who'), [...house.knights, ...house.waiting, ...remembered(game).map(({ name, byname, figure }) => ({ name, ...(byname ? { byname } : {}), ...figure })), ...houses.houses.flatMap((h) => h.riders)], pages.here.map((p) => p.who), own ? { ...own.soul.grows!, id: pageIdOf(own.id), age: own.age, skin: own.soul.look.skin ?? 'fair', long: own.soul.look.long === true, background: `${GROWING_WORDS.of(FAMILIES[own.family])} ${own.soul.job}.` } : undefined) });
 }
 
 // ── Saving ─────────────────────────────────────────────────────────────────

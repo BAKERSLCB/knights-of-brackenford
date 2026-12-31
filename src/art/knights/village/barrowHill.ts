@@ -1,5 +1,5 @@
 // src/art/knights/village/barrowHill.ts — the hill behind the keep with somebody else's front door in it, and a lantern over it for every
-// floor anybody has walked out from. It stands on the middle of its bottom edge.
+// floor anybody has walked out from. One more burns in the doorway while somebody is still down there. It stands on the middle of its bottom edge.
 import { noise2, PixelBuffer } from '../../pixel';
 import { Brush } from '../brush';
 import { GOLD, IRON, WOOD, type Ramp } from '../palette';
@@ -12,7 +12,8 @@ const AT = [-41, -26, -9.5, 9.5, 26, 41] as const, FIRST = [2, 3, 1, 4, 0, 5] as
 /** How high the hill is, so far from its middle. */
 const top = (x: number): number => -TALL * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / WIDE) ** 2.3));
 
-export function barrowHillArt(lit: number, season: Season = 'summer'): PixelBuffer {
+/** `door` is the one in the doorway: burning, or low, which is the other half of a blink. */
+export function barrowHillArt(lit: number, season: Season = 'summer', door?: 'burning' | 'low'): PixelBuffer {
   const b = new Brush(W, H, X, FOOT), { grass, rough } = LOOKS[season], TURF: Ramp = [rough.dark, grass.dark, grass.mid, grass.light, grass.hi], on = new Set<number>(FIRST.slice(0, Math.max(0, lit)));
   const edge: number[] = []; for (let x = -WIDE; x <= WIDE; x += 2) edge.push(x, top(x));
   // Lit from the top left, like everything else, and broken up so that it's grass and not a pudding.
@@ -26,6 +27,7 @@ export function barrowHillArt(lit: number, season: Season = 'summer'): PixelBuff
   b.poly(SLAB, (_x, y) => (y < 3 ? 3 : 1), -15, 1, 15, 1, 18, 6, -18, 6); b.stamp();
   // Two eyes, a long way back. They are only being nosy.
   b.dot(0xf6dc78, -3, -14); b.dot(0xf6dc78, 1, -14); b.stamp(null);
+  if (door) doorLantern(b, door === 'burning');
   if (season === 'snow') { b.line(0xffffff, -19, -34, 0, -34, 19, -35); b.stamp(null); }
   AT.forEach((x, i) => {
     const y = Math.round(top(x)) + 3, light = on.has(i);
@@ -33,4 +35,13 @@ export function barrowHillArt(lit: number, season: Season = 'summer'): PixelBuff
     b.poly(light ? FLAME : IRON, light ? (_x, py) => (py > y - 6 ? 2 : 3) : 1, x + 3, y - 9, x + 8, y - 9, x + 8, y - 3, x + 3, y - 3); b.stamp(); b.line(light ? GOLD[1] : IRON[2], x + 3, y - 10, x + 7, y - 10); b.dot(light ? FLAME[4] : IRON[0], x + 5, y - 6); b.dot(light ? FLAME[4] : IRON[0], x + 5, y - 7); b.stamp(null);
   });
   return b.out;
+}
+
+/** Stood on the step where nobody could miss it, coming up. */
+function doorLantern(b: Brush, burning: boolean): void {
+  if (burning) { b.poly([0x3a2020, 0x6b3a22, 0xa8602c, 0xd98a3a, 0xffc45a], (x, y) => (Math.hypot(x - 5, y + 5) < 6 ? 2 : Math.hypot(x - 5, y + 5) < 9 ? 1 : 0), -7, 1, -7, -10, -2, -16, 10, -16, 10, 1); b.stamp(null); }
+  b.poly(burning ? FLAME : [IRON[0], 0x5e2f1c, 0x9c4a1e, 0xc8662a, 0xf39a35], (_x, y) => (y > -5 ? 2 : 3), 2, -9, 8, -9, 8, -1, 2, -1); b.stamp();
+  b.line(burning ? GOLD[2] : IRON[2], 2, -10, 8, -10); b.line(IRON[2], 2, 0, 8, 0); b.line(IRON[2], 4, -12, 6, -12); b.dot(IRON[2], 3, -11); b.dot(IRON[2], 7, -11);
+  if (burning) for (const y of [-6, -5, -4]) { b.dot(FLAME[4], 5, y); b.dot(FLAME[4], 4, y + 1); }
+  b.stamp(null);
 }
