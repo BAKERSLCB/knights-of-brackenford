@@ -11,6 +11,7 @@ import type { KnightSound } from './presets';
 /** What the sound needs to know about a pass on film. The joust view's `Script` is one. Times are film milliseconds. */
 export interface JoustFilm {
   helmet?: Script['helmet'];
+  support?: Script['support'];
   pass: Pick<PassResult, 'outcome' | 'calls' | 'fallen'>;
   /** When the lances meet, and how long the picture holds there. */
   contact: number;
@@ -98,6 +99,18 @@ export function soundtrackFor(film: JoustFilm, seed: number): Soundtrack {
     add(after + 90, well ? 'cheer' : 'ooh', well ? 0.75 : 0.8, wobble(0.04));
     crowd.push({ at: after + CROWD_DELAY.strike, level: roar, over: 200 }, { at: after + 1500, level: winner ? 0.6 : CROWD_WAITING, over: 1200 });
     if (winner) won(seen(film, contact + PULLED_UP - 300), winner === 'left' ? 0.2 : -0.2);
+  }
+
+  // The little knot in house colours comes in after the roar. Allow the whole
+  // clatter (including the duck) to finish first. No dice and no extra buzz.
+  if (film.support && winner) {
+    const at = pass.fallen ? Math.max(...cues.map((c) => c.at)) + 260 : seen(film, contact + 800);
+    if (winner === 'right') add(at, 'ooh', .55, .82, .28);
+    else {
+      const gain = film.support === 'many' ? .95 : .65;
+      add(at, 'chant', gain, .9, .28); add(at + 300, 'chant', gain, 1, .22);
+      add(at + 620, 'yip', .8, 1, .3);
+    }
   }
 
   /** Armour coming down, thinning out, then after a pause one piece that rolls, quickens and settles. Returns when it does. */

@@ -71,6 +71,32 @@ export const JOUST_CSS = `
 @keyframes jl-pop { from { opacity: 0; transform: translateY(-6px); } }
 .jl-foot { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; pointer-events: none; }
 .jl-foot > .jl-dock { pointer-events: auto; }
+.jl-lines { display: flex; justify-content: center; align-items: flex-end; gap: 5px; }
+.jl-song {
+  padding: 4px 10px 5px 14px; border-radius: 8px 8px 0 0; background: #fff6d8; color: var(--ink);
+  box-shadow: inset 5px 0 0 var(--left-cloth), inset 7px 0 0 var(--gold); font: 400 19px/1.1 "Jersey 10", "Inter", sans-serif;
+}
+.jl-song::before { content: "♪ "; font: 700 14px/1 system-ui, sans-serif; }
+.jl-song.is-waiting {
+  position: fixed; left: max(5%, var(--l)); top: calc(74px + var(--t)); max-width: 40%;
+  border-radius: 8px; filter: drop-shadow(0 2px 0 #141a2c90);
+}
+.jl-song.is-waiting::after {
+  content: ""; position: absolute; bottom: -8px; left: 45%; width: 0; height: 0;
+  border: 8px solid transparent; border-top-color: #fff6d8; border-bottom: 0;
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .jl-song.is-waiting { left: max(6px, var(--l)); top: calc(59px + var(--t)); max-width: 19%; padding-right: 6px; }
+  .jl-song.is-waiting::after { inset: 50% -8px auto auto; border: 8px solid transparent; border-left-color: #fff6d8; border-right: 0; }
+}
+.jl-lines:has(.jl-song:not(.is-waiting):not([hidden])) {
+  padding: 0 max(6px, var(--r)) 0 max(6px, var(--l));
+}
+.jl .jl-lines:has(.jl-song:not(.is-waiting):not([hidden])) .jl-caller { white-space: normal; align-self: flex-end; }
+@media (max-width: 620px) {
+  .jl .jl-lines:has(.jl-song:not(.is-waiting):not([hidden])) .jl-caller { font-size: 18px; padding-inline: 8px; }
+  .jl-song { font-size: 17px; }
+}
 /* Under the hooves, so it never covers a head. */
 .jl .jl-caller {
   align-self: center; max-width: calc(100% - max(16px, var(--l) + var(--r) + 16px)); padding: 3px 16px 4px;
@@ -101,6 +127,15 @@ export const JOUST_CSS = `
 /* The signature move, when there is one to spend: over the field on the empty side, clear of the caller. */
 .jl-calls { position: relative; }
 .jl button.jl-move { position: absolute; left: max(8px, var(--l)); bottom: calc(100% + 38px); width: 232px; min-height: 52px; padding: 5px 10px 6px; justify-content: start; text-align: left; border: 2px solid var(--gold); background: var(--panel); }
+/* Leave the middle of the rail clear on a knight's signature move. */
+@media (orientation: landscape) {
+  .jl.has-following button.jl-move { width: 152px; padding-inline: 7px; }
+}
+@media (orientation: landscape) and (max-height: 365px) {
+  .jl.has-following button.jl-move { position: fixed; top: calc(58px + var(--t)); bottom: auto; width: 132px; padding: 4px 6px; }
+  .jl.has-following .jl-move-of b { font-size: 17px; line-height: 16px; }
+  .jl.has-following .jl-move-of span { font-size: 11px; line-height: 13px; }
+}
 .jl-move-of { display: grid; gap: 2px; } .jl-move-of b { font: 400 21px/19px "Jersey 10", "Inter", sans-serif; color: var(--gold); } .jl-move-of span { font-size: 12px; line-height: 15px; font-weight: 500; }
 .jl button.jl-move[aria-pressed="true"] { background: var(--gold); color: #2a1c10; } .jl-move[aria-pressed="true"] b { color: inherit; }
 
@@ -114,6 +149,11 @@ export const JOUST_CSS = `
 .jl-why li[data-for="left"]::before { background: var(--left-cloth, var(--gold)); } .jl-why li[data-for="right"]::before { background: var(--right-cloth, var(--soft)); }
 .jl-buttons { display: flex; gap: 6px; }
 .jl-buttons button { min-width: 84px; }
+/* Extra lines about the gear can otherwise push the caller over the horses on a short phone. */
+@media (max-height: 365px) and (orientation: landscape) {
+  .jl.has-following .jl-after:has(li:nth-child(4)) .jl-buttons { display: grid; gap: 4px; }
+  .jl.has-following .jl-after:has(li:nth-child(4)) .jl-why { gap: 1px; font-size: 12px; line-height: 15px; }
+}
 .jl button.jl-go { background: var(--gold); border-color: var(--gold); color: #2a1c10; }
 
 @media (max-width: 760px) { .jl-top { gap: 4px; } .jl-mid { width: 96px; } .jl-house { display: none; } }

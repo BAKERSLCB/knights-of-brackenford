@@ -15,6 +15,17 @@ Try **Aim high** on either of these lab addresses. Use **Film** to stop at conta
 
 `crossing.ts` measures the riders in their actual saddles. It projects the lanes far enough apart for the two lances and places each hit on the dressed shield or breastplate. Moving a whole lane by a constant keeps the hoof plants timed to the sound. `mounted.ts` carries the shoulder, wrist, pennon and reins through the charge. A missed point lifts clear. A glance keeps the shaft. On a harder hit, three pieces spin away from the shaft and the stump stays in the glove until released.
 
+## Three people and a dog (draft)
+
+At Trial by Joust, look along the near rail for three people in your colours. The dog stands on a box to see over the fence. Compare that with a later Champions’ Joust, first on your own field and then at another house’s stage. The regulars take their packs away with them. The little pennant grows into a banner with the dog's face on it.
+
+- Each joust win counts once. A [trophy](trophies.md) brought home counts for three and a season at the top of the table for six. The three regulars become six, ten and fourteen at four, twelve and twenty-four respectively. A new season keeps the people the last one won.
+- The favourite is the current entrant with the most jousts won for the house. An earlier win in this competition counts as soon as it happens. Look for the star and the chant when that rider comes out. A trophy gets its own sign if the starter really competed at the stage that brought it home. A public [memory](memory.md) of winning the Grand Tourney has its own words too.
+- Read the greeting once the camera has reached the rival. The words clear on a call. A winning chant waits for the verdict. Try **Replay** after an unhorsing and watch the first three jump up one after another. Lose and they put their hands over their faces. Calm motion holds the pose. Muting leaves the words in place.
+- Private challenges and narrow bridges have no travelling party. The regulars keep quiet during a week of mourning and the next, and when both knights are yours.
+
+`src/knights/crowd/` reads the house, its public results and the riders on the field. It adds nothing to the save and has no say in a match. `src/art/knights/terrace.ts` draws the same villagers for both cameras. `src/knights/joust/following.ts` times their response. The lab has no house record.
+
 ## Mounted art
 
 In the isometric view, the rider tucks the lance under the arm as the horse stretches its neck.
