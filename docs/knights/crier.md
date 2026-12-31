@@ -65,6 +65,39 @@ story goes above even the list.
 
 The same week always prints the same paper.
 
+## The last pigeon
+
+**Draft, #401.** On a stage night the windows light up and a pigeon brings the new [season table](season.md)
+to the paper. Watch your crest and one neighbour. The two strips change places if one house has passed the other.
+Afterwards you can still read both old and new places, the totals and the neighbour’s reply. Tap the picture,
+the table or **Skip** to finish. **Back to work** and the other actions work from the first frame.
+
+- The clerk uses the Calendar’s order before and after the completed stage. Points come first, then events won.
+  If those match, the clerk favours you. Nobody moves on the first table. An entry worth zero still counts.
+- Look for the highest house that passed you, or one you passed. If you held your place on level points,
+  hear from the other side of that tie. Otherwise it’s the house just ahead, or the runner-up if you lead.
+- The opening four weeks, a week without a stage, a loss of horse, house or knight, a rescue and the
+  [Long Table](season.md) get no delivery. With a decision due, the headline comes first and the table is still.
+  Reduce Motion shows the final picture at once. All the news is there with sound off.
+- The house settles and saves the week before the flight. The picture has no part in paying anyone or
+  advancing the village clock. A failed save keeps the usual **Try again**. Leaving the page ends the flight.
+  Come back through **Post → The Crier** for the still table below the headline.
+
+### Try week six
+
+The [practice save](../../src/labs/knights/story/results.ts) starts with seed **141**, Briarwood in Lastlight Teal.
+Stay home for three weeks. In week four send Pip alone to the joust, **Aim high** on the first pass and leave
+the rest to the riders. End week five. The checkpoint is here, with **337 crowns**.
+
+In week six tap **Next week**, then **End the week anyway**. Grubb scores five in the Popinjay and seven
+in the lists. House Grubb goes from seventh to third on 13 points. Briarwood drops from fifth to eighth on
+one point. Watch it, skip it or reopen the house during the flight. Each time it’s week seven, **312 crowns**
+and the same results in the Calendar. End that week and there is no pigeon.
+
+The two rows come from [the clerk](../../src/knights/crier/results.ts) and the replies from
+[the neighbours](../../src/knights/crier/pigeonWords.ts). The [game checks](../../tests/knights/results.test.ts)
+and [phone walk](../../scripts/e2e-webkit/house/results.mjs) use that same house.
+
 ## The sporting press
 
 **Draft, #377.** After a stage the Crier may spend one small ad’s worth of space on sport. It uses the spare

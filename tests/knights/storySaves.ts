@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { followingFor, winSong } from '../../src/knights/crowd';
 import { journey } from '../../src/labs/knights/story/journey';
 import { rematch } from '../../src/labs/knights/story/rematch';
+import { pigeonWeek } from '../../src/labs/knights/story/results';
 import * as G from '../../src/knights/game';
 import { leftThere } from '../../src/knights/game/below';
 import { knightIn, turnOf } from '../../src/knights/house';
@@ -93,16 +94,17 @@ if (out) {
   const old = G.newGame({ seed: 7000, name: 'Bot', colours: 'lastlight-teal' });
   writeFileSync(join(out, 'opening.json'), storySave(old, ['boast', 'hall', 'longTable']));
   writeFileSync(join(out, 'training.json'), storySave(rematch().lists));
-  const story = careerSaves();
+  const story = careerSaves(), results = pigeonWeek();
   const yesterday = Date.now() - 24 * 60 * 60 * 1000;
   // The player has already visited the village, and in Aldous's case the hole.
   const returning = G.hear(gooseSave(false), 'village')!.game;
   const rescue = G.hear(G.hear(rescueSave(), 'village')!.game, 'delve')!.game;
   writeFileSync(join(out, 'returning.json'), storySave(returning, [], yesterday));
   writeFileSync(join(out, 'rescue.json'), storySave(rescue, [], yesterday));
+  writeFileSync(join(out, 'stage.json'), storySave(G.nextWeek(story.smith)));
   // This one shows the date of the file to the player.
   writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
-  const games = { ...story, champion, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
+  const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));
     console.log(key, g.house.season, g.house.week, G.latest(g)?.lead.headline, G.latest(g)?.sport?.kind);

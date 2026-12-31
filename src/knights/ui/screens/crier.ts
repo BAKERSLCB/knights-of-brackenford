@@ -11,6 +11,7 @@ import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
 import { crowns, dressed, face } from '../faces';
 import { button, change, screen, toned } from '../parts';
+import { pigeonColumn } from '../results';
 import { plural } from '../words';
 
 const TONES: Partial<Readonly<Record<Line['what'], 'good' | 'bad'>>> = { hurt: 'bad', fit: 'good', left: 'bad', joined: 'good', champions: 'good', stageWon: 'good', plumeWon: 'good', knighted: 'good', fetched: 'good', leftBelow: 'bad' };
@@ -37,7 +38,7 @@ function column({ title, text, source, faces }: Column): HTMLElement {
     el('div', {}, el('h3', { text: title }), el('p', { text }), el('p', { class: 'kn-soft', text: source })));
 }
 
-export function open(desk: Desk<Game>): OpenScreen {
+export function open(desk: Desk<Game>, edition?: string): OpenScreen {
   const start = desk.game(), paper = latest(start), { house } = start;
   if (!paper) throw new Error('No paper has been printed yet');
   const story = (s: Story, lead = false): HTMLElement => {
@@ -75,13 +76,18 @@ export function open(desk: Desk<Game>): OpenScreen {
   const { crowns: c, renown: r } = paper;
   // Use the empty half of a row when there is one. Otherwise the column sits beside the small ads.
   const spare = paper.others.length === 1 && paper.sport;
+  const bells = lost ? [] : bellNews(desk, paper, true);
+  const post = !lost && !year ? pigeonColumn(start, edition === 'fresh' && !bells.length) : null;
+  const front = summary && won ? [] : [story(paper.lead, true)];
+  if (post?.first) front.unshift(post.node);
+  else if (post) front.push(post.node);
   const fight = !lost && homeThisWeek(start).find((n) => canWatchQuest(start, n));
   const node = screen({
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
     body: [...(summary && won ? [el('div', { class: 'kn-card kn-paper kh-paper kh-year' }, story(paper.lead, true))] : []), ...(summary ? [summary] : []),
-      ...(lost ? [] : bellNews(desk, paper, true)),
-      el('div', { class: 'kn-card kn-paper kh-paper' }, ...(summary && won ? [] : [story(paper.lead, true)]), ...paper.others.map((s) => story(s)), ...(spare ? [column(spare)] : []),
+      ...bells,
+      el('div', { class: 'kn-card kn-paper kh-paper' }, ...front, ...paper.others.map((s) => story(s)), ...(spare ? [column(spare)] : []),
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
       ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...(!spare && paper.sport ? [column(paper.sport)] : []), ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,
     el('section', { class: 'kn-card kh-books' }, el('h2', { text: 'The books' }), el('p', { class: 'kh-row' }, el('span', {}, 'Purse ', crowns(c.to)), change(c.to - c.from, 'crowns'), change(r.to - r.from, 'renown')), el('ul', {}, ...books(start)))],
@@ -93,5 +99,5 @@ export function open(desk: Desk<Game>): OpenScreen {
   else if (house.crowns < wageBill(house) * 2 + WAGES.leave && desk.game().steward.said.includes('wages')) desk.tell('poor');
   else if (Object.keys(house.hurt).length && desk.game().steward.said.includes('wages')) desk.tell('hurt');
   else desk.tell('wages');
-  return { node };
+  return post ? { node, close: post.close } : { node };
 }
