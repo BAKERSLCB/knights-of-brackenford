@@ -48,11 +48,11 @@ export const QUEST_LAB_CSS = `
 .kl.ql button.ql-knight[data-at]:not([data-at="home"]) { opacity: 1; } .ql-knight[data-at]:not([data-at="home"]) img { filter: grayscale(1) brightness(.6); }
 .ql-knight[data-at="hurt"] small { color: #ffb59b; }
 
-.ql-foot { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 54px; }
+.ql-foot { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 54px; }
 .ql-chance { text-align: center; font: 400 38px/30px "Jersey 10", "Inter", sans-serif; font-variant-numeric: tabular-nums; }
 .ql-chance small { display: block; font: 500 11px/13px "Inter", system-ui, sans-serif; color: var(--soft); }
-/* A fixed height, so the knights above never move under a finger. Three lines fit. */
-.ql-why { display: grid; gap: 2px; font-size: 13px; line-height: 16px; }
+/* Keep the knights still under a finger. A long explanation can scroll inside the foot. */
+.ql-why { display: grid; max-height: 100%; overflow-y: auto; gap: 2px; font-size: 13px; line-height: 16px; }
 .ql-why span { color: var(--soft); } .ql-why span.is-cost { color: #ffd48a; }
 .kl.ql .ql-foot button { min-width: 92px; height: 50px; font-size: 15px; }
 
@@ -74,11 +74,11 @@ export const QUEST_LAB_CSS = `
 .ql-tale footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--soft); font-size: 12px; }
 .kl.ql .ql-tale footer button { min-width: 120px; font-size: 15px; }
 
-/* The postcard: beside the facts of a trip, and beside the whole story once they are home. Each is a whole
-   number of screen pixels to a painted one on a phone (6px is the frame). */
+/* The postcard sits beside the facts of a trip and the story of how it ended. On a small phone it
+   shrinks to leave room for the spoils and Watch the fight. */
 .ql-card-away { float: right; width: 262px; margin: 0 0 4px 12px; } .ql-quest:has(.ql-card-away) { display: block; } .ql-quest:has(.ql-card-away) > * + * { margin-top: 5px; }
 .ql-card-away canvas, .ql-postcard canvas { display: block; width: 100%; aspect-ratio: 256 / 160; image-rendering: pixelated; border: 3px solid #f4ead2; border-radius: 3px; box-sizing: border-box; }
-@media (min-width: 700px) and (orientation: landscape) {
+@media (orientation: landscape) {
   .ql-tale:has(.ql-postcard) { width: min(800px, 100%); grid-template-columns: 390px minmax(0, 1fr); column-gap: 16px; align-content: start; }
   .ql-tale:has(.ql-postcard) > :not(.ql-postcard) { grid-column: 2; } .ql-postcard { grid-row: 1 / span 4; }
 }
@@ -88,6 +88,38 @@ export const QUEST_LAB_CSS = `
 @media (min-width: 1000px) and (min-height: 560px) { .kl.ql { grid-template-columns: 290px minmax(0, 1fr); } .kl.ql button.ql-knight { height: 116px; } .ql-knight img { width: 64px; height: 64px; } }
 /* Narrow, or a notch either side: drop the labels that repeat themselves. */
 @media (max-width: 760px) { .ql-from { display: none; } }
+@media (orientation: landscape) and (max-width: 760px) {
+  .kl.ql { --ql-board: clamp(154px, 27vw, 208px); grid-template-columns: var(--ql-board) minmax(0, 1fr); }
+  /* Give the six totals the bottom of the board, clear of the buttons along the top. */
+  .ql-when { margin-right: auto; }
+  .ql-purse { position: absolute; left: calc(8px + var(--l)); bottom: calc(6px + var(--b)); width: calc(var(--ql-board) - 8px);
+    display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 4px; padding: 4px 0; background: var(--panel); border-radius: 6px; }
+  .ql-left { padding-bottom: calc(90px + var(--b)); }
+  .ql-list { padding-bottom: 0; }
+  .kl.ql .ql-tabs button { padding: 0 2px; font-size: 12px; }
+  .kl.ql button.ql-card { height: 72px; }
+  .ql-card small { font-size: 11px; line-height: 13px; white-space: normal; }
+  .ql-house { gap: 2px; grid-template-columns: repeat(8, minmax(44px, 1fr)); overflow-x: auto; }
+  .ql-knight small { font-size: 11px; }
+  .ql-foot { height: 60px; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px; }
+  .ql-chance { font-size: 32px; }
+  .ql-why { font-size: 12px; line-height: 14px; }
+  .kl.ql .ql-foot button { min-width: 68px; padding-inline: 6px; }
+  .ql-tale:has(.ql-postcard) { grid-template-columns: 40% minmax(0, 1fr); padding: 10px; gap: 8px; }
+  .ql-postcard { align-self: center; }
+  .ql-faces img { width: 32px; height: 32px; }
+  .ql-tale h2 { font-size: 23px; line-height: 21px; }
+  .ql-tale > p { font-size: 13px; line-height: 17px; }
+  .kl.ql .ql-tale footer button { min-width: 100px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .ql-main { gap: 4px; padding-block: 4px calc(4px + var(--b)); }
+  .ql-quest { gap: 3px; }
+  .ql-head h2 { font-size: 23px; line-height: 21px; }
+  .ql-pitch, .ql-facts { font-size: 13px; line-height: 16px; }
+  .kl.ql button.ql-knight { height: 78px; }
+  .ql-knight img { width: 36px; height: 36px; }
+}
 @media (orientation: portrait) {
   .kl.ql { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); } .ql-top { flex-wrap: wrap; } .ql-purse { order: 9; flex-basis: 100%; }
   .ql-when { margin-right: auto; } .ql-left { padding-right: 8px; } .ql-list { max-height: 26dvh; } .ql-house { grid-template-columns: repeat(4, minmax(0, 1fr)); }
