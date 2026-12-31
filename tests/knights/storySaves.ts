@@ -87,6 +87,8 @@ if (out) {
   writeFileSync(join(out, 'opening.json'), storySave(old, ['boast', 'hall', 'longTable']));
   writeFileSync(join(out, 'training.json'), storySave(rematch().lists));
   const story = careerSaves();
+  // This one shows the date of the file to the player.
+  writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
   const games = { ...story, champion, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));

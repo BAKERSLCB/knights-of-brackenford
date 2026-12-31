@@ -9,10 +9,10 @@ import { decodeSave, encodeSave } from '../../src/knights/save/envelope';
 import { play, PLANS } from './gameBots';
 
 /** A real slot, using a fixed date and revision so only the contents can change its size. */
-export function storySave(g: Game, omit: string[] = []): string {
+export function storySave(g: Game, omit: string[] = [], savedAt = 1): string {
   const { summary, sections } = saveOf(g);
   for (const key of omit) delete sections[key];
-  const text = encodeSave({ summary, revision: 1, savedAt: 1 }, new Map(Object.entries(sections).map(([id, section]) => [id, JSON.stringify(section)])));
+  const text = encodeSave({ summary, revision: 1, savedAt }, new Map(Object.entries(sections).map(([id, section]) => [id, JSON.stringify(section)])));
   const decoded = decodeSave(text, CHECKS);
   if (decoded.status !== 'ok' || !gameFrom(decoded.saved.sections)) throw new Error(`Bad save for ${g.house.seed} in season ${summary.season} week ${summary.week}: ${decoded.status === 'damaged' ? decoded.problem : decoded.status}`);
   return text;

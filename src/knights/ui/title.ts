@@ -26,7 +26,8 @@ function agoOf(then: number): string {
 }
 
 export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game) => void): void {
-  const listed = saves.list(), latest = listed.filter((s) => s.status === 'ready').sort((a, b) => b.lastPlayed - a.lastPlayed)[0];
+  const newest = (all: SlotListing[]) => all.filter((s) => s.status === 'ready').sort((a, b) => b.lastPlayed - a.lastPlayed)[0];
+  let latest = newest(saves.list());
   const old = latest?.summary.colours, start: HouseId = old && isHouseId(old) ? old : HOUSE_IDS[dice(HOUSE_IDS.length)]!, arms = armsFrom(latest?.summary.arms);
   const show = newGame({ seed: 1, name: 'Nobody', colours: start }), town = townPicture(villageOf(show), start, (id) => { const k = knightIn(show.house, id); return k && wearing(k, shown); }, '');
   town.stage.setWeek(latest?.summary.week ?? 1);
@@ -51,7 +52,7 @@ export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game
     return null;
   });
 
-  function card(s: SlotListing): HTMLElement {
+  function card(s: SlotListing, imported?: Slot): HTMLElement {
     const remove = button(sure === s.slot ? 'Sure? It’s gone for good' : 'Delete', () => {
       if (sure !== s.slot) { sure = s.slot; slots(); return; }
       sure = null; void wait(async () => { const done = await saves.delete(s.slot); return done.ok ? null : done.message; });
@@ -60,16 +61,31 @@ export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game
     if (s.status !== 'ready') return el('article', { class: 'kn-card kh-slot' }, el('h2', { text: 'Can’t be opened' }), el('p', { text: s.message }), ...(s.status === 'damaged' ? [remove] : []));
     const { houseName, colours, season, week, crowns: purse, motto } = s.summary, arms = armsFrom(s.summary.arms), node = el('article', { class: 'kn-card kh-slot has-house' },
       el('div', { class: 'kh-slot-name' }, ...(arms && isHouseId(colours) ? [bannerPicture(1, colours, arms).node] : []), el('div', {}, el('h2', { text: houseName }), ...(motto ? [el('p', { class: 'kh-motto', text: `“${motto}”` })] : []))),
-      el('p', {}, `Season ${season}, week ${week}. `, crowns(purse)), el('p', { class: 'kn-soft', text: `Played ${agoOf(s.lastPlayed)}${s.recovered ? '. Its newest save was damaged, so this is the one before' : ''}` }),
+      el('p', {}, `Season ${season}, week ${week}. `, crowns(purse)), s.slot === imported ? el('p', { class: 'kn-soft', attrs: { role: 'status' }, text: `Imported to slot ${s.slot}` })
+        : el('p', { class: 'kn-soft', text: `Played ${agoOf(s.lastPlayed)}${s.recovered ? '. Its newest save was damaged, so this is the one before' : ''}` }),
       button('Carry on', () => { void carryOn(s.slot); }, { kind: s.slot === latest?.slot ? 'main' : 'plain' }).node, remove);
     if (isHouseId(colours)) dress(node, colours);
     return node;
   }
   let firstEmpty: Slot | undefined;
-  function slots(): void {
-    const all = saves.list(); firstEmpty = all.find((s) => s.status === 'empty')?.slot;
+  function slots(imported?: Slot): void {
+    const all = saves.list(); latest = newest(all); firstEmpty = all.find((s) => s.status === 'empty')?.slot;
     shown = arms; town.stage.setHouse(start, arms);
-    page.replaceChildren(el('section', { class: 'kh-front' }, el('h1', { class: 'kh-logo', text: BRAND.name }), ...(problem ? [el('p', { class: 'kn-card kh-problem', text: problem, attrs: { role: 'alert' } })] : []), el('div', { class: 'kh-slots' }, ...all.map(card))));
+    const files = button('House files', async () => {
+      if (busy) return;
+      sure = null; problem = '';
+      files.block('Opening…');
+      try {
+        const { houseFiles } = await import('./houseFiles');
+        if (files.node.isConnected && !busy) houseFiles(page, saves, slots);
+      } catch {
+        if (files.node.isConnected && !busy) { problem = 'Can’t open House files. Check your connection and try again.'; slots(); }
+      }
+    });
+    page.replaceChildren(el('section', { class: 'kh-front' },
+      el('div', { class: 'kh-title-row' }, el('h1', { class: 'kh-logo', text: BRAND.name }), files.node),
+      ...(problem ? [el('p', { class: 'kn-card kh-problem', text: problem, attrs: { role: 'alert' } })] : []),
+      el('div', { class: 'kh-slots' }, ...all.map((s) => card(s, imported)))));
   }
 
   function found(slot: Slot): void {

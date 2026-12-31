@@ -111,9 +111,24 @@ export const GAME_CSS = `
 @media (max-height: 340px) and (orientation: landscape) { .kh:has(> .kh-trouble:not([hidden])) :is(.pj-dock > .pj-prompt, .oc-move > small:last-child) { display: none; } }
 
 /* The title */
-.kh .kh-front { position: absolute; inset: 0; overflow: hidden auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 10px var(--kn-side-r) 10px var(--kn-side-l); }
-.kh .kh-logo { margin: 0 auto; padding: 4px 18px; border-radius: 10px; background: var(--kn-panel); font-size: var(--kn-text-big); text-align: center; }
-.kh .kh-problem { margin: 0 auto; }
+.kh .kh-front { position: absolute; inset: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--kn-side-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--kn-side-l); }
+.kh .kh-front > * { flex: none; } .kh .kh-front > .kh-slots { margin-bottom: auto; }
+.kh .kh-title-row { width: 100%; max-width: 860px; margin: auto auto 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; } .kh .kh-title-row .kn-btn { grid-column: 3; justify-self: end; min-width: max-content; white-space: nowrap; }
+.kh .kh-logo { grid-column: 2; margin: 0 auto; padding: 4px 18px; border-radius: 10px; background: var(--kn-panel); font-size: var(--kn-text-big); text-align: center; }
+.kh .kh-problem { margin: 0 auto; overflow-wrap: anywhere; }
+.kh .kh-files .kh-slot > :last-child { margin-top: auto; }
+.kh .kh-file-tip { max-width: 860px; margin: 0 auto 10px; overflow-wrap: anywhere; }
+.kh .kh-preview { max-width: 460px; margin: auto; display: grid; gap: 8px; border-left: 10px solid var(--cloth); box-shadow: inset 3px 0 var(--trim); }
+.kh .kh-preview .kh-slot-name { align-items: center; }
+.kh .kn-body:has(> .kh-preview) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.kh .kh-preview-party { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .kh .kh-preview-party p { flex: 1 1 160px; }
+@media (max-height: 340px), (max-width: 640px) {
+  .kh .kh-title-row .kh-logo { font-size: var(--kn-text-title); padding: 4px 8px; }
+  .kh .kh-front { gap: 8px; }
+  .kh .kh-slots .kh-slot { padding: 6px 8px; gap: 5px; }
+  .kh .kh-slots .kh-slot .kn-btn + .kn-btn { margin-top: 3px; }
+  .kh .kh-slots .kh-slot > .kn-btn { padding-inline: 5px; }
+}
 .kh .kh-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 860px; margin: 0 auto; }
 .kh .kh-slot { display: flex; flex-direction: column; gap: 8px; } .kh .kh-slot .kn-btn { width: 100%; } .kh .kh-slot > p + .kn-btn { margin-top: auto; }
 .kh .kh-slot.has-house { border-top: 10px solid var(--cloth); box-shadow: inset 0 3px 0 var(--trim); }
@@ -122,7 +137,7 @@ export const GAME_CSS = `
 .kh .kh-founding > .kh-banner { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(var(--kn-side-l) + 60px + 384px + 8px); width: 190px; }
 /* On the smallest phones the card leaves room for a smaller banner, and the motto is only on its own tab. */
 @media (max-width: 659px) and (orientation: landscape) { .kh .kh-founding > .kh-banner { left: calc(100% - 140px + var(--kn-side-l) + 8px); width: 112px; } .kh .kh-founding > .kh-banner canvas { width: 86px !important; height: auto !important; } .kh .kh-founding .kh-ribbon { display: none; } }
-.kh .kh-slot-name { display: flex; gap: 10px; min-width: 0; } .kh .kh-slot-name > div:last-child { min-width: 0; } .kh .kh-motto { font-size: var(--kn-text-small); font-style: italic; }
+.kh .kh-slot-name { display: flex; gap: 10px; min-width: 0; overflow-wrap: anywhere; } .kh .kh-slot-name > div:last-child { min-width: 0; } .kh .kh-motto { font-size: var(--kn-text-small); font-style: italic; }
 
 /* The banner */
 .kh .kh-design { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .kh .kh-design .kn-picker .kn-btn { flex: 1 1 auto; min-width: 0; padding: 6px 4px; } .kh .kh-design .kn-picker .kn-mark { display: none; }
