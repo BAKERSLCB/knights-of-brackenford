@@ -51,7 +51,7 @@ export const grand: Field = {
   },
   near: (d, { beat }) => {
     const rail = railing(150, GOLD);
-    return [...[-420, -264, 40, 196, 352].map((u) => put(rail, u, 92)), stood(trumpeter(heralds, beat), -236, 112), stood(pavilion(d.houses.left, true), -372, 118), flag(d, 'left', -282, 98, beat), flag(d, 'right', 430, 110, beat), stood(oak(4), 190, 176)];
+    return [...[-420, -264, 40, 196, 352].map((u) => put(rail, u, 92)), stood(trumpeter(heralds, beat), -236, 112), stood(pavilion(d.houses.left, true), -372, 118), flag(d, 'left', -282, 98, beat), flag(d, 'right', 430, 110, beat), stood(oak(4), 252, 200)];
   },
   landing: { splash: ['#fff1e6', '#f08fb0', '#45b86a', '#d9984a', '#d6304a'], across: { left: 66, right: -66 }, drop: 0, wet: false },
   side: {

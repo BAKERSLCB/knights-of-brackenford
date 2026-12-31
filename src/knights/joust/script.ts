@@ -29,6 +29,8 @@ const PACE: Readonly<Record<Call, number>> = { high: 0, brace: -14, spur: 20 };
 
 export interface Script {
   pass: PassResult;
+  /** A house with a following. Other jousts keep the sound of the wider stands. */
+  support?: 'few' | 'many';
   /** Sound follows the headgear actually worn and the angle at the start of the pass. */
   helmet?: 'fixed' | 'duck' | 'roll';
   /** When the lances meet, and how long the picture holds there. */

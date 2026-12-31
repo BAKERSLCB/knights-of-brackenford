@@ -9,6 +9,7 @@ import type { Look, Metal } from '../roster';
 import { Easel, EDGE, type Shade } from './easel';
 import { CLOSED, HAIR_TONES, HAIR_UNDER, HANGS, METAL_TONES, SHAVEN, type Face } from './face';
 import { faceShape, type FaceShape } from './faceShape';
+import { paintFitting } from '../fitting';
 import { paintPlume } from '../plume';
 import { eyes, mouth, visor } from './portraitExpressions';
 import { behindHat, frontHat } from './hats';
@@ -301,6 +302,7 @@ export function portraitArt(look: Look & { face: Face }, house: HouseId, traits:
   const s = sitter(look.face, look.metal, livery(house), look.reaction);
   backdrop(s.e); prop(s, look); head(s, look);
   if (look.plume) paintPlume(s.e);
+  paintFitting(s.e, look);
   paintTelltales(s.e, telltalesOf({ traits }), look.face);
   return s.e.finish();
 }

@@ -160,9 +160,17 @@ describe('the editor', () => {
     expect(print({ house: house(), competitions: [find('grudge', (c) => lost(c) && !hurts(c))] }).lead.under).not.toContain('infirmary');
   });
 
+  it('does not run a lost or found goose advert beside either rescue result', () => {
+    for (const won of [true, false]) for (let seed = 1; seed <= 60; seed++) {
+      const { ads } = print({ house: house({ seed }), quests: [quest('gooseHunt', won)] });
+      expect(ads).toHaveLength(CRIER.ads);
+      expect(ads.some((a) => a.id === 'goose' || a.id === 'foundGoose')).toBe(false);
+    }
+  });
+
   it('writes up quests, with the full account kept for a tap', () => {
     for (const id of Object.keys(QUESTS) as QuestId[]) {
-      expect(print({ house: house(), quests: [quest(id, true)] }).lead).toMatchObject({ kind: 'questWon', line: `questWon.${QUESTS[id].kind}`, knightId: 'pip', report: 'What went on.' });
+      expect(print({ house: house(), quests: [quest(id, true)] }).lead).toMatchObject({ kind: 'questWon', line: `questWon.${id === 'gooseHunt' ? id : QUESTS[id].kind}`, knightId: 'pip', report: 'What went on.' });
       expect(print({ house: house({}, [{ what: 'hurt', knightId: 'pip', weeks: 2, text: 'x' }]), quests: [quest(id, false)] }).lead.under).toMatch(/for 2 weeks\.$/);
     }
     expect(kinds({ house: house(), quests: [{ kind: 'arrived', questId: 'geese' }] })).toEqual(['quiet']);

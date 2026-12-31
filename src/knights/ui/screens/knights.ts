@@ -3,7 +3,7 @@ import { el, hintScroll } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
 import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, fetchNow, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, whyNotCaptain, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
-import { BOOKS } from '../../delve';
+import { BOOKS, HAND } from '../../delve';
 import { FAMILIES } from '../../families';
 import { askingWage, dayOf, downTheHole, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
@@ -191,6 +191,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
       ...(late ? [] : word),
       statList(k),
       el('p', { class: 'kn-soft', text: 'Archery makes no difference in a joust. Everything else does.' }),
+      ...(k.look.fitted ? [el('p', {}, el('strong', { text: HAND.choice[k.look.fitted] }), ' ', toned('good', HAND.good[k.look.fitted]), ' ', toned('bad', HAND.bad[k.look.fitted]))] : []),
       ...traitList(k.traits),
       ...tie(k, house.knights),
       el('p', { text: r.ridden ? `Won ${r.won} of ${plural(r.ridden, 'joust')} and put ${r.unhorsings} on the ground.` : 'Has not ridden for you yet.' }),

@@ -63,8 +63,8 @@ function changed(src: PixelBuffer, state: State): PixelBuffer {
 /** How tall each build stands to the middle of the head. */
 const headUp = (f: Figure): number => { const { hip, torso } = FRAMES[f.look.build]; return torso - hip + 10; };
 
-export function place(s: Stage, knight: Figure, house: HouseId, at: Spot): Placed {
-  const { w, h, x, y } = SIZES.foot, b = new Brush(w, h, x, y), p = pose(at.pose, knight), side = at.flip ? -1 : 1;
+export function place(s: Stage, knight: Figure, house: HouseId, at: Spot, p = pose(at.pose, knight)): Placed {
+  const { w, h, x, y } = SIZES.foot, b = new Brush(w, h, x, y), side = at.flip ? -1 : 1;
   let hand: Vec = [0, 0], head: Vec = [2 + p.hip[0], p.hip[1] - headUp(knight)];
   if (at.pose === 'flat') {
     // Turned about the belt until they lie on their back, head to the left.

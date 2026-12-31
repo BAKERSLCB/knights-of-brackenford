@@ -29,6 +29,13 @@ export interface QuestText {
 export const KIND_NAMES: Readonly<Record<QuestKind, string>> = { search: 'Search', war: 'War', court: 'Court', monster: 'Monster' };
 export const SOURCE_NAMES: Readonly<Record<QuestSource, string>> = { liege: 'Your liege', villager: 'A villager', event: 'Village event' };
 
+/** Each line has a still of its own for players who step through the fight. */
+export function huntLines(bird: boolean, won: boolean, lead: string): readonly string[] {
+  return bird
+    ? ['The humming stops. The honking starts.', `${lead} takes aim at the cord.`, won ? 'The cord snaps. The goose charges.' : 'The knot holds. The beast pulls.', won ? 'One very proud goose.' : 'One very good knot.']
+    : ['A trail of left shoes.', `${lead} draws a bead on the beast.`, won ? 'A hit! It coughs up the shoes.' : 'A miss. It charges!', won ? 'Forty left shoes. All accounted for.' : 'Even more left shoes.'];
+}
+
 const quests = {
   // ── Searches and finds ───────────────────────────────────────────────────
   griffin: {
@@ -175,6 +182,13 @@ const quests = {
   },
 
   // ── Monsters ─────────────────────────────────────────────────────────────
+  gooseHunt: {
+    kind: 'monster', source: 'villager', title: 'Something took the goose',
+    pitch: 'Goose gone. Feathers found. Also a boot. The boot is large. Follow the humming and bring the bird home.',
+    why: { archery: 'One good shot could cut the cord.', strength: 'Something bigger than a goose is pulling back.' },
+    success: '{party} shot through the cord. The goose took it from there. It now patrols the square, looking for a promotion.',
+    failure: '{party} shot the knot. It held. The thing on the other end gave the cord a tug and sent them home in a heap.',
+  },
   shoes: {
     kind: 'monster', source: 'villager', title: 'Something in the woods',
     pitch: 'There\'s something in the woods. It\'s big, it hums, and it has eaten every left shoe in the village.',

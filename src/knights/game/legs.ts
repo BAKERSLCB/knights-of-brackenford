@@ -2,6 +2,7 @@
 // its riders the moment it is over, so the next page you open says so. The rules are in src/knights/tourney/legs.ts.
 import { whereabouts, type HouseKnight, type HouseState } from '../house';
 import { legsFor, restedBy, tireBy, tireFrom, tiringOf, TOURNEY_TUNING, type Competition, type Legs, type RivalHouse, type SportId, type Weariness } from '../tourney';
+import { FITTING } from '../people';
 import { STAGES } from '../stages';
 import { isRecord, type System } from './system';
 import type { Game } from './systems';
@@ -28,14 +29,19 @@ export const tiredRiders = (state: LegsState, houses: readonly RivalHouse[]): Ri
 export function afterTheWeek({ tiredness }: LegsState, house: HouseState, rivals: readonly RivalHouse[], ridden: readonly Competition[], others: readonly Competition[], drilled: ReadonlySet<string> = new Set(), tents: ReadonlySet<string> = new Set(), watching: readonly string[] = []): LegsState {
   const now = others.reduce(tireFrom, tiredness), rode = new Set([...ridden, ...others].flatMap((c) => c.entrants.map((e) => e.id))), next: Record<string, number> = {};
   const put = (id: string, n: number): void => { if (n > 0) next[id] = n; };
+  // One pot per house. A ladle away from the kitchen feeds nobody.
+  const soup = house.knights.some(({ id, look }) => look.fitted === 'ladle' && !rode.has(id) && !tents.has(id) && !watching.includes(id) && whereabouts(house, id).at === 'home') ? FITTING.ladle.soup : 0;
   const yours = ({ id, age }: HouseKnight): number => {
     const at = whereabouts(house, id), n = now[id] ?? 0;
     if (at.at === 'busy' && at.errand.kind === 'quest') return tireBy(n, T.quest);
     if (drilled.has(id)) return tireBy(n, STAGES.drill.tires);
-    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && (at.errand.kind === 'duty' || at.errand.kind === 'delve' || at.errand.kind === 'below')) ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : 0);
+    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && (at.errand.kind === 'duty' || at.errand.kind === 'delve' || at.errand.kind === 'below')) ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : at.at === 'home' ? -soup : 0);
   };
   for (const k of house.knights) put(k.id, yours(k));
-  for (const { id, age } of rivals.flatMap((h) => h.riders)) put(id, rode.has(id) ? now[id] ?? 0 : restedBy(now[id], age));
+  for (const { riders } of rivals) {
+    const served = riders.some(({ id, look }) => look.fitted === 'ladle' && !rode.has(id));
+    for (const { id, age } of riders) put(id, rode.has(id) ? now[id] ?? 0 : restedBy(now[id], age, served ? -FITTING.ladle.soup : 0));
+  }
   return { tiredness: next };
 }
 

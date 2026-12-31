@@ -2,7 +2,7 @@
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
 import type { Story } from '../../crier';
-import { atCourt, atSupper, homeThisWeek, knightOfSeason, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
+import { atCourt, atSupper, canWatchQuest, homeThisWeek, knightOfSeason, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
 import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
 import { TABLE_WORDS } from '../../stages';
 import { crierPostcard } from '../../postcard';
@@ -66,6 +66,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ...(knight ? [[TABLE_WORDS.award, knight.name]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
       .flatMap(([dt, dd]) => [el('dt', { text: dt }), el('dd', { text: dd })])));
   const { crowns: c, renown: r } = paper;
+  const fight = !lost && homeThisWeek(start).find((n) => canWatchQuest(start, n));
   const node = screen({
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
@@ -74,7 +75,7 @@ export function open(desk: Desk<Game>): OpenScreen {
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
       ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,
     el('section', { class: 'kn-card kh-books' }, el('h2', { text: 'The books' }), el('p', { class: 'kh-row' }, el('span', {}, 'Purse ', crowns(c.to)), change(c.to - c.from, 'crowns'), change(r.to - r.from, 'renown')), el('ul', {}, ...books(start)))],
-    left: homeThisWeek(start).length ? [button('Home from a quest', () => desk.go('quests')).node] : mail(start).length ? [button('A letter from the road', () => desk.go('quests', `out-${mail(start)[0]!.trip.offer.id}`)).node] : [],
+    left: lost ? [] : fight ? [button('Watch the fight', () => desk.go('quests', `watch-${fight.questId}`)).node] : homeThisWeek(start).length ? [button('Home from a quest', () => desk.go('quests')).node] : mail(start).length ? [button('A letter from the road', () => desk.go('quests', `out-${mail(start)[0]!.trip.offer.id}`)).node] : [],
     right: [...(lost ? [] : [crierPostcard(start, paper)]), atCourt(start).length ? button('Morning court', () => desk.go('court'), { kind: 'main', note: `${plural(atCourt(start).length, 'person').replace('persons', 'people')} to see you` }).node
       : button(year ? `Start season ${house.season}` : 'Back to work', () => desk.home(), { kind: 'main' }).node],
   });

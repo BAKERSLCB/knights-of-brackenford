@@ -14,8 +14,9 @@ import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
 import { nameAt, waitingAtCourt } from './court';
-import { BOOKS, FETCH, gotThem, lastFloor, turnBack } from '../delve';
+import { BOOKS, FETCH, HAND, gotThem, lastFloor, turnBack } from '../delve';
 import { fetchNow, nobodyStands } from './below';
+import { atSmith } from './hand';
 import { ifLeft } from './delve';
 import { atRisk, eatingGrain, larder } from './estate';
 import { nowhereYet, whyNoTourney } from './hosting';
@@ -116,8 +117,14 @@ function home(game: Game): Undone[] {
 /** Whoever is under Barrow Hill, and what becomes of them. Somebody who was left there comes first, in the week they can be fetched: nothing else on the list is as much. */
 function below(game: Game): Undone[] {
   const at = ifLeft(game), { trip, below: left } = game.delve, now = trip?.now, going = now?.fetch?.who.name, screen = 'delve';
+  const smith = atSmith(game);
+  if (smith) return [{ what: HAND.needs(smith.name), cost: HAND.fallback, screen }];
   // From the stairs beside them, they are as good as home.
   if (at === 'stairs' && now && going && gotThem(turnBack(now))) return [{ what: W.withThem(going), cost: W.home(going), screen }];
+  if (at && now?.wall?.taken) {
+    const out = at === 'doors' ? 'They keep the treasure and lose the haul.' : W[at];
+    return [{ what: BOOKS.under, cost: `${out} ${HAND.fallback}`, screen }];
+  }
   const last = at === 'fight' && now?.fetch && now.floor === lastFloor(now);
   return [
     ...(left && fetchNow(game) ? [{ what: BOOKS.still(left.who.name), cost: last ? W.unless : nobodyStands(game) ? FETCH.stands : W.dies, screen }] : []),

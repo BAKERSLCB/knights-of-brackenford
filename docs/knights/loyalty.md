@@ -59,6 +59,7 @@ A memory fades, but what it did to their loyalty doesn't. The faintest are forgo
 | Whoever they [look up to](captain.md) left the house | −10 | |
 | Something moved whoever they look up to | A third of it | |
 | Something moved your captain | A tenth of it, to everybody | |
+| The smith fitted them with a [hook, iron hand or ladle](delve.md#the-hand) | +10 | |
 | You left them [under Barrow Hill](delve.md#left-behind) | −15 | |
 | You went back and got them | +15 | |
 | Nobody went back for somebody else | −12 for a friend of theirs, −5 for everybody else | |

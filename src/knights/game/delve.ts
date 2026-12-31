@@ -3,13 +3,15 @@
 //
 // A trip is saved before anything of it is shown, and settled in the same save that ends it, so one that is over but not paid for can't exist.
 import { FIND_IDS, FINDS, isForFoot, footOf, footPiece, ready, takeOut, theFind, thingIn, worn, type FindId } from '../armoury';
-import { BOOKS, DELVE_HOUSE_TUNING as T, DELVE_TUNING, fallen, FOES, gotThem, hardFor, levelOf, listen, meet, newLore, paysFor, renownFor, startFetch, startTrip, turnBack, WHY_NOT, type FloorLog, type Foe, type Lore, type Thing, type Trip } from '../delve';
+import { BOOKS, HAND, DELVE_HOUSE_TUNING as T, DELVE_TUNING, fallen, FOES, gotThem, hardFor, levelOf, listen, meet, newLore, paysFor, renownFor, startFetch, startTrip, turnBack, WHY_NOT, type FloorLog, type Foe, type Lore, type Thing, TREASURES, type Treasure, type Trip } from '../delve';
 import { atHome, change, dayOf, giveXp, hurt, knightIn, note, seasonAt, send, turnOf, weeksIn, type HouseKnight } from '../house';
 import { guarding, hitting, OLD_FOOT, PAIR_ARMOURS, type FootKit, type FootPiece, type PairArmour, type PairFighter, type PairWeapon } from '../pairs';
+import { asFitted } from '../people';
 import { branch, chance } from '../people/roll';
 import { legsCost, tireBy } from '../tourney';
 import { setsFor } from './armoury';
 import { broughtUp, fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, remembered, whyNotFetch, type Below, type Grave } from './below';
+import { atSmith, fitHand, isWall, payTreasure, seeWall, validHand, type Hand } from './hand';
 import { bringHome } from './finds';
 import { legsIn } from './legs';
 import { sentSpent } from './memory';
@@ -30,6 +32,8 @@ export interface LastTrip {
   /** Weeks each of them misses, by who they are. */
   hurt: Readonly<Record<string, number>>;
   find?: FindId;
+  /** Separate from the haul. */
+  treasure?: Treasure;
   /** Nobody had walked out from as deep. */
   record?: true;
   log: readonly FloorLog[];
@@ -47,6 +51,7 @@ export interface DelveState {
   last: LastTrip | null;
   /** Somebody left behind, and everybody nobody went back for, oldest first (below.ts). Missing in a save from before that could happen. */
   below?: Below | null; graves?: readonly Grave[];
+  hand?: Hand;
 }
 
 /** Everything the house knows about what is down there. It belongs to the house, so three new knights know it too. A copy: change it freely. */
@@ -89,7 +94,7 @@ export interface Pack { party: readonly Packed[]; bag: readonly Thing[] }
 const goodAt = (k: Pick<HouseKnight, 'stats'>): number => (hitting(k) + guarding(k)) / 2;
 /** One of yours as the hole meets them, with whatever tired legs take off. */
 export function asDelver(game: Game, k: HouseKnight, { weapon, armour }: FootKit): PairFighter {
-  const off = legsCost(legsIn(game, k.id)), stats = off ? Object.fromEntries(Object.entries(k.stats).map(([s, n]) => [s, Math.max(1, n - off)])) as HouseKnight['stats'] : k.stats;
+  const onFoot = asFitted('delve', k.stats, k.look), off = legsCost(legsIn(game, k.id)), stats = off ? Object.fromEntries(Object.entries(onFoot).map(([s, n]) => [s, Math.max(1, n - off)])) as HouseKnight['stats'] : onFoot;
   return { id: k.id, name: k.name, house: game.house.colours, stats, weapon, armour };
 }
 
@@ -164,13 +169,19 @@ export const fetchSeed = ({ house, delve: { below } }: Pick<Game, 'house' | 'del
 export function step(game: Game, now: Trip): Game {
   const { trip } = game.delve;
   if (!trip) return game;
+  // Only reachIn can mark something taken. Keep it on the trip through every later floor, including a fight.
+  const wall = trip.now.wall;
+  if (now.wall?.taken !== wall?.taken || (wall?.taken && (now.left || now.fetch || !now.party.some((p) => p.who.id === wall.who)))) return game;
+  if (wall?.taken || (wall && now.at === 'stairs' && now.floor === wall.floor)) now = { ...now, wall };
+  else if (now.wall) { const { wall: _, ...plain } = now; now = plain; }
   // Somebody is only ever left because the house could, and the player said so.
   const leaving = now.left && !trip.now.left ? mayLeave(game, trip.now) : null;
   if (now.left && !trip.now.left && leaving?.id !== now.left.who.id) return game;
   const lore = loreOf(game.delve);
   for (const { door } of now.log.slice(trip.now.log.length)) meet(lore, door.foe, door.tell);
   const on: Game = { ...game, delve: { ...game.delve, ...written(lore), trip: { before: now.at === 'doors' ? now : trip.before, now } } }, next = leaving ? leftThere(on, now.left!, leaving.until) : on;
-  return now.at !== 'over' ? next : now.fetch ? settleFetch(next, now) : settleTrip(next, now);
+  if (now.at === 'stairs' && trip.now.at !== 'stairs') return seeWall(next);
+  return now.at !== 'over' ? next : now.fetch ? settleFetch(next, now) : settleTrip(payTreasure(next), now);
 }
 
 /** The weeks somebody who fell misses: by where it was, or the same for everybody when all of them did. */
@@ -197,7 +208,7 @@ function settleTrip(game: Game, t: Trip): Game {
   const tiredness = { ...game.legs.tiredness, ...Object.fromEntries(party.map(({ id }) => [id, tireBy(game.legs.tiredness[id], down.includes(id) ? T.tires.fell : T.tires.each)])) };
   const { armoury } = worn(game.armoury, t.party.map(({ who: { id, name, weapon, armour } }) => ({ id, name, foot: { weapon, armour } })), { turn, at: BOOKS.at, won: home ? t.party.map((d) => d.who.id) : [], toll: { trodden: [], dented: down } });
   const settled: Game = { ...game, house, armoury, legs: { ...game.legs, tiredness } }, found = home && floor === DELVE_TUNING.floors ? oddThing(settled, t, party) : null;
-  const last: LastTrip = { turn, out, floor, crowns, renown, party: t.party.map((d) => d.who.id), hurt: weeks, log: t.log, ...(found ? { find: found.find } : {}), ...(record ? { record: true as const } : {}), ...(t.left ? { left: t.left.who.id } : {}) };
+  const last: LastTrip = { turn, out, floor, crowns, renown, party: t.party.map((d) => d.who.id), hurt: weeks, log: t.log, ...(t.wall?.taken ? { treasure: t.wall.what } : {}), ...(found ? { find: found.find } : {}), ...(record ? { record: true as const } : {}), ...(t.left ? { left: t.left.who.id } : {}) };
   return { ...(found?.game ?? settled), delve: { ...game.delve, trip: null, last, deepest: record ? { floor, season: house.season, names: t.party.map((d) => d.who.name) } : game.delve.deepest } };
 }
 
@@ -251,7 +262,7 @@ const isLeft = (l: unknown): boolean => isRecord(l) && isWho(l.who) && Number.is
 function isTrip(v: unknown): boolean {
   if (!isRecord(v)) return false;
   const delver = (d: unknown): boolean => isRecord(d) && Number.isFinite(d.health) && Number.isFinite(d.wind) && isWho(d.who);
-  return Number.isInteger(v.seed) && Array.isArray(v.party) && (v.fetch ? v.party.length > 0 && v.party.length <= DELVE_TUNING.party + 1 : v.party.length + (v.left ? 1 : 0) === DELVE_TUNING.party) && v.party.every(delver) && [v.left, v.fetch].every((l) => l === undefined || isLeft(l)) && Array.isArray(v.bag) && Array.isArray(v.log) && Number.isFinite(v.pile)
+  return (v.wall === undefined || isWall(v.wall)) && Number.isInteger(v.seed) && Array.isArray(v.party) && (v.fetch ? v.party.length > 0 && v.party.length <= DELVE_TUNING.party + 1 : v.party.length + (v.left ? 1 : 0) === DELVE_TUNING.party) && v.party.every(delver) && [v.left, v.fetch].every((l) => l === undefined || isLeft(l)) && Array.isArray(v.bag) && Array.isArray(v.log) && Number.isFinite(v.pile)
     && Number.isInteger(v.floor) && (v.floor as number) >= 1 && (v.floor as number) <= DELVE_TUNING.floors && ['doors', 'fight', 'stairs'].includes(v.at as string)
     && (v.at !== 'fight' || (isRecord(v.fight) && isRecord(v.fight.door) && (FOES as readonly unknown[]).includes(v.fight.door.foe) && v.fight.asked === 'now' && Array.isArray(v.fight.pack) && Array.isArray(v.fight.rounds) && typeof v.fight.front === 'string'))
     && [v.hard, v.pays].every((n) => n === undefined || Number.isFinite(n));
@@ -263,7 +274,8 @@ export function checkDelve(v: unknown): string | null {
     [Number.isInteger(v.season) && (v.season as number) >= 0, 'no telling when they last went down'], [strings(v.facts) && strings(v.tells) && strings(v.met), 'the notes are smudged'],
     [deepest === null || (isRecord(deepest) && Number.isInteger(deepest.floor) && Number.isInteger(deepest.season) && strings(deepest.names)), 'nobody remembers how deep'],
     [trip === null || (isRecord(trip) && isTrip(trip.before) && isTrip(trip.now)), 'three of them are lost under a hill'],
-    [last === null || (isRecord(last) && Number.isInteger(last.turn) && Number.isInteger(last.floor) && Array.isArray(last.log) && strings(last.party) && isRecord(last.hurt)), 'the last trip makes no sense'],
+    [validHand(v.hand, trip), 'no telling what was in the wall'],
+    [last === null || (isRecord(last) && (last.treasure === undefined || TREASURES.some((t) => t === last.treasure)) && Number.isInteger(last.turn) && Number.isInteger(last.floor) && Array.isArray(last.log) && strings(last.party) && isRecord(last.hurt)), 'the last trip makes no sense'],
     [below === undefined || below === null || (isLeft(below) && isRecord(below) && [below.since, below.until, below.tries].every(Number.isInteger)), 'nobody can say who is down there'],
     [graves === undefined || (Array.isArray(graves) && graves.every((g) => isRecord(g) && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.line === 'string' && Number.isInteger(g.turn))), 'the stone can’t be read'],
   );
@@ -274,15 +286,18 @@ export const delve: System<Game, 'delve'> = {
   fresh: () => ({ season: 0, facts: [], tells: [], met: [], deepest: null, trip: null, last: null, below: null, graves: [] }),
   check: checkDelve,
   // First of all, so that they are home, hurt and paid before anybody trains, mends or asks for wages.
-  steps: [{ id: 'delve', when: 'village', run: (game) => broughtUp(wornOut(game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game)) },
+  steps: [{ id: 'delve', when: 'village', run: (game) => fitHand(broughtUp(wornOut(game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game)), 'hook') },
     // Before anybody retires, leaves or is hired: if that empties the house, somebody comes the same night, as they always do.
     { id: 'delve-below', when: 'season', run: lastOrders }],
   morning: putRight,
   screens: [{
     id: 'delve', label: 'The hole', hello: 'delve', when: (game) => isOpen(game, 'delve'),
-    notice: (game) => (game.delve.below ? BOOKS.still(game.delve.below.who.name) : game.delve.trip ? BOOKS.under : whyNotDown(game) === null ? BOOKS.open : null),
+    notice: (game) => {
+      const smith = atSmith(game);
+      return smith ? HAND.needs(smith.name) : game.delve.below ? BOOKS.still(game.delve.below.who.name) : game.delve.trip ? BOOKS.under : whyNotDown(game) === null ? BOOKS.open : null;
+    },
     // Not for merely being open: a dot every week at home would make it a duty.
-    waiting: (game) => game.delve.trip !== null || fetchNow(game),
+    waiting: (game) => game.delve.trip !== null || !!atSmith(game) || fetchNow(game),
     load: () => import('../ui/screens/delve'),
   }],
 };

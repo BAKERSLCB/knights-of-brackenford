@@ -5,6 +5,7 @@ import { withReaction } from '../../../art/knights/reaction';
 import { el } from '../../../ui/dom';
 import { tellOf, withAsk } from '../../../match/joust';
 import { asSeen, callIn, cameOf, honoursSince, seatCameTo, doJob, finish, isOver, isPen, leaveThemToIt, nextJoust, ordersSeen, riderIn, sportFor, talkBefore, tentIn, toMine, type Desk, type Game, type OpenScreen, type Rider } from '../../game';
+import { followingFor } from '../../crowd';
 import { beastName, type BeastPlan } from '../../beasts';
 import { openBeast, type BeastSpeed } from '../../beasts/screen';
 import type { Orders } from '../../chariots';
@@ -221,6 +222,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     // The joust only covers this page. Left there, a key could still press its buttons.
     node.replaceChildren();
     playing = openJoust(node, {
+      following: followingFor(desk.game(), m),
       joust: m, called: houseNamed, figures: { left: rider(c, next.left), right: rider(c, next.right) }, occasion: numbersOf(c.offer).shape === 'duel' ? textOf(c.offer).title : next.label, field: c.offer.competition, under: underfoot(c.offer, isFinal(c)), speed, onSpeed: remember, audio: houseAudio(), words: wordyTells(firstEver(c.offer)), scout: scoutOf(c),
       tools: { start: [back()] },
       onCall: (choice, before, move) => {

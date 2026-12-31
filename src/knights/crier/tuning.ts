@@ -21,7 +21,7 @@ export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
   // Coming home from deeper than anybody has before is worth `record` more.
   delved: 54,
   // Somebody left down there, and somebody home again. When nobody went, only winning the whole season is bigger, and those two never share a week.
-  leftBelow: 80, fetched: 88, lostBelow: 108,
+  hand: 78, leftBelow: 80, fetched: 88, lostBelow: 108,
   retiring: 47, left: 38, joined: 36, loss: 30, raise: 20, fit: 18,
   // Only when nothing else happened at all.
   quiet: 0,

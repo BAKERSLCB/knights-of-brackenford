@@ -12,7 +12,7 @@ import { BEASTS_TUNING } from '../beasts';
 import { CONTEST_NUMBERS, contestOver, mishapsOf, MOVES, playRound, ranking, startContest, type Contest, type ContestId, type Move } from '../contest';
 import { MELEE_TUNING, muster, MUSTER_CALLS, musterCall, musterCalls, TEAM, type Muster } from '../melee';
 import { aidIn, fightDay, fightFoot, FOOT_TUNING, lessonsIn, PAIR, PAIR_CALLS, PAIRS_DAY, SOLO_CALLS, stillHurt, type FootDay, type PairCall, type PairsDay, type PairsFight, type SoloCall } from '../pairs';
-import { joustEffects, moveEffects, wayWon, type Way } from '../people';
+import { HOOK, joustEffects, moveEffects, wayWon, type Way } from '../people';
 import { SIEGE_TUNING, siegecraft, storm, STORM_CALLS, stormCall, stormCalls, TEAM as STORMERS, type Storm } from '../siege';
 import { BEAST_CALLS, openGate, penDay, type BeastCall, type PenDay } from './beasts';
 import { lineUp } from './races';
@@ -93,7 +93,7 @@ export type Sport<M = unknown, C extends string = string> = PairSport<M, C> | Fi
 export function asJouster(rider: Entrant, day: Partial<Pick<Offer, 'week' | 'twist' | 'ground' | 'stage'>> = {}, used: readonly string[] = [], final = false): Jouster {
   const { id, name, house, stats: s, traits = [], move, style, kit } = rider;
   // The move goes first: a knight who has asked for it shouldn't use up Iron Seat on the same lance.
-  const effects = [...moveEffects(move), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...groundEffects(day, rider), ...sunEffects(day, final), ...styleEffects(style), ...findEffects(kit)];
+  const effects = [...moveEffects(move), ...(rider.fitted === 'hook' ? [HOOK] : []), ...joustEffects(traits, day.week), ...twistEffects(day, rider), ...groundEffects(day, rider), ...sunEffects(day, final), ...styleEffects(style), ...findEffects(kit)];
   return {
     id, name, house, stats: { strength: s.strength, speed: s.speed, defense: s.defense, melee: s.melee, nerve: s.piety },
     ...(effects.length ? { effects } : {}), ...(kit ? { kit } : {}), ...(used.length ? { start: { used } } : {}),
@@ -112,7 +112,7 @@ function tollOf(m: JoustMatch, side: Side): Toll {
 }
 /** What each of them has spent, and the state their kit is in. */
 function joustAfter(m: JoustMatch): NonNullable<PairResult['after']> {
-  const used = SIDES.flatMap((side) => { const spent = m.condition[side].used?.filter(lasting); return spent?.length ? [[m.riders[side].id, spent] as const] : []; });
+  const used = SIDES.flatMap((side) => { const spent = m.condition[side].used?.filter((id) => id !== HOOK.id && lasting(id)); return spent?.length ? [[m.riders[side].id, spent] as const] : []; });
   const worn = SIDES.flatMap((side) => { const { cracks, spurs } = m.condition[side]; return cracks || spurs ? [[m.riders[side].id, { cracks, spurs }] as const] : []; });
   const toll = m.riders.left.kit ? { toll: Object.fromEntries(SIDES.map((side) => [m.riders[side].id, tollOf(m, side)])) } : {};
   return { ...(used.length ? { used: Object.fromEntries(used) } : {}), ...(worn.length ? { worn: Object.fromEntries(worn) } : {}), ...toll, ...(m.passes.length === 1 && m.passes[0]!.fallen ? { early: true as const } : {}) };

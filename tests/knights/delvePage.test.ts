@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BARROW_AT, BARROW_LANTERNS, barrowHillArt, DECOR_PLACEMENTS, plotAt, VILLAGE_ROADS } from '../../src/art/knights';
 import { add } from '../../src/knights/armoury';
 import { rankStories } from '../../src/knights/crier';
-import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, doorsOf, fallen, FETCH, goHome, homeWith, isBelow, lastFloor, leave, LEAVE, openDoor, standing, type Trip } from '../../src/knights/delve';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, doorsOf, fallen, FETCH, goHome, HAND, homeWith, isBelow, lastFloor, leave, LEAVE, openDoor, standing, type Trip } from '../../src/knights/delve';
 import { HUSH } from '../../src/knights/delve/screen';
-import { fetchNow, fetchWeek, goDown, goFetch, haveRead, mayLeave, nextWeek, newGame, packFor, step, whyNotDown, whyNotFetch, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
+import { atSmith, fetchNow, fetchWeek, goDown, goFetch, haveRead, mayLeave, nextWeek, newGame, packFor, reachIn, step, wallIn, whyNotDown, whyNotFetch, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
 import { turnOf } from '../../src/knights/house';
 import { barrowIn } from '../../src/knights/ui/barrow';
 import { NOT_FORGOTTEN } from '../../src/knights/ui/delveFarewell';
@@ -106,6 +106,58 @@ const trip = (g: Game): Trip => g.delve.trip!.now, buttonsIn = (n: StubNode): St
 const STAIRS = play(below(), (t) => t.at === 'stairs' && isBelow(t) && fallen(t).length === 1), WHO = fallen(trip(STAIRS))[0]!.who, MAY = mayLeave(STAIRS, trip(STAIRS))!;
 const LEFT = step(STAIRS, leave(trip(STAIRS), WHO.id)), HOME = step(LEFT, goHome(trip(LEFT))), WEEK = ((): Game => { let g = HOME; while (!fetchNow(g)) g = nextWeek(g); return { ...g, house: { ...g.house, hurt: {} } }; })();
 const going = ((): Game => { const d = goFetch(WEEK, packFor(WEEK)); if (!d.ok) throw new Error(d.message); return d.game; })(), atEnd = (t: Trip): boolean => t.floor === lastFloor(t);
+
+describe('the hand on the stairs and at home', () => {
+  const atWall = play(below(), (t) => !!t.wall), offer = wallIn(atWall)!, held = reachIn(atWall, offer);
+  const name = trip(atWall).party.find((d) => d.who.id === offer.who)!.who.name;
+  const inspect = () => {
+    const s = sitting(atWall), [picture] = buttonsIn(s.all('dv-wall')[0]!);
+    expect(picture!.textContent).toBe(''); expect(picture!.attrs['aria-label']).toBe(HAND.glint);
+    picture!.click();
+    const [safe, reach] = buttonsIn(s.all('dv-trade')[0]!);
+    expect(plain(safe!)).toBe(HAND.leave);
+    expect(reach!.words()).toContain(HAND.reach); expect(reach!.words()).toContain(name);
+    expect(reach!.words()).toContain('−4 health'); expect(reach!.words()).toContain('500 crowns · 40 renown');
+    expect(reach!.className).not.toContain('pf-go');
+    return { ...s, safe: safe!, reach: reach! };
+  };
+  it('is harmless to look at, pass by or refuse, even after a double tap', () => {
+    const s = inspect();
+    s.reach.click(); s.run(HUSH - 100); s.reach.click(); expect(s.at.game).toBe(atWall);
+    s.run(100); s.safe.click(); expect(wallIn(s.at.game)).toBeNull(); expect(trip(s.at.game).party).toEqual(trip(atWall).party);
+    expect(buttonsIn(s.all('dv-wall')[0]!)).toHaveLength(0);
+    s.reach.click(); s.run(2000);
+    expect(s.at.game.delve.hand!.taken).toEqual([]); expect(s.all('dv-worth')).toHaveLength(0);
+  });
+  it('saves before the snap, sits down, shows the changed health and gets home just once', () => {
+    const s = inspect(); s.run(HUSH); s.at.full = true; s.reach.click(); s.run(2000);
+    expect(s.at.game).toBe(atWall); expect(s.all('dv-worth')).toHaveLength(0);
+    s.at.full = false; s.reach.click(); s.reach.click(); expect(s.at.saves).toBe(1);
+    expect(s.at.game).toEqual(held); s.run(900); expect(s.all('dv-worth')).toHaveLength(0);
+    s.run(800); const shown = s.all('dv-worth')[0]!;
+    expect(shown.words()).toContain(HAND.after(name)); buttonsIn(shown)[0]!.click();
+    const life = trip(held).party.find((d) => d.who.id === offer.who)!.health;
+    expect(s.all('pf-man').some((bar) => bar.attrs['aria-label'] === `${name}: ${life} left`)).toBe(true);
+    expect(buttonsIn(s.all('dv-wall')[0]!)).toHaveLength(0);
+    last(s.dock()).click(); s.until(s.ended);
+    expect(s.all('dv-got')[0]!.words()).toContain(HAND.treasure.crown);
+    expect(atSmith(s.at.game)?.id).toBe(offer.who);
+  });
+  it('resumes past the price and previews all three at home without fitting until a save succeeds', () => {
+    const s = sitting(held);
+    expect(buttonsIn(s.all('dv-wall')[0]!)).toHaveLength(0);
+    last(s.dock()).click(); s.until(s.ended);
+    const g = s.at.game, at = sitting(g), choices = at.all('kh-fit');
+    expect(choices).toHaveLength(3);
+    for (const c of choices) { c.click(); expect(c.attrs['aria-pressed']).toBe('true'); expect(at.at.game).toBe(g); }
+    const commit = buttonsIn(at.all('kh-fit-confirm')[0]!)[0]!;
+    expect(commit.words()).toContain(HAND.fit.ladle); expect(commit.words()).toContain(HAND.keep);
+    at.at.full = true; commit.click(); expect(at.at.game).toBe(g);
+    at.at.full = false; commit.click(); commit.click(); expect(at.at.saves).toBe(1);
+    expect(at.at.game.house.knights.find((k) => k.id === offer.who)!.look.fitted).toBe('ladle');
+    expect(atSmith(at.at.game)).toBeNull();
+  });
+});
 
 describe('somebody down, past the Black Door', () => {
   const said = (s: ReturnType<typeof sitting>, at: string): StubNode | undefined => s.dock().find((b) => plain(b).startsWith(at)), card = (s: ReturnType<typeof sitting>): StubNode => s.all('dv-leaving')[0]!;

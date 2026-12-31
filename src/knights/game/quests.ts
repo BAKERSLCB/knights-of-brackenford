@@ -1,12 +1,13 @@
 // src/knights/game/quests.ts — the quest board as the house lives it: what is offered, who can go, who is
 // out and who came home. The rules are in src/knights/quests/, and what a quest pays the house in
 // src/knights/house/questing.ts. The stories' memory is part of this section, so it is saved with it.
-import { callOffQuest, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
+import { callOffQuest, knightIn, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
 import { BOOKS } from '../delve';
 import {
-  answerLetter, chanceAfter, fitOf, isFarOff, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
+  answerLetter, chanceAfter, fitOf, inTheWoods, isFarOff, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
 } from '../quests';
 import { bringHome } from './finds';
+import { asSeen } from './hats';
 import { legsIn } from './legs';
 import { turnUp } from './lodgers';
 import { sentSpent } from './memory';
@@ -22,6 +23,8 @@ export const QUESTING = {
 export type Homecoming = Extract<News, { kind: 'returned' }>;
 /** Everyone who came home as this week began. */
 export const homeThisWeek = (game: Game): Homecoming[] => game.quests.news.filter((n): n is Homecoming => n.kind === 'returned');
+/** An older return might no longer have a likeness for everyone. Never give the shot to the wrong knight. */
+export const canWatchQuest = (game: Game, n: Homecoming): boolean => inTheWoods(n.questId) && n.party.length > 0 && n.party.every((p) => p.figure || knightIn(game.house, p.id));
 export const boardIsUp = (game: Game): boolean => isOpen(game, 'quests');
 export const questOffer = (game: Game, offerId: string): QuestOffer | undefined => game.quests.offers.find((o) => o.id === offerId);
 /** The pitch, and how the story's last part went if it follows one. */
@@ -81,17 +84,37 @@ export function reply(game: Game, offerId: string, answer: RoadAnswer | 'home'):
   return told.ok ? { ok: true, game: { ...game, quests: told.state } } : told;
 }
 
+/** Keep the party as they looked on their return, before winter can take somebody away. Only for this week's news. */
+function rememberParty(game: Game): Game {
+  const { quests } = game;
+  if (!homeThisWeek(game).some((n) => inTheWoods(n.questId))) return game;
+  const news = quests.news.map((n) => {
+    if (n.kind !== 'returned' || !inTheWoods(n.questId)) return n;
+    const party = n.party.map((p) => {
+      const knight = knightIn(game.house, p.id);
+      if (!knight) return p;
+      const { look, mount, traits } = asSeen(game, knight);
+      return { ...p, figure: { look, mount, ...(traits && { traits }) } };
+    });
+    return { ...n, party };
+  });
+  return { ...game, quests: { ...quests, news } };
+}
+
 // ── Saving ─────────────────────────────────────────────────────────────────
 
 export function checkQuests(v: unknown): string | null {
   if (!isRecord(v)) return 'not an object';
   const all = (list: unknown, ok: (o: Record<string, unknown>) => boolean): boolean => Array.isArray(list) && list.every((o) => isRecord(o) && ok(o));
   const offer = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && isQuest(o.questId) && Number.isInteger(o.since) && Number.isInteger(o.lastWeek);
+  const news = (n: Record<string, unknown>): boolean => n.kind === 'tourney' || (isQuest(n.questId)
+    && (n.kind !== 'returned' || all(n.party, (p) => typeof p.id === 'string' && typeof p.name === 'string' &&
+      (p.figure === undefined || (isRecord(p.figure) && isRecord(p.figure.look) && isRecord(p.figure.mount) && (p.figure.traits === undefined || Array.isArray(p.figure.traits)))))));
   return firstProblem(
     [Number.isInteger(v.seed) && Number.isInteger(v.week), 'no seed or week'], [all(v.offers, offer), 'the board is broken, or has something unknown on it'],
     [all(v.out, (e) => offer(e.offer) && Array.isArray(e.party) && Number.isFinite(e.chance) && Number.isInteger(e.backWeek) && (e.answer === undefined || e.answer === 'push' || e.answer === 'safe')), 'a party is lost'],
     [isRecord(v.stories) && Object.entries(v.stories).every(([id, m]) => isQuest(id) && isRecord(m) && Number.isInteger(m.told) && (m.last === null || (isRecord(m.last) && isQuest(m.last.questId) && Array.isArray(m.last.names)))), 'a story has lost its place'],
-    [isRecord(v.hurt) && isRecord(v.resting) && isRecord(v.purse) && all(v.news, (n) => n.kind === 'tourney' || isQuest(n.questId)), 'the records are missing'],
+    [isRecord(v.hurt) && isRecord(v.resting) && isRecord(v.purse) && all(v.news, news), 'the records are missing'],
   );
 }
 
@@ -102,10 +125,13 @@ export const quests: System<Game, 'quests'> = {
   check: checkQuests,
   steps: [
     questsStep<Game>(),
+    { id: 'woodland-party', when: 'quests', run: rememberParty },
     // What they found goes in the armoury, unless it is there already.
     { id: 'quests-found', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success && n.party[0]).reduce((now, n) => n.reward.reduce((g, r) => (r.kind === 'gear' ? bringHome(g, r.gear, n.party[0]!) : g), now), game) },
     // Some of what they meet out there follows them home.
     { id: 'quests-followed', when: 'quests', run: (game) => homeThisWeek(game).filter((n) => n.success).reduce((now, n) => turnUp(now, n.questId), game) },
   ],
-  screens: [{ id: 'quests', label: 'Quests', when: boardIsUp, hello: 'quests', load: () => import('../ui/screens/quests') }],
+  screens: [{ id: 'quests', label: 'Quests', when: boardIsUp, hello: 'quests',
+    notice: (game) => boardIsUp(game) && game.quests.offers.some((o) => o.questId === 'gooseHunt') ? questDef('gooseHunt').title : null,
+    load: () => import('../ui/screens/quests') }],
 };

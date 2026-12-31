@@ -154,7 +154,7 @@ export class IsoView implements JoustView {
     bits.confetti(at.x, at.y - 160, 380, [css(c.cloth[2]), css(c.cloth[3]), css(c.trim[3]), css(CREAM[3])], at.y);
   }
 
-  paint({ ctx, w, h, ox, oy, hits, alpha }: Plate, { riders: { left, right }, beat, cheer, bits, burst }: Moment): void {
+  paint({ ctx, w, h, ox, oy, hits, alpha }: Plate, { riders: { left, right }, beat, cheer, bits, burst, followers }: Moment): void {
     const mood = { beat, fell: SIDES.find((s) => (s === 'left' ? left : right).fall?.landed) ?? null };
     this.yard.behind(ctx, w, h, ox, oy, mood, cheer);
     this.mount(ctx, 'right', right, ox, oy, burst ? strikePose(hits, 'right', burst.sinceRelease) : {});
@@ -165,6 +165,10 @@ export class IsoView implements JoustView {
     this.mount(ctx, 'left', left, ox, oy, burst ? strikePose(hits, 'left', burst.sinceRelease) : {});
     if (left.fall) this.body(ctx, 'left', left.fall, ox, oy, hits.right!.head);
     this.yard.front(ctx, ox, oy, mood);
+    if (followers) {
+      const lowRail = this.cast.field === 'lists' || this.cast.field === 'quarterday';
+      ctx.drawImage(followers, ox + (lowRail ? 44 : 16) - 64, oy + (lowRail ? 110 : 108) - 90);
+    }
     const light = lightOf(this.cast.under);
     if (light) { ctx.fillStyle = light; ctx.fillRect(0, 0, w, h); }
     bits.draw(ctx, ox, oy, ['splinter', 'spark', 'confetti']);

@@ -13,7 +13,7 @@ const TOOTH: Ramp = [0x9a8f86, 0xcfc4ac, 0xf2ead2, 0xfffbee, 0xffffff];
 const GLOW = [0xffc94a, 0xffe27a, 0xfff3b0] as const;
 
 /** A bare, crooked tree, up off the top of the picture. */
-function trunk({ b }: Stage, x: number, y: number, w: number, seed: number): void {
+export function trunk({ b }: Stage, x: number, y: number, w: number, seed: number): void {
   const lean = (noise2(seed, 1, 71) - 0.5) * 22, side = seed % 2 ? 1 : -1;
   b.poly(BARK, (px, py) => { const t = (px - x - (lean * (y - py)) / y) / w; return (Math.floor(px * 0.8 + Math.sin(py / 7) * 2) % 5 === 0 ? 0 : t < -0.35 ? 3 : t < 0.35 ? 2 : 1); },
     x - w * 1.7, y, x - w, y - 12, x + lean * 0.6 - w * 0.8, y * 0.45, x + lean - w * 0.7, -2, x + lean + w * 0.7, -2, x + lean * 0.6 + w * 0.8, y * 0.45, x + w, y - 12, x + w * 1.9, y);
@@ -23,15 +23,18 @@ function trunk({ b }: Stage, x: number, y: number, w: number, seed: number): voi
   b.stamp();
 }
 
-function boot({ b }: Stage, x: number, y: number, turn = 0): void {
+export function boot({ b }: Stage, x: number, y: number, turn = 0): void {
   b.at(x, y, turn, () => { b.limb(LEATHER, [0, -8], [0, -2], 2.6); b.limb(LEATHER, [0, -2], [6, -1.6], 2.4, 2); b.stamp(); b.line(WOOD[4], -2, -9, 2, -9); b.stamp(null); });
 }
 
 /** The thing itself. Mostly eyes and good intentions. `y` is the ground it stands on. */
-function beast(s: Stage, x: number, y: number, mood: 'lurking' | 'fleeing' | 'grinning'): void {
+export function beast(s: Stage, x: number, y: number, mood: 'lurking' | 'fleeing' | 'grinning', stride = 0, reach = 0): void {
   const { b } = s, flee = mood === 'fleeing', grin = mood === 'grinning';
   b.at(x, y, flee ? 9 : 0, () => {
-    for (const side of [-1, 1]) { b.limb(SHAG, [side * 25, -8], [side * 26, -2], 9, 10); b.limb(SHAG, [side * 33, -46], flee ? [side * 46, -76] : [side * 44, -20], 8, 9); }
+    for (const side of [-1, 1]) {
+      b.limb(SHAG, [side * 25, -8], [side * 26 + side * stride * 12, -2 - Math.max(0, side * stride) * 8], 9, 10);
+      b.limb(SHAG, [side * 33, -46], flee ? [side * 46, -76] : [side * (44 + reach * 21), -20 - reach * 24], 8, 9);
+    }
     b.stamp();
     b.ball(SHAG, 0, -40, 39, 38); b.ball(SHAG, 0, -66, 30, 25); b.stamp();
     // Fur, in tufts, over the shoulders and down the front.
@@ -52,7 +55,7 @@ function beast(s: Stage, x: number, y: number, mood: 'lurking' | 'fleeing' | 'gr
 }
 const EYES = { lurking: [0, 0], fleeing: [10, 1], grinning: [-2, 0] } as const;
 /** Painted after dark, because they are what you see first. */
-function eyes({ b }: Stage, x: number, y: number, mood: keyof typeof EYES): void {
+export function eyes({ b }: Stage, x: number, y: number, mood: keyof typeof EYES): void {
   const [ox, oy] = EYES[mood], big = mood === 'fleeing' ? 11 : 9.5;
   for (const side of [-1, 1]) {
     const ex = x + ox + side * 13, ey = y - 68 + oy;

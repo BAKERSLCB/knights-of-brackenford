@@ -86,7 +86,7 @@ export function crewFrame(who: Figure, house: HouseId, spec: CrewSpec): PixelBuf
   const shows = holds && holds.kind !== 'shield' && !thrown, over = shows && !p.behind;
   // Behind their head first, so that a raised axe is on the far side of it.
   if (shows && p.behind) { const guess = new Brush(CREW_SIZE.w, CREW_SIZE.h, CREW_SIZE.x, CREW_SIZE.y), { hand } = drawKnight(guess, { ...who, look }, c, p); weapon(hand); }
-  const { hand, far } = drawKnight(b, { ...who, look }, c, p);
+  const { hand, far } = drawKnight(b, { ...who, look }, c, p, undefined, undefined, { showShield: holds?.kind === 'shield' ? 'separate' : false });
   if (over) { weapon(hand); b.ball(LEATHER, hand[0], hand[1], 2.6); b.stamp(); }
   if (holds?.kind === 'shield') b.at(far[0] + 3, far[1] + 2, p.lean * 0.4, () => { drawShield(b, 'tower', c, look.emblem, step); b.stamp(); });
   return b.out;

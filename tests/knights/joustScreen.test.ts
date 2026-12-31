@@ -1,7 +1,7 @@
 // The joust as a game screen (src/knights/joust): who it takes, what it reports, and picking up part way.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TextSize } from '../../src/ui/textSize';
-import { KNIGHT_IDS, KNIGHTS, type Figure } from '../../src/art/knights';
+import { KNIGHT_IDS, KNIGHTS, type Figure, type HouseId } from '../../src/art/knights';
 import { enterCompetition, finish, isOver, leaveThemToIt, newGame, nextWeek, onThisWeek, tentIn, toMine, whyNotEnter, type Desk, type Game } from '../../src/knights/game';
 import { openJoust, tellsInWords, type FilmControls, type JoustAudio, type JoustScreen, type JoustScreenOptions } from '../../src/knights/joust';
 import { lesson, sawIt, showing } from '../../src/knights/joust/tells';
@@ -72,6 +72,40 @@ describe('the house camera', () => {
     expect(side).toHaveBeenCalled();
     expect(onCall).toHaveBeenCalledOnce();
     expect(s.joust()).toBe(result);
+  });
+
+  it.each([false, true])('keeps the song off the tell and the charge until its cue, including on replay (calm=%s)', (calm) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: calm }));
+    const joust = bout(), { id, house } = joust.riders.left;
+    const play = vi.fn<JoustAudio['play']>();
+    const s = show({ joust, following: {
+      house: house as HouseId, seats: 6, starter: id, greeting: 'Torra! The Brick is back!', trophy: 'brick',
+      quiet: false, away: true, againstPlume: false, ladle: false, goose: false, missed: 0,
+    }, audio: { play, ready() {}, tick() {}, leave() {} } });
+    const song = node(s).querySelector('.jl-song')!;
+    run(1800);
+    expect(song.hidden).toBe(false);
+    expect(heard(s)).toContain('The Brick is back!');
+    call(s, 'spur'); run(2800);
+    expect(song.hidden).toBe(true);
+    expect(heard(s)).not.toContain('The crowd');
+    run(4300);
+    const words = song.textContent, verdict = s.joust().verdict;
+    expect(heard(s)).toContain(words);
+    expect(words).toContain('Torra!');
+    expect(said(s)).toBe(verdict!.text);
+    expect(play.mock.calls[0]![0].support).toBe('many');
+    const { cues } = soundtrackFor(...play.mock.calls[0]!);
+    const yip = cues.find((c) => c.sound === 'yip')!;
+    const settle = cues.find((c) => c.sound === 'settle')!;
+    expect(yip.at).toBeGreaterThan(settle.at);
+    expect(cues.filter((c) => c.sound === 'chant')).toHaveLength(2);
+    press(s, 'Replay'); run(500);
+    expect(song.hidden).toBe(true);
+    run(7000);
+    expect(s.joust().verdict).toBe(verdict);
+    expect(song.textContent).toBe(words);
+    expect(soundtrackFor(...play.mock.calls[1]!).cues).toEqual(cues);
   });
 
   it.each([false, true])('plays only the sounds of gear that can come loose (fixed=%s)', fixed => {

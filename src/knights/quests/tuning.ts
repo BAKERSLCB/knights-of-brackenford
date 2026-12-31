@@ -87,6 +87,8 @@ export const QUEST_TUNING = {
 /** Every quest by the next host: a week of it, and about what a short one at home pays. */
 const near = { weeks: 1, open: 1, hurt: 2, pay: { coins: 50, renown: 7, gear: 0, patron: 0 } } as const;
 
+// The same beast, the same odds, whether it has made off with a goose or forty left shoes.
+const WOODS = { target: 48, stats: { archery: 0.5, strength: 0.5 } };
 export const QUEST_NUMBERS: Readonly<Record<QuestId, QuestNumbers>> = {
   // Searches and finds: quick, one knight, a piece of gear at the end.
   griffin: { target: 48, stats: { speed: 0.6, archery: 0.4 } },
@@ -110,7 +112,7 @@ export const QUEST_NUMBERS: Readonly<Record<QuestId, QuestNumbers>> = {
   duchess: { target: 57, stats: { speed: 0.6, piety: 0.4 }, weeks: 4, pay: { patron: 0, knight: 1 } },
   ghost: { target: 54, stats: { piety: 0.7, speed: 0.3 }, weeks: 2 },
   // Monsters: the quickest way to a name for yourself, and to the infirmary.
-  shoes: { target: 48, stats: { archery: 0.5, strength: 0.5 } },
+  shoes: WOODS, gooseHunt: WOODS,
   cellar: { target: 50, stats: { defense: 0.6, strength: 0.4 }, weeks: 1, rich: 0.7 },
   hedge: { target: 52, stats: { melee: 0.6, speed: 0.4 } },
   serpent: { target: 50, stats: { archery: 0.6, defense: 0.4 }, weeks: 3, rich: 1.4 },

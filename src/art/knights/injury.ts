@@ -36,7 +36,7 @@ export function drawSeveredArm(b: Brush, figure: Figure, house: HouseId, pose: P
   b.limb(k.sleeve, pivot, elbow, r, r * 0.95);
   b.limb(k.sleeve, elbow, pose.near, r * 0.95, r * 0.9);
   b.stamp();
-  gauntlet(b, k, elbow, pose.near, false);
+  gauntlet(b, k, elbow, pose.near, false, 'weapon');
   armTrim(b, k, undefined, [elbow, pose.near]);
   const angle = Math.atan2(elbow[1] - pivot[1], elbow[0] - pivot[0]) * 180 / Math.PI;
   const s = r / FRAMES.heavy.armR;
@@ -100,7 +100,7 @@ export function drawFighter(b: Brush, figure: Figure, house: HouseId, pose: Pose
     b.limb(k.sleeve, elbow, far, k.f.armR * 0.95, k.f.armR * 0.9);
     b.stamp();
     weapon();
-    gauntlet(b, k, elbow, far, false);
+    gauntlet(b, k, elbow, far, false, 'unshielded');
   }
   return anchors;
 }

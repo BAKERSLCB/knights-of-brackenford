@@ -13,7 +13,7 @@ All completed dungeon work through PR B is on `main`: [#367](https://github.com/
 
 Use Node 22. `npm ci`, then `npm run dev`, and open `http://localhost:5173/`.
 
-**To carry on with an AI agent,** open a session on this repo and say: *"Read docs/knights/handover.md, then build PR C from docs/knights/delve-plan.md."*
+**To carry on with an AI agent,** ask it to read this handover and pick up the next open issue from the current plan.
 
 ## What was just built
 
@@ -46,7 +46,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 | The lab: rules, art, screen, bots ([delve.md](delve.md)) | Done |
 | **PR A:** in the real game, once a season, with your own knights | Done ([in a real house](delve.md#in-a-real-house)) |
 | **PR B:** leaving somebody behind, and going back for them | Done, merged in #369 ([left behind](delve.md#left-behind)). Different from the plan in two numbers, which that page gives |
-| **PR C:** trading a hand for something worth having | Planned, not started |
+| **PR C:** trading a hand for something worth having | Built for [#375](https://github.com/BAKERSLCB/knights-of-brackenford/issues/375). [The hand](delve.md#the-hand) and [its numbers](balance.md#the-hand) |
 
 [The plan](delve-plan.md) covers what the player sees, the numbers, the files and the tests for each. Its numbers are first guesses for the bots to correct.
 
@@ -56,7 +56,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 1. **Watch two people play.** Give them a phone, say nothing, and watch the first four weeks. Everything so far was judged by scripts, bots and reading.
    [What to look for](first-ten-minutes.md#how-to-tell-if-it-works).
-2. **PR C of the dungeon.**
+2. **Try [the hand](delve.md#the-hand).** On the stairs below the Black Door, check that the price is clear before you decide, and that you can tell the three fittings apart in a fight.
 3. **[The Long Table](ideas.md#the-long-table):** the last night of the season, with the cup, the awards and the goodbyes.
 4. **[The Boast](ideas.md#the-boast):** two old men say you'll finish sixth, and you swear otherwise.
 5. **[Something took the goose](ideas.md#something-took-the-goose):** quests that end in a fight you watch.
@@ -71,8 +71,8 @@ The rest of the list is in [ideas.md](ideas.md#the-list).
 |---|---|
 | How often can you go down? | Once a season |
 | Does carrying somebody home from below the Black Door cost the crowns found there? | Built as half of them. All of them made the hole worse to play |
-| Can under-18s be left behind or lose a hand? | No. Built that way for being left |
-| How many treasures are worth a hand? | Three in the whole game |
+| Can under-18s be left behind or lose a hand? | No. Both choices are for adults only |
+| How many treasures are worth a hand? | Three in the whole game. The crown, eleven rings and a cat |
 
 **Everything else.** These do need an answer first:
 

@@ -1145,6 +1145,27 @@ The first two are the same inside luck, so the fairs are a choice and not a chor
 - **Never going back costs a house nothing you can measure,** and it was meant to cost 5% of its points. It only comes up about once in ten seasons for each house, and a house of twelve hires somebody else. So what it costs is somebody you knew, and not the table.
 - **The bot doesn't play the deep floors any differently** for knowing it can leave somebody. A player who counted on it might go deeper, and that hasn't been measured.
 
+### The hand
+
+31 December 2026. [The wall and the smith](delve.md#the-hand), with the three treasures kept out of the pay figures above.
+`WALL_HOUSES=1000 FITTED_KNIGHTS=2500 npx vite-node tests/knights/fittingBots.ts` runs both checks.
+
+- **1.13 offers in ten seasons** against a target of 1 to 3. A thousand houses went each season the hole was open, seasons 2 through 10, with the same three adults at 55 in ordinary kit. They read the doors, kept their notes and always walked past. The wall appeared 1,130 times in 9,000 trips. Nobody lost a hand.
+- Of those houses, 145 never saw it, 622 saw it once, 195 twice, 34 three times and 4 four times. A refusal leaves the same treasure for next time. A house that takes every offer stops at three.
+
+**Wins over two seasons.** The same 2,500 hires rode each way against the same eight opponents each season, with the same equipment, birthdays and dice. Each column is 40,000 bouts per event. The smith's 60 XP counts when the knight still learns.
+
+| Event | Both hands | Hook | Iron hand | Ladle |
+|---|---:|---:|---:|---:|
+| Joust | 49.11% | **50.35%** | 48.89% | 48.31% |
+| On foot | 48.67% | 47.80% | **49.39%** | 47.15% |
+
+Each stayed within two wins in a hundred of the same knight with both hands. The hook did best in the lists, the iron hand on foot. With `FITTED_XP=0` they still did, and the biggest difference was the ladle on foot at 1.78 fewer wins in a hundred.
+
+In the first 16,000 pairs without XP, the draft hook won 3.96 more jousts in a hundred and the ladle lost 2.68 more fights on foot. The hook now costs 10 speed in the joust, the ladle costs 2 strength instead of 4, and the shared cost is 5 defence instead of 6.
+
+**Titles.** Run `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts` for the same houses as before. The `sensible` plan walks past each wall and should win exactly as often. Add `TOUR_PLAN=trades` to take every offer and choose a hook, an iron hand and a ladle in that order. Both count the offers separately from the treasures taken.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.

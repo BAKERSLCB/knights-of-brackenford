@@ -34,7 +34,7 @@ export const tiltyard: Field = {
     const rail = railing(170);
     return [
       ...[-352, -176, 0, 176].map((u) => put(rail, u, 78)),
-      stood(pavilion(d.houses.left, true), -352, 104), stood(oak(3), -210, 150), stood(shrub(3), -150, 100), stood(shrub(4), 60, 104), stood(oak(4), 190, 170), stood(shrub(5), 330, 100),
+      stood(pavilion(d.houses.left, true), -352, 104), stood(oak(3), -210, 150), stood(shrub(3), -150, 100), stood(shrub(4), 34, 134), stood(oak(4), 252, 200), stood(shrub(5), 330, 100),
       flag(d, 'left', -300, 84, beat), flag(d, 'right', 446, 110, beat),
     ];
   },

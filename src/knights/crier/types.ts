@@ -34,7 +34,7 @@ export const STORY_KINDS = [
   'win', 'houseWin', 'fall', 'runnerUp', 'smash', 'crash', 'flattens', 'flattened', 'mauled', 'ownSide', 'held', 'unhorsing', 'houseLoss', 'loss',
   'horse', 'fell', 'questWon', 'questLost', 'unpaid', 'feud', 'feast', 'scandal', 'joined', 'left', 'retired', 'retiring', 'raise', 'fit',
   // The season: yours, then somebody else's.
-  'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'delved', 'leftBelow', 'fetched', 'lostBelow', 'quiet',
+  'champions', 'season', 'stageWon', 'stage', 'plumeWon', 'plume', 'knighted', 'land', 'friends', 'hand', 'delved', 'leftBelow', 'fetched', 'lostBelow', 'quiet',
 ] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 
