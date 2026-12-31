@@ -1,8 +1,7 @@
 // src/knights/ui/tourTable.ts — how the tour is told on a screen: the houses' table, what each event was and how it went.
-import { crestArt, type HouseId } from '../../art/knights';
+import type { HouseId } from '../../art/knights';
 import { el } from '../../ui/dom';
 import { ordinal } from '../../utils/ordinal';
-import { toCanvas } from '../joust/canvas';
 import { bestJousters, eightHouses, heldToday, seasonTable, tableAt, titleSums, type Game } from '../game';
 import { SPARE_HOUSE } from '../neighbours';
 import { jousterRows, movedSince, SHORT, STAGE_WORDS as SAY, SUMS_WORDS, type EventResult, type StageResult } from '../stages';
@@ -10,16 +9,8 @@ import { isKnockout, numbersOf, placings, pointsAt, textOf, type Competition, ty
 import { dressed } from './faces';
 import { plural } from './words';
 import { houseNamed } from './houseNames';
-import { lordFace } from './lordFaces';
+import { tableFace } from './lordFaces';
 
-/** How big a face is in a table, in CSS pixels. */
-const FACE = 32;
-/** The badge you ride under, where every other house has a face. */
-function yourCrest({ house: { colours, knights }, banner: { raised } }: Game): HTMLElement {
-  const node = el('span', { class: 'kh-face is-crest', attrs: { 'aria-hidden': 'true' } }, toCanvas(crestArt(colours, raised?.badge ?? knights[0]?.look.emblem ?? 'cross', raised?.pattern)));
-  node.style.width = node.style.height = `${FACE}px`;
-  return node;
-}
 /** Some words with the part that a narrow table does without: "House" and "points" go unseen there, and are still read out. */
 function inTwo(text: string, spare: RegExp): (Node | string)[] {
   const part = spare.exec(text)?.[0], word = part && el('span', { class: 'kh-spare', text: part });
@@ -30,7 +21,7 @@ const moved = (by: number): HTMLElement[] => (by ? [el('i', { class: `kh-moved${
 /** The houses in order, each with whoever runs it. `note` goes after a name, or under it if it is a longer story, and `out` strikes it off. */
 export function houseTable(game: Game, rows: readonly { house: HouseId; points: number; note?: string; by?: number; out?: boolean }[], told = false): HTMLElement {
   const yours = game.house.colours;
-  return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}${r.out ? ' is-struck' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }, ...moved(r.by ?? 0)), lordFace(game, r.house, FACE) ?? yourCrest(game),
+  return el('ol', { class: `kh-race kh-tour kh-houses${told ? ' is-told' : ''}` }, ...rows.map((r, i) => dressed(el('li', { class: `kh-flag${r.house === yours ? ' is-mine' : ''}${r.out ? ' is-struck' : ''}` }, el('span', { text: rows[0]?.points ? ordinal(i + 1) : '–' }, ...moved(r.by ?? 0)), tableFace(game, r.house),
     el('div', {}, el('strong', {}, ...inTwo(houseNamed(r.house), SPARE_HOUSE)), ...(r.out ? [el('span', { class: 'kn-spoken', text: `, ${SUMS_WORDS.struck}` })] : []), ...(r.house === yours ? [' ', el('small', { text: 'yours' })] : []), ...(r.note ? [' ', el('small', { text: r.note })] : [])), el('span', {}, ...inTwo(plural(r.points, 'point'), / .*$/))), r.house)));
 }
 /** The season so far: who has gone up or down since the last stage, and near the end, who can no longer win it. */

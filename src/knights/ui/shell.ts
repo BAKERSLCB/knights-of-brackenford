@@ -80,11 +80,16 @@ export function openGame(host: HTMLElement, saved: Pick<OpenHouse, 'save' | 'clo
     if (head) { root.style.setProperty('--kh-head', `${head.offsetHeight}px`); root.style.setProperty('--kh-said', `${steward.offsetHeight}px`); }
   };
   /** The paper, unless there is somebody nobody went back for. They come first, and the house only turns the page when the player does. */
-  function monday(): void {
+  function monday(fresh = false): void {
     // A cold resume can spend several seconds loading supper. Hold the new week still until we go home.
     village.cover(true);
     const grave = unread(game);
-    if (!grave) { desk.go(atLongTable(game) ? 'longTable' : 'crier'); return; }
+    if (!grave) {
+      // Only the tap that saved the week gets a delivery. Reading the paper later is still.
+      if (atLongTable(game)) desk.go('longTable');
+      else desk.go('crier', fresh ? 'fresh' : undefined);
+      return;
+    }
     asked++; drop(); hush(); said.classList.remove('is-on');
     const node = farewell(game, grave, () => { desk.set(haveRead(game, grave.id)); desk.saveNow(); monday(); });
     up = { id: 'farewell', view: { node } }; over.replaceChildren(node); rail.at(null);
@@ -124,7 +129,7 @@ export function openGame(host: HTMLElement, saved: Pick<OpenHouse, 'save' | 'clo
     },
     home(watch) { asked++; drop(); hush(); rail.at(null); village.cover(false, watch); village.changed(); },
     // The village is covered at once: the paper takes a moment to load, and a second tap would turn another week.
-    nextWeek() { stay(); houseAudio().feel('tick'); desk.set(nextWeek(game)); desk.saveNow(); monday(); },
+    nextWeek() { stay(); houseAudio().feel('tick'); desk.set(nextWeek(game)); monday(desk.saveNow()); },
     say(text) { said.textContent = text; said.classList.add('is-on'); clearTimeout(saying); saying = window.setTimeout(() => said.classList.remove('is-on'), SAY_MS); },
     tell(line) {
       if (line === null) { hush(); return; }
