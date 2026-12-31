@@ -13,7 +13,6 @@ import { button, iconButton, screen } from '../parts';
 import { houseAudio } from '../settings';
 
 const style = (): HTMLElement => el('style', { text: BOAST_CSS });
-const home = (desk: Desk<Game>): HTMLButtonElement => button(W.done, desk.home, { kind: 'main' }).node;
 const calendar = (desk: Desk<Game>): HTMLButtonElement => button(W.calendar, () => desk.go('calendar')).node;
 
 /** After supper, the calendar keeps both the wording in spring and the clerk's final order, including ties. */
@@ -27,7 +26,7 @@ function account(desk: Desk<Game>, answer: BoastResult): OpenScreen {
   const bill = el('div', { class: 'kb-ledger' }, el('h2', { text: W.hat(answer) }),
     el('p', { text: W.proof(answer) }), ...(last?.table.some((r, i) => r.points === answer.points && i + 1 !== answer.place) ? [el('small', { text: W.tie })] : []));
   return { node: screen({ title: W.table(season), body: [style(), el('div', { class: 'kb' }, bill, el('ol', { class: 'kb-results', attrs: { 'aria-label': W.tableHead } }, ...rows ?? []))],
-    left: [calendar(desk)], right: [home(desk)] }) };
+    left: [calendar(desk)] }) };
 }
 
 function writing(game: Game, p: Pledge | null): HTMLElement {
@@ -50,7 +49,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   const reply = el('div', { class: 'kb-choices', attrs: { role: 'group', 'aria-label': W.choose } });
   const body = [style(), el('div', { class: 'kb' }, quote, asking ? reply : writing(game, p))];
   const status = [el('span', { text: W.men }), el('span', { text: asking ? W.week : W.season(forecast.season) })];
-  if (!asking) return { node: screen({ title: W.title, status, body, left: [calendar(desk)], right: [home(desk)] }), close: stop };
+  if (!asking) return { node: screen({ title: W.title, status, body, left: [calendar(desk)] }), close: stop };
 
   let choices = boastOptions(game), chosen: Pledge | null = null;
   const houses = rivalsOf(game).map((r) => r.house);
