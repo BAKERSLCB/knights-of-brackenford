@@ -1,7 +1,7 @@
 // The house's book. Write the result when it is paid, and the likeness when somebody leaves.
 // The normal record on a knight is still the authority for a lifetime of jousts, including old saves.
 import { isHouseId, STAT_IDS, type Figure, type HouseId } from '../../art/knights';
-import { hang, HOOKS, inService, total, type Entry, type HallState, type Likeness, type Parted, type SeasonRow } from '../hall/book';
+import { hang, HALL_WORDS, HOOKS, inService, RECENT_RIVALS, total, type Entry, type HallState, type Likeness, type Parted, type SeasonRow } from '../hall';
 import { knightIn, seasonAt, turnOf, type HouseKnight, type JoustRecord } from '../house';
 import { ORDERS } from '../people';
 import { questDef } from '../quests';
@@ -10,7 +10,7 @@ import { asSeen } from './hats';
 import { isRecord, type System } from './system';
 import type { Game } from './systems';
 
-export type { HallState } from '../hall/book';
+export type { HallState } from '../hall';
 
 type Sitter = Figure & Pick<HouseKnight, 'name' | 'title' | 'byname'>;
 function portrait({ name, title, byname, look, mount, traits }: Sitter, colours: HouseId, record: JoustRecord): Likeness {
@@ -55,13 +55,14 @@ export function enterResult(game: Game, c: Competition, result: CompetitionResul
     if (!earned || !knightIn(house, id)) continue;
     const bouts = earned.ridden ? c.bouts.filter((b) => b.left === id || b.right === id) : [];
     const falls = bouts.filter((b) => b.fallen === id).length;
-    const foes = bouts.map((b) => b.left === id ? b.right : b.left).filter((foe) => !c.mine.includes(foe) && !isPassing({ id: foe }));
-    const rivals = [...new Set([...foes.reverse(), ...book[id]?.rivals ?? []])].slice(0, 3);
+    // Walkovers stay in the official tally. Nobody met the other knight in the lists.
+    const foes = bouts.filter((b) => b.by !== 'walkover').map((b) => b.left === id ? b.right : b.left).filter((foe) => !c.mine.includes(foe) && !isPassing({ id: foe }));
+    const rivals = [...new Set([...foes.reverse(), ...book[id]?.rivals ?? []])].slice(0, RECENT_RIVALS);
     const year = inService(book[id], house.season, (row) => ({
       ...row, starts: row.starts + 1, firsts: row.firsts + Number(place === 1),
       ridden: row.ridden + earned.ridden, won: row.won + earned.won, unhorsings: row.unhorsings + earned.unhorsings, falls: row.falls + falls,
       ...(place === 1 && result.competition === 'grand' ? { grand: true as const } : {}),
-      ...(place === 1 && (!row.tale || result.competition === 'grand') ? { tale: `Won ${textOf(c.offer).title}` } : {}),
+      ...(place === 1 && (!row.tale || result.competition === 'grand') ? { tale: HALL_WORDS.won(textOf(c.offer).title) } : {}),
     }));
     book[id] = rivals.length ? { ...year, rivals } : year;
   }
@@ -78,7 +79,7 @@ function writeWeek(game: Game): Game {
     const tale = deed?.kind === 'returned' ? questDef(deed.questId).title : undefined;
     book[id] = inService(book[id], house.season, plume || champions || tale ? (row) => ({
       ...row, ...(plume && { plume: true as const }), ...(champions && row.starts ? { champions: true as const } : {}),
-      ...(tale && !row.tale ? { tale: `Completed “${tale}”` } : {}),
+      ...(tale && !row.tale ? { tale: HALL_WORDS.completed(tale) } : {}),
     }) : undefined);
   }
   return { ...game, hall: { ...kept, book } };
@@ -151,7 +152,7 @@ function soundEntry(v: unknown): boolean {
   if (!isRecord(v) || !Array.isArray(v.years) || !v.years.every((r, i, rows) => record(r) && turn(r.season) && (!i || Number(r.season) > rows[i - 1].season) &&
       count(r.starts) && count(r.firsts) && Number(r.firsts) <= Number(r.starts) && count(r.falls) && Number(r.falls) <= Number(r.ridden)
       && [r.plume, r.champions, r.grand].every((f) => f === undefined || f === true) && (r.tale === undefined || typeof r.tale === 'string'))) return false;
-  if (v.rivals !== undefined && (!words(v.rivals) || v.rivals.length > 3)) return false;
+  if (v.rivals !== undefined && (!words(v.rivals) || v.rivals.length > RECENT_RIVALS)) return false;
   const d = v.departed;
   return d === undefined || (isRecord(d) && turn(d.turn) && ['retired', 'sold', 'left', 'lost'].includes(String(d.how)) &&
     typeof d.name === 'string' && typeof d.title === 'string' && (d.byname === undefined || typeof d.byname === 'string') &&

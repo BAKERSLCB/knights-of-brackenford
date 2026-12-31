@@ -95,8 +95,9 @@ export interface Game {
   houses: HousesState;
   /** The hole under Barrow Hill: what is known about it, and any trip that is still down there. */
   delve: DelveState;
-  /** Who has said they will retire, and how good everybody once was. */
+  /** Records of service and the portraits that hang in the hall. */
   hall: HallState;
+  /** Who has said they will retire, and how good everybody once was. */
   ageing: AgeingState;
   rivals: RivalLedger;
   hats: HatRack;

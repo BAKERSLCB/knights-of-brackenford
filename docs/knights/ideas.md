@@ -100,8 +100,8 @@ it must not land face down, because of the loaf. It is drawn on your knights eve
 
 ### The Hall
 
-It starts with one row kept for every knight for every season, and kept after they go. That alone gives "One more fall and Pip passes Torra's record". Then a farewell joust
-against somebody you choose, an old enemy or the page they taught. Then six hooks for the whole of your career. When they are full, somebody has to come down, and their family has views.
+**Built as a draft.** The [Hall of Legends](house.md#the-hall-of-legends) keeps a season book, six portraits and a farewell
+joust. “One more rival unhorsed and Pip passes Torra.” Replacing a portrait leaves the book alone. Family reactions are still an idea.
 
 ### Gerald
 

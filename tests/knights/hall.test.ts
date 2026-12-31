@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { niche } from '../../src/art/knights/hall';
 import * as G from '../../src/knights/game';
 import { leftThere } from '../../src/knights/game/below';
+import { enterResult } from '../../src/knights/game/hall';
 import { takeOver } from '../../src/knights/game/deals';
 import { sellKnight } from '../../src/knights/game/memory';
 import { dayOf, hiredKnight, hurt, knightIn, turnOf, weeksIn } from '../../src/knights/house';
@@ -58,6 +59,13 @@ describe('the book of service', () => {
       down += took; off += falls;
     }
     expect(down).toBeGreaterThan(0); expect(off).toBeGreaterThan(0);
+  });
+
+  it('keeps the official tally but cannot invite someone the knight only met by walkover', () => {
+    const { card, result } = ride(2);
+    const filed = enterResult(start(), { ...card, bouts: card.bouts.map((b) => ({ ...b, by: 'walkover', fallen: null })) }, result);
+    expect(filed.hall.book.torra?.rivals).toBeUndefined();
+    expect(filed.hall.book.torra?.years[0]?.ridden).toBe(result.record.torra!.ridden);
   });
 
   it('joins a sale and a return on id, even in the same year', () => {

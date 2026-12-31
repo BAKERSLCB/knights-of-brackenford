@@ -3,8 +3,8 @@
 import type { Figure, HouseId } from '../../art/knights';
 import type { JoustRecord } from '../house';
 import type { Entrant } from '../tourney';
+import { HOOKS } from './tuning';
 
-export const HOOKS = 6;
 export interface SeasonRow extends JoustRecord {
   season: number;
   /** A start and a first are for the whole event, even when it took three jousts to win it. */
