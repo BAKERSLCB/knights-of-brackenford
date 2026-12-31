@@ -1,7 +1,7 @@
 // src/knights/beasts/screen/scene.ts — puts a beast fight on one canvas: the pen, the knight, whatever came through the gate, and the
 // words over their heads. It runs a film (film.ts) and decides nothing. The knight is drawn as in a pairs fight.
 import { bareheaded, FALL_SIZE, fallFrame, HELMET_SIZE, helmetFrame, helmetTurn, livery, type Figure, type HouseId } from '../../../art/knights';
-import { BEAST_SIZE, beastArt, type BeastPose } from '../../../art/knights/beasts';
+import { BEAST_SIZE, beastArt, bellPennant, type BeastPose } from '../../../art/knights/beasts';
 import { Brush } from '../../../art/knights/brush';
 import { combatAnchors, combatArt, COMBAT_SIZE } from '../../../art/knights/combatArt';
 import { drawSidearm } from '../../../art/knights/injury';
@@ -111,6 +111,7 @@ export class BeastScene {
       case 'bite': case 'cut': this.bits.sparks(x - dir * 8, at, 5); red(5); hit(1.5); break;
       case 'maul': case 'deep': this.bits.sparks(x - dir * 8, at, 9); red(11); hit(4); break;
       case 'floor': case 'kill': this.bits.sparks(x - dir * 8, at, 16); red(18); hit(7); break;
+      case 'bell': if (c.on !== 'knight') this.bits.sparks(x - dir * 10, at, 16); break;
       case 'turned': this.bits.sparks(x - dir * 12, at, 12); hit(1.5); break;
       case 'shield': this.bits.sparks(x - dir * 16, at + 6, 6); this.bits.splinters(x - dir * 14, at + 6, dir, ['#b07a46', '#d9a868', '#7b4e2c'], 6, y + 3); hit(2); break;
       case 'thud': hit(this.film!.fight.beast.kind === 'bear' && c.on !== 'knight' ? 7 : 4); for (let i = 0; i < 12; i++) this.bits.dust(x + (i - 6) * 7, y + 3, i % 2 ? 1 : -1, 1.25); break;
@@ -125,8 +126,8 @@ export class BeastScene {
     return { art: this.frames.get(`k${k.bare ? '-bare' : ''}-${how}`, () => combatArt(figure, this.house, poseFor(figure, as))), ax: COMBAT_SIZE.x, ay: COMBAT_SIZE.y };
   }
   private animal(b: BeastNow): HTMLCanvasElement {
-    const { kind, mood } = this.film!.fight.beast, p = settle(b.pose);
-    return this.frames.get(`b-${Object.values(p).join('_')}`, () => beastArt(ANIMAL[kind], p, mood));
+    const { kind, mood, gerald } = this.film!.fight.beast, p = settle(b.pose);
+    return this.frames.get(`b-${Object.values(p).join('_')}`, () => beastArt(ANIMAL[kind], p, gerald ? 'gerald' : mood));
   }
 
   draw(): void {
@@ -198,6 +199,14 @@ export class BeastScene {
       const x = PEN.fence - 34 - i * 5, y = PEN.back - 2 + i * 22;
       if (i < 3) for (const up of [11, 24]) for (let j = 0; j < 22; j += 2) { box(DARK, x + 2 - j * 0.23, y - up + j - 1, 4, 7); box(up === 24 ? '#a9713f' : '#8a5a34', x + 2 - j * 0.23, y - up + j, 4, 4); }
       post(x, y, 32);
+    }
+    // The two founders put up one pennant each. A new pair of fans adds another.
+    const fans = this.film!.fight.beast.gerald;
+    if (fans) {
+      const flag = this.frames.get('bell', bellPennant);
+      for (let i = 0; i < Math.min(6, 2 + Math.floor(fans.wins / 2)); i++) {
+        ctx.drawImage(flag, ox + 132 - i * 34, oy + PEN.back - 71);
+      }
     }
     // The gate goes up and stays up.
     const open = this.still ? (this.t > 640 ? 1 : 0) : Math.max(0, Math.min(1, (this.t - 560) / 260)), { gate } = PEN, y = PEN.back + 2;

@@ -23,11 +23,12 @@ export function huntChance(beast: Beast, who: Hunter, plan: BeastPlan, fights: n
 
 /** How each plan does for anybody holding these against one like this. It is asked a great deal, so it is only ever worked out once. */
 const known = new Map<string, readonly number[]>();
-function usualChances({ kind, mood }: Beast, { weapon, armour, ...who }: Hunter): readonly number[] {
-  const key = `${kind} ${mood} ${weapon.kind} ${armour.kind}`, had = known.get(key);
+function usualChances(beast: Beast, { weapon, armour, ...who }: Hunter): readonly number[] {
+  const { kind, mood, gerald } = beast;
+  const key = `${kind} ${mood} ${weapon.kind} ${armour.kind} ${gerald ? gerald.learned?.trick ?? 'debut' : ''}`, had = known.get(key);
   if (had) return had;
   const n = T.day.usual, stats = { strength: n, speed: n, defense: n, melee: n, piety: n, archery: n };
-  const all = PLANS.map((plan) => huntChance({ kind, mood, fierce: n }, { ...who, stats, weapon: { kind: weapon.kind }, armour: { kind: armour.kind } }, plan, T.day.look));
+  const all = PLANS.map((plan) => huntChance({ ...beast, fierce: n + (gerald ? T.gerald.fiercer : 0) }, { ...who, stats, weapon: { kind: weapon.kind }, armour: { kind: armour.kind } }, plan, T.day.look));
   known.set(key, all);
   return all;
 }

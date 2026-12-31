@@ -1,6 +1,8 @@
 // src/knights/beasts/words.ts — what everything in a beast fight is called, what each choice does, and which one did what.
 // Knights are they/them throughout. Bites are said straight: the joke is never that somebody got hurt.
 import type { AtWork, Choice, PairArmour, PairWeapon, Tallied } from '../pairs';
+import { BELL, WEAPON as HELD } from './content';
+import { parry, takes } from './gerald';
 import { BEASTS_TUNING as T } from './tuning';
 import type { Beast, BeastAct, BeastFight, BeastKind, BeastMood, Help, Stance } from './types';
 
@@ -26,11 +28,10 @@ export const HELP_INFO: Readonly<Record<Help, Choice>> = {
   torch: { name: 'Torch', about: 'Burns all fight, and keeps it off you.' },
   meat: { name: 'Raw meat', about: 'Something hungry stops to eat, and is easy to hit.' },
 };
-const HELD: Readonly<Record<PairWeapon, string>> = { sword: 'sword', axe: 'great axe', spear: 'spear', mace: 'mace' };
 const COAT: Readonly<Record<PairArmour, string>> = { light: 'padded coat', mail: 'mail', plate: 'plate' };
 
 /** “A hungry boar”, “Three young wolves”. */
-export const beastName = ({ kind, mood }: Pick<Beast, 'kind' | 'mood'>): string => (kind === 'wolves' ? `Three ${mood} wolves` : `A ${mood} ${kind}`);
+export const beastName = ({ kind, mood, gerald }: Pick<Beast, 'kind' | 'mood' | 'gerald'>): string => (gerald ? BELL.name : kind === 'wolves' ? `Three ${mood} wolves` : `A ${mood} ${kind}`);
 
 // ── What a choice does to this one, read off the numbers ─────────────────────
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
@@ -39,12 +40,13 @@ const lands = (by: number, the: string): string => (by >= 0.03 ? `Lands more oft
 const catches = (by: number, the: string): string => (by <= -0.03 ? `Harder for ${the} to catch.` : by >= 0.03 ? `Easier for ${the} to catch.` : '');
 const join = (...all: string[]): string => all.filter(Boolean).join(' ');
 
-export function beastWeapon({ kind, mood }: Beast, weapon: PairWeapon): string {
+export function beastWeapon(beast: Beast, weapon: PairWeapon): string {
+  const { kind, mood } = beast;
   const { the } = BEAST_INFO[kind], m = T.moods[mood];
   return join(
     { sword: 'The shield keeps some of it off you.', axe: 'The hardest hits here, and tiring to swing.', spear: '', mace: 'Hits a little harder than a sword.' }[weapon],
     kind === 'boar' && weapon === 'spear' ? 'Standing firm, it may run straight on to it.' : '',
-    lands(T.kinds[kind].fit[weapon] + (m.fit?.[weapon] ?? 0), the), m.hide && (weapon === 'sword' || weapon === 'spear') ? 'The scars take the edge off it.' : '',
+    parry(beast, weapon) ? BELL.parries(weapon) : lands(T.kinds[kind].fit[weapon] + (m.fit?.[weapon] ?? 0), the), m.hide && (weapon === 'sword' || weapon === 'spear') ? 'The scars take the edge off it.' : '',
   ) || 'Nothing for it or against it here.';
 }
 export function beastArmour({ kind }: Beast, armour: PairArmour): string {
@@ -54,11 +56,12 @@ export function beastArmour({ kind }: Beast, armour: PairArmour): string {
 export function beastStance({ kind }: Beast, stance: Stance): string {
   return join(STANCE_INFO[stance].about, kind === 'wolves' ? { stand: 'Fewer of them come at once.', move: 'More of them come at once.', at: '' }[stance] : '', stance === 'move' && T.kinds[kind].guard.move < 0 ? '' : catches(T.kinds[kind].guard[stance], BEAST_INFO[kind].the));
 }
-export function beastHelp({ kind, mood }: Beast, help: Help): string {
+export function beastHelp(beast: Beast, help: Help): string {
+  const { kind, mood } = beast;
   const k = T.kinds[kind], m = T.moods[mood], { the, one } = BEAST_INFO[kind];
   if (help === 'torch') return join(`${cap(the)} ${kind === 'wolves' ? 'catch' : 'catches'} you less, all fight.`, kind === 'wolves' ? 'Fewer come at once.' : '', m.shy ? 'Much less, for a jumpy one.' : '');
   const long = k.holds[help] + (help === 'meat' ? m.eats ?? 0 : 0);
-  return `${inTen(k.takes[help] + (m[help] ?? 0))}. ${help === 'net' ? `Holds ${one}` : `${cap(one)} stops to eat`} for ${long === 1 ? 'a round' : `${long} rounds`}, and it’s easier to hit.`;
+  return `${beast.gerald ? `Works ${Math.round(takes(beast, help) * 100)} times in 100` : inTen(takes(beast, help))}. ${help === 'net' ? `Holds ${one}` : `${cap(one)} stops to eat`} for ${long === 1 ? 'a round' : `${long} rounds`}, and it’s easier to hit.`;
 }
 
 // ── What happened ────────────────────────────────────────────────────────────
@@ -72,6 +75,7 @@ export function actAtWork({ beast: { kind }, who: { name, weapon, armour }, plan
   const say = (good: boolean, short: string, long: string): BeastAtWork => ({ good, short, long });
   if (a.is === 'flee') return null;
   if (a.is === 'help') {
+    if (a.dodged) return say(false, 'He remembers!', plan.help === 'net' ? 'Gerald ducked a net that would have held him before.' : 'Gerald passed up meat he’d have stopped for before.');
     if (plan.help === 'net') return a.holds ? say(true, 'Netted', `The net held ${one}.`) : say(false, 'Net missed', `The net didn’t hold ${one}.`);
     return a.holds ? say(true, 'Eating', `${One} stopped to eat.`) : say(false, 'Not hungry', `${One} walked straight over the meat.`);
   }
@@ -79,6 +83,7 @@ export function actAtWork({ beast: { kind }, who: { name, weapon, armour }, plan
   if (a.is === 'strike') {
     if (a.set) return say(true, 'On to the spear', `${One} ran on to ${name}’s spear.`);
     switch (a.because) {
+      case 'remembered': return say(false, 'He remembers!', `Gerald saw the ${arm} coming. That blow would have landed before.`);
       case 'weapon': return a.hurt ? say(true, cap(arm), `The ${arm} was a good thing to bring.`) : say(false, 'Too slow', `${name}’s ${arm} was too slow for ${one}.`);
       case 'stance': return say(true, STANCE_INFO.at.name, `${name} went at it, and it paid off.`);
       case 'help': return say(true, 'Free hit', `${name} hit ${one} while it was ${plan.help === 'net' ? 'tangled up' : 'eating'}.`);
@@ -107,7 +112,8 @@ export function beastAtWork(f: BeastFight): BeastTallied[] {
 }
 
 /** How it ended, in a line. */
-export function endText({ verdict, beast: { kind }, who: { name } }: BeastFight): string {
+export function endText({ verdict, beast: { kind, gerald }, who: { name } }: BeastFight): string {
+  if (gerald && verdict) return verdict.won ? `Gerald bows to ${name}. Bout won!` : verdict.by === 'time' ? 'The horn! A draw with Gerald.' : `Gerald wins this bout. The handlers help ${name} up.`;
   switch (verdict?.by) {
     case 'killed': return kind === 'wolves' ? `${name} got all three of them.` : `${cap(BEAST_INFO[kind].the)} isn’t getting up. ${name} is.`;
     case 'fled': return 'The last wolf has seen enough, and it’s over the fence.';

@@ -19,3 +19,13 @@ export const CALLS: Readonly<Record<BeastKind, Calls>> = {
     hard: (name) => `Claws, right across ${name}’s chest.`, down: (name) => `One swipe, and ${name} is down.`, kill: () => 'It sways, and sits down, and doesn’t get up.',
   },
 };
+
+export const GERALD_CALLS = {
+  ...CALLS.bear,
+  gate: 'The Bell Ringers strike up. A little early.',
+  comes: 'Gerald stands for the applause.',
+  deep: 'Right on the padding!',
+  time: 'Time! A draw. Gerald asks for a sandwich.',
+  handlers: 'The handlers whistle. Gerald whistles back.',
+  bow: (name: string) => `The bell! Gerald bows to ${name}.`,
+};

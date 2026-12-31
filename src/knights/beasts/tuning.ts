@@ -58,6 +58,8 @@ export const BEASTS_TUNING = {
   tour: { turns: 4, hurt: 0.35 },
   /** How good the beast is in a house's second season, how much better each season after, and where it stops. The same scale as a knight's stats. */
   fierce: { from: 52, each: 1, most: 62 },
+  /** Lady Blunt's champion. Eight short bouts. One defence at a time, against a trick that worked last year. */
+  gerald: { rounds: 8, fiercer: 14, ducks: 0.35, parries: 0.08, founders: 2 },
   kinds: {
     boar: {
       pack: 1, health: 21, bite: 0.63, hurt: { low: 2.4, high: 5 },

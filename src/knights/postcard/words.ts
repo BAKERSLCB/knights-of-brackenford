@@ -1,7 +1,6 @@
 // src/knights/postcard/words.ts — every word on a postcard that isn't the Crier's.
 import { BRAND } from '../../brand';
 import type { Landing } from '../../art/knights/moments';
-import { postcardAlt } from '../../art/knights/quests';
 
 export const PAPER_NAME = 'The Brackenford Crier', GAME_NAME = BRAND.name, POST_TOWN = 'Brackenford';
 export const PRICE = 'One egg';
@@ -13,7 +12,6 @@ export const ALT = {
   cart: (who: string, out: string, wreck: boolean): string => `${who} hurtles past in a chariot as ${out} ${wreck ? 'flies up out of the bits of another' : 'leaves another one backwards'}.`,
   first: (names: string): string => `${names} cheering beside an enormous gold cup, in front of a full crowd.`,
   second: (name: string, winner: string): string => `${name} on the second step, watching ${winner} jump up and down on the first.`,
-  quest: postcardAlt,
 } as const;
 
 export const weekLine = (season: number, week: number): string => `Season ${season}, week ${week}`;

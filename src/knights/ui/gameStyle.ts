@@ -43,6 +43,7 @@ export const GAME_CSS = `
 .kh .kn-btn.is-waiting::after { content: ""; position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border: 2px solid var(--kn-ink); border-radius: 50%; background: var(--kn-gold); }
 .kh .kh-board-notice { position: absolute; top: calc(66px + env(safe-area-inset-top, 0px)); right: var(--kn-side-r); width: 212px; max-height: calc(100% - 138px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: hidden auto; overscroll-behavior: contain; display: grid; gap: 8px; box-shadow: 0 3px 0 rgb(20 26 44 / .5); }
 .kh .kh-board-notice.nrl-scroll-more, .kh .is-apart > .nrl-scroll-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.kh .kh-watching .kh-who { gap: 6px; } .kh .kh-training-who { flex: 1; overflow-wrap: anywhere; }
 /* This week's stage: in the host's colours, or black and gold where there is no host. */
 .kh .kh-fixture { --cloth: #141a2c; --trim: #f4c653; --on: #f5ecd7; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; min-height: 72px; padding: 8px 8px 12px; border: 2px solid var(--kn-text); background: linear-gradient(to top, var(--trim) 5px, var(--kn-text) 5px 7px, var(--cloth) 7px); color: var(--on); text-align: left; }
 .kh .kh-fixture > :only-child { grid-column: 1 / -1; } .kh .kh-fixture .kn-label { display: block; font: 400 var(--kn-text-name)/1 var(--kn-pixel); overflow-wrap: anywhere; } .kh .kh-fixture small { display: block; margin-top: 3px; color: inherit; }
@@ -110,9 +111,24 @@ export const GAME_CSS = `
 @media (max-height: 340px) and (orientation: landscape) { .kh:has(> .kh-trouble:not([hidden])) :is(.pj-dock > .pj-prompt, .oc-move > small:last-child) { display: none; } }
 
 /* The title */
-.kh .kh-front { position: absolute; inset: 0; overflow: hidden auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 10px var(--kn-side-r) 10px var(--kn-side-l); }
-.kh .kh-logo { margin: 0 auto; padding: 4px 18px; border-radius: 10px; background: var(--kn-panel); font-size: var(--kn-text-big); text-align: center; }
-.kh .kh-problem { margin: 0 auto; }
+.kh .kh-front { position: absolute; inset: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--kn-side-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--kn-side-l); }
+.kh .kh-front > * { flex: none; } .kh .kh-front > .kh-slots { margin-bottom: auto; }
+.kh .kh-title-row { width: 100%; max-width: 860px; margin: auto auto 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; } .kh .kh-title-row .kn-btn { grid-column: 3; justify-self: end; min-width: max-content; white-space: nowrap; }
+.kh .kh-logo { grid-column: 2; margin: 0 auto; padding: 4px 18px; border-radius: 10px; background: var(--kn-panel); font-size: var(--kn-text-big); text-align: center; }
+.kh .kh-problem { margin: 0 auto; overflow-wrap: anywhere; }
+.kh .kh-files .kh-slot > :last-child { margin-top: auto; }
+.kh .kh-file-tip { max-width: 860px; margin: 0 auto 10px; overflow-wrap: anywhere; }
+.kh .kh-preview { max-width: 460px; margin: auto; display: grid; gap: 8px; border-left: 10px solid var(--cloth); box-shadow: inset 3px 0 var(--trim); }
+.kh .kh-preview .kh-slot-name { align-items: center; }
+.kh .kn-body:has(> .kh-preview) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.kh .kh-preview-party { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .kh .kh-preview-party p { flex: 1 1 160px; }
+@media (max-height: 340px), (max-width: 640px) {
+  .kh .kh-title-row .kh-logo { font-size: var(--kn-text-title); padding: 4px 8px; }
+  .kh .kh-front { gap: 8px; }
+  .kh .kh-slots .kh-slot { padding: 6px 8px; gap: 5px; }
+  .kh .kh-slots .kh-slot .kn-btn + .kn-btn { margin-top: 3px; }
+  .kh .kh-slots .kh-slot > .kn-btn { padding-inline: 5px; }
+}
 .kh .kh-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 860px; margin: 0 auto; }
 .kh .kh-slot { display: flex; flex-direction: column; gap: 8px; } .kh .kh-slot .kn-btn { width: 100%; } .kh .kh-slot > p + .kn-btn { margin-top: auto; }
 .kh .kh-slot.has-house { border-top: 10px solid var(--cloth); box-shadow: inset 0 3px 0 var(--trim); }
@@ -121,7 +137,7 @@ export const GAME_CSS = `
 .kh .kh-founding > .kh-banner { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(var(--kn-side-l) + 60px + 384px + 8px); width: 190px; }
 /* On the smallest phones the card leaves room for a smaller banner, and the motto is only on its own tab. */
 @media (max-width: 659px) and (orientation: landscape) { .kh .kh-founding > .kh-banner { left: calc(100% - 140px + var(--kn-side-l) + 8px); width: 112px; } .kh .kh-founding > .kh-banner canvas { width: 86px !important; height: auto !important; } .kh .kh-founding .kh-ribbon { display: none; } }
-.kh .kh-slot-name { display: flex; gap: 10px; min-width: 0; } .kh .kh-slot-name > div:last-child { min-width: 0; } .kh .kh-motto { font-size: var(--kn-text-small); font-style: italic; }
+.kh .kh-slot-name { display: flex; gap: 10px; min-width: 0; overflow-wrap: anywhere; } .kh .kh-slot-name > div:last-child { min-width: 0; } .kh .kh-motto { font-size: var(--kn-text-small); font-style: italic; }
 
 /* The banner */
 .kh .kh-design { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .kh .kh-design .kn-picker .kn-btn { flex: 1 1 auto; min-width: 0; padding: 6px 4px; } .kh .kh-design .kn-picker .kn-mark { display: none; }
@@ -148,6 +164,13 @@ export const GAME_CSS = `
 .kh .kh-twist { display: grid; gap: 2px; padding: 6px 0; border-block: 1px dashed var(--kn-edge); }
 .kh .kh-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .kh .kh-who > div { min-width: 0; display: grid; gap: 3px; }
 /* At the gate and at home the list and the card scroll on their own, so a choice low in the list still shows the top of its card. */
+.kh .kh-lesson .kh-icon { width: 18px; height: 18px; }
+.kh .kh-split.kh-practice { grid-template-columns: 198px minmax(0, 1fr); gap: 10px; }
+.kh .kh-yards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kh .kh-yards .kh-pick { gap: 4px; padding: 8px 2px; font-size: var(--kn-text-body); justify-content: center; flex-direction: column; }
+.kh .kh-yards .kh-icon { height: 32px; width: 32px; }
+.kh .kh-lesson-preview { gap: 4px; }
+@media (max-height: 340px) { .kh .kh-lesson-preview { padding: 6px 8px; } }
 .kh .is-apart { height: 100%; grid-template-rows: minmax(0, 1fr); }
 .kh .is-apart > * { max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; align-content: start; }
 .kh .kn-screen:has(.kh-hiring) .kn-thumbs .kh-row { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }

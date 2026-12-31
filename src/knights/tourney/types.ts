@@ -101,7 +101,7 @@ export interface Offer {
   /** The twist of the day, if it has one. See twists.ts. */
   twist?: TwistId;
   /** What is behind the gate, for a fight with beasts. How good it is goes by the season: see beasts.ts. */
-  beast?: Pick<Beast, 'kind' | 'mood'>;
+  beast?: Pick<Beast, 'kind' | 'mood' | 'gerald'>;
   /** What it is ridden on. Firm, if it doesn't say. See ground.ts. */
   ground?: GroundId;
   /** Held at your own place: what it is called there, and what it pays. Read it through offer.ts. */

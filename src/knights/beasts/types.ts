@@ -1,5 +1,5 @@
 // src/knights/beasts/types.ts — the words a beast fight is written in. Plain data: no DOM, no art, no dice.
-import type { PairFighter } from '../pairs';
+import type { PairFighter, PairWeapon } from '../pairs';
 
 export const BEAST_KINDS = ['boar', 'wolves', 'bear'] as const;
 export type BeastKind = (typeof BEAST_KINDS)[number];
@@ -11,6 +11,14 @@ export interface Beast {
   mood: BeastMood;
   /** How good it is, on the same scale as a knight's stats. */
   fierce: number;
+  /** The Bell Ringers' bill, printed when the season opens. Never updated between riders. */
+  gerald?: GeraldCard;
+}
+
+export type Trick = 'net' | 'meat' | PairWeapon;
+export interface GeraldCard {
+  wins: number; draws: number;
+  learned?: { season: number; name: string; trick: Trick };
 }
 
 /** Whoever goes in, with what they came with. The same as for a fight on foot. */
@@ -34,11 +42,11 @@ export interface Animal {
 }
 
 /** The choices made before the fight, and `wind`, which is what they cost. */
-export type BeastWhy = 'weapon' | 'shield' | 'armour' | 'stance' | 'help' | 'wind';
+export type BeastWhy = 'weapon' | 'shield' | 'armour' | 'stance' | 'help' | 'wind' | 'remembered';
 
 export type BeastAct =
   /** The net or the meat goes in. `holds` is for how many rounds, or 0 if it didn't work. */
-  | { is: 'help'; on: number; holds: number }
+  | { is: 'help'; on: number; holds: number; /** Only if it would have worked last time. */ dodged?: true }
   | {
     is: 'lunge'; by: number;
     /** What it took off. Nothing if it missed. */
@@ -67,7 +75,7 @@ export interface BeastRound {
   wind: number;
 }
 
-export type BeastEnd = 'killed' | 'fled' | 'mauled' | 'time';
+export type BeastEnd = 'killed' | 'fled' | 'mauled' | 'time' | 'bowed';
 export interface BeastVerdict { won: boolean; by: BeastEnd }
 
 export interface BeastSetup { seed: number; beast: Beast; who: Hunter; plan: BeastPlan }

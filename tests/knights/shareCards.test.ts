@@ -4,7 +4,8 @@ import { HOUSE_IDS, KNIGHTS } from '../../src/art/knights';
 import { LANDINGS, momentArt, type Picture, type Player } from '../../src/art/knights/moments';
 import { CARD } from '../../src/art/knights/quests';
 import { canEnter, enterCompetition, finish, homeThisWeek, isOver, latest, leaveThemToIt, newGame, nextWeek, onThisWeek, questOffer, sendParty, strangerFigure, whyNotSend, type Game } from '../../src/knights/game';
-import { competitionMoment, questMoment, type Moment } from '../../src/knights/postcard/moments';
+import { questMoment } from '../../src/knights/postcard/quest';
+import { competitionMoment, type Moment } from '../../src/knights/postcard/moments';
 import { postFor } from '../../src/knights/postcard/send';
 import { fit, wrap, type Measure } from '../../src/knights/postcard/text';
 import { POSTCARD_CSS } from '../../src/knights/postcard/page';
@@ -82,6 +83,14 @@ describe('which moments get one', () => {
     const all = [...cards.flatMap(({ m }) => (m ? [m] : [])), ...lives.flatMap((l) => l.quests)];
     expect(lives.flatMap((l) => l.quests).length).toBeGreaterThan(5);
     for (const m of all) for (const words of [m.headline, m.under, m.alt, m.occasion]) { expect(words.length).toBeGreaterThan(3); expect(words).not.toMatch(/[{}]|undefined/); }
+  });
+  it('paints the homecoming from the quest board, at the same size as a competition', () => {
+    for (const { art } of lives.flatMap((l) => l.quests).slice(0, 6)) {
+      if (art.kind !== 'quest') throw new Error('Expected a quest picture');
+      const picture = art.paint();
+      expect([picture.w, picture.h]).toEqual([CARD.w, CARD.h]);
+      expect(picture.opaqueCount()).toBe(CARD.w * CARD.h);
+    }
   });
   it('shows your own knight in the air when that was the story, and the rival when it was theirs', () => {
     const falls = cards.flatMap(({ c, m }) => (m?.art.kind === 'moment' && m.art.picture.what === 'fall' ? [{ c, m }] : []));

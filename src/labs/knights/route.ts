@@ -4,6 +4,7 @@ import { releaseBuild } from '../flags';
 
 export const KNIGHTS_LAB_HASH = '#knightslab';
 export const JOUST_LAB_HASH = '#joustlab';
+export const YARD_LAB_HASH = '#yardlab';
 export const QUEST_LAB_HASH = '#questlab';
 export const RECRUIT_LAB_HASH = '#recruitlab';
 export const CONTEST_LAB_HASH = '#contestlab';
@@ -31,6 +32,11 @@ export function knightsLabRequested(hash: string): boolean {
 /** `#joustlab`, with or without options (`#joustlab?left=torra&right=bram&seed=12`). Never in a release build. */
 export function joustLabRequested(hash: string): boolean {
   return requested(hash, JOUST_LAB_HASH);
+}
+
+/** A practice household with its own purse. Never opens a house. */
+export function yardLabRequested(hash: string): boolean {
+  return requested(hash, YARD_LAB_HASH);
 }
 
 /** `#questlab`, with or without a seed (`#questlab?seed=12`). Never in a release build. */
