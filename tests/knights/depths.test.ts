@@ -1,11 +1,11 @@
 // Barrow Hill's separate table. A season of doing nothing must still be the very same season of sport.
 import { describe, expect, it } from 'vitest';
-import { goHome, SHOVEL } from '../../src/knights/delve';
+import { goHome, SHOVEL, turnBack } from '../../src/knights/delve';
 import { deepestOf, depthScore, depthsOf, gameFrom, goDown, holdsShovel, nextWeek, packFor, rivalsOf, SCREENS, step, SYSTEMS, whyNotDown, type DepthMark, type Game } from '../../src/knights/game';
 import { checkDelve } from '../../src/knights/game/delve';
 import { depthWeek, theirDepth } from '../../src/knights/game/depths';
 import { endWeek, turnOf } from '../../src/knights/house';
-import { chalked, DEPTH_CSS } from '../../src/knights/ui/depthTable';
+import { blankDepth, chalked, DEPTH_CSS } from '../../src/knights/ui/depthTable';
 import { comfortProblems } from '../../src/knights/ui/rules';
 import { briarwood } from './depthBots';
 import { storySave } from './storyBots';
@@ -75,6 +75,24 @@ describe('the first spring of the shovel', () => {
     expect(ours(nextWeek(wall))).toEqual(ours(again));
     expect(holdsShovel(again)).toBe(false);
     expect(deepestOf(reload(hall).delve.depths!.winter)).toEqual([{ house: 'lastlight-azure', week: 5, floor: 6, out: 'home' }]);
+  });
+
+  it('leaves a first-week trip before the book opened blank, even in the winter table', () => {
+    let first = briarwood(7000);
+    while (first.house.season < 3) first = nextWeek(first);
+    const down = goDown(first, packFor(first));
+    if (!down.ok) throw new Error(down.message);
+    expect(first.house.week).toBe(1);
+    expect(blankDepth(first, depthsOf(first).now, true)).toBe(SHOVEL.pending);
+    const old = reload(without(step(down.game, turnBack(down.game.delve.trip!.now))));
+    expect(whyNotDown(old)).not.toBeNull();
+    expect(ours(old)).toBeUndefined();
+    expect(blankDepth(old, depthsOf(old).now, true)).toBe(SHOVEL.blank);
+    let after = old;
+    while (after.house.season === old.house.season) after = nextWeek(after);
+    const last = depthsOf(reload(after)).winter!;
+    expect(last.trips.some((r) => r.house === us)).toBe(false);
+    expect(blankDepth(after, last, true)).toBe(SHOVEL.blank);
   });
 
   it('does not credit a party at the doors or reconstruct old trips from the personal best', () => {

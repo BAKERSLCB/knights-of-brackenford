@@ -67,6 +67,13 @@ export function chalked(game: Game): string {
   return W.result(trip.floor, record ? 'record' : !leaders.some((r) => r.house === ours) ? 'home' : leaders.length > 1 ? 'tie' : 'lead');
 }
 
+/** Even a book opened in week one might be missing a trip taken on an older build. */
+export function blankDepth(game: Game, year: DepthYear, mine: boolean): string {
+  if (year.season < game.house.season) return W.blank;
+  if (mine && game.delve.trip && !game.delve.trip.now.fetch) return W.under;
+  return year.from > 1 || (mine && game.delve.season === year.season) ? W.blank : W.pending;
+}
+
 /** The goatherd chalks up equal places. A lost party's last floor is shown separately from a score. */
 function sheet(game: Game, year: DepthYear, closed: boolean): HTMLElement {
   const turn = startOf(game.house, year.season), yours = game.house.colours;
@@ -80,11 +87,9 @@ function sheet(game: Game, year: DepthYear, closed: boolean): HTMLElement {
     const mine = house === yours, name = houseThen(game, house, turn);
     const picture = mine ? tableFace(game, house) : face(lordLook(lordThen(game, house, turn)), house, 32);
     const place = floor && 1 + rows.findIndex((r) => r.floor === floor);
-    const empty = mine && !closed && game.delve.trip && !game.delve.trip.now.fetch ? W.under
-      : year.from > 1 ? W.blank : closed ? W.noTrip : W.pending;
     const result = trip?.out === 'home'
       ? el('div', { class: 'kh-deep' }, el('span', { attrs: { 'aria-hidden': 'true' } }, ...Array.from({ length: DELVE_TUNING.floors }, (_, i) => el('i', { class: i < floor ? 'is-lit' : '' }))), el('b', { text: W.floor(floor) }))
-      : el('small', { text: trip ? `${W.noScore[trip.out]} · ${W.floor(trip.floor)}` : empty });
+      : el('small', { text: trip ? `${W.noScore[trip.out]} · ${W.floor(trip.floor)}` : blankDepth(game, year, mine) });
     return dressed(el('li', { class: `kh-flag${mine ? ' is-mine' : ''}${place === 1 ? ' is-first' : ''}` },
       el('span', { text: place ? ordinal(place) : '–' }), picture,
       el('div', {}, el('strong', { text: name }), ' ', el('small', { text: [mine && W.yours, trip && W.week(trip.week)].filter(Boolean).join(' · ') })), result), house);
