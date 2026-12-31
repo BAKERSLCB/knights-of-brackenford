@@ -96,6 +96,8 @@ time, so a replay sounds the same. They go quiet when paused or covered and stop
 - **"Sound the horn"** sounds the horn, in the melee and at the castle.
 - **The crowd** gets louder as a banner comes loose, the gate goes or the flag comes down. It hushes for an arrow, a poem and an [arm](melee.md#fighting-on).
 - **A drum** plays as either banner passes 80%, or the castle's flag is 70% of the way down.
+- **[Gerald’s bell](beasts.md#gerald-the-unbeaten)** rings before the gate opens and when the bear bows. The clapper strikes twice.
+  The pennants and the bow tell the same story with the sound off. **Draft.**
 - **New for these:** `drum`, `ram`, `bowstring`, `splat`, `munch`, `burp`, `turnip`, and `whoop`, which is one person cheering on their own.
 
 ## Where it is

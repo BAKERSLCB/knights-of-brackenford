@@ -6,6 +6,7 @@ import { atCourt, atSupper, canWatchQuest, homeThisWeek, houseThen, knightOfSeas
 import { answerName, knightIn, nameOffers, turnOf, wageBill, WAGES, type Line } from '../../house';
 import { TABLE_WORDS } from '../../stages';
 import { crierPostcard } from '../../postcard';
+import { bellNews } from '../gerald';
 import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
 import { crowns, dressed, face } from '../faces';
@@ -75,7 +76,8 @@ export function open(desk: Desk<Game>, edition?: string): OpenScreen {
   const { crowns: c, renown: r } = paper;
   // Use the empty half of a row when there is one. Otherwise the column sits beside the small ads.
   const spare = paper.others.length === 1 && paper.sport;
-  const post = !lost && !year ? pigeonColumn(start, edition === 'fresh') : null;
+  const bells = lost ? [] : bellNews(desk, paper, true);
+  const post = !lost && !year ? pigeonColumn(start, edition === 'fresh' && !bells.length) : null;
   const front = summary && won ? [] : [story(paper.lead, true)];
   if (post?.first) front.unshift(post.node);
   else if (post) front.push(post.node);
@@ -84,6 +86,7 @@ export function open(desk: Desk<Game>, edition?: string): OpenScreen {
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
     body: [...(summary && won ? [el('div', { class: 'kn-card kn-paper kh-paper kh-year' }, story(paper.lead, true))] : []), ...(summary ? [summary] : []),
+      ...bells,
       el('div', { class: 'kn-card kn-paper kh-paper' }, ...front, ...paper.others.map((s) => story(s)), ...(spare ? [column(spare)] : []),
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
       ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...(!spare && paper.sport ? [column(paper.sport)] : []), ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,

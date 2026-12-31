@@ -5,7 +5,7 @@ numbers and words are drafts.
 
 **Built:** the rules, the fight on screen, and [the Beast Pen](#on-the-tour) on the tour. Try any knight against any beast at `#beastlab`. The [spec](tour-steps/beasts.md) is what was planned.
 
-- Rules: `src/knights/beasts/`. Every number is in `tuning.ts` and every word in `words.ts`.
+- The rules live in `src/knights/beasts/`, the numbers in `tuning.ts` and the words in `words.ts` and `content.ts`.
 - Screen: `src/knights/beasts/screen/`. The animals: `src/art/knights/beasts/`. Lab: `src/labs/knights/beasts/`.
 - Tests: `tests/knights/beasts.test.ts`, `beastsDay.test.ts`, `beastsScreen.test.ts` and `beastsTour.test.ts`. The bots that check the balance are in `beastsBots.ts` beside it.
 
@@ -41,7 +41,7 @@ measured against how `fierce` the beast is, on the same scale, so a fight for a 
 ## The fight
 
 Up to 14 rounds, usually 8. In each, whatever is free comes at the knight, then the knight has one swing, at whatever is held or nearly done. After 14 the handlers rope it and nobody
-has won. That is one fight in forty, mostly bears. When two wolves are down the third runs, which is a win. Nobody dies but the beast.
+has won. That is one fight in forty, mostly bears. When two wolves are down the third runs, which is a win. Only an ordinary beast can die. [Gerald](#gerald-the-unbeaten) bows.
 
 ## A day of it
 
@@ -66,6 +66,69 @@ who hurt it most. Then it is whoever was quicker, or lasted longer, and then a c
 - **Afterwards** the page lists all eight: what each had on, how they went about it, and how it ended.
 
 `src/knights/tourney/beasts.ts` is the event, `src/knights/ui/beasts.ts` the pages, and `penToll()` what it did to their things.
+
+## Gerald the Unbeaten
+
+**Draft · #398.** From season two, look for the white blaze, turquoise coat and brass bell at Lady Blunt’s own stage.
+Her other engagements and Lady Strake’s Pen still draw ordinary beasts. The Bell Ringers start with two keepers.
+Each bout Gerald wins brings in another supporter. Watch their pennants above the gate.
+
+Gerald is a scarred bear, 14 points fiercer than usual. Each knight has eight rounds to make him bow. Running out
+of time is a draw. All eight face him fresh, under the same conditions. One or more bows retire him **after** the
+last bout. The usual places, points and prizes apply. If nobody makes him bow, somebody still wins the Pen and
+Gerald comes back. If three knights make him bow, the one who wins the Pen takes the bell.
+
+**What he remembers.** The book gives the knight, house, weapon, blows landed, help, how long it held, stance,
+rounds and result of every bout. Gerald remembers one thing that worked on his last visit. He remembers our rider
+first, otherwise the highest placed rider with a trick that worked. A net that held or meat he stopped for comes
+before a weapon that landed a blow. A missed net and a string of misses teach him nothing.
+
+| Last time | What changes for everyone on his return |
+| --- | --- |
+| A net held | He ducks. Nets work 60 times in 100, down from 95 |
+| He stopped for meat | He sniffs first. Meat works 21 times in 100, down from 56 |
+| A blow landed | He guards against that kind of weapon. Its chance of landing a blow falls by up to 8 percentage points |
+
+Each visit replaces the previous lesson. The rider page and the kit page show it before you commit. The fight
+only credits his memory when the same throw or blow would have worked without it. Rivals read the same bill.
+
+**Who beat him.** The Crier reports who won even when you stayed home. The Hall of Legends keeps the Bell Ringers’
+book. Any of ours who made him bow gets a line on their page, even if they placed second or have since changed
+houses. Offer Gerald a bed at prize giving or from the book later. Tap him asleep outside the keep to read it again.
+The invitation has no effect on the purse or standings. He retires to the orchard if only the other houses beat him.
+
+**Saving.** `competitions.gerald` holds the days in season order and whether he sleeps by the keep.
+`eventOver` records a day once from the eight actual fights, including days missed. Passing locals have no lasting
+id. Moving a stage preserves the bill on `offer.beast.gerald`. A season already saved without him finishes as it
+began. He can debut on the next new calendar with no earlier record.
+
+**A repeatable return.** `src/labs/knights/story/gerald.ts` runs seed 11 at Honeyhill. Only the four opening contracts
+are extended. Leave the other events to the neighbours. In season two, week 12, send Torra with Go at it and Net.
+Pagan wins the Pen. Gerald has four wins and four draws. In season three, week 10, send Cael with Go at it and
+Raw meat. Cael wins. Sit that one out and Adbert wins instead. `tests/knights/gerald.test.ts` reopens the saves,
+checks each fight and tries the other endings.
+
+**Balance check.** Run `GERALD_HOUSES=48 npx vite-node tests/knights/geraldBots.ts`. The sensible house bot plays
+five seasons at each seed, starting at 7000 and adding 7919. Count appearances and retirements from the actual
+book. For each Pen the bot entered, replay the field against Gerald on his debut and an ordinary scarred bear
+of that season. Keep the riders, equipment and dice. Each rider chooses a plan for the bear in front of them.
+This also gives a comparison for later seasons when most Geralds have already retired.
+
+Gerald returned in **21 of 48 careers**. Five saw him a third time. All 48 retired by the end of season four.
+The bot entered 72 of his 74 days. The first two columns count his real visits and retirements. The last
+three cover the paired replays, so the season five comparison is still possible.
+
+| Season | Visits | Retirements | Paired Pens | Riders beating Gerald | Riders beating the ordinary bear |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 48 | 27 | 96 | 9.1% | 50.1% |
+| 3 | 21 | 16 | 95 | 15.0% | 60.8% |
+| 4 | 5 | 5 | 95 | 15.7% | 62.9% |
+| 5 | 0 | 0 | 97 | 15.9% | 65.9% |
+| All | 74 | 48 | 383 | 13.9% | 59.9% |
+
+Across those 383 pairs the bot’s knight beat Gerald 15 times and the ordinary bear 190 times. The bot **won
+the Pen** 25 times against Gerald and 27 against the ordinary bear. The eight-round limit gave more draws.
+Of all 3,064 riders on each side, 35.0% were mauled by Gerald and 35.3% by the ordinary bear.
 
 ## Watching it
 

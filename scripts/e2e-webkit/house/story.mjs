@@ -7,7 +7,9 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
+import { firstDay } from './firstDay.mjs';
 import { scenes } from './storySteps.mjs';
+import { carryHouse } from './files.mjs';
 import { season } from './season.mjs';
 
 export async function runStory(browser) {
@@ -17,6 +19,7 @@ export async function runStory(browser) {
   const read = (key) => readFileSync(join(saves, key + '.json'), 'utf8');
   let failed = 0;
   for (const phone of RUNS) {
+    if (!await carryHouse(browser, phone, read('transfer'))) failed++;
     for (const [key, play] of Object.entries(scenes)) {
       if (!await walk(browser, phone, key, read(key), play)) failed++;
     }
@@ -57,11 +60,14 @@ export async function walk(browser, { w, h, safe }, key, save, play) {
   const visit = async (tab, place) => { await tap(find('.kh-tab:has-text("' + tab + '")')); await tap(find('.kh-place:has-text("' + place + '")')); };
   try {
     const lab = { practice: '#storylab', teaser: '#questlab?view=goose&seed=3' }[key];
+    const trace = key === 'opening' ? firstDay(page) : undefined;
     await page.goto(BASE + (lab ?? ''));
+    if (trace) { await find('.kh-slots').waitFor(); await trace('title'); }
     if (!lab) await tap('Carry on');
+    if (trace) { await find('.kh-village').waitFor(); await trace('village'); }
     const untouched = async () => assert.deepEqual(await page.evaluate(() =>
       Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('brackenford-')))), initial);
-    await play({ page, find, button, tap, visit, look, saved, reload, untouched, safe, first: JSON.parse(save).sections });
+    await play({ page, trace, find, button, tap, visit, look, saved, reload, untouched, safe, first: JSON.parse(save).sections });
     if (lab) await untouched();
     assert.deepEqual(errors, []);
     log('ok  ' + tag);

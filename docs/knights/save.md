@@ -15,6 +15,26 @@ Step A3 of the [cut-over plan](cutover-plan.md). Code: `src/knights/save/`. Test
 - **Nothing throws** for bad saves or bad storage. Each call returns `ok`, or a `reason` and a
   `message` to show the player.
 
+## Carry a house to another phone
+
+**Draft, [#400](https://github.com/BAKERSLCB/knights-of-brackenford/issues/400).** Return to the title after the house has saved. Open **House files**.
+
+1. On the old phone, choose **Export** under your house. Look in Downloads for a JSON file named for the house, season and week. In the app, choose where to save it in the phone’s file sheet.
+2. Take that file to the other phone. In **House files**, tap **Import** under an empty slot. Check the banner, house, date, purse, roster and week. **Cancel** goes back without writing.
+3. Tap **Import to slot …**, then **Carry on**. Keep the file until you’ve played a turn and reopened the house. The two copies go their own way after that. Export again when you want another backup.
+
+The game keeps the transfer local. Anyone with the file can read its names and history. Only open a copy you trust. Sound, text size, other houses and open tabs stay on the original phone. A change of web address leaves local saves behind. To make a file you need a copy of the game with **House files** that can still see the original house.
+
+If the picker does not appear, check file permissions and try a regular browser window on the same device and address. If Downloads is empty, allow downloads and try again. Keep the original browser data until you have the file. The game can ask a browser for a download but cannot tell whether the player kept it. All three slots full on the other device? You can still export. Import never offers to replace a house.
+
+### What the file holds
+
+- `HouseSaves.copy` reads just the chosen slot. It gives back the newest sound save unchanged. The card warns you if it must use the previous one. A newer version in either copy stops the export.
+- The file is the ordinary `brackenford-house` save with its version, date and checksum. Its checksum catches damage. It does not say who made the file. No upload or account is involved.
+- The picker checks the 5 MB limit before reading. It checks the envelope, the original game sections, the roster including wages and experience, the accounts and any riders waiting to play. It opens older sections in memory, compares the name, colours and week to the cover and makes the preview from the resulting house. Unfamiliar plain sections travel with it.
+- Only the final tap calls `start`. It checks the slot again under the usual writer lock, begins a fresh pair of revisions and reads both back before reporting success. A failed start only cleans up copies it still recognises as its own. Where Web Locks are missing, the same checks for a changed slot as ordinary saves apply. Local storage cannot make writes in two separate tabs atomic.
+- The [browser check](../../scripts/e2e-webkit/house/files.mjs) exports the unfinished week 14 lists, cancels the first import in a fresh profile, imports, compares every section and reopens after one call. Chromium at 844×390 and 568×320 also exercised the browser download and picker. The native file sheets and a physical phone still need a try.
+
 ## How to use it
 
 ```ts
@@ -61,4 +81,4 @@ decides how or when somebody left.
   a save on disk. Killing Chromium 1 second after a save lost that save; after 6 seconds it was
   kept. The earlier save opened cleanly each time. Closing the browser normally lost nothing.
 - **iPhone:** both saves in each slot are also copied to the phone's own files (`src/core/storage/nativeMirror.ts`). Android has no such copy.
-- Only the fields in the slot summary show before a house is opened.
+- The title lists only the slot summary. An import preview reads one file in memory so it can also show who is coming.

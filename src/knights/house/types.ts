@@ -13,6 +13,7 @@ import type { Deeds, EarnedNameId, Order, Recruit, Stats, Sworn, Ways } from '..
 import type { GivenWord } from '../promises/types';
 import type { GearFind } from '../quests';
 import type { CompetitionId } from '../tourney/content';
+import type { TrainingStat } from '../village';
 
 export interface JoustRecord { ridden: number; won: number; unhorsings: number }
 
@@ -37,6 +38,10 @@ export interface HouseKnight extends Figure {
   contract: Contract;
   /** Experience towards the next point. */
   xp: number;
+  /** An optional instruction for the yards. Only actual points from that yard go on the card. */
+  priority?: TrainingStat;
+  /** Kept even if their next instruction changes before they ride. */
+  lesson?: { stat: TrainingStat; turn: number; points: number };
   record: JoustRecord;
   /** How they have won their jousts, counted from the first one won here, and the signature move it has earned them (people/moves.ts). */
   ways?: Ways;

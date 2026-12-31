@@ -11,7 +11,8 @@ import { knightIn, turnOf } from '../house';
 import { gotText } from '../houses';
 import { toCanvas } from '../joust/canvas';
 import { isPassing, textOf, type Offer } from '../tourney';
-import { behindTheGate } from './beasts';
+import { BELL } from '../beasts';
+import { behindTheGate, geraldAtKit } from './beasts';
 import { face } from './faces';
 import { onFootStill } from './foot';
 import { eventGround } from './ground';
@@ -102,7 +103,7 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
     const known = isPassing(r) ? null : lastSeen(game, r.id), since = known?.from === 'seen' ? gotText(gotSince(game, r.id, turnOf(game.house) - known.ago).slice(-3), `New at ${houseNamed(r.house)} since`) : null;
     return el('li', {}, face(r, r.house, 40), el('div', {}, el('b', { text: r.name }), ...certainPieces(game, r.id).map((piece) => toned('good', CAMP_WORDS.sure(piece))), ...(known ? [el('span', { text: `${kitWords(known.kit)}.` }), el('small', { text: known.from === 'seen' ? `At ${lower(known.at)}, ${known.ago ? `${plural(known.ago, 'week')} ago` : 'this week'}` : `Not seen yet, but ${known.lord} likes these` }), ...(since ? [el('small', { class: 'kh-since', text: since })] : [])] : [el('small', { text: 'Nobody can say what they’ll bring' })])));
   }
-  const alone = others.length === 1, them = pen ? el('section', { class: 'kh-expected' }, el('h2', { text: 'Behind the gate' }), behindTheGate(offer)) : el('section', { class: 'kh-expected' }, el('h2', { text: onFoot ? 'What the others usually bring' : alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
+  const alone = others.length === 1, them = offer.beast?.gerald ? geraldAtKit(offer.beast.gerald) : pen ? el('section', { class: 'kh-expected' }, el('h2', { text: 'Behind the gate' }), behindTheGate(offer)) : el('section', { class: 'kh-expected' }, el('h2', { text: onFoot ? 'What the others usually bring' : alone ? 'What they wore last time' : 'What the others wore last time' }), el('ul', {}, ...[...others].sort((a, b) => Number(watchedKit(game, b.id) !== null) - Number(watchedKit(game, a.id) !== null)).map(expected)));
 
   const squire = button('Get them ready', () => {
     // From what they usually wear, not from whatever has been tried on since.
@@ -112,8 +113,9 @@ export function readyPage({ desk, offer, ids, others, asked: before, onAsked, on
   const shop = SCREENS.some((s) => s.id === 'armoury') ? [button('The armoury', () => desk.go('armoury')).node] : [];
   show();
   return screen({
-    title: `Ready for ${lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
-    body: [el('style', { text: READY_CSS }), ...eventGround(game, offer), el('div', { class: 'kh-getting-ready' }, main, them)],
+    title: `Ready for ${offer.beast?.gerald ? BELL.name : lower(textOf(offer).title)}`, back: { name: 'Back to who rides', go: onBack },
+    body: [el('style', { text: READY_CSS }), ...(!offer.beast?.gerald ? eventGround(game, offer) : []),
+      el('div', { class: 'kh-getting-ready' }, main, them), ...(offer.beast?.gerald ? eventGround(game, offer) : [])],
     left: [squire.node, ...shop, el('div', {}, risks, said)], right: [button(onFoot ? 'March out' : 'Ride', onRide, { kind: 'main' }).node],
   });
 }

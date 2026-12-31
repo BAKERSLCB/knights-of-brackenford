@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { followingFor, winSong } from '../../src/knights/crowd';
 import { journey } from '../../src/labs/knights/story/journey';
+import { rematch } from '../../src/labs/knights/story/rematch';
 import { pigeonWeek } from '../../src/labs/knights/story/results';
 import * as G from '../../src/knights/game';
 import { leftThere } from '../../src/knights/game/below';
@@ -85,7 +86,10 @@ if (out) {
   // The day-one house on 852c4428 had none of these three sections. Its other 43 are identical.
   const old = G.newGame({ seed: 7000, name: 'Bot', colours: 'lastlight-teal' });
   writeFileSync(join(out, 'opening.json'), storySave(old, ['boast', 'hall', 'longTable']));
+  writeFileSync(join(out, 'training.json'), storySave(rematch().lists));
   const story = careerSaves(), results = pigeonWeek();
+  // This one shows the date of the file to the player.
+  writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
   const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));

@@ -62,8 +62,8 @@ function shown({ fight, figure }: Bout): Figure {
   return kitted(figure, fight.who);
 }
 /** Its head, for the strip along the top. */
-export function beastLikeness({ kind, mood }: Pick<Beast, 'kind' | 'mood'>): HTMLElement {
-  const all = toCanvas(beastArt(ANIMAL[kind], { ...BEAST_STILL, jaw: 0.5 }, mood)), c = el('canvas', { attrs: { role: 'presentation' } }), [x, y, size] = { boar: [8, -58, 52], wolves: [-2, -62, 46], bear: [12, -76, 52] }[kind] as [number, number, number];
+export function beastLikeness({ kind, mood, gerald }: Pick<Beast, 'kind' | 'mood' | 'gerald'>): HTMLElement {
+  const all = toCanvas(beastArt(ANIMAL[kind], { ...BEAST_STILL, jaw: 0.5 }, gerald ? 'gerald' : mood)), c = el('canvas', { attrs: { role: 'presentation' } }), [x, y, size] = { boar: [8, -58, 52], wolves: [-2, -62, 46], bear: [12, -76, 52] }[kind] as [number, number, number];
   c.width = c.height = size;
   c.getContext('2d')?.drawImage(all, -(BEAST_SIZE.x + x), -(BEAST_SIZE.y + y));
   return c;
@@ -105,7 +105,7 @@ export function openBeast(host: HTMLElement, o: BeastScreenOptions): BeastScreen
   function sync(): void {
     const { won, by } = now.verdict!, over = phase === 'after';
     dock.hidden = covered || !over; caller.hidden = covered || over || !said;
-    badge.textContent = over ? (won ? 'You win!' : by === 'time' ? 'Nobody wins' : 'You lose') : 'Fight!'; badge.classList.toggle('is-hot', over); sub.textContent = occasion;
+    badge.textContent = over && now.beast.gerald ? (won ? 'Bout won' : by === 'time' ? 'Draw' : 'Bout lost') : over ? (won ? 'You win!' : by === 'time' ? 'Nobody wins' : 'You lose') : 'Fight!'; badge.classList.toggle('is-hot', over); sub.textContent = occasion;
     speedButton.textContent = `${speed}×`; speedButton.setAttribute('aria-label', `Speed ${speed} times. Tap to change.`);
     pauseButton.textContent = paused ? 'Play' : 'Pause'; pauseButton.disabled = over; pauseButton.classList.toggle('pf-go', paused && !over);
     if (over) {

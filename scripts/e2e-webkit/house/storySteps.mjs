@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { opening, teaser } from './opening.mjs';
 import { results, resultsSkip } from './results.mjs';
+import { training } from './training.mjs';
 
 const torra = (g) => g.house.knights.find((k) => k.id === 'torra');
 const press = (visit) => visit('Post', 'The Crier');
@@ -381,4 +382,4 @@ async function practice({ tap, page, find, look, untouched }) {
   assert.equal(await page.locator('html').getAttribute('data-text-size'), 'larger');
 }
 
-export const scenes = { opening, teaser, last: winter, spring, wall, refusal, lists, results, resultsSkip, press: paper, winter, bill: supper, hall: portrait, champion, goose, loss: goose, grave, practice };
+export const scenes = { opening, teaser, last: winter, spring, wall, refusal, lists, results, resultsSkip, press: paper, winter, bill: supper, hall: portrait, champion, goose, loss: goose, grave, practice, training: (scene) => training(scene, failWrite) };

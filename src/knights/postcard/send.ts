@@ -21,6 +21,14 @@ async function outcome(share: () => Promise<boolean>): Promise<Sent> {
   }
 }
 
+/** A house goes to Downloads on the web and to the file sheet in the apps. Keep its cache
+ * separate so making a postcard can never clear the house somebody is still saving. */
+export async function saveHouseFile(file: File): Promise<Sent> {
+  if (NATIVE) return outcome(async () => (await import('./native')).shareNatively(file.name, file, 'brackenford-houses'));
+  if (!('download' in document.createElement('a'))) return 'failed';
+  return save(file);
+}
+
 function save(picture: File): Sent {
   const url = URL.createObjectURL(picture), a = document.createElement('a');
   a.href = url; a.download = picture.name;

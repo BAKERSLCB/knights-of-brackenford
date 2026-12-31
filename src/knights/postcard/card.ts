@@ -2,7 +2,6 @@
 // on the stamp. Only what is in the game goes on it: nothing about the player, the phone or the date.
 import { crestArt, HOUSES, type HouseId } from '../../art/knights';
 import { momentArt } from '../../art/knights/moments';
-import { postcardArt } from '../../art/knights/quests';
 import type { Edition, Story } from '../crier';
 import type { Game } from '../game';
 import { knightIn } from '../house';
@@ -84,12 +83,12 @@ function paintCard(paint: (ctx: Ctx) => number): HTMLCanvasElement {
 /** The letters have to be here before anything is written with them. */
 const letters = async (): Promise<void> => { await document.fonts.load(`40px ${FACE}`).catch(() => []); };
 
-const painted = (art: Art, house: HouseId): HTMLCanvasElement =>
-  toCanvas(art.kind === 'moment' ? momentArt(art.picture) : postcardArt({ scene: art.scene, ending: art.ending, house, who: art.who }));
+const painted = (art: Art): HTMLCanvasElement =>
+  toCanvas(art.kind === 'moment' ? momentArt(art.picture) : art.paint());
 
 export async function momentCard(game: Game, m: Moment): Promise<HTMLCanvasElement> {
   await letters();
-  const arms = armsOf(game, m.about), picture = painted(m.art, game.house.colours), when = weekLine(m.season, m.week);
+  const arms = armsOf(game, m.about), picture = painted(m.art), when = weekLine(m.season, m.week);
   return paintCard((ctx) => {
     const measure = measureOn(ctx), room = PICTURE.w - 252;
     // One big line if it goes, or two smaller ones that take up the same height.

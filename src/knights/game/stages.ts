@@ -20,6 +20,7 @@ import { countEmpty, endOfTents, inTents, practise, tentsBy, wakeInTents } from 
 import { dayAfter } from './grudges';
 import { bestJousters, countJousts, giveThePlume } from './plume';
 import { settleTrophies } from './trophies';
+import { recordGerald } from './gerald';
 import type { System } from './system';
 import type { Game } from './systems';
 import { calledFor, houseName, lordAt } from '../neighbours';
@@ -103,7 +104,7 @@ export function eventOver(game: Game, c: Competition): Game {
   const places = placings(c), first = c.entrants.find((e) => e.id === places.find((p) => p.place === 1)!.id)!;
   const stages = withEvent(game.stages, { id: stage.id, week, host: stage.host, of: stage.of }, { id: c.offer.id, competition: c.offer.competition, points: housePoints(c, places), house: first.house, ...(numbersOf(c.offer).asHouse ? {} : { name: first.name }) });
   if (stages === game.stages) return game;
-  const now = countJousts({ ...game, stages }, c), result = stages.results.find((r) => r.id === stage.id)!;
+  const now = recordGerald(countJousts({ ...game, stages }, c), c), result = stages.results.find((r) => r.id === stage.id)!;
   return result.done ? settleUp(now, result.id) : now;
 }
 
