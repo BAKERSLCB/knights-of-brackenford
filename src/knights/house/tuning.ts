@@ -21,6 +21,8 @@ export const HOUSE = {
 } as const;
 
 export const TRAINING = {
+  /** A choice on the knight's own page after the first stage. Ordinary training needs no instructions. */
+  priorityFrom: 5,
   /** Experience for a week at home with nothing else on. A joust pays about 10, and 10 more for winning it. */
   week: 20,
   /** Experience for one point in one stat. Which stat is a dice roll that leans towards what the class needs. */

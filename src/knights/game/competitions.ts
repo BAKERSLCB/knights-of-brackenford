@@ -37,6 +37,8 @@ import { lostStage } from '../hosting';
 import { standsIn } from './shows';
 import { rememberCrashes, rememberPair, rememberResult } from './memory';
 import { eventOver } from './stages';
+import { nextGerald, type GeraldBook, type GeraldCard } from '../beasts';
+import { geraldBookOk, geraldOfferOk } from './gerald';
 import { offerFall, settleFall } from './longTable';
 import { roadOffer, roadRidden } from './road';
 import { cupWon } from './cup';
@@ -69,6 +71,8 @@ export interface CompetitionsState {
   last?: Pick<Tour, 'copied' | 'copiedGround'>;
   /** Every stage this season opens with a morning cup. Missing in a season from before there were any. */
   cups?: true;
+  /** Across seasons. The next day's conditions live on its calendar offer. */
+  gerald?: GeraldBook;
 }
 
 /** Sports with a screen to play them on. All but the joust need an opener in src/knights/ui/screens/contest.ts. */
@@ -80,12 +84,15 @@ export const playable = (id: CompetitionId): boolean => id in COMPETITION_NUMBER
 type Held = Pick<Tour, 'copied' | 'copiedGround'>;
 type Moved = Partial<Pick<Tour, 'week' | 'stead'>>;
 /** The season's tour. `last` is what you held at your own place last time, and on what, for whoever copies you. */
-const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Held = {}, yours: Moved = {}): CompetitionsState =>
-  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last, ...yours }), ...(last.copied ? { last } : {}), running: null, ridden: [], finished: [], ...(house.season > 1 ? { cups: true as const } : {}) });
+const freshSeason = (house: HouseState, rivals: readonly RivalHouse[] = rivalHouses(house.seed, 1, house.colours), last: Held = {}, yours: Moved = {}, gerald: GeraldCard | null = null): CompetitionsState =>
+  ({ season: house.season, calendar: tourCalendar(house.seed, house.season, { yours: house.colours, rivals, ...last, ...yours, ...(gerald ? { gerald } : {}) }), ...(last.copied ? { last } : {}), running: null, ridden: [], finished: [], ...(house.season > 1 ? { cups: true as const } : {}) });
 /** What was held at your own place on this calendar, besides the joust. */
 const heldAtYours = ({ house, competitions }: Game): Held => { const all = competitions.calendar.filter((o) => o.stage?.host === house.colours), held = all.filter((o) => o.competition !== 'lists').map((o) => o.competition); return held.length ? { copied: held, copiedGround: groundOf(all[0]!) } : competitions.last ?? {}; };
 /** This season again, with your stage in another week or somebody else's hands. Nothing else about it changes but whose week is whose. */
-export const drawAgain = (game: Game, yours: Moved): readonly Offer[] => freshSeason(game.house, rivalsOf(game), game.competitions.last, yours).calendar;
+export function drawAgain(game: Game, yours: Moved): readonly Offer[] {
+  const bill = game.competitions.calendar.find((o) => o.beast?.gerald)?.beast?.gerald ?? null;
+  return freshSeason(game.house, rivalsOf(game), game.competitions.last, yours, bill).calendar;
+}
 
 type Done = { ok: true; game: Game } | { ok: false; message: string };
 const with_ = (game: Game, house: HouseState, change: Partial<CompetitionsState>): Game => ({ ...game, house, competitions: { ...game.competitions, ...change } });
@@ -370,7 +377,9 @@ const termsOk = (t: unknown): boolean => t === undefined || (isRecord(t) && ([['
 
 export function checkCompetitions(v: unknown): string | null {
   if (!isRecord(v)) return 'not an object';
-  const offers = Array.isArray(v.calendar) ? v.calendar : [], known = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && Number.isInteger(o.week) && Number.isInteger(o.seed) && String(o.competition) in COMPETITION_NUMBERS;
+  const book = v.gerald;
+  if (book !== undefined && !geraldBookOk(book)) return 'the Beast Pen book is broken';
+  const offers = Array.isArray(v.calendar) ? v.calendar : [], known = (o: unknown): boolean => isRecord(o) && typeof o.id === 'string' && Number.isInteger(o.week) && Number.isInteger(o.seed) && String(o.competition) in COMPETITION_NUMBERS && geraldOfferOk(o, book);
   const c = v.running;
   return firstProblem(
     [Number.isInteger(v.season), 'no season'], [offers.length > 0 && offers.every(known), 'no calendar, or something unknown on it'],
@@ -387,7 +396,13 @@ export const competitions: System<Game, 'competitions'> = {
   check: checkCompetitions,
   // Walk out halfway through and your knights finish it without you.
   steps: [{ id: 'competitions', when: 'competitions', run: (game) => (game.competitions.running ? finish(carryOn(game, rideOut(running(game)))).game : game) }],
-  morning: (game) => (game.competitions.season === game.house.season ? with_(game, game.house, { ridden: [] }) : with_(game, game.house, { ...freshSeason(game.house, rivalsOf(game), heldAtYours(game), lostStage(game.hosting.held, game.house.season) ? { stead: standsIn(game) } : {}), ...(game.competitions.rivalWays ? { rivalWays: game.competitions.rivalWays } : {}) })),
+  morning: (game) => {
+    const { house, competitions } = game;
+    if (competitions.season === house.season) return with_(game, house, { ridden: [] });
+    const yours = lostStage(game.hosting.held, house.season) ? { stead: standsIn(game) } : {};
+    // with_ keeps career records (including rivalWays and Gerald’s book) across the new calendar.
+    return with_(game, house, freshSeason(house, rivalsOf(game), heldAtYours(game), yours, nextGerald(competitions.gerald)));
+  },
   screens: [
     { id: 'calendar', label: 'Calendar', when: (game) => isOpen(game, 'calendar'), hello: 'calendar', load: () => import('../ui/screens/calendar') },
     { id: 'entry', label: 'Enter', load: () => import('../ui/screens/entry') },

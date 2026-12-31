@@ -4,7 +4,7 @@ import { FITTINGS } from '../../art/knights/roster';
 import { FEELINGS } from '../bonds';
 import { isCaptaincy, isHero } from '../captain';
 import { isContract } from '../contracts';
-import { aged, contracted, endWeek, newHouse, NO_SPOILS, dayOf, YEAR, turnOf, type HouseState, type NewHouse } from '../house';
+import { aged, contracted, endWeek, isLesson, isPriority, newHouse, NO_SPOILS, dayOf, YEAR, turnOf, type HouseState, type NewHouse } from '../house';
 import { isLoyalty, newLoyalty } from '../loyalty';
 import { withBooks } from '../houses';
 import { isLand, newLand } from '../land';
@@ -48,6 +48,7 @@ export function checkHouse(v: unknown): string | null {
     && (k.oath === undefined || (isRecord(k.oath) && isOathId(k.oath.id) && Number.isInteger(k.oath.since) && isCount(k.oath.saved)))
     && (k.promise === undefined || isGivenWord(k.promise)) && (k.contract === undefined || isContract(k.contract))
     && (k.loyalty === undefined || isLoyalty(k.loyalty))
+    && (k.priority === undefined || isPriority(k.priority)) && (k.lesson === undefined || isLesson(k.lesson))
     && (k.hero === undefined || isHero(k.hero)) && (k.captain === undefined || isCaptaincy(k.captain))
     && isRecord(k.stats) && isRecord(k.ceilings) && STAT_IDS.every((s) => Number.isFinite((k.stats as Record<string, unknown>)[s]) && Number.isFinite((k.ceilings as Record<string, unknown>)[s]));
   return firstProblem(
