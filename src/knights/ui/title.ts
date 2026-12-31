@@ -25,7 +25,7 @@ function agoOf(then: number): string {
   return minutes < 1 ? 'just now' : minutes < 60 ? said.format(-minutes, 'minute') : minutes < 1440 ? said.format(-Math.round(minutes / 60), 'hour') : said.format(-Math.round(minutes / 1440), 'day');
 }
 
-export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game) => void): void {
+export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game, saved?: { lastPlayed: number }) => void): void {
   const newest = (all: SlotListing[]) => all.filter((s) => s.status === 'ready').sort((a, b) => b.lastPlayed - a.lastPlayed)[0];
   let latest = newest(saves.list());
   const old = latest?.summary.colours, start: HouseId = old && isHouseId(old) ? old : HOUSE_IDS[dice(HOUSE_IDS.length)]!, arms = armsFrom(latest?.summary.arms);
@@ -48,7 +48,7 @@ export function openTitle(host: HTMLElement, play: (house: OpenHouse, game: Game
     if (!read.ok) return read.message;
     const game = gameFrom(read.sections);
     if (!game) { read.house.close(); return 'There is no house in that save.'; }
-    leave(); play(read.house, game);
+    leave(); play(read.house, game, { lastPlayed: read.lastPlayed });
     return null;
   });
 

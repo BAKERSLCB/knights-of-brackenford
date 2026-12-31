@@ -6,6 +6,8 @@ Step A3 of the [cut-over plan](cutover-plan.md). Code: `src/knights/save/`. Test
 ## What it promises
 
 - **Three slots,** saved automatically. A new house only ever goes in an empty slot.
+- **[Coming back](homecoming.md#coming-back-to-a-house)** uses the selected slot’s last successful save. Import starts
+  that clock on this phone. The steward needs no extra key or section.
 - **Two saves per slot.** Each save replaces the older of the two, so a write that fails or is
   cut short leaves the last good one. If the latest is damaged, the one before opens and
   `recovered` is true. If both are damaged, nothing opens and nothing is changed.

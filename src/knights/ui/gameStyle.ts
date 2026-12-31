@@ -80,6 +80,15 @@ export const GAME_CSS = `
 .kh .kh-steward { --kn-notch-l: 0px; position: absolute; z-index: 3; left: calc(var(--kh-rail) + var(--kn-side-l)); bottom: calc(76px + env(safe-area-inset-bottom, 0px) + var(--kh-foot)); width: max-content; max-width: min(460px, calc(100% - var(--kh-rail) - 212px - var(--kn-side-l) - var(--kn-side-r) - 8px)); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--kn-line); border-radius: 12px; background: var(--kn-ink); pointer-events: none; }
 .kh .kh-say { translate: -50% 0; } .kh :is(.kh-say, .kh-steward) { opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms; }
 .kh :is(.kh-say, .kh-steward).is-on { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+/* His note can be read at leisure. Keep the notices, purse and both thumb buttons clear. */
+.kh .kh-steward:has(.kh-reminder) { pointer-events: auto; padding: 8px; width: 360px; box-shadow: 0 3px 0 rgb(20 26 44 / .5); }
+.kh .kh-reminder { display: flex; flex-direction: column; width: 100%; min-width: 0; gap: 8px; max-height: calc(100dvh - 156px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--kh-foot)); }
+.kh .kh-reminder > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kh .kh-reminder > div:last-child { flex: none; }
+.kh .kh-reminder .kh-return-brief { min-height: 0; align-items: start; overflow: hidden auto; overscroll-behavior: contain; }
+.kh .kh-return-words { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.kh .kh-reminder .kn-btn:first-child { flex: 1; padding-inline: 6px; font-size: var(--kn-text-body); overflow-wrap: anywhere; }
+.kh .kh-reminder .kn-label { color: var(--kn-gold); }
 /* On a page the strip has a row of its own under the title bar, and everything below moves down for it. The shell measures both.
    It is there at once, and only the closing up is animated: a margin, so the strip itself still does nothing but rise. */
 .kh:has(.kh-over .kn-screen) .kh-steward { top: var(--kh-head, 36px); bottom: auto; left: var(--kh-rail); right: 0; width: auto; max-width: none; padding: 4px var(--kn-side-r) 4px var(--kn-side-l); border-width: 0 0 1px; border-radius: 0; }

@@ -8,6 +8,7 @@ import {
 } from '../../src/knights/game';
 import { turnOf, weekFor } from '../../src/knights/house';
 import type { PlotId } from '../../src/knights/land';
+import { reminderFor } from '../../src/knights/ui/reminder';
 import { resultsFor } from '../../src/knights/ui/results';
 import { signedForGood } from './forGood';
 import { PLANS, play } from './gameBots';
@@ -70,6 +71,14 @@ describe('a hard winter', () => {
   });
   const winter = (year = one): Game => { const g = until(house(year, { tull: 'crooked', cole: null, sallow: null }), (o) => isWinter(o.house), rich); expect(g.estate.harvest!.weather).toBe('ruined'); return { ...g, estate: { ...g.estate, store: 0 } }; };
   const empty = (g: Game): Game => { const n = nextWeek(g); return { ...n, estate: { ...n.estate, store: 0 } }; };
+  it('sends a returning player to save a starving villager before the stage', () => {
+    const warned = empty(winter(found[seeds.indexOf(2)]!));
+    const back = (g: Game) => reminderFor(g, 1, 86_400_001);
+    expect(back(warned)).toMatchObject({ care: 'Gran Cole is starving.', next: { screen: 'land' } });
+    const half = halfBread(warned);
+    if (!half.ok) throw new Error('no bread');
+    expect(back(half.game)?.next.screen).toBe('stage');
+  });
   it('leaves the sports pigeon out of the paper when a villager dies', () => {
     const warned = empty(winter(found[seeds.indexOf(2)]!)), after = empty(warned);
     expect(told(after, 'Gran Cole died')).toBe(true);
