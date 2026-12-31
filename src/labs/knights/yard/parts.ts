@@ -8,7 +8,8 @@ export interface Desk {
   y: Yard;
   view: View;
   open(page: Page): void;
-  visit(view: View): void;
+  inspect(a: Animal): void;
+  visit(view: View, start?: Page): void;
   change(next: Yard, page?: Page): void;
   next(): void;
   reset(seed: number): void;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { paddock, ride } from '../../src/art/knights/yard';
 import { yardLabRequested } from '../../src/labs/knights/route';
+import { help } from '../../src/labs/knights/yard/field';
 import { fromHash, hashFor, VIEWS } from '../../src/labs/knights/yard/state';
 import { YARD as T } from '../../src/labs/knights/yard/tuning';
 import type { Pair, Yard } from '../../src/labs/knights/yard/types';
@@ -107,5 +108,49 @@ describe('a yard in a testing build', () => {
     expect(frame(pairArt(4).data)).not.toBe(first);
     expect(frame(paddock(foal)(0).data)).not.toBe(first);
     expect(frame(ride(foal.coat, 9, 8, false)(24).data)).not.toBe(first);
+  });
+});
+
+describe('companions share a book and a purse, and have their own work', () => {
+  it('separates kinds, rooms and draws, and uses the same kin and ownership checks', () => {
+    const y = startYard(), dogs: Pair = ['biscuit', 'pipkin'], hawks: Pair = ['dart', 'silk'];
+    expect(rooms(y, 'hound')).toMatchObject({ free: 3, used: 4 });
+    expect(rooms(y, 'falcon')).toEqual(rooms(y, 'hound'));
+    for (const wrong of [['bramble', 'dart'], ['silk', 'biscuit']] as const) {
+      expect(whyNotPair(y, wrong)).toBe(WHY.species);
+      expect(breed(y, wrong)).toBe(y);
+    }
+    const pup = breed(y, dogs), dog = latest(pup);
+    expect(rooms(pup, 'horse')).toEqual(rooms(y, 'horse'));
+    expect(rooms(pup, 'falcon').free).toBe(2);
+    expect(whyNotPair(pup, dogs)).toBe(WHY.resting(3));
+    const taught = finish(pup);
+    expect(whyNotPair(taught, [dog.id, 'pipkin'])).toBe(WHY.kin);
+    const chick = breed(taught, hawks);
+    expect(latest(chick)).toEqual({ ...latest(breed(y, hawks)), born: chick.week });
+    expect(chick.crowns).toBe(y.crowns - T.pair.hound - T.pair.falcon);
+    const full = breed(finish(chick), dogs);
+    expect(whyNotPair(full, hawks)).toBe(WHY.room);
+    expect(breed(full, hawks)).toBe(full);
+  });
+  it('turns the inherited gifts and lesson into a field advantage and removes it on sale', () => {
+    const y = startYard(), a = find(y, 'biscuit')!, b = find(y, 'dart')!;
+    expect(help(undefined, 'wood', 'bait')).toBe(0);
+    expect(help(a, 'wood', 'bait')).toBeGreaterThan(help(a, 'marsh', 'bait'));
+    expect(help(a, 'marsh', 'bait')).toBeLessThan(help({ ...a, habit: 'boots' }, 'marsh', 'bait'));
+    expect(help(b, 'marsh', 'net')).toBeGreaterThan(help(b, 'wood', 'net'));
+    for (const pair of [['biscuit', 'pipkin'], ['dart', 'silk']] as const) {
+      const born = breed(y, pair), baby = latest(born);
+      expect(help(baby, 'wood', 'bait')).toBe(0);
+      const scent = finish(born), patience = teach(born, baby.id, baby.name, 1);
+      expect(help(latest(scent), 'wood', 'bait')).toBeGreaterThan(help(latest(patience), 'wood', 'bait'));
+      expect(help(latest(scent), 'marsh', 'net')).toBeLessThan(help(latest(patience), 'marsh', 'net'));
+      const sold = sell(scent, baby.id), adult = latest(sold);
+      expect(rooms(sold, 'hound').used).toBe(4);
+      expect(sold.crowns).toBe(scent.crowns + adult.worth);
+      expect(adult.parents).toEqual([...pair].sort());
+      expect(help(adult, 'wood', 'bait')).toBe(0);
+      expect(sell(sold, adult.id)).toBe(sold);
+    }
   });
 });
