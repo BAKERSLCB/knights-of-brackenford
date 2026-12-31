@@ -51,17 +51,40 @@ async function spring({ tap, look, find, saved, first, reload, visit }) {
   assert.equal((await saved()).boast.years[0].said.kind, 'bold');
 }
 
+/** Inspect the question as it opens, before a slow test runner can outlast the half-second guard. */
+async function inspectWall({ page, find }, twice = false) {
+  const glint = find('.dv-wall button'), tip = find('.kh-steward'), price = find('.dv-reach');
+  await waitFor(glint);
+  const box = await glint.boundingBox();
+  assert.ok(await tip.isVisible(), 'The steward greets the returning party');
+  const first = await tip.evaluateHandle((line) => {
+    const seen = {}, layer = document.querySelector('.dv-leaving');
+    const watch = new MutationObserver(() => {
+      if (!layer.querySelector('.dv-trade')) return;
+      watch.disconnect();
+      seen.locked = layer.querySelectorAll('.dv-trade button:disabled').length;
+      // The tip must have no box over the choice, even if its timer has already faded the text.
+      seen.tip = line.getClientRects().length > 0;
+    });
+    watch.observe(layer, { childList: true });
+    return seen;
+  });
+  await glint.tap();
+  // A second tap in the same place must never accept the bargain.
+  if (twice) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await waitFor(price);
+  assert.deepEqual(await first.jsonValue(), { locked: 2, tip: false });
+  await first.dispose();
+  assert.ok((await price.boundingBox()).x >= box.x + box.width);
+  await waitFor(find('.dv-reach:enabled'));
+  assert.ok(await tip.isHidden(), 'The steward covers the question when the answers unlock');
+  return price;
+}
+
 async function wall(scene) {
   const { tap, look, find, saved, visit, page, first, reload } = scene;
   await hole(visit);
-  const glint = find('.dv-wall button'), price = find('.dv-reach');
-  await waitFor(glint);
-  const box = await glint.boundingBox();
-  await tap(glint);
-  // A second tap in the same place must never accept the bargain.
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  await waitFor(price);
-  assert.ok((await price.boundingBox()).x >= box.x + box.width);
+  const price = await inspectWall(scene, true);
   await look('confirm');
   await failWrite(scene, price);
   assert.deepEqual((await saved()).delve, first.delve);
@@ -330,7 +353,7 @@ async function practice({ tap, page, find, look, untouched }) {
     await tap(chapters.nth(i));
     await waitFor(find(selector));
     if (i === 1) {
-      await tap(find('.dv-wall button'));
+      await inspectWall({ page, find });
       await tap('Leave it');
       await find('.dv-wall button').waitFor({ state: 'hidden' });
       await untouched();
