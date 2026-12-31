@@ -10,6 +10,7 @@ import { legsFor, restedBy, tireBy, textOf, type CargoId, type Legs, type Stop }
 import { warm } from '../neighbours';
 import { COUNTRY, isFarOff, previewQuest, questDef, sendQuest, type Offer as QuestOffer, type QuestPreview } from '../quests';
 import { scouted, toWatch, type Watchable } from './camp';
+import { soupAt } from './legs';
 import { ours, putOnRecord } from './memory';
 import { homeThisWeek } from './quests';
 import { backHome, concernThisWeek, howFar, mindedBy, neverArrived, onTheRoad, partyNow, roadFor, tired, type Watch } from './road';
@@ -58,6 +59,8 @@ export const leftOver = (cargo: readonly CargoId[]): CargoId[] => cargo.filter((
 const later = (h: HouseState): HouseState => ({ ...h, week: h.week + 1 });
 export interface Onward {
   stop: Stop; cargo: readonly CargoId[];
+  /** Extra rest at home with this party in tents. */
+  soup: number;
   /** Events they haven't the kit for. A secret says nothing. */
   cannot: readonly string[];
   supper: number;
@@ -77,15 +80,17 @@ export function onwardFor(game: Game, ids: readonly string[]): Onward | null {
   if (!stop || !trip) return null;
   const cargo = leftOver(trip.cargo), next = later(game.house), id = concernThisWeek({ ...game, house: next }), free = next.knights.filter((k) => !ids.includes(k.id) && whereabouts(next, k.id).at === 'home');
   return {
-    stop, cargo, supper: T.supper * ids.length, jobs: T.jobs * ids.filter((k) => (next.hurt[k] ?? 0) <= turnOf(next)).length, healer: cargo.includes('healer'), empty: !free.length, raid: [1, 2].includes((raidComing(game)?.turn ?? 0) - turnOf(game.house)),
+    stop, cargo, soup: soupAt(next, (who) => ids.includes(who)), supper: T.supper * ids.length, jobs: T.jobs * ids.filter((k) => (next.hurt[k] ?? 0) <= turnOf(next)).length, healer: cargo.includes('healer'), empty: !free.length, raid: [1, 2].includes((raidComing(game)?.turn ?? 0) - turnOf(game.house)),
     cannot: stop.events.filter((o) => { const kit = kitFor(o); return !o.stage!.secret && kit && !cargo.includes(kit); }).map((o) => textOf(o).title),
     home: id ? { id, watch: mindedBy({ ...game, house: next }, id, ids) } : null,
   };
 }
 /** How somebody would be on the morning of the next stage: by way of home and the road, or straight from a tent. Neither trains, and nothing happens on the way. */
-export function legsBy(game: Game, id: string, stop: Stop): { home: Legs; tents: Legs } {
-  const k = knightIn(game.house, id), now = game.legs.tiredness[id];
-  return { home: legsFor(tireBy(restedBy(now, k?.age), tiringRoad(howFar(game, stop)))), tents: legsFor(restedBy(now, k?.age, T.less)) };
+export function legsBy(game: Game, id: string, stop: Stop, on: readonly string[] = goingOn(game)): { home: Legs; tents: Legs } {
+  const k = knightIn(game.house, id), now = game.legs.tiredness[id], next = later(game.house);
+  // For their own trip home a cook brings the ladle, even if they are currently down for a tent.
+  const soup = whereabouts(next, id).at === 'home' ? soupAt(next, (who) => who !== id && on.includes(who)) : 0;
+  return { home: legsFor(tireBy(restedBy(now, k?.age, -soup), tiringRoad(howFar(game, stop)))), tents: legsFor(restedBy(now, k?.age, T.less)) };
 }
 
 // ── The week in tents ──────────────────────────────────────────────────────

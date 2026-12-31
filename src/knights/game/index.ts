@@ -51,7 +51,7 @@ export { honoursSince, type Honour } from './honours';
 export { titleSums, type TitleSums } from './sums';
 export { houseOfTrophy, ownerOf, settleTrophies, trophiesOpen, trophyAt, trophyOf, trophyRide } from './trophies';
 export { cupOffer, doneToday, eightHouses, heldToday, kitFor, nextUp, onTour, roadTo, seasonTable, stageNow, tableAt, tourOf, whyNotStage, yourStage } from './tour';
-export { legsAfter, legsIn } from './legs';
+export { legsAfter, legsIn, soupAt } from './legs';
 export { bestPick, goodFor } from './picks';
 export { boardNow, type Board, type Fixture, type Notice } from './board';
 export { answerLiege, decreeNow, mustAnswer } from './liege';

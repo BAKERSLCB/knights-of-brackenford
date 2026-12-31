@@ -1,8 +1,8 @@
 // Going straight on: when it is offered, what it means, the week in tents, and what an empty house comes home to.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   atCourt, boardNow, buildRoom, doingNow, doWith, couldCome, jobsNow, farOffers, howFar, sendFor, sitOut, scoutText, toScout, camped, campOpen, canGoOn, CHECKS, drilling, drillThem, gameFrom, goingOn, goOn, holdTheRest, inTents, legsBy, menuNow, newGame, nextStop, nextWeek, onTheRoad, onwardFor, partyNow, saveOf, seenToday, stageNow, takeOn,
-  tentsBy, undone, whyNotDrill, whyNotGo, type Game,
+  tentsBy, undone, whyNotDrill, whyNotGo, type Desk, type Game,
 } from '../../src/knights/game';
 import { countEmpty, leftOver } from '../../src/knights/game/onward';
 import { atHome, turnOf, whereabouts } from '../../src/knights/house';
@@ -13,6 +13,10 @@ import { STAT_IDS } from '../../src/art/knights/roster';
 import { tireBy } from '../../src/knights/tourney';
 import { goThere } from './onTour';
 import { getThere } from './roadBots';
+import { whoGoesOn } from '../../src/knights/ui/onward';
+import { open as roster } from '../../src/knights/ui/screens/knights';
+import * as faces from '../../src/knights/ui/faces';
+import { StubNode, stubDocument } from '../ui/stubDom';
 
 const must = (d: { ok: true; game: Game } | { ok: false; message: string }): Game => { if (!d.ok) throw new Error(d.message); return d.game; };
 const weeks = (game: Game, until: (g: Game) => boolean): Game => { let g = game; while (!until(g)) g = nextWeek(g); return g; };
@@ -49,6 +53,56 @@ describe('home, or straight on', () => {
     expect(o.cargo).toEqual(leftOver(over.stages.trip!.cargo));
     expect(all.empty).toBe(true);
     expect(legsBy(over, two[0]!, o.stop)).toHaveProperty('tents');
+  });
+});
+
+describe('rest with a ladle', () => {
+  const [cook, rider] = two as [string, string], stop = nextStop(over)!;
+  const tired = 80 - tiringRoad(howFar(over, stop));
+  const game: Game = { ...over, legs: { tiredness: { [rider]: tired, [cook]: tired } }, house: { ...over.house, hurt: {},
+    knights: over.house.knights.map((k) => ({ ...k, age: 25, traits: [], look: k.id === cook ? { ...k.look, fitted: 'ladle' } : k.look })) } };
+  const unexpected = (): never => { throw new Error('Only looking at the forecast'); };
+  const desk = (g: Game): Desk<Game> => ({
+    game: () => g, tell: () => {}, set: unexpected, keep: unexpected, saveNow: unexpected, go: unexpected,
+    home: unexpected, nextWeek: unexpected, say: unexpected, leave: unexpected,
+  });
+  it('updates the rest and both routes as soon as the cook changes their mind', () => {
+    stubDocument();
+    const face = vi.spyOn(faces, 'face').mockImplementation(() => document.createElement('span'));
+    try {
+      let page: StubNode;
+      whoGoesOn(desk(game), (p) => { page = p as unknown as StubNode; }, () => {});
+      const card = (id: string) => page.querySelectorAll('.kh-pick')[ids.indexOf(id)]!;
+      const rest = () => page.querySelector('.kh-onward-row')!.textContent;
+      const tent = tired - 20 >= 55 ? 'tired' : 'fine';
+      const route = (home: string) => home === tent ? ONWARD_WORDS.same(home) : ONWARD_WORDS.legs(home, tent);
+      expect(rest()).toContain('25 at home');
+      expect(card(cook).textContent).toContain(route('fine'));
+      expect(card(rider).textContent).toContain(route('tired'));
+      card(cook).click();
+      expect(rest()).toContain('30 at home including 5 for soup');
+      expect(card(rider).textContent).toContain(route('fine'));
+      card(cook).click();
+      expect(card(rider).textContent).toContain(route('tired'));
+      const hurt = { ...game, house: { ...game.house, hurt: { [cook]: turnOf(game.house) + 2 } } };
+      expect(onwardFor(hurt, [])!.soup).toBe(0);
+      expect(legsBy(hurt, rider, stop, []).home).toBe('tired');
+    } finally { face.mockRestore(); vi.unstubAllGlobals(); }
+  });
+  it('gives the same time to recover on the knight’s page as an actual week at home', () => {
+    stubDocument();
+    const face = vi.spyOn(faces, 'face').mockImplementation(() => document.createElement('span'));
+    try {
+      for (const away of [true, false]) {
+        const g = getThere(nextWeek(must(goOn(game, away ? [cook] : []))));
+        // Hobb also brings one pie to the most tired knight at home. Give it to the third.
+        const home = { ...g, legs: { tiredness: { [rider]: 80, [ids[2]!]: 100 } } };
+        const page = roster(desk(home), rider);
+        expect(page.node.textContent).toContain((away ? '2 weeks' : '1 week') + ' at home would put that right.');
+        page.close?.();
+        expect(nextWeek(home).legs.tiredness[rider]).toBe(away ? 55 : 50);
+      }
+    } finally { face.mockRestore(); vi.unstubAllGlobals(); }
   });
 });
 
