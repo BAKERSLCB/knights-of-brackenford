@@ -44,8 +44,8 @@ export function tireFrom(all: Weariness, c: Competition): Weariness {
 }
 
 /** Weeks at home until they are no worse than this. */
-export function weeksUntil(legs: 'fresh' | 'fine', tiredness = 0, age?: number): number {
+export function weeksUntil(legs: 'fresh' | 'fine', tiredness = 0, age?: number, extraRest = 0): number {
   let weeks = 0;
-  for (let n = tiredness; LEGS.indexOf(legsFor(n)) > LEGS.indexOf(legs); n = restedBy(n, age)) weeks++;
+  for (let n = tiredness; LEGS.indexOf(legsFor(n)) > LEGS.indexOf(legs); n = restedBy(n, age, -Math.max(0, extraRest))) weeks++;
   return weeks;
 }
