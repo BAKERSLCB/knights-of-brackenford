@@ -31,7 +31,8 @@ describe('the names', () => {
 
   it('read properly after a knight, and say what they were for', () => {
     for (const n of EARNED_NAMES) {
-      expect(n.name).toMatch(/^(the|of) /);
+      if (n.id === 'iron') expect(n.name).toBe('Ironhand');
+      else expect(n.name).toMatch(/^(the|of) /);
       expect(n.because).toMatch(/^\{name\} .+\.$/);
       expect(n.because).not.toMatch(/\b(he|she|his|her|him|hers|himself|herself)\b/i);
       expect(n.times).toBeGreaterThan(0);
@@ -39,10 +40,10 @@ describe('the names', () => {
   });
 
   it('are all within reach, a few a season', () => {
-    // Nobody swears these bots an oath: oaths.test.ts earns those two in the whole game. Nor do they go down the hole: delveBelow.test.ts earns that one.
+    // Nobody swears these bots an oath: oaths.test.ts earns those two in the whole game. Nor do they go down the hole: delveBelow.test.ts and fittings.test.ts earn those.
     // The rarest name comes to about one house in eleven, so 30 houses missed one whenever the calendar changed.
     const all = Array.from({ length: 80 }, (_, i) => playNames(i * 7919 + 1, 6)), seen = new Set(all.flat().map((o) => o.id));
-    expect(EARNED_NAMES.filter((n) => !n.deeds.some((d) => d.startsWith('oath-') || d === 'fetched')).map((n) => n.id).filter((id) => !seen.has(id))).toEqual([]);
+    expect(EARNED_NAMES.filter((n) => !n.deeds.some((d) => d.startsWith('oath-') || d === 'fetched' || d === 'hook' || d === 'iron' || d === 'ladle')).map((n) => n.id).filter((id) => !seen.has(id))).toEqual([]);
     const aSeason = all.flat().length / (all.length * 6);
     expect(aSeason).toBeGreaterThan(2);
     expect(aSeason).toBeLessThan(12);

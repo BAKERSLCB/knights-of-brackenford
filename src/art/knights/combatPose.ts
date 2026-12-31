@@ -212,7 +212,9 @@ export function combatPose(figure: Figure, move: Exchange, attacking: boolean, m
   const keys = action(figure, move, attacking);
   const heavy = look.weapon === 'axe' || look.weapon === 'mace';
   const scale = FRAMES[look.build].arm / FRAMES.heavy.arm;
-  const guard: Key = [-300, 0,0,4, heavy ? 14 : 6,8,heavy ? 2 : 8, 5,look.shield ? 1 : 6, -4,0];
+  // Without a shield the fitting would be hidden behind the axe in guard.
+  const lift = look.fitted && !look.shield;
+  const guard: Key = [-300, 0,0,4, heavy ? 14 : 6,8,heavy ? 2 : 8, lift ? 10 : 5, lift ? -6 : look.shield ? 1 : 6, -4,0];
   const n = sample(keys, t, guard, k => lineUp(figure, k, move, attacking, scale));
   const { nearFoot, farFoot } = feet(t, scale, attacking, keys === recoil);
   const bob = (nearFoot.y + farFoot.y) * (heavy ? .22 : .16);

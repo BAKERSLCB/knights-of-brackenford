@@ -125,7 +125,7 @@ only hurt, and heals in the infirmary. None of those three is built, so today no
 **Decided** (31 December 2026), for the [dungeon](delve.md): a knight dies there only by being left behind below the Black Door, at most one
 a trip. A limb is lost for good only from a choice whose price is written on the button, at most once a season. Neither is built yet.
 
-Since then, the first of those two is built: [left behind](delve.md#left-behind). It is still the only way anybody of yours can die. Losing a limb, wars and plots are not built.
+Both dungeon choices are now built. [Leaving somebody behind](delve.md#left-behind) is still the only way anybody of yours can die. In [The hand](delve.md#the-hand) an adult can trade their shield hand for treasure and choose a fitting for good. Wars and plots are still to come.
 
 **Draft:** knights have loyalty, contracts and ages, and rival houses trade them:
 [Release 1 specs](release-1/README.md).
@@ -230,7 +230,7 @@ afterwards. All named knights and generated recruits can [fight on one-handed](m
 
 **Open.**
 
-- Which events can cause permanent injuries, how often, and what options for treatment or prosthetics does the player have?
+- Outside [the dungeon](delve.md#the-hand), which events can cause permanent injuries, how often, and what options for treatment or prosthetics does the player have?
 - Where is Brackenford, and who rules it?
 - How much magic do knights themselves use? The chibi sheet's Cleric and Piety stat hint at some.
 

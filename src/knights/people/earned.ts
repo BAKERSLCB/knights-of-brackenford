@@ -3,7 +3,7 @@
 // The house keeps a count of each knight's deeds and offers a name when there are enough. The player says
 // whether it sticks. To add one, add a row: any of its `deeds` counts towards `times`.
 //
-// Writing one: a name follows "Torra" or "Dame Torra Flint", so it starts with "the" or "of". `because` is
+// Writing one: a name follows "Torra" or "Dame Torra Flint". Most start with "the" or "of". `because` is
 // said on the day they earn it: `{name}` is the knight, call them "they", and it has to be fair for anybody.
 // Losing isn't always falling off, so don't say it was. Tone: docs/hub/tone.md, in armour.
 import type { QuestId } from '../quests/content';
@@ -12,7 +12,7 @@ import type { CompetitionId } from '../tourney/content';
 /** Something worth counting. `lost` is finishing anywhere but first. The three about jousts come from the knight's record. */
 export type Deed =
   | `won:${CompetitionId}` | `lost:${CompetitionId}` | `did:${QuestId}` | `failed:${QuestId}`
-  | 'hurt' | 'unpaid' | 'failed-quest' | 'oath-kept' | 'oath-broken' | 'joust-won' | 'joust-lost' | 'unhorsing' | 'fetched';
+  | 'hurt' | 'unpaid' | 'failed-quest' | 'oath-kept' | 'oath-broken' | 'joust-won' | 'joust-lost' | 'unhorsing' | 'fetched' | 'hook' | 'iron' | 'ladle';
 /** How often a knight has done each. Anything missing is never. */
 export type Deeds = Readonly<Partial<Record<Deed, number>>>;
 
@@ -20,6 +20,9 @@ export interface EarnedName { id: string; name: string; deeds: readonly Deed[]; 
 
 /** Rarest first: when a knight has earned several, the player is asked about the first. */
 export const EARNED_NAMES = [
+  { id: 'hook', name: 'the Hooked', deeds: ['hook'], times: 1, because: '{name} came back from Barrow Hill and had a hook put on. The saddle has been warned.' },
+  { id: 'iron', name: 'Ironhand', deeds: ['iron'], times: 1, because: '{name} shook hands with the smith. The smith has asked them to spend a moment letting go.' },
+  { id: 'ladle', name: 'of the Ladle', deeds: ['ladle'], times: 1, because: '{name} came back from Barrow Hill with a plan for the soup.' },
   // ── Competitions ─────────────────────────────────────────────────────────
   { id: 'goats', name: 'of the Many Goats', deeds: ['won:grand'], times: 1, because: '{name} won the Grand Tourney. There are already four goats called {name}, and one of them bites.' },
   { id: 'unmasker', name: 'the Unmasker', deeds: ['won:stranger'], times: 1, because: '{name} beat the Masked Stranger. Nobody is saying who was under the mask, but there will be no bread tomorrow.' },

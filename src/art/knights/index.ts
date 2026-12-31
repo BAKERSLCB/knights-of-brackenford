@@ -11,6 +11,7 @@ export { bareheaded, HELMET_SIZE, helmetFrame, helmetTurn } from './helmet';
 export { HOUSE_IDS, HOUSES, isHouseId, livery, recolourCloth, type House, type HouseId, type Livery } from './palette';
 export { KNIGHT_IDS, KNIGHTS, STAT_IDS, STAT_NAMES, GEAR_IDS, isKnightId, figureKey, figureOf, type Coat, type Figure, type GearId, type Knight, type KnightId, type Someone, type StatId } from './roster';
 export { figureFrame, horseFrame, knightFrame, knightStrip, MODES, SIZES, spriteKey, type Mode, type SpriteSpec } from './sprite';
+export { fittingOver } from './fitting';
 export { drawPlume, plumeOver, withPlume } from './plume';
 export { featherColour, PARROT_SIZE, parrotArt } from './parrot';
 export * from './village';

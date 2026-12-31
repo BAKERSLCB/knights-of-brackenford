@@ -59,6 +59,7 @@ export const LINES = {
   retiring: 'They all go home in the end. Some of them even take their boots.',
   armoury: 'All of it is ours. Nobody is to lick the lances. They know who they are.',
   dealer: 'Check the teeth, check your purse, then check he isn’t selling us our own horse.',
+  hand: 'In the melee we find them again. That thing swallowed.',
   delve: 'There’s a hole. Nobody knows how deep. I have ordered more bandages.',
   below: 'They have half a blanket and the end of a loaf. Go and get them.',
   season: 'A whole year, and the keep is still standing. I had money on it.',

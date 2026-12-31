@@ -41,9 +41,10 @@ export function barrowIn(game: () => Game): Barrow {
         if (on === deep) soon = false;
       }
       const door = !g.delve.below ? undefined : !isCalm() && ms % BLINK.every > BLINK.every - BLINK.low ? 'low' : 'burning';
+      const cat = !!g.delve.hand?.taken.includes('cat') && !g.delve.trip?.now.wall?.taken;
       // The stone is first, because it is in front.
       return [...(remembered(g).length ? [{ id: STONE, ...STONE_AT, right: true, image: once(`stone/${g.house.colours}/${season}`, () => knightStoneArt(g.house.colours, season)), shadow: 13, whole: true }] : []),
-        { id: BARROW, ...BARROW_AT, right: true, image: once(`${on}/${season}/${door ?? ''}`, () => barrowHillArt(on, season, door)), shadow: 38, whole: true }];
+        { id: BARROW, ...BARROW_AT, right: true, image: once(`${on}/${season}/${door ?? ''}/${cat}`, () => barrowHillArt(on, season, door, cat)), shadow: 38, whole: true }];
     },
   };
 }

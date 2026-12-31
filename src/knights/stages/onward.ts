@@ -12,7 +12,8 @@ export const ONWARD_WORDS = {
   on: 'Goes on', off: 'Goes home', count: (on: number, off: number) => `${on} ${on === 1 ? 'goes' : 'go'} on, ${off} ${off === 1 ? 'goes' : 'go'} home.`,
   card: { rest: 'Rest', road: 'The road', meets: 'On the way', wagon: 'The wagon', supper: 'Money', land: 'The land', waits: 'At home', hurt: 'Hurt' },
   sums: {
-    rest: (home: number, tents: number) => `A week in a tent takes ${tents} off how tired they are. A week at home takes ${home}. They practise as much as they would at home, unless they are on a quest or watching somebody.`,
+    rest: (home: number, tents: number, soup: number, older: { than: number; rest: number }) =>
+      `A week takes ${tents} off their tiredness in a tent, ${home + soup} at home${soup ? ` including ${soup} for soup` : ''}. Over ${older.than}, they get ${home - older.rest} less in either place. Practice is the same unless they go on a quest or watch somebody.`,
     road: (far: string) => `${far} from home, and you are spared it: you will be there already.`,
     meets: 'You meet whatever is on the road at the start of next week, and have the rest of it to get over it.',
     wagon: (what: string) => `What you have is what you have: ${what}.`, empty: 'There is nothing left on it.', cannot: (what: string) => `Nobody could enter ${what}.`,

@@ -24,7 +24,7 @@ export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
   unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'],
   champions: ['house', 'points'], season: ['house', 'champion', 'points', 'place'], stageWon: ['house', 'place'], stage: ['house', 'best', 'place'], plumeWon: ['name', 'house', 'points'], plume: ['name', 'house', 'best', 'points'],
-  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, delved: ['house', 'name', 'floor'], leftBelow: ['name', 'house'], fetched: ['name', 'house'], lostBelow: ['name', 'house'], quiet: ['house'],
+  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, hand: ['name', 'treasure'], delved: ['house', 'name', 'floor'], leftBelow: ['name', 'house'], fetched: ['name', 'house'], lostBelow: ['name', 'house'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -279,6 +279,9 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     two: { head: 'Two knights get on', under: '{note}.' },
     good: { head: 'Friends, apparently for good', under: '{note}.' },
     cross: { head: 'Nobody cross at {house}', under: '{note} The Crier has checked the other rooms too.' },
+  },
+  hand: {
+    fair: { head: '{name} is a hand down and {treasure} up', under: 'They say it was the bad one.' },
   },
   delved: {
     purpose: { head: 'Three go down a hole on purpose', under: 'Three came up again. The paper checked twice.' },

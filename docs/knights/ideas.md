@@ -43,7 +43,7 @@ Size: S is one small pull request, M is one big one, L is several.
 | 16 | [Patrons on the shield](#patrons-on-the-shield) | M | Sponsors, with small print |
 | 17 | [The Hall](#the-hall) | M | A record for every knight you ever had, one farewell joust, and six hooks on the wall |
 | 18 | [Gerald is unbeaten in fourteen](#gerald) | M | The bear comes back every season, with a record and fans |
-| 19 | [Iron hands](#iron-hands) | M | Losing an arm is the start of a knight's best chapter |
+| 19 | [Iron hands](#iron-hands) ([built](delve.md#the-hand)) | M | Losing a hand is the start of a knight's best chapter |
 | 20 | The Painter's Review | M | Appeal to a monk who was painting the whole thing. One of the three pictures is his thumb |
 
 **First reserves:** a stool between rounds of a fight on foot, where you say one thing to your knight, and celebrations that start feuds.
@@ -112,8 +112,7 @@ answer isn't this year's. Beat it and it retires, and you may bring it home, whe
 
 ### Iron hands
 
-It only ever starts with a choice whose price is printed on the button. Then the smith has three drawings. A hook never drops a shield and aims a little worse. An iron
-hand hits harder, and once a day won't let go when it should. A ladle is no use at all, and the village adores them for it.
+**Built in [The hand](delve.md#the-hand).** It starts with a choice whose price is printed on the button. The smith has three drawings. A hook catches the saddle when a knight would fall. An iron hand hits harder, and won't let go when it should. A ladle means soup for everybody at home.
 
 ## Gaps nobody has filled
 

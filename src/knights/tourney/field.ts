@@ -2,7 +2,7 @@
 import type { FootKit } from '../pairs/types';
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { STAT_IDS } from '../../art/knights/roster';
-import { birthday, confusable, learns, makeRecruit, makeUnlike, moveEarned, ORDERS, overallAs, SIGNATURE_MOVES, type Order, type Recruit, type Stats, type Tier, type Ways } from '../people';
+import { asFitted, birthday, confusable, learns, makeRecruit, makeUnlike, moveEarned, ORDERS, overallAs, SIGNATURE_MOVES, type Order, type Recruit, type Stats, type Tier, type Ways } from '../people';
 import type { Rng } from '../../utils/rng';
 import { branch } from '../people/roll';
 import { COMPETITIONS } from './content';
@@ -11,7 +11,7 @@ import { tilted } from './tilt';
 import { numbersOf } from './offer';
 import type { Former } from '../rivals/former';
 import { dealStyles, type StyleId } from '../rivals/styles';
-import { rating, suitability } from './sports';
+import { rating, suitability, type SportId } from './sports';
 import { TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Build } from '../chariots/types';
 import type { CargoId, Entrant, Offer } from './types';
@@ -140,10 +140,11 @@ export function barred(numbers: CompetitionNumbers, rider: Pick<Entrant, 'name' 
   return null;
 }
 
-const entrant = ({ id, name, house, order, stats, traits, move, style, legs, kit, foot, beside, spare, after, former }: Entrant): Entrant =>
-  ({ id, name, house, order, stats, ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(beside ? { beside } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
+const entrant = ({ id, name, house, order, stats, fitted, traits, move, style, legs, kit, foot, beside, spare, after, former }: Entrant): Entrant =>
+  ({ id, name, house, order, stats, ...(fitted ? { fitted } : {}), ...(traits?.length ? { traits } : {}), ...(move ? { move } : {}), ...(style ? { style } : {}), ...(legs ? { legs } : {}), ...(kit ? { kit } : {}), ...(foot ? { foot } : {}), ...(beside ? { beside } : {}), ...(spare ? { spare } : {}), ...(after ? { after } : {}), ...(former ? { former } : {}) });
 /** A rival as they turn up on the day, tired or not. */
-export const turnsUp = (r: Rival): Entrant => onTheirLegs(entrant(r));
+export const turnsUp = (r: Rival, sport?: SportId): Entrant =>
+  onTheirLegs(entrant(r.look.fitted ? { ...r, fitted: r.look.fitted, stats: asFitted(sport, r.stats, r.look) } : r));
 /** How much further down the queue a rival's legs put them. */
 const stays = ({ legs }: Pick<Rival, 'legs'>): number => (legs === 'tired' || legs === 'spent' ? T.legs.rivalStays[legs] : 0);
 
@@ -172,22 +173,23 @@ export function fieldFor(offer: Offer, houses: readonly RivalHouse[], places: nu
   const rivals: readonly RivalHouse[] = offer.competition === 'stranger' ? houses.map((h) => ({ ...h, riders: h.riders.map(({ legs: _, former: _f, ...r }) => r) })) : houses;
   const numbers = numbersOf(offer), { level, asHouse } = numbers, rng = branch(offer.seed, 'field');
   // For a plot of land, the other house sends the best jouster it has, on the legs they have.
-  const { claim } = offer, champion = claim && rivals.find((h) => h.house === claim.house)?.riders.map(turnsUp).reduce((a, b) => (rating(b) > rating(a) ? b : a));
+  const here = (r: Rival): Entrant => turnsUp(r, numbers.sport);
+  const { claim } = offer, champion = claim && rivals.find((h) => h.house === claim.house)?.riders.map(here).reduce((a, b) => (rating(b) > rating(a) ? b : a));
   if (champion) return [champion].slice(0, places);
   // A grudge is personal: whoever it is with turns up, however good they are.
   const caller = offer.competition === 'grudge' && rivals.flatMap((h) => h.riders).find((r) => r.grudge && !barred(numbers, r));
-  if (caller) return [turnsUp(caller)].slice(0, places);
+  if (caller) return [here(caller)].slice(0, places);
   // The Grand Tourney goes by the season's table once there is one, and leaves the last place for a local hero.
-  const invited = offer.competition === 'grand' ? rivals.flatMap((h) => h.riders).filter((r) => r.invited).map(turnsUp) : [];
+  const invited = offer.competition === 'grand' ? rivals.flatMap((h) => h.riders).filter((r) => r.invited).map(here) : [];
   if (asHouse) {
     const strength = (h: RivalHouse): number => h.riders.reduce((n, r) => n + suitability(numbers, r), 0) / h.riders.length;
     const near = rivals.map((h) => ({ h, off: Math.abs(strength(h) - level) + h.riders.reduce((n, r) => n + stays(r), 0) / h.riders.length + rng.next() * T.field.wander })).sort((a, b) => a.off - b.off)[0]!.h;
-    const side = near.riders.slice(0, places).map(turnsUp);
+    const side = near.riders.slice(0, places).map(here);
     while (side.length < places) side.push(wanderer(offer, side.length, yours, near.house));
     return side;
   }
   const queue = rivals.flatMap((h) => h.riders).map((r) => ({ r, off: Math.abs(suitability(numbers, r) - level) + stays(r) + rng.next() * T.field.wander }));
-  const field = invited.length ? invited.slice(0, places) : queue.filter(({ r, off }) => !barred(numbers, r) && off <= T.field.wander * 2).sort((a, b) => a.off - b.off).map(({ r }) => turnsUp(r)).slice(0, places);
+  const field = invited.length ? invited.slice(0, places) : queue.filter(({ r, off }) => !barred(numbers, r) && off <= T.field.wander * 2).sort((a, b) => a.off - b.off).map(({ r }) => here(r)).slice(0, places);
   while (field.length < places) field.push(wanderer(offer, field.length, yours));
   return offer.competition === 'stranger' ? field.map((e) => masked(e, yours)) : field;
 }

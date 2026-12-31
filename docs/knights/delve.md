@@ -198,17 +198,49 @@ How many go matters more than anything. On paper, with fresh legs, the right thi
 What leaving does to ten seasons of a house is under [After the hole](balance.md#leaving-somebody).
 
 
+## The hand
+
+**Decided by Leon, 31 December 2026.** A permanent loss needs a choice with the price written on the button. At most once a season.
+
+**Draft, built.** On the stairs below the Black Door look for teeth marks in the stone. Everybody must still be standing. The knight who went through this floor's door first must be at least 18, have more than 4 health left and still have both hands. Swapping places during the fight doesn't pass the choice on to anybody else. The wall never appears on a rescue or after somebody was left behind.
+
+The first eligible visit is certain. After that the house gets one roll on the trip's `wall` dice, one chance in three on the first floor won below the Black Door. Walking past or choosing **Leave it** spends the offer for that season. It costs nothing and the same treasure waits for another visit.
+
+Tap the glint to see who it is, what they can get and how much health they would have left. **Leave it** is the gold button. **Reach in. It will cost the hand, for good.** is on the other side of the screen from the glint. Neither works for half a second. Only that second choice takes 4 health and the shield hand. The house saves both the price and the treasure before the snap. A failed write leaves the knight and the offer as they were.
+
+| In order, once each | Crowns | Renown |
+|---|---:|---:|
+| The Barrow King's crown | 500 | 40 |
+| All eleven of his rings | 700 | 25 |
+| His cat, now asleep on the mound for good | 0 | 60 |
+
+The treasure is in the other hand. It goes in the books when they come out, even if everybody fell or the week ended at the next doors. It is always separate from the pile that a party carrying somebody has to halve. You can still go deeper, but nobody can be left behind on this trip. After the cat there are no more offers.
+
+### What goes on the end?
+
+The smith has three pictures of the knight. Try them all, then choose one for good. The house can go back to the village and return through **Season → The hole** that evening. The notice says who is waiting. Ending the week fits a hook automatically, **only** if the hand is already gone.
+
+| Fitting | What it does | What it costs | Name offered |
+|---|---|---|---|
+| Hook | Once each joust a fall becomes a cracked shield. The hook is through the saddle | 10 less speed in jousts, 10 less archery | the Hooked |
+| Iron hand | 10 more strength on foot, in pairs, the melee, castle, pen and dungeon | 6 less speed in those same fights | Ironhand |
+| Ladle | 5 more rest a week for everyone at home. Two ladles still make one pot of soup | 2 less strength everywhere | of the Ladle |
+
+Once, at the smith's, defence falls 5 and piety rises 8, including both ceilings. They gain 10 loyalty and 60 XP under the usual rules for learning. The [fitting](character-design.md#the-shield-hand) and its effects follow them if they change houses. The melee's temporary loss is still on the weapon side.
+
+`src/knights/game/hand.ts` handles the offer, choice and payment. `src/knights/people/fittings.ts` has the lasting changes and the ones counted only for the day. [The survey](balance.md#the-hand) gives the original numbers, what changed and how to run it. `tests/knights/fittings.test.ts` and `delvePage.test.ts` cover the rules, pictures and taps.
+
 ## For Leon to rule on
 
 **Decided** (31 December 2026):
 
 1. **Death.** Only by being left behind, and only below the Black Door. At most one a trip. **Built:** see [Left behind](#left-behind).
-2. **Limbs.** For good only from a choice whose price is written on the button. At most once a season. Not built yet.
+2. **Limbs.** For good only from a choice whose price is written on the button. At most once a season. See [The hand](#the-hand).
 
 Still open. [The plan for the real game](delve-plan.md) goes ahead with these suggestions unless Leon says otherwise.
 
 3. **How often.** Suggested: once a season, on a week with no competition, so that it's a treat and not a wage.
-4. **What it pays in renown,** by how deep you got and walked out from. Carried out pays nothing.
+4. **What it pays in renown,** by how deep you got and walked out from. If you are carried out, only a treasure from the wall pays.
 
    | Floor | 1 | 2 | 3 | 4 | 5 | 6 |
    |---|---|---|---|---|---|---|

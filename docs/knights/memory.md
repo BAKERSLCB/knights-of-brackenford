@@ -49,6 +49,7 @@ First guesses, all in `tuning.ts`, for the bots to correct once something reads 
 | `leftThere` | You told the other of a pair, in `other`, to leave them on the floor, and they were kicked there | −2 |
 | `leftBelow` (scar) | You left them [under Barrow Hill](delve.md#left-behind) | −3 |
 | `fetched` | Whoever is in `by` went back down for them | 3 |
+| `fitted` (scar) | The smith fitted a [hook, iron hand or ladle](delve.md#the-hand). Which one is in `about` | 2 |
 | `lostBelow` (scar) | Nobody went back for whoever is in `other`. One for their friends and one for everybody else, each with its own `points` | −3 |
 | `served` | They were here for all of a season | 1 |
 | `promised` | You gave them your word ([promises](promises.md)) | 1 |

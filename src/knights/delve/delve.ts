@@ -56,7 +56,7 @@ export const carryCost = (t: Pick<Trip, 'party' | 'log'>): number => (fallen(t).
 /** What they would walk out with from here. */
 export const homeWith = (t: Pick<Trip, 'party' | 'log' | 'pile'>): number => t.pile - carryCost(t);
 /** Whoever could be left here, as far as the hole cares: the only one down, below the Black Door, with two to go on without them, and nobody left yet. Whether the house would is its own business (game/delve.ts). */
-export const couldLeave = (t: Trip): Delver | null => (t.at === 'stairs' && isBelow(t) && !t.left && !t.fetch && fallen(t).length === 1 && standing(t).length === 2 ? fallen(t)[0]! : null);
+export const couldLeave = (t: Trip): Delver | null => (t.at === 'stairs' && isBelow(t) && !t.wall?.taken && !t.left && !t.fetch && fallen(t).length === 1 && standing(t).length === 2 ? fallen(t)[0]! : null);
 /** Whether this trip has got to whoever it was for, and got them out. */
 export const gotThem = (t: Trip): boolean => t.out === 'home' && !!t.fetch && t.party.some((d) => d.who.id === t.fetch!.who.id);
 

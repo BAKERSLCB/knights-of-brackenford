@@ -180,6 +180,7 @@ export const bedsIn = (h: Pick<HouseState, 'turnedOut'>): number => (h.turnedOut
 export function letGo(h: HouseState, id: string): Outcome {
   const why = excuse(h, id), k = knightIn(h, id);
   if (why || !k) return no(why ?? WORDS.no.stranger);
+  if (k.look.bandaged) return no(WORDS.no.smith(k.name));
   if (aboveGround(h).length <= HOUSE.fewest) return no(WORDS.no.last);
   return { ok: true, house: note({ ...h, knights: forget(h.knights.filter((o) => o !== k), id) }, { what: 'left', knightId: id, text: WORDS.left(k.title) }) };
 }

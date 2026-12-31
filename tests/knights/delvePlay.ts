@@ -93,7 +93,7 @@ const say = (t: Trip, h: Habit, dice: Rng, lore: Lore | null): Answer => {
 /** From wherever they have got to, to the end. */
 export const playOn = (from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null): Took => playOut(from, h, seen, lore).took;
 /** The same, with the trip as it was when it was over. `leaves` says who is left on these stairs, if anybody is: without it nobody ever is. */
-export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null, leaves?: (stairs: Trip) => string | null): { trip: Trip; took: Took } {
+export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => void, lore: Lore | null = null, leaves?: (stairs: Trip) => string | null, visit?: (stairs: Trip, doors: Trip) => Trip): { trip: Trip; took: Took } {
   const dice = makeRng(from.seed * 31 + 7); let t = from, doors = from, asked = 0, swapped = 0, rounds = 0;
   const go = (n: Trip): void => { t = n; seen?.(n, doors); };
   for (;;) {
@@ -102,6 +102,7 @@ export function playOut(from: Trip, h: Habit, seen?: (t: Trip, doors: Trip) => v
     rounds += t.fight?.rounds.length ?? 0;
     if (lore) for (const l of t.log.slice(-1)) meet(lore, l.door.foe, l.door.tell);
     if (t.at === 'over') break;
+    if (visit) t = visit(t, doors);
     const stays = leaves?.(t); if (stays) t = leave(t, stays);
     const worst = [...standing(t)].sort((a, b) => a.health - b.health)[0]!;
     if (t.bag.includes('bandages') && worst.health <= T.health - T.bandages) t = patchUp(t, worst.who.id);

@@ -68,6 +68,7 @@ export const MOVES: Readonly<Partial<Record<FactKind, { points: number; who: 'by
   leftThere: { points: -7, who: 'to' },
   // Under Barrow Hill. Being fetched makes up for being left, and no more. When nobody goes, how much it is depends on what they were to each other.
   leftBelow: { points: -15, who: 'to' },
+  fitted: { points: 10, who: 'to' },
   fetched: { points: 15, who: 'to' },
   lostBelow: { points: 1, who: 'to', given: true },
   // Cael, about his mother. Whoever an old rival used to unhorse, about their new neighbour.

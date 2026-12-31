@@ -25,7 +25,8 @@ export function workPose(figure: Figure, work: Work): Pose {
       pose.hip = [0, brace ? 3 : 1]; pose.head = [0, brace ? 2 : 0]; pose.shout = brace;
       pose.nearFoot = { x: -10 - reach, y: 0, toe: brace ? 14 : 0 };
       pose.farFoot = { x: 9 - reach, y: 0, toe: 0 };
-      hands([reach - 4, y], [reach + 8, y]);
+      // Catch the ram a little further along with a fitting, clear of their face.
+      hands([reach - 4, y], [reach + (figure.look.fitted ? 15 : 8), y]);
       break;
     }
     case 'climb': {
