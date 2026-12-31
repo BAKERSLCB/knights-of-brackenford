@@ -7,9 +7,10 @@ import { CREAM, GOLD, IRON, LEATHER, livery, STEEL, WOOD, type HouseId, type Liv
 import { horseFrame, SIZES } from '../sprite';
 import { cargoArt, type LoadItem } from './cargo';
 
-const W = 232, H = 88, INK = 0x1c1927;
+export const WAGON_SIZE = { w: 232, h: 88 } as const;
+const { w: W, h: H } = WAGON_SIZE, INK = 0x1c1927;
 
-function meadow(out: PixelBuffer): void {
+export function meadow(out: PixelBuffer): void {
   // First light over the fields.
   const band = (y: number, colour: number) => out.fillRect(0, y, W, H - y, colour);
   band(0, 0x688bb8); band(7, 0x81a4c9); band(13, 0xa6bfd1); band(19, 0xd1ceca);
@@ -105,25 +106,18 @@ function planks(b: Brush, { cloth, trim }: Livery): void {
 }
 
 /** The horse in the shafts is always there. The spare follows at the back. */
-export function departureArt(house: HouseId, cargo: readonly LoadItem[], badge: Arms['badge']): PixelBuffer {
-  const b = new Brush(W, H, 0, 0), { out } = b, c = livery(house), { x, y } = SIZES.mounted;
-  meadow(out);
+export function paintWagon(b: Brush, house: HouseId, cargo: readonly LoadItem[], badge: Arms['badge'], covered: boolean): void {
+  const { out } = b, c = livery(house), { x, y } = SIZES.mounted;
   out.fillRect(50, 75, 145, 4, 0x996045);
   out.fillRect(57, 77, 105, 3, 0x633e36);
   if (cargo.includes('horse')) {
     out.fillRect(8, 74, 42, 3, 0x854c3a);
     b.at(26, 75, 0, () => b.picture(horseFrame('grey', 'idle', 1), x, y, 0.72));
   }
-  b.blit(horseFrame('bay', 'idle', 0, house), 183 - x, 78 - y);
+  b.blit(horseFrame('bay', 'idle', 0, covered ? house : undefined), 183 - x, 78 - y);
   b.limb(WOOD, [135, 60], [185, 52], 1.5); b.stamp();
   b.line(LEATHER[0], 138, 45, 171, 47, 211, 39); b.line(LEATHER[3], 138, 44, 171, 46, 211, 38); b.stamp(null);
-  // A pennant on a brass pole, and a lantern hanging by the driver's seat.
-  b.limb(WOOD, [127, 5], [127, 37], 1); b.ball(GOLD, 127, 5, 2); b.stamp();
-  b.poly(c.cloth, 2, 126, 6, 126, 15, 112, 13, 103, 15, 109, 10, 103, 6, 115, 7);
-  b.line(c.trim[3], 108, 7, 115, 9, 124, 8); b.stamp();
-  b.line(IRON[1], 132, 33, 141, 33, 141, 38); b.stamp();
-  b.poly(GOLD, (_x, py) => py < 40 ? 1 : 3, 138, 40, 141, 37, 145, 40, 144, 46, 138, 46);
-  b.line(GOLD[4], 140, 40, 140, 44); b.line(LEATHER[0], 138, 45, 144, 45); b.stamp();
+  if (covered) lantern(b, c);
   if (cargo.includes('joust')) {
     b.limb(WOOD, [65, 46], [16, 12], 1.7, 1.2); b.stamp();
     b.poly(STEEL, 3, 20, 12, 10, 6, 16, 15); b.stamp();
@@ -132,7 +126,21 @@ export function departureArt(house: HouseId, cargo: readonly LoadItem[], badge: 
       b.limb(n % 2 ? CREAM : c.cloth, [ax, ay], [ax + 3, ay + 2], 1.6); b.stamp(null);
     }
   }
-  canopy(b, c);
+  if (covered) canopy(b, c);
+  paintCargo(b, house, cargo, badge, c);
+}
+
+// A pennant on a brass pole, and a lantern hanging by the driver's seat.
+function lantern(b: Brush, c: Livery): void {
+  b.limb(WOOD, [127, 5], [127, 37], 1); b.ball(GOLD, 127, 5, 2); b.stamp();
+  b.poly(c.cloth, 2, 126, 6, 126, 15, 112, 13, 103, 15, 109, 10, 103, 6, 115, 7);
+  b.line(c.trim[3], 108, 7, 115, 9, 124, 8); b.stamp();
+  b.line(IRON[1], 132, 33, 141, 33, 141, 38); b.stamp();
+  b.poly(GOLD, (_x, py) => py < 40 ? 1 : 3, 138, 40, 141, 37, 145, 40, 144, 46, 138, 46);
+  b.line(GOLD[4], 140, 40, 140, 44); b.line(LEATHER[0], 138, 45, 144, 45); b.stamp();
+}
+
+function paintCargo(b: Brush, house: HouseId, cargo: readonly LoadItem[], badge: Arms['badge'], c: Livery): void {
   for (const [id, left, top] of [['feast', 51, 38], ['healer', 68, 38], ['armour', cargo.includes('bows') || cargo.includes('feast') ? 86 : 51, 37], ['smith', 103, 38], ['goods', 121, 38]] as const) {
     if (cargo.includes(id)) b.blit(cargoArt(id), left, top);
   }
@@ -147,5 +155,11 @@ export function departureArt(house: HouseId, cargo: readonly LoadItem[], badge: 
     b.blit(badgeArt(house, badge), 83, 46);
   }
   if (cargo.includes('bows')) b.blit(cargoArt('bows'), cargo.includes('feast') ? 40 : 50, 39);
-  return out;
+}
+
+export function departureArt(house: HouseId, cargo: readonly LoadItem[], badge: Arms['badge']): PixelBuffer {
+  const b = new Brush(W, H, 0, 0);
+  meadow(b.out);
+  paintWagon(b, house, cargo, badge, true);
+  return b.out;
 }

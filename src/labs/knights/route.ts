@@ -12,6 +12,7 @@ export const LIEGE_LAB_HASH = '#liegelab';
 export const MELEE_LAB_HASH = '#meleelab';
 export const RANSOM_LAB_HASH = '#ransomlab';
 export const STORY_LAB_HASH = '#storylab';
+export const WAGON_LAB_HASH = '#wagonlab';
 export const PAIRS_LAB_HASH = '#pairslab';
 export const BEAST_LAB_HASH = '#beastlab';
 export const SIEGE_LAB_HASH = '#siegelab';
@@ -70,6 +71,11 @@ export function ransomLabRequested(hash: string): boolean {
 /** One career in practice, without a slot. Testing builds only. */
 export function storyLabRequested(hash: string): boolean {
   return requested(hash, STORY_LAB_HASH);
+}
+
+/** Compare loads or try the departure with `#wagonlab?week=6`. No house slot. */
+export function wagonLabRequested(hash: string): boolean {
+  return requested(hash, WAGON_LAB_HASH);
 }
 
 /** `#pairslab`, with or without options (`#pairslab?seed=12`). Never in a release build. */

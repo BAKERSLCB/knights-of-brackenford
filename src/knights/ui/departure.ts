@@ -1,5 +1,6 @@
 // The two things to check before choosing the party. Keep the final placings and
 // the stories of events already held in tourTable.ts.
+import type { PixelBuffer } from '../../art/pixel';
 import { departureArt } from '../../art/knights/road/wagon';
 import { el } from '../../ui/dom';
 import { kitFor, stageKits, whyNoChariot, whyNotGo, type Game } from '../game';
@@ -35,36 +36,71 @@ export function programme(stop: Stop, cargo: readonly CargoId[] | null, noCart: 
   return el('div', { class: 'kh-programme' }, el('div', { class: 'kh-contest-title' }, el('h2', { text: W.on }), el('small', { text: W.winner })), events, ...trophies);
 }
 
-function picture(game: Game, cargo: readonly CargoId[]): HTMLCanvasElement {
+export interface WagonView {
+  title: string;
+  capacity: number;
+  paint(cargo: readonly CargoId[]): PixelBuffer;
+}
+
+function houseWagon(game: Game): WagonView {
   const badge = game.banner.raised?.badge ?? game.house.knights[0]?.look.emblem ?? 'cross';
-  const scene = toCanvas(departureArt(game.house.colours, cargo, badge));
+  return { title: W.load, capacity: STAGES.wagon, paint: (cargo) => departureArt(game.house.colours, cargo, badge) };
+}
+
+function picture(view: WagonView, cargo: readonly CargoId[]): HTMLCanvasElement {
+  const scene = toCanvas(view.paint(cargo));
   scene.className = 'kh-wagon'; scene.setAttribute('aria-hidden', 'true');
   return scene;
 }
 
 export function loaded(game: Game, cargo: readonly CargoId[], edit: () => void): HTMLElement {
-  const count = W.pack(spaceFor(cargo), STAGES.wagon);
+  return wagonCard(houseWagon(game), cargo, edit);
+}
+
+export function wagonCard(view: WagonView, cargo: readonly CargoId[], edit: () => void): HTMLElement {
+  const count = W.pack(spaceFor(cargo), view.capacity);
   return el('div', { class: 'kh-loaded' },
-    el('div', { class: 'kh-contest-title' }, el('h2', { text: W.load }), el('b', { text: count })),
-    el('button', { class: 'kn-btn kn-plain kh-repack', attrs: { type: 'button' }, onClick: edit }, picture(game, cargo),
-      el('span', { class: 'kh-slip' }, cargoStrip(cargo, STAGES.wagon), el('span', { text: W.edit }), arrow())));
+    el('div', { class: 'kh-contest-title' }, el('h2', { text: view.title }), el('b', { text: count })),
+    el('button', { class: 'kn-btn kn-plain kh-repack', attrs: { type: 'button' }, onClick: edit }, picture(view, cargo),
+      el('span', { class: 'kh-slip' }, cargoStrip(cargo, view.capacity), el('span', { text: W.edit }), arrow())));
 }
 
 /** The close-up packing page. Back discards the draft. Done keeps it until you set off. */
 export function editLoad(game: Game, stop: Stop, start: readonly CargoId[], cancel: () => void, accept: (cargo: readonly CargoId[]) => void): HTMLElement {
+  return packingPage(houseWagon(game), stop, start, {
+    cancel, accept, purse: game.house.crowns, kits: stageKits(game, stop).kits,
+    unavailable: { chariot: whyNoChariot(game), feast: whyNotGo(game, 'wagon', ['feast']) },
+  });
+}
+
+export function missedEvents(stop: Stop, cargo: readonly CargoId[]): string[] {
+  return stop.events.flatMap((o) => {
+    const kit = o.stage?.secret ? null : kitFor(o);
+    return kit && !cargo.includes(kit) ? [textOf(o).title] : [];
+  });
+}
+
+interface Packing {
+  purse: number;
+  kits: ReadonlySet<CargoId>;
+  unavailable?: Partial<Record<CargoId, string | null>>;
+  cancel(): void;
+  accept(cargo: readonly CargoId[]): void;
+}
+
+export function packingPage(view: WagonView, stop: Stop, start: readonly CargoId[], options: Packing): HTMLElement {
   let cargo = start;
   const count = el('b', { attrs: { role: 'status' } }), art = el('div', { class: 'kh-packed' }), warning = el('div', { class: 'kh-total', attrs: { role: 'status' } });
   function draw(now: readonly CargoId[]): void {
     cargo = now;
-    const left = stop.events.filter((o) => !o.stage?.secret && kitFor(o) && !cargo.includes(kitFor(o)!)).map((o) => textOf(o).title);
-    count.textContent = W.pack(spaceFor(cargo), STAGES.wagon);
-    art.replaceChildren(picture(game, cargo), cargoStrip(cargo, STAGES.wagon));
+    const left = missedEvents(stop, cargo);
+    count.textContent = W.pack(spaceFor(cargo), view.capacity);
+    art.replaceChildren(picture(view, cargo), cargoStrip(cargo, view.capacity));
     warning.replaceChildren(left.length ? toned('bad', W.missed(list(left))) : el('span', { text: cargo.length ? W.unload : W.empty }));
   }
-  const { kits } = stageKits(game, stop);
-  const choices = packer(cargo, STAGES.wagon, kits, draw, { chariot: whyNoChariot(game), feast: whyNotGo(game, 'wagon', ['feast']) });
+  const choices = packer(cargo, view.capacity, options.kits, draw, options.unavailable);
   draw(cargo);
-  return screen({ title: W.load, back: { name: 'Back', go: cancel }, status: [count, crowns(game.house.crowns)],
+  return screen({ title: view.title, back: { name: 'Back', go: options.cancel }, status: [count, crowns(options.purse)],
     body: [el('style', { text: WAGON_CSS }), el('div', { class: 'kh-packing' }, art, choices)],
-    left: [warning], right: [button(W.useLoad, () => accept(cargo), { kind: 'main' }).node] });
+    left: [warning], right: [button(W.useLoad, () => options.accept(cargo), { kind: 'main' }).node] });
 }
