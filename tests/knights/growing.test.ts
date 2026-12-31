@@ -8,6 +8,7 @@ import {
 } from '../../src/knights/game';
 import { turnOf, weekFor } from '../../src/knights/house';
 import type { PlotId } from '../../src/knights/land';
+import { resultsFor } from '../../src/knights/ui/results';
 import { signedForGood } from './forGood';
 import { PLANS, play } from './gameBots';
 
@@ -67,8 +68,13 @@ describe('a hard winter', () => {
     expect(one).toBeDefined(); expect(one.house.season).toBeGreaterThanOrEqual(HARD.from); expect(one.house.week).toBe(weekFor(one.house, HARD.told)); expect(told(one, 'has stopped complaining')).toBe(true);
     expect(larder(one).coming).toBe(harvestNow(one, 'ruined').sacks); expect(harvestNow(one, 'ruined').sacks).toBeLessThan(harvestNow(one, 'wet').sacks / 2);
   });
-  const winter = (): Game => { const g = until(house(one, { tull: 'crooked', cole: null, sallow: null }), (o) => isWinter(o.house), rich); expect(g.estate.harvest!.weather).toBe('ruined'); return { ...g, estate: { ...g.estate, store: 0 } }; };
+  const winter = (year = one): Game => { const g = until(house(year, { tull: 'crooked', cole: null, sallow: null }), (o) => isWinter(o.house), rich); expect(g.estate.harvest!.weather).toBe('ruined'); return { ...g, estate: { ...g.estate, store: 0 } }; };
   const empty = (g: Game): Game => { const n = nextWeek(g); return { ...n, estate: { ...n.estate, store: 0 } }; };
+  it('leaves the sports pigeon out of the paper when a villager dies', () => {
+    const warned = empty(winter(found[seeds.indexOf(2)]!)), after = empty(warned);
+    expect(told(after, 'Gran Cole died')).toBe(true);
+    expect(resultsFor(after)).toBeNull();
+  });
   it('takes nobody who wasn’t named the week before, one at most, and never a child', () => {
     const g = winter(); expect(atRisk(g)).toBeNull();
     const warned = empty(g); expect(warned.souls.lost).toEqual([]); expect(atRisk(warned)?.name).toBe('Gran Cole'); expect(told(warned, 'Gran Cole has been giving')).toBe(true); expect(undone(warned).some((u) => u.what === 'Gran Cole is starving' && u.screen === 'land')).toBe(true); saved(warned);

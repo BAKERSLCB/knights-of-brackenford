@@ -76,7 +76,7 @@ the table or **Skip** to finish. **Back to work** and the other actions work fro
   If those match, the clerk favours you. Nobody moves on the first table. An entry worth zero still counts.
 - Look for the highest house that passed you, or one you passed. If you held your place on level points,
   hear from the other side of that tie. Otherwise it’s the house just ahead, or the runner-up if you lead.
-- The opening four weeks, a week without a stage, a loss of horse, house or knight, a rescue and the
+- The opening four weeks, a week without a stage, a loss of horse, house, villager or knight, a rescue and the
   [Long Table](season.md) get no delivery. With a decision due, the headline comes first and the table is still.
   Reduce Motion shows the final picture at once. All the news is there with sound off.
 - The house settles and saves the week before the flight. The picture has no part in paying anyone or
