@@ -2,14 +2,14 @@ import { oneTapAtATime } from '../../../knights/ui/oneTap';
 import { h, reloadOnHop } from '../controls';
 import { YARD_LAB_HASH } from '../route';
 import { KNIGHTS_LAB_CSS } from '../style';
-import { home } from './book';
+import { home, menagerie } from './book';
 import { act, p, type Desk, type Page, type Sheet } from './parts';
 import { fromHash, hashFor, VIEWS, type View } from './state';
 import { YARD_CSS } from './style';
 import { advance, startYard } from './yard';
 
-const pages: Record<View, Page> = { stable: home('horse') };
-const names: Record<View, string> = { stable: 'Stables' };
+const pages: Record<View, Page> = { stable: home('horse'), pens: menagerie };
+const names: Record<View, string> = { stable: 'Stables', pens: 'Menagerie' };
 
 /** Eight breathing frames in the yard, or one practice ride. Discard them on leaving. */
 function animate(canvas: HTMLCanvasElement, sheet: Sheet): () => void {

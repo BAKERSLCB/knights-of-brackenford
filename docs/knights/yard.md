@@ -20,3 +20,18 @@ The [older stud book](https://github.com/BAKERSLCB/knights-of-brackenford/blob/h
 **Still open.** How long before a first ride in a real season? Should a single gift be a surprise? Would selling a home-bred horse matter more if you met its new owner in the lists? A short practice calendar and a fixed buyer are too generous to carry over as an economy. In a house, measure upkeep, dealer offers, time missed and rival ownership together before adopting any numbers.
 
 The rules live in `src/labs/knights/yard/`, the pictures in `src/art/knights/yard/`. Run `npx vitest run tests/knights/yard.test.ts`. The checks repeat the same parents over 200 seeds and compare both courses, the two lessons, kinship, costs, room, a rejected sale and a completed one.
+
+## The menagerie · #414
+
+Enter [the pens](http://localhost:5173/#yardlab?view=pens&seed=12). Take **Hounds → Review pair → Breed**. Try Scent with the first pup. Compare the wood and the marsh. Check **Family**, decline Lord Grubb's offer and find both parents in the animal book. Try **Falcons** next.
+
+Hounds and falcons share seven pens. Horses still use their own stalls. Pairs must be the same species. Booking uses the same checks and time as a horse. Breeding costs 26 crowns for a hound or 29 for a falcon. Lord Grubb offers 10, Lady Blunt 14, plus four per inherited point. One animal can only be sold once, whatever kind it is.
+
+| Companion | With bait | With a net | Home ground | Unfortunate habit |
+| --- | --- | --- | --- | --- |
+| Hound | Scent | Patience | King’s Wood | Biscuit fears ducks in the marsh |
+| Falcon | Sight | Recall | Misty Marsh | Dart hates the wood chapel bell |
+
+Each point of the matching skill adds two chances in 100, home ground adds eight and a fear here takes six away. Going alone adds nothing. Youngsters have to graduate first. At seed 12, teaching the first pup Scent gives 22 extra chances with bait in the wood and eight in the marsh. The animal book includes the family after a sale. An animal at someone else's house cannot help you.
+
+**Later, if it earns its keep.** Let an optional groom improve one companion’s condition before an outing. Run a show on a feast day where a favourite can win a ribbon, including a peacock that contributes only prestige. Exotic visitors could teach a new field role. Keep daily care automatic and keep Beast Pen opponents and retired champions such as Gerald out of the breeding pool.

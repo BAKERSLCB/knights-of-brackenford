@@ -2,8 +2,8 @@
 import type { Coat } from '../../../art/knights/roster';
 import type { HabitId } from '../../../knights/armoury/horseWords';
 
-export type Species = 'horse';
-export type Habit = HabitId;
+export type Species = 'horse' | 'hound' | 'falcon';
+export type Habit = HabitId | 'ducks' | 'boots' | 'bells' | 'shiny';
 export type Lesson = 0 | 1;
 export type Pair = readonly [string, string];
 export interface Animal {
@@ -28,5 +28,6 @@ export interface Yard {
   week: number;
   crowns: number;
   stalls: number;
+  pens: number;
   animals: readonly Animal[];
 }

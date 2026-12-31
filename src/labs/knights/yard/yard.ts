@@ -8,11 +8,17 @@ import { FAMILY, WHY } from './words';
 
 export function startYard(seed: number = T.seed): Yard {
   const horse = { species: 'horse', born: 0, restsUntil: 0 } as const;
-  return { seed, week: 1, crowns: T.crowns, stalls: T.stalls, animals: [
+  const hound = { species: 'hound', born: 0, restsUntil: 0 } as const;
+  const falcon = { species: 'falcon', born: 0, restsUntil: 0 } as const;
+  return { seed, pens: T.pens, week: 1, crowns: T.crowns, stalls: T.stalls, animals: [
     { ...horse, id: 'bramble', name: KNIGHTS.torra.mount.name!, coat: KNIGHTS.torra.mount.coat, habit: 'gates', gifts: [4, 2], worth: 85 },
     { ...horse, id: 'pudding', name: KNIGHTS.cael.mount.name!, coat: KNIGHTS.cael.mount.coat, habit: 'puddles', gifts: [2, 5], worth: 75 },
     { ...horse, id: 'willow', name: 'Willow', coat: 'white', habit: 'hats', gifts: [5, 3], worth: 100 },
     { ...horse, id: 'loan', name: 'Old Boots', coat: 'roan', habit: 'sighs', gifts: [2, 2], worth: 0, borrowed: true },
+    { ...hound, id: 'biscuit', name: 'Biscuit', coat: 'dun', habit: 'ducks', gifts: [5, 2], worth: 36 },
+    { ...hound, id: 'pipkin', name: 'Pipkin', coat: 'bay', habit: 'boots', gifts: [2, 5], worth: 31 },
+    { ...falcon, id: 'dart', name: 'Dart', coat: 'grey', habit: 'bells', gifts: [5, 3], worth: 38 },
+    { ...falcon, id: 'silk', name: 'Silk', coat: 'chestnut', habit: 'shiny', gifts: [3, 4], worth: 42 },
   ] };
 }
 
@@ -20,8 +26,9 @@ export const advance = (y: Yard, weeks = 1): Yard => ({ ...y, week: y.week + wee
 export const find = (y: Yard, id: string): Animal | undefined => y.animals.find((a) => a.id === id);
 export const owned = (a: Animal): boolean => !a.borrowed && !a.sale;
 export function rooms(y: Yard, species: Species) {
-  const used = y.animals.filter((a) => a.species === species && owned(a)).length;
-  return { used, limit: y.stalls, free: y.stalls - used };
+  const stable = species === 'horse', limit = stable ? y.stalls : y.pens;
+  const used = y.animals.filter((a) => (a.species === 'horse') === stable && owned(a)).length;
+  return { used, limit, free: limit - used };
 }
 const change = (y: Yard, a: Animal): Yard => ({ ...y, animals: y.animals.map((p) => p.id === a.id ? a : p) });
 
@@ -80,8 +87,9 @@ export function breed(y: Yard, pair: Pair): Yard {
   const [a, b] = [...pair].sort().map((id) => find(y, id)!);
   const { species } = a;
   const serial = y.animals.filter((p) => p.species === species && p.parents).length;
-  const rng = makeRng(y.seed ^ Math.imul(serial + 1, 0x72b8c51));
-  const [pace, balance] = rng.shuffle([a, b]), gifts = [pace.gifts[0], balance.gifts[1]] as const;
+  const stream = { horse: 0, hound: 0xab5c, falcon: 0xe8a7 };
+  const rng = makeRng(y.seed ^ stream[species] ^ Math.imul(serial + 1, 0x72b8c51));
+  const [first, second] = rng.shuffle([a, b]), gifts = [first.gifts[0], second.gifts[1]] as const;
   const id = 'born-' + species + '-' + serial;
   const born = advance(y, T.weeksToBirth);
   const young: Animal = {
