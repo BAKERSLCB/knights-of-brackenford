@@ -7,6 +7,18 @@ import { isDeepStrictEqual } from 'node:util';
 import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone } from './house.mjs';
 
+/** Keep the actual name and bytes from the download, even if the first profile closes. */
+export async function exportFile(page, tap) {
+  const [download] = await Promise.all([page.waitForEvent('download'), tap('Export')]);
+  return { buffer: readFileSync(await download.path()), mimeType: 'application/json', name: download.suggestedFilename() };
+}
+
+export async function chooseFile(page, tap, file) {
+  const [picker] = await Promise.all([page.waitForEvent('filechooser'), tap('Import')]);
+  await picker.setFiles(file);
+  await page.locator('.kh-preview').waitFor();
+}
+
 export async function carryHouse(browser, { w, h, safe }, save) {
   const label = `house file ${w}×${h}`, dir = join(OUT_ROOT, 'webkit', `files-${w}x${h}`);
   mkdirSync(dir, { recursive: true });
@@ -53,18 +65,13 @@ export async function carryHouse(browser, { w, h, safe }, save) {
     await tap('House files');
     await page.locator('.kh-files').waitFor();
     await picture('export');
-    const [download] = await Promise.all([page.waitForEvent('download'), tap('Export')]);
-    const buffer = readFileSync(await download.path());
-    assert.ok(buffer.toString() === save, 'export must match the saved copy');
+    const file = await exportFile(page, tap);
+    assert.ok(file.buffer.toString() === save, 'export must match the saved copy');
     assert.ok(isDeepStrictEqual(before, await storage()), 'export changed the original profile');
     await profile(false);
     const empty = await storage();
     await tap('House files');
-    const choose = async () => {
-      const [picker] = await Promise.all([page.waitForEvent('filechooser'), tap('Import')]);
-      await picker.setFiles({ buffer, mimeType: 'application/json', name: download.suggestedFilename() });
-      await page.locator('.kh-preview').waitFor();
-    };
+    const choose = () => chooseFile(page, tap, file);
     await choose();
     assert.match(await page.locator('.kh-preview').innerText(), /Briarwood/);
     await picture('preview');
