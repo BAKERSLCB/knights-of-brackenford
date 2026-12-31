@@ -31,7 +31,7 @@ export async function returning({ page, first, find, saved, tap, look, reload })
   assert.ok(await note.evaluate((e) => {
     const board = document.querySelector('.kh-board-notice').getBoundingClientRect();
     const r = e.getBoundingClientRect(), lines = e.querySelector('.kh-return-brief');
-    return lines.clientHeight >= lines.scrollHeight - 1 && e.clientWidth >= e.scrollWidth - 1 && r.right < board.left
+    return lines.clientHeight >= lines.scrollHeight - 1 && e.clientHeight >= e.scrollHeight - 1 && e.clientWidth >= e.scrollWidth - 1 && r.right < board.left
       && [...e.querySelectorAll('button')].every((b) => b.offsetHeight >= 48 && b.offsetWidth >= 48);
   }), 'Both buttons and all three lines must fit clear of the village notice');
   await look('ordinary');
@@ -60,6 +60,22 @@ export async function returning({ page, first, find, saved, tap, look, reload })
   assert.equal(await note.count(), 0);
   await tap('Village');
   assert.equal(await note.count(), 0);
+  assert.deepEqual((await saved()).house, first.house);
+
+  // A tap elsewhere still works. An open menu stays open, and the plan we have
+  // already looked at is available from the note even if we lose signal again.
+  await awayFor(page);
+  await note.waitFor();
+  await tap(find('.kh-tab:has-text("Season")'));
+  await awayFor(page);
+  assert.ok(await find('.kh-menu-list').isVisible());
+  assert.equal(await note.count(), 0);
+  await tap('Village');
+  await page.context().setOffline(true);
+  await awayFor(page);
+  await tap(find('.kh-reminder button'));
+  await find('.kn-screen[aria-label="A week at home"]').waitFor();
+  await page.context().setOffline(false);
   assert.deepEqual((await saved()).house, first.house);
 }
 
