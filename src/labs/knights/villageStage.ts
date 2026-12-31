@@ -53,7 +53,7 @@ interface Still extends Drawn {
 interface Picture { image: HTMLCanvasElement; glow: HTMLCanvasElement | null; art: PixelBuffer; x: number; y: number; moving: Moving[] }
 interface Pop { x: number; y: number; text: string; colour: string; stat?: StatId; age: number; /** Over a cottage, so it stays on the screen. */ home?: true }
 
-export type Pick = { kind: 'building'; uid: number } | { kind: 'knight'; id: string } | { kind: 'guest'; id: string } | { kind: 'plot'; id: PlotId } | { kind: 'family'; id: string; /** Which of them, if it wasn't their cottage. */ soul?: number };
+export type Pick = { kind: 'building'; uid: number } | { kind: 'knight'; id: string; name?: string } | { kind: 'guest'; id: string } | { kind: 'plot'; id: PlotId } | { kind: 'family'; id: string; /** Which of them, if it wasn't their cottage. */ soul?: number };
 /** Plots somebody has cleared, and whose colours fly over each. The rest are wild. */
 export type Cleared = Readonly<Partial<Record<PlotId, HouseId>>>;
 /** What raiders got at each plot, and whether it has been put right. */
@@ -443,6 +443,9 @@ export class VillageStage {
     const ctx = this.canvas.getContext('2d');
     if (!ctx || !this.ground || !this.surround) return;
     const past = Math.min(100, Math.max(0, real - this.lastReal)); this.lastReal = real;
+    if (this.glide && this.motion?.matches && this.selected?.kind === 'knight' && this.selected.name) {
+      this.at = this.glide; this.glide = null;
+    }
     if (this.glide) {
       const k = 1 - Math.exp(-past / 80), dx = this.glide.x - this.at.x, dy = this.glide.y - this.at.y;
       if (Math.hypot(dx, dy) < 1) { this.at = this.glide; this.glide = null; } else this.at = { x: this.at.x + dx * k, y: this.at.y + dy * k };
@@ -655,7 +658,13 @@ export class VillageStage {
       const s = chosen.kind === 'building' ? this.stills.find((k) => k.uid === chosen.uid) : undefined, a = chosen.kind === 'knight' ? this.cast.actors.find((k) => k.id === chosen.id && !k.indoors) : undefined;
       const them = chosen.kind === 'family' ? this.guests(this.lastMs).find((k) => k.soul?.family === chosen.id && k.soul.n === (chosen.soul ?? -1)) : undefined, home = chosen.kind === 'family' && !them ? this.stills.find((k) => k.family === chosen.id) : undefined;
       const at = them ? on(gridToScreen(them.gx, them.gy).x, gridToScreen(them.gx, them.gy).y - 40) : home ? on((home.left + home.right) / 2, home.top + 6) : s ? on((s.left + s.right) / 2, s.top - 12) : a ? on(gridToScreen(a.gx, a.gy).x, gridToScreen(a.gx, a.gy).y - 40) : null;
-      if (at) this.arrow(g, at[0], Math.max(12 * d, at[1]));
+      if (a && chosen.kind === 'knight' && chosen.name && !this.away.has(chosen.id)) {
+        const p = gridToScreen(a.gx, a.gy), [x, y] = on(p.x, p.y - (a.mode === 'mounted' ? 62 : 47));
+        if (x >= 0 && x < this.words.width && y < this.words.height) {
+          this.arrow(g, x, Math.max(28 * d, y));
+          this.label(g, chosen.name, x, Math.max(12 * d, y - 16 * d), GOLD, 20);
+        }
+      } else if (at) this.arrow(g, at[0], Math.max(12 * d, at[1]));
     }
     if (!this.ghost) for (const a of this.guests(this.lastMs)) if (a.calls) { const p = gridToScreen(a.gx, a.gy), [x, y] = on(p.x, p.y - a.image.height - 4); this.arrow(g, x, Math.max(12 * d, y)); }
     if (this.ghost?.check.ok) this.drawBonuses(g, this.ghost, on);

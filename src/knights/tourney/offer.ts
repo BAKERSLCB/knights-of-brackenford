@@ -1,11 +1,12 @@
 // src/knights/tourney/offer.ts — what one competition on the calendar is called and how it is run. Nearly
 // always that is its row in tuning.ts and content.ts. One held at your own place (src/knights/hosting/) is
 // run like a row, with a name, a standard and prizes of its own. Ask here, not the tables, whenever there is an offer to hand.
+import { BELL } from '../beasts';
 import { COMPETITIONS, CUP_PITCH, STAGE_PITCH, type CompetitionText } from './content';
 import { COMPETITION_NUMBERS, CUP_NUMBERS, STAGE_NUMBERS, TOUR, TOURNEY_TUNING as T, type CompetitionNumbers } from './tuning';
 import type { Offer } from './types';
 
-type Which = Pick<Offer, 'competition' | 'hosted' | 'stage' | 'claim' | 'cup'>;
+type Which = Pick<Offer, 'competition' | 'hosted' | 'stage' | 'claim' | 'cup' | 'beast'>;
 
 /** How much higher than its row a competition's level is by this season. */
 function harderBy({ competition, season }: Pick<Offer, 'competition' | 'season'>): number {
@@ -24,7 +25,8 @@ export function numbersOf(offer: Which & Pick<Offer, 'season'>): CompetitionNumb
 }
 /** The joust a new house rides before anything else. It is where they learn to watch the rival, so the first thing they see is true. */
 export const firstEver = ({ competition, season, week }: Pick<Offer, 'competition' | 'season' | 'week'>): boolean => season === 1 && week === 1 && competition === TOUR.first.opening[1];
-export const textOf = ({ competition, hosted, stage, claim, cup }: Which): CompetitionText => {
+export const textOf = ({ competition, hosted, stage, claim, cup, beast }: Which): CompetitionText => {
+  if (beast?.gerald) return { title: BELL.title, pitch: BELL.pitch(beast.gerald) };
   if (cup) return { ...COMPETITIONS[competition], pitch: CUP_PITCH };
   const text = hosted ?? claim ?? COMPETITIONS[competition], pitch = stage && !hosted ? STAGE_PITCH[competition] : undefined;
   return pitch ? { ...text, pitch } : text;

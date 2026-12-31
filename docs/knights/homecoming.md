@@ -31,7 +31,10 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
 6. **A [silly trophy](trophies.md)** comes home from its stage on the cart, and goes on the shelf by the keep once it is there. The seventh comes with the other six
    in a tower, and gets the crowd, the confetti and the horn. It takes the place of any other ride from that stage. More than four riders are put as
    "Torra, Cael and 10 more". **Draft.**
-7. **Every competition leaves a prize** in the village:
+7. **[Gerald](beasts.md#gerald-the-unbeaten)** gets his own greeting. A knight who makes him bow rides home to cheers even if
+   somebody else took the Pen. Only the event winner gets the usual prize on the cart. A drawn bout earns no muddy walk.
+   If invited, Gerald sleeps by the path outside the keep. Tap him to see the Bell Ringers’ book. **Draft.**
+8. **Every competition leaves a prize** in the village:
 
 | Win | What moves in |
 |---|---|

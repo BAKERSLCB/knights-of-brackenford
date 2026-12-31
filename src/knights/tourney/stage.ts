@@ -6,7 +6,7 @@
 // own. What a stage does to your week (the wagon, who has ridden already) is in src/knights/stages/.
 import { HOUSE_IDS, type HouseId } from '../../art/knights/palette';
 import { anyBuild, asBehind, asDriver, turnout, type Build } from '../chariots';
-import { beastFor } from '../beasts';
+import { beastFor, type GeraldCard } from '../beasts';
 import { HORSE_TUNING } from '../armoury/tuning';
 import { anyFoot } from '../pairs/foot';
 import { PAIRS_DAY } from '../pairs/tuning';
@@ -152,6 +152,8 @@ export interface Tour {
   week?: number;
   /** Whoever has your stage this season, if you have lost it. */
   stead?: HouseId;
+  /** One booking at Lady Blunt's own stage. Never on a second date she hosts in your stead. */
+  gerald?: GeraldCard;
 }
 
 /** What they have caught for this stage. */
@@ -169,7 +171,7 @@ export function stageOffers(seed: number, season: number, week: number, host: Ho
 /** The weeks your own stage could be. */
 export const yourWeeks: readonly number[] = T.weeks.slice(T.yoursAfter);
 /** A whole season, all known on its first day but Lord Oddwick's secret. The hosts come in a new order every year. */
-export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround, week: chosen, stead }: Tour): Offer[] {
+export function tourCalendar(seed: number, season: number, { yours, rivals, copied = USUAL, copiedGround, week: chosen, stead, gerald }: Tour): Offer[] {
   const dice = branch(seed, `tour ${season}`), styleOf = new Map(rivals.map((r) => [r.house, r.style]));
   const liked = (host: HouseId): { events: CompetitionId[]; secret: number } => {
     const style = styleOf.get(host), own = branch(seed, `events ${season} ${host}`), like = style ? (season === 1 && LIKES_FIRST[style]) || LIKES[style] : USUAL, picks = like === 'last' ? copied : like, deck = own.shuffle(ODD);
@@ -188,7 +190,14 @@ export function tourCalendar(seed: number, season: number, { yours, rivals, copi
   }
   const hosts = dice.shuffle(rivals.map((r) => r.house)), drawn = dice.int(T.yoursAfter, hosts.length), at = chosen !== undefined && yourWeeks.includes(chosen) ? T.weeks.indexOf(chosen) : drawn;
   const order = [...hosts.slice(0, at), stead ?? yours, ...hosts.slice(at)];
-  const stages = T.weeks.flatMap((week, i) => { const { events, secret } = liked(order[i]!); return stageOffers(seed, season, week, order[i]!, [...events, 'lists'], secret, place(order[i]!)); });
+  const stages = T.weeks.flatMap((week, i) => {
+    const host = order[i]!, { events, secret } = liked(host), offers = stageOffers(seed, season, week, host, [...events, 'lists'], secret, place(host));
+    if (gerald && i !== at && styleOf.get(host) === 'blunt') {
+      const pen = offers.find((o) => o.competition === 'beasts');
+      if (pen) pen.beast = { kind: 'bear', mood: 'scarred', gerald };
+    }
+    return offers;
+  });
   return withTwists([...stages, ...stageOffers(seed, season, T.grand, null, T.grandEvents)], seed, season);
 }
 /** Some jousts have a twist of the day. None comes twice until all have been. */

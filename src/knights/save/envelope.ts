@@ -89,7 +89,8 @@ export function decodeSave(text: string, checks: SectionChecks): Decoded {
   if (!isCount(raw.version) || raw.version < 1) return damaged('no version');
   // Before anything else is judged: a newer build may have changed all the rest.
   if (raw.version > SAVE_VERSION) return { status: 'newer', version: raw.version };
-  const start = opening(String(raw.checksum));
+  if (typeof raw.checksum !== 'string') return damaged('no checksum');
+  const start = opening(raw.checksum);
   if (!text.startsWith(start) || cyrb53(text.slice(start.length)) !== raw.checksum) return damaged('checksum does not match');
   if (!isCount(raw.revision) || !isCount(raw.savedAt)) return damaged('no revision or time');
   if (!isRecord(raw.sections)) return damaged('no sections');

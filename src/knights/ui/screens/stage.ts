@@ -16,6 +16,7 @@ import { cupCard } from '../cup';
 import { crowns, face } from '../faces';
 import { grudgeCards, grudgeNote } from '../grudges';
 import { mark } from '../marks';
+import { yardGain } from '../lessons';
 import { groundNote } from '../ground';
 import { askOnward, weekInTents, whoComesToo, whoGoesOn } from '../onward';
 import { button, screen, toned } from '../parts';
@@ -106,7 +107,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     const cards = game.house.knights.map((k) => {
       const can = free.has(k.id), at = whereabouts(game.house, k.id), legs = legsThere(game, stop, k.id), goes = el('small', { class: 'kh-odds' }), takes = concern ? CONCERNS[concern].takes : null, wanted = grudgeNote(game, stop.id, k.id);
       const card = el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': 'false', ...(can ? {} : { 'aria-disabled': 'true' }) }, onClick: () => { if (!can) return; party = only ? [k.id] : party.includes(k.id) ? party.filter((id) => id !== k.id) : [...party, k.id]; draw(); } },
-        face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark(can ? 'chosen' : 'locked'), k.name), el('small', {}, `${k.order}. `, ...(can ? [TIRED.includes(legs) ? toned('bad', people.there(LEGS_WORDS[legs])) : people.there(LEGS_WORDS[legs])] : [])), ...(takes && can ? [el('small', { text: `${statWord(takes)} ${k.stats[takes]}` })] : raid?.plan === 'stand' && can ? [el('small', { text: `Raiders: ${RAID_WORDS.brings(knightHands(k))}` })] : []), ...(wanted ? [el('small', { text: wanted })] : []), goes));
+        face(asSeen(game, k), game.house.colours, 52), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label' }, mark(can ? 'chosen' : 'locked'), k.name), el('small', {}, `${k.order}. `, ...(can ? [TIRED.includes(legs) ? toned('bad', people.there(LEGS_WORDS[legs])) : people.there(LEGS_WORDS[legs])] : [])), ...(takes && can ? [el('small', { text: `${statWord(takes)} ${k.stats[takes]}` })] : raid?.plan === 'stand' && can ? [el('small', { text: `Raiders: ${RAID_WORDS.brings(knightHands(k))}` })] : []), ...(wanted ? [el('small', { text: wanted })] : []), ...yardGain(game.house, k), goes));
       return { id: k.id, can, why: at.at === 'hurt' ? people.hurt : at.at === 'busy' ? at.errand.title : '', card, goes };
     });
     function draw(): void {
