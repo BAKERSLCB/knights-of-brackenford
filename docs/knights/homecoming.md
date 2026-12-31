@@ -7,6 +7,7 @@ What the village shows before and after a competition or a quest. **Draft:** Leo
 **Draft, [#402](https://github.com/BAKERSLCB/knights-of-brackenford/issues/402).** From week five, after eight hours away, the steward
 can leave a short note beside the village notice. He uses the last result or standing, names anyone hurt or in need of a rest,
 and offers one job. If the week is about to cost you something, that comes before planning for the next host. Empty lines drop out.
+If somebody will starve this week, their name takes the whole note. **See the grain** opens Land with the grain before the dues.
 Tap the job to open it, tap the cross to dismiss, or carry on with any other tap. There is no timer.
 
 The [shell](../../src/knights/ui/shell.ts) uses the chosen [save](save.md) on **Carry on**, or the time the tab went into the

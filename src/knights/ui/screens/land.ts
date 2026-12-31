@@ -122,6 +122,8 @@ export function open(desk: Desk<Game>): OpenScreen {
     unrest.replaceChildren(...unrestCard(desk)); unrest.hidden = !unrest.childElementCount;
   }
   draw();
-  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, ...(desk.game().house.turnedOut ? [seat] : []), dues, grain, claims, ...(desk.game().house.turnedOut ? [] : [seat]), people)] });
+  // If someone won't make it through this week, open at the grain, even on a small phone.
+  const stores = atRisk(desk.game()) ? [grain, dues] : [dues, grain];
+  const node = screen({ title: 'Your land', status: [status], body: [el('style', { text: LAND_CSS + TROUBLE_CSS }), el('div', { class: 'kh-land' }, unrest, ...(desk.game().house.turnedOut ? [seat] : []), ...stores, claims, ...(desk.game().house.turnedOut ? [] : [seat]), people)] });
   return { node, changed: draw };
 }
