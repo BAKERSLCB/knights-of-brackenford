@@ -2,12 +2,15 @@
 // different ways. Used to see whether the money, the renown and the winning still make sense once every
 // system adds up. For the tables, run (about a second for each house, and GAME_PLANS=family,plain picks some):
 //   GAME_SURVEY=32 GAME_SEASONS=10 npx vite-node tests/knights/gameBots.ts
+// For the odds of fetching somebody left down the hole, on paper and then by real houses in every week they could (about 20 seconds a house):
+//   GAME_FETCHES=8 npx vite-node tests/knights/gameBots.ts
 // A long one can be split and run at once: GAME_FROM=16 starts at the seventeenth house.
 // The figures Release 1 is judged on have a command of their own, in releaseBots.ts.
 import type { DuesId } from '../../src/knights/estate';
 import { VILLAGE_H, VILLAGE_W } from '../../src/art/knights/village/layout';
 import type { BuildingId } from '../../src/art/knights/village/catalogue';
 import * as G from '../../src/knights/game';
+import { leftThere } from '../../src/knights/game/below';
 import { takeOn } from '../../src/knights/game/hiring';
 import type { Game } from '../../src/knights/game';
 import { lengthsFor, type Length } from '../../src/knights/contracts';
@@ -27,7 +30,7 @@ import { SPREAD_IDS, SPREADS } from '../../src/knights/feast';
 import { EXTRAS, forecast, GATES, gradeOf, HOSTING, PURSES, watched, type ExtraId, type GateId, type Plan as Show, type PurseId } from '../../src/knights/hosting';
 import { spaceFor, STAGES } from '../../src/knights/stages';
 import { makeRng } from '../../src/utils/rng';
-import { hardFor, levelOf } from '../../src/knights/delve';
+import { DELVE_TUNING, FOES, hardFor, leave, levelOf, TELLS, type Thing, type Trip } from '../../src/knights/delve';
 import { armed, bestTwo, dressed, harnessed, kindsWorn, shop } from './armouryBots';
 import { FAMILY_WORDS, isFamilyId } from '../../src/knights/families';
 import type { SiteId } from '../../src/knights/grounds';
@@ -38,7 +41,7 @@ import { answerDeal, askAround, type FairPlan } from './fairBots';
 import { backup, inTheField, onward, type OnwardPlan } from './onwardBots';
 import { getThere } from './roadBots';
 import { guard } from './troubleBots';
-import { bagFor, BLIND, playOut, THINKS } from './delvePlay';
+import { bagFor, BLIND, fetches, gettingUp, playOut, THINKS } from './delvePlay';
 
 /** Who a house looks for at the gate, and which of them it takes first. */
 interface Hiring { wants(r: Recruit): boolean; worth(r: Pick<Recruit, 'overall' | 'potential' | 'age'>): number; /** Send the worst away for somebody clearly better, once the house is full. */ swaps: boolean; /** Send the worst away while there are more than they want. Quests bring home knights nobody asked for. */ trims: boolean }
@@ -109,8 +112,11 @@ export interface Plan {
   onward?: OnwardPlan | undefined;
   /** Other houses' land: never claimed, claimed while nobody is wary, or claimed whenever there is a reason and a chance. Everybody defends their own. */
   claims: 'never' | 'calm' | 'all';
-  /** Down the hole once a season, with four or more at home and none of the best three tired: reading the clues, not bothering to, or never. */
-  delves: 'reads' | 'blind' | 'never';
+  /**
+   * Down the hole once a season, with four or more at home and none of the best three tired: reading the clues, not bothering to, or never. None of those
+   * ever leaves anybody. `leaves` reads them, leaves whoever it may, and goes back as often as it can the week it can. `abandons` leaves them and never goes back.
+   */
+  delves: 'reads' | 'blind' | 'never' | 'leaves' | 'abandons';
 }
 const SENSIBLE: Plan = { keep: 4, most: 12, hires: 'anyone', dare: 8, quests: true, builds: true, rooms: ['maps', 'guests', 'hall', 'library'], lodgers: 'all', liege: 'choosy', hosts: 'best', tilts: 'manners', feasts: true, court: 'answers', pages: true, signs: true, word: 'keeps', calls: true, armoury: 'shops', kind: true, dues: 'fair', feeds: true, land: 'welcomes', camp: 'reads', fairs: 'reads', onward: 'reads', claims: 'calm', delves: 'reads' };
 export const PLANS = {
@@ -162,6 +168,8 @@ export const PLANS = {
   fair: { ...SENSIBLE, tilts: 'none' }, crooked: { ...SENSIBLE, tilts: 'all' },
   /** The same, but never goes down the hole, or goes and pays no heed to what is written on the doors. */
   upstairs: { ...SENSIBLE, delves: 'never' }, careless: { ...SENSIBLE, delves: 'blind' },
+  /** The same, but whoever can be left down there is, and then fetched, or isn't. */
+  leaves: { ...SENSIBLE, delves: 'leaves' }, abandons: { ...SENSIBLE, delves: 'abandons' },
   /** Never has anybody round. */
   away: { ...SENSIBLE, hosts: 'never' },
   private: { ...SENSIBLE, hosts: 'never', feasts: false },
@@ -289,7 +297,7 @@ function tour(game: Game, plan: Plan, enter: (g: Game, o: Offer, ids: readonly s
     const after = ids.length >= fewest ? enter(game, offer, ids) : game;
     game = after === game ? G.sitOut(game) : after;
   }
-  return plan.onward ? onward(game, plan.onward) : game;
+  return plan.onward && !game.delve.below ? onward(game, plan.onward) : game;
 }
 
 function barrow(game: Game, plan: Plan): Game {
@@ -297,8 +305,35 @@ function barrow(game: Game, plan: Plan): Game {
   const pack = G.packFor(game), seed = G.seedOf(game);
   if (pack.party.some((p) => G.legsIn(game, p.who) === 'tired' || G.legsIn(game, p.who) === 'spent')) return game;
   const gone = G.goDown(game, { ...pack, bag: bagFor(seed) }); if (!gone.ok) return game;
-  const { now } = gone.game.delve.trip!, habit = plan.delves === 'reads' ? THINKS : BLIND;
-  return G.step(gone.game, playOut(now, habit, undefined, plan.delves === 'reads' ? G.loreOf(gone.game.delve) : null).trip);
+  const { now } = gone.game.delve.trip!, leaves = plan.delves === 'leaves' || plan.delves === 'abandons', reads = leaves || plan.delves === 'reads';
+  let at: Trip | null = null;
+  const { trip } = playOut(now, reads ? THINKS : BLIND, undefined, reads ? G.loreOf(gone.game.delve) : null, leaves ? (stairs) => { const may = G.mayLeave(gone.game, stairs); if (may) at = stairs; return may?.id ?? null; } : undefined);
+  // It is only ever done on the stairs, by somebody who said so, so the house has to see them there first.
+  return G.step(at && trip.left ? G.step(G.step(gone.game, at), leave(at, trip.left.who.id)) : gone.game, trip);
+}
+/** Whoever is best and least tired, with whoever is first dressed for what is known to be there, and the one thing that stops it. */
+function packToFetch(game: Game): G.Pack {
+  const pack = G.packFor(game), { foe } = game.delve.below!, { weapon, armour, stops } = DELVE_TUNING.foes[foe], [first, ...others] = pack.party, taken = others.flatMap(({ kit }) => [kit.weapon.id, kit.armour.id].flatMap((id) => (id ? [id] : [])));
+  const right = { weapon: G.piecesFor(game, 'weapon', taken).find((p) => p.kind === weapon.good) ?? first!.kit.weapon, armour: G.piecesFor(game, 'armour', taken).find((p) => p.kind === armour.good) ?? first!.kit.armour }, [stop = 'net'] = Object.keys(stops) as Thing[];
+  return { party: [{ ...first!, kit: right }, ...others], bag: [stop, 'bandages'] };
+}
+/** Back for whoever is down there, first thing in the week it can be done, for as long as anybody can stand. */
+function fetchThem(start: Game, plan: Pick<Plan, 'delves'>, tries: Fetching[]): Game {
+  let game = start;
+  while (plan.delves === 'leaves' && game.delve.below && !G.whyNotFetch(game)) {
+    const pack = packToFetch(game), { tries: before } = game.delve.below, gone = G.goFetch(game, pack); if (!gone.ok) throw new Error(gone.message);
+    game = G.step(gone.game, playOut(gone.game.delve.trip!.now, THINKS, undefined, G.loreOf(gone.game.delve)).trip);
+    tries.push({ season: game.house.season, floor: gone.game.delve.below!.floor, many: pack.party.length, first: !before, got: !game.delve.below });
+  }
+  return game;
+}
+
+/** One of the best three at home, down there since last week as far as anybody knows, and the house going back for them: to try the odds without waiting for somebody to be left. Null in a week it couldn't happen. The game it was tried in goes on without it. */
+export function suppose(game: Game, dice = makeRng(turnOf(game.house) * 7919 + game.house.seed)): Fetching[] | null {
+  if (game.delve.below || game.delve.trip || !G.isOpen(game, 'delve') || !G.isHomeWeek(game) || atHome(game.house).length < 4) return null;
+  const { who, kit } = dice.pick(G.packFor(game).party), foe = dice.pick(FOES), tries: Fetching[] = [];
+  fetchThem(leftThere(game, { who: G.asDelver(game, knightIn(game.house, who)!, kit), floor: dice.pick([DELVE_TUNING.black + 1, DELVE_TUNING.floors]), foe, tell: TELLS.find((t) => t.of[0] === foe)!.id }, turnOf(game.house)), { delves: 'leaves' }, tries);
+  return tries;
 }
 
 function quest(game: Game, plan: Plan): Game {
@@ -473,7 +508,9 @@ function chores(start: Game, plan: Plan): Game {
 }
 
 export interface Season { /** Where the house ended in the season's table, how many points it had, and how many stages it was the best at. */ place: number; points: number; stages: number; /** Loyalty, on average. */ loyalty: number; /** The share of the house that is Restless or worse, out of 1. */ restless: number; /** Knights who have ever got what they wanted, each time counted. */ wishes: number; knights: number; bill: number; crowns: number; overall: number; best: number; renown: number; rooms: number; buildings: number; earned: number; /** Families with a home, Hobb's too, and how many of them are Settled or better. */ homes: number; happy: number; /** Plots held. */ plots: number; ledger: Record<string, number> }
-export interface Career { game: Game; /** Every trip down the hole. */ delves: (NonNullable<Game['delve']['last']> & { season: number; hard: number })[]; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
+/** One go at fetching somebody: how many went, whether it was the first go at it, and whether they got them. */
+export interface Fetching { season: number; floor: number; many: number; first: boolean; got: boolean }
+export interface Career { game: Game; /** Times back for somebody left down the hole. Whoever wasn't fetched is in `game.delve.graves`. */ fetches: Fetching[]; /** How many were left, and how many the skeletons brought up. */ left: number; broughtUp: number; /** Every trip down the hole. */ delves: (NonNullable<Game['delve']['last']> & { season: number; hard: number })[]; /** Times it could have gone straight on, and did. */ onward: { asked: number; went: number }; /** Promises given, and what came of them. `unwarned` broke as a week ended without `aboutToBreak` saying so first. */ /** What was done with each evening before a stage. */ evenings: Record<string, number>; word: { promised: number; kept: number; broke: number; couldnt: number; unwarned: number }; /** How many came to court each week, from the first week anybody can. */ court: number[]; seasons: Season[]; /** Weeks played. */ weeks: number; owing: number; /** Jousting events after a rider's first, and how many they went to in something different. */ sets: { changed: number; of: number }; rode: Rode[]; gone: Gone[]; met: Met[]; /** For everybody whose contract ran out: how many weeks their page had said that it would, the last one included. */ warned: number[] }
 
 
 /** Where a crown came from or went, from the line in the diary. */
@@ -487,7 +524,7 @@ function source(text: string, what: string): string {
 export function play(seed: number, seasons: number, plan: Plan, start: (g: Game) => Game = (g) => g, /** Something done to the house each Monday, to try a rule out. */ each: (h: HouseState) => HouseState = (h) => h, watch?: Watch): Career {
   let game = start(G.newGame({ seed, name: 'Bot', colours: 'lastlight-teal' })), ledger: Record<string, number> = {};
   const unwanted = new Set<string>(), sets: Sets = { last: {}, changed: 0, of: 0 };
-  const out: Career = { game, delves: [], evenings: {}, onward: { asked: 0, went: 0 }, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
+  const out: Career = { game, fetches: [], left: 0, broughtUp: 0, delves: [], evenings: {}, onward: { asked: 0, went: 0 }, word: { promised: 0, kept: 0, broke: 0, couldnt: 0, unwarned: 0 }, court: [], seasons: [], weeks: 0, owing: 0, sets, rode: [], gone: [], met: [], warned: [] };
   const ending: Record<string, number> = {};
   const leaving = (from: Game, to: Game, lost: boolean): void => { for (const { id } of from.house.knights) if (!to.house.knights.some((k) => k.id === id)) out.gone.push(lost && G.retiring(from, id) && !to.house.lastWeek?.lines.some((l) => l.what === 'left' && l.knightId === id) ? { id, season: from.house.season, lost: false, retired: true } : { id, season: from.house.season, lost: lost && !unwanted.has(id) && to.stages.trip?.evening?.deal?.id !== id && !to.memory.facts.some((f) => f.what === 'sold' && f.turn === turnOf(from.house) && f.to.people.includes(id)) }); };
   for (; game.house.season <= seasons; out.weeks++) {
@@ -497,6 +534,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     // Somebody who has signed again starts afresh.
     for (const id of Object.keys(ending)) if (!game.house.knights.some((k) => k.id === id && (k.contract.over || G.inTalks(game, k)))) delete ending[id];
     if (watch) game = watch.week(game);
+    game = fetchThem(game, plan, out.fetches);
     game = chores({ ...game, house: each(game.house) }, plan);
     if (plan.armoury !== 'never') game = shop(game, plan);
     if (!G.stageNow(game)) game = inTheField(getThere(game));
@@ -504,7 +542,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     const night = game.stages.trip?.evening?.did;
     if (G.canGoOn(game)) { out.onward.asked++; if (G.goingOn(game).length) out.onward.went++; }
     if (night) out.evenings[night] = (out.evenings[night] ?? 0) + 1;
-    const under = game.delve.last; game = barrow(game, plan);
+    const under = game.delve.last; game = barrow(game, plan); if (game.delve.below?.since === turnOf(game.house)) out.left++;
     if (game.delve.last && game.delve.last !== under) out.delves.push({ season: game.house.season, ...game.delve.last, hard: hardFor(levelOf(game.house.knights)) });
     if (plan.quests) game = quest(game, plan);
     game = sign(game, plan, unwanted);
@@ -521,6 +559,7 @@ export function play(seed: number, seasons: number, plan: Plan, start: (g: Game)
     for (const l of game.house.lastWeek!.lines) if (l.what === 'left' && l.knightId && grown.house.knights.some((k) => k.id === l.knightId)) out.warned.push(turnOf(game.house) - (ending[l.knightId] ?? turnOf(game.house)));
     if (G.isOpen(game, 'court')) out.court.push(G.atCourt(game).length);
     const { house } = game;
+    out.broughtUp += house.lastWeek!.lines.filter((l) => l.what === 'fetched' && l.told?.how === 'broughtUp').length;
     for (const l of house.lastWeek!.lines) if (l.crowns) { const s = source(l.text, l.what); ledger[s] = (ledger[s] ?? 0) + l.crowns; }
     out.owing += house.owed ? 1 : 0;
     if (house.week !== 1) continue;
@@ -552,6 +591,8 @@ if (asked) {
     const all = Array.from({ length: asked }, (_, i) => play((i + first) * 7919 + 1, years, plan)), rode = all.flatMap((c) => c.rode);
     const trips = all.flatMap((c) => c.delves);
     for (const [from, to] of [[2, 2], [3, 3], [4, 7], [8, 10]] as const) { const then = trips.filter((t) => t.season >= from && t.season <= to); if (then.length) console.log(`the hole, seasons ${from} to ${to}: ${then.length} trips of ${asked * (Math.min(to, years) - from + 1)}, hard ${mean(then.map((t) => t.hard)).toFixed(1)}, ${mean(then.map((t) => t.crowns)).toFixed(0)} crowns, floor ${mean(then.map((t) => t.floor)).toFixed(1)}, carried ${Math.round(100 * mean(then.map((t) => Number(t.out === 'carried'))))}%, below ${Math.round(100 * mean(then.map((t) => Number(t.floor > 4))))}%, hurt ${mean(then.map((t) => Object.keys(t.hurt).length)).toFixed(2)}, renown ${mean(then.map((t) => t.renown)).toFixed(1)}`); }
+    const back = all.flatMap((c) => c.fetches), firsts = back.filter((f) => f.first), got = (of: readonly Fetching[]): string => `${of.filter((f) => f.got).length} of ${of.length}`, sum = (of: (c: Career) => number): number => all.reduce((n, c) => n + of(c), 0);
+    if (trips.length) console.log(`the hole, left behind: ${sum((c) => c.left)} left, fetched at the first try ${got(firsts)}, tries that worked ${got(back)}, brought up by skeletons ${sum((c) => c.broughtUp)}, did not come back up ${sum((c) => G.remembered(c.game).length)}`);
     const jousts = rode.reduce((n, r) => n + r.ridden, 0), won = rode.reduce((n, r) => n + r.won, 0);
     console.log(`\n${name}: owes wages ${(100 * mean(all.map((c) => c.owing / c.weeks))).toFixed(1)}% of weeks, wins ${Math.round((100 * won) / jousts)}% of jousts, ${(rode.length / asked / years).toFixed(0)} entries a season`);
     console.log(['season', 'knights', 'overall', 'week of wages', 'crowns 10/50/90%', 'weeks in hand', 'renown', 'rooms', 'first places', 'won the Grand', 'titles', 'place', 'points'].map((h) => h.padStart(17)).join(''));
@@ -560,5 +601,18 @@ if (asked) {
       console.log([y + 1, at((s) => s.knights), at((s) => s.overall), at((s) => s.bill), [0.1, 0.5, 0.9].map((p) => at((s) => s.crowns, p)).join('/'), at((s) => s.crowns / s.bill), at((s) => s.renown), mean(all.map((c) => c.seasons[y]!.rooms)).toFixed(1),
         `${Math.round(100 * mean(then.map((r) => Number(r.place === 1))))}%`, `${Math.round((100 * then.filter((r) => r.competition === 'grand' && r.place === 1).length) / asked)}%`, `${Math.round(100 * mean(all.map((c) => Number(c.seasons[y]!.place === 1))))}%`, mean(all.map((c) => c.seasons[y]!.place)).toFixed(1), mean(all.map((c) => c.seasons[y]!.points)).toFixed(0)].map((v) => String(v).padStart(17)).join(''));
     }
+  }
+}
+
+const odds = Number(process.env['GAME_FETCHES'] ?? 0);
+if (odds) {
+  const pc = (n: number): string => `${Math.round(100 * n)}%`, levels = [55, 66, 78], deep = [DELVE_TUNING.black + 1, DELVE_TUNING.floors], first = Number(process.env['GAME_FROM'] ?? 0);
+  for (const floor of deep) for (const level of levels) console.log(`on paper, floor ${floor}, a house of ${level}: ${([3, 2, 1] as const).map((many) => `${many} of them ${pc(fetches(1500, many, level, { floor }))}`).join(', ')}`);
+  for (const many of [3, 2, 1] as const) { const all = deep.flatMap((floor) => levels.map((level) => gettingUp(1500, many, level, floor))), sum = (of: 'asked' | 'saved' | 'ruined'): number => all.reduce((n, g) => n + g[of], 0); console.log(`getting up, ${many} of them: asked in ${pc(sum('asked') / (1500 * all.length))}, and of those it won one that holding lost ${pc(sum('saved') / sum('asked'))}, and lost one that holding won ${pc(sum('ruined') / sum('asked'))}`); }
+  const weeks: Fetching[][] = [];
+  for (let i = 0; i < odds; i++) play((i + first) * 7919 + 1, 10, PLANS.sensible, undefined, undefined, { after: () => {}, week: (g) => { const t = suppose(g); if (t) weeks.push(t); return g; } });
+  for (const floor of deep) for (const [from, to] of [[2, 3], [4, 7], [8, 10]] as const) {
+    const all = weeks.filter((w) => w[0] && w[0].floor === floor && w[0].season >= from && w[0].season <= to), share = (of: (w: Fetching[]) => boolean): string => pc(mean(all.map((w) => Number(of(w)))));
+    console.log(`real houses, floor ${floor}, seasons ${from} to ${to}: ${all.length} weeks, first try ${share((w) => w[0]!.got)}, by the end of the week ${share((w) => w[w.length - 1]!.got)}, ${mean(all.map((w) => w.length)).toFixed(2)} tries`);
   }
 }

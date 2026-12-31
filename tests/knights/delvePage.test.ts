@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BARROW_AT, BARROW_LANTERNS, barrowHillArt, DECOR_PLACEMENTS, plotAt, VILLAGE_ROADS } from '../../src/art/knights';
 import { add } from '../../src/knights/armoury';
 import { rankStories } from '../../src/knights/crier';
-import { answer, deeper, openDoor, type Trip } from '../../src/knights/delve';
-import { goDown, nextWeek, newGame, packFor, step, whyNotDown, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
+import { answer, answers, canGoDeeper, deeper, DELVE_TUNING, doorsOf, fallen, FETCH, goHome, homeWith, isBelow, lastFloor, leave, LEAVE, openDoor, standing, type Trip } from '../../src/knights/delve';
+import { HUSH } from '../../src/knights/delve/screen';
+import { fetchNow, fetchWeek, goDown, goFetch, haveRead, mayLeave, nextWeek, newGame, packFor, step, whyNotDown, whyNotFetch, type Desk, type Game, type OpenScreen } from '../../src/knights/game';
+import { turnOf } from '../../src/knights/house';
 import { barrowIn } from '../../src/knights/ui/barrow';
+import { NOT_FORGOTTEN } from '../../src/knights/ui/delveFarewell';
 import { nextPiece, open } from '../../src/knights/ui/screens/delve';
 import { StubNode, stubDocument } from '../ui/stubDom';
 
@@ -28,10 +31,10 @@ beforeEach(() => {
 afterEach(() => { for (const s of opened) s.close?.(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 /** A desk with a phone behind it that can be full. */
-function sitting(from: Game) {
+function sitting(from: Game, about?: string) {
   const at = { game: from, full: false, saves: 0, home: 0 };
   const desk = { game: () => at.game, keep: (g: Game) => { at.game = g; }, set: (g: Game) => { at.game = g; }, saveNow: () => { if (!at.full) at.saves++; return !at.full; }, tell: () => {}, say: () => {}, home: () => { at.home++; }, go: () => {} } as unknown as Desk<Game>;
-  const page = open(desk); opened.push(page);
+  const page = open(desk, about); opened.push(page);
   const node = page.node as unknown as StubNode, all = (cls: string): StubNode[] => node.all().filter((n) => n.className.split(' ').includes(cls)), hidden = (n: StubNode): boolean => n.hidden;
   const dock = (): StubNode[] => { const d = all('dv-dock')[0]!; return hidden(d) ? [] : d.all().filter((n) => n.tagName === 'BUTTON'); };
   const run = (ms: number): void => { for (const end = now + ms; now < end;) { now += 100; frames.splice(0).forEach((f) => f(now)); } };
@@ -83,6 +86,125 @@ describe('the page', () => {
     const shut: Game = { ...OPEN, delve: { ...OPEN.delve, season: 2, deepest: { floor: 5, season: 1, names: ['Torra', 'Bram', 'Cael'] } } }, s = sitting(shut);
     for (const words of [whyNotDown(shut)!, 'Deepest: floor 5. Torra, Bram and Cael, season 1.', 'What you know', 'Boar']) expect(s.node.words()).toContain(words);
     expect(s.node.words()).not.toContain('Troll'); expect(s.all('dv-big')).toEqual([]);
+  });
+});
+
+/** Real trips, blow for blow, until one of them is as wanted. */
+function play(from: Game, want: (t: Trip) => boolean, say = 'hold'): Game {
+  for (let seed = 1; seed < 900; seed++) {
+    const t0 = { ...from.delve.trip!.now, seed }; let g: Game = { ...from, delve: { ...from.delve, trip: { before: t0, now: t0 } } };
+    for (let i = 0; i < 40; i++) {
+      const t = g.delve.trip?.now; if (!t || t.at === 'over') break; if (want(t)) return g;
+      if (t.at === 'stairs' && !canGoDeeper(t)) break;
+      const up = standing(t); g = step(g, t.at === 'doors' ? openDoor(t, ((seed >> 1) % 2) as 0 | 1, up[(seed + t.floor) % up.length]!.who.id) : t.at === 'fight' ? answer(t, answers(t).find((a) => a.is === say) ?? { is: 'hold' }) : deeper(t));
+    }
+  }
+  throw new Error('It never happened');
+}
+const plain = (n: StubNode): string => n.words().replace(/\s+/g, ' ').trim();
+const trip = (g: Game): Trip => g.delve.trip!.now, buttonsIn = (n: StubNode): StubNode[] => n.all().filter((b) => b.tagName === 'BUTTON');
+const STAIRS = play(below(), (t) => t.at === 'stairs' && isBelow(t) && fallen(t).length === 1), WHO = fallen(trip(STAIRS))[0]!.who, MAY = mayLeave(STAIRS, trip(STAIRS))!;
+const LEFT = step(STAIRS, leave(trip(STAIRS), WHO.id)), HOME = step(LEFT, goHome(trip(LEFT))), WEEK = ((): Game => { let g = HOME; while (!fetchNow(g)) g = nextWeek(g); return { ...g, house: { ...g.house, hurt: {} } }; })();
+const going = ((): Game => { const d = goFetch(WEEK, packFor(WEEK)); if (!d.ok) throw new Error(d.message); return d.game; })(), atEnd = (t: Trip): boolean => t.floor === lastFloor(t);
+
+describe('somebody down, past the Black Door', () => {
+  const said = (s: ReturnType<typeof sitting>, at: string): StubNode | undefined => s.dock().find((b) => plain(b).startsWith(at)), card = (s: ReturnType<typeof sitting>): StubNode => s.all('dv-leaving')[0]!;
+  const asks = (s: ReturnType<typeof sitting>): StubNode[] => buttonsIn(s.all('dv-card')[0]!);
+  it('says what carrying costs on the way past the door, every time, and never before it or after it', () => {
+    for (const floor of [DELVE_TUNING.black - 1, DELVE_TUNING.black, DELVE_TUNING.black + 1]) {
+      const s = sitting(play(below(), (t) => t.at === 'stairs' && t.floor === floor && canGoDeeper(t))), on = s.all('dv-deeper')[0]!.words();
+      expect(on.includes(LEAVE.costs)).toBe(floor === DELVE_TUNING.black); expect(on.includes('The Black Door')).toBe(floor === DELVE_TUNING.black);
+    }
+    expect(DELVE_TUNING.carry, LEAVE.costs).toBe(0.5);
+  });
+  it('is offered home with half of it or home without them, and leaving is never the gold one', () => {
+    const s = sitting(STAIRS), t = trip(STAIRS); expect(said(s, 'Deeper')).toBeDefined(); expect(said(s, LEAVE.home(WHO.name))!.words()).toContain(LEAVE.crowns(homeWith(t)));
+    const go = said(s, LEAVE.leave(WHO.name))!; expect(go.words()).toContain(LEAVE.crowns(t.pile)); expect(go.className).toContain('dv-dim'); expect(go.className).not.toContain('pf-go');
+    // A house too small to lose anybody is never asked.
+    const small = sitting({ ...STAIRS, house: { ...STAIRS.house, knights: STAIRS.house.knights.slice(0, 3) } }); expect(said(small, LEAVE.leave(WHO.name))).toBeUndefined(); expect(said(small, 'Home, carrying')).toBeDefined();
+  });
+  it('asks first, and takes no answer for half a second, however often it is tapped', () => {
+    const s = sitting(STAIRS); expect(card(s).hidden).toBe(true); said(s, LEAVE.leave(WHO.name))!.click(); expect(card(s).hidden).toBe(false);
+    const words = card(s).words().replace(/\s+/g, ' '); for (const w of [LEAVE.ask(WHO.name), LEAVE.week(fetchWeek(HOME, HOME.delve.below!)), LEAVE.crowns(homeWith(trip(STAIRS))), LEAVE.crowns(trip(STAIRS).pile)]) expect(words).toContain(w);
+    expect(words.includes(LEAVE.last)).toBe(MAY.last); expect(asks(s).map((b) => b.className).join(' ')).not.toContain('pf-go');
+    for (const b of asks(s)) { expect(b.disabled).toBe(true); b.click(); b.disabled = false; b.click(); } s.all('dv-shut')[0]!.click(); s.run(HUSH - 100); for (const b of asks(s)) b.click(); expect(s.at.game).toBe(STAIRS); expect(card(s).hidden).toBe(false);
+    s.run(300); expect(asks(s).every((b) => !b.disabled)).toBe(true); s.all('dv-shut')[0]!.click(); expect(card(s).hidden).toBe(true); expect(s.at.game).toBe(STAIRS);
+  });
+  const leaveThem = (s: ReturnType<typeof sitting>): void => { said(s, LEAVE.leave(WHO.name))!.click(); s.run(HUSH + 200); asks(s)[1]!.click(); };
+  it('carries them home from the card as well', () => {
+    const s = sitting(STAIRS); said(s, LEAVE.leave(WHO.name))!.click(); s.run(HUSH + 200); asks(s)[0]!.click(); expect(s.at.game.delve.below).toBeNull(); expect(s.at.game.delve.last).toMatchObject({ out: 'home', crowns: homeWith(trip(STAIRS)) });
+  });
+  it('says they will miss the Grand Tourney when they will', () => {
+    let g = OPEN, seen = false; while (g.house.week < 17 && !seen) {
+      g = nextWeek(g); const late: Game = { ...STAIRS, house: { ...STAIRS.house, week: g.house.week } }, may = mayLeave(late, trip(STAIRS)); if (!may?.last) continue; seen = true;
+      const s = sitting(late); said(s, LEAVE.leave(WHO.name))!.click(); expect(card(s).words()).toContain(LEAVE.last);
+    }
+    expect(seen).toBe(true);
+  });
+  it('is saved before it is seen, holds still for two seconds, and then is the stairs with both hands free', () => {
+    const s = sitting(STAIRS); s.at.full = true; leaveThem(s); expect(s.at.game).toBe(STAIRS); expect(s.all('pf-man')).toHaveLength(3); s.at.full = false; if (card(s).hidden) leaveThem(s); else asks(s)[1]!.click();
+    expect(s.at.game.delve.below).toMatchObject({ who: { id: WHO.id }, floor: trip(STAIRS).floor }); expect(s.all('pf-man')).toHaveLength(2); expect(card(s).hidden).toBe(true);
+    s.run(1500); expect(s.dock()).toEqual([]); s.run(1000); expect(s.dock().length).toBeGreaterThan(1);
+    const dock = s.all('dv-dock')[0]!.words().replace(/\s+/g, ' '); expect(dock).toContain(LEAVE.fetch(fetchWeek(HOME, HOME.delve.below!))); expect(dock).toContain(`Home, with ${trip(STAIRS).pile} crowns`); expect(said(s, 'Leave')).toBeUndefined();
+  });
+  it('is as they left it when it is opened again, and ends with who is still down there', () => {
+    const s = sitting(LEFT); expect(s.dock().length).toBeGreaterThan(1); expect(s.all('pf-man')).toHaveLength(2); last(s.dock()).click(); s.until(s.ended);
+    const end = s.all('is-real')[0]!.words(); expect(end).toContain(LEAVE.fetch(fetchWeek(HOME, HOME.delve.below!))); expect(end).toContain('walked out.'); expect(s.all('dv-dark').length).toBeGreaterThan(0); expect(s.at.game.delve.trip).toBeNull();
+    const on = sitting(step(LEFT, deeper(trip(LEFT)))); expect(on.doors()).toBe(true); expect(on.all('dv-first')).toHaveLength(2);
+  });
+});
+
+describe('going back for them', () => {
+  const words = (s: ReturnType<typeof sitting>): string => s.node.words().replace(/\s+/g, ' ');
+  it('is shut until the week, with their face, and shut if nobody can stand', () => {
+    const s = sitting(HOME); expect(words(s)).toContain(whyNotFetch(HOME)); expect(words(s)).toContain(LEAVE.where(HOME.delve.below!.floor, HOME.delve.below!.foe)); expect(s.all('dv-dark')).toHaveLength(1); expect(s.all('dv-big')).toEqual([]);
+    const turn = turnOf(WEEK.house), none = { ...WEEK, house: { ...WEEK.house, hurt: Object.fromEntries(WEEK.house.knights.map((k) => [k.id, turn + 3])) } }; expect(words(sitting(none))).toContain(FETCH.stands);
+  });
+  it('packs for one, two or three, with what they shout and nothing about crowns or goats', () => {
+    const s = sitting(WEEK), shout = `“${FETCH.still(WEEK.delve.below!.foe)}”`, folk = (on: boolean): StubNode[] => s.all('dv-folk')[0]!.all().filter((n) => n.getAttribute('aria-pressed') === String(on)), slots = (): number => s.all('dv-slot').length;
+    expect(words(s)).toContain(shout); expect(words(s)).toContain(FETCH.go(WHO.name)); expect(words(s)).not.toContain('The goatherd'); expect(slots()).toBe(3);
+    folk(true)[0]!.click(); folk(true)[0]!.click(); expect(slots()).toBe(1); expect(s.all('dv-empty')).toHaveLength(2); folk(true)[0]!.click(); expect(slots()).toBe(1);
+    folk(false)[0]!.click(); expect(slots()).toBe(2); folk(true)[0]!.click(); s.all('dv-big')[0]!.click(); expect(s.at.saves).toBe(1); expect(trip(s.at.game)).toMatchObject({ fetch: { who: { id: WHO.id } }, at: 'doors' }); expect(trip(s.at.game).party).toHaveLength(1); expect(s.doors()).toBe(true);
+  });
+  it('never brings the same piece of gear twice for somebody who is asked along', () => {
+    const s = sitting(WEEK), folk = (on: boolean): StubNode => s.all('dv-folk')[0]!.all().find((n) => n.getAttribute('aria-pressed') === String(on))!; folk(true).click(); folk(false).click(); s.all('dv-big')[0]!.click();
+    const ids = trip(s.at.game).party.flatMap((d) => [(d.who.weapon as { id?: string }).id, (d.who.armour as { id?: string }).id]).filter(Boolean); expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('shows no crowns on the doors, and only calls out what is behind the last two', () => {
+    const early = play(going, (t) => t.at === 'doors' && !atEnd(t)), end = play(going, (t) => t.at === 'doors' && atEnd(t));
+    for (const g of [early, end]) { const s = sitting(g); for (const p of s.all('dv-prize')) expect(p.words()).not.toMatch(/\d/); expect(s.all('dv-pile')[0]!.hidden).toBe(true); }
+    const names = doorsOf(trip(end)).map((d) => `“${FETCH.here(d.foe)}”`), s = sitting(end); s.all('dv-door').forEach((d, i) => expect(d.words()).toContain(names[i])); expect(words(s)).toContain(FETCH.behind(WHO.name)); expect(sitting(early).all('dv-named')).toEqual([]);
+  });
+  it('is deeper or home without them on the way, and never leaves anybody', () => {
+    const s = sitting(play(going, (t) => t.at === 'stairs' && !atEnd(t) && canGoDeeper(t) && fallen(t).length === 1)), all = s.dock().map(plain); expect(all.some((w) => w.startsWith('Deeper'))).toBe(true); expect(all.some((w) => w.startsWith(FETCH.without(WHO.name)))).toBe(true); expect(all.join()).not.toMatch(/Leave|crowns/);
+    last(s.dock()).click(); s.until(s.ended); expect(s.at.game.delve.below).toMatchObject({ who: { id: WHO.id } }); expect(words(s)).toContain(FETCH.down(WHO.name));
+  });
+  it('has one more answer at the end of it: they get up, even with somebody else down', () => {
+    for (const down of [0, 1]) {
+      const g = play(going, (t) => t.at === 'fight' && atEnd(t) && fallen(t).length === down), s = sitting(g); s.until(() => s.dock().length > 0); const up = s.all('is-up'); expect(up).toHaveLength(1); expect(up[0]!.words()).toContain(FETCH.up(WHO.name));
+      up[0]!.click(); expect(s.at.game).toEqual(step(g, answer(trip(g), { is: 'swap', to: WHO.id }))); expect(s.all('pf-man').length).toBe(trip(g).party.length);
+    }
+  });
+  it('is one way home when it is won, with them in the middle', () => {
+    const g = play(going, (t) => t.at === 'stairs' && atEnd(t)), s = sitting(g); expect(s.dock()).toHaveLength(1); expect(s.dock()[0]!.words()).toContain(FETCH.home(WHO.name)); expect(s.all('dv-dock')[0]!.words()).toContain(FETCH.kept);
+    s.dock()[0]!.click(); expect(s.at.game.delve.below).toBeNull(); s.until(s.ended); const us = s.all('dv-us')[0]!.children; expect(us.findIndex((n) => n.className.includes('is-got'))).toBe(Math.ceil((us.length - 1) / 2)); expect(s.all('is-real')[0]!.words()).not.toContain(FETCH.again);
+  });
+  it('says so when it is lost, and goes again if anybody can', () => {
+    const g = play(going, (t) => t.at === 'fight' && atEnd(t) && answer(t, { is: 'hold' }).at === 'over'), s = sitting(g); s.until(() => s.dock().length > 0); s.dock().find((b) => b.className.includes('is-hold'))!.click(); s.until(s.ended);
+    expect(s.at.game.delve).toMatchObject({ trip: null, below: { who: { id: WHO.id }, tries: 1 } }); expect(words(s)).toContain(FETCH.down(WHO.name)); expect(s.all('dv-dark').length).toBeGreaterThan(0);
+    const again = buttonsIn(s.all('is-real')[0]!); expect(whyNotFetch(s.at.game)).toBeNull(); expect(again.map(plain)).toEqual(['Home', FETCH.again]);
+    last(again).click(); expect(words(s)).toContain(FETCH.go(WHO.name)); expect(s.all('dv-big')).toHaveLength(1);
+    // And when that was everybody, it says who will bring them.
+    const only = { ...WEEK, house: { ...WEEK.house, hurt: Object.fromEntries(WEEK.house.knights.filter((k) => k.id !== WHO.id).slice(1).map((k) => [k.id, turnOf(WEEK.house) + 3])) } }, one = goFetch(only, packFor(only)); if (!one.ok) throw new Error(one.message);
+    const alone = sitting(play(one.game, (t) => t.at === 'fight' && answer(t, { is: 'hold' }).at === 'over')); alone.until(() => alone.dock().length > 0); alone.dock().find((b) => b.className.includes('is-hold'))!.click(); alone.until(alone.ended); expect(words(alone)).toContain(FETCH.stands); expect(words(alone)).not.toContain(FETCH.again);
+  });
+});
+
+describe('not forgotten', () => {
+  it('is at the bottom of the page, and the stone opens it even when the hole is open', () => {
+    const gone = nextWeek(WEEK), read = haveRead(gone, WHO.id); expect(sitting(read).node.words()).toContain('Not forgotten');
+    const free: Game = { ...OPEN, delve: { ...OPEN.delve, graves: read.delve.graves! } }, s = sitting(free, NOT_FORGOTTEN); expect(s.all('dv-big')).toEqual([]); expect(s.node.words()).toContain('Not forgotten'); expect(s.node.words()).toContain('Down we go');
+    expect(sitting(free).all('dv-big')).toHaveLength(1);
   });
 });
 

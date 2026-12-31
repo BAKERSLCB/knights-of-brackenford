@@ -10,7 +10,7 @@ import type { HouseState } from './types';
 import type { HasHouse, WeekStep } from './week';
 import { WORDS } from './words';
 
-export interface HasQuests extends HasHouse { quests: QuestState }
+export interface HasQuests extends HasHouse { quests: QuestState; /** Whoever didn't come back up, so that nobody a quest sends is called the same. */ delve?: { graves?: readonly { name: string; byname?: string }[] } }
 
 /** Send knights on a quest. They must be free by the house's reckoning as well as the quest's. */
 export function sendOnQuest<G extends HasQuests>(game: G, offerId: string, ids: readonly string[]): { ok: true; game: G } | { ok: false; message: string } {
@@ -39,7 +39,7 @@ export function questsStep<G extends HasQuests>(): WeekStep<G> {
       if (n.kind !== 'returned') continue;
       const paid = (what: 'coins' | 'renown'): number => n.reward.reduce((sum, r) => sum + (r.kind === what ? r.amount : 0), 0);
       house = n.success ? change(house, { crowns: paid('coins'), renown: paid('renown') }, n.story, 'news') : note(house, { what: 'news', text: n.story });
-      house = takeSpoils(house, n.questId, n.reward);
+      house = takeSpoils(house, n.questId, n.reward, game.delve?.graves);
       for (const k of n.party) house = remember(house, k.id, n.success ? [`did:${n.questId}`] : [`failed:${n.questId}`, 'failed-quest']);
       for (const k of n.party) house = hurt(house, k.id, n.hurtWeeks, questDef(n.questId).title);
       house = bonded(house, afterQuest(house.knights, n.party.map((k) => k.id), n.success, turnOf(house), diceFor(house.seed, turnOf(house), `bonds:${n.questId}`)));

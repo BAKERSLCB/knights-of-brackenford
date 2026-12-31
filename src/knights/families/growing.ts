@@ -18,7 +18,7 @@ export interface SoulsState {
   /** Children who have asked to be a page, whatever you said. Nobody asks twice. */
   asked: readonly SoulId[];
   /** Whoever a famine took, and the turn it did. */
-  lost: readonly { id: SoulId; turn: number }[];
+  lost: readonly { id: SoulId; turn: number; /** Riding for you, under Barrow Hill. Left out, it was the winter. */ below?: true }[];
 }
 
 const NUMBERS = ['Nobody knows how old', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
@@ -35,5 +35,6 @@ export const GROWING_WORDS = {
   rides: (name: string): string => `${name} grew up here, and rides for you.`,
   rode: (name: string): string => `${name} grew up here, and rode for you once.`,
   lost: (name: string, season: number): string => `${name} died in the hard winter of season ${season}.`,
+  lostBelow: (name: string, season: number): string => `${name} rode for you, and did not come back up from Barrow Hill in season ${season}.`,
   wouldAsk: (name: string): string => `${name} is old enough to be a page, and there is no bed.`,
 } as const;

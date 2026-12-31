@@ -12,7 +12,7 @@ import type { CompetitionId } from '../tourney/content';
 /** Something worth counting. `lost` is finishing anywhere but first. The three about jousts come from the knight's record. */
 export type Deed =
   | `won:${CompetitionId}` | `lost:${CompetitionId}` | `did:${QuestId}` | `failed:${QuestId}`
-  | 'hurt' | 'unpaid' | 'failed-quest' | 'oath-kept' | 'oath-broken' | 'joust-won' | 'joust-lost' | 'unhorsing';
+  | 'hurt' | 'unpaid' | 'failed-quest' | 'oath-kept' | 'oath-broken' | 'joust-won' | 'joust-lost' | 'unhorsing' | 'fetched';
 /** How often a knight has done each. Anything missing is never. */
 export type Deeds = Readonly<Partial<Record<Deed, number>>>;
 
@@ -54,6 +54,7 @@ export const EARNED_NAMES = [
   { id: 'goose-bitten', name: 'the Goose-Bitten', deeds: ['failed:geese'], times: 1, because: '{name} still won\'t say what happened at the ford. They have gone off feather pillows.' },
   { id: 'holes', name: 'of the Eleven Holes', deeds: ['failed:cheese'], times: 1, because: '{name} dug eleven holes looking for treasure. The village is thinking of planting trees in them.' },
   { id: 'scenic', name: 'the Scenic Route', deeds: ['failed-quest'], times: 5, because: '{name} has come home from five quests with nothing but a limp and some very nice views.' },
+  { id: 'fetched', name: 'the Fetched', deeds: ['fetched'], times: 1, because: '{name} was left down a hole, and the house went back. They would like it known that they had nearly finished the loaf.' },
   // ── A life in the saddle, and out of it ──────────────────────────────────
   { id: 'tiresome', name: 'the Tiresome', deeds: ['joust-won'], times: 30, because: '{name} has won thirty jousts. The other riders have asked, quite politely, for a go.' },
   { id: 'unseater', name: 'the Unseater', deeds: ['unhorsing'], times: 12, because: '{name} has put twelve riders on the ground. The ground has started to expect it.' },

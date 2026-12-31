@@ -17,7 +17,7 @@ point for each joust ridden, one more for winning it, and half a point for putti
 The stats a class needs come up most, and nothing goes past the knight's ceiling.
 
 **Being hurt** works one way, whatever did it. A knight hurt for two weeks misses the next two whole weeks.
-A second knock never makes it shorter. Nobody dies.
+A second knock never makes it shorter. Nobody dies of being hurt.
 
 **Light duties** are one gentle job a week for a hurt knight. You choose it, and are asked again each week.
 

@@ -3,8 +3,9 @@
 // (`oath`), and its share of the week belongs to hiring.ts, so there is nothing here for systems.ts to list.
 import { feelingBetween, overAnOath } from '../bonds';
 import { CONTRACTS, feeFor, type Length } from '../contracts';
-import { atHome, bonded, change, hire, knightIn, note, remember, spend, turnOf, whereabouts, type HouseKnight, type HouseState, type WeekStep } from '../house';
+import { atHome, bonded, change, downTheHole, hire, knightIn, note, remember, spend, turnOf, whereabouts, type HouseKnight, type HouseState, type WeekStep } from '../house';
 import { argument, OATH_TEXT, oathOf, OATHS, sulking, type Breach, type Facts, type OathOffer, type Recruit, type Sworn } from '../people';
+import { BOOKS } from '../delve';
 import { diceFor } from '../quests/dice';
 import { questDef, type QuestId } from '../quests';
 import type { CompetitionId } from '../tourney';
@@ -33,12 +34,12 @@ function factsFor(game: Game, k: Pick<HouseKnight, 'id' | 'order' | 'joined'>, o
   };
 }
 
-/** What would break it if the week ended now, or by the end of a plan. Nothing does in the week they join, while they sulk, or twice over one quest. */
+/** What would break it if the week ended now, or by the end of a plan. Nothing does in the week they join, while they sulk, or twice over one quest. And nobody argues with somebody down the hole, or about them. */
 function breach(game: Game, k: HouseKnight, plan?: Plan): Breach | null {
   const { oath } = k, turn = turnOf(game.house) + (plan && 'quest' in plan ? plan.weeks - 1 : 0);
-  if (!oath || oath.since >= turn || sulking(k, turn)) return null;
+  if (!oath || oath.since >= turn || sulking(k, turn) || downTheHole(game.house, k.id)) return null;
   const how = OATH_TEXT[oath.id].check(factsFor(game, k, oath, plan));
-  return how?.quest !== undefined && how.quest === oath.quest ? null : how;
+  return (how?.quest !== undefined && how.quest === oath.quest) || (how?.who !== undefined && downTheHole(game.house, how.who)) ? null : how;
 }
 
 // ── Hiring on one ──────────────────────────────────────────────────────────
@@ -92,12 +93,13 @@ export function wouldBreak(game: Game, id: string, plan: Plan): string | null {
 export function makeUp(game: Game, id: string): Done {
   const k = knightIn(game.house, id);
   if (!k?.oath) return { ok: false, message: 'They never asked you to swear to anything.' };
+  if (downTheHole(game.house, id)) return { ok: false, message: `${BOOKS.errand}.` };
   const paid = spend(game.house, k.oath.saved, `${k.name} let you off an oath`);
   return paid.ok ? { ok: true, game: { ...game, house: swear(paid.house, id, null) } } : paid;
 }
 
 /** Whoever fell out with you as last week ended. */
-const wronged = ({ house }: Game): HouseKnight | undefined => house.knights.find((k) => k.oath?.broke === turnOf(house) - 1 && sulking(k, turnOf(house)));
+const wronged = ({ house }: Game): HouseKnight | undefined => house.knights.find((k) => !downTheHole(house, k.id) && k.oath?.broke === turnOf(house) - 1 && sulking(k, turnOf(house)));
 export function oathNotice(game: Game): string | null {
   const [first, ...more] = aboutToBreak(game), k = wronged(game);
   if (first) return `Last week to keep your word to ${first.name}${more.length ? ` and ${more.length} more` : ''}`;

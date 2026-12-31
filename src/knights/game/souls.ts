@@ -54,10 +54,11 @@ export function soulsOf(game: Pick<Game, 'house' | 'pages' | 'souls' | 'families
     return [{ id, n, age, kid, soul: kid ? { ...soul, job: W.child(age, soul) } : { ...soul, look, works: souls[0]!.works, job: W.grown(age), says: W.says } }];
   });
 }
+const lostLine = (name: string, game: Game, id: SoulId): string => { const l = game.souls.lost.find((o) => o.id === id)!; return (l.below ? W.lostBelow : W.lost)(name, seasonOf(game, l.turn)); };
 /** What has become of anybody who doesn't live at home any more, a line each. */
 export const goneFrom = (game: Game, family: FamilyId): string[] => FAMILIES[family].souls.flatMap(({ name }, n) => {
   const id = soulId(family, n), at = whereIs(game, id);
-  return at === 'home' ? [] : [at === 'page' ? W.isPage(name) : at === 'rides' ? W.rides(name) : at === 'rode' ? W.rode(name) : W.lost(name, seasonOf(game, game.souls.lost.find((l) => l.id === id)!.turn))];
+  return at === 'home' ? [] : [at === 'page' ? W.isPage(name) : at === 'rides' ? W.rides(name) : at === 'rode' ? W.rode(name) : lostLine(name, game, id)];
 });
 /** Whether these words are about somebody in this family who isn't at home to be talked about. */
 export const speaksOfGone = (game: Game, family: FamilyId, text: string): boolean => FAMILIES[family].souls.some(({ name, grows }, n) => whereIs(game, soulId(family, n)) !== 'home' && new RegExp(`\\b(${grows?.name ?? name}|${name.split(' ')[0]!})\\b`).test(text));
@@ -71,8 +72,8 @@ export function nextToAsk(game: Game): { id: SoulId; family: FamilyId; soul: Sou
 }
 export const hasAsked = (game: Game, id: SoulId): Game => set(game, { asked: [...game.souls.asked.filter((o) => o !== id), id] });
 
-/** A famine took them. Only src/knights/game/estate.ts decides who, and only after it has said so. */
-export const lose = (game: Game, id: SoulId, turn: number): Game => set(game, { lost: [...game.souls.lost, { id, turn }] });
+/** A famine took them, or nobody went back down Barrow Hill for them. Only src/knights/game/estate.ts and below.ts decide who, and only after they have said so. */
+export const lose = (game: Game, id: SoulId, turn: number, below = false): Game => set(game, { lost: [...game.souls.lost, { id, turn, ...(below ? { below: true as const } : {}) }] });
 
 // ── The week ───────────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 import { usIn } from '../memory';
 import { feelingBetween, settled, tiesAmong } from '../../bonds';
 import { taughtBy } from '../../captain';
-import { atHome, giveXp, knightIn, overallOf, dayOf, weeksIn, turnOf, wageBill, type HouseKnight, type HouseState } from '../../house';
+import { atHome, giveXp, knightIn, overallOf, dayOf, weeksIn, turnOf, wageBill, aboveGround, type HouseKnight, type HouseState } from '../../house';
 import { strength, why, type Fact } from '../../memory';
 import { COMPETITIONS, type CompetitionId } from '../../tourney';
 import { learns } from '../../people';
@@ -138,7 +138,7 @@ export const enough: Matter = {
     return facts.length >= TEMPER.enough && left >= TEMPER.enoughWeighs * 0.75 ? [{ who: k.id, pull: 2 + left }] : [];
   }),
   scene(game, { who }) {
-    const k = the(game, who), friend = game.house.knights.find((o) => feelingBetween(k, o) === 'friends');
+    const k = the(game, who), friend = aboveGround(game.house).find((o) => feelingBetween(k, o) === 'friends');
     const kept = why({ ...game.memory, facts: game.memory.facts.filter((f) => f.weight < 0) }, who, { house: game.house.colours }, turnOf(game.house), usIn(game));
     return {
       says: `I\u2019ve kept a list. ${kept[0] ?? ''} That\u2019s only the top one. I\u2019m not angry. I\u2019m just reading it out.`,
@@ -236,4 +236,4 @@ export const contract: Matter = {
 };
 
 /** Whoever is worst and can still learn, if anybody can. */
-const learner = (game: Game, than: string): string[] => game.house.knights.filter((k) => k.id !== than && learns(k.age)).sort((a, b) => overallOf(a) - overallOf(b)).slice(0, 1).map((k) => k.id);
+const learner = (game: Game, than: string): string[] => aboveGround(game.house).filter((k) => k.id !== than && learns(k.age)).sort((a, b) => overallOf(a) - overallOf(b)).slice(0, 1).map((k) => k.id);

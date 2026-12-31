@@ -4,6 +4,8 @@ import { ADS, CRIER, HEADLINES, printCrier, rankStories, STORY_KINDS, type Crier
 import { HURT_NOTES, TOKENS } from '../../src/knights/crier/content';
 import { QUESTS, type News, type QuestId } from '../../src/knights/quests';
 import { ANYWHERE_IDS, COMPETITION_NUMBERS, enter, rideOut, rivalHouses, settle, type Competition, type CompetitionId } from '../../src/knights/tourney';
+import { asDelver, latest, newGame, nextHomeTurn, nextWeek, packFor } from '../../src/knights/game';
+import { leftThere } from '../../src/knights/game/below';
 import { flat, RICH } from './tourneyBots';
 
 const KNIGHTS = [{ id: 'torra', name: 'Torra', title: 'Dame Torra Flint' }, { id: 'pip', name: 'Pip', title: 'Pip Underhill' }, { id: 'cael', name: 'Cael', title: 'Sir Cael Reed' }, { id: 'osric', name: 'Osric', title: 'Brother Osric Bell' }, { id: 'bram', name: 'Bram', title: 'Bram Holt' }];
@@ -97,6 +99,40 @@ describe('the editor', () => {
       const { lead } = print({ house: house({}, [{ what, text: 'Torra and Pip are friends now.', knightId: 'torra', told: what === 'plumeWon' ? { points: '9 points' } : what === 'knighted' ? {} : told }]) });
       expect(lead.kind).toBe(what); expect(`${lead.headline} ${lead.under}`).not.toMatch(/[{}]|\.\./);
     }
+  });
+
+  describe('the hole under Barrow Hill', () => {
+    const LEFT = { what: 'leftBelow', knightId: 'bram', text: 'x', told: { name: 'Bram' } }, HOME = { what: 'delved', knightId: 'torra', text: 'x', told: { name: 'Torra', floor: '5', how: 'record' } };
+    const BACK = { what: 'fetched', knightId: 'bram', text: 'x', told: { name: 'Bram' } }, LOST = { what: 'lostBelow', knightId: 'dot', text: 'x', renown: -10, told: { name: 'Dot', house: 'Brackenford' } };
+    it('says who is still down there, and nothing about how the rest of the trip went', () => {
+      const all = Array.from({ length: 12 }, (_, seed) => print({ house: house({ seed }, [LEFT, HOME, { what: 'left', text: 'Sir Cael Reed left' }]) }));
+      for (const { lead, others } of all) { expect(lead).toMatchObject({ kind: 'leftBelow', knightId: 'bram' }); expect(`${lead.headline} ${lead.under}`).toContain('Bram'); expect(others.map((s) => s.kind)).toEqual(['left']); }
+      expect(all.some(({ lead: { headline, under } }) => headline === 'Bram is still down there' && under === 'The house says it is going back. The paper has written down the date.')).toBe(true);
+    });
+    it('says who is back, and who brought them', () => {
+      for (let seed = 1; seed <= 12; seed++) {
+        expect(print({ house: house({ seed }, [BACK]) }).lead.under).not.toContain('skeletons');
+        const { lead } = print({ house: house({ seed }, [{ ...BACK, told: { name: 'Bram', how: 'broughtUp' } }]) }); expect(lead.line).toMatch(/^fetched\.(neighbours|bed)$/); expect(`${lead.headline} ${lead.under}`).toMatch(/skeletons/i);
+      }
+    });
+    it('puts nothing at all beside somebody who did not come back up', () => {
+      const w = { house: house({ owed: 90 }, [{ what: 'horse', text: 'Biscuit has died' }, HOME, LOST, { what: 'left', text: 'Sir Cael Reed left' }]), competitions: [find('pigfair', (c) => fell(c) && place(c) > 1)], quests: [quest('geese', false)], elsewhere: ['Somebody has bought a hat.'] };
+      for (let seed = 1; seed <= 12; seed++) {
+        const paper = print({ ...w, house: { ...w.house, seed } });
+        // They have gone from the house. The story is still theirs, and the page finds their face with the grave.
+        expect(paper).toMatchObject({ lead: { kind: 'lostBelow', knightId: 'dot' }, others: [], ads: [] }); expect(paper.elsewhere).toBeUndefined(); expect(paper.lead.headline).toContain('Dot');
+      }
+      expect(Object.keys(HEADLINES.lostBelow).length).toBeLessThanOrEqual(2);
+      // And the paper is itself again the week after.
+      const back = [print(w)], next = print({ house: house({}, [], 2), back }); expect(next.ads).toHaveLength(CRIER.ads);
+    });
+    it('is in the paper of a whole game, the week they are left and the week nobody went', () => {
+      const start = newGame({ seed: 7, name: 'Brackenford', colours: 'lastlight-teal' }), { party: [first] } = packFor(start), id = first!.who, who = asDelver(start, start.house.knights.find((k) => k.id === id)!, first!.kit);
+      let g = nextWeek(leftThere(start, { who, floor: 5, foe: 'troll', tell: 'ceiling' }, nextHomeTurn(start)!));
+      expect(latest(g)!.lead).toMatchObject({ kind: 'leftBelow', knightId: id });
+      while (g.delve.below) g = nextWeek(g);
+      expect(g.delve.graves).toMatchObject([{ id, name: who.name }]); expect(latest(g)).toMatchObject({ lead: { kind: 'lostBelow', knightId: id }, others: [], ads: [] });
+    });
   });
 
   it('loses the melee and the castle on one day without saying it twice, or leaves one out', () => {

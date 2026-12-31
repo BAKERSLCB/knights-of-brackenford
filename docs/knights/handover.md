@@ -2,7 +2,7 @@
 
 **Where the work stands on 31 December 2026,** and what to do next. For whoever picks it up: a person, or an AI agent in a new session.
 
-Everything is on `main` and [live](https://ch-leon.github.io/knights-of-brackenford/). There is no half-finished work from this stretch.
+Everything is on `main` and [live](https://ch-leon.github.io/knights-of-brackenford/), but for [leaving somebody down the hole](#how-far-the-dungeon-is), which is built on a branch.
 
 ## Start here
 
@@ -13,7 +13,7 @@ Everything is on `main` and [live](https://ch-leon.github.io/knights-of-brackenf
 
 Use Node 22. `npm ci`, then `npm run dev`, and open `http://localhost:5173/`.
 
-**To carry on with an AI agent,** open a session on this repo and say: *"Read docs/knights/handover.md, then build PR B from docs/knights/delve-plan.md."*
+**To carry on with an AI agent,** open a session on this repo and say: *"Read docs/knights/handover.md, then build PR C from docs/knights/delve-plan.md."*
 
 ## What was just built
 
@@ -39,13 +39,13 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 ## How far the dungeon is
 
-**It is in the real game,** from week 5 of the second season: the mound behind the keep. Nobody dies there yet. The lab is still at `#delvelab`.
+**It is in the real game,** from week 5 of the second season: the mound behind the keep. Somebody can be left down there below the Black Door, and if nobody goes back for them they don't come back up. That is the only way anybody of yours can die. The lab is still at `#delvelab`.
 
 | Step | State |
 |---|---|
 | The lab: rules, art, screen, bots ([delve.md](delve.md)) | Done |
 | **PR A:** in the real game, once a season, with your own knights | Done ([in a real house](delve.md#in-a-real-house)) |
-| **PR B:** leaving somebody behind, and going back for them | Planned, not started |
+| **PR B:** leaving somebody behind, and going back for them | Done, on branch `claude/delve-left-behind` ([left behind](delve.md#left-behind)). Different from the plan in two numbers, which that page gives |
 | **PR C:** trading a hand for something worth having | Planned, not started |
 
 [The plan](delve-plan.md) covers what the player sees, the numbers, the files and the tests for each. Its numbers are first guesses for the bots to correct.
@@ -56,7 +56,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 1. **Watch two people play.** Give them a phone, say nothing, and watch the first four weeks. Everything so far was judged by scripts, bots and reading.
    [What to look for](first-ten-minutes.md#how-to-tell-if-it-works).
-2. **PR B of the dungeon,** then C. One open pull request each.
+2. **PR C of the dungeon.**
 3. **[The Long Table](ideas.md#the-long-table):** the last night of the season, with the cup, the awards and the goodbyes.
 4. **[The Boast](ideas.md#the-boast):** two old men say you'll finish sixth, and you swear otherwise.
 5. **[Something took the goose](ideas.md#something-took-the-goose):** quests that end in a fight you watch.
@@ -70,8 +70,8 @@ The rest of the list is in [ideas.md](ideas.md#the-list).
 | Question | Suggested |
 |---|---|
 | How often can you go down? | Once a season |
-| Does carrying somebody home from below the Black Door cost the crowns found there? | Yes |
-| Can under-18s be left behind or lose a hand? | No |
+| Does carrying somebody home from below the Black Door cost the crowns found there? | Built as half of them. All of them made the hole worse to play |
+| Can under-18s be left behind or lose a hand? | No. Built that way for being left |
 | How many treasures are worth a hand? | Three in the whole game |
 
 **Everything else.** These do need an answer first:

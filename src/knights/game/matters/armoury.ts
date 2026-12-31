@@ -4,7 +4,7 @@ import { branch } from '../../people/roll';
 import { feelingBetween } from '../../bonds';
 import { inLastSeason, isHorse, knowsRider, mend, mendQueue, nameOf, promiseHorse, toGrass, type HorseThing, type Thing } from '../../armoury';
 import { mainWeeks } from '../../court';
-import { atHome, dayOf, endOf, turnOf, weeksIn, type HouseKnight } from '../../house';
+import { atHome, dayOf, endOf, turnOf, weeksIn, aboveGround, type HouseKnight } from '../../house';
 import { NEIGHBOUR_IDS, NEIGHBOURS } from '../../neighbours';
 import { isOut, mendsLeft } from '../smith';
 import { knownBy, promisedTo, sellingText, soldTheirs } from '../minds';
@@ -64,7 +64,7 @@ function broken(game: Game): { t: Thing; k: HouseKnight }[] {
   const out: { t: Thing; k: HouseKnight }[] = [];
   for (const t of mendQueue(game.armoury)) {
     if (t.find || isOut(game, t.id)) continue;
-    const k = game.house.knights.find((o) => Object.values(game.armoury.wearing[o.id] ?? {}).includes(t.id));
+    const k = aboveGround(game.house).find((o) => Object.values(game.armoury.wearing[o.id] ?? {}).includes(t.id));
     if (k && !out.some((o) => o.k === k)) out.push({ t, k });
   }
   return out;

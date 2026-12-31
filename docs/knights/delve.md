@@ -9,7 +9,7 @@ What is different for a real house is [below](#in-a-real-house).
 
 - Rules: `src/knights/delve/`. Every number is in `tuning.ts` and every word in `words.ts`. `hole.ts` digs the hole, `delve.ts` is the trip, and `lore.ts` is what the player knows.
 - Screen: `src/knights/delve/screen/`. Rooms, doors, crowd and creatures: `src/art/knights/delve/`. Lab: `src/labs/knights/delve/`.
-- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, `delveGame.test.ts` for the house and `delvePage.test.ts` for its page. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
+- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, `delveGame.test.ts` for the house and `delvePage.test.ts` for its page. `delveBelow.test.ts` is for somebody [left behind](#left-behind), and `delveCareers.test.ts` for whole careers of it. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
 
 ## A trip
 
@@ -24,11 +24,11 @@ What is different for a real house is [below](#in-a-real-house).
    - **Use something** from the bag.
 5. **Deeper, or home.** The page says what the clue meant and what works on it. Health and breath carry over. The pile is only yours if you walk out with it.
 
-Four floors, then the Black Door and two more. Behind the Black Door the clapping stops, and the crowns nearly double.
+Four floors, then the Black Door and two more. Behind the Black Door the clapping stops, and the crowns nearly double. From there, carrying somebody home costs half of what was found past it.
 
 - **Whoever goes down has to be carried,** and whoever is carrying can't fight. With one down there is nobody to swap to. With two down it's home, and a skeleton helps.
 - **All three down:** the skeletons carry them out, quite gently, and keep the crowns.
-- **Nobody dies and nobody loses a limb.** Not here. See [what is decided](#for-leon-to-rule-on).
+- **Nobody dies in a fight.** The only way is to be [left behind](#left-behind), and then not fetched. Nobody loses a limb yet: see [what is decided](#for-leon-to-rule-on).
 - **Somebody always wins.** After six rounds there is one last rush. If the knight loses it, the next one steps up.
 
 A floor takes about 12 seconds to watch, and nine in ten are under 21. Before, it was 24. There is 2× and 4× as well. About 3 swings in 100 do nothing at all.
@@ -61,40 +61,42 @@ Bots, 1,500 trips each with the same three knights of 55. Each stops wherever su
 
 | | Crowns a trip | Lost it all |
 |---|---|---|
-| Reads the clues, packs for what it can hear | **118** | 19% |
-| Reads the clues, packs the usual | **115** | 25% |
-| Ignores the clues | **72** | 25% |
-| Never reads a door, picks who goes first well | 99 | 25% |
-| Reads the doors, sends whoever is freshest | 95 | 20% |
-| Somebody anyhow goes first | 69 | 21% |
-| Always uses something | 97 | 29% |
-| Always holds | 92 | 29% |
-| Always finishes | 77 | 25% |
-| Always swaps | 68 | 27% |
+| Reads the clues, packs for what it can hear | **100** | 18% |
+| Reads the clues, packs the usual | **98** | 19% |
+| Ignores the clues | **67** | 19% |
+| Never reads a door, picks who goes first well | 87 | 13% |
+| Reads the doors, sends whoever is freshest | 85 | 14% |
+| Somebody anyhow goes first | 64 | 15% |
+| Always uses something | 82 | 17% |
+| Always holds | 79 | 17% |
+| Always finishes | 67 | 19% |
+| Always swaps | 61 | 20% |
 
-**Reading is worth 1.6 times as much as not.** The target was half as much again. For knights of 45 it is 79 against 50, and for 65 it is 161 against 98.
+Measured again once [carrying somebody up from below](#left-behind) cost half the crowns found there. Everything pays less than it did, the best most of all, because the best go deepest. It was 118 and 72 at the top.
 
-**It works on the very first trip.** Somebody who reads the page brings home 86. Somebody who only presses things brings home 42.
+**Reading is worth 1.5 times as much as not.** The target was half as much again. For knights of 45 it is 70 against 48, and for 65 it is 135 against 88.
 
-**No answer is always right.** When all four are offered, each is the best one about a quarter of the time: finish 29 in 100, use 28, swap 26, hold 24.
+**It works on the very first trip.** Somebody who reads the page brings home 76. Somebody who only presses things brings home 41.
 
-**No habit beats thinking.** The left door 104, the richer 102, the poorer 87, supper 92, the same one always in front 75.
+**No answer is always right.** Each is the best one about a quarter of the time it is offered: finish 30 in 100, use 27, swap 25, hold 25.
+
+**No habit beats thinking.** The left door 91, the richer 94, the poorer 74, supper 78, the same one always in front 68.
 
 **Nor does any one floor.** Reading the clues, and always home after:
 
 | Floor | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Crowns | 12 | 27 | 47 | 70 | 96 | 103 |
+| Crowns | 12 | 27 | 47 | 70 | 86 | 85 |
 | Lost it all | 0% | 1% | 3% | 8% | 20% | 37% |
 
 So the Black Door is a real gamble, and it pays best for whoever looks at the state of the three of them first.
 
-**Nor does any one set of gear.** The best sets make 107 to 110, against 118 for packing what you hear. The best two things from the shed make 111 and the worst 97.
+**Nor does any one set of gear,** though it is closer than it was. The best sets make 96 or 97, against 100 for packing what you hear, which is within the noise. The best two things from the shed make 97 and the worst 86.
 
 **Still off:**
 
-- The doors matter less than who goes first. Always taking the left one costs only a tenth.
-- Always going to the bottom makes 103 against 115, so the deep floors could be crueller still.
+- The doors matter less than who goes first. Always taking the left one costs less than a tenth.
+- Always going to the bottom makes 85 against 98. That is no better than always stopping at five, so the last floor is only for whoever looks first.
 - Any three weapons with a sword, an axe and a mace beat any with a spear.
 - A knight of 65 brings home 1.4 times what one of 55 does.
 
@@ -117,6 +119,7 @@ Rerun it with `DELVE_SURVEY=1500 DELVE_PART=mind npx vite-node tests/knights/del
 - **With what:** what the house owns and can use today, or the old sword and coat. Fine and Master things help, as they do in a fight on foot.
 - **How bad it is** goes by the best three in the house, whoever is sent. `hard = (level - 55) × 0.7`, from -4 to 22, is added to how fierce everything is, and the crowns are multiplied by `2 + 0.07 × hard`, from 1.8 to 3.5.
 - **What it pays:** the crowns if they walk out, renown by how deep (0, 1, 2, 4, 8, 14), 8 experience each for every floor won, and from the bottom floor one chance in two of a [find](armoury.md) nobody has.
+- **Carrying somebody up from below the Black Door** leaves half the crowns found past it down there. What was found above it is safe.
 - **What it costs:** whoever fell misses 1 week, or 2 if it was below the Black Door. All three down is a week each. Going tires everybody by 20, or 30 for whoever fell, against 30 for a stage. Armour that went down with somebody needs mending.
 - **What they learn is the house's,** for good. Three new knights know it too.
 - **If the week ends with them down there,** it is never better than the stairs: home with the crowns from the stairs, home with nothing from a door, and in a fight they hold. The [undone card](house-game.md#what-is-still-undone) says which.
@@ -129,18 +132,78 @@ Reading the clues against ignoring them, for a house whose three are as good as 
 
 | Hard | Knights of | Reads: crowns | carried out | below the Black Door | Ignores: crowns | carried out | below | Times better |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 55 | 226 | 19% | 55% | 146 | 16% | 21% | 1.5 |
-| 8 | 66 | 342 | 20% | 66% | 203 | 22% | 28% | 1.7 |
-| 16 | 78 | 447 | 24% | 74% | 275 | 18% | 31% | 1.6 |
+| 0 | 55 | 197 | 13% | 46% | 134 | 16% | 21% | 1.5 |
+| 8 | 66 | 283 | 15% | 58% | 187 | 8% | 17% | 1.5 |
+| 16 | 78 | 384 | 13% | 62% | 249 | 12% | 26% | 1.5 |
 
 What it does to ten seasons of a whole house is under [After the hole](balance.md#after-the-hole).
 
+## Left behind
+
+**Draft,** all but the first rule, which is [decided](bible.md): somebody can only die down there by being left, below the Black Door, at most one a trip. The rules are `src/knights/game/below.ts` and `leave`, `startFetch` and `carryCost` in `src/knights/delve/delve.ts`. The numbers are `below` and `fetch` in `src/knights/delve/house.ts`, and `carry` and `fetch` in `tuning.ts` beside it.
+
+**Leaving**
+
+- **Only on the stairs below the Black Door,** with exactly one down and two standing. You carry them, and leave half the crowns from down there, or you leave them, and keep the lot. The two who are left have their hands free, and can go deeper.
+- **It never happens by itself.** It takes two taps, and a trip that ends with the week always carries them.
+- **It isn't offered** for anybody under 18, by a house of fewer than four, with somebody down there already, or when there isn't another week at home this season. So nobody is ever down there as a season ends.
+- **The date is fixed as they are left:** the next week at home. It never moves, whatever the calendar does.
+- **Until then** they are still yours and still paid, and their gear is down there with them. Nobody can sell, tempt, sack or send them, and nobody can go straight on to the next stage. It costs them 15 loyalty.
+
+**Fetching**
+
+- **All of that week,** by one, two or three who are at home. It doesn't use up the season's trip. Anybody still standing can try again, more tired each time, and the doors are different.
+- **Three floors:** the two above them, then theirs. No crowns, no renown, no experience. It is 10 easier than the house's own hole.
+- **On the last floor** they shout what is behind both doors. One of them is what got them. They are in the room with 6 health, and can always get up and go in front.
+- **Fetched, they get** a week in the infirmary, 15 loyalty, as likely as not a friend, and "the Fetched" to choose as a name.
+- **If everybody else is in bed when the week ends,** the skeletons bring them up: three weeks in the infirmary, and without their gear. A small house that tried everything never loses somebody for being small.
+
+**If nobody comes,** they don't come back up. It happens as that week ends, never on a roll, and everything has said so: the button, the card, the notice each week and the [undone card](house-game.md#what-is-still-undone).
+It costs 10 renown, 12 loyalty from their friends and 5 from everybody else. Their gear is gone. The Crier has [one story and nothing else](crier.md#the-hole). There is a stone by the mound, and nobody new is ever given that name.
+
+### What the plan said, and what was built
+
+- **Carrying costs half,** and not all of it. All of it made the hole worse to play: past the door, nobody sensible went on.
+- **Fetching is 10 easier,** and not 8.
+
+### Whether they can be fetched
+
+16 sensible houses over ten seasons. In every week at home that had four or more there, one of the best three was taken to be down on floor 5 or 6 with something at random, and the house went back for them as often as it could (`GAME_FETCHES=8 npx vite-node tests/knights/gameBots.ts`, twice):
+
+| | Weeks | First try | By the end of the week |
+|---|---|---|---|
+| Floor 5, seasons 2 and 3 | 145 | 81% | 97% |
+| Floor 5, seasons 4 to 7 | 273 | 86% | 99% |
+| Floor 5, seasons 8 to 10 | 182 | 87% | 99% |
+| Floor 6, seasons 2 and 3 | 95 | 62% | 92% |
+| Floor 6, seasons 4 to 7 | 261 | 74% | 96% |
+| Floor 6, seasons 8 to 10 | 217 | 76% | 97% |
+| **All of them** | 1,173 | **79%** | **97%** |
+| Target | | 70 to 85% | 92 to 97% |
+
+How many go matters more than anything. On paper, with fresh legs, the right things for whatever is down there, and somebody who knows it all (1,500 tries each):
+
+| | Three | Two | One |
+|---|---|---|---|
+| Floor 5, a house of 55 / 66 / 78 | 90 / 91 / 93% | 53 / 58 / 62% | 25 / 28 / 34% |
+| Floor 6 | 84 / 86 / 89% | 38 / 42 / 48% | 14 / 18 / 22% |
+| Target | | at least 50% | at least 15% |
+
+**Off the target:**
+
+- **"Gets up" is a good moment more than a rescue.** Nothing bites them as they get up, because it had forgotten they were there, and their first blow lands hard. It is never the wrong thing to press. It wins a try that holding would lose in 3 of 100 with three gone down, 1 with two and 4 with one, where it is 15 of the 100 times it is asked. The target was 12 in every 100 tries. With three there, somebody else steps in anyway, and whoever was left gets up by themselves when nobody else can.
+- **Two on floor 6** are under half, and one is just under for a house of 55.
+- **Floor 6 in the first two seasons** is under the target at the first try.
+
+What leaving does to ten seasons of a house is under [After the hole](balance.md#leaving-somebody).
+
+
 ## For Leon to rule on
 
-**Decided** (31 December 2026), and not built yet:
+**Decided** (31 December 2026):
 
-1. **Death.** Only by being left behind, and only below the Black Door. At most one a trip.
-2. **Limbs.** For good only from a choice whose price is written on the button. At most once a season.
+1. **Death.** Only by being left behind, and only below the Black Door. At most one a trip. **Built:** see [Left behind](#left-behind).
+2. **Limbs.** For good only from a choice whose price is written on the button. At most once a season. Not built yet.
 
 Still open. [The plan for the real game](delve-plan.md) goes ahead with these suggestions unless Leon says otherwise.
 

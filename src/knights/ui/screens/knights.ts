@@ -2,9 +2,10 @@
 import { el, hintScroll } from '../../../ui/dom';
 import { bondText, TOGETHER } from '../../bonds';
 import { admirersOf, BECAUSE_OF, captainOf, heroOf } from '../../captain';
-import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, grewUpAs, giveRaise, ifCaptain, crashOf, fetchNow, hasPlume, ifTheyWent, inTalks, isKnown, isOpen, isUnderpaid, legsIn, makeCaptain, makeUp, oathOn, pageOf, pupilsOf, raisedHere, retiring, rippleText, sendAway, whyLoyal, whyNotCaptain, wordOn, type Desk, type Game, type OpenScreen } from '../../game';
+import { BOOKS } from '../../delve';
 import { FAMILIES } from '../../families';
-import { askingWage, dayOf, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
+import { askingWage, dayOf, downTheHole, knightIn, letGo, overallOf, spend, TRAINING, turnOf, wageBill, whereabouts, type HouseKnight } from '../../house';
 import { ageOf, horseLegs, isHorse, knowsRider, thingIn } from '../../armoury';
 import { AMBITIONS, isRestless, LOYALTY, LOYALTY_NAMES, loyaltyWord, MEANS } from '../../loyalty';
 import { weeksUntil } from '../../tourney';
@@ -20,6 +21,7 @@ import { legsText, LEGS_WORDS, list, plural } from '../words';
 
 const where = (game: Game, k: HouseKnight): HTMLElement => {
   const at = whereabouts(game.house, k.id);
+  if (downTheHole(game.house, k.id)) return el('span', { class: 'kn-soft', text: BOOKS.errand });
   return at.at === 'hurt' ? toned('bad', `In the infirmary, ${plural(at.weeks, 'week')} left`) : el('span', { text: at.at === 'busy' ? `Busy: ${at.errand.title}` : sulking(k, turnOf(game.house)) ? 'At home, and sulking' : learns(k.age) ? 'At home, and training' : 'At home, keeping a hand in' });
 };
 
@@ -53,6 +55,7 @@ function yearsOfTheirs(game: Game, k: HouseKnight): HTMLElement {
 /** For the list: whether their contract is ending, whether they are tired or, if not, whether this is their last season. */
 function inShort(game: Game, id: string): string {
   const legs = legsIn(game, id), k = knightIn(game.house, id);
+  if (downTheHole(game.house, id)) return BOOKS.errand.toLowerCase();
   if (k && (k.contract.over || inTalks(game, k))) return 'contract ending';
   return retiring(game, id) && (legs === 'fresh' || legs === 'fine') ? 'last season' : LEGS_WORDS[legs].toLowerCase();
 }
@@ -61,7 +64,7 @@ function inShort(game: Game, id: string): string {
 function legsOf(game: Game, k: HouseKnight): HTMLElement {
   const legs = legsIn(game, k.id), weeks = weeksUntil('fine', game.legs.tiredness[k.id], k.age);
   if (legs === 'fresh' || legs === 'fine') return el('p', { text: `${LEGS_WORDS[legs]}. ${legsText([k.name], legs)}` });
-  return el('p', {}, toned('bad', legsText([k.name], legs)), ` ${plural(weeks, 'week')} at home would put that right.`);
+  return el('p', {}, toned('bad', legsText([k.name], legs)), ...(downTheHole(game.house, k.id) ? [] : [` ${plural(weeks, 'week')} at home would put that right.`]));
 }
 
 /** How much of the answer to "why?" is showing. */
@@ -105,6 +108,7 @@ function following(desk: Desk<Game>, k: HouseKnight, sure: boolean, ask: (sure: 
     if (done.ok) { desk.set(done.game); desk.say(`${k.name} is your captain.`); } else desk.say(done.message);
     ask(false);
   }, { note: captain ? `Instead of ${captain.name}` : 'You have no captain yet' });
+  choose.block(whyNotCaptain(game, k.id));
   return el('div', { class: 'kh-want kh-following' },
     ...(fans.length ? [el('p', {}, el('b', { text: `${list(fans)} ${fans.length === 1 ? 'looks' : 'look'} up to ${k.name}.` }), ` They feel a third of whatever moves ${k.name}\u2019s loyalty.`)] : []),
     ...(hero ? [el('p', { text: `Looks up to ${hero.name}, ${BECAUSE_OF[k.hero!.over]}.` })] : []),
@@ -128,7 +132,7 @@ function promise(desk: Desk<Game>, k: HouseKnight, draw: () => void): HTMLElemen
     if (done.ok) { desk.set(done.game); desk.say(`${k.name} has torn up the small print, and kept the pieces.`); } else desk.say(done.message);
     draw();
   }, { note: `${o.owes} crowns, what it took off the fee` }), may = spend(game.house, o.owes, '');
-  pay.block(may.ok ? null : may.message);
+  pay.block(downTheHole(game.house, k.id) ? BOOKS.errand : may.ok ? null : may.message);
   return [el('h3', { text: 'You gave your word' }), oathWords(k.oath.id), ...(o.now === 'sulking' ? [el('p', { text: argument(k.oath, k.name) })] : []),
     el('div', { class: 'kh-row' }, o.now === 'kept' ? toned('good', 'Kept so far') : toned('bad', o.now === 'sulking' ? `Broken. Won’t train for ${plural(o.weeks, 'week')}` : `Will be broken when the week ends. That means ${plural(OATHS.sulk, 'week')} of sulking`), pay.node)];
 }
@@ -146,6 +150,9 @@ function wordTo(desk: Desk<Game>, k: HouseKnight, draw: () => void): HTMLElement
     el('div', { class: 'kh-row' }, w.atRisk ? toned('bad', 'Will be broken when this week ends. Everybody at home will see') : el('span', { text: w.weeks === 1 ? 'Settled when this week ends' : `${plural(w.weeks, 'week')} to go` }), ...give)];
 }
 
+/** Whoever is down the hole is there on the list, but faint. */
+const CSS = '.kh .kh-pick.is-below > :first-child { opacity: .5; }';
+
 export function open(desk: Desk<Game>, about?: string): OpenScreen {
   let shown = about && knightIn(desk.game().house, about) ? about : upset(desk.game()).id, sure = false, leading = false, asked: Asked = 'nothing';
   const rows = el('div', { class: 'kh-roster', attrs: { role: 'group', 'aria-label': 'Your knights' } }), card = el('section', { class: 'kn-card kh-knight' }), purse = el('span');
@@ -153,8 +160,8 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   function draw(): void {
     const game = desk.game(), { house } = game, k = knightIn(house, shown) ?? house.knights[0]!;
     purse.replaceChildren(`${house.knights.length} knights, `, crowns(wageBill(house)), ' a week');
-    rows.replaceChildren(...house.knights.map((o) => el('button', { class: 'kn-btn kn-plain kh-pick', attrs: { type: 'button', 'aria-pressed': String(o === k) }, onClick: () => { shown = o.id; sure = false; leading = false; asked = 'nothing'; draw(); card.scrollTop = 0; } },
-      face(asSeen(game, o), house.colours, 44), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: o.name }), el('small', { text: `${o.captain ? 'Captain' : o.order}, ${whereabouts(house, o.id).at === 'hurt' ? 'hurt' : sulking(o, turnOf(house)) ? 'sulking' : inShort(game, o.id)}` }),
+    rows.replaceChildren(...house.knights.map((o) => el('button', { class: `kn-btn kn-plain kh-pick${downTheHole(house, o.id) ? ' is-below' : ''}`, attrs: { type: 'button', 'aria-pressed': String(o === k) }, onClick: () => { shown = o.id; sure = false; leading = false; asked = 'nothing'; draw(); card.scrollTop = 0; } },
+      face(asSeen(game, o), house.colours, 44), el('span', { class: 'kh-pick-words' }, el('span', { class: 'kn-label', text: o.name }), el('small', { text: `${o.captain ? 'Captain' : o.order}, ${whereabouts(house, o.id).at === 'hurt' ? 'hurt' : sulking(o, turnOf(house)) && !downTheHole(house, o.id) ? 'sulking' : inShort(game, o.id)}` }),
         isRestless(o.loyalty) ? toned('bad', LOYALTY_NAMES[loyaltyWord(o.loyalty.now)]) : el('small', { text: LOYALTY_NAMES[loyaltyWord(o.loyalty.now)] })),
       el('b', { class: 'kn-big kh-rated' }, el('span', { class: 'kn-spoken', text: 'Rated ' }), String(overallOf(o))))));
     const go = button(sure ? 'Sure? They won’t be back' : 'Send them away', () => {
@@ -194,9 +201,10 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
     );
   }
   draw();
-  const node = screen({ title: 'Your knights', status: [purse], body: [el('div', { class: 'kh-split is-list is-apart' }, rows, card)],
+  const node = screen({ title: 'Your knights', status: [purse], body: [el('style', { text: CSS }), el('div', { class: 'kh-split is-list is-apart' }, rows, card)],
     right: isOpen(desk.game(), 'hiring') ? [button('Hire a knight', () => desk.go('hiring')).node] : [] });
   if (desk.game().house.knights.some((k) => retiring(desk.game(), k.id))) desk.tell('retiring');
+  if (fetchNow(desk.game())) desk.tell('below');
   const unwatchRows = hintScroll(rows), unwatchCard = hintScroll(card);
   return { node, changed: draw, close() { unwatchRows(); unwatchCard(); } };
 }

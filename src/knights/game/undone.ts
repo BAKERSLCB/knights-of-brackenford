@@ -14,7 +14,8 @@ import { againstYou, defence } from './claims';
 import { canEnter, onThisWeek } from './competitions';
 import { contractsEnding, whyNoTalk } from './contracts';
 import { nameAt, waitingAtCourt } from './court';
-import { BOOKS } from '../delve';
+import { BOOKS, FETCH, gotThem, lastFloor, turnBack } from '../delve';
+import { fetchNow, nobodyStands } from './below';
 import { ifLeft } from './delve';
 import { atRisk, eatingGrain, larder } from './estate';
 import { nowhereYet, whyNoTourney } from './hosting';
@@ -35,6 +36,7 @@ export interface Undone { /** What is waiting, in a few words. */ what: string; 
 const names = (all: readonly string[]): string => (all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}`);
 const W = {
   stairs: 'They come home with what they\u2019ve got.', doors: 'They come home without the crowns.', fight: 'They fight on without you.',
+  toThem: (who: string) => `You are on the way down to ${who}`, without: (who: string) => `They come home without ${who}.`, withThem: (who: string) => `You are bringing ${who} home`, home: (who: string) => `They come home with ${who}.`, unless: 'They die as the week ends, unless this fight is won.',
   running: (title: string) => `You are halfway through ${title}`, finish: 'They finish it without you.',
   setOff: (place: string) => `Nobody has set off for ${place}`, noPoints: 'It is held without you, for no points.',
   gates: 'Your own gates are still shut', guests: 'They compete on your lawn without you.',
@@ -111,8 +113,17 @@ function home(game: Game): Undone[] {
   ];
 }
 
-/** Whoever is under Barrow Hill, and what becomes of them. */
-function below(game: Game): Undone[] { const at = ifLeft(game); return at ? [{ what: BOOKS.under, cost: W[at], screen: 'delve' }] : []; }
+/** Whoever is under Barrow Hill, and what becomes of them. Somebody who was left there comes first, in the week they can be fetched: nothing else on the list is as much. */
+function below(game: Game): Undone[] {
+  const at = ifLeft(game), { trip, below: left } = game.delve, now = trip?.now, going = now?.fetch?.who.name, screen = 'delve';
+  // From the stairs beside them, they are as good as home.
+  if (at === 'stairs' && now && going && gotThem(turnBack(now))) return [{ what: W.withThem(going), cost: W.home(going), screen }];
+  const last = at === 'fight' && now?.fetch && now.floor === lastFloor(now);
+  return [
+    ...(left && fetchNow(game) ? [{ what: BOOKS.still(left.who.name), cost: last ? W.unless : nobodyStands(game) ? FETCH.stands : W.dies, screen }] : []),
+    ...(!at ? [] : going ? [{ what: W.toThem(going), cost: at === 'fight' ? W.fight : W.without(going), screen }] : [{ what: BOOKS.under, cost: W[at], screen }]),
+  ];
+}
 
 /** Everything the end of this week would take away, whatever you are in the middle of first. */
 export const undone = (game: Game): Undone[] => [...below(game), ...competing(game), ...people(game), ...post(game), ...home(game)];

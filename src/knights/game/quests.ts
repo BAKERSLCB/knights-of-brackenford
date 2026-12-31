@@ -2,6 +2,7 @@
 // out and who came home. The rules are in src/knights/quests/, and what a quest pays the house in
 // src/knights/house/questing.ts. The stories' memory is part of this section, so it is saved with it.
 import { callOffQuest, questsStep, weeksIn, sendOnQuest, whereabouts, type HouseKnight } from '../house';
+import { BOOKS } from '../delve';
 import {
   answerLetter, chanceAfter, fitOf, isFarOff, isQuest, letterFrom, payFor, pitchFor, previewQuest, questDef, reasonFor, recallFor, startQuests, type Expedition, type Fit, type Letter, type News, type Offer as QuestOffer, type QuestPreview, type QuestState, type RewardItem, type RoadAnswer,
 } from '../quests';
@@ -36,7 +37,7 @@ export function candidates(game: Game, offer: QuestOffer): Candidate[] {
   const { house } = game, order: readonly Fit[] = ['ideal', 'good', 'fair', 'poor'];
   return house.knights.map((knight): Candidate => {
     const at = whereabouts(house, knight.id), weeks = at.at === 'home' ? '' : at.weeks === 1 ? '1 week' : `${at.weeks} weeks`;
-    return { knight, busy: at.at === 'home' ? null : at.at === 'hurt' ? `Hurt, ${weeks}` : `Away, ${weeks}`, fit: fitOf(offer.questId, knight), reason: reasonFor(offer.questId, knight).text };
+    return { knight, busy: at.at === 'home' ? null : at.at === 'busy' && at.errand.kind === 'below' ? BOOKS.errand : at.at === 'hurt' ? `Hurt, ${weeks}` : `Away, ${weeks}`, fit: fitOf(offer.questId, knight), reason: reasonFor(offer.questId, knight).text };
   }).sort((a, b) => Number(!!a.busy) - Number(!!b.busy) || order.indexOf(a.fit) - order.indexOf(b.fit));
 }
 

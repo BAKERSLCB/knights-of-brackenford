@@ -1,5 +1,5 @@
 // src/knights/game/raids.ts — raiders on your land: when they come, who stands against them, and what is left. They come in a stage's
-// week, instead of whatever else would have gone on at home, and the week before is for doing something about it. Nobody dies.
+// week, instead of whatever else would have gone on at home, and the week before is for doing something about it. Nobody ever dies in one.
 // The numbers and words are src/knights/trouble/, and the page is src/knights/ui/screens/raid.ts.
 import { houseThen } from './falls';
 import { FAMILIES, FAMILY_WORDS } from '../families';

@@ -1,5 +1,6 @@
 // src/knights/game/stranger.ts — the case of the Masked Stranger as the house lives it. competitions.ts closes
 // each meeting as it is paid out, so a result and what it gave away are always saved together.
+import { remembered } from './below';
 import { isKnightId, KNIGHTS, type Face, type Figure } from '../../art/knights';
 import { note, type HouseState } from '../house';
 import { caseNotes, culprit, meetStranger, newMystery, whoLeft, type CaseNotes, type FightingTalk, type OldKnight, type RivalNews, type Scene, type StrangerState, type Suspect } from '../rivals';
@@ -65,5 +66,6 @@ export const stranger: System<Game, 'stranger'> = {
   ) : 'not an object'),
   // Opened from the Stranger's own competition, so it takes no button in the village.
   screens: [{ id: 'stranger', label: 'The case so far', load: () => import('../ui/screens/stranger') }],
-  morning: (game) => ({ ...game, stranger: whoLeft(game.stranger, roll(game.house)) }),
+  // Somebody who didn't come back up isn't wandering about in a mask.
+  morning: (game) => { const now = whoLeft(game.stranger, roll(game.house)), lost = remembered(game).map((g) => g.id); return { ...game, stranger: lost.length ? { ...now, old: now.old.filter((k) => !lost.includes(k.id)) } : now }; },
 };

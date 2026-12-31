@@ -255,7 +255,7 @@ describe('the save', () => {
   });
   it('opens a house from before there was one', () => {
     const old = saved(OPEN, (s) => { delete s.delve; });
-    expect(old.delve).toEqual({ season: 0, facts: [], tells: [], met: [], deepest: null, trip: null, last: null });
+    expect(old.delve).toEqual({ season: 0, facts: [], tells: [], met: [], deepest: null, trip: null, last: null, below: null, graves: [] });
     expect(whyNotDown(old)).toBeNull();
   });
   it('minds only what would stop it', () => {

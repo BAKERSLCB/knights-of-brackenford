@@ -7,6 +7,7 @@ import { AGEING, birthday, hasHadEnough, yearsOf } from '../people';
 import { diceFor } from '../quests/dice';
 import { HAT_NAMES, recordOf } from '../rivals';
 import type { Rival } from '../tourney';
+import { remembered } from './below';
 import { atLooseEnds } from './brings';
 import { farewell } from './houses';
 import { firstProblem, isRecord, type System } from './system';
@@ -64,7 +65,7 @@ function newYear(game: Game, { turn }: Moment): Game {
 
   // Whoever is under the Masked Stranger's mask can't retire until somebody has had it off them.
   const before = game.houses.houses.flatMap((h) => h.riders), going = before.filter((r) => (notices[r.id] ?? Infinity) <= turn && r.id !== game.stranger.who).map((r) => r.id);
-  const { state: houses, swaps } = newSeason(game.houses, seed, going, [...knights, ...game.house.waiting].map((k) => k.name), birthdays), met = (r: Rival): boolean => recordOf(game.rivals, r.id).met > 0;
+  const { state: houses, swaps } = newSeason(game.houses, seed, going, [...knights, ...game.house.waiting, ...remembered(game)].map((k) => k.name), birthdays), met = (r: Rival): boolean => recordOf(game.rivals, r.id).met > 0;
   let left = game;
   // Whoever you met most speaks first, because only one of them will come asking for a cottage.
   for (const { gone, came } of [...swaps].sort((a, b) => recordOf(game.rivals, b.gone.id).met - recordOf(game.rivals, a.gone.id).met)) {

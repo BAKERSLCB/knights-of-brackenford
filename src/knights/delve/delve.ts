@@ -6,22 +6,39 @@ import { guarding, hitting, PAIR_ARMOURS, PAIR_WEAPONS, type PairFighter } from 
 import { branch } from '../people/roll';
 import { holeOf } from './hole';
 import { DELVE_TUNING as T } from './tuning';
-import { THINGS, type Answer, type BiteHow, type BlowHow, type Delver, type DelveAct, type DelveFight, type DelveWhy, type Door, type Doors, type Fiend, type Foe, type Thing, type Trip, type TripSetup, type Which } from './types';
+import { THINGS, type Answer, type BiteHow, type BlowHow, type Delver, type DelveAct, type DelveFight, type DelveWhy, type Door, type Doors, type FetchSetup, type Fiend, type Foe, type Thing, type Trip, type TripSetup, type Which } from './types';
 
 const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 
-export function startTrip({ seed, party, bag, hard, pays }: TripSetup): Trip {
+function setOut({ seed, party, bag, hard, pays }: TripSetup): Trip {
   if (!Number.isInteger(seed)) throw new Error('A trip needs a whole-number seed');
-  if (party.length !== T.party || new Set(party.map((p) => p.id)).size !== T.party) throw new Error(`It takes ${T.party} different knights`);
   for (const p of party) if (!PAIR_WEAPONS.includes(p.weapon.kind) || !PAIR_ARMOURS.includes(p.armour.kind)) throw new Error(`${p.name} can’t go down there with that`);
   if (bag.length > T.bag || new Set(bag).size !== bag.length || bag.some((b) => !THINGS.includes(b))) throw new Error('That isn’t something you can bring');
   return { seed: seed >>> 0, party: party.map((who) => ({ who, health: T.health, wind: T.wind.full })), bag: [...bag], floor: 1, pile: 0, at: 'doors', fight: null, log: [], out: null, ...(hard ? { hard } : {}), ...(pays !== undefined && pays !== 1 ? { pays } : {}) };
 }
+const different = (party: readonly PairFighter[]): number => new Set(party.map((p) => p.id)).size;
+export function startTrip(setup: TripSetup): Trip {
+  if (setup.party.length !== T.party || different(setup.party) !== T.party) throw new Error(`It takes ${T.party} different knights`);
+  return setOut(setup);
+}
+/** Back down for somebody who was left: anybody who can stand, straight to the last floors before them. */
+export function startFetch({ fetch, ...setup }: FetchSetup): Trip {
+  const { party } = setup;
+  if (!party.length || party.length > T.party || different(party) !== party.length || party.some((p) => p.id === fetch.who.id)) throw new Error(`It takes one to ${T.party} different knights, and not whoever is down there`);
+  return { ...setOut(setup), floor: Math.max(1, fetch.floor - T.fetch.floors + 1), fetch };
+}
 
 // ── Who is where ─────────────────────────────────────────────────────────────
 /** The two doors on their floor. The hole itself is shared, so a harder one is always a new pair. */
-export function doorsOf({ seed, floor, hard = 0, pays = 1 }: Pick<Trip, 'seed' | 'floor' | 'hard' | 'pays'>): Doors {
-  const plain = holeOf(seed)[floor - 1]!, as = (d: Door): Door => ({ ...d, fierce: d.fierce + hard, crowns: Math.round(d.crowns * pays) });
+export function doorsOf({ seed, floor, hard = 0, pays = 1, fetch }: Pick<Trip, 'seed' | 'floor' | 'hard' | 'pays' | 'fetch'>): Doors {
+  const plain = holeOf(seed)[floor - 1]!;
+  if (fetch) {
+    // Nobody is here for the crowns, so a chest is only a box, and nothing guards it any harder.
+    const bare = (d: Door): Door => ({ ...d, loot: d.loot === 'supper' ? 'supper' : 'coins', crowns: 0, fierce: d.fierce + hard - (d.loot === 'chest' ? T.loot.chest.fierce - T.loot.coins.fierce : 0) }), [a, b] = [bare(plain[0]), bare(plain[1])];
+    // It is still there, and whatever else is there isn't another of it.
+    return floor < fetch.floor ? [a, b] : [{ ...a, foe: fetch.foe, tell: fetch.tell }, b.foe === fetch.foe ? { ...b, foe: a.foe, tell: a.tell } : b];
+  }
+  const as = (d: Door): Door => ({ ...d, fierce: d.fierce + hard, crowns: Math.round(d.crowns * pays) });
   return hard || pays !== 1 ? [as(plain[0]), as(plain[1])] : plain;
 }
 export const delver = (t: Pick<Trip, 'party'>, id: string): Delver => { const d = t.party.find((p) => p.who.id === id); if (!d) throw new Error(`${id} stayed at home`); return d; };
@@ -30,7 +47,18 @@ export const fallen = ({ party }: Pick<Trip, 'party'>): readonly Delver[] => par
 /** Whoever is standing, isn't in front and isn't carrying anybody. With one down, whoever isn't in front has their hands full. */
 export const spare = (t: Pick<Trip, 'party'>, front: string): readonly Delver[] => (fallen(t).length ? [] : standing(t).filter((d) => d.who.id !== front));
 /** Two can't be carried and have somebody left to go first. */
-export const canGoDeeper = (t: Trip): boolean => t.at === 'stairs' && t.floor < T.floors && fallen(t).length < 2;
+export const canGoDeeper = (t: Trip): boolean => t.at === 'stairs' && t.floor < lastFloor(t) && (!fallen(t).length || standing(t).length >= 2);
+export const lastFloor = ({ fetch }: Pick<Trip, 'fetch'>): number => fetch?.floor ?? T.floors;
+/** Past the Black Door, where a knight weighs what the crowns do. */
+export const isBelow = ({ floor }: Pick<Trip, 'floor'>): boolean => floor > T.black;
+/** What has to be left down there to carry anybody out: half of the crowns from past the Black Door, because half the hands are busy. */
+export const carryCost = (t: Pick<Trip, 'party' | 'log'>): number => (fallen(t).length ? Math.ceil(t.log.reduce((n, l) => n + (isBelow(l) ? l.crowns : 0), 0) * T.carry) : 0);
+/** What they would walk out with from here. */
+export const homeWith = (t: Pick<Trip, 'party' | 'log' | 'pile'>): number => t.pile - carryCost(t);
+/** Whoever could be left here, as far as the hole cares: the only one down, below the Black Door, with two to go on without them, and nobody left yet. Whether the house would is its own business (game/delve.ts). */
+export const couldLeave = (t: Trip): Delver | null => (t.at === 'stairs' && isBelow(t) && !t.left && !t.fetch && fallen(t).length === 1 && standing(t).length === 2 ? fallen(t)[0]! : null);
+/** Whether this trip has got to whoever it was for, and got them out. */
+export const gotThem = (t: Trip): boolean => t.out === 'home' && !!t.fetch && t.party.some((d) => d.who.id === t.fetch!.who.id);
 
 // ── The odds of it ───────────────────────────────────────────────────────────
 interface Push { by: number; why: DelveWhy }
@@ -97,7 +125,11 @@ function goRound(t: Trip, answer: Answer | null): Trip {
   /** The first time something is more than half gone, something of its is gone for good. */
   const comesOff = (i: number): boolean => { const a = pack[i]!; if (pack.some((x) => x.lost) || a.health > a.full / 2) return false; a.lost = true; return true; };
 
-  if (answer?.is === 'swap') { ran = answer.to; next(answer.to, 'swap'); }
+  if (answer?.is === 'swap') {
+    ran = answer.to; next(answer.to, 'swap');
+    // It had forgotten they were there, so all of it turns round to look, and none of it is biting anybody.
+    if (answer.to === t.fetch?.who.id) for (const a of pack) if (isUp(a)) a.held = Math.max(a.held, 1);
+  }
   if (answer?.is === 'use') {
     const { thing } = answer, right = k.stops[thing] ?? 0, fed = thing === 'bread' && foe === 'goose';
     bag = bag.filter((b) => b !== thing); acts.push({ is: 'use', thing, works: right > 0 || fed });
@@ -157,7 +189,9 @@ function goRound(t: Trip, answer: Answer | null): Trip {
 export function answers(t: Trip): readonly Answer[] {
   const f = t.fight;
   if (!f || f.asked !== 'now') return [];
-  return [{ is: 'finish' }, { is: 'hold' }, ...spare(t, f.front).map((d): Answer => ({ is: 'swap', to: d.who.id })), ...t.bag.filter((b) => b !== 'bandages').map((thing): Answer => ({ is: 'use', thing }))];
+  // Whoever they came for can always get up, even when everybody else has their hands full. It is what they have been lying there thinking about.
+  const free = spare(t, f.front), theirs = standing(t).find((d) => d.who.id === t.fetch?.who.id && d.who.id !== f.front), ready = theirs && !free.includes(theirs) ? [...free, theirs] : free;
+  return [{ is: 'finish' }, { is: 'hold' }, ...ready.map((d): Answer => ({ is: 'swap', to: d.who.id })), ...t.bag.filter((b) => b !== 'bandages').map((thing): Answer => ({ is: 'use', thing }))];
 }
 
 /** Fight until it's over, or until there is something to ask. */
@@ -184,8 +218,8 @@ function settle(t: Trip, answer: Answer | null): Trip {
 export function openDoor(t: Trip, which: Which, front: string): Trip {
   if (t.at !== 'doors') throw new Error('There is no door to open');
   if (delver(t, front).health <= 0) throw new Error('They can’t go first. They can’t stand up');
-  const door: Door = doorsOf(t)[which], { pack, health } = T.foes[door.foe];
-  return fightOn({ ...t, at: 'fight', fight: { door, front, from: delver(t, front).health, asked: 'not yet', pack: Array.from({ length: pack }, () => ({ health, full: health, held: 0, reeling: false, lost: false, gone: false })), lit: false, rushAt: T.rounds, rounds: [], end: null } }, null);
+  const door: Door = doorsOf(t)[which], { pack, health } = T.foes[door.foe], there = t.fetch && t.floor === lastFloor(t) ? [{ who: t.fetch.who, health: T.fetch.health, wind: T.wind.full }] : [];
+  return fightOn({ ...t, party: [...t.party, ...there], at: 'fight', fight: { door, front, from: delver(t, front).health, asked: 'not yet', pack: Array.from({ length: pack }, () => ({ health, full: health, held: 0, reeling: false, lost: false, gone: false })), lit: false, rushAt: T.rounds, rounds: [], end: null } }, null);
 }
 export function answer(t: Trip, a: Answer): Trip {
   if (!answers(t).some((x) => JSON.stringify(x) === JSON.stringify(a))) throw new Error('Nobody can do that now');
@@ -201,8 +235,15 @@ export function deeper(t: Trip): Trip {
   if (!canGoDeeper(t)) throw new Error('Not from here');
   return { ...t, floor: t.floor + 1, at: 'doors', fight: null };
 }
-/** Up the stairs with all of it. */
+/** Leave whoever is down where they are, and go on with both hands free. The only thing in the game that can end with somebody dead, so it is never done for anybody. */
+export function leave(t: Trip, id: string): Trip {
+  const d = couldLeave(t);
+  if (!d || d.who.id !== id) throw new Error('Nobody can be left here');
+  const by = [...t.log].reverse().find((l) => l.down.includes(id)) ?? t.log[t.log.length - 1]!;
+  return { ...t, party: t.party.filter((p) => p !== d), left: { who: d.who, floor: t.floor, foe: by.door.foe, tell: by.door.tell } };
+}
+/** Up the stairs with all of it, or with as much as leaves room for whoever has to be carried. */
 export function goHome(t: Trip): Trip {
   if (t.at !== 'stairs') throw new Error('Not from here');
-  return { ...t, at: 'over', out: 'home' };
+  return { ...t, pile: homeWith(t), at: 'over', out: 'home' };
 }

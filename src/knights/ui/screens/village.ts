@@ -4,7 +4,7 @@ import { BARROW_AT, building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, 
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
-import { asSeen, boardNow, goneFrom, soulsOf, familyOn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game, type Notice } from '../../game';
+import { asSeen, boardNow, fetchNow, goneFrom, soulsOf, familyOn, handOn, hasEarned, homeOf, isLastField, isOpen, isRaw, moodOf, rawUntil, ruinOn, runPays, SCREENS, settle, settlerIn, suits, undone, waitingAtCourt, whoDid, whyNoHelp, type Desk, type Game, type Notice } from '../../game';
 import { GROUNDS_WORDS, SITE_TEXT, siteOn } from '../../grounds';
 import { CLAIM_WORDS } from '../../claims';
 import { SEAT_WORDS } from '../../seat';
@@ -27,7 +27,8 @@ import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
-import { BARROW, barrowIn } from '../barrow';
+import { BARROW, barrowIn, STONE } from '../barrow';
+import { NOT_FORGOTTEN } from '../delveFarewell';
 import { SHELF, shelfAbout } from '../trophies';
 import { fixtureCard } from '../fixture';
 import { familyLook } from '../villagers';
@@ -218,7 +219,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
 
   stage.onTap = ({ pick, tile }) => {
     const g = stage.ghost;
-    if (!g) { if (pick?.kind === 'guest') { if (pick.id === SHELF) desk.go('trophies'); else if (pick.id === BARROW) desk.go('delve'); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
+    if (!g) { if (pick?.kind === 'guest') { if (pick.id === SHELF) desk.go('trophies'); else if (pick.id === BARROW) desk.go('delve'); else if (pick.id === STONE) desk.go('delve', NOT_FORGOTTEN); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
     const { w, h } = building(g.id); aim(Math.round(tile.x - w / 2), Math.round(tile.y - h / 2));
   };
   stage.onDragGhost = aim;
@@ -261,7 +262,7 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     // Only while the village is what you are looking at, or the line lands on some other page.
     if (!covered) {
       if (turnOf(house) === 1 && !running) { if (offers.length) desk.tell('notice'); else if (game.competitions.finished.length) desk.tell('week'); }
-      if (game.lodgers.gate.length) desk.tell('lodger');
+      if (fetchNow(game)) desk.tell('below'); else if (game.lodgers.gate.length) desk.tell('lodger');
     }
     stage.follow(villageOf(game)); stage.setWeek(timeOfYear(house));
     // Whoever has your keep has hung their own colours on it, and on the fences.

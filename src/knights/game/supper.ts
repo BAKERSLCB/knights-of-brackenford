@@ -17,9 +17,9 @@ export const supper: System<Game, 'supper'> = {
     [Array.isArray(v.said) && v.said.every(text), 'said is not a list'],
     [v.heard === null || (isRecord(v.heard) && text(v.heard.id) && text(v.heard.text) && (v.heard.knightId === null || text(v.heard.knightId))), 'the line is broken'],
   ) : 'not an object'),
-  // Kept, not worked out again: by the time it is read, somebody may have left the table.
+  // Kept, not worked out again: by the time it is read, somebody may have left the table. Nobody says anything funny the night somebody doesn't come back up.
   morning: (game) => {
-    const { said } = game.supper, heard = overheard(game.house, said);
+    const { said } = game.supper, heard = game.house.lastWeek?.lines.some((l) => l.what === 'lostBelow') ? null : overheard(game.house, said);
     return { ...game, supper: { heard, said: heard ? [...said, heard.id].slice(-SUPPER.memory) : said } };
   },
 };

@@ -32,7 +32,7 @@ export function afterTheWeek({ tiredness }: LegsState, house: HouseState, rivals
     const at = whereabouts(house, id), n = now[id] ?? 0;
     if (at.at === 'busy' && at.errand.kind === 'quest') return tireBy(n, T.quest);
     if (drilled.has(id)) return tireBy(n, STAGES.drill.tires);
-    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && (at.errand.kind === 'duty' || at.errand.kind === 'delve')) ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : 0);
+    return rode.has(id) || watching.includes(id) || (at.at === 'busy' && (at.errand.kind === 'duty' || at.errand.kind === 'delve' || at.errand.kind === 'below')) ? n : restedBy(n, age, tents.has(id) ? STAGES.tents.less : 0);
   };
   for (const k of house.knights) put(k.id, yours(k));
   for (const { id, age } of rivals.flatMap((h) => h.riders)) put(id, rode.has(id) ? now[id] ?? 0 : restedBy(now[id], age));

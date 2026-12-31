@@ -25,7 +25,7 @@ export function guestList({ house, neighbours, lodgers, delve }: Game, spread: S
   const food = SPREADS[spread];
   return [
     // The hurt are carried down in their blankets, and whoever rode today is back by supper.
-    ...house.knights.map((k): Invited => { const w = whereabouts(house, k.id); return { guest: knightGuest(k), why: w.at === 'busy' && w.errand.kind === 'quest' ? WORDS.no.quest : delve.trip && w.at === 'busy' && w.errand.kind === 'delve' ? WORDS.no.delve : null }; }),
+    ...house.knights.map((k): Invited => { const w = whereabouts(house, k.id); return { guest: knightGuest(k), why: w.at === 'busy' && w.errand.kind === 'quest' ? WORDS.no.quest : w.at === 'busy' && w.errand.kind === 'below' ? WORDS.no.delve : delve.trip && w.at === 'busy' && w.errand.kind === 'delve' ? WORDS.no.delve : null }; }),
     ...lodgers.here.map(({ id }): Invited => ({ guest: otherGuest(`lodger:${id}`, LODGER_TEXT[id].short, LODGER_GUESTS[id]), why: null })),
     ...neighbours.neighbours.map((n): Invited => ({ guest: otherGuest(`lord:${n.who}`, LORD_SHORT[n.who], LORDS[n.who]), why: !food.feuding && feelingOf(n) === 'feud' ? WORDS.no.feud : null })),
     { guest: otherGuest('liege', LIEGE_GUEST.name, LIEGE_GUEST), why: food.liege ? null : WORDS.no.liege },

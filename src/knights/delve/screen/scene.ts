@@ -50,6 +50,8 @@ export class DelveScene {
   private pile = { crowns: 0, chests: 0, bump: -9999 };
   /** On their way up the stairs with all of it, and from when. */
   private off: { at: number; then(): void } | null = null;
+  /** Whoever is being left, from when, and what comes after. Nobody claps, and nobody moves. */
+  private stays: { id: string; at: number; then: (() => void) | null } | null = null;
   private shake = { at: -9999, force: 0 };
   private w = 1; private h = 1; private top = 0; private foot = 1; private view = { zoom: 1, x: 0, y: 0 };
   /** How far the picture is lifted, to make room for whatever is along the bottom, and how far it should be. */
@@ -74,7 +76,9 @@ export class DelveScene {
   more(film: DelveFilm): void { this.film = film; this.painted = this.t; this.cue = film.cues.filter((c) => c.at <= this.t).length; }
   /** Home. They take it with them. */
   leave(then: () => void): void { this.off = { at: this.wall, then }; }
-  private fresh(seed: number): void { this.since = 0; this.off = null; this.bits.reset(seed); this.shake.at = -9999; this.look = 0; this.puffs = 0; this.claps = 0; }
+  /** Somebody stays where they are, with a torch beside them, and the picture holds on it. Without `then` it was done before this was opened. */
+  rest(id: string, then: (() => void) | null = null): void { this.stays = { id, at: then ? this.wall : -9999, then }; this.claps = 9999; }
+  private fresh(seed: number): void { this.since = 0; this.off = this.stays = null; this.bits.reset(seed); this.shake.at = -9999; this.look = 0; this.puffs = 0; this.claps = 0; }
 
   get time(): number { return this.t; }
   /** Whether the film has got to where it stops, for a question or for good. */
@@ -103,7 +107,8 @@ export class DelveScene {
 
   tick(real: number, speed: number): void {
     this.wall += real; this.since += real; this.raised.now += (this.raised.want - this.raised.now) * Math.min(1, real / 130);
-    const f = this.film, p = this.hall, going = this.off;
+    const f = this.film, p = this.hall, going = this.off, stays = this.stays;
+    if (stays?.then && this.wall - stays.at > HOLD) { const { then } = stays; stays.then = null; then(); }
     if (going && this.wall - going.at > (this.still ? 0 : 1250)) { this.off = { at: going.at, then: () => undefined }; going.then(); }
     if (p) {
       this.t += real;
@@ -125,7 +130,7 @@ export class DelveScene {
           f.pack.forEach((_, i) => { const b = this.foe(i); if (b.there && !b.down && b.pose.amp > 0.6 && f.foe !== 'ghost') this.bits.dust(b.x - b.dir * 22, b.y + 1, b.dir, f.foe === 'goose' ? 0.35 : f.pack.length > 1 ? 0.6 : 1, ['#8a86a0', '#6c6884']); });
         }
       }
-      if (this.t > f.settled && f.asks === null) { const was = Math.floor(this.claps / 170); this.claps += real; const now = Math.floor(this.claps / 170); if (now !== was && this.claps < 2600) hearClap(this.audio, now, this.alone); }
+      if (this.t > f.settled && f.asks === null) { const was = clapAt(this.claps, f.got); this.claps += real; const now = clapAt(this.claps, f.got); if (now !== was && this.claps < (f.got ? ALL + 2400 : 2600)) hearClap(this.audio, now, f.got ? false : this.alone); }
       this.ahead(f, speed);
     }
     this.bits.tick(real * Math.min(speed, 3));
@@ -188,14 +193,22 @@ export class DelveScene {
     // Whoever is walking takes the rest of them, and the pile, off to the left.
     const away = this.off ? (this.still ? 999 : Math.max(0, this.wall - this.off.at) ** 1.25 * 0.047) : 0;
     const borne: ManNow[] = [];
+    const stays = this.stays, them = stays && men.find((m) => m.id === stays.id);
+    if (them) {
+      const by = men.find((m) => m.id === them.by), u = this.still ? 1 : Math.min(1, (this.wall - stays!.at) / 520);
+      if (by) { by.carrying = null; them.by = null; them.x = by.x + 60; them.y = by.y - 4; }
+      them.lift = 12; them.as = { is: 'fallen', frame: 5 };
+      // The others stand back from them, one side or the other, and look.
+      for (const m of men) if (!m.down) { const left = m === by || (!by && m.x < them.x), to = left ? Math.min(m.x, them.x - 62) : Math.max(m.x, them.x + 70), far = to - m.x; m.x += far * u; m.dir = u < 1 && Math.abs(far) > 4 ? (far < 0 ? -1 : 1) : left ? 1 : -1; m.as = u < 1 && Math.abs(far) > 4 ? { is: 'run', frame: ((Math.floor((m.x * m.dir) / 6.5) % 8) + 8) % 8 } : { is: 'look' }; }
+    }
     if (away) {
       // Somebody with their hands free picks up whoever is on the floor. When nobody has, the skeletons do it.
       const free = men.filter((m) => !m.down && !m.carrying);
-      for (const m of men) if (m.down && !m.by) { const c = free.shift(); if (c) { m.by = c.id; c.carrying = m.id; m.x = c.x; m.y = c.y; m.dir = 1; m.lift = 50; } else { m.lift = 40; borne.push(m); } }
-      men.forEach((m, i) => { m.x -= away; if (!m.down) { m.dir = -1; m.as = { is: 'run', frame: ((Math.floor((-m.x + i * 20) / 6.5) % 8) + 8) % 8 }; } });
+      for (const m of men) if (m.down && !m.by && m !== them) { const c = free.shift(); if (c) { m.by = c.id; c.carrying = m.id; m.x = c.x; m.y = c.y; m.dir = 1; m.lift = 50; } else { m.lift = 40; borne.push(m); } }
+      men.forEach((m, i) => { if (m === them) return; m.x -= away; if (!m.down) { m.dir = -1; m.as = { is: 'run', frame: ((Math.floor((-m.x + i * 20) / 6.5) % 8) + 8) % 8 }; } });
     }
     if (f && !this.still) {
-      const xs = [...men.filter((m) => !m.by && m.x > -125).map((m) => m.x), ...foes.filter((b) => b.there && !b.down && b.x < 190).map((b) => b.x)], room = Math.max(0, HALL.half - 12 - this.w / this.view.zoom / 2), over = this.t > f.settled && f.won, want = over ? -room : xs.length ? Math.max(-room, Math.min(room, (Math.min(...xs) + Math.max(...xs)) / 2)) : 0;
+      const xs = [...men.filter((m) => !m.by && m.x > -125 && !(m.down && f.men.some((o) => o.id === m.id && o.waits === Infinity))).map((m) => m.x), ...foes.filter((b) => b.there && !b.down && b.x < 190).map((b) => b.x)], room = Math.max(0, HALL.half - 12 - this.w / this.view.zoom / 2), over = this.t > f.settled && f.won, want = them ? Math.max(-room, Math.min(room, them.x)) : over && !f.got ? -room : xs.length ? Math.max(-room, Math.min(room, (Math.min(...xs) + Math.max(...xs)) / 2)) : 0;
       this.look += (want - this.look) * 0.05;
     }
     this.frame();
@@ -227,7 +240,10 @@ export class DelveScene {
     if (f) {
       foes.forEach((b, i) => { if (b.there) all.push({ y: b.y + (b.down ? -10 : 0), draw: () => this.prowl(ctx, f, b, i, ox, oy) }); if (b.there && f.foe === 'ghost') lights.push({ x: b.x, y: -44, r: 62, of: 0.7 * b.fade }); if (f.foe === 'dragon' && b.pose.snap > 0.2) lights.push({ x: b.x + b.dir * 80, y: -30, r: 120, of: b.pose.snap }); });
       const l = lootAt(f, this.t, this.still);
-      if (l.there) { all.push({ y: l.up > 20 ? 300 : l.y, draw: () => { if (l.up < 2) shadow(ctx, Math.round(ox + l.x), Math.round(oy + l.y), 22); ctx.drawImage(this.frames.get(`loot-${f.loot}`, () => lootArt(f.loot)), Math.round(ox + l.x) - LOOT.x, Math.round(oy + l.y - l.up) - LOOT.y); } }); lights.push({ x: l.x, y: l.y - l.up - 8, r: 40, of: 0.7 }); }
+      if (l.there && !f.bare) { all.push({ y: l.up > 20 ? 300 : l.y, draw: () => { if (l.up < 2) shadow(ctx, Math.round(ox + l.x), Math.round(oy + l.y), 22); ctx.drawImage(this.frames.get(`loot-${f.loot}`, () => lootArt(f.loot)), Math.round(ox + l.x) - LOOT.x, Math.round(oy + l.y - l.up) - LOOT.y); } }); lights.push({ x: l.x, y: l.y - l.up - 8, r: 40, of: 0.7 }); }
+      // A lantern, for as long as they have been here. It moves for nobody.
+      if (f.men.some((m) => m.waits !== undefined)) { const [x, y] = HALL.lies; all.push({ y: y - 9, draw: () => lantern(ctx, Math.round(ox + x) + 34, Math.round(oy + y) - 1) }); lights.push({ x: x + 30, y: y - 8, r: 60 * flick(4), of: 1 }); }
+      if (them && this.wall - stays!.at > (this.still ? 0 : 380)) { const x = them.x + 42 * (them.x > 120 ? -1 : 1), y = them.y + 7; all.push({ y: y - 6, draw: () => flame(ctx, ox + x, oy + y, this.still ? 0 : this.wall) }); lights.push({ x, y: y - 20, r: 92 * flick(5), of: 1 }); }
       if (f.torch && this.t >= f.torch.at) { const { x, y } = f.torch; all.push({ y, draw: () => flame(ctx, ox + x, oy + y, this.still ? 0 : this.wall) }); lights.push({ x, y: y - 26, r: 96 * flick(5), of: 1 }); }
       const w0 = f.thrown;
       if (w0 && this.t >= w0.at && this.t < w0.until) {
@@ -240,7 +256,7 @@ export class DelveScene {
     }
     for (const m of borne) [-22, 22].forEach((dx, i) => all.push({ y: m.y + (i ? 4 : -12), draw: () => this.carrier(ctx, ox + m.x + dx, oy + m.y + (i ? 5 : -3), -1, true, i ? 1 : 0) }));
     // Whoever is in front has the light with them, and the question puts out most of the rest.
-    const asking = f?.asks != null && this.t >= f.asks ? Math.min(1, this.still ? 1 : this.waited / 350) : 0;
+    const asking = them && !away ? (this.still ? 1 : Math.min(1, (this.wall - stays!.at) / 500)) : f?.asks != null && this.t >= f.asks ? Math.min(1, this.still ? 1 : this.waited / 350) : 0;
     if (f) { for (const l of lights) l.of *= 1 - 0.45 * asking; for (const m of men) if (!m.by && (m.x > -122 || m.down)) lights.push({ x: m.x, y: m.y - (m.down ? 10 : 34), r: 74 * flick(3), of: m.down ? 0.6 : 0.9 }); for (const b of foes) if (b.there) lights.push({ x: b.x, y: -34, r: 80, of: (b.down ? 0.4 : 0.6) * (1 - 0.3 * asking) }); }
     for (const d of all.sort((a, b) => a.y - b.y)) d.draw();
     for (const l of loose) if (flying(l)) this.thing(ctx, l, ox, oy);
@@ -262,7 +278,7 @@ export class DelveScene {
 
   /** Words go on at full resolution, so they stay sharp. */
   private words(out: Ctx, f: DelveFilm | null, men: readonly ManNow[], foes: readonly FoeNow[], wantX: number, wantY: number): void {
-    if (!f || this.off) return;
+    if (!f || this.off || this.stays) return;
     const { zoom } = this.view, s = this.canvas.width / this.w, spot = (x: number, y: number): [number, number] => [(x + wantX) * zoom * s, (y + wantY) * zoom * s];
     const taken: { x: number; y: number; half: number }[] = [], word = (text: string, x: number, wanted: number, size: number, color: string): void => {
       out.font = `400 ${Math.round(size * s)}px "Jersey 10", "Inter", sans-serif`; out.textAlign = 'center'; out.lineJoin = 'round';
@@ -304,22 +320,22 @@ export class DelveScene {
       // Hung on the left.
       const left = Math.round(ox + x) - 37; ctx.drawImage(art, left - Math.round((DOOR.x - 37) * wide), Math.round(oy + y) - DOOR.y, Math.round(DOOR.w * wide), DOOR.h);
       if (p.chosen === null || mine) lights.push({ x, y: y - 52, r: mine ? 92 : 66, of: mine ? 1 : 0.55 });
-      const lx = Math.round(ox + x + LOOT_AT), ly = Math.round(oy + y + 20); shadow(ctx, lx, ly, 20); ctx.drawImage(loot, lx - LOOT.x, ly - LOOT.y); lights.push({ x: x + LOOT_AT, y: y + 10, r: 36, of: 0.8 });
+      const lx = Math.round(ox + x + LOOT_AT), ly = Math.round(oy + y + 20); if (!d.crowns && d.loot !== 'supper') return; shadow(ctx, lx, ly, 20); ctx.drawImage(loot, lx - LOOT.x, ly - LOOT.y); lights.push({ x: x + LOOT_AT, y: y + 10, r: 36, of: 0.8 });
     });
   }
 
   private crowd(ctx: Ctx, ox: number, oy: number, lights: Light[], behind: boolean): void {
     // They are painted over the room, inside the stand: the posts go over them again, so nobody is in front of one.
     if (behind) return;
-    const f = this.film!, clapping = this.t > f.settled && f.asks === null, tense = f.rushes.some((r) => this.t >= r.from && this.t < r.at), hits = f.cues.some((c) => (c.noise === 'floor' || c.noise === 'kill' || c.noise === 'crash' || c.noise === 'rush') && this.t >= c.at && this.t < c.at + 900);
-    const beat = this.still ? 3 : tense ? Math.floor(this.wall / 120) % 4 : clapping ? Math.floor(this.claps / 170) % 4 : hits ? 1 : Math.floor(this.wall / 2600) % 5 === 0 ? 2 : 3, art = this.frames.get(`crowd-${beat}-${this.alone}`, () => crowdArt(beat, this.alone)), x = ox - CROWD.w / 2, y = oy + ROOM.rail - CROWD.h + (clapping && !this.still && !this.alone && beat % 2 ? -1 : 0);
+    const f = this.film!, clapping = this.t > f.settled && f.asks === null && !this.stays, alone = this.alone && !(f.got && this.claps > ALL), tense = f.rushes.some((r) => this.t >= r.from && this.t < r.at), hits = f.cues.some((c) => (c.noise === 'floor' || c.noise === 'kill' || c.noise === 'crash' || c.noise === 'rush') && this.t >= c.at && this.t < c.at + 900);
+    const beat = this.still ? 3 : tense ? Math.floor(this.wall / 120) % 4 : clapping ? (clapAt(this.claps, f.got) + 4) % 4 : hits ? 1 : Math.floor(this.wall / 2600) % 5 === 0 ? 2 : 3, art = this.frames.get(`crowd-${beat}-${alone}`, () => crowdArt(beat, alone)), x = ox - CROWD.w / 2, y = oy + ROOM.rail - CROWD.h + (clapping && !this.still && !alone && beat % 2 ? -1 : 0);
     ctx.drawImage(art, 0, 0, CROWD.w, CROWD.h - 4, x, y + 4, CROWD.w, CROWD.h - 4);
     // They are put away the moment anybody is hurt, and nobody has one up for a rush.
     const shown = f.cards.find((c) => this.t >= c.at && this.t < c.at + CARD && !f.cues.some((x) => ['maul', 'floor', 'roar', 'rush'].includes(x.noise) && x.at > c.at && x.at <= this.t)), up = shown ? (this.still ? 1 : Math.min(1, (this.t - shown.at) / 140, (shown.at + CARD - this.t) / 140)) : 0;
-    if (shown) (this.alone ? [62] : [-88, -36, 62]).forEach((cx, i) => card(ctx, ox + cx, Math.round(oy + ROOM.rail + 2 - 30 * up), shown.marks[i]!));
+    if (shown) (alone ? [62] : [-88, -36, 62]).forEach((cx, i) => card(ctx, ox + cx, Math.round(oy + ROOM.rail + 2 - 30 * up), shown.marks[i]!));
     ctx.drawImage(this.back!, ROOM.x - 254, ROOM.y + ROOM.rail - 1, 508, 11, ox - 254, oy + ROOM.rail - 1, 508, 11);
     for (let i = -2; i <= 2; i++) ctx.drawImage(this.back!, ROOM.x + i * 125 - 7, ROOM.y + ROOM.roof, 14, ROOM.rail - ROOM.roof, ox + i * 125 - 7, oy + ROOM.roof, 14, ROOM.rail - ROOM.roof);
-    if (this.alone) lights.push({ x: 62, y: ROOM.rail - 22, r: 30, of: 0.8 }); else for (let i = -3; i <= 3; i++) lights.push({ x: i * 72, y: ROOM.rail - 22, r: 58, of: clapping ? 0.62 : 0.42 });
+    if (alone) lights.push({ x: 62, y: ROOM.rail - 22, r: 30, of: 0.8 }); else for (let i = -3; i <= 3; i++) lights.push({ x: i * 72, y: ROOM.rail - 22, r: 58, of: clapping ? 0.62 : 0.42 });
   }
 
   private heap(ctx: Ctx, x: number, y: number): void {
@@ -409,6 +425,10 @@ export class DelveScene {
   }
 }
 
+/** How long the picture holds on somebody being left. */
+const HOLD = 2000;
+/** The slow one: who starts it takes their time, and then it is all of them. */
+const ALL = 2100, clapAt = (ms: number, slow: boolean): number => (!slow ? Math.floor(ms / 170) : ms < ALL ? Math.floor(4 * (ms / ALL) ** 1.6) - 4 : Math.floor((ms - ALL) / 170));
 /** How long a mark is held up for. */
 const CARD = 1500;
 const DIGITS = ['75557', '26227', '71747', '71717', '55711', '74717', '74757', '71122', '75757', '75717'];
@@ -424,6 +444,14 @@ function bread(ctx: Ctx, x: number, y: number): void {
   const box = (c: string, a: number, b: number, w: number, h: number): void => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, Math.round(y) + b, w, h); };
   box('#3a2216', -9, -9, 18, 9); box('#a8692c', -8, -8, 16, 7); box('#d99a48', -7, -8, 13, 3); box('#ffecb8', 5, -7, 3, 5); box('#6b3d1c', -4, -7, 1, 3); box('#6b3d1c', 0, -7, 1, 3);
 }
+
+/** A small one, stood on the floor, that has been burning for some time. */
+function lantern(ctx: Ctx, x: number, y: number): void {
+  const box = (c: string, a: number, b: number, w: number, h: number): void => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  box('#120c1e', -6, -14, 12, 15); box('#4c4a57', -5, 0, 10, 1); box('#4c4a57', -5, -13, 10, 2); box('#f39a35', -4, -11, 8, 11); box('#ffc45a', -3, -9, 6, 8); box('#fffbe0', -1, -7, 2, 5); box('#4c4a57', -3, -16, 6, 2); box('#918f9a', -5, -13, 10, 1);
+}
+/** The same one, by itself. */
+export function lanternArt(): HTMLCanvasElement { const c = document.createElement('canvas'), ctx = c.getContext('2d'); c.width = 14; c.height = 20; if (ctx) lantern(ctx, 7, 18); return c; }
 
 /** Something from the shed, small. */
 export function thingArt(thing: Thing): HTMLCanvasElement {

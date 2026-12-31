@@ -2,7 +2,7 @@
 // rival whose house has done with them. What they do once they have one is in src/knights/game/brings.ts.
 import { BRINGS_WORDS, FAMILY_WORDS } from '../../families';
 import { GROUNDS_WORDS } from '../../grounds';
-import { knightIn } from '../../house';
+import { knightIn, aboveGround } from '../../house';
 import { groundOf, type PlotId } from '../../land';
 import { LOYALTY } from '../../loyalty';
 import { retiring, saidSo } from '../ageing';
@@ -26,7 +26,7 @@ export const askCottage: Matter = {
     if (!isOpen(game, 'court') || !spare(game)) return [];
     // Not on the morning they say they are stopping: that is a conversation of its own.
     const told = new Set(saidSo(game).map((k) => k.id));
-    return game.house.knights.filter((k) => retiring(game, k.id) && !told.has(k.id) && game.pages.staying?.id !== k.id && k.loyalty.now >= LOYALTY.from.content && !lastCame(game, 'askCottage', k.id)).slice(0, 1).map((k) => ({ who: k.id, pull: 2 }));
+    return aboveGround(game.house).filter((k) => retiring(game, k.id) && !told.has(k.id) && game.pages.staying?.id !== k.id && k.loyalty.now >= LOYALTY.from.content && !lastCame(game, 'askCottage', k.id)).slice(0, 1).map((k) => ({ who: k.id, pull: 2 }));
   },
   stands: (game, { who }) => spare(game) !== undefined && !!knightIn(game.house, who) && !game.brings.old.some((o) => o.id === who) && game.pages.staying?.id !== who,
   scene(game, { who }) {

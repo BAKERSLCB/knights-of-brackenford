@@ -4,7 +4,7 @@
 import type { Length } from '../contracts';
 import { DEAL_WORDS as SAY, DEALS, forSale, haggled, listening, offerFor, type Deal, type ForSale, type Haggled, type Offer, type Offered, type Struck, type Tempted, type Tent } from '../deals';
 import { HOUSES_TUNING, takeOut } from '../houses';
-import { bedsIn, dayOf, knightIn, letGo, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, type HouseKnight } from '../house';
+import { bedsIn, dayOf, knightIn, letGo, endOf, hire, HOUSE, overallOf, seasonAt, turnOf, aboveGround, type HouseKnight } from '../house';
 import { loyaltyWord } from '../loyalty';
 import { WEIGHTS } from '../memory';
 import { feelingOf, warm, houseName } from '../neighbours';
@@ -41,7 +41,7 @@ export function tentOf(game: Game, when = stageNow(game)?.id ?? ''): Tent {
 /** Whoever of these a house could have: staying in the game, and yours long enough that you aren't just passing them on. Your first four always have been. */
 export function couldGo(game: Game, from: readonly HouseKnight[] = inCamp(game)): (Offered & { left: number })[] {
   const day = dayOf(game.house), season = (turn: number): number => seasonAt({ ...day, turn });
-  return game.house.knights.length <= HOUSE.fewest ? [] : from.filter((k) => !retiring(game, k.id) && !k.contract.over && !k.contract.met && (k.joined <= 1 || game.house.season - season(k.joined) >= DEALS.settled))
+  return aboveGround(game.house).length <= HOUSE.fewest ? [] : from.filter((k) => !retiring(game, k.id) && !k.contract.over && !k.contract.met && (k.joined <= 1 || game.house.season - season(k.joined) >= DEALS.settled))
     .map((k) => ({ id: k.id, stats: k.stats, ceilings: k.ceilings, order: k.order, overall: overallOf(k), age: k.age ?? AGEING.unknown, traits: k.traits, left: season(k.contract.until) - game.house.season + 1 }));
 }
 

@@ -11,14 +11,14 @@ import type { HouseState } from './types';
 import { WORDS } from './words';
 
 /** Who a quest sends to the door. The quest says what they are called and where they come from; the dice do the rest. */
-export function promisedKnight(h: HouseState, questId: QuestId, which = 0): Recruit {
+export function promisedKnight(h: HouseState, questId: QuestId, which = 0, lost: readonly { name: string; byname?: string }[] = []): Recruit {
   const { joins } = questDef(questId), { tier, oldest } = SPOILS.knight, dice = diceFor(h.seed, turnOf(h), `joins:${questId}:${which}`);
   if (!joins) throw new Error(`${questId} pays a knight but doesn't say who`);
   const here = [...h.knights, ...h.waiting];
   for (let i = 0; i < 4000; i++) {
     const r = makeRecruit(Math.floor(dice.next() * 4294967296), { tier });
     const fits = r.age <= oldest && joins.titles.some((t) => r.title.startsWith(`${t} `));
-    if (fits && !here.some((k) => k.id === r.id || k.name === r.name || k.byname === r.byname)) {
+    if (fits && !here.some((k) => k.id === r.id || k.name === r.name || k.byname === r.byname) && !lost.some((k) => k.name === r.name || k.byname === r.byname)) {
       // The same quest can come round again. The second one has a past of their own.
       return here.some((k) => k.background === joins.background) ? r : { ...r, background: joins.background };
     }
@@ -32,11 +32,11 @@ function winPatron(h: HouseState, who: string): HouseState {
 }
 
 /** Hand the house everything on a quest's reward list except crowns and renown, which are paid with the story, and what goes in the armoury (src/knights/game/finds.ts). */
-export function takeSpoils(h: HouseState, questId: QuestId, reward: readonly RewardItem[]): HouseState {
+export function takeSpoils(h: HouseState, questId: QuestId, reward: readonly RewardItem[], lost: readonly { name: string; byname?: string }[] = []): HouseState {
   let next = h;
   for (const r of reward) {
     for (let i = 0; i < r.amount && r.kind !== 'coins' && r.kind !== 'renown'; i++) {
-      next = r.kind === 'land' ? movePlot(next, { from: 'wild', to: 'you', why: 'quest' }).house : r.kind === 'knight' ? welcome(next, promisedKnight(next, questId, i)) : r.kind === 'patron' ? winPatron(next, r.patron) : next;
+      next = r.kind === 'land' ? movePlot(next, { from: 'wild', to: 'you', why: 'quest' }).house : r.kind === 'knight' ? welcome(next, promisedKnight(next, questId, i, lost)) : r.kind === 'patron' ? winPatron(next, r.patron) : next;
     }
   }
   return next;

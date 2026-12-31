@@ -293,6 +293,13 @@ The screen entry: `{ id: 'delve', label: 'The hole', hello: 'delve', when: (g) =
 
 # PR B: left behind
 
+**Built** (31 December 2026). [Left behind](delve.md#left-behind) says how it works now, and wins wherever this page says something else. What is below is the plan as it was, so that nobody has to guess why. Built differently:
+
+- **Carrying somebody costs half of what was found below the Black Door,** and not all of it. All of it made going on past the door the wrong answer for everybody.
+- **Fetching is 10 easier** than the house's own hole, and not 8.
+- **The names in the code:** the numbers are in `DELVE_TUNING.carry`, `DELVE_TUNING.fetch` and `DELVE_HOUSE_TUNING`, the rules are in `game/below.ts` and not `game/delve.ts`, the line for somebody nobody fetched is `lostBelow` and not `died`, `below` keeps the knight as they went down, and a grave keeps their `figure` and not only their look.
+- **The Crier** says only that they did not come back up, with nothing else in the paper that week: no smaller stories and no small ads.
+
 Branch `claude/delve-left-behind`, on top of A. Title: "Let somebody be left down the hole, and go back for them".
 
 ## B1. Minute by minute: leaving
@@ -419,7 +426,7 @@ graves?: readonly { id: string; name: string; title: string; byname?: string; lo
 - **The truth is `below`.** The knight stays in `house.knights` with `busy[id] = { kind: 'below', id: 'delve', title: 'Down the hole', freeFrom: until + 2 }`. The `+ 2` keeps them busy until this system has dealt with them. It also means a list that shows weeks would show one too many, so show none. Fetching, being brought up or dying removes the entry by hand.
 - `Errand.kind` gains `'below'`. `Line.what` gains `'died'`.
 - **Their gear is down there with them.** In `armoury/types.ts`, `Thing.away.why` gains `'below'`, with `until` the same as `freeFrom` and "Down the hole" in `whyNotUse`. Selling it is refused. Fetched, `away` comes off and the armour needs mending. Otherwise the things are removed.
-- **The check never refuses a save over this.** If `below.id` isn't in the house, a `morning` clears `below`. If the knight is there but not busy, it puts the entry back. If `until` has somehow passed, this week is the week, so there is always one chance to go. An unknown creature falls back to the first one allowed on that floor.
+- **The check never refuses a save over this.** If `below.id` isn't in the house, a `morning` clears `below`. If the knight is there but not busy, it puts the entry back. If `until` has somehow passed, this week is the week, so there is always one chance to go. A creature this version has never heard of is the one thing it does refuse, because nothing can be drawn behind that door.
 - `Trip` gains `readonly left?: { who: PairFighter; floor: number; foe: Foe; tell: string }` and `readonly fetch?: { who: PairFighter; to: number; foe: Foe; tell: string }`.
 - **`leave(t, id)`** in delve.ts moves that delver from `party` to `left`. Then nobody is `fallen`, so swapping works by itself.
 - **`canGoDeeper` must change.** Today it asks for fewer than two fallen, which only works for a party of three: after leaving one, a single knight could carry the other deeper alone. Ask for `!fallen(t).length || standing(t).length >= 2`.

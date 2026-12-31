@@ -141,7 +141,7 @@ function bank(purse: Purse, reward: readonly RewardItem[]): Purse {
   return { coins, renown, land, knights, gear, patrons };
 }
 
-/** They made it, or they come home hurt with nothing. Nobody dies. */
+/** They made it, or they come home hurt with nothing. Nobody ever dies on a quest. */
 function comeHome(state: QuestState, trip: Expedition): QuestState {
   const { questId } = trip.offer, def = questDef(questId), { restDone, restMissed, storyRest } = QUEST_TUNING.board;
   // Called home, it never ended: a story stays where it was, and the quest can turn up again.

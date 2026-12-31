@@ -28,6 +28,10 @@ export const DELVE_TUNING = {
   party: 3, bag: 2,
   /** The floors above the Black Door, and all of them. */
   black: 4, floors: 6,
+  /** How much of what was found past the Black Door has to stay there when somebody has to be carried. */
+  carry: 0.5,
+  /** Going back for somebody: how many floors of it there are, and what they have left when they get up. */
+  fetch: { floors: 3, health: 6 },
   /** For each floor: how fierce, and what a plain heap of coins is worth. The step after the Black Door is the frightening one. */
   floor: [{ fierce: 40, pay: 12 }, { fierce: 46, pay: 16 }, { fierce: 52, pay: 24 }, { fierce: 58, pay: 36 }, { fierce: 70, pay: 65 }, { fierce: 84, pay: 110 }],
   loot: { coins: { pay: 1, fierce: 0 }, chest: { pay: 1.6, fierce: 10 }, supper: { pay: 0.5, fierce: 0 } } satisfies Record<Loot, { pay: number; fierce: number }>,

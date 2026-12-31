@@ -5,7 +5,7 @@ import { isHouseId, type HouseId } from '../../art/knights';
 import { admirersOf } from '../captain';
 import { lastSeasonOf } from '../contracts';
 import { DEALS, poacher, poachedFor } from '../deals';
-import { atHome, dayOf, knightIn, overallOf, turnOf, type HouseKnight } from '../house';
+import { atHome, dayOf, knightIn, overallOf, turnOf, downTheHole, type HouseKnight } from '../house';
 import { HOUSES_TUNING } from '../houses';
 import { isRestless, loyaltyWord } from '../loyalty';
 import { AGEING } from '../people';
@@ -19,10 +19,10 @@ import type { Game } from './systems';
 export interface Talk { id: string; house: HouseId; /** The turn it began. */ since: number; /** Somebody has told you. */ told?: true }
 export interface PoachingState { talk: Talk | null; /** The last season anybody tried. Once a season is enough. */ season: number }
 
-/** The house that has been talking to them, or null. It ends the moment they are Content, or sign again. Somebody already packed doesn't change their mind. */
+/** The house that has been talking to them, or null. It ends the moment they are Content, or sign again, or go down a hole and stay there. Somebody already packed doesn't change their mind. */
 export function poacherOf(game: Game, k: HouseKnight): HouseId | null {
   const { talk } = game.poaching;
-  if (talk?.id !== k.id) return null;
+  if (talk?.id !== k.id || downTheHole(game.house, k.id)) return null;
   return k.contract.over || (isRestless(k.loyalty) && lastSeasonOf(k.contract, dayOf(game.house)) && !k.contract.met && !retiring(game, k.id)) ? talk.house : null;
 }
 /** And whether you know. */
@@ -50,7 +50,7 @@ function begins(game: Game): Game {
   const { house } = game, turn = turnOf(house);
   if (turn < HOUSES_TUNING.starts || !isOpen(game, 'court') || game.poaching.season >= house.season) return game;
   const dice = diceFor(house.seed, turn, 'poaching'), crossed = new Set(game.memory.facts.flatMap((f) => (f.what === 'tempted' && f.by.house === house.colours ? [f.to.house] : [])));
-  const all = house.knights.filter((k) => isRestless(k.loyalty) && lastSeasonOf(k.contract, dayOf(house)) && !k.contract.over && !k.contract.met && !retiring(game, k.id)).sort((a, b) => overallOf(b) - overallOf(a) || (a.id < b.id ? -1 : 1));
+  const all = house.knights.filter((k) => !downTheHole(house, k.id) && isRestless(k.loyalty) && lastSeasonOf(k.contract, dayOf(house)) && !k.contract.over && !k.contract.met && !retiring(game, k.id)).sort((a, b) => overallOf(b) - overallOf(a) || (a.id < b.id ? -1 : 1));
   for (const k of all) {
     const roll = dice.next(), pick = dice.next(), who = poacher(tentOf(game, 'poached'), asOffered(k), crossed, roll, pick);
     if (who) return { ...game, poaching: { talk: { id: k.id, house: who, since: turn }, season: house.season } };

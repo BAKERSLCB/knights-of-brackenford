@@ -68,6 +68,11 @@ export function whereabouts(h: HouseState, id: string): Whereabouts {
 }
 export const atHome = (h: HouseState): HouseKnight[] => h.knights.filter((k) => whereabouts(h, k.id).at === 'home');
 
+/** Whether they have been left under Barrow Hill and nobody has fetched them yet. They are paid, and that is all that happens to them. */
+export const downTheHole = (h: Pick<HouseState, 'busy' | 'season' | 'week' | 'short'>, id: string): boolean => h.busy[id]?.kind === 'below' && h.busy[id]!.freeFrom > turnOf(h);
+/** The house without them: whoever could answer the door, or go and fetch them. */
+export const aboveGround = (h: HouseState): HouseKnight[] => h.knights.filter((k) => !downTheHole(h, k.id));
+
 /** Why this knight can't be given something to do, or null. */
 function excuse(h: HouseState, id: string): string | null {
   const k = knightIn(h, id), w = whereabouts(h, id);
@@ -113,7 +118,7 @@ const statLine = (k: HouseKnight, stat: StatId, points: number, why: string): Li
 export function giveXp(h: HouseState, id: string, xp: number, why: string, source: string): HouseState {
   const k = knightIn(h, id);
   // Past a certain age there is nothing left to teach them.
-  if (!k || xp <= 0 || !learns(k.age)) return h;
+  if (!k || xp <= 0 || !learns(k.age) || downTheHole(h, id)) return h;
   const { knight, gained } = learn(k, xp, diceFor(h.seed, turnOf(h), `xp:${source}:${id}`));
   return note(swap(h, knight), ...(Object.entries(gained) as [StatId, number][]).map(([s, n]) => statLine(k, s, n, why)));
 }
@@ -121,7 +126,7 @@ export function giveXp(h: HouseState, id: string, xp: number, why: string, sourc
 /** Points in one stat, up to the knight's ceiling. For a building that trains that stat. */
 export function giveStat(h: HouseState, id: string, stat: StatId, points: number, why: string): HouseState {
   const k = knightIn(h, id);
-  if (!k || !learns(k.age)) return h;
+  if (!k || !learns(k.age) || downTheHole(h, id)) return h;
   const got = raiseStat(k, stat, points);
   return got.points ? note(swap(h, got.knight), statLine(k, stat, got.points, why)) : h;
 }
@@ -175,7 +180,7 @@ export const bedsIn = (h: Pick<HouseState, 'turnedOut'>): number => (h.turnedOut
 export function letGo(h: HouseState, id: string): Outcome {
   const why = excuse(h, id), k = knightIn(h, id);
   if (why || !k) return no(why ?? WORDS.no.stranger);
-  if (h.knights.length <= HOUSE.fewest) return no(WORDS.no.last);
+  if (aboveGround(h).length <= HOUSE.fewest) return no(WORDS.no.last);
   return { ok: true, house: note({ ...h, knights: forget(h.knights.filter((o) => o !== k), id) }, { what: 'left', knightId: id, text: WORDS.left(k.title) }) };
 }
 
@@ -197,7 +202,7 @@ export const walkOut = (h: HouseState, id: string, text: string): HouseState => 
  */
 export function retire(h: HouseState, id: string): HouseState {
   const k = knightIn(h, id);
-  if (!k || !freeNext(h, id) || h.knights.length <= HOUSE.fewest) return h;
+  if (!k || !freeNext(h, id) || aboveGround(h).length <= HOUSE.fewest) return h;
   return note({ ...h, knights: forget(h.knights.filter((o) => o !== k), id) }, { what: 'retired', knightId: id, text: WORDS.retired(k.title) });
 }
 

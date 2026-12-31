@@ -26,6 +26,10 @@ export const DELVE_HOUSE_TUNING = {
   news: 3,
   /** How often there is something odd at the very bottom, as long as the house hasn't got them all. */
   find: 0.5,
+  /** Leaving somebody: the fewest in the house and how old they have to be. Then what it costs when nobody goes back: renown, and loyalty from their friends and from everybody else. */
+  below: { fewest: 4, age: 18, renown: -10, friends: -12, others: -5 },
+  /** Going back: how much easier it is than the house's own hole, and the weeks they miss, fetched or carried up by the skeletons. */
+  fetch: { easier: 10, hurt: 1, broughtUp: 3 },
 } as const;
 const T = DELVE_HOUSE_TUNING, clamp = (n: number, { min, max }: { min: number; max: number }): number => Math.min(max, Math.max(min, n));
 

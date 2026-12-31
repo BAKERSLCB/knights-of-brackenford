@@ -9,7 +9,7 @@ import type { Rng } from '../../utils/rng';
 import { diceFor } from '../quests/dice';
 import { healer, overslept, trainingRate } from './habits';
 import { afterWeek } from '../bonds';
-import { atHome, bonded, change, giveXp, knightIn, newTally, note, remember, wageBill } from './house';
+import { atHome, bonded, change, downTheHole, giveXp, knightIn, newTally, note, remember, wageBill } from './house';
 import { fillBeds, payGifts } from './spoils';
 import { turnOf, weeksIn } from './time';
 import { TRAINING, WAGES } from './tuning';
@@ -68,7 +68,7 @@ function payWages(h: HouseState): HouseState {
 function houseSteps<G extends HasHouse>(): WeekStep<G>[] {
   const step = (id: string, when: WeekPlace, run: (h: HouseState, at: Moment) => HouseState): WeekStep<G> => ({ id, when, run: (g, at) => ({ ...g, house: run(g.house, at) }) });
   return [step('training', 'training', train), step('healing', 'healing', heal), step('wages', 'wages', payWages),
-    step('bonds', 'season', (h, at) => bonded(h, afterWeek(h.knights, atHome(h).map((k) => k.id), at.turn, at.dice))),
+    step('bonds', 'season', (h, at) => bonded(h, afterWeek(h.knights, atHome(h).map((k) => k.id), at.turn, at.dice, h.knights.filter((k) => downTheHole(h, k.id)).map((k) => k.id)))),
     step('patrons', 'season', (h, at) => (at.lastOfSeason ? payGifts(h) : h)), step('beds', 'season', fillBeds)];
 }
 

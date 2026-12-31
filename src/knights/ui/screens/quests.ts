@@ -6,7 +6,7 @@ import { el, hintScroll } from '../../../ui/dom';
 import { alreadyHas, candidates, homeThisWeek, legsIn, mail, mostFor, outing, QUESTING, questOffer, questWords, reply, sendParty, whyNotSend, wouldBreak, type Desk, type Game, type Homecoming, type Mail, type OpenScreen, type Outing } from '../../game';
 import { bondReasons, bondText } from '../../bonds';
 import { theFind, type Thing } from '../../armoury';
-import { knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
+import { downTheHole, knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
 import { afterBaths, type Keep } from '../../keep';
 import { KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
 import { questPostcard } from '../../postcard';
@@ -157,7 +157,7 @@ export function open(desk: Desk<Game>, about?: string): OpenScreen {
   function offered(game: Game, offer: Offer): HTMLElement[] {
     const def = questDef(offer.questId), { pitch, recall } = questWords(game, offer), all = candidates(game, offer), terms = termsFor(offer.questId, outing(game, offer.id, party), game.keep);
     const tiles = all.map(({ knight: k, busy, fit }) => {
-      const b = el('button', { class: 'kn-btn', attrs: { type: 'button', 'data-knight': k.id, 'aria-pressed': String(party.includes(k.id)), 'aria-label': `${k.name}. ${busy ?? `${FITS[fit]} for this quest`}`, ...(busy ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!busy) tap(offer, k.id); else desk.say(`${k.name}: ${busy.toLowerCase()} to go.`); } });
+      const b = el('button', { class: 'kn-btn', attrs: { type: 'button', 'data-knight': k.id, 'aria-pressed': String(party.includes(k.id)), 'aria-label': `${k.name}. ${busy ?? `${FITS[fit]} for this quest`}`, ...(busy ? { 'aria-disabled': 'true' } : {}) }, onClick: () => { if (!busy) tap(offer, k.id); else desk.say(`${k.name}: ${busy.toLowerCase()}${downTheHole(game.house, k.id) ? '' : ' to go'}.`); } });
       b.append(face(k, game.house.colours, 40), el('b', { text: k.name }), el('small', {}, busy ?? toned(fit === 'poor' ? 'bad' : fit === 'fair' ? 'mixed' : 'good', FITS[fit])));
       return b;
     });

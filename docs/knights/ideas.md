@@ -19,7 +19,7 @@ A new feature takes out as many words as it puts in, or lives in a picture, a so
 
 ## The list
 
-Those with a number beside them are built and in the game. For the dungeon that is only the first of its three steps, the lab.
+Those with a number beside them are built and in the game. For the dungeon that is the first two of its three steps: it is in the game, and somebody can be [left behind](delve.md#left-behind) in it.
 
 Size: S is one small pull request, M is one big one, L is several.
 
@@ -34,7 +34,7 @@ Size: S is one small pull request, M is one big one, L is several.
 | 7 | [The Long Table](#the-long-table) | M | The last night of the season, with the cup, the awards and the goodbyes |
 | 8 | [The Boast](#the-boast) | M | Two old men say you will finish sixth. You climb on a table and swear otherwise |
 | 9 | A stage day that walks itself ([#354](https://github.com/ch-leon/knights-of-brackenford/pull/354)) | M | Fewer pages between you and the lists |
-| 10 | [The Hole under Barrow Hill](#the-hole-under-barrow-hill) ([#356](https://github.com/ch-leon/knights-of-brackenford/pull/356)) | L | Three knights, two doors on every floor, and one question: deeper, or home? In the game |
+| 10 | [The Hole under Barrow Hill](#the-hole-under-barrow-hill) ([#356](https://github.com/ch-leon/knights-of-brackenford/pull/356)) | L | Three knights, two doors on every floor, and one question: deeper, or home? In the game, and you can leave somebody down there |
 | 11 | The stand sings | M | Three people and a dog, who grow into a crowd and make up songs about what really happened |
 | 12 | The melee, loud and readable ([#352](https://github.com/ch-leon/knights-of-brackenford/pull/352)) | M | Sound, a banner you can see coming loose, and an arm that gets its moment |
 | 13 | [Something took the goose](#something-took-the-goose) | M | Week three has teeth, and some quests end in a fight you watch |
@@ -78,9 +78,9 @@ One hole a season, in a week at home, for the same three knights you want fresh 
 Pick a door, then who goes in front. The fight stops once: finish it, hold, swap, or use something? Then "Deeper", or "Home, with 65 crowns". What you found is
 only yours if you walk out, and anybody who goes down has to be carried. The stands are full of skeletons in scarves, who applaud politely.
 
-1. **A lab.** Nobody dies. The test is whether you want one more go. If you don't, stop there.
-2. **In the game.** Below the Black Door, anybody you can't carry is left behind, and you have until the end of the next home week to go back for them.
-3. **The depth table.** The other houses go down too. It pays renown and a golden shovel. It never pays season points, so it is never sport.
+1. **A lab.** Built. The test is whether you want one more go. If you don't, stop there.
+2. **In the game.** Built. Below the Black Door you can carry somebody and leave half the crowns, or leave them, and go back for them in the next week at home ([how it works](delve.md#left-behind)).
+3. **The depth table.** Not built. The other houses go down too. It pays renown and a golden shovel. It never pays season points, so it is never sport.
 
 ### Something took the goose
 

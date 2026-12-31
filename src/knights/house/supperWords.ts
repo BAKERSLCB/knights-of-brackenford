@@ -3,7 +3,8 @@
 // Writing one: `{name}` is who it is about and `{other}` is somebody else at the table, who wasn't there when
 // it happened. A line with `{other}` is only used when there is somebody. TOPIC_WORDS lists what else each
 // topic may use. Any knight can be dropped in, so call them "they". After a fall or a failed quest `{name}`
-// is in the infirmary, not at the table. Say only what the topic promises, and nobody dies.
+// is in the infirmary, not at the table. Say only what the topic promises. Nobody dies at sport, on a quest or in a
+// raid, only by being left under Barrow Hill, and nothing is overheard at supper the night that happens.
 //
 // Every topic needs at least one line that works for anybody and has no `{other}` in it.
 //

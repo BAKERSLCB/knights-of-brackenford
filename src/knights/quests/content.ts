@@ -3,7 +3,7 @@
 // Writing one: `{party}` is everyone who went ("Torra", "Torra and Bram") and `{lead}` is the best suited
 // of them. Any knight, or several, can be dropped in, so keep to the past tense, never put was, were or
 // has straight after a name, and call them "they". Don't say how many weeks it took: that number moves.
-// Nobody dies. A failure ends hurt and empty-handed. Tone: docs/hub/tone.md, in armour.
+// Nobody ever dies on a quest. A failure ends hurt and empty-handed. Tone: docs/hub/tone.md, in armour.
 import type { StatId } from '../../art/knights/roster';
 import { HOST_QUESTS, type HostQuestId } from './hosts';
 import { STORY_QUESTS } from './stories';

@@ -1,6 +1,13 @@
 // src/knights/delve/screen/style.ts — what the hole adds to the pairs screen's stylesheet: packing, two doors, one question, and the way
 // home. 844×390 first, and it all has to fit at 568×320 as well. Every rule starts from .dv.
-export const DELVE_CSS = `
+/** Somebody still down there: their face, and the lantern. The house's own page has it as well. */
+export const DARK_CSS = `
+.dv-dark { position: relative; flex: none; display: inline-block; overflow: hidden; border-radius: 8px; background: #0b0714; line-height: 0; }
+.dv-dark > :first-child { display: block; filter: brightness(.62) saturate(.7) sepia(.25); }
+.dv-dark::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% 84%, #ffb84a66, #ff9a2e22 32%, #0b071400 52%), linear-gradient(250deg, #0b071400 45%, #0b0714cc); }
+.dv-dark > canvas:last-child { position: absolute; z-index: 1; right: 5%; bottom: 3%; width: 22%; height: auto; image-rendering: pixelated; }
+`;
+export const DELVE_CSS = `${DARK_CSS}
 .jl.pf.dv { background: #0b0714; --board: #3b2a1c; --chalk: #f6ecd2; }
 .dv .dv-pile { margin-left: auto; display: flex; align-items: baseline; gap: 6px; font: 400 30px/1 "Jersey 10", "Inter", sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; }
 .dv .dv-pile small { font: 500 11px/1 "Inter", system-ui, sans-serif; color: var(--soft); }
@@ -92,7 +99,25 @@ export const DELVE_CSS = `
 .dv .dv-met .is-lost { position: relative; } .dv .dv-met .is-lost canvas { filter: saturate(.4) brightness(.7); } .dv .dv-met .is-lost::after { content: ''; position: absolute; left: 0; top: 25px; width: 54px; height: 4px; background: #e8483a; transform: rotate(-45deg); } .dv .is-lost .dv-met b { color: var(--soft); text-decoration: line-through; }
 .dv .dv-came { display: flex; gap: 20px; align-items: center; } .dv .dv-us { display: flex; gap: 14px; } .dv .dv-us li { display: grid; justify-items: center; gap: 3px; font-size: 12px; line-height: 14px; } .dv .dv-us b { font: 400 19px/1 "Jersey 10", "Inter", sans-serif; }
 .dv .dv-got { display: grid; gap: 4px; font: 400 23px/1.05 "Jersey 10", "Inter", sans-serif; color: var(--gold); }
+.dv .dv-came { min-width: 0; } .dv .dv-still { display: flex; gap: 10px; align-items: center; margin-left: auto; max-width: 260px; font: 400 23px/1.05 "Jersey 10", "Inter", sans-serif; text-wrap: balance; } .dv .dv-us { align-items: start; } .dv .dv-us .is-got b { color: var(--gold); }
+
+/* ── Somebody left, and going back ── */
+.jl.pf.dv .dv-dim { background: #15101f; border-color: #4a4358; color: var(--text); } .dv .pf-buttons .dv-dim small { color: var(--soft); }
+.dv .dv-meant .dv-dark { width: 60px; } .dv .dv-meant .dv-dark > :first-child, .dv .dv-shout .dv-dark > :first-child { width: 100%; height: auto; }
+.dv .dv-meant > img, .dv .dv-meant > canvas:first-child { height: 46px; width: auto; border-radius: 5px; }
+.dv .dv-leaving { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #07050ecc; } .dv .dv-leaving[hidden] { display: none; }
+.jl.pf.dv .dv-shut { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; }
+.dv .dv-card { position: relative; width: min(520px, calc(100% - 32px)); display: grid; gap: 16px; padding: 16px; border-radius: 10px; background: #1b1228; box-shadow: inset 0 0 0 2px #4a4358; }
+.dv .dv-who-stays { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; } .dv .dv-who-stays > :first-child { width: 84px; height: 84px; object-fit: cover; object-position: 50% 20%; border-radius: 8px; background: #cdb48d; }
+.dv .dv-who-stays > div { display: grid; gap: 6px; } .dv .dv-card h2 { margin: 0; font: 400 30px/1 "Jersey 10", "Inter", sans-serif; color: var(--text); } .dv .dv-card p { font-size: 15px; line-height: 21px; } .dv .dv-card p b { color: var(--text); }
+.dv .dv-card .pf-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .jl.pf.dv .dv-card .pf-buttons button { width: 100%; min-height: 56px; justify-content: center; text-align: center; transition: opacity .15s; } .jl.pf.dv .dv-card .pf-buttons button:disabled { opacity: .35; }
+.dv .dv-shout { background: #0b0714; box-shadow: inset 0 0 0 2px #4a3a66; font-size: 24px; line-height: 23px; } .dv .dv-shout .dv-dark { width: 46px; border-radius: 5px; } .dv .dv-shout > canvas { height: 38px; } .dv .dv-shout .dv-dark > canvas:last-child, .dv .dv-meant .dv-dark > canvas:last-child { width: 24%; height: auto; background: none; border-radius: 0; }
+.dv .dv-empty { display: grid; place-items: center; border-radius: 8px; border: 2px dashed #ffffff22; color: var(--soft); font: 400 20px/1 "Jersey 10", "Inter", sans-serif; }
+.dv .dv-named { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 24px; line-height: 26px; } .dv .dv-named canvas { height: 38px; width: auto; background: #a99a86; border-radius: 5px; }
+.jl.pf.dv .pf-buttons .is-up { background: #2c4a22; border-color: #8fdc6a; }
+.dv .is-packed .pf-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .jl.pf.dv .is-packed .pf-buttons button { min-height: 46px; min-width: 0; } .jl.pf.dv .is-packed .pf-buttons .is-up { order: -1; grid-column: span 2; }
 @media (max-width: 700px) {
+  .dv .dv-card { padding: 12px 14px; gap: 12px; } .dv .dv-still { font-size: 20px; gap: 8px; } .dv .dv-named { font-size: 20px; line-height: 20px; } .dv .dv-named canvas { height: 28px; } .dv .dv-shout { font-size: 20px; } .dv .dv-shout .dv-dark { width: 38px; } .dv .dv-shout > canvas { height: 32px; } .dv .dv-meant .dv-dark { width: 44px; } .dv .dv-meant > img { height: 34px; } .dv .is-full .pf-buttons .is-up > canvas, .dv .is-full .pf-buttons .is-up > img { display: block !important; }
   .dv .dv-board { font-size: 17px; line-height: 16px; padding: 4px 6px; } .dv .dv-clue { font-size: 16px; line-height: 16px; padding: 3px 8px; } .dv .dv-from { display: none; }
   .dv .dv-heard > b { display: none; } .dv .dv-goat { gap: 5px; font-size: 17px; line-height: 15px; } .dv .dv-goat canvas { height: 34px; } .dv .dv-goat b { display: none; }
   .dv .dv-who small { display: none; } .dv .dv-ask { font-size: 23px; } .jl.pf.dv .dv-folk button { height: 44px; } 

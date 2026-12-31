@@ -125,6 +125,8 @@ only hurt, and heals in the infirmary. None of those three is built, so today no
 **Decided** (31 December 2026), for the [dungeon](delve.md): a knight dies there only by being left behind below the Black Door, at most one
 a trip. A limb is lost for good only from a choice whose price is written on the button, at most once a season. Neither is built yet.
 
+Since then, the first of those two is built: [left behind](delve.md#left-behind). It is still the only way anybody of yours can die. Losing a limb, wars and plots are not built.
+
 **Draft:** knights have loyalty, contracts and ages, and rival houses trade them:
 [Release 1 specs](release-1/README.md).
 
