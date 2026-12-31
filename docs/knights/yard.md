@@ -35,3 +35,27 @@ Hounds and falcons share seven pens. Horses still use their own stalls. Pairs mu
 Each point of the matching skill adds two chances in 100, home ground adds eight and a fear here takes six away. Going alone adds nothing. Youngsters have to graduate first. At seed 12, teaching the first pup Scent gives 22 extra chances with bait in the wood and eight in the marsh. The animal book includes the family after a sale. An animal at someone else's house cannot help you.
 
 **Later, if it earns its keep.** Let an optional groom improve one companion’s condition before an outing. Run a show on a feast day where a favourite can win a ribbon, including a peacock that contributes only prestige. Exotic visitors could teach a new field role. Keep daily care automatic and keep Beast Pen opponents and retired champions such as Gerald out of the breeding pool.
+
+## Capture trips · #415
+
+Enter [the trail](http://localhost:5173/#yardlab?view=trail&seed=12). In the wood try **Choose party → Pack → Set out → Watch quietly → Old oak**. Name the hound or release it. Reset, tap Biscuit, go **Alone** and repeat. Try **Creep closer** with the same party. The same tracks give three different lessons.
+
+- The wood has a stray hound. Listen for a paw on stone or claws on bark. In the marsh, follow a falcon’s feather or look by the ferry. A companion helps to read the signs. **Take on trail** in a companion's field test brings that same animal. Try raising one from the pens first.
+- A trip uses a week you could spend raising a youngster, and either bait (16 crowns) or a soft net (18). A stored supply is used first. Turning back spends the same and risks nothing. Nobody can take a second trip in the same week. The party needs a free pen and a healthy knight, a mount and optionally a rested adult companion. The loan can go.
+- The chance in 100 is 28, plus seven for Torra in the wood or Cael on the marsh. Add the mount’s Balance or Pace respectively, 12 for the better gear (bait in the wood, net in the marsh) and the companion’s help. A right read adds 16 and a wrong one costs 17. Getting close gives away the hiding place and adds 12. The ceiling is 95. A missed close approach costs that knight a week off. No permanent harm.
+- Only **Keep** writes a new name in the book. **Release** frees the animal with no payment. Both close the encounter. This is a practice outing, separate from a tournament hunt, the quests and the Beast Pen.
+
+Run `npx vite-node tests/knights/yardBots.ts`. Each row gets the first outing on seeds 1 through 2,000, the suggested rider, mount and kit, following the clue unless stated. The last column is the average change in crowns if every catch is sold for 24 crowns (hound) or 26 (falcon). There is no cost here for a missed week.
+
+| Place | Approach | Brought home | Hurt | Crowns |
+| --- | --- | ---: | ---: | ---: |
+| Wood | Alone, watch | 1,339 | 0 | +0.07 |
+| Wood | Biscuit, watch | 1,703 | 0 | +4.44 |
+| Wood | Biscuit, wrong spot | 1,032 | 0 | −3.62 |
+| Wood | Biscuit, close | 1,905 | 95 | +6.86 |
+| Marsh | Alone, watch | 1,328 | 0 | −0.74 |
+| Marsh | Dart, watch | 1,650 | 0 | +3.45 |
+| Marsh | Dart, wrong spot | 942 | 0 | −5.75 |
+| Marsh | Dart, close | 1,882 | 118 | +6.47 |
+
+**Open.** Getting close is generous when another knight can go next week. A real house needs a comparison against missing an event and a reason to keep the catch beyond the sale.

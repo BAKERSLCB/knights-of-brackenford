@@ -1,11 +1,10 @@
 // Woodland scent, open skies. Use the same gains on the training page and on a real trail in the lab.
 import { YARD as T } from './tuning';
-import type { Animal } from './types';
+import type { Animal, Gear } from './types';
 import { skill } from './yard';
 
 export const PLACES = ['wood', 'marsh'] as const;
 export type Place = (typeof PLACES)[number];
-export type Gear = 'bait' | 'net';
 export const placeName = { wood: 'King’s Wood', marsh: 'Misty Marsh' } as const;
 
 export function help(a: Animal | undefined, place: Place, gear: Gear): number {

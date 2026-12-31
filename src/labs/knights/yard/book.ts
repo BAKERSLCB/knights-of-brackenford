@@ -2,6 +2,7 @@
 import { paddock, ride } from '../../../art/knights/yard';
 import { help, PLACES, placeName, type Place } from './field';
 import { act, animalPic, list, naming, p, pick, row, type Desk, type Page } from './parts';
+import { trail } from './trailPages';
 import { YARD as T } from './tuning';
 import type { Animal, Lesson, Pair, Species, Yard } from './types';
 import { FAMILY, HABIT, kind, titleOf, WHY } from './words';
@@ -191,7 +192,7 @@ function fieldTest(id: string, place: Place): Page {
         row(...PLACES.map((where) => pick(placeName[where], diff(where), () => open(fieldTest(id, where)), { chosen: where === place }))),
         p(FAMILY[a.species].skills[0] + ' helps with bait. ' + FAMILY[a.species].skills[1] + ' helps with nets.', 'yd-bright')],
       tools: bookTools(d, a.species),
-      actions: [act('Family', () => open(profile(id))), act('See offer', () => open(offer(id)), true)],
+      actions: [act('Family', () => open(profile(id))), act('Take on trail', () => d.visit('trail', trail(id, place)), true)],
     };
   };
 }
