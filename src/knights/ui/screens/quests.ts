@@ -10,7 +10,7 @@ import { theFind, type Thing } from '../../armoury';
 import { downTheHole, knightIn, turnOf, whereabouts, type HouseKnight } from '../../house';
 import { afterBaths, type Keep } from '../../keep';
 import { KIND_NAMES, nameList, partNumber, payFor, questDef, rewardFor, SOURCE_NAMES, type Expedition, type Fit, type Offer, type QuestId, type RewardItem, type RoadAnswer } from '../../quests';
-import { questPostcard } from '../../postcard';
+import { questPostcard } from '../../postcard/quest';
 import { questFigures } from '../../postcard/moments';
 import { crowns, face } from '../faces';
 import { button, screen, toned } from '../parts';

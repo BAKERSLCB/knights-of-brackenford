@@ -391,6 +391,6 @@ export const competitions: System<Game, 'competitions'> = {
   screens: [
     { id: 'calendar', label: 'Calendar', when: (game) => isOpen(game, 'calendar'), hello: 'calendar', load: () => import('../ui/screens/calendar') },
     { id: 'entry', label: 'Enter', load: () => import('../ui/screens/entry') },
-    { id: 'contest', label: 'Competition', load: () => import('../ui/screens/contest') },
+    { id: 'contest', label: 'Competition', load: async (game) => (await import('../ui/screens/contest')).forCompetition(game?.competitions.running) },
   ],
 };

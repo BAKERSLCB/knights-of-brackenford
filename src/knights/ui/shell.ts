@@ -107,7 +107,7 @@ export function openGame(host: HTMLElement, saved: Pick<OpenHouse, 'save' | 'clo
       stay();
       const def = SCREENS.find((s) => s.id === id), turn = ++asked;
       if (!def) throw new Error(`No screen called ${id}`);
-      void def.load().then((file) => {
+      void def.load(game).then((file) => {
         // Another tap got there first, or the house has been closed.
         if (turn !== asked || closed) return;
         drop(); hush();

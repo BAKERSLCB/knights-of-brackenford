@@ -2,7 +2,7 @@
 // experiment lives in a different context and must never put a quest in the village.
 import assert from 'node:assert/strict';
 
-export async function opening({ tap, find, look, saved, first, reload, visit, button }) {
+export async function opening({ trace, tap, find, look, saved, first, reload, visit, button }) {
   for (const key of ['boast', 'longTable', 'hall']) assert.equal(first[key], undefined);
   const roll = async (week, crowns) => {
     await tap('Next week');
@@ -18,7 +18,9 @@ export async function opening({ tap, find, look, saved, first, reload, visit, bu
   await tap('Build');
   await tap('Place');
   await tap(find('.kh-board-notice button'));
+  if (trace) { await find('.kh-picks').waitFor(); await trace('entries'); }
   await tap('Ride');
+  if (trace) { await find('.jl-call:visible').waitFor(); await trace('first joust'); }
   for (let i = 0; i < 3; i++) {
     await tap(find('.jl-call:visible'));
     const next = find('.jl-after .jl-go:visible'), last = (await next.innerText()).includes('Carry on');

@@ -56,8 +56,9 @@ export interface ScreenDef<G> {
   waiting?(game: G): boolean;
   /** For an `inside` screen that is a letter of sorts: a row at the top of the Post page, which opens it. Null while there is nothing. */
   post?(game: G): { from: string; note: string; waiting: boolean } | null;
-  /** Its file, fetched the first time it is opened, so the rules never load any drawing code. */
-  load(): Promise<{ open(desk: Desk<G>, about?: string): OpenScreen }>;
+  /** Fetch just the drawing code for this visit. The house may have gone away by the time it arrives.
+   * Do not change anything (including making a call) until the shell asks the file to open. */
+  load(game?: G): Promise<{ open(desk: Desk<G>, about?: string): OpenScreen }>;
 }
 
 export interface System<G extends HasHouse, K extends keyof G & string = keyof G & string> {
