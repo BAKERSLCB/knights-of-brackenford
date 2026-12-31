@@ -6,6 +6,7 @@ import { aboveGround, knightIn, startOf, turnOf, type HouseKnight } from '../hou
 import { houseName, LORD_IDS, neighbourAt, type LordId } from '../neighbours';
 import { TABLE_WORDS as W, type Plume } from '../stages';
 import { betterFall, COMPETITION_IDS, isFinal, textOf, underfoot, type Competition, type CompetitionId, type Underfoot } from '../tourney';
+import { boastResult, type BoastResult } from './boast';
 import { riderIn } from './competitions';
 import { asSeen } from './hats';
 import { rivalsOf } from './houses';
@@ -99,6 +100,7 @@ export const atLongTable = ({ house, longTable: { night } }: Pick<Game, 'house' 
 
 export const knightOfSeason = ({ longTable }: Pick<Game, 'longTable'>, season: number): Honour | null => longTable.honours.find((h) => h.season === season) ?? null;
 export type TableScene = { kind: 'houses' | 'cup' | 'vote' | 'map' } | { kind: 'plume'; winner: NonNullable<TableNight['plume']> }
+  | { kind: 'boast'; answer: BoastResult }
   | { kind: 'fall'; fall: FallOfYear } | { kind: 'honour'; winner: Nominee; disappointed?: HouseKnight } | { kind: 'farewell'; knight: HouseKnight };
 
 /** New toasts join here. Retirements go by who actually left, never by who gave notice. */
@@ -106,6 +108,8 @@ export function tableScenes(game: Game): TableScene[] {
   const night = atLongTable(game);
   if (!night) return [];
   const { nominees, plume, fall } = night, scenes: TableScene[] = [{ kind: 'houses' }, { kind: 'cup' }];
+  const answer = boastResult(game, night.season);
+  if (answer) scenes.push({ kind: 'boast', answer });
   if (fall) scenes.push({ kind: 'fall', fall });
   if (plume) scenes.push({ kind: 'plume', winner: plume });
   if (nominees.length) scenes.push({ kind: 'vote' });
