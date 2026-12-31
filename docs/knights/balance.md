@@ -1168,6 +1168,25 @@ In the first 16,000 pairs without XP, the draft hook won 3.96 more jousts in a h
 
 Run `TOUR_HOUSES=96 npx vite-node tests/knights/tourBots.ts` for the wider check in groups of six. Add `TOUR_PLAN=trades` to take every offer and choose a hook, an iron hand and a ladle in that order. Both count the offers separately from the treasures taken.
 
+## Season stories
+
+[What to play and how to repeat it](story-playtest.md) · 31 December 2026 · [#380](https://github.com/BAKERSLCB/knights-of-brackenford/issues/380)
+
+**The first 24 houses.** Same sensible tour plan and seeds, played in the same order for ten seasons, before the stories (`852c4428`) and with them (`ac91d419`). Both used the original gear comparison. Nobody took the wall’s offer, made a boast or voted. Ransom Day stays in its lab.
+
+| Measure | Before | With the stories |
+|---|---:|---:|
+| Finishes from first to eighth | 37, 42, 31, 42, 28, 28, 16, 16 | 37, 42, 31, 42, 28, 28, 16, 16 |
+| Season points | 25,560 | 25,560 |
+| Rider entries / events entered | 9,491 / 6,345 | 9,491 / 6,345 |
+| Weeks owing wages / weeks played | 16 / 4,176 | 16 / 4,176 |
+| Hurt knight-weeks / knight-weeks | 2,468 / 45,360 | 2,468 / 45,360 |
+| Mean crowns / renown after season ten | 2,984 / 2,599 | 2,984 / 2,599 |
+| Mean / largest save in bytes | 290,270 / 304,565 | 341,693 / 357,416 |
+| Mean / largest Hall section in bytes | — | 23,076 / 25,376 |
+
+Every recorded play measure matched for each house. Averages round to the nearest whole number. The first morning after season ten includes the settled supper and the paper. The 51,423 extra bytes per save include the Hall and the supper scene. At two copies per house the game writes two separate envelopes. The 39 older checkpoints from seed 7000 opened, saved and advanced. Ten spring mornings offered a boast and none invented a past season in the Hall.
+
 ## Still out of line
 
 Each of these needs a choice, not a correction.
