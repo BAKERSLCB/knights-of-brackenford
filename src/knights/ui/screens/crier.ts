@@ -1,15 +1,14 @@
 // src/knights/ui/screens/crier.ts — the week's paper, what was said about it at supper, and the week's books.
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import type { Story } from '../../crier';
-import { atCourt, atSupper, canWatchQuest, homeThisWeek, knightOfSeason, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
-import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
+import type { Column, Story } from '../../crier';
+import { atCourt, atSupper, canWatchQuest, homeThisWeek, houseThen, knightOfSeason, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
+import { answerName, knightIn, nameOffers, turnOf, wageBill, WAGES, type Line } from '../../house';
 import { TABLE_WORDS } from '../../stages';
 import { crierPostcard } from '../../postcard';
 import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
-import { crowns, face } from '../faces';
-import { houseNamed } from '../houseNames';
+import { crowns, dressed, face } from '../faces';
 import { button, change, screen, toned } from '../parts';
 import { plural } from '../words';
 
@@ -28,6 +27,13 @@ function books(game: Game): HTMLElement[] {
   const learnt = [...better].flatMap(([id, n]) => { const k = knightIn(game.house, id); return k ? [change(n, k.name)] : []; });
   if (learnt.length) out.unshift(el('li', { class: 'kh-learnt' }, el('span', { text: 'Points gained' }), ...learnt));
   return out;
+}
+
+/** A little more ink than an ad. Everything here, even the colours, comes off the printed page. */
+function column({ title, text, source, faces }: Column): HTMLElement {
+  return el('section', { class: 'kh-column' },
+    ...(faces.length ? [el('div', { class: 'kh-column-faces' }, ...faces.map((f) => dressed(face(f.figure, f.house, 40), f.house)))] : []),
+    el('div', {}, el('h3', { text: title }), el('p', { text }), el('p', { class: 'kn-soft', text: source })));
 }
 
 export function open(desk: Desk<Game>): OpenScreen {
@@ -54,26 +60,28 @@ export function open(desk: Desk<Game>): OpenScreen {
   if (!lost) askNames();
 
   // The paper is the village talking. This is the house, so it goes under the paper and not in it.
-  const heard = atSupper(start), about = heard?.knightId ? knightIn(house, heard.knightId) : undefined;
+  const heard = lost ? null : atSupper(start), about = heard?.knightId ? knightIn(house, heard.knightId) : undefined;
   const supper = heard && el('section', { class: 'kn-card kh-supper' }, ...(about ? [face(about, house.colours, 44)] : []),
     el('div', {}, el('h2', { text: 'Overheard at supper' }), el('p', { text: heard.text })));
 
   // Season's end: the week printed is the last one, and the house has a finished season with that number.
-  const year = house.week === 1 ? house.seasons.find((s) => s.season === paper.season) : undefined;
+  const year = !lost && house.week === 1 ? house.seasons.find((s) => s.season === paper.season) : undefined;
   const end = year && seasonEnd(start, year.season), won = end?.place === 1;
   const knight = year && knightOfSeason(start, year.season);
   const summary = year && el('section', { class: 'kn-card kn-paper kh-year' }, el('h2', { text: `Season ${year.season}, all told` }),
-    el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ...(knight ? [[TABLE_WORDS.award, knight.name]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
+    el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseThen(start, end.champion, turnOf(house) - 1)]] as const : []), ...(knight ? [[TABLE_WORDS.award, knight.name]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
       .flatMap(([dt, dd]) => [el('dt', { text: dt }), el('dd', { text: dd })])));
   const { crowns: c, renown: r } = paper;
+  // Use the empty half of a row when there is one. Otherwise the column sits beside the small ads.
+  const spare = paper.others.length === 1 && paper.sport;
   const fight = !lost && homeThisWeek(start).find((n) => canWatchQuest(start, n));
   const node = screen({
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
     body: [...(summary && won ? [el('div', { class: 'kn-card kn-paper kh-paper kh-year' }, story(paper.lead, true))] : []), ...(summary ? [summary] : []),
-      el('div', { class: 'kn-card kn-paper kh-paper' }, ...(summary && won ? [] : [story(paper.lead, true)]), ...paper.others.map((s) => story(s)),
+      el('div', { class: 'kn-card kn-paper kh-paper' }, ...(summary && won ? [] : [story(paper.lead, true)]), ...paper.others.map((s) => story(s)), ...(spare ? [column(spare)] : []),
       ...(paper.elsewhere ? [el('section', { class: 'kh-elsewhere' }, el('h3', { text: 'Comings and goings' }), ...paper.elsewhere.map((text) => el('p', { text })))] : []),
-      ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,
+      ...(paper.ads.length ? [el('div', { class: 'kh-ads' }, ...(!spare && paper.sport ? [column(paper.sport)] : []), ...paper.ads.map((a) => el('p', { text: a.text })))] : [])), ...(supper ? [supper] : []), names,
     el('section', { class: 'kn-card kh-books' }, el('h2', { text: 'The books' }), el('p', { class: 'kh-row' }, el('span', {}, 'Purse ', crowns(c.to)), change(c.to - c.from, 'crowns'), change(r.to - r.from, 'renown')), el('ul', {}, ...books(start)))],
     left: lost ? [] : fight ? [button('Watch the fight', () => desk.go('quests', `watch-${fight.questId}`)).node] : homeThisWeek(start).length ? [button('Home from a quest', () => desk.go('quests')).node] : mail(start).length ? [button('A letter from the road', () => desk.go('quests', `out-${mail(start)[0]!.trip.offer.id}`)).node] : [],
     right: [...(lost ? [] : [crierPostcard(start, paper)]), atCourt(start).length ? button('Morning court', () => desk.go('court'), { kind: 'main', note: `${plural(atCourt(start).length, 'person').replace('persons', 'people')} to see you` }).node

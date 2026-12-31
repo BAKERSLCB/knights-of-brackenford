@@ -46,8 +46,12 @@ function fromCompetition(c: Competition, house: string, lines: readonly WeekLine
   const { crowns, renown, most } = CRIER.prize, prize = Math.min(most, result.crowns / crowns + result.renown / renown);
   const add = (kind: StoryKind, who: string | null, words: Lead['words'] = {}, extra = 0): void => {
     const hurt = who ? weeksHurt(lines, [who]) : 0, name = who ? nameOf(who) : '';
+    // What they actually rode with, even if they have since changed houses. No soup for a walkover.
+    const winner = kind === 'win' && c.entrants.find((e) => e.id === who);
+    const ladle = winner && winner.fitted === 'ladle' && (numbersOf(c.offer).sport ?? 'joust') === 'joust'
+      && c.bouts.some((b) => b.winner === who && b.by !== 'walkover');
     out.push(lead(kind, c.offer.id, who, { house, event, ...(who ? { name } : {}), ...words }, {
-      ...(c.offer.hosted || c.offer.claim ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
+      ...(ladle ? { on: 'ladle' } : c.offer.hosted || c.offer.claim ? {} : { on: id }), prize: extra, ...(hurt ? { hurt: fill(HURT_NOTES.rider, { name, weeks: weeks(hurt) }) } : {}),
     }));
   };
   if (asHouse) add(result.finishes[0]!.place === 1 ? 'houseWin' : 'houseLoss', null, {}, result.finishes[0]!.place === 1 ? prize : 0);
@@ -109,7 +113,7 @@ export function rankStories({ house, competitions = [], quests = [] }: CrierWeek
     .map((l) => (l.kind === last ? { ...l, score: l.score - CRIER.again } : l)).sort((a, b) => b.score - a.score);
   const best = all.filter((l, i) => all.findIndex((o) => o.event === l.event) === i), lost = best.findIndex((l) => l.kind === 'lostBelow');
   // Nothing goes under it. Whatever else happened is in the week's books.
-  if (lost >= 0) return best.slice(0, lost + 1);
+  if (lost >= 0) return [best[lost]!];
   return best.length ? best : [lead('quiet', 'quiet', null, { house: name })];
 }
 
@@ -148,5 +152,7 @@ export function printCrier(week: CrierWeek): Edition | null {
   const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS))
     .filter((a) => !rescue || (a !== 'goose' && a !== 'foundGoose'));
   const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, plain ? 0 : CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
-  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length && !plain ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
+  const sport = stories[0]!.kind !== 'quiet' && !gone.lines.some((l) => ['lostBelow', 'leftBelow', 'horse', 'fell'].includes(l.what)) && week.sport;
+  if (sport) ads.pop();
+  return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(sport ? { sport } : {}), ...(elsewhere.length && !plain ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
 }
