@@ -1,0 +1,44 @@
+// src/knights/ui/barrow.ts — Barrow Hill in the village: the mound behind the keep, and its lanterns, which light one after another for
+// whoever has just come home from it.
+import { BARROW_AT, barrowHillArt, seasonOf } from '../../art/knights';
+import type { Guest } from '../../labs/knights/villageStage';
+import { isOpen, type Game } from '../game';
+import { timeOfYear, turnOf } from '../house';
+import { toCanvas } from '../joust/canvas';
+import { isCalm } from './motion';
+import { houseAudio } from './settings';
+
+/** What the guest is called when it is tapped. */
+export const BARROW = 'barrow';
+/** Long enough for the view to get there, and then between one lantern and the next. */
+const WAIT = 900, EACH = 320;
+const painted = new Map<string, HTMLCanvasElement>();
+const lately = ({ delve: { last }, house }: Pick<Game, 'delve' | 'house'>): number => (last && last.turn === turnOf(house) ? last.turn : 0);
+
+export interface Barrow { about(): Guest[]; /** Whoever is looking at the village: whether to show them the hill, because somebody is just home from it. */ look(): boolean }
+/** `game` is asked for afresh every time. A trip that was over before the house was opened isn't news. */
+export function barrowIn(game: () => Game): Barrow {
+  let shown = lately(game()), from: number | null = null, lit = 0, soon = false;
+  return {
+    look() {
+      const now = lately(game());
+      if (!now || now === shown) return false;
+      shown = now; from = null; lit = 0; soon = !isCalm() && !!game().delve.deepest;
+      return true;
+    },
+    // By the clock and not the village's own time, which can be stopped.
+    about() {
+      const ms = performance.now(), g = game(), deep = g.delve.deepest?.floor ?? 0, season = seasonOf(timeOfYear(g.house));
+      if (!isOpen(g, 'delve')) return [];
+      let on = deep;
+      if (soon) {
+        from ??= ms; on = Math.min(deep, Math.max(0, Math.floor((ms - from - WAIT) / EACH) + 1));
+        if (on > lit) { lit = on; const best = on === deep && !!g.delve.last?.record; houseAudio().playSfx(best ? 'helmet' : 'settle', { gain: best ? 0.8 : 0.5, pitch: best ? 1.8 : 1 + on * 0.08 }); }
+        if (on === deep) soon = false;
+      }
+      const key = `${on}/${season}`; let image = painted.get(key);
+      if (!image) painted.set(key, image = toCanvas(barrowHillArt(on, season)));
+      return [{ id: BARROW, ...BARROW_AT, right: true, image, shadow: 38, whole: true }];
+    },
+  };
+}

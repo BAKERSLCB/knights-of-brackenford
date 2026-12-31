@@ -44,10 +44,10 @@ export const bonded = (h: HouseState, { knights, lines }: Changed<HouseKnight>):
 // ── Crowns and renown ──────────────────────────────────────────────────────
 
 /** Move crowns, renown or both, and write down why. Neither goes below nothing, and the line says what really moved. */
-export function change(h: HouseState, by: { crowns?: number; renown?: number }, text: string, what?: Line['what']): HouseState {
+export function change(h: HouseState, by: { crowns?: number; renown?: number }, text: string, what?: Line['what'], more?: Pick<Line, 'knightId' | 'told'>): HouseState {
   const crowns = Math.max(-h.crowns, Math.round(by.crowns ?? 0)), renown = Math.max(-h.renown, Math.round(by.renown ?? 0));
   const t = h.tally, tally = { ...t, earned: t.earned + Math.max(0, crowns), spent: t.spent + Math.max(0, -crowns), renown: t.renown + renown };
-  const line: Line = { what: what ?? (crowns ? 'crowns' : 'renown'), text, ...(crowns ? { crowns } : {}), ...(renown ? { renown } : {}) };
+  const line: Line = { what: what ?? (crowns ? 'crowns' : 'renown'), text, ...(crowns ? { crowns } : {}), ...(renown ? { renown } : {}), ...more };
   return note({ ...h, crowns: h.crowns + crowns, renown: h.renown + renown, tally }, line);
 }
 

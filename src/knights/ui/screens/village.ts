@@ -1,6 +1,6 @@
 // src/knights/ui/screens/village.ts — the village: where the game is played from. Building, who is about, what
 // is on this week, and Next week. The shell keeps it under every other screen, so it is not in game/screens.ts.
-import { building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, TOWN, type BuildingId } from '../../../art/knights';
+import { BARROW_AT, building, GROUP_NAMES, GROUPS, PLOTS, STAT_IDS, STAT_NAMES, TOWN, type BuildingId } from '../../../art/knights';
 import { el, hintScroll } from '../../../ui/dom';
 import { DUES, ESTATE_WORDS } from '../../estate';
 import { BRINGS_WORDS, FAMILIES, FAMILY_WORDS, isFamilyId, type FamilyId } from '../../families';
@@ -27,6 +27,7 @@ import { lodgersAbout } from '../haunts';
 import { townPicture } from '../town';
 import { isCalm } from '../motion';
 import { undoneCard } from '../undone';
+import { BARROW, barrowIn } from '../barrow';
 import { SHELF, shelfAbout } from '../trophies';
 import { fixtureCard } from '../fixture';
 import { familyLook } from '../villagers';
@@ -217,13 +218,14 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
 
   stage.onTap = ({ pick, tile }) => {
     const g = stage.ghost;
-    if (!g) { if (pick?.kind === 'guest') { if (pick.id === SHELF) desk.go('trophies'); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
+    if (!g) { if (pick?.kind === 'guest') { if (pick.id === SHELF) desk.go('trophies'); else if (pick.id === BARROW) desk.go('delve'); else if (pick.id.includes('/')) desk.go('court'); else desk.go('lodgers', pick.id); } else if (pick?.kind === 'family') { if (isFamilyId(pick.id)) show({ ...pick, id: pick.id }); else if (pick.id.startsWith(OLD)) show({ kind: 'old', id: pick.id.slice(OLD.length) }); } else show(pick); return; }
     const { w, h } = building(g.id); aim(Math.round(tile.x - w / 2), Math.round(tile.y - h / 2));
   };
   stage.onDragGhost = aim;
   const home = homecomings(desk, stage);
   const lodgers = lodgersAbout(() => desk.game());
-  stage.guests = (at) => [...shelfAbout(desk.game(), at, home.carrying()), ...lodgers(at), ...daily.guests(at)];
+  const barrow = barrowIn(() => desk.game());
+  stage.guests = (at) => [...barrow.about(), ...shelfAbout(desk.game(), at, home.carrying()), ...lodgers(at), ...daily.guests(at)];
 
   // ── Keeping up ───────────────────────────────────────────────────────────
   const asking = undoneCard([town.node, ...corners, home.node, side, placing], desk.go, () => desk.nextWeek());
@@ -291,5 +293,5 @@ export function openVillage(desk: Desk<Game>): VillageScreen {
     home.frame(passed); town.draw(ms + spare, real);
   }
   changed();
-  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); } } };
+  return { node, frame, changed, cover(on) { covered = on; node.toggleAttribute('inert', on); asking.close(); if (on) { cancel(); show(null); home.stop(); } else { home.look(); cheer(desk.game()); if (barrow.look()) stage.reveal(BARROW_AT.gx, BARROW_AT.gy, true); } } };
 }

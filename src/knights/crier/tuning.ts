@@ -18,6 +18,8 @@ export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
   // A knight goes in the last week of a season, when everything else happens too. Only the season itself is bigger.
   retired: 84,
   knighted: 75, land: 53, friends: 41,
+  // Coming home from deeper than anybody has before is worth `record` more.
+  delved: 54,
   retiring: 47, left: 38, joined: 36, loss: 30, raise: 20, fit: 18,
   // Only when nothing else happened at all.
   quiet: 0,
@@ -26,6 +28,7 @@ export const NEWSWORTHY: Readonly<Record<StoryKind, number>> = {
 export const CRIER = {
   /** Added to a win: one for this many crowns, one for this much renown, and never more than `most`. */
   prize: { crowns: 50, renown: 4, most: 25 },
+  record: 18,
   /** Added when there is a line written for that very competition or kind of quest. */
   special: 6,
   /** Taken off a story of the same kind as last week's lead. */

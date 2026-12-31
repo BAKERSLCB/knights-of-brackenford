@@ -19,7 +19,7 @@ import { SCREENS, type Game } from './systems';
 export const BOARD_ROWS = 4;
 /** What is offered nearly every week, by screen, and the turns it was news. The first time it says anything new it has a row like anything else. */
 const KEEPS: Readonly<Record<string, readonly number[]>> = {
-  stage: [], armoury: [ARMOURY_TUNING.opens], hiring: [OPENS.hiring, OPENS.oaths], feast: [OPENS.feast], keep: [OPENS.rooms], hosting: [OPENS.hosting], grounds: [OPENS.hosting],
+  stage: [], armoury: [ARMOURY_TUNING.opens], hiring: [OPENS.hiring, OPENS.oaths], feast: [OPENS.feast], keep: [OPENS.rooms], hosting: [OPENS.hosting], grounds: [OPENS.hosting], delve: [OPENS.delve],
 };
 /** These have a card of their own in the week of a stage. */
 const DAY: readonly string[] = ['stage', 'road'];

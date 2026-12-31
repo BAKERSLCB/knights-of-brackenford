@@ -9,11 +9,13 @@ import type { CompetitionId } from '../tourney';
 import type { QuestKind } from '../quests';
 import type { StoryKind } from './types';
 
+/** How a trip down the hole under Barrow Hill ended, when it is worth printing: deeper than anybody had been, past the Black Door, or on somebody's shoulder. */
+export type Delved = 'record' | 'below' | 'carried';
 export interface CrierLine {
   head: string;
   under: string;
-  /** Only for these competitions, or these kinds of quest. They are used before the general ones. */
-  on?: readonly (CompetitionId | QuestKind)[];
+  /** Only for these competitions, these kinds of quest, or these ways home from Barrow Hill. They are used before the general ones. */
+  on?: readonly (CompetitionId | QuestKind | Delved)[];
 }
 
 const RIDER = ['name', 'event', 'house'], RIDERS = [...RIDER, 'rival'], QUEST = ['lead', 'quest', 'house'], NOTE = ['house', 'note'];
@@ -22,7 +24,7 @@ export const TOKENS: Readonly<Record<StoryKind, readonly string[]>> = {
   houseWin: ['event', 'house'], houseLoss: ['event', 'house'], questWon: QUEST, questLost: QUEST,
   unpaid: ['house', 'owed'], horse: NOTE, fell: NOTE, feud: NOTE, feast: NOTE, scandal: NOTE, joined: NOTE, left: NOTE, retired: NOTE, retiring: ['name', 'house', 'note'], raise: ['name', 'house', 'note'], fit: ['name', 'house'],
   champions: ['house', 'points'], season: ['house', 'champion', 'points', 'place'], stageWon: ['house', 'place'], stage: ['house', 'best', 'place'], plumeWon: ['name', 'house', 'points'], plume: ['name', 'house', 'best', 'points'],
-  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, quiet: ['house'],
+  knighted: ['name', 'house'], land: ['house', 'plot'], friends: NOTE, delved: ['house', 'name', 'floor'], quiet: ['house'],
 };
 
 export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, CrierLine>>>> = {
@@ -275,6 +277,17 @@ export const HEADLINES: Readonly<Record<StoryKind, Readonly<Record<string, Crier
     two: { head: 'Two knights get on', under: '{note}.' },
     good: { head: 'Friends, apparently for good', under: '{note}.' },
     cross: { head: 'Nobody cross at {house}', under: '{note} The Crier has checked the other rooms too.' },
+  },
+  delved: {
+    purpose: { head: 'Three go down a hole on purpose', under: 'Three came up again. The paper checked twice.' },
+    mud: { head: 'Mud on the carpet at {house}', under: '{name} says it isn’t mud, and won’t say what it is.' },
+    hill: { head: 'Hill found to have an inside', under: 'It was {name} who went and looked. The hill has asked for its door to be shut.' },
+    deeper: { on: ['record'], head: '{house} reaches floor {floor}', under: 'Nobody from the house has been that far down. The skeletons are said to have stood.' },
+    stairs: { on: ['record'], head: 'Deepest yet, says {name}', under: 'Floor {floor}, and up all the stairs again. {name} would like to talk about the stairs.' },
+    supper: { on: ['below'], head: 'Past the Black Door, home for supper', under: '{name} says it was mostly stairs.' },
+    quiet: { on: ['below'], head: 'It is very quiet down there', under: '{name} went past the Black Door and has had the candle lit since.' },
+    locals: { on: ['carried'], head: 'Carried out by the locals', under: 'The locals are skeletons. They were very kind about it.' },
+    returned: { on: ['carried'], head: 'Three knights returned to owner', under: 'They were left at the gate of {house} with a note. The note said “yours, we think”.' },
   },
   quiet: {
     nothing: { head: 'Nothing happens', under: 'Full story on every page.' },

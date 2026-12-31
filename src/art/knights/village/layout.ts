@@ -83,6 +83,11 @@ const TOWN_DECOR: readonly DecorPlacement[] = [
   spot('oak', 0.4, 10.6, 7), spot('oak', 0.5, 13.5, 1), spot('pine', 1.5, 14.6, 2), spot('oak', 2.8, 13.8, 3), spot('oak', 3.6, 15.4, 4), spot('pine', 7.4, 12.5, 5), spot('bush', 7.4, 15.3, 3), spot('oak', 9.6, 15.3, 7), spot('pine', 12.9, 15.4, 1), spot('oak', 16.6, 15.2, 5), spot('oak', 17.4, 10.5, 2), spot('rock', 5.4, 15.5), spot('bush', 16.6, 14.5, 2),
 ];
 
+/** Barrow Hill, behind the keep, and the grass round it where no tree stands. No plot reaches it, so nothing can be built there. */
+export const BARROW_AT = { gx: 17, gy: 2.5 } as const;
+const CLEARING = { gx: [15.5, 18.9], gy: [1.5, 5.8] } as const;
+const inClearing = ({ gx, gy }: { gx: number; gy: number }): boolean => gx > CLEARING.gx[0] && gx < CLEARING.gx[1] && gy > CLEARING.gy[0] && gy < CLEARING.gy[1];
+
 /** Woods behind the keep and round the edge of the map, thinning out towards the town. Nothing stands on a lane, or where the old horses graze. */
 function country(): DecorPlacement[] {
   const out: DecorPlacement[] = [], open = (x: number, y: number): boolean => VILLAGE_ROADS[y]?.[x] === ',';
@@ -93,7 +98,7 @@ function country(): DecorPlacement[] {
     if (n < thick) out.push(spot(noise2(x, y, 404) < (y < 6 ? 0.6 : 0.3) ? 'pine' : noise2(x, y, 405) < 0.2 ? 'bush' : 'oak', gx, gy, Math.floor(noise2(x, y, 406) * 8)));
     else if (n > 0.96) out.push(spot('rock', gx, gy));
   }
-  return out;
+  return out.filter((d) => !inClearing(d));
 }
 export const DECOR_PLACEMENTS: readonly DecorPlacement[] = [...TOWN_DECOR.map(inTown), ...country()];
 

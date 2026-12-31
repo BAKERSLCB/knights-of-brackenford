@@ -3,8 +3,9 @@
 import { heard } from './hole';
 import { suits } from './delve';
 import { branch } from '../people/roll';
-import { TELLS, tellOf, TIPS } from './words';
-import type { Foe } from './types';
+import { DELVE_TUNING } from './tuning';
+import { ARM_NAME, COAT_NAME, TELLS, tellOf, THING_INFO, TIPS } from './words';
+import { THINGS, type Foe } from './types';
 import type { PairFighter } from '../pairs';
 
 export type Fact = 'weapon' | 'armour' | 'thing';
@@ -30,6 +31,12 @@ export const could = (lore: Lore, tell: string): readonly Foe[] => (lore.tells.h
 export const surely = (lore: Lore, tell: string): Foe | null => { const all = could(lore, tell); return all.length === 1 && tellOf(tell).of.length === 1 ? all[0]! : null; };
 /** Whether what somebody has is right for it, as far as anybody knows. Nought is neither, or nobody has said. */
 export const suitsKnown = (lore: Lore, foe: Foe, kit: Pick<PairFighter, 'weapon' | 'armour'>): ReturnType<typeof suits> => { const s = suits(foe, kit); return { weapon: knows(lore, foe, 'weapon') ? s.weapon : 0, armour: knows(lore, foe, 'armour') ? s.armour : 0 }; };
+
+/** What is right for one of them, or wrong, in words, with “?” where nobody has said. */
+export function fit(lore: Lore, foe: Foe, how: 'good' | 'bad'): string {
+  const { weapon, armour, stops } = DELVE_TUNING.foes[foe], thing = THINGS.find((t) => stops[t]);
+  return `${knows(lore, foe, 'weapon') ? ARM_NAME[weapon[how]] : '?'} · ${knows(lore, foe, 'armour') ? COAT_NAME[armour[how]] : '?'}${how === 'good' && thing && knows(lore, foe, 'thing') ? ` · ${THING_INFO[thing].short}` : ''}`;
+}
 
 export interface Tip { foe: Foe; fact: 'weapon' | 'armour'; tell: string; text: string }
 /** The goatherd at the top knows one true thing about one of the two that can be heard. It is always the stranger one. */

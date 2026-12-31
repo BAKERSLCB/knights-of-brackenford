@@ -1,16 +1,15 @@
 # The hole under Barrow Hill
 
-**Draft, all of it.** Leon asked for dungeons and brutality. This is one dungeon to try, in a lab, before anything about it goes in the game. It is there to answer
-one question: do you want another go?
+**Draft, all of it.** Leon asked for dungeons and brutality. This is one dungeon, in the game from week 5 of the second season, and it is there to answer one question: do you want another go?
 
 Three knights go down a hole. Every floor has two doors with a clue on each. Pick a door, pick who goes in front, and watch. Then it's deeper, or home with what you've got.
 
-**Try it:** `#delvelab`. `#delvelab?party=torra.sword.mail_bram.axe.plate_pip.mace.light&bag=net.bandages&seed=12` is one particular hole and one particular three. It saves nothing, and
-nothing in the game leads to it yet. The rules for a real house are in, and [below](#in-a-real-house); the page that opens it comes next.
+**In the game:** the mound behind the keep, **The hole** under Season, or "Barrow Hill is open" on the notice. **In a lab:** `#delvelab`. `#delvelab?party=torra.sword.mail_bram.axe.plate_pip.mace.light&bag=net.bandages&seed=12` is one particular hole and one particular three. The lab saves nothing.
+What is different for a real house is [below](#in-a-real-house).
 
 - Rules: `src/knights/delve/`. Every number is in `tuning.ts` and every word in `words.ts`. `hole.ts` digs the hole, `delve.ts` is the trip, and `lore.ts` is what the player knows.
 - Screen: `src/knights/delve/screen/`. Rooms, doors, crowd and creatures: `src/art/knights/delve/`. Lab: `src/labs/knights/delve/`.
-- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, and `delveGame.test.ts` for the house. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
+- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, `delveGame.test.ts` for the house and `delvePage.test.ts` for its page. The bots that check the balance are in `delveBots.ts` beside them, and what they do is in `delvePlay.ts`.
 
 ## A trip
 
@@ -112,7 +111,7 @@ Rerun it with `DELVE_SURVEY=1500 DELVE_PART=mind npx vite-node tests/knights/del
 
 ## In a real house
 
-**Draft. The rules are in and saved, but no page opens it, so nobody can go yet.** `src/knights/game/delve.ts` is the system, and its numbers are `DELVE_HOUSE_TUNING` in `src/knights/delve/house.ts`.
+**Draft.** `src/knights/game/delve.ts` is the system, its numbers are `DELVE_HOUSE_TUNING` in `src/knights/delve/house.ts`, and its page is `src/knights/ui/screens/delve.ts`.
 
 - **When:** from week 5 of the second season (turn 17), once a season, in a week at home. Three knights who are at home. It is the same hole all season, however often you pack.
 - **With what:** what the house owns and can use today, or the old sword and coat. Fine and Master things help, as they do in a fight on foot.
@@ -121,7 +120,10 @@ Rerun it with `DELVE_SURVEY=1500 DELVE_PART=mind npx vite-node tests/knights/del
 - **What it costs:** whoever fell misses 1 week, or 2 if it was below the Black Door. All three down is a week each. Going tires everybody by 20, or 30 for whoever fell, against 30 for a stage. Armour that went down with somebody needs mending.
 - **What they learn is the house's,** for good. Three new knights know it too.
 - **If the week ends with them down there,** it is never better than the stairs: home with the crowns from the stairs, home with nothing from a door, and in a fight they hold. The [undone card](house-game.md#what-is-still-undone) says which.
-- **A trip is saved at every step,** and the save that ends one also pays for it, so closing the game is never a second go.
+- **A trip is saved at every step,** and the save that ends one also pays for it, so closing the game is never a second go. Open it again and it is where it was: at the doors, at the question, or on the stairs.
+- **The page** is the lab's, with your own knights and gear. The rest of the time it is the hill with its door shut: why, how deep anybody has got, and what you know about what is down there.
+- **The mound** (`src/knights/ui/barrow.ts`) has six lanterns, one for every floor somebody has walked out from. They light one after another when three of yours have just come home.
+- **The Crier** prints a story for the first trip, for the deepest yet (floor 3 or lower), for anybody past the Black Door, and for being carried out. Any other trip is a line in the books.
 
 Reading the clues against ignoring them, for a house whose three are as good as the hole expects (`playOut` in `delvePlay.ts`, 600 trips each, the most careful or careless that suits each best):
 
@@ -153,7 +155,7 @@ Still open. [The plan for the real game](delve-plan.md) goes ahead with these su
 
 ## Not done
 
-- There is no way in from the village yet, so your own knights can't go.
+- A house with no weapons for fighting on foot has only the old swords, so it can hear that it wants a mace and not have one. Nothing there says that the armoury sells them.
 - Gear quality does nothing in the lab. Every sword there is an ordinary sword.
 - No new sounds. Everything heard is from the joust, the melee or the village.
 - Nobody has played it with their thumbs yet.

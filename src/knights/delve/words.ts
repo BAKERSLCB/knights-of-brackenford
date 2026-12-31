@@ -209,6 +209,12 @@ export const WHY_NOT = {
 } as const;
 /** What the books say, and why anybody got better or was hurt. */
 export const BOOKS = {
-  errand: 'Down the hole', at: 'Barrow Hill', training: 'Barrow Hill', hurt: 'under Barrow Hill',
+  open: 'Barrow Hill is open', under: 'Three of yours are down the hole', errand: 'Down the hole', at: 'Barrow Hill', training: 'Barrow Hill', hurt: 'under Barrow Hill',
   home: (floor: number): string => `Barrow Hill: home from floor ${floor}`, carried: 'Barrow Hill: carried out', back: 'Barrow Hill: home without the crowns',
+} as const;
+/** The page a house plays it from. */
+export const PAGE = {
+  title: 'Barrow Hill', once: 'Once a season', lastChance: 'The Grand Tourney is next week', empty: 'Nobody would be at home',
+  won: (n: number): string => (n ? `Home, with ${n} crowns` : 'Home, with nothing'), back: 'Home, without the crowns', deepest: 'Deepest yet', renown: (n: number): string => `${n} renown`,
+  record: (floor: number, names: string, season: number): string => `Deepest: floor ${floor}. ${names}, season ${season}.`, nobody: 'Nobody from here has walked out of it yet.', notes: 'What you know',
 } as const;
