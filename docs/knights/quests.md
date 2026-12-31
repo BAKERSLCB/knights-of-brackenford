@@ -124,6 +124,7 @@ When it holds, the party comes back hurt and empty-handed. The Goose War is a di
   Reduce Motion gives four stills with Next. Those pictures use the returning party, including
   anyone who retired that winter. The game settles the trip once as the week turns. The film
   reads that week's news and has no command to send anyone, hurt anyone or pay the house.
+  Older returns missing a knight keep the ordinary result and postcard. Only a full cast gets a replay.
 - **How to try it.** A new house with seed 3 has the rescue in week five. Send Cael, Pip and Torra
   for the rescue or Pip alone for the other ending. For the **week-three experiment only**,
   open `#questlab?view=goose&seed=3` in development. It uses the lab's own roster, saves nothing

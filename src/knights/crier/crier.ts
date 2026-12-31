@@ -142,7 +142,11 @@ export function printCrier(week: CrierWeek): Edition | null {
     if (stories.push(story) > CRIER.others) break;
   }
   // Nobody wants to be sold a turnip that week, or to hear what the neighbours did.
-  const plain = stories.some((s) => s.kind === 'lostBelow'), shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS));
+  const plain = stories.some((s) => s.kind === 'lostBelow');
+  // The rescue report has already settled the question of where the goose is.
+  const rescue = week.quests?.some((q) => q.kind === 'returned' && q.questId === 'gooseHunt');
+  const shelf = diceFor(house.seed, n, `ads ${id}`).shuffle(Object.keys(ADS))
+    .filter((a) => !rescue || (a !== 'goose' && a !== 'foundGoose'));
   const ads = [...shelf.filter((a) => !seen.has(a)), ...shelf.filter((a) => seen.has(a))].slice(0, plain ? 0 : CRIER.ads).map((a) => ({ id: a, text: ADS[a]! }));
   return { id, season, week: n, lead: stories[0]!, others: stories.slice(1), ...(elsewhere.length && !plain ? { elsewhere: [...elsewhere] } : {}), crowns: { ...crowns }, renown: { ...renown }, ads };
 }

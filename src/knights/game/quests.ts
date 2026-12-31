@@ -23,6 +23,8 @@ export const QUESTING = {
 export type Homecoming = Extract<News, { kind: 'returned' }>;
 /** Everyone who came home as this week began. */
 export const homeThisWeek = (game: Game): Homecoming[] => game.quests.news.filter((n): n is Homecoming => n.kind === 'returned');
+/** An older return might no longer have a likeness for everyone. Never give the shot to the wrong knight. */
+export const canWatchQuest = (game: Game, n: Homecoming): boolean => inTheWoods(n.questId) && n.party.length > 0 && n.party.every((p) => p.figure || knightIn(game.house, p.id));
 export const boardIsUp = (game: Game): boolean => isOpen(game, 'quests');
 export const questOffer = (game: Game, offerId: string): QuestOffer | undefined => game.quests.offers.find((o) => o.id === offerId);
 /** The pitch, and how the story's last part went if it follows one. */

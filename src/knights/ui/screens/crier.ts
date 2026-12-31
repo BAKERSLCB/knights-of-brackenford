@@ -2,9 +2,8 @@
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
 import type { Story } from '../../crier';
-import { atCourt, atSupper, homeThisWeek, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
+import { atCourt, atSupper, canWatchQuest, homeThisWeek, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
 import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
-import { inTheWoods } from '../../quests';
 import { crierPostcard } from '../../postcard';
 import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
@@ -65,7 +64,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
       .flatMap(([dt, dd]) => [el('dt', { text: dt }), el('dd', { text: dd })])));
   const { crowns: c, renown: r } = paper;
-  const fight = !lost && homeThisWeek(start).find((n) => inTheWoods(n.questId));
+  const fight = !lost && homeThisWeek(start).find((n) => canWatchQuest(start, n));
   const node = screen({
     title: 'The Brackenford Crier', status: [el('span', { text: `Season ${paper.season}, week ${paper.week}` })],
     // Sums first, unless the season is yours. Then there is only one thing anybody wants to read.
