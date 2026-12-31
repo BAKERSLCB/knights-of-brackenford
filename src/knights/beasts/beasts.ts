@@ -5,6 +5,7 @@
 // different weapon changes what the dice mean, never which dice come next.
 import { guarding, hitting, PAIR_ARMOURS, PAIR_WEAPONS } from '../pairs';
 import { branch } from '../people/roll';
+import { parry, takes } from './gerald';
 import { BEASTS_TUNING as T } from './tuning';
 import {
   BEAST_KINDS, BEAST_MOODS, HELPS, STANCES,
@@ -50,17 +51,18 @@ function biteOf(f: BeastFight, wind: number): { odds: number; pushes: readonly P
   return { odds: clamp(k.bite + (mood.bite ?? 0) + total(pushes) + skill, T.hit.min, T.hit.max), pushes };
 }
 /** And a blow. */
-function blowOf(f: BeastFight, wind: number, held: boolean): { odds: number; pushes: readonly Push[] } {
+function blowOf(f: BeastFight, wind: number, held: boolean): Odds {
   const { who, plan, beast } = f, k = T.kinds[beast.kind], mood = T.moods[beast.mood], arm = who.weapon.kind;
   const pushes: Push[] = [
     { by: k.fit[arm] + (mood.fit?.[arm] ?? 0), why: 'weapon' }, { by: plan.stance === 'at' ? T.at.hit : 0, why: 'stance' },
     { by: held ? T.held : 0, why: 'help' }, { by: wind < T.wind.low ? -T.wind.aim : 0, why: 'wind' },
   ];
   const skill = (hitting(who) + (who.weapon.step ?? 0) * T.step - beast.fierce) / T.stat;
-  return { odds: clamp(T.hit.base + total(pushes) + skill, T.hit.min, T.hit.max), pushes };
+  const unguarded = T.hit.base + total(pushes) + skill, guard = parry(beast, arm);
+  return { odds: clamp(unguarded - guard, T.hit.min, T.hit.max), pushes, before: guard ? clamp(unguarded, T.hit.min, T.hit.max) : 0 };
 }
 
-type Odds = ReturnType<typeof biteOf>;
+type Odds = ReturnType<typeof biteOf> & { before?: number };
 /** Neither chance changes in a fight except with their wind, and with whether it is held. So a whole fight works each of them out once. */
 interface Known { bite: (wind: number) => Odds; blow: (wind: number, held: boolean) => Odds }
 function knownIn(f: BeastFight): Known {
@@ -78,20 +80,25 @@ function goRound(f: BeastFight, known: Known): BeastFight {
   let { health, wind } = f;
 
   const strike = (on: number, set: boolean, d: { hit: number; hurt: number }): void => {
-    const a = pack[on]!, held = a.held > 0, { odds, pushes } = known.blow(wind, held);
+    const a = pack[on]!, held = a.held > 0, { odds, pushes, before } = known.blow(wind, held);
     if (!set) wind = Math.max(0, wind - T.wind.swing * (arm === 'axe' ? T.wind.axe : 1) * (coat === 'plate' ? T.wind.plate : coat === 'light' ? T.wind.light : 1) * (plan.stance === 'move' ? T.wind.move : 1));
-    if (!set && d.hit >= odds) { acts.push({ is: 'strike', on, hurt: 0, left: a.health, hard: false, killed: false, set, because: most(pushes.filter((p) => p.by < 0 && d.hit < odds - p.by)) }); return; }
+    if (!set && d.hit >= odds) {
+      const because = before && d.hit < before ? 'remembered' : most(pushes.filter((p) => p.by < 0 && d.hit < odds - p.by));
+      acts.push({ is: 'strike', on, hurt: 0, left: a.health, hard: false, killed: false, set, because });
+      return;
+    }
     const hide = arm === 'sword' || arm === 'spear' ? mood.hide ?? 0 : 0;
     const raw = (T.hurt.low + d.hurt * (T.hurt.high - T.hurt.low)) * T.force[arm] * (plan.stance === 'at' ? T.at.force : 1) * (set ? T.set.force : 1), hurt = Math.max(1, Math.round(raw - hide));
     a.health = Math.max(0, a.health - hurt);
     // What it would have missed without. Failing that, a weapon that took a point more off than a sword would.
     const because = set ? 'weapon' : most(pushes.filter((p) => p.by > 0 && d.hit >= odds - p.by)) ?? (raw * (1 - 1 / T.force[arm]) >= 1 ? 'weapon' : null);
-    acts.push({ is: 'strike', on, hurt, left: a.health, hard: hurt >= T.hurt.hard, killed: !a.health, set, because });
+    acts.push({ is: 'strike', on, hurt, left: a.health, hard: hurt >= T.hurt.hard, killed: !a.health && !beast.gerald, set, because });
   };
 
   if (number === T.helps && plan.help !== 'torch') {
-    const on = prowling({ pack })[0]!, holds = works < k.takes[plan.help] + (mood[plan.help] ?? 0) ? k.holds[plan.help] + (plan.help === 'meat' ? mood.eats ?? 0 : 0) : 0;
-    pack[on]!.held = holds; acts.push({ is: 'help', on, holds });
+    const on = prowling({ pack })[0]!, holds = works < takes(beast, plan.help) ? k.holds[plan.help] + (plan.help === 'meat' ? mood.eats ?? 0 : 0) : 0;
+    const dodged = !holds && beast.gerald && works < k.takes[plan.help] + (mood[plan.help] ?? 0);
+    pack[on]!.held = holds; acts.push({ is: 'help', on, holds, ...(dodged ? { dodged: true } : {}) });
   }
 
   // A pack doesn't all come at once, and one of them always does.
@@ -116,10 +123,10 @@ function goRound(f: BeastFight, known: Known): BeastFight {
   const left = prowling({ pack });
   let verdict: BeastVerdict | null = null;
   if (!health) verdict = { won: false, by: 'mauled' };
-  else if (!left.length) verdict = { won: true, by: 'killed' };
+  else if (!left.length) verdict = { won: true, by: beast.gerald ? 'bowed' : 'killed' };
   // Nobody is brave alone.
   else if (pack.length > 1 && left.length === 1) { pack[left[0]!]!.gone = true; acts.push({ is: 'flee', by: left[0]! }); verdict = { won: true, by: 'fled' }; }
-  else if (number >= T.rounds) verdict = { won: false, by: 'time' };
+  else if (number >= (beast.gerald ? T.gerald.rounds : T.rounds)) verdict = { won: false, by: 'time' };
   return { ...f, health, wind, pack, rounds: [...f.rounds, { number, acts, wind }], verdict };
 }
 

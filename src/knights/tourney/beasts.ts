@@ -14,8 +14,8 @@ export function planOf(call: BeastCall): BeastPlan { const [stance, help] = call
 export const fierceIn = (season: number): number => { const { from, each, most } = BEASTS_TUNING.fierce; return Math.min(most, from + each * Math.max(0, season - 2)); };
 /** What is behind the gate at this one. Everybody knows, from the day the calendar is out. */
 export function beastAt({ beast, seed, season }: Pick<Offer, 'beast' | 'seed' | 'season'>): Beast {
-  const { kind, mood } = beast ?? beastFor(seed, 0);
-  return { kind, mood, fierce: fierceIn(season) };
+  const animal = beast ?? beastFor(seed, 0);
+  return { ...animal, fierce: fierceIn(season) + (animal.gerald ? BEASTS_TUNING.gerald.fiercer : 0) };
 }
 export const hunterOf = ({ id, name, house, stats, foot = OLD_FOOT }: Pick<Entrant, 'id' | 'name' | 'house' | 'stats' | 'foot'>): Hunter => ({ id, name, house, stats, ...foot });
 
