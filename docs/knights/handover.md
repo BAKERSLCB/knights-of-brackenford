@@ -2,7 +2,7 @@
 
 **Where the work stands on 31 December 2026,** and what to do next. For whoever picks it up: a person, or an AI agent in a new session.
 
-All completed dungeon work through PR B is on `main`: [#367](https://github.com/BAKERSLCB/knights-of-brackenford/pull/367), [#368](https://github.com/BAKERSLCB/knights-of-brackenford/pull/368) and [#369](https://github.com/BAKERSLCB/knights-of-brackenford/pull/369). The [phone playtest](https://bakerslcb.github.io/knights-of-brackenford/) publishes from `main`; check the latest Pages deployment for the version served.
+[Play a house](https://bakerslcb.github.io/knights-of-brackenford/) or [jump into Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab). In practice, start at **The joust**. Tap **Set shield** on all three passes. Watch the stand, then see who wants a rematch in **The Crier**. You can try another chapter without touching a saved house. The phone playtest publishes from `main`.
 
 ## Start here
 
@@ -17,7 +17,19 @@ Use Node 22. `npm ci`, then `npm run dev`, and open `http://localhost:5173/`.
 
 ## What was just built
 
-The aim was to make it a sports game first, with a silly medieval sports culture, and then to bring in quests, dungeons and brutality.
+[The season stories](https://github.com/BAKERSLCB/knights-of-brackenford/issues/371) follow a knight through a good year for her and a rotten one for her house. [Repeat the walk](story-playtest.md) or [check the numbers](balance.md#season-stories).
+
+| Part | What to try | PR |
+|---|---|---|
+| [The Long Table](season.md#the-long-table) and [the Boast](season.md#the-boast) | Swear a finish from the second spring. Let the herald settle it. Give a knight the award. | [#382](https://github.com/BAKERSLCB/knights-of-brackenford/pull/382), [#385](https://github.com/BAKERSLCB/knights-of-brackenford/pull/385) |
+| [Supporters](joust-screen.md#three-people-and-a-dog-draft) and [the sporting press](crier.md#the-sporting-press) | Compare your first following with a later win away. Read the rival’s answer. | [#383](https://github.com/BAKERSLCB/knights-of-brackenford/pull/383), [#387](https://github.com/BAKERSLCB/knights-of-brackenford/pull/387) |
+| [The Hand](delve.md#the-hand) and [the goose](quests.md#something-took-the-goose) | Walk away from the wall or choose a fitting. Watch or skip a wooded quest ending. | [#384](https://github.com/BAKERSLCB/knights-of-brackenford/pull/384), [#381](https://github.com/BAKERSLCB/knights-of-brackenford/pull/381) |
+| [Hall of Legends](house.md#the-hall-of-legends) | Ride a farewell for a retiring knight and hang their portrait. | [#388](https://github.com/BAKERSLCB/knights-of-brackenford/pull/388) |
+| [Ransom Day](ransom.md) | A separate experiment. Repeatedly capturing weaker rivals pays too well to put it in a house. | [#386](https://github.com/BAKERSLCB/knights-of-brackenford/pull/386) |
+
+An earlier gear query could change the next house’s purchase. [#390](https://github.com/BAKERSLCB/knights-of-brackenford/pull/390) fixes it. Compare the same horse rules on both sides in bot surveys.
+
+### Earlier work
 
 | What | Pull request |
 |---|---|
@@ -56,10 +68,9 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 
 1. **Watch two people play.** Give them a phone, say nothing, and watch the first four weeks. Everything so far was judged by scripts, bots and reading.
    [What to look for](first-ten-minutes.md#how-to-tell-if-it-works).
-2. **Try [the hand](delve.md#the-hand).** On the stairs below the Black Door, check that the price is clear before you decide, and that you can tell the three fittings apart in a fight.
-3. **[The Long Table](ideas.md#the-long-table):** the last night of the season, with the cup, the awards and the goodbyes.
-4. **[The Boast](ideas.md#the-boast):** two old men say you'll finish sixth, and you swear otherwise.
-5. **[Something took the goose](ideas.md#something-took-the-goose):** quests that end in a fight you watch.
+2. **Try [the hand](delve.md#the-hand) on a phone.** Check whether the price is clear before you decide. In the lists, can you spot the fitting, read the tell and catch the song?
+3. **Come back the next day.** Ask who earned a portrait and why. Record the player’s own words. The scripts can check that Torra’s results are true. Only people can tell us if they care.
+4. **Compare the goose separately.** The campaign still opens Quests in week five. Keep the [week-three version](quests.md#something-took-the-goose) in the lab until it has been tried.
 
 The rest of the list is in [ideas.md](ideas.md#the-list).
 
@@ -89,7 +100,7 @@ Most pages in this folder also end with "Open, for Leon".
 
 - **Not tried on a real phone.** The recent work was played in a browser at phone size, 844×390 and 568×320.
 - **A crash in the test version of Safari,** now and then, going from the village to a stage. Nobody knows yet whether a real iPhone does it ([#362](https://github.com/BAKERSLCB/knights-of-brackenford/issues/362)).
-- **A slow test.** `tests/knights/gameBots.test.ts` has a limit of 120 seconds and has gone over it once on GitHub. If it fails for time alone, raise the limit.
+- **A slow test.** The 48-season economy check in `tests/knights/gameBots.test.ts` now uses the suite’s 180 seconds. The earlier override timed out at 120 on a GitHub runner. Every seed and check stays in the run.
 - **The stud book is not on `main`.** Branch `handover/raise-a-champion` has a big playable draft about breeding horses, a farm year and a workshop, with its own guide in
   `prototypes/stud-book/`. It was started before the rugby game was removed, so it is over 400 commits behind and clashes with `main` in about 50 places. Take ideas from it, or
   bring parts across. Don't merge it whole.

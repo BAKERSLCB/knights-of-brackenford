@@ -1,7 +1,7 @@
 # The house save
 
 Step A3 of the [cut-over plan](cutover-plan.md). Code: `src/knights/save/`. Tests:
-`tests/knights/save.test.ts`. No screen uses it yet; A6 connects it.
+`tests/knights/save.test.ts`. The title opens a slot and the house shell saves changes as you play.
 
 ## What it promises
 
@@ -29,8 +29,9 @@ auto.changed();                                     // something changed: saved 
 if (!auto.now().ok) return;                         // before each joust pass: saved when this returns
 ```
 
-`collect` returns `{ summary, sections }`. The agreed section names are `house`,
-`competitions`, `quests`, `village` and `hiring`.
+`collect` returns `{ summary, sections }`. The sections are `house` and one per system in `src/knights/game/systems.ts`.
+
+The [practice chapters](story-playtest.md) give `startAutosave` the same two operations, `save` and `close`, on a book in memory. No slot is opened, locked or written. Starting the chapter again reads a fresh copy. Text and sound changes last only until the page reloads. The browser walk checks the original slot and settings before and after a practice choice, a reload and a trip back to the title.
 
 **Rules for a system's section:**
 

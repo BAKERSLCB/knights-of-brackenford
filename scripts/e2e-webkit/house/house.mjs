@@ -5,15 +5,15 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BASE, IPHONE_UA, NO_INSETS, OUT_ROOT, log } from '../common.mjs';
 
-const RUNS = [
+export const RUNS = [
   // One opens the plain address and one the #house link people already have. Both are the house.
   { w: 844, h: 390, safe: { l: 47, t: 0, r: 47, b: 21 }, text: 'normal', whole: true, link: '' },
   { w: 568, h: 320, safe: NO_INSETS, text: 'larger', whole: false, link: '#house' },
 ];
 
 /** Before the page's own code. */
-function likeAPhone({ safe, text }) {
-  if (!localStorage.getItem('brackenford-settings')) localStorage.setItem('brackenford-settings', JSON.stringify({ textSize: text }));
+export function likeAPhone({ safe, text }) {
+  if (text && !localStorage.getItem('brackenford-settings')) localStorage.setItem('brackenford-settings', JSON.stringify({ textSize: text }));
   // WebKit on Linux reports no safe areas, so write the iPhone's into each stylesheet as it lands.
   const sizes = { left: safe.l, top: safe.t, right: safe.r, bottom: safe.b };
   const fit = (n) => {
@@ -34,7 +34,7 @@ function likeAPhone({ safe, text }) {
 }
 
 /** Keeps each canvas off the graphics card, as `WEBKIT_SKIA_ENABLE_CPU_RENDERING` does the page: see e2e-webkit.mjs. */
-function drawOnProcessor() {
+export function drawOnProcessor() {
   const real = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, options) {
     return real.call(this, kind, kind === '2d' ? { ...options, willReadFrequently: true } : options);
@@ -42,12 +42,14 @@ function drawOnProcessor() {
 }
 
 /** Buttons too small for a finger, under the notch, or under something else, and words cut off inside them. */
-const faults = (page, safe) => page.evaluate((safe) => {
+export const faults = (page, safe) => page.evaluate((safe) => {
   const out = [], W = innerWidth, H = innerHeight;
   const scrolls = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return true; return false; };
   for (const e of document.querySelectorAll('.kh :is(.kn-card, .kn-body, .kh-panel-body)')) if (e.clientWidth && e.scrollWidth > e.clientWidth + 1) out.push(`${e.className} scrolls sideways`);
   for (const b of document.querySelectorAll('.kh :is(button, input)')) {
     if (!b.getClientRects().length || b.closest('[inert]') || getComputedStyle(b).visibility === 'hidden') continue;
+    // The backdrop deliberately extends behind the dialog. Both buttons inside are checked below.
+    if (b.matches('.dv-shut') && b.nextElementSibling?.matches('[role="dialog"]')) continue;
     const r = b.getBoundingClientRect(), name = (b.getAttribute('aria-label') || b.textContent).trim();
     if (r.width < 43.9 || r.height < 43.9) out.push(`"${name}" is ${Math.round(r.width)}×${Math.round(r.height)}`);
     // What is in a list can be scrolled clear.

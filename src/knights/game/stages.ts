@@ -11,6 +11,7 @@ import { checkStages, newStages, ONWARD_WORDS as ONWARD, spaceFor, STAGE_WORDS a
 import { housePoints, numbersOf, PLACE_NUMBERS, placings, rideWithout, tireFrom, type CargoId, type Competition, type Stop } from '../tourney';
 import { kitFor, nextUp, onTour, seasonTable, stageNow, tableAt } from './tour';
 import { campOpen, toBed } from './camp';
+import { whyNoChariot } from './chariots';
 import { isOpen } from './opening';
 import { rivalsAt } from './competitions';
 import { meetRaid } from './raids';
@@ -38,6 +39,14 @@ export function placeName(game: Pick<Game, 'house' | 'neighbours'>, { host }: Pi
   if (!host) return SAY.nobody;
   const lord = lordAt(game, host);
   return host === game.house.colours ? SAY.yours : SAY.at(lord ? calledFor(lord) : houseName(game, host));
+}
+
+/** Only pack for the announced events. If there's no cart, leave room for the rest of the wagon. */
+export function stageKits(game: Game, stop: Stop) {
+  const known = stop.events.filter((o) => !o.stage!.secret);
+  const noCart = known.some((o) => numbersOf(o).races) ? whyNoChariot(game) : null;
+  const kits = new Set(known.flatMap((o) => (noCart && numbersOf(o).races ? [] : kitFor(o) ?? [])));
+  return { noCart, kits };
 }
 
 /** Why you can't go like this, or null. */

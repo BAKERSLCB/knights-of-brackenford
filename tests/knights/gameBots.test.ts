@@ -24,8 +24,8 @@ describe('the whole game, played by bots', () => {
     // No two events are the best for everybody. Asked of every house with somewhere to hold them all, because a young one has only built for two or three.
     const pairs = all.flatMap(({ game }) => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((season) => bestEvents({ ...game, house: { ...game.house, season }, grounds: { ...game.grounds, built: Object.fromEntries(SITE_IDS.map((id) => [id, 0])) } }).sort().join()));
     expect(new Set(pairs).size).toBeGreaterThanOrEqual(3); for (const p of new Set(pairs)) expect(pairs.filter((q) => q === p).length).toBeLessThan(pairs.length * 0.75);
-    // Six seasons are half as many weeks again as they were before the tour, and GitHub's machine is half as fast as most.
-  }, 120_000);
+    // All 48 seasons share the suite's 180-second allowance. A 120-second override timed out on GitHub.
+  });
 
   it('lives in a full village, a forgotten one or an empty one, as the plan says', () => {
     // Four houses of each, because one can have a poor few years whatever it does.

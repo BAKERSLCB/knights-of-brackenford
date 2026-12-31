@@ -118,6 +118,19 @@ Hand the phone to somebody who hasn't seen the game, say nothing, and time them.
 - They know there is something big in week 4 before it arrives.
 - Nobody asks "what do I do now?" for longer than ten seconds.
 
+### Scripted comparison on 31 December 2026
+
+These runs used touch input in Chromium, reduced motion and mute. We replayed the same taps in the game before #371 (`852c4428`) and with the season stories together (`ac91d419`). The numbers are the purse after each week.
+
+| House | Week 1 | Week 2 | Week 3 | Week 4 | First stage |
+|---|---:|---:|---:|---:|---|
+| New House Fernyhough, seed 3, silverwind, 844×390 | 316 | 283 | 255 | 339 | Fifth at Lady Blunt’s, one point |
+| Copy of the old Bot save, seed 7000, lastlight teal, 568×320 with Larger text | 319 | 283 | 258 | 345 | Fifth at Lord Lull’s, one point |
+
+Build the ring, aim high in the trial, let the suggested knight ride the Pig Fair without you and visit the first stage with the default wagon. Both versions reached week five and reopened with the same standings, purses, injuries, headlines and rosters. Neither put a quest in week three. The [goose teaser](quests.md#something-took-the-goose) uses a separate board in a lab.
+
+On the small phone only Torra was visible at first in the rider list. The other choices and the Pig Fair’s **Look closer** needed a scroll. Week four was below the standings on both phones. **A week at home** in week three named the coming stage. Watch whether a new player finds those choices without help. The scripts cannot measure understanding or hesitation. [Repeat the checks](story-playtest.md#repeat-the-checks).
+
 ## Open, for Leon
 
 - Is the steward right, and is Odwin Grudge the right name?
@@ -130,4 +143,4 @@ The real rules, with PRs 17, 18 and 19 put together in a throwaway copy on 23 De
 answering the tell, 1,500 for random calls, and 300 to 500 villages. The fixed opening was tried on 2,000 calendars, and the
 existing competition tests passed with it. The table of wins was redone on 30 December 2026,
 in the game itself: the first joust of 500 new houses a cell. The times in the storyboard are estimates from the length of a
-pass, not from a play-test, because these screens don't exist yet.
+pass. A timed first play with a new player is still outstanding.

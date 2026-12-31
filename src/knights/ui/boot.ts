@@ -13,17 +13,21 @@ import { ensureHouseStyles } from './style';
 import { openTitle } from './title';
 
 export const HOUSE_HASH = '#house';
-/** The spare step of history that Back uses up (see back() below). */
-const SPARE_HASH = `${HOUSE_HASH}?in`;
 
-export function bootHouse(): void {
+/** The ordinary house and the practice house share the same frame and Back behaviour. */
+export function prepareHouse(hash = HOUSE_HASH): HTMLElement {
   document.title = BRAND.name;
   ensureHouseStyles();
   const style = document.createElement('style'), host = document.createElement('div');
   style.textContent = GAME_CSS; document.head.append(style); document.body.append(host);
   applyTextSize(settings().textSize); houseAudio();
   initLandscapeGuard({ onBlock: () => {}, onUnblock: () => {}, picture: sideways });
-  back();
+  back(hash);
+  return host;
+}
+
+export function bootHouse(): void {
+  const host = prepareHouse();
   const title = (): void => openTitle(host, (house, game) => openGame(host, house, game, title));
   title();
 }
@@ -34,13 +38,14 @@ export function bootHouse(): void {
  * The step is made by setting the hash and never by history.pushState: Playwright's WebKit (26.0) crashes the
  * page the second time it reloads one that was pushed, on a page with nothing else in it.
  */
-function back(): void {
+function back(hash: string): void {
+  const spareHash = `${hash}?in`;
   if (APP_PLATFORM !== 'web') { void installAndroidBack(); return; }
-  const spare = (): void => { if (location.hash !== SPARE_HASH) location.hash = SPARE_HASH; };
+  const spare = (): void => { if (location.hash !== spareHash) location.hash = spareHash; };
   // Browsers skip steps that were added before a tap, so it is added at one. After a reload it is still there.
   addEventListener('click', spare, { capture: true });
   addEventListener('hashchange', () => {
-    if (!location.hash.startsWith(HOUSE_HASH)) location.reload();
-    else if (location.hash !== SPARE_HASH && closeTopMost()) spare();
+    if (!location.hash.startsWith(hash)) location.reload();
+    else if (location.hash !== spareHash && closeTopMost()) spare();
   });
 }

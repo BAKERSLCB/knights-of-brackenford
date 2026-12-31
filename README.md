@@ -7,6 +7,8 @@ calls as they ride. TypeScript, drawn on a canvas, with no game engine. The name
 **Play it:** [bakerslcb.github.io/knights-of-brackenford](https://bakerslcb.github.io/knights-of-brackenford/),
 updated on every merge to `main`.
 
+[Play Torra’s season](https://bakerslcb.github.io/knights-of-brackenford/#storylab) in eight practice chapters without using a save slot. In **The joust**, tap **Set shield** on all three passes. Then open **The Crier** and look for Beatrix’s reply.
+
 **Where it stands:** in development. To play on your own
 computer, run `npm run dev` and open
 [localhost:5173](http://localhost:5173/). It began as a fork of
@@ -32,6 +34,8 @@ npm test                      # every unit test
 npm run build                 # typecheck + production build into dist/
 ```
 
+The [phone checks](docs/knights/story-playtest.md#repeat-the-checks) cover the first day, the opening weeks and saved moments from two seasons. Set `E2E_SEASON=1` for an extra run from one winter to the next in a single slot.
+
 ## The labs
 
 Each part of Knights can also be tried on its own. Run `npm run dev` and open one of these.
@@ -39,6 +43,7 @@ Nothing in a lab is saved, and labs never open in a release build.
 
 | Address | What it is |
 |---|---|
+| [`/#storylab`](http://localhost:5173/#storylab) | [Torra’s season](docs/knights/story-playtest.md). Play eight chapters from a boast to a farewell without opening a saved house |
 | [`/#knightslab`](http://localhost:5173/#knightslab) | The knights: art, animations and colours |
 | [`/#knightslab?view=village`](http://localhost:5173/#knightslab?view=village) | The village: place buildings and watch knights use them (`&town=full` for a busy one) |
 | [`/#joustlab`](http://localhost:5173/#joustlab) | Ride a joust, one call at a time (`?left=torra&right=bram&seed=12`) |

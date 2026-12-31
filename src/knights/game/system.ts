@@ -6,6 +6,8 @@ import type { HasHouse, HouseState, WeekStep } from '../house';
 
 /** What a screen can ask of the game around it. src/knights/ui/shell.ts is the real one. */
 export interface Desk<G> {
+  /** Practice lives only in this tab. Settings and the way out say so. */
+  readonly practice?: boolean;
   game(): G;
   /** Put a changed game in place. It is saved by itself, right after this tap. */
   set(next: G): void;

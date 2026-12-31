@@ -5,13 +5,9 @@ code, and the game in the hand. Nothing here is decided. [Questions for Leon](#q
 
 ## Where the game stands
 
-The joust, the voice, the village and the people are the best of it. Three things hold the rest back:
+The joust, the voice, the village and the people were the best of the first build. A title got about as much space as the oats. Some of the biggest things happened out of sight.
 
-- **Everything speaks at the same volume.** Winning the season got one sentence. The oats got one too.
-- **The biggest things happen where you can't see them:** the title race, a page becoming a knight, a monster on a quest, the league table moving.
-- **There is no dungeon,** and quests are a percentage and a wait.
-
-So the order is: make what is there land, then give the season an ending, then open the hole in the hill.
+[The season stories](story-playtest.md) put the result in the stand, the [sporting press](crier.md#the-sporting-press), the barn and the Hall. A house that finishes last can still have a champion worth remembering. Try Torra’s ride with the ladle and see if you want to hang her portrait.
 
 ## The rule for a new one
 
@@ -19,7 +15,7 @@ A new feature takes out as many words as it puts in, or lives in a picture, a so
 
 ## The list
 
-Those with a number beside them are built and in the game. For the dungeon that is the first two of its three steps: it is in the game, and somebody can be [left behind](delve.md#left-behind) in it.
+The numbers give the original order. Links mark what is built. The dungeon includes [leaving someone behind](delve.md#left-behind) and [the hand](delve.md#the-hand). The depth table is still an idea.
 
 Size: S is one small pull request, M is one big one, L is several.
 
@@ -35,13 +31,13 @@ Size: S is one small pull request, M is one big one, L is several.
 | 8 | [The Boast](#the-boast) ([built](season.md#the-boast), [#373](https://github.com/BAKERSLCB/knights-of-brackenford/issues/373)) | M | Two old men say you will finish sixth. You climb on a table and swear otherwise |
 | 9 | A stage day that walks itself ([#354](https://github.com/ch-leon/knights-of-brackenford/pull/354)) | M | Fewer pages between you and the lists |
 | 10 | [The Hole under Barrow Hill](#the-hole-under-barrow-hill) ([#356](https://github.com/ch-leon/knights-of-brackenford/pull/356)) | L | Three knights, two doors on every floor, and one question: deeper, or home? In the game, and you can leave somebody down there |
-| 11 | The stand sings | M | Three people and a dog, who grow into a crowd and make up songs about what really happened |
+| 11 | The stand sings ([built](joust-screen.md#three-people-and-a-dog-draft)) | M | Three people and a dog, who grow into a crowd and make up songs about what really happened |
 | 12 | The melee, loud and readable ([#352](https://github.com/ch-leon/knights-of-brackenford/pull/352)) | M | Sound, a banner you can see coming loose, and an arm that gets its moment |
-| 13 | [Something took the goose](#something-took-the-goose) | M | Week three has teeth, and some quests end in a fight you watch |
+| 13 | [Something took the goose](#something-took-the-goose) ([built](quests.md#something-took-the-goose)) | M | Some quests end in a fight you watch. Week three is a separate experiment |
 | 14 | Next week is the results show | M | Night falls, pigeons bring the results, and the table slides |
 | 15 | [Ransom Day](#ransom-day) ([prototype](ransom.md), [#379](https://github.com/BAKERSLCB/knights-of-brackenford/issues/379)) | M | Win a melee well and drag one of theirs home |
 | 16 | [Patrons on the shield](#patrons-on-the-shield) | M | Sponsors, with small print |
-| 17 | [The Hall](#the-hall) | M | A record for every knight you ever had, one farewell joust, and six hooks on the wall |
+| 17 | [The Hall](#the-hall) ([built](house.md#the-hall-of-legends)) | M | A record for every knight you ever had, one farewell joust, and six hooks on the wall |
 | 18 | [Gerald is unbeaten in fourteen](#gerald) | M | The bear comes back every season, with a record and fans |
 | 19 | [Iron hands](#iron-hands) ([built](delve.md#the-hand)) | M | Losing a hand is the start of a knight's best chapter |
 | 20 | The Painter's Review | M | Appeal to a monk who was painting the whole thing. One of the three pictures is his thumb |
@@ -68,7 +64,7 @@ is yours to give, and somebody who expected it will sulk into spring. Whoever is
 
 ### The Boast
 
-On the first morning of a season Wat and Geoffrey sit on the wall and say where you will finish: "Sixth. Nice hats. No spine." It is chalked up in the square. You
+From season two, on the first morning Wat and Geoffrey sit on the wall and say where you will finish: "Sixth. Nice hats. No spine." It is chalked up in the square. You
 swear one of three things: something safe, something bold, or something about one rival. Bolder pays more renown. Rivals quote it back at you. Keep it, and Wat eats his
 hat and is drawn without one until spring. Miss it, and you eat yours at the Long Table. You stake pride and a hat, never crowns.
 
@@ -84,8 +80,7 @@ only yours if you walk out, and anybody who goes down has to be carried. The sta
 
 ### Something took the goose
 
-"GOOSE GONE. Feathers found. Also a boot. The boot is large." Week three is empty today. This puts one fight in it, against something most
-people beat, and the goose lives in the village afterwards. From then on some monster quests end the same way: "Cael has found it. Watch?"
+"GOOSE GONE. Feathers found. Also a boot. The boot is large." The [rescue](quests.md#something-took-the-goose) shares a board slot with Something in the Woods from week five. Both have a fight you can watch. The goose lives in the village if it gets home. The [week-three trial](https://bakerslcb.github.io/knights-of-brackenford/#questlab?view=goose&seed=3) is still in the lab.
 
 ### Ransom Day
 
