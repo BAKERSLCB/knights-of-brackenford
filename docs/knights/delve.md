@@ -231,6 +231,22 @@ Reading the clues against ignoring them, for a house whose three are as good as 
 
 What it does to ten seasons of a whole house is under [After the hole](balance.md#after-the-hole).
 
+## The golden shovel
+
+**Draft [#403](https://github.com/BAKERSLCB/knights-of-brackenford/issues/403).** From the second spring, look under **Season → Rivals → Golden shovel**. Rivals can already have a score when your three get their first chance in week 5. Tap the shovel when packing to check who to beat. Back leaves the bag as it was. The table is also on the result card and at the closed hill. A fitting, someone still down there or a rescue takes precedence.
+
+- One ordinary trip per house each season. Clear a floor and bring all three home to score it. Carrying counts at the usual cost. All down, back from the doors or someone left below shows the floor they reached and scores nothing. Going back for someone never changes the score.
+- A new hill record goes on the board when the party gets home. If it is yours, the goatherd puts it in the books and you see it on the way out. The first house home from that depth keeps the line in the record book. Equal floors share a place.
+- When the final week ends, the deepest **scoring** trip wins. All houses tied for first hold the shovel for the following season. If nobody scores, even if nobody went, the shovel goes back in the shed. Skip as often as you like.
+- The gardener plants it beside the village mound if you won or tied. A line in the books and the shovel itself are the whole prize. No extra crowns, renown, season points or stop at supper.
+- `src/knights/game/depths.ts` keeps this season, the previous winter and the hill record in `delve.depths`. The trip's settlement writes its mark. The week that awards the shovel opens a blank page for the next season in the same save. An older house starts on the week you open it. Its personal best stays on the hill. No made-up results for earlier weeks.
+
+**The other seven.** Each house has its own draw for the week and its own hole. There is a 16% chance of staying home. Otherwise they pick one week without a competition. Three of their own riders go, with today's legs, armour, weapons, a net and bandages. `src/knights/delve/expedition.ts` plays the same fights at their own difficulty. They read the clues, learn as they go, mind the bells, swap who's in front, use their bag and turn back when they're low on health. They carry everyone out if they can and pass the wall by. Their trip leaves the tour, riders, purse and gear alone.
+
+**Try it.** In Torra's `#storylab` chapter at the wall, choose Home. Strake and Lull had tied on floor 3. Grubb went down on 5 and lost the lot. Briarwood comes home from 5 with a record. In the next spring's chapter Oddwick has made it to 6. The two phone sizes play these scenes in `scripts/e2e-webkit/house/depths.mjs`.
+
+**A check over nine contests per house.** `DEPTH_HOUSES=24 npx vite-node tests/knights/depthBots.ts` starts at seed 7000 and adds 7919 each time. Keep the first four signed, leave the rest to the house and take the first trip you can with the reader in `delvePlay.ts`. Across 216 seasons the house went 137 times, won outright 18 times and shared the shovel 32 times. There were 83 shared winters in all. Rivals went 1,270 times out of 1,512 chances. The winning floor was 2 once, 3 in 13 seasons, 4 in 70, 5 in 79 and 6 in 53.
+
 ## Left behind
 
 **Draft,** all but the first rule, which is [decided](bible.md): somebody can only die down there by being left, below the Black Door, at most one a trip. The rules are `src/knights/game/below.ts` and `leave`, `startFetch` and `carryCost` in `src/knights/delve/delve.ts`. The numbers are `below` and `fetch` in `src/knights/delve/house.ts`, and `carry` and `fetch` in `tuning.ts` beside it.

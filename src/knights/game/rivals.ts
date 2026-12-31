@@ -6,6 +6,7 @@ import { isCall } from '../../match/joust';
 import { isStranger, nextJoust, type Competition } from '../tourney';
 import { tell } from '../memory';
 import { formerKnight, whyTheyLeft } from './former';
+import { depthsOpen } from './depths';
 import { forgetTheGone } from './grudges';
 import { lookUp } from './houses';
 import { usIn } from './memory';
@@ -42,7 +43,7 @@ export const rivals: System<Game, 'rivals'> = {
   id: 'rivals',
   fresh: (house) => newLedger(house.season),
   check: (v) => (isRecord(v) ? firstProblem([Number.isInteger(v.season), 'no season'], [Array.isArray(v.noted), 'nothing noted'], [v.grudges === undefined || (Array.isArray(v.grudges) && v.grudges.every(isGrudge)), 'a grudge has been smudged'], [v.calls === undefined || (Array.isArray(v.calls) && v.calls.every(isCall)), 'nobody knows how you ride'], [isRecord(v.rivals) && Object.values(v.rivals).every(isRecordOfOne), 'a rival has been smudged']) : 'not an object'),
-  // Opened from the calendar and the keep, once there is somebody to read about.
-  screens: [{ id: 'rivals', label: 'Rivals', at: 'keep', when: metAnybody, load: () => import('../ui/screens/rivals') }],
+  // The shovel is public from the second spring, even for a house that sat out every joust.
+  screens: [{ id: 'rivals', label: 'Rivals', at: 'keep', when: (game) => metAnybody(game) || depthsOpen(game), load: () => import('../ui/screens/rivals') }],
   morning: (game) => forgetTheGone(game.rivals.season === game.house.season ? game : { ...game, rivals: asOf(game.rivals, game.house.season) }),
 };

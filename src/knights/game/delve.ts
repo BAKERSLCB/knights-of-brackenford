@@ -12,6 +12,7 @@ import { legsCost, tireBy } from '../tourney';
 import { setsFor } from './armoury';
 import { broughtUp, fetched, fetchNow, gearOn, lastOrders, leftThere, mayLeave, putRight, remembered, whyNotFetch, type Below, type Grave } from './below';
 import { atSmith, fitHand, isWall, payTreasure, seeWall, validHand, type Hand } from './hand';
+import { depthWeek, homeDepth, validDepths, type Depths } from './depths';
 import { bringHome } from './finds';
 import { legsIn } from './legs';
 import { sentSpent } from './memory';
@@ -52,6 +53,8 @@ export interface DelveState {
   /** Somebody left behind, and everybody nobody went back for, oldest first (below.ts). Missing in a save from before that could happen. */
   below?: Below | null; graves?: readonly Grave[];
   hand?: Hand;
+  /** The public depth table starts in the second spring. No entries are inferred for an older house. */
+  depths?: Depths;
 }
 
 /** Everything the house knows about what is down there. It belongs to the house, so three new knights know it too. A copy: change it freely. */
@@ -209,7 +212,7 @@ function settleTrip(game: Game, t: Trip): Game {
   const { armoury } = worn(game.armoury, t.party.map(({ who: { id, name, weapon, armour } }) => ({ id, name, foot: { weapon, armour } })), { turn, at: BOOKS.at, won: home ? t.party.map((d) => d.who.id) : [], toll: { trodden: [], dented: down } });
   const settled: Game = { ...game, house, armoury, legs: { ...game.legs, tiredness } }, found = home && floor === DELVE_TUNING.floors ? oddThing(settled, t, party) : null;
   const last: LastTrip = { turn, out, floor, crowns, renown, party: t.party.map((d) => d.who.id), hurt: weeks, log: t.log, ...(t.wall?.taken ? { treasure: t.wall.what } : {}), ...(found ? { find: found.find } : {}), ...(record ? { record: true as const } : {}), ...(t.left ? { left: t.left.who.id } : {}) };
-  return { ...(found?.game ?? settled), delve: { ...game.delve, trip: null, last, deepest: record ? { floor, season: house.season, names: t.party.map((d) => d.who.name) } : game.delve.deepest } };
+  return homeDepth({ ...(found?.game ?? settled), delve: { ...game.delve, trip: null, last, deepest: record ? { floor, season: house.season, names: t.party.map((d) => d.who.name) } : game.delve.deepest } }, t);
 }
 
 /** Up they come from going back for somebody, with them or without. It pays nothing and teaches nothing, and anybody still on their feet can go again. */
@@ -275,6 +278,7 @@ export function checkDelve(v: unknown): string | null {
     [deepest === null || (isRecord(deepest) && Number.isInteger(deepest.floor) && Number.isInteger(deepest.season) && strings(deepest.names)), 'nobody remembers how deep'],
     [trip === null || (isRecord(trip) && isTrip(trip.before) && isTrip(trip.now)), 'three of them are lost under a hill'],
     [validHand(v.hand, trip), 'no telling what was in the wall'],
+    [validDepths(v.depths), 'the golden shovel has two stories'],
     [last === null || (isRecord(last) && (last.treasure === undefined || TREASURES.some((t) => t === last.treasure)) && Number.isInteger(last.turn) && Number.isInteger(last.floor) && Array.isArray(last.log) && strings(last.party) && isRecord(last.hurt)), 'the last trip makes no sense'],
     [below === undefined || below === null || (isLeft(below) && isRecord(below) && [below.since, below.until, below.tries].every(Number.isInteger)), 'nobody can say who is down there'],
     [graves === undefined || (Array.isArray(graves) && graves.every((g) => isRecord(g) && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.line === 'string' && Number.isInteger(g.turn))), 'the stone can’t be read'],
@@ -287,6 +291,7 @@ export const delve: System<Game, 'delve'> = {
   check: checkDelve,
   // First of all, so that they are home, hurt and paid before anybody trains, mends or asks for wages.
   steps: [{ id: 'delve', when: 'village', run: (game) => fitHand(broughtUp(wornOut(game.delve.trip ? step(game, turnBack(game.delve.trip.now)) : game)), 'hook') },
+    { id: 'delve-depths', when: 'village', run: depthWeek },
     // Before anybody retires, leaves or is hired: if that empties the house, somebody comes the same night, as they always do.
     { id: 'delve-below', when: 'season', run: lastOrders }],
   morning: putRight,

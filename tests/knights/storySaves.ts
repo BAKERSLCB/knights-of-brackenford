@@ -104,7 +104,8 @@ if (out) {
   writeFileSync(join(out, 'stage.json'), storySave(G.nextWeek(story.smith)));
   // This one shows the date of the file to the player.
   writeFileSync(join(out, 'transfer.json'), storySave(story.lists, [], Date.now()));
-  const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave() };
+  const games = { ...story, champion, results, resultsSkip: results, refusal: story.wall, practice: story.last, teaser: story.last, goose: gooseSave(), loss: gooseSave(false), grave: graveSave(),
+    pack: morning(story.boast, 17), shovel: story.wall, depths: story.hall };
   for (const [key, g] of Object.entries(games)) {
     writeFileSync(join(out, key + '.json'), storySave(g));
     console.log(key, g.house.season, g.house.week, G.latest(g)?.lead.headline, G.latest(g)?.sport?.kind);

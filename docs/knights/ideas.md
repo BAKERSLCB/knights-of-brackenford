@@ -15,7 +15,7 @@ A new feature takes out as many words as it puts in, or lives in a picture, a so
 
 ## The list
 
-The numbers give the original order. Links mark what is built. The dungeon includes [leaving someone behind](delve.md#left-behind) and [the hand](delve.md#the-hand). The depth table is still an idea.
+The numbers give the original order. Links mark what is built. The dungeon includes [leaving someone behind](delve.md#left-behind), [the hand](delve.md#the-hand) and [the golden shovel](delve.md#the-golden-shovel).
 
 Size: S is one small pull request, M is one big one, L is several.
 
@@ -76,7 +76,7 @@ only yours if you walk out, and anybody who goes down has to be carried. The sta
 
 1. **A lab.** Built. The test is whether you want one more go. If you don't, stop there.
 2. **In the game.** Built. Below the Black Door you can carry somebody and leave half the crowns, or leave them, and go back for them in the next week at home ([how it works](delve.md#left-behind)).
-3. **The depth table.** Not built. The other houses go down too. It pays renown and a golden shovel. It never pays season points, so it is never sport.
+3. **The depth table.** Built. The other houses go down too. The deepest party home wins [the golden shovel](delve.md#the-golden-shovel) for the next season. Ties share, with no renown or season points.
 
 ### Something took the goose
 
