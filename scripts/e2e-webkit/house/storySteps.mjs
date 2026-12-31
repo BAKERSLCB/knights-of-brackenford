@@ -259,7 +259,7 @@ async function winter({ tap, saved, button, find, first, reload, look }) {
   assert.equal(g.house.week, 1);
   assert.equal(g.house.season, first.house.season + 1);
   assert.deepEqual(g.longTable.honours, []);
-  assert.equal(g.house.crowns, first.house.season === 2 ? 710 : 145);
+  assert.equal(g.house.crowns, first.house.season === 2 ? 706 : 145);
   await reload();
   const again = await saved();
   for (const key of ['house', 'boast', 'longTable', 'hall']) assert.deepEqual(again[key], g[key]);

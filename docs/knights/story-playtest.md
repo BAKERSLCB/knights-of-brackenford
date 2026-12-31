@@ -17,7 +17,7 @@ The practice house lives in memory. It reads your text, sound and vibration pref
 | The smith | Compare all three fittings, choose the ladle, then open **Knights → New names** and let the name stick. | Torra’s shield hand carries the ladle. The fitting stays with her. |
 | The joust | Ride the quarter-final. Brace three times. Let them ride without you for the next two rounds. | Torra wins the first match 6–3. The stand sings “Torra! Soup for all!” She wins the tournament. |
 | The Crier | Read the lead, then scroll to **Over the fence**. | “Torra serves up a win”. Beatrix of House Catchpole asks “Best of three? Five? Nine?” |
-| The Long Table | Pause at the hat. Continue to the ballot and give Torra the award. | Eighth on 10 points, 710 crowns in the purse. The house missed the Grand. Torra still gets her moment. |
+| The Long Table | Pause at the hat. Continue to the ballot and give Torra the award. | Eighth on 10 points, 706 crowns in the purse. The house missed the Grand. Torra still gets her moment. |
 | One last ride | Pick a rival. Ride or skip and go back to supper. | Torra and Aldous are retiring. An exhibition leaves the official record alone. |
 | Hall of Legends | Hang Torra’s portrait. Read her two seasons. | Teal, of the Ladle, retired, Knight of the Season in year two. Three jousts won in one event. |
 
@@ -27,9 +27,9 @@ The choices in the table describe the route the later chapters assume. The chapt
 
 [The run](../../src/labs/knights/story/journey.ts) starts **Briarwood**, lastlight teal, seed **7000**. It extends the founding knights’ contracts and gives Torra notice for turn 30. These are the only arrangements. Every result, score, name offer, story and retirement comes through the game.
 
-1. End the short first season in week 12. Skip supper. Swear the bold boast on the first morning of the next season.
+1. End the short first season in week 12. Skip supper. Return to **Village** from the paper. Swear the bold boast on the first morning of the next season. Stay home through week four.
 2. In season two, week five, take the suggested party to Barrow Hill. Pick the left door four times, then the right. Aldous leads once, then Torra leads. Swap to Cael on floors one, two and five. Hold on three and four. Take the crown, go home and accept the ladle and name.
-3. Travel by wagon with everyone who is free. Pack for the events at each stop. Use the healer in weeks six and twelve and ride on in week eight. Sit out everything before the Champions’ Joust in week 14. Follow the calls above. Read the paper in week 15.
+3. From week six, keep the suggested wagon and add any free knights left behind. Leave your healer with the villagers in weeks six and twelve. In week eight choose **Shake your head**. The spare horse costs four crowns in stabling. Pick **An early night** at camp. Sit out everything before the Champions’ Joust in week 14. Enter Torra alone, keep the suggested gear and follow the calls above. Read the paper in week 15.
 4. End week 18 without entering the Grand. The clerk settles the standings once. Give the award before the farewells.
 
 Separate saves keep the other outcomes honest. **30757** with the sensible plan wins the first season 71–70 over House Catchpole. **3** offers the goose in week five. Send Cael, Pip and Torra for a win or Pip alone for a loss. On **7** the test strands Aldous below the Black Door and lets the last rescue date pass. The memorial gets the paper to itself. The [week-three goose](https://bakerslcb.github.io/knights-of-brackenford/#questlab?view=goose&seed=3) and [Ransom Day](ransom.md) remain separate experiments.

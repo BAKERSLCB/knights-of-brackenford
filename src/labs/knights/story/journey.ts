@@ -4,7 +4,6 @@ import * as D from '../../../knights/delve';
 import * as G from '../../../knights/game';
 import { answerName, atHome, turnOf } from '../../../knights/house';
 import { packFor } from '../../../knights/stages';
-import type { CargoId } from '../../../knights/tourney';
 
 function must(r: { ok: true; game: G.Game } | { ok: false; message: string }): G.Game {
   if (!r.ok) throw new Error(r.message);
@@ -36,8 +35,11 @@ function* inTheLists(g: G.Game): Generator<number, G.Game> {
   while (g.house.week <= 14) {
     const stop = G.stageNow(g);
     if (stop) {
-      const kits = new Set(stop.events.map(G.kitFor).filter((k): k is CargoId => !!k));
-      g = must(G.setOff(g, 'wagon', packFor(kits), atHome(g.house).map((k) => k.id)));
+      // Leave the suggested wagon alone and tap each free knight the steward left behind.
+      const cargo = packFor(G.stageKits(g, stop).kits);
+      const party = new Set(G.bestParty(g, stop, 'wagon', cargo));
+      for (const k of atHome(g.house)) party.add(k.id);
+      g = must(G.setOffWith(g, 'wagon', cargo, [...party]));
       if (G.onTheRoad(g)) g = must(G.roadFight(g) ? G.rideOn(g) : G.takeWay(g, 'healer'));
       for (let o = G.nextUp(g); o; o = G.nextUp(g)) {
         if (o.id === 's2-w14-lists') return G.toMine(must(G.enterCompetition(g, o.id, ['torra'])));

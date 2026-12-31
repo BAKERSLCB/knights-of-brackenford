@@ -2,7 +2,7 @@
 // In a week at home: where the tour goes next, and who trains hard.
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
-import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, cupOffer, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, seeEnd, setOffWith, sitOut, stablingFor, stageNow, tableAt, tentsBy, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotOn, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
+import { asSeen, bestParty, campOpen, camps, canEnter, canGoOn, concernThisWeek, couldCome, cupOffer, drillThem, drilling, eveningStory, expectedBy, goingOn, hadText, homeStory, howFar, isOpen, kitFor, legsIn, legsThere, mindedBy, nextStop, nextUp, nightNews, onTheRoad, placeName, roadStory, roadTo, scoutText, seeEnd, setOffWith, sitOut, stablingFor, stageKits, stageNow, tableAt, tentsBy, tourOf, whyNoChariot, whyNotDrill, whyNotGo, whyNotOn, whyNotParty, knightHands, lootAt, raidToday, sidesFor, type Desk, type Game, type OpenScreen } from '../../game';
 import { CAMP_WORDS as CAMP } from '../../camp';
 import { FAMILY_WORDS } from '../../families';
 import { atHome, knightIn, turnOf, whereabouts } from '../../house';
@@ -55,7 +55,7 @@ export function open(desk: Desk<Game>): OpenScreen {
     desk.set(done.game); desk.saveNow(); desk.go(onTheRoad(done.game) ? 'road' : 'camp');
   };
   function setting(game: Game, stop: Stop, was?: How, had?: readonly CargoId[]): void {
-    const yours = stop.host === game.house.colours, known = stop.events.filter((o) => !o.stage!.secret), noCart = known.some((o) => numbersOf(o).races) ? whyNoChariot(game) : null, kits = new Set(known.flatMap((o) => (noCart && numbersOf(o).races ? [] : kitFor(o) ?? [])));
+    const yours = stop.host === game.house.colours, { noCart, kits } = stageKits(game, stop);
     let how: WayThere = yours ? 'host' : was ?? 'wagon', cargo: readonly CargoId[] = had?.length ? had : packFor(kits);
     const about = el('p', { class: 'kn-soft' }), wagon = packer(cargo, kits, (now) => { cargo = now; draw(); }), go = button(yours ? SAY.page.open : SAY.page.go, () => { if (how === 'wagon' || how === 'alone') whoGoes(game, stop, how, cargo, () => setting(desk.game(), stop, how as How, cargo)); else leave(how, cargo); }, { kind: 'main' });
     const ways = picker<How>(SAY.page.how, HOW.map((id) => ({ id, label: SAY.ways[id].label })), (id) => { how = id; draw(); });

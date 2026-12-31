@@ -50,6 +50,14 @@ describe('Briarwood, from a short first year to Torra’s retirement', () => {
     expect(G.sworn(resume(files.boast))).toMatchObject({ kind: 'bold', place: 5 });
   });
 
+  it('pays for the spare horse the wagon suggests, even at a stage where the house has no chariot', () => {
+    // Stabling at week eight costs four crowns per horse. The trip includes a fifth for the wagon.
+    const paper = files.lists.crier.back.find((p) => p.week === 8 && p.season === 2);
+    expect(paper?.crowns).toEqual({ from: 754, to: 642 });
+    expect(files.lists.stages.trip?.party).toEqual(['cael', 'pip', 'aldous', 'torra']);
+    expect(files.lists.house.crowns).toBe(421);
+  });
+
   it('leaves the same party and ordinary haul intact if they walk away from the crown', () => {
     const wall = resume(files.wall), offer = G.wallIn(wall)!;
     const passed = resume(G.passWall(wall, offer));
@@ -86,7 +94,7 @@ describe('Briarwood, from a short first year to Torra’s retirement', () => {
     const settled = resume(G.nextWeek(resume(files.winter)));
     expect(G.boastResult(settled, 2)).toMatchObject({ kept: false, points: 10, place: 8 });
     expect(G.atLongTable(settled)?.houses[7]).toMatchObject({ name: 'Briarwood', points: 10 });
-    expect(settled.house.crowns).toBe(710);
+    expect(settled.house.crowns).toBe(706);
     expect(G.tableScenes(resume(files.bill)).filter((s) => s.kind === 'boast')).toHaveLength(1);
     const vote = resume(files.vote);
     expect(G.knightOfSeason(G.leaveTable(vote), 2)).toBeNull();
