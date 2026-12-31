@@ -10,6 +10,7 @@ export * from './time';
 export { overheard, type Overheard } from './supper';
 export { HOUSE, NAMED_AGE, NAMED_ROOM, NAMED_TRAITS, SPOILS, SUPPER, TRAINING, WAGES } from './tuning';
 export * from './types';
+export { canPrioritise, isLesson, isPriority, setPriority, TRAINING_STATS, waitingToTrain, whyNotPriority } from './priority';
 export * from './villaging';
 export { endWeek, WEEK_ORDER, weekSteps, type HasHouse, type Moment, type WeekPlace, type WeekStep } from './week';
 export * from './duties';

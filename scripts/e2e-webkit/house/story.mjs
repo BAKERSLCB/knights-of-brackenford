@@ -9,6 +9,7 @@ import { BASE, IPHONE_UA, OUT_ROOT, log } from '../common.mjs';
 import { drawOnProcessor, faults, likeAPhone, RUNS } from './house.mjs';
 import { firstDay } from './firstDay.mjs';
 import { scenes } from './storySteps.mjs';
+import { carryHouse } from './files.mjs';
 import { season } from './season.mjs';
 
 export async function runStory(browser) {
@@ -18,6 +19,7 @@ export async function runStory(browser) {
   const read = (key) => readFileSync(join(saves, key + '.json'), 'utf8');
   let failed = 0;
   for (const phone of RUNS) {
+    if (!await carryHouse(browser, phone, read('transfer'))) failed++;
     for (const [key, play] of Object.entries(scenes)) {
       if (!await walk(browser, phone, key, read(key), play)) failed++;
     }

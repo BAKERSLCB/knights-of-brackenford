@@ -5,7 +5,7 @@ import { STAT_IDS, type StatId } from '../../art/knights/roster';
 import { makeRng, type Rng } from '../../utils/rng';
 import { offerOf, type Offer } from './bonuses';
 import { planOf, routeTo, type Plan } from './land';
-import { CHOICE, VILLAGE } from './tuning';
+import { CHOICE, VILLAGE, YARD_FOR } from './tuning';
 import type { Cell, Gains, Land, Placed, Resident, Stats, Village, VillageEvent } from './types';
 
 export interface Start {
@@ -78,6 +78,8 @@ export function headTo(v: Village, id: string, uid: number): boolean {
 
 function choose(v: Village, plan: Plan, r: Resident, rng: Rng): void {
   const open: { uid: number; weight: number }[] = [];
+  const yard = r.priority && !r.lessons && roomIn(r, r.priority) > 0 ? YARD_FOR[r.priority] : null;
+  let preferred: number | undefined;
   for (const p of v.buildings) {
     const door = plan.doors.get(p.uid), o = offerOf(v, p.uid);
     if (!door || !o.places) continue;
@@ -85,12 +87,22 @@ function choose(v: Village, plan: Plan, r: Resident, rng: Rng): void {
     if (inside.length + coming.length >= o.places) continue;
     const far = Math.abs(door.x - r.x) + Math.abs(door.y - r.y);
     const weight = pull(r, o) * (CHOICE.halfAt / (CHOICE.halfAt + far)) * (r.last === p.uid ? CHOICE.again : 1);
-    if (weight > 0) open.push({ uid: p.uid, weight });
+    if (weight > 0) {
+      open.push({ uid: p.uid, weight });
+      if (p.id === yard) preferred ??= p.uid;
+    }
   }
   while (open.length) {
     let at = rng.next() * open.reduce((n, o) => n + o.weight, 0), i = 0;
     while (i < open.length - 1 && (at -= open[i].weight) >= 0) i++;
-    const [{ uid }] = open.splice(i, 1), route = routeTo(plan, r, plan.doors.get(uid)!);
+    const [{ uid }] = open.splice(i, 1);
+    // Roll as usual. Only a lesson can change its destination. Work and rest keep their places,
+    // and the chosen yard has to pass the same tests for energy, room, a clear path and a free place.
+    if (preferred !== undefined && preferred !== uid && offerOf(v, uid).gives.lessons) {
+      const route = routeTo(plan, r, plan.doors.get(preferred)!);
+      if (route) { r.doing = { kind: 'walk', to: preferred, route }; return; }
+    }
+    const route = routeTo(plan, r, plan.doors.get(uid)!);
     if (route) { r.doing = { kind: 'walk', to: uid, route }; return; }
   }
   // Nowhere to go: stretch the legs as far as some other door, or stay put.
@@ -100,11 +112,23 @@ function choose(v: Village, plan: Plan, r: Resident, rng: Rng): void {
 
 const pause = (rng: Rng): Resident['doing'] => ({ kind: 'idle', left: rng.int(seconds(CHOICE.pause[0]), seconds(CHOICE.pause[1])) });
 
+/** The tiltyard usually splits the visit. A rider working on their seat can spend its Speed
+ * lessons on Defense instead. Only move what they could have taken and still have room to learn. */
+function lessonsFor(v: Village, r: Resident, uid: number, o: Offer): Partial<Stats> | undefined {
+  const lessons = o.gives.lessons, pace = r.pace ?? 1;
+  if (r.priority !== 'defense' || r.lessons || !lessons?.speed || !lessons.defense || !pace || roomIn(r, 'speed') <= 0) return lessons;
+  if (!o.places || !v.buildings.some((p) => p.uid === uid && p.id === YARD_FOR.defense)) return lessons;
+  const space = roomIn(r, 'defense') * VILLAGE.lessonsPerPoint - (r.practice.defense ?? 0);
+  const swap = Math.min(lessons.speed, Math.max(0, space / pace - lessons.defense));
+  return { ...lessons, speed: lessons.speed - swap, defense: lessons.defense + swap };
+}
+
 /** Hand over a visit's gains. Returns what was really gained: no lessons past a ceiling or the day's limit, and energy stops at 100. */
-function collect(v: Village, r: Resident, o: Offer): Gains {
-  const got: Gains = {}, stats: Partial<Stats> = {}, lessons: Partial<Stats> = {};
+function collect(v: Village, r: Resident, uid: number): Gains {
+  const o = offerOf(v, uid);
+  const got: Gains = {}, stats: Partial<Stats> = {}, lessons: Partial<Stats> = {}, offered = lessonsFor(v, r, uid, o);
   for (const s of STAT_IDS) {
-    const taken = roomIn(r, s) > 0 ? Math.min((o.gives.lessons?.[s] ?? 0) * (r.pace ?? 1), appetite(r)) : 0;
+    const taken = roomIn(r, s) > 0 ? Math.min((offered?.[s] ?? 0) * (r.pace ?? 1), appetite(r)) : 0;
     if (taken <= 0) continue;
     const practice = (r.practice[s] ?? 0) + taken, points = Math.min(Math.floor(practice / VILLAGE.lessonsPerPoint + 1e-9), roomIn(r, s));
     lessons[s] = taken; r.lessons += taken;
@@ -149,7 +173,7 @@ export function tick(v: Village): VillageEvent[] {
       const total = seconds(o.seconds);
       r.doing = { kind: 'use', at: d.to, left: total, total }; events.push({ kind: 'arrive', resident: r.id, building: d.to });
     } else if (--d.left <= 0) {
-      events.push({ kind: 'leave', resident: r.id, building: d.at, gains: collect(v, r, offerOf(v, d.at)) });
+      events.push({ kind: 'leave', resident: r.id, building: d.at, gains: collect(v, r, d.at) });
       r.last = d.at; r.doing = pause(rng);
     }
   }

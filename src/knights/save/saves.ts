@@ -57,6 +57,9 @@ export type OpenResult =
   | { ok: true; house: OpenHouse; summary: HouseSummary; sections: Record<string, unknown>; lastPlayed: number; recovered: boolean }
   | Failed<'empty' | 'damaged' | 'newer' | 'busy' | 'blocked'>;
 export type StartResult = { ok: true; house: OpenHouse } | Failed<'occupied' | 'newer' | 'busy' | SaveProblem>;
+export type CopyResult =
+  | { ok: true; text: string; summary: HouseSummary; lastPlayed: number; recovered: boolean }
+  | Failed<'empty' | 'damaged' | 'newer' | 'blocked'>;
 export type DeleteResult = { ok: true } | Failed<'busy' | 'blocked'>;
 
 type Texts = Record<Copy, string | null>;
@@ -158,11 +161,19 @@ export class OpenHouse {
       // A missing copy is not another tab's work: the browser's data was cleared. Save again.
       if (COPIES.some((copy) => stored[copy] !== null && stored[copy] !== this.seen[copy])) return failed('changed');
       this.storage.setItem(key, text);
-      this.seen[this.target] = this.storage.getItem(key);
+      // Keep the exact write even if the very next read fails. On a failed start we can then
+      // remove just this text, if storage comes back and it is still there.
+      this.seen[this.target] = text;
+      const after = this.storage.getItem(key);
+      if (after !== text) {
+        // An ignored or truncated write can be tried again. A rival's copy is never ours to clear.
+        if (after !== null && after !== stored[this.target] && !text.startsWith(after)) return failed('changed');
+        if (after !== null) this.seen[this.target] = after;
+        return failed('blocked', 'the save did not read back the same');
+      }
     } catch (error) {
       return failed(isFull(error) ? 'full' : 'blocked', String(error));
     }
-    if (this.seen[this.target] !== text) return failed('blocked', 'the save did not read back the same');
 
     this.revision++;
     this.target = this.target === 'a' ? 'b' : 'a';
@@ -211,6 +222,15 @@ export class HouseSaves {
       }
       return { slot, status: read.status, message: MESSAGES[read.status], detail: read.detail };
     });
+  }
+
+  /** The latest usable copy, exactly as saved, including older or unfamiliar sections.
+   * Like listing the houses, this doesn't take a writer's lock or change the time on the slot. */
+  copy(slot: Slot): CopyResult {
+    const read = readSlot(this.storage(), slot, this.checks);
+    if (read.status !== 'ready') return failed(read.status, 'detail' in read ? read.detail : undefined);
+    const { saved, texts, copy, recovered } = read;
+    return { ok: true, text: texts[copy]!, summary: saved.summary, lastPlayed: saved.savedAt, recovered };
   }
 
   /** Load a house to play it. Any other house open in this page is closed. */
@@ -267,20 +287,34 @@ export class HouseSaves {
       return occupied(read) ?? failed('blocked');
     }
     const house = this.adopt(slot, storage, read.texts, 'a', null);
+    const cancel = (problem: Failed<SaveProblem>): StartResult => {
+      // Only undo the exact writes that are still there.
+      try { this.clear(storage, slot, read.texts); } catch { /* the reason to report is the save's */ }
+      house.close();
+      return problem;
+    };
     // Both copies from the start, so that a copy of an older house, put back from an iPhone's
     // backup, can never fill a gap beside this one.
     for (let n = 0; n < COPIES.length; n++) {
       const saved = house.save(first);
-      if (saved.ok) continue;
-      try { this.clear(storage, slot); } catch { /* the reason to report is the save's */ }
-      house.close();
-      return saved;
+      if (!saved.ok) return cancel(saved);
+    }
+    // Without Web Locks a rival can have written A while we were writing B.
+    // Our higher revision would hide that house, even though B read back correctly.
+    try {
+      const now = readTexts(storage, slot);
+      if (COPIES.some((copy) => now[copy] !== read.texts[copy])) return cancel(failed('changed'));
+    } catch (error) {
+      return cancel(failed('blocked', String(error)));
     }
     return { ok: true, house };
   }
 
-  private clear(storage: StorageLike, slot: Slot): void {
-    for (const copy of COPIES) storage.removeItem(houseSaveKey(slot, copy));
+  private clear(storage: StorageLike, slot: Slot, only?: Texts): void {
+    for (const copy of COPIES) {
+      const key = houseSaveKey(slot, copy);
+      if (!only || (only[copy] !== null && storage.getItem(key) === only[copy])) storage.removeItem(key);
+    }
   }
 
   private async deleteNow(slot: Slot): Promise<DeleteResult> {
