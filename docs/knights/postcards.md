@@ -38,6 +38,7 @@ The Android app now links Capacitor's Filesystem and Share, which only the iPhon
 
 ## Adding one
 
-- **A new moment:** a case in `competitionMoment()`, or a function beside `questMoment()`, and a button from `index.ts` on its
-  screen. The page opens over the screen it came from, so nothing underneath is lost.
+- For another competition, add a case in `competitionMoment()` and use the button in `index.ts`. Keep quest pictures with
+  `questMoment()` in `src/knights/postcard/quest.ts`. The quest board supplies its own painting function.
+  This keeps those scenes out of the [first joust](first-day-load.md). The page opens over the screen it came from.
 - **A new picture:** `src/art/knights/moments/`, on the same 256 by 160 board as the quests' scenes.
