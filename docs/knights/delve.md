@@ -6,11 +6,11 @@ one question: do you want another go?
 Three knights go down a hole. Every floor has two doors with a clue on each. Pick a door, pick who goes in front, and watch. Then it's deeper, or home with what you've got.
 
 **Try it:** `#delvelab`. `#delvelab?party=torra.sword.mail_bram.axe.plate_pip.mace.light&bag=net.bandages&seed=12` is one particular hole and one particular three. It saves nothing, and
-nothing in the game leads to it.
+nothing in the game leads to it yet. The rules for a real house are in, and [below](#in-a-real-house); the page that opens it comes next.
 
 - Rules: `src/knights/delve/`. Every number is in `tuning.ts` and every word in `words.ts`. `hole.ts` digs the hole, `delve.ts` is the trip, and `lore.ts` is what the player knows.
 - Screen: `src/knights/delve/screen/`. Rooms, doors, crowd and creatures: `src/art/knights/delve/`. Lab: `src/labs/knights/delve/`.
-- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`. The bots that check the balance are in `delveBots.ts` beside them.
+- Tests: `tests/knights/delve.test.ts` and `delveScreen.test.ts`, and `delveGame.test.ts` for the house. The bots that check the balance are in `delveBots.ts` beside them.
 
 ## A trip
 
@@ -110,6 +110,29 @@ Rerun it with `DELVE_SURVEY=1500 DELVE_PART=mind npx vite-node tests/knights/del
 
 `filmFloor()` stages a floor up front as a plain function of time. An answer makes a new film of the whole floor that is the same up to the question, so it carries on from there.
 
+## In a real house
+
+**Draft. The rules are in and saved, but no page opens it, so nobody can go yet.** `src/knights/game/delve.ts` is the system, and its numbers are `DELVE_HOUSE_TUNING` in `src/knights/delve/house.ts`.
+
+- **When:** from week 5 of the second season (turn 17), once a season, in a week at home. Three knights who are at home. It is the same hole all season, however often you pack.
+- **With what:** what the house owns and can use today, or the old sword and coat. Fine and Master things help, as they do in a fight on foot.
+- **How bad it is** goes by the best three in the house, whoever is sent. `hard = (level - 55) × 0.7`, from -4 to 22, is added to how fierce everything is, and the crowns are multiplied by `2 + 0.07 × hard`, from 1.8 to 3.5.
+- **What it pays:** the crowns if they walk out, renown by how deep (0, 1, 2, 4, 8, 14), 8 experience each for every floor won, and from the bottom floor one chance in two of a [find](armoury.md) nobody has.
+- **What it costs:** whoever fell misses 1 week, or 2 if it was below the Black Door. All three down is a week each. Going tires everybody by 20, or 30 for whoever fell, against 30 for a stage. Armour that went down with somebody needs mending.
+- **What they learn is the house's,** for good. Three new knights know it too.
+- **If the week ends with them down there,** it is never better than the stairs: home with the crowns from the stairs, home with nothing from a door, and in a fight they hold. The [undone card](house-game.md#what-is-still-undone) says which.
+- **A trip is saved at every step,** and the save that ends one also pays for it, so closing the game is never a second go.
+
+Reading the clues against ignoring them, for a house whose three are as good as the hole expects (`playOut` in `delveBots.ts`, 600 trips each, the most careful or careless that suits each best):
+
+| Hard | Knights of | Reads: crowns | carried out | below the Black Door | Ignores: crowns | carried out | below | Times better |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 55 | 226 | 19% | 55% | 146 | 16% | 21% | 1.5 |
+| 8 | 66 | 342 | 20% | 66% | 203 | 22% | 28% | 1.7 |
+| 16 | 78 | 447 | 24% | 74% | 275 | 18% | 31% | 1.6 |
+
+What it does to ten seasons of a whole house is under [After the hole](balance.md#after-the-hole).
+
 ## For Leon to rule on
 
 **Decided** (31 December 2026), and not built yet:
@@ -130,7 +153,7 @@ Still open. [The plan for the real game](delve-plan.md) goes ahead with these su
 
 ## Not done
 
-- It isn't in the game: no way in from the village, no save, no wages, no renown, and your own knights can't go.
-- Gear quality does nothing down there. Every sword is an ordinary sword.
+- There is no way in from the village yet, so your own knights can't go.
+- Gear quality does nothing in the lab. Every sword there is an ordinary sword.
 - No new sounds. Everything heard is from the joust, the melee or the village.
 - Nobody has played it with their thumbs yet.

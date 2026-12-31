@@ -44,7 +44,7 @@ Merged alongside, from other sessions: harder one-against-one fights ([#359](htt
 | Step | State |
 |---|---|
 | The lab: rules, art, screen, bots ([delve.md](delve.md)) | Done |
-| **PR A:** in the real game, once a season, with your own knights | Planned, not started |
+| **PR A:** in the real game, once a season, with your own knights | The rules are in and saved ([in a real house](delve.md#in-a-real-house)). Next: the page, the mound, the menu, the notice and the Crier (A1 and A4 of the plan) |
 | **PR B:** leaving somebody behind, and going back for them | Planned, not started |
 | **PR C:** trading a hand for something worth having | Planned, not started |
 
