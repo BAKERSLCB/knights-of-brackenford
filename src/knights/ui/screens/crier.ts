@@ -2,8 +2,9 @@
 import { el } from '../../../ui/dom';
 import { ordinal } from '../../../utils/ordinal';
 import type { Story } from '../../crier';
-import { atCourt, atSupper, homeThisWeek, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
+import { atCourt, atSupper, homeThisWeek, knightOfSeason, latest, mail, remembered, seasonEnd, type Desk, type Game, type OpenScreen } from '../../game';
 import { answerName, knightIn, nameOffers, wageBill, WAGES, type Line } from '../../house';
+import { TABLE_WORDS } from '../../stages';
 import { crierPostcard } from '../../postcard';
 import { storyFigure } from '../../postcard/moments';
 import { likenessOf } from '../delveFarewell';
@@ -60,8 +61,9 @@ export function open(desk: Desk<Game>): OpenScreen {
   // Season's end: the week printed is the last one, and the house has a finished season with that number.
   const year = house.week === 1 ? house.seasons.find((s) => s.season === paper.season) : undefined;
   const end = year && seasonEnd(start, year.season), won = end?.place === 1;
+  const knight = year && knightOfSeason(start, year.season);
   const summary = year && el('section', { class: 'kn-card kn-paper kh-year' }, el('h2', { text: `Season ${year.season}, all told` }),
-    el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
+    el('dl', {}, ...([...(end ? [['You came', ordinal(end.place)], ['Champions', won ? house.name : houseNamed(end.champion)]] as const : []), ...(knight ? [[TABLE_WORDS.award, knight.name]] as const : []), ['Jousts won', `${year.won} of ${year.ridden}`], ['Knocked off their horse', String(year.unhorsings)], ['Crowns in', String(year.earned)], ['Crowns out', String(year.spent)], ['Renown', String(year.renown)]] as const)
       .flatMap(([dt, dd]) => [el('dt', { text: dt }), el('dd', { text: dd })])));
   const { crowns: c, renown: r } = paper;
   const node = screen({
